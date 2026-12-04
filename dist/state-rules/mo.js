@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf } from './common.js';
 const DOR = 'https://dor.mo.gov/forms';
 /** Chart rows from the bracket width: base = cumulative tax rounded to the dollar (the rule the 2024 / 2025 charts use). */
 function chartFromWidth(width, rates) {
@@ -529,7 +529,8 @@ export function moIncomePercentage(moIncome, agi) {
  * Missouri, plus Missouri-source income while not), less the adjustments, plus or minus the Missouri-source MO-A
  * modifications (line U); Part C: Missouri income / line 5Y (5S), rounded to a whole percent, to line 32; line 33 = line
  * 30 x line 32. A part-year resident may instead file as a resident with the credit for tax paid to other states
- * (Form MO-CR), whichever is to their advantage; only MO-NRI is figured here.
+ * (Form MO-CR), whichever is to their advantage: both are figured and the lower tax is used (the full-year return
+ * with MO-CR when its tax is lower; MO-NRI on a tie).
  *
  * WP-M2: a nonresident files the same MO-1040 with MO-NRI (Part A line 1), the Missouri column holding Missouri-source
  * income only. The Working Family Tax Credit ("resident individual") and the lump sum distribution tax (a distribution
@@ -659,7 +660,7 @@ function computeMoPartYear(ctx, rules) {
     if (L['44'] > 0)
         credits.push({ id: 'wftc', line: '44', label: 'Missouri Working Family Tax Credit', amount: L['44'], refundable: false });
     const st = (line, label) => ({ line, label, amount: L[line] || 0 });
-    return {
+    const nri = {
         ...full,
         stateIncome: B['U'],
         taxBeforeCredits: L['33Y'] + L['33S'],
@@ -674,6 +675,28 @@ function computeMoPartYear(ctx, rules) {
         creditedStates: undefined,
         creditBase: { income: B['U'], tax: Math.max(0, L['33Y'] + L['33S'] - Math.min(num(F['42']), L['33Y'] + L['33S']) - L['44']) },
     };
+    if (nr)
+        return nri;
+    // MO-1040 instructions (2024 and 2025), lines 31 and 32, part-year residents: "You may take either the resident credit
+    // or the Missouri income percentage. Complete both Forms MO-CR and MO-NRI and use the one that is to your advantage."
+    // The MO-CR way is the full-year resident return (all income) with Form MO-CR on line 31 ("A part-year resident may
+    // elect to use this form to determine his or her tax as if he or she were a resident for the entire taxable year").
+    const cr = computeMo({ ...ctx, residency: 'resident' }, rules);
+    const nriTax = netTaxOf(nri);
+    const crTax = netTaxOf(cr);
+    const choice = { 'choice-MO-NRI': nriTax, 'choice-MO-CR': crTax };
+    if (crTax < nriTax) {
+        return {
+            ...cr,
+            lines: { ...cr.lines, ...choice },
+            notes: [`Part-year resident (Missouri ${py.label}): filed as a full-year resident with Form MO-CR (credit for tax paid to other states, line 31), because its tax (${crTax.toLocaleString('en-US')}) is lower than with Form MO-NRI (${nriTax.toLocaleString('en-US')}). The MO-1040 instructions (lines 31 and 32) let a part-year resident complete both and use the one to their advantage. Attach Form MO-CR, not MO-NRI.`]
+                .concat(cr.notes),
+        };
+    }
+    nri.lines = { ...nri.lines, ...choice };
+    nri.notes = nri.notes.filter(n => !/that choice is not compared here/.test(n))
+        .concat(`Form MO-NRI is used: its tax (${nriTax.toLocaleString('en-US')}) is not more than filing as a full-year resident with the credit for tax paid to other states on Form MO-CR (${crTax.toLocaleString('en-US')}). The MO-1040 instructions (lines 31 and 32) let a part-year resident complete both and use the one to their advantage.`);
+    return nri;
 }
 const owner = [['taxpayer', 'Yourself'], ['spouse', 'Spouse']];
 const PANELS = [

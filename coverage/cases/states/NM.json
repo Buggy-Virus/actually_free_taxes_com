@@ -2246,7 +2246,8 @@
     "stateReturnsCalc.NM.lines.20": 1218,
     "stateReturnsCalc.NM.lines.22": 1393,
     "stateReturnsCalc.NM.refund": 607,
-    "stateReturnsCalc.NY.totalTax": 1424
+    "stateReturnsCalc.NY.totalTax": 1424,
+    "stateReturnsCalc.NY.apportionedTaxableIncome": 27000
    },
    "jurisdiction": "NM"
   },

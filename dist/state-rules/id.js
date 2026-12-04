@@ -592,7 +592,9 @@ function computeIdPartYear(ctx, rules) {
     L['53'] = L['47'] + L['48'] + L['49'] + L['50'] + L['51'] + L['52'];
     L['54-61'] = num(R[RL.donations]);
     L['62'] = L['53'] + L['54-61'];
-    L['64'] = nr ? 0 : num(R['44']);
+    // Line 64: "Part-year residents and nonresidents don't qualify for this credit" (Form 43 instructions 2024 and 2025;
+    // Form 39NR Part F: "Only residents, including Idaho residents on active military duty outside Idaho").
+    L['64'] = 0;
     L['65'] = num(R['45']);
     L['66'] = num(R['46']);
     L['67'] = num(R['47']);
@@ -605,6 +607,8 @@ function computeIdPartYear(ctx, rules) {
     L['75'] = Math.max(0, L['70'] - L['62'] - L['72']);
     L['76-apply'] = Math.min(L['75'], dollars(pos((panelRows(ctx, 'id-payments')[0] || {}).applyToNextYear)));
     L['76'] = L['75'] - L['76-apply'];
+    if (!nr && num(R['44']) > 0)
+        notes.push('Line 64: part-year residents do not qualify for the credit for maintaining a home for a family member 65 or older or with a developmental disability (Form 43 instructions), so it is not taken.');
     if (nr)
         notes.unshift(`Nonresident: Form 43. Your deductions are multiplied by the Idaho percentage (line 38, ${(pct * 100).toFixed(2)}%) and the tax is figured on Idaho taxable income (line 41). Nonresidents get no credit for tax paid to other states, child tax credit, ${year >= 2025 ? 'food tax credit' : 'grocery credit'} or credit for maintaining a home (lines 43, 46, 63, 64).`);
     else

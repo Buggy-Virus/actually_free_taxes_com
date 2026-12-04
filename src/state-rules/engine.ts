@@ -151,6 +151,7 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
     creditedStates: comp.creditedStates || [],
     reciprocityExemption: false,
     ...(comp.creditBase ? { creditBase: comp.creditBase } : {}),
+    ...(comp.apportionedTaxableIncome !== undefined ? { apportionedTaxableIncome: comp.apportionedTaxableIncome } : {}),
     stateTaxLiability: totalTax,
     localTaxLiability: local.liability,
     localRuleLabel: local.label || undefined,

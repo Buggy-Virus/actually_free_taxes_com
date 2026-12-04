@@ -364,6 +364,12 @@ export interface NonresidentInfo extends PartYearInfo {
   homeStates: string[];
   /** True when a reciprocal agreement with a home state exempts the wages: line '1z' and the W-2 items carry 0 for the state. */
   reciprocalWages: boolean;
+  /**
+   * The wages the reciprocal agreement exempts: the part of line '1z' the income split sources to the state, scaled to
+   * the federal line like `lines` (0 without reciprocity). The engine copies it to the nonresident return as
+   * `reciprocalExemptWages`, where a home state's credit reads it.
+   */
+  reciprocalExemptWages: number;
 }
 
 /**
@@ -378,7 +384,9 @@ export function nonresidentInfo(code: string, plan: ResidencyPlan, items: Alloca
     : items;
   const info = partYearInfo(code, plan, kept, federal, year);
   const homeStates = plan.periods.map(p => p.state).filter((s, i, a) => a.indexOf(s) === i);
-  return { ...info, notes: [], daySplitNote: undefined, homeStates, reciprocalWages };
+  const wagesOf = (i: PartYearInfo) => i.lines['1z']?.state || 0;
+  const reciprocalExemptWages = reciprocalWages ? r2(Math.max(0, wagesOf(partYearInfo(code, plan, items, federal, year)) - wagesOf(info))) : 0;
+  return { ...info, notes: [], daySplitNote: undefined, homeStates, reciprocalWages, reciprocalExemptWages };
 }
 
 /**

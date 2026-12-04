@@ -292,7 +292,9 @@ export function nonresidentInfo(code, plan, items, federal, year, reciprocalWage
         : items;
     const info = partYearInfo(code, plan, kept, federal, year);
     const homeStates = plan.periods.map(p => p.state).filter((s, i, a) => a.indexOf(s) === i);
-    return { ...info, notes: [], daySplitNote: undefined, homeStates, reciprocalWages };
+    const wagesOf = (i) => i.lines['1z']?.state || 0;
+    const reciprocalExemptWages = reciprocalWages ? r2(Math.max(0, wagesOf(partYearInfo(code, plan, items, federal, year)) - wagesOf(info))) : 0;
+    return { ...info, notes: [], daySplitNote: undefined, homeStates, reciprocalWages, reciprocalExemptWages };
 }
 /**
  * Income received while a resident of `home` and sourced to `other` (WP-M2, the double-taxed income of a credit for tax

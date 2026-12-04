@@ -1165,8 +1165,22 @@ export interface StateReturnCalculation extends CalculationResult {
    * Arizona for residents of CA, IN, OR and VA). The home state then gives no credit for this state's tax.
    */
   reverseCreditFor?: string;
+  /**
+   * WP-M2, optional: the taxable income this state's tax falls on after its own allocation or apportionment, for a
+   * return that first figures taxable income on all income and then applies a percentage (NY IT-203 line 37 times the
+   * line 45 income percentage). A credit schedule that asks for the other state's taxable income "after applying the
+   * state's allocation and apportionment percentage" (NM PIT-1 line 20 worksheet) reads it. Left out where taxable
+   * income is already the state's part (stateTaxableIncome then serves).
+   */
+  apportionedTaxableIncome?: number;
   /** WP-M2: the nonresident return is the old approximation (the state has no nonresident method yet). */
   nonresidentApproximation?: boolean;
+  /**
+   * WP-M2: on a nonresident return, the wages sourced to this state that a reciprocal agreement with the filer's home
+   * state exempts (the income split's line '1z' part, scaled to the federal line). This state did not tax them, so a home
+   * state's credit leaves them out of the income taxed by both states. Missing when there is no reciprocity.
+   */
+  reciprocalExemptWages?: number;
   stateTaxLiability: number;
   localTaxLiability: number;
   stateWithholding: number;

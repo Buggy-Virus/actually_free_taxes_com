@@ -1577,6 +1577,79 @@
    }
   },
   {
+   "id": "LA.2025.part_year_choice_it540_lower",
+   "jurisdiction": "LA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/lawspolicies/RR05008.pdf",
+   "sourceNote": "IT-540 instructions 2025 (IT540i-WEB-2025-Revised-7-26): 'Part-year residents have the option to file a resident or nonresident return, whichever is more beneficial. See Revenue Ruling 05-008'; Revenue Ruling 05-008: 'To receive credit for taxes paid to another state the part-year resident must file resident form (IT-540)'. Single; Louisiana January 1 - June 30, Texas July 1 - December 31, 2025; all income received while living in Louisiana: Louisiana W-2 60,000 (LA withheld 1,500), Pennsylvania W-2 20,000 (PA withheld 614, assigned to the Louisiana period). IT-540B: the Louisiana column holds all 80,000 (income from all sources while a resident); line 8 = 80,000; line 10 standard deduction 12,500; taxable 67,500 x 3% = 2,025; no credit for taxes paid to other states. IT-540 as a full-year resident, as in LA.2025.resident_pa_wages_r10606: line 11 = 2,025; R-10606 Column 9 = 506 = Schedule C line 1B; total tax 1,519. IT-540 is more beneficial (1,519 < 2,025); withholding 1,500: amount owed 19.",
+   "covers": [
+    "LA.part_year",
+    "LA.credit_other_states",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "TX",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "LA",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "TX",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "id": 1,
+      "box1": 60000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "box1": 20000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 20000,
+        "stateTaxWithheld": 614
+       }
+      ]
+     }
+    ],
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "w2:2",
+      "periodId": 1,
+      "state": "PA"
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.PA.totalTax": 614,
+    "stateReturnsCalc.LA.residentStatus": "part_year",
+    "stateReturnsCalc.LA.lines.choice-IT-540B": 2025,
+    "stateReturnsCalc.LA.lines.choice-IT-540": 1519,
+    "stateReturnsCalc.LA.lines.11": 2025,
+    "stateReturnsCalc.LA.lines.C-1B": 506,
+    "stateReturnsCalc.LA.totalTax": 1519,
+    "stateReturnsCalc.LA.amountOwed": 19
+   }
+  },
+  {
    "jurisdiction": "LA",
    "id": "LA.2024.part_year_hoh_tax_computation_worksheet",
    "year": 2024,

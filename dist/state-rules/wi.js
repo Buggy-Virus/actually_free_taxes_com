@@ -451,7 +451,7 @@ function figureWi(ctx, rules, claimRetirement67) {
     // Line 20 (2026: 21): Schedule OS for a full-year resident (the part-year return calls it itself). Line 31 = Form 1
     // line 7; line 33 = Form 1 line 12 less lines 13 through 19 (2026: 13 through 20, with the stillborn child credit).
     const osHome = { income: Math.max(0, F['7']), tax: Math.max(0, F['12'] - F['13'] - F['14'] - F['15'] - F['16a'] - F['16b'] - F['17'] - F['18'] - F['19'] - stillborn) };
-    const osc = ctx.residency === 'resident' && !restricted ? wiScheduleOs(ctx, osHome) : { total: 0, credited: [], lines: {}, notes: [] };
+    const osc = ctx.residency === 'resident' && !restricted ? wiScheduleOs(ctx, osHome, { line7: fedLine7, excluded: WD['26'] || 0 }) : { total: 0, credited: [], lines: {}, notes: [] };
     F['20'] = dollars(osc.total);
     notes.push(...osc.notes);
     if (restricted) {
@@ -602,8 +602,14 @@ const WI_NO_LIMIT = ['MN', 'IA', 'IL', 'MI'];
  * tax; line 34 = 32 x 33, rounded; line 37 = line 23 (Part III, pass-through entity tax, is not modeled); line 38 = the
  * smaller of 34 and 37, or line 37 for Minnesota, Iowa, Illinois and Michigan (lines 30-34 skipped). Lines are
  * `OS-<ST>-<n>` (ratios `-x10000`).
+ *
+ * Line 19 is income as Wisconsin taxes it: the instructions' caution ("Wisconsin taxes only 70% of the net gain on the
+ * sale of assets held more than one year (40% for net gain on the sale of farm assets)") and Example 1 (a $10,000
+ * gain taxed by Illinois: "$7,000 ($10,000 less the $3,000 capital gain exclusion)"). `capital` is the return's federal
+ * line 7 (Schedule WD lines 8 + 17) and its Schedule WD exclusion (line 26); the capital gain taxed by both states takes
+ * the same share of the exclusion. Line 20 stays the income as the other state taxed it.
  */
-export function wiScheduleOs(ctx, home) {
+export function wiScheduleOs(ctx, home, capital) {
     const out = { total: 0, credited: [], lines: {}, notes: [] };
     if (ctx.residency === 'nonresident' || home.tax <= 0)
         return out;
@@ -617,6 +623,12 @@ export function wiScheduleOs(ctx, home) {
         if (ctx.allocation && WI_RECIPROCAL.includes(r.state) && num(by['1z']) > 0) {
             inc -= num(by['1z']);
             recip = true;
+        }
+        const gain = num(by['7']);
+        const excl = capital && capital.excluded > 0 && capital.line7 > 0 && gain > 0 ? dollars(capital.excluded * Math.min(1, gain / capital.line7)) : 0;
+        if (excl) {
+            inc -= excl;
+            L[`OS-${r.state}-19-exclusion`] = excl;
         }
         const l20 = dollars(Math.max(0, base.income));
         const l19 = dollars(Math.max(0, Math.min(inc, l20)));
@@ -640,7 +652,7 @@ export function wiScheduleOs(ctx, home) {
         out.total += l38;
     });
     if (out.credited.length) {
-        out.notes.push(`Credit for net tax paid to another state (Schedule OS line 41): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed}`).join(', ')}. Line 19 is the income taxed by both states while you were a Wisconsin resident, read from the income split at the federal amount (Wisconsin taxes only 70% of a long-term capital gain: adjust line 19 if you have one); line 22 is the other state's net tax as this app figures it. Tax paid by a pass-through entity (Part III) is not included.`);
+        out.notes.push(`Credit for net tax paid to another state (Schedule OS line 41): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed}`).join(', ')}. Line 19 is the income taxed by both states while you were a Wisconsin resident, read from the income split, with a long-term capital gain taxed by both states reduced by its share of the Schedule WD exclusion (30%, 60% for farm assets); line 22 is the other state's net tax as this app figures it. Tax paid by a pass-through entity (Part III) is not included.`);
     }
     if (recip)
         out.notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan are not on Schedule OS: under the reciprocity agreements those states do not tax a Wisconsin resident\'s wages. If tax was withheld, file that state\'s return for a refund.');
@@ -798,7 +810,7 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
         L['48'] = 0;
     // Line 50: Schedule OS for a part-year resident (line 31 = Form 1NPR line 30; line 33 = line 46 less lines 47-49).
     const osHome = { income: Math.max(0, L['30']), tax: Math.max(0, L['46'] - L['47'] - L['48'] - L['49']) };
-    const osc = restricted || nr ? { total: 0, credited: [], lines: {}, notes: [] } : wiScheduleOs(ctx, osHome);
+    const osc = restricted || nr ? { total: 0, credited: [], lines: {}, notes: [] } : wiScheduleOs(ctx, osHome, { line7: num(R['WD-18']), excluded: num(R['WD-26']) });
     L['50'] = dollars(osc.total);
     L['51'] = L['47'] + L['48'] + L['49'] + L['50'];
     L['52'] = Math.max(0, L['46'] - L['51']);

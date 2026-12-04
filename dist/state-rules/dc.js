@@ -643,6 +643,17 @@ function computeDcPartYear(ctx, rules) {
  * business income of a nonresident is subject to the unincorporated business franchise tax (Form D-30) when gross
  * income is over $12,000: the old approximation is kept (net less a 30% salary allowance and the $5,000 exemption, at
  * 8.25%, minimum $250; DC.business_income.ubt).
+ *
+ * Form D-30 booklets 2024 and 2025 (otr.cfo.dc.gov 2025_D30_Book_Final_wLinks_02232026.pdf, 2024_D30_Book_121824.pdf),
+ * read 2026-12-04: the unincorporated business franchise tax is 8.25% of DC taxable income (line 36), minimum $250
+ * ($1,000 when DC gross receipts are over $1 million); the salary deduction for owners' services (line 32) is a
+ * reasonable amount for services actually rendered, at most 30% of line 31; the exemption (line 33) is up to $5,000,
+ * prorated for a business that ran part of the year; a business with gross income of $12,000 or less, or one where more
+ * than 80% of gross income is from the owners' personal services and capital is not a material income-producing factor,
+ * does not file. It is a franchise tax on the business, not DC's individual income tax. The return's credit base is set
+ * explicitly to the D-30 net income and the D-30 tax: whether a home state credits the DC franchise tax is that state's
+ * own rule (New York's IT-112-R instructions credit "income tax imposed" by the District of Columbia without naming it),
+ * so the home state's credit keeps reading it, and the return says what it is.
  */
 function computeDcNonresident(ctx, rules) {
     void rules;
@@ -666,8 +677,10 @@ function computeDcNonresident(ctx, rules) {
     lines['D40B'] = dollars(wh.amount);
     if (lines['W'] > 0)
         notes.push('DC does not tax a nonresident\'s wages: DC tax withheld is refunded on Form D-40B (Nonresident Request for Refund).');
-    if (tax > 0)
-        notes.push('DC rental or business income over $12,000 gross: the unincorporated business franchise tax (Form D-30, a business tax, not the individual income tax) is an approximation here (net less a 30% salary allowance and the $5,000 exemption, at 8.25%, minimum $250); check it against Form D-30.');
+    if (tax > 0) {
+        notes.push('DC rental or business income over $12,000 gross: the unincorporated business franchise tax (Form D-30, a business tax, not the individual income tax) is an approximation here (net less a 30% salary allowance and the $5,000 exemption, at 8.25%, minimum $250); check it against Form D-30. Form D-30 allows the salary deduction only for services the owners actually rendered (at most 30%), prorates the exemption for a business that ran part of the year, sets the minimum at $1,000 when DC gross receipts are over $1 million, and does not apply when more than 80% of gross income is from your own personal services and capital is not a material income-producing factor.');
+        notes.push('The D-30 tax is a franchise tax on the business, not DC income tax on you. The credit for tax paid to other states in your home state reads it as the tax paid to DC; check that your home state allows a credit for the DC unincorporated business franchise tax.');
+    }
     if (ctx.input.otherIncome?.sources?.some(x => (x.state || '').toUpperCase().trim() === 'DC' && !['1099-NEC', '1099-MISC', '1099-K'].includes(x.type)))
         notes.push('DC does not tax a nonresident\'s interest, dividends or other non-business income.');
     const payments = wh.amount > 0 ? [{ id: 'withholding', label: 'DC income tax withheld', amount: wh.amount, sourceIds: wh.sourceIds }] : [];
@@ -686,8 +699,11 @@ function computeDcNonresident(ctx, rules) {
         payments,
         lines,
         steps: [step('W', 'DC wages (not taxed for a nonresident)'), step('D30-gross', 'D-30 gross income'), step('D30-net', 'D-30 net income'),
-            step('D30-salary', 'Salary allowance (30%)'), step('D30-exemption', 'Exemption'), step('D30-taxable', 'D-30 taxable income'), step('D30-tax', 'D-30 tax (8.25%, minimum $250)')],
+            step('D30-salary', 'Salary allowance (30%)'), step('D30-exemption', 'Exemption'), step('D30-taxable', 'D-30 taxable income'), step('D30-tax', 'Unincorporated business franchise tax (Form D-30, 8.25%, minimum $250)')],
         notes,
+        // DC imposes no individual income tax on a nonresident: what another state's credit can read is the D-30 franchise
+        // tax on the business and the net income it is figured on.
+        creditBase: { income: lines['D30-net'], tax },
     };
 }
 const OWNER = [['taxpayer', 'You'], ['spouse', 'Spouse']];
