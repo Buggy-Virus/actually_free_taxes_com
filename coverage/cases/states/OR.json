@@ -2080,6 +2080,81 @@
       }
     },
     {
+      "jurisdiction": "OR",
+      "id": "OR.2025.part_year_tips_overtime_vehicle_line41",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "2025 Form OR-40-P, its instructions (Rev. 12-30-25) and Publication OR-17 2025 pp. 69-70: a part-year resident enters the federal tip, overtime and passenger vehicle loan interest deductions as modifications on Schedule OR-ASC-NP Section D (codes 656, 657, 658), which go to line 41 ('Total modifications from Schedule OR-ASC-NP, line D7'), not as line 33 subtractions. Single; Oregon January 1 - June 30 (181 days), Washington July 1 - December 31, 2025. Oregon W-2 60,000 (Oregon tax withheld 3,000), Washington W-2 39,000; federal Schedule 1-A tips 5,000, overtime 3,000, vehicle loan interest 2,000. Line 34F = 99,000, line 34S = 60,000 (lines 33F and 33S = 0); line 35 = 60,000 / 99,000 = 0.60606 -> 60.6%. Line 36 = 99,000; line 39 standard deduction single 2,835; line 40: federal tax on 99,000 - 15,750 - 10,000 = 73,250 is over the $8,500 limit (Table 6, AGI under 125,000) -> 8,500; line 41 = 5,000 + 3,000 + 2,000 = 10,000; line 42 = 21,335; line 43 = 77,665. Line 44 Chart S: 661 + 8.75% x (77,665 - 11,100) = 661 + 5,824.44 = 6,485.44 -> 6,485. Line 45 = 6,485 x 0.606 = 3,929.91 -> 3,930. Line 50 exemption credit 256 x 0.606 = 155.14 -> 155. Line 55 = 3,775; withheld 3,000 (line 57): 775 to pay.",
+      "covers": [
+        "OR.part_year",
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "WA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 39000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 39000
+              }
+            ]
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedTips": 5000,
+          "qualifiedOvertime": 3000,
+          "carLoanInterest": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "part_year",
+        "stateReturnsCalc.OR.lines.33F": 0,
+        "stateReturnsCalc.OR.lines.33S": 0,
+        "stateReturnsCalc.OR.lines.34F": 99000,
+        "stateReturnsCalc.OR.lines.34S": 60000,
+        "stateReturnsCalc.OR.lines.35-x1000": 606,
+        "stateReturnsCalc.OR.lines.39": 2835,
+        "stateReturnsCalc.OR.lines.40": 8500,
+        "stateReturnsCalc.OR.lines.41": 10000,
+        "stateReturnsCalc.OR.lines.42": 21335,
+        "stateReturnsCalc.OR.lines.43": 77665,
+        "stateReturnsCalc.OR.lines.44": 6485,
+        "stateReturnsCalc.OR.lines.45": 3930,
+        "stateReturnsCalc.OR.lines.50": 155,
+        "stateReturnsCalc.OR.lines.55": 3775,
+        "stateReturnsCalc.OR.lines.57": 3000,
+        "stateReturnsCalc.OR.amountOwed": 775
+      }
+    },
+    {
       "id": "OR.2025.nonresident_nv_wages",
       "year": 2025,
       "kind": "hand_calculation",
