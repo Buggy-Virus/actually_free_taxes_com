@@ -7,7 +7,7 @@ import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
 import { OH_MUNICIPAL } from './oh-municipal.js';
 import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
 import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
-import { PA_LST } from './pa-other.js';
+import { PA_LST, PA_LST_TABLE } from './pa-lst.js';
 import { PA_PHILADELPHIA_NPT, PA_PHILADELPHIA_SIT, PA_PHILADELPHIA_TABLE, PA_PHILADELPHIA_WAGE } from './pa-philadelphia.js';
 import { registerLocalTable } from './tables.js';
 /** Every local module, in the order they are figured. */
@@ -35,6 +35,7 @@ registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.j
 registerLocalTable(OH_SD_TABLE, 'OH', () => import('./data/oh-school-district-rates.js').then(m => m.TABLE));
 registerLocalTable(PA_EIT_TABLE, 'PA', () => import('./data/pa-eit-rates.js').then(m => m.TABLE));
 registerLocalTable(PA_PHILADELPHIA_TABLE, 'PA', () => import('./data/pa-philadelphia-rates.js').then(m => m.TABLE));
+registerLocalTable(PA_LST_TABLE, 'PA', () => import('./data/pa-lst-rates.js').then(m => m.TABLE));
 /** Every local module in the order they run. */
 export function localModules() {
     return LOCAL_MODULES.slice();

@@ -60,7 +60,7 @@ export const isPhiladelphiaDoc = (d: StateDocument): boolean => /PHIL/i.test(d.l
 export const isLstDoc = (d: StateDocument): boolean => /\bLST\b|LOCAL\s*SERV|\bEMS?T\b|\bOPT\b|OCC\w*\s*PRIV/i.test(d.localityName || '');
 const isEitDoc = (d: StateDocument): boolean => !isPhiladelphiaDoc(d) && !isLstDoc(d);
 
-interface Psd { code: string; name: string; index: number }
+interface Psd { code: string; name: string; index: number; municipality: number; schoolDistrict: number }
 let parsed: { src: string; list: LocalityDef[]; byCode: Map<string, Psd> } | null = null;
 
 function psdTable(): { list: LocalityDef[]; byCode: Map<string, Psd> } {
@@ -74,7 +74,7 @@ function psdTable(): { list: LocalityDef[]; byCode: Map<string, Psd> } {
     const list: LocalityDef[] = t.data.psds.split('|').map((e, index) => {
       const [code, m, s] = e.split(':');
       const name = `${muns[Number(m)]} (${sds[Number(s)]})`;
-      byCode.set(code, { code, name, index });
+      byCode.set(code, { code, name, index, municipality: Number(m), schoolDistrict: Number(s) });
       return { code, name, aliases: [`PSD ${code}`] };
     });
     parsed = { src: t.data.psds, list, byCode };
@@ -85,6 +85,12 @@ function psdTable(): { list: LocalityDef[]; byCode: Map<string, Psd> } {
 /** The PSD codes (Pennsylvania localities of residence) from the loaded table. */
 export function paPsds(): LocalityDef[] {
   return psdTable().list;
+}
+
+/** A PSD code's name and the municipality and school district it lies in (indexes into the table), or null. */
+export function paPsd(psd: string | null | undefined): { name: string; municipality: number; schoolDistrict: number } | null {
+  const p = psd ? psdTable().byCode.get(psd) : undefined;
+  return p ? { name: p.name, municipality: p.municipality, schoolDistrict: p.schoolDistrict } : null;
 }
 
 /** A PSD's register rates for the year (fractions), or null when the year or the code is not in the table. */

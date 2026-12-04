@@ -17,8 +17,9 @@
  * file the same PA-40 with only PA-source income (computePa with the nonresident split; wages of a resident of a
  * reciprocal state left out), and the resident credit is Schedule G-L (`paOtherStateCredit`, line 22). Local taxes are
  * their own returns (WP-L2): the Act 32 earned income tax (src/local-rules/pa-act32-eit.ts) reads each person's lines
- * 1a, 1b and 4 from this return (`taxpayer-1a`, ...); the Philadelphia wage tax and the local services tax copy W-2 box
- * 19 as before (src/local-rules/pa-other.ts). Left to other packages: the return itself (WP-O3).
+ * 1a, 1b and 4 from this return (`taxpayer-1a`, ...); the Philadelphia taxes (src/local-rules/pa-philadelphia.ts) read
+ * Schedule SP line 15 (`SP-15`); the local services tax is src/local-rules/pa-lst.ts. Left to other packages: the return
+ * itself (WP-O3).
  */
 import type { FilingStatus, IncomeSource, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';

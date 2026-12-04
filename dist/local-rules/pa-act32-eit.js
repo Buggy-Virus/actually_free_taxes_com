@@ -26,7 +26,7 @@ function psdTable() {
         const list = t.data.psds.split('|').map((e, index) => {
             const [code, m, s] = e.split(':');
             const name = `${muns[Number(m)]} (${sds[Number(s)]})`;
-            byCode.set(code, { code, name, index });
+            byCode.set(code, { code, name, index, municipality: Number(m), schoolDistrict: Number(s) });
             return { code, name, aliases: [`PSD ${code}`] };
         });
         parsed = { src: t.data.psds, list, byCode };
@@ -36,6 +36,11 @@ function psdTable() {
 /** The PSD codes (Pennsylvania localities of residence) from the loaded table. */
 export function paPsds() {
     return psdTable().list;
+}
+/** A PSD code's name and the municipality and school district it lies in (indexes into the table), or null. */
+export function paPsd(psd) {
+    const p = psd ? psdTable().byCode.get(psd) : undefined;
+    return p ? { name: p.name, municipality: p.municipality, schoolDistrict: p.schoolDistrict } : null;
 }
 /** A PSD's register rates for the year (fractions), or null when the year or the code is not in the table. */
 export function paEitRate(year, psd) {

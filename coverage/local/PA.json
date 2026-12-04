@@ -193,21 +193,26 @@
       "regime": "PA.lst",
       "category": "payroll_fee",
       "tier": "situational",
-      "title": "Local Services Tax of up to $52 per year withheld by the work-location municipality, prorated by pay period, with a $12,000 low-income exemption where the rate exceeds $10",
-      "form": "LST exemption certificate / LST refund application (filed with the municipality, not with the income tax return)",
+      "title": "Local Services Tax: the yearly tax of each work place (municipal and school district shares), prorated by payroll period above $10, limited to $52 a year across all employers and places, with the low-income exemptions of the municipality and school district, the military exemptions and the refund of LST withheld over the tax",
+      "form": "Application for Refund from Local Services Tax (DCED form LST Refund 10-07), filed with the tax office of the place that collected it",
       "authority": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
-      "status": "passthrough",
-      "testAnchor": "PA.2025.lst_copied",
-      "gap": "Not figured: Pennsylvania W-2 box 19 whose box 20 names the local services tax (LST, LOCAL SERVICES, EMST, OPT) is copied as the LST and its payment on its own local return (net zero). The $52 yearly limit, the low-income exemption ($12,000 where adopted) and refunds are not figured; LST reported only in box 14 is not read.",
+      "status": "partial",
+      "testAnchor": "PA.2025.lst_two_employers_yearly_limit",
+      "gap": "Not figured: the LST of self-employed people (paid quarterly to the place); concurrent jobs in the same payroll periods are each charged unless the second is marked as not the principal employment (only the yearly limit applies); proration is by whole months (first and last month entered) or by pay periods per year entered, so a pay period that straddles a change of job is not split; a W-2 with LST withheld and no work place entered keeps the withheld amount as its tax (no exemption check); 2024: each work place's yearly LST is entered (register not in the app) and its low-income exemption is taken as the mandatory $12,000 when the entered amount is over $10 (a school district share and its own exemption cannot be entered); the yearly limit above $52 for Harrisburg and Scranton ($156) is taken as the highest LST levied by a place worked; LST shown only in W-2 box 14 is not read. Three PSD codes levy more than $10 with no low-income exemption in the register (2026: 540506 Washington Twp, 630306 West Bethlehem Twp, 630305 Marianna Boro); the register is followed.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-withholding-tax-faqs/",
-        "finding": "LST over $10 must be withheld per pay period; municipalities levying more than $10 must exempt those earning under $12,000 there. Page does not state the $52 cap (statutory)."
+        "date": "2026-12-04",
+        "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+        "finding": "Act 7 summary: over $10 combined, assessed pro rata by payroll periods with each share rounded down to the cent ($4.33 a month of $52); $10 or less may be collected at once; yearly limit $52 regardless of the number of political subdivisions; one place per payroll period (principal employment first); mandatory $12,000 low-income exemption above $10, a school district's may be $0 to $11,999; reservists on active duty and 100% disabled veterans exempt; refunds of $1 or less need not be paid. Refund application (LST Refund 10-07): reasons 1-6 and the employer list with municipality, dates and gross earnings."
       },
-      "notes": "Also considered: school district and municipal per capita taxes ($5 to $10 per adult resident, billed by the tax collector, not withheld) and the Pittsburgh Payroll Expense Tax (0.55% of payroll, employer-only, out of scope).",
-      "engineFile": "src/local-rules/pa-other.ts",
-      "engineAnchor": "claims: isLstDoc,",
-      "testFile": "coverage/cases/local/PA.json"
+      "notes": "Also considered: school district and municipal per capita taxes ($5 to $10 per adult resident, billed by the tax collector, not withheld) and the Pittsburgh Payroll Expense Tax (0.55% of payroll, employer-only, out of scope). Box 19 amounts whose box 20 names the LST (LST, LOCAL SERVICES, EMST, OPT) are its payments.",
+      "engineFile": "src/local-rules/pa-lst.ts",
+      "engineAnchor": "lines[key('3')] = Math.min(figured, limit);",
+      "testFile": "coverage/cases/local/PA.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      }
     },
     {
       "id": "PA.philadelphia_wage.income_based_rate",
@@ -256,6 +261,31 @@
         "date": "2026-12-04",
         "source": "https://www.phila.gov/documents/tax-rate-schedule/",
         "finding": "Tax rate history (revised June 11, 2026), School Income Tax: 2023-2024 3.75%, 2025 3.74%, 2026 3.735% on unearned income. Second source: the SIT page (2024 3.75%, 2025 3.74%) and line 12 of the 2024 (.037500) and 2025 (.037400) SIT returns. 2026: the 2025 form is carried with the 2026 rate."
+      }
+    },
+    {
+      "id": "PA.lst.rates",
+      "regime": "PA.lst",
+      "category": "rates",
+      "tier": "situational",
+      "title": "Local Services Tax of each PSD code (municipal and school district LST and their low-income exemptions) for the year, from the DCED official tax register",
+      "form": "DCED EIT / PIT / LST Official Tax Register (Municipal LST, School District LST, Municipal LST LIE, School District LST LIE)",
+      "authority": "https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=EitWithCollector_Dyn_Excel&type=O",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/pa-lst.ts",
+      "engineAnchor": "return register.get(psd) || NO_LST;",
+      "testAnchor": "PA.2026.lst_harrisburg_school_district_share",
+      "testFile": "coverage/cases/local/PA.json",
+      "gap": "2024: the official 2024 register could not be downloaded whole (as for the earned income tax), so each 2024 work place's yearly LST is entered. The owner can save the 2024 register by hand from apps.dced.pa.gov (EIT / PIT / LST Official Tax Registers (Historic)).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://apps.dced.pa.gov/munstats-public/ReportToPdf.aspx?report=EitWithCollector_Dyn_Excel&paramList=R;2026",
+        "finding": "src/local-rules/data/pa-lst-rates.ts holds the LST columns of all 2,619 PSD codes of the official 2025 and 2026 registers (1,931 and 1,935 levy an LST; 19 changed in 2026). Second source, the 2026 real-time register: equal for every PSD code it lists (2,573; the 46 it leaves out levy no LST) except 360999 Lancaster City (official $47, real-time $52; the official register is used). Spot-checked: 700102 Pittsburgh $52 / LIE $12,000; 730201 Bethel Park $52 / $12,000; 220401 Harrisburg $151 + $5 school district / LIE $24,500; 350901 Scranton $151 + $5 / $15,600; 400301 Conyngham Twp $5 + $5 / school district LIE $4,000; 010102 Hamilton Twp $52; 210703 Shippensburg Boro $47 + $5; 630305 Marianna Boro $10 + $5."
       }
     }
   ]
