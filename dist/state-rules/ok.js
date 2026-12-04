@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
 const OTC = 'https://oklahoma.gov/content/dam/ok/en/tax/documents/forms';
 const OLD_S = [
@@ -240,8 +240,12 @@ function computeOk(ctx, rules) {
         F['7'] = dollars(F['5'] * F['6'] / 100);
     }
     const L15 = F['7'] || 0;
-    const osc = legacyOtherStateCredit(ctx, lines['14'], Math.max(0, lines['7']));
+    // Line 16: Form 511-TX, residents only here (Form 511-NR line 19 takes it for a part-year resident).
+    const osc = ctx.residency === 'resident'
+        ? okOtherStateCredit(ctx, rules, { tax: lines['14'], income: lines['7'] })
+        : { total: 0, credited: [], lines: {}, notes: [] };
     const L16 = dollars(osc.total);
+    Object.entries(osc.lines).forEach(([k, v]) => { lines[k] = v; });
     const L17 = typedSum('17');
     lines['15'] = Math.min(L15, lines['14']);
     lines['16'] = Math.min(L16, lines['14'] - lines['15']);
@@ -322,12 +326,13 @@ function computeOk(ctx, rules) {
     const gross = pos(fed.grossIncomeCalc.result);
     if (gross <= (claimable('taxpayer') ? rules.standardDeduction.single : chartA) && lines['31'] === 0)
         notes.push(`Gross income is not over $${claimable('taxpayer') ? rules.standardDeduction.single : chartA} (Chart ${claimable('taxpayer') ? 'B' : 'A'}): an Oklahoma return is not required unless you want a refund.`);
+    osc.notes.forEach(n => notes.push(n));
     rules.provisional.forEach(n => notes.push(n));
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const refund = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const credits = [
         nonref('child_care_ctc', '15', 'Oklahoma child care / child tax credit (Schedule 511-F)', lines['15']),
-        nonref('other_states', '16', 'Credit for taxes paid to another state (Form 511-TX; generic formula until WP-M2)', lines['16']),
+        nonref('other_states', '16', 'Credit for tax paid to another state (Form 511-TX)', lines['16']),
         nonref('form_511cr', '17', 'Other credits (Form 511-CR)', lines['17']),
         refund('property_tax_relief', '24', 'Low income property tax credit (Form 538-H)', lines['24']),
         refund('sales_tax_relief', '25', `Sales tax relief credit (${S['D']} x $${rules.salesTaxRelief.perExemption})`, lines['25']),
@@ -367,7 +372,65 @@ function computeOk(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        // For another state's credit: Oklahoma AGI (line 7) and the income tax after credits (line 18).
+        creditBase: { income: Math.max(0, lines['7']), tax: lines['18'] },
     };
+}
+/** Form 511-TX line 3 percentage: no rounding is printed; kept to a hundredth of a percent, as this module's other percentages (own reading). */
+function okPct(a, b) {
+    if (a <= 0)
+        return 0;
+    if (b <= 0)
+        return 1;
+    return Math.min(1, Math.round(a / b * 10000) / 10000);
+}
+/**
+ * Form 511-TX, Credit for Tax Paid to Another State (2024, 2025 and 2026 forms; 68 O.S. 2357(B)(1), Rule
+ * 710:50-15-72), one per state. Read 2026-12-04:
+ * - Line 1: "Income for personal services taxed by both the other state and also Oklahoma": wages, salaries,
+ *   commissions and other pay for personal services, and gambling winnings; for a part-year resident only what is in
+ *   the "Oklahoma Amount" column. Here: wages and gambling winnings received while an Oklahoma resident and sourced to
+ *   the other state.
+ * - Line 2: Oklahoma AGI (Form 511 line 7, Form 511-NR line 6). Line 3 = line 1 / line 2, at most 100%.
+ * - Line 4: Oklahoma income tax (Form 511 line 14, Form 511-NR line 18; 2024 line 19). Line 5 = line 4 x line 3.
+ * - Line 6: the other state's tax "attributable to the income from personal services reported on line 1": line 1 / total
+ *   income from the other state x the other state's total tax (worked examples: 5,000 / 20,000 x 546 = 137; 22,500 /
+ *   30,000 x 754 = 566). Line 7: the lesser of lines 5 and 6. Nonresidents do not qualify.
+ */
+export function okOtherStateCredit(ctx, rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const W = {};
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const s = sourcedWhileResident(ctx, r);
+        const l1 = Math.max(0, dollars(Math.min(base.income > 0 ? base.income : Infinity, (s['1z'] || 0) + (s['s1-8b'] || 0))));
+        if (l1 <= 0)
+            return;
+        const p = `TX-${r.state}`;
+        const l2 = Math.max(0, dollars(home.income));
+        const l3 = okPct(l1, l2);
+        const l4 = Math.max(0, dollars(home.tax));
+        const l5 = dollars(l4 * l3);
+        const otherTax = dollars(base.tax);
+        const l6 = base.income > 0 ? Math.min(otherTax, dollars(l1 * base.tax / base.income)) : otherTax;
+        const l7 = Math.min(l5, l6);
+        W[`${p}-1`] = l1;
+        W[`${p}-2`] = l2;
+        W[`${p}-3-x10000`] = Math.round(l3 * 10000);
+        W[`${p}-4`] = l4;
+        W[`${p}-5`] = l5;
+        W[`${p}-6`] = l6;
+        W[`${p}-7`] = l7;
+        out.total += l7;
+        out.credited.push({ fromState: r.state, sourceTaxPaid: otherTax, homeAttributableTax: l5, creditAllowed: l7 });
+    });
+    if (!out.credited.length)
+        return out;
+    out.lines = W;
+    out.notes.push('Form 511-TX (one per state): line 1 is the pay for personal services (wages, and gambling winnings) received while an Oklahoma resident and taxed by the other state; line 6 is the other state\'s tax, as this app figures that return, times line 1 over the income that state taxed. Interest, dividends, rents, royalties and retirement income do not qualify. Provide a complete copy of each other state\'s return with its W-2s. No credit if you claimed one for the same income on the other state\'s return.');
+    return out;
 }
 /**
  * Part-year resident return (WP-M1): Form 511-NR with Schedules 511-NR-1 (income allocation), 511-NR-A (additions),
@@ -385,7 +448,9 @@ function computeOk(ctx, rules) {
  */
 function computeOkPartYear(ctx, rules) {
     const R = computeOk(ctx, rules);
-    const py = ctx.partYear;
+    // WP-M2: the same form for a nonresident, with the Oklahoma Amount column holding Oklahoma-source income only.
+    const nr = ctx.residency === 'nonresident';
+    const py = nr ? ctx.nonresident : ctx.partYear;
     if (!py)
         return R;
     const r = R.lines;
@@ -500,8 +565,12 @@ function computeOkPartYear(ctx, rules) {
     const share = pct(K['6'], K['7']);
     K['17-x10000'] = Math.round(share * 10000);
     K['18'] = dollars(K['16'] * share);
-    K['19'] = 0;
-    K['20'] = Math.min(typedSum('17'), K['18']);
+    // Line 19: Form 511-TX for a part-year resident (personal service income in the Oklahoma Amount column taxed by
+    // another state); "Nonresident taxpayers do not qualify for this credit".
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] }
+        : okOtherStateCredit(ctx, rules, { tax: K['18'], income: K['6'] });
+    K['19'] = Math.min(dollars(osc.total), K['18']);
+    K['20'] = Math.min(typedSum('17'), K['18'] - K['19']);
     K['21'] = Math.max(0, K['18'] - K['19'] - K['20']);
     const ut = panelRows(ctx, 'ok-use-tax')[0];
     let useTax = 0;
@@ -552,12 +621,18 @@ function computeOkPartYear(ctx, rules) {
     if (year === 2024)
         lines['8'] = K['7'];
     const prefixed = (p, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`${p}-${k}`, v]));
-    Object.assign(lines, prefixed('NR1', S1), prefixed('NRA', SA), prefixed('NRB', SB), prefixed('NRE', SE), prefixed('NRF', SF), Object.fromEntries(Object.entries(r).filter(([k]) => /^(D-|G-|F-total$|Fa$|Fb$|Fc$|10-itemized$)/.test(k))));
-    notes.push(`Part-year resident (${py.label}): Form 511-NR. The tax is figured on income from all sources as if you were a full-year resident, then multiplied by Oklahoma AGI over AGI from all sources (line ${ln('17')}: ${(share * 100).toFixed(2)}%).`);
-    notes.push('Oklahoma taxes the income you received while a resident and Oklahoma-source income received while a nonresident, less income from real or tangible property, business activities and sales of real property outside Oklahoma. Income without its own state was split by days of residence, which is only an approximation: assign each income item to the period it was received in for the Oklahoma column of Schedule 511-NR-1.');
+    Object.assign(lines, prefixed('NR1', S1), prefixed('NRA', SA), prefixed('NRB', SB), prefixed('NRE', SE), prefixed('NRF', SF), Object.fromEntries(Object.entries(r).filter(([k]) => /^(D-|G-|F-total$|Fa$|Fb$|Fc$|10-itemized$)/.test(k))), osc.lines);
+    if (nr)
+        notes.push(`Nonresident: Form 511-NR. The tax is figured on income from all sources as if you were a full-year resident, then multiplied by Oklahoma-source AGI over AGI from all sources (line ${ln('17')}: ${(share * 100).toFixed(2)}%). Nonresidents do not qualify for the credit for tax paid to another state; claim it at home.`);
+    else
+        notes.push(`Part-year resident (${py.label}): Form 511-NR. The tax is figured on income from all sources as if you were a full-year resident, then multiplied by Oklahoma AGI over AGI from all sources (line ${ln('17')}: ${(share * 100).toFixed(2)}%).`);
+    if (!nr)
+        notes.push('Oklahoma taxes the income you received while a resident and Oklahoma-source income received while a nonresident, less income from real or tangible property, business activities and sales of real property outside Oklahoma. Income without its own state was split by days of residence, which is only an approximation: assign each income item to the period it was received in for the Oklahoma column of Schedule 511-NR-1.');
+    else
+        notes.push('The Oklahoma Amount column holds the income sourced to Oklahoma: wages on an Oklahoma W-2 state line, Oklahoma rental property and income you assigned to Oklahoma. Active duty military pay of a nonresident (Schedule 511-NR-B line 12) and income protected by the Military Spouses Residency Relief Act should not be tagged to Oklahoma.');
     if (r['4'] > 0)
         notes.push(`You entered $${r['4']} of out-of-state business or property income (resident Form 511 line 4). Form 511-NR has no such line: assign that income to the other state so it stays out of the Oklahoma column.`);
-    notes.push(`The credit for tax paid to another state (line ${ln('19')}, Form 511-TX) is not figured yet (WP-M2).`);
+    osc.notes.forEach(n => notes.push(n));
     const dropped = [r['24'] ? 'the low income property tax credit (Form 538-H)' : '', r['26'] ? 'the natural disaster credit (Form 576)' : ''].filter(Boolean);
     if (dropped.length)
         notes.push(`Form 511-NR has no line for ${dropped.join(' or ')}: left out.`);
@@ -568,6 +643,7 @@ function computeOkPartYear(ctx, rules) {
     const nonref = (id, line, label, amount) => ({ id, line: ln(line), label, amount, refundable: false });
     const refund = (id, line, label, amount) => ({ id, line: ln(line), label, amount, refundable: true });
     const credits = [
+        nonref('other_states', '19', 'Credit for tax paid to another state (Form 511-TX)', K['19']),
         nonref('form_511cr', '20', 'Other credits (Form 511-CR)', K['20']),
         refund('form578', '27', 'Credit from Form 578', K['27']),
         refund('eic', '28', 'Oklahoma earned income credit (Schedule 511-NR-F)', K['28']),
@@ -582,7 +658,7 @@ function computeOkPartYear(ctx, rules) {
         step('8', 'Adjustments (Schedule 511-NR-C)'), step('12', `Deductions and exemptions (${r['10-itemized'] ? 'itemized' : 'standard'}, ${r['F-total']} x $${rules.exemption})`),
         step('13', 'Taxable income (all sources)'), step('14', 'Tax on all income'), step('15', 'Child care / child tax credit'),
         step('16', 'Tax base'), { line: ln('17'), label: 'Oklahoma percentage (%)', amount: Math.round(share * 10000) / 100 },
-        step('18', 'Oklahoma income tax'), step('20', 'Other credits (Form 511-CR)'), step('22', 'Use tax'), step('23', 'Balance'),
+        step('18', 'Oklahoma income tax'), step('19', 'Credit for tax paid to another state (Form 511-TX)'), step('20', 'Other credits (Form 511-CR)'), step('22', 'Use tax'), step('23', 'Balance'),
         step('24', 'Oklahoma withholding'), step('28', 'Earned income credit'), step('33', 'Total payments and credits'),
         step('34', 'Overpayment'), step('38', 'Refund'), step('39', 'Tax due'),
     ];
@@ -601,6 +677,9 @@ function computeOkPartYear(ctx, rules) {
         lines,
         steps,
         notes,
+        creditedStates: osc.credited,
+        // For another state's credit: Oklahoma AGI (line 6) and the Oklahoma income tax after credits (line 21).
+        creditBase: { income: Math.max(0, K['6']), tax: K['21'] },
     };
 }
 const TYPED_LINES = [
@@ -724,6 +803,9 @@ export const OK = {
     years: OK_RULES,
     computeResident: computeOk,
     partYear: { method: 'income_ratio', form: 'Form 511-NR (part-year resident)', compute: computeOkPartYear },
+    // WP-M2: Form 511-NR for a nonresident (Oklahoma-source income in the Oklahoma Amount column), and Form 511-TX.
+    nonresident: { method: 'income_ratio', form: 'Form 511-NR (nonresident)', compute: computeOkPartYear },
+    otherStateCredit: { form: 'Form 511-TX', compute: okOtherStateCredit },
     // Pre-M2: Oklahoma-source income less the standard deduction, from the year's table (the old table used the 2024
     // single brackets for every year, doubled for joint filers and x1.4 for head of household).
     legacyNonresidentTax: (sourced, status, rules) => {

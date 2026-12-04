@@ -214,18 +214,20 @@
     {
       "id": "AR.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states (AR1000TC)",
-      "form": "AR1000TC",
-      "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "title": "Other State Tax Credit (AR1000TC line 2): lesser of the other states' tax and the Arkansas tax on that income (Steps 1-3)",
+      "form": "AR1000TC line 2; AR1000F / AR1000NR line 36",
+      "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['33'], Math.max(0, agi));",
-      "gap": "AR1000TC line 2 uses the old generic ratio until WP-M2. Arkansas allows the lesser of the other state's tax and the Arkansas tax on that income figured by recomputing the AR1000F without it (Steps 1-3); the Mississippi gambling winnings tax does not qualify.",
+      "engineAnchor": "export function arOtherStateCredit(ctx: StateContext, rules: ArYearRules, home: ArCreditHome): OtherStateCreditResult {",
+      "gap": "AR1000TC line 2 is figured for residents and part-year residents (2024, 2025; 2026 on the 2025 instructions): the lesser of the other states' tax (as this app figures those returns) and Step 3 = Step 1 Total Tax (line 33) less Step 2, the AR1000F redone with the same status and table with the other states' income removed. Remaining: Step 2 removes from each Arkansas income line the share of its federal line sourced to the other states while an Arkansas resident (per spouse in proportion for status 4), and does not redo deductions linked to that income (the instructions' example: other states' gambling losses) or AR1000ADJ adjustments; for a part-year resident each other state's tax is counted on the income received while an Arkansas resident (own reading); the credit for an S corporation's tax paid to a state that does not recognize S status, and the exclusion of Mississippi's gambling winnings tax, rely on the user not tagging those amounts.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
-        "finding": "AR1000TC line 2: lesser of the other state's actual tax and the other states' taxable income taxed at Arkansas rates, figured as the difference in line 33 with and without that income."
+        "finding": "Read 2026-12-04: 2025 and 2024 AR1000TC instructions (the text is in an enciphered font; read by shifting the characters). Line 2: 'Nonresidents cannot claim this credit'; 'The credit amount is the lesser of ... the actual tax liability amount from outside states, or ... the other states' taxable income taxed at Arkansas rates'; Step 1 the Total Tax of the AR1000F with everything included, Step 2 the AR1000F redone 'with all the other states' income/losses removed', Step 3 the difference; deductions linked to income may need adjusting in Step 2; attach a signed copy of the other state's return; Mississippi's gambling winnings tax does not qualify. 2025 AR1000F and AR1000NR Instructions: line 36 includes AR1000TC; for AR1000NR the credits are subtracted before the proration."
       },
-      "engineFile": "src/state-rules/ar.ts"
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json",
+      "testAnchor": "AR.2025.resident_pa_wages_ar1000tc_line2"
     },
     {
       "id": "AR.reciprocity",
@@ -234,11 +236,11 @@
       "form": "AR1000F, Texarkana exemption",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "passthrough",
-      "gap": "Arkansas has no reciprocal agreements (none listed, correct). The Texarkana exemption (AR1000ADJ line 1) is a typed amount; the residence and work-location tests are not checked. Owner: WP-M2.",
+      "gap": "Arkansas has no reciprocal agreements (`reciprocalWith` empty: the AR1000F and AR1000NR instructions list none). The Texarkana exemption (AR1000ADJ line 1) stays a typed amount, because the app has no input for its tests: a residence street address inside the city limits of Texarkana, Arkansas or Texarkana, Texas, and the income earned inside the city limits of Texarkana, Arkansas (Form AR-TX from the employer). On AR1000NR the typed amount is taken in full in column C (own reading: it is all Arkansas income). Needs new inputs from a later package.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
-        "finding": "Line 1: residents of Texarkana, Arkansas are exempt; residents of Texarkana, Texas may deduct income earned in Texarkana, Arkansas."
+        "finding": "Read 2026-12-04 (enciphered font, read by shifting the characters). Line 1: file using your street address in Texarkana, Arkansas or Texarkana, Texas; attach Form AR-TX (not required for nonwage income); a resident of Texarkana, Arkansas has a full exemption, part-year Texarkana residents only on income earned while a resident; a resident of Texarkana, Texas may deduct the income earned in the city limits of Texarkana, Arkansas. The 2025 AR1000F and AR1000NR Instructions contain no reciprocity provision."
       },
       "engineAnchor": "['1', '1 Texarkana / border city exemption']",
       "engineFile": "src/state-rules/ar.ts"
@@ -246,18 +248,20 @@
     {
       "id": "AR.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident AR1000NR: tax on total income times AR-income ratio",
-      "form": "AR1000NR, lines 38A-38D",
+      "title": "Nonresident AR1000NR: tax on all income as a full-year resident, times the Arkansas percentage (line 38C)",
+      "form": "Form AR1000NR columns A-C, lines 38A-38D",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "AR1000NR computes tax on income from all sources and multiplies it by AR AGI / total AGI (line 38C). The engine taxes only AR-source income through the brackets, which understates AR tax for nonresidents with other income, and it omits the personal tax credits.",
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form AR1000NR (nonresident)', compute: computeArPartYear },",
+      "gap": "Form AR1000NR for nonresidents is figured with the part-year computation (`computeArPartYear`, nonresident flag) for 2024 and 2025 (2026 on the module's provisional figures): columns A and B as a full-year resident down to the net tax after credits (line 38), column C the Arkansas-source part of each Arkansas income line from the sourcing split, line 38C to six places at most 100%, line 38D. Remaining: column C of each line is the line times the Arkansas part of the federal income it is built from, so exempt amounts and AR1000ADJ adjustments follow that split (the Texarkana exemption is taken in full); income other than W-2 wages and rentals is Arkansas income only when assigned to Arkansas; Act 1019 of 2021 (a nonresident's pay taxed only for days physically in Arkansas) relies on the W-2 Arkansas state line; the filing status and table choice minimize the full-year net tax, not the apportioned one.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-04",
         "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-        "finding": "Lines 38A-38D: divide AR AGI by total AGI to get the apportionment percentage (max 100%) and multiply the tax by it."
+        "finding": "Read 2026-12-04: 2025 and 2024 AR1000F and AR1000NR Instructions. 'Nonresidents who received any gross income from Arkansas sources must file' AR1000NR; 'Complete column A (and column B if using Filing Status 4) of the AR1000NR as if you were a full year resident. List all of your income from all sources'; column C 'the total combined income (of both spouses) derived from Arkansas sources and/or received as Arkansas residents'; 'After all allowable tax credits have been subtracted from the total tax, prorate the remaining balance' (lines 38A-38D, six places, not over 100%). Remote Work (Act 1019 of 2021): a nonresident 'is only taxed on the amount of income while physically located inside Arkansas'. AR1000TC line 2: 'Nonresidents cannot claim this credit on their Arkansas return.'"
       },
-      "engineFile": "src/state-rules/ar.ts"
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json",
+      "testAnchor": "AR.2025.nonresident_tx_ar1000nr"
     },
     {
       "id": "AR.part_year",
@@ -266,7 +270,7 @@
       "form": "Form AR1000NR lines 7-52C, column C and lines 38A-38D",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "gap": "Form AR1000NR for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 AR1000NR is not published): columns A and B as a full-year resident down to the net tax (line 38), column C from the residency split, line 38C (six places, at most 100%) and the apportioned tax (line 38D). Remaining: Arkansas taxes income received as a resident, so items not assigned to a period are split by days (approximation); column C of each Arkansas line is the line times the Arkansas part of the federal income it is built from, so exempt amounts (U.S. interest, the $6,000 retirement exemption, military pay) and AR1000ADJ adjustments follow that split instead of being sourced item by item; the filing status and table choice minimize the full-year net tax, not the apportioned one; the Other State Tax Credit (AR1000TC line 2) is left out for part-year residents (WP-M2); nonresident returns are WP-M2.",
+      "gap": "Form AR1000NR for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 AR1000NR is not published): columns A and B as a full-year resident down to the net tax (line 38), column C from the residency split, line 38C (six places, at most 100%) and the apportioned tax (line 38D). Remaining: Arkansas taxes income received as a resident, so items not assigned to a period are split by days (approximation); column C of each Arkansas line is the line times the Arkansas part of the federal income it is built from, so exempt amounts (U.S. interest, the $6,000 retirement exemption, military pay) and AR1000ADJ adjustments follow that split instead of being sourced item by item; the filing status and table choice minimize the full-year net tax, not the apportioned one; the Other State Tax Credit (AR1000TC line 2) is taken on columns A and B before line 38 is apportioned, with each other state's tax counted on the income received while an Arkansas resident (own reading; see AR.credit_other_states).",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",

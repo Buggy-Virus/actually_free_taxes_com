@@ -1412,6 +1412,299 @@
         "stateReturnsCalc.NE.lines.35": 152,
         "stateReturnsCalc.NE.refund": 409
       }
+    },
+    {
+      "id": "NE.2025.nonresident_tx_schedule_iii",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Form 1040N 2025 with Nebraska Schedule III, nonresident (booklet: nonresidents must complete Schedule III; line 1 income derived from Nebraska sources; line 4 'calculate the ratio to six decimal places and then round to five'; 'Nonresidents are not allowed any credits on the line 6'). Single Texas resident all year: W-2s 40,000 Nebraska (1,500 withheld) + 30,000 Texas, interest 3,650. Lines 1-14 as a full-year resident (the same figures as NE.2025.part_year_single_move_out): line 5 = 73,650; line 6 = 8,600; line 14 = 65,050. Schedule III: line 1 = 40,000 (interest of a nonresident is not Nebraska source); line 2 = 0; line 3 = 40,000; line 4 = 40,000 / 73,650 = .5431093, six decimals .543109, five .54311; line 6a = 1,543.28 + 5.20% x 26,180 = 2,904.64 = 2,905 = line 6; line 7 = 171; line 8 = 2,734; line 9 = 2,734 x .54311 = 1,484.86 = 1,485 = Form 1040N line 15 = line 35. Withholding 1,500: refund 15.",
+      "covers": [
+        "NE.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.residentStatus": "non_resident",
+        "stateReturnsCalc.NE.lines.14": 65050,
+        "stateReturnsCalc.NE.lines.III-1": 40000,
+        "stateReturnsCalc.NE.lines.III-4-x100000": 54311,
+        "stateReturnsCalc.NE.lines.III-6": 2905,
+        "stateReturnsCalc.NE.lines.III-8": 2734,
+        "stateReturnsCalc.NE.lines.15": 1485,
+        "stateReturnsCalc.NE.lines.35": 1485,
+        "stateReturnsCalc.NE.totalTax": 1485,
+        "stateReturnsCalc.NE.refund": 15
+      }
+    },
+    {
+      "id": "NE.2024.nonresident_mfj_tx_schedule_iii",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Form 1040N 2024 with Nebraska Schedule III, nonresidents married filing jointly. Texas residents all year: W-2s 50,000 Texas + 32,000 Nebraska (1,000 withheld), interest 3,660. Lines 1-14 as full-year residents (the same figures as NE.2024.part_year_mfj_move_in): line 5 = 85,660; line 6 = 16,700; line 14 = 68,960. Schedule III: line 1 = 32,000; line 3 = 32,000; line 4 = 32,000 / 85,660 = .3735700, .37357; line 6a = 1,559.48 + 5.01% x 22,200 = 2,671.70 = 2,672; line 7 = 2 x 166 = 332; line 8 = 2,340; line 9 = 2,340 x .37357 = 874.15 = 874 = line 15 = line 33. Withholding 1,000: refund 126.",
+      "covers": [
+        "NE.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 32000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 32000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.residentStatus": "non_resident",
+        "stateReturnsCalc.NE.lines.14": 68960,
+        "stateReturnsCalc.NE.lines.III-1": 32000,
+        "stateReturnsCalc.NE.lines.III-4-x100000": 37357,
+        "stateReturnsCalc.NE.lines.III-7": 332,
+        "stateReturnsCalc.NE.lines.15": 874,
+        "stateReturnsCalc.NE.lines.33": 874,
+        "stateReturnsCalc.NE.totalTax": 874,
+        "stateReturnsCalc.NE.refund": 126
+      }
+    },
+    {
+      "id": "NE.2025.resident_pa_wages_schedule_ii",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Two-state case. 2025 Nebraska Schedule II and its instructions (line 3 'to six decimal places, and then round to five'; line 6 the least of lines 1, 4 and 5); 2025 PA-40 nonresident (30,000 x 3.07% = 921). Single Nebraska resident: W-2s 40,000 Nebraska (1,800 withheld) + 30,000 Pennsylvania (PA withheld 921), interest 3,650. Form 1040N: line 5 = 73,650; line 14 = 65,050; line 15 = 2,905 = line 17. Schedule II (Pennsylvania): 1 = 2,905; 2 = 30,000; 3 = 30,000 / 73,650 = .4073320, .40733; 4 = 2,905 x .40733 = 1,183.29 = 1,183; 5 = 921; 6 = 921 = line 19. Line 18 = 171; nonrefundable credits 1,092; line 35 = 1,813. Withholding 1,800: owe 13.",
+      "covers": [
+        "NE.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.NE.lines.17": 2905,
+        "stateReturnsCalc.NE.lines.II-PA-1": 2905,
+        "stateReturnsCalc.NE.lines.II-PA-2": 30000,
+        "stateReturnsCalc.NE.lines.II-PA-3-x100000": 40733,
+        "stateReturnsCalc.NE.lines.II-PA-4": 1183,
+        "stateReturnsCalc.NE.lines.II-PA-5": 921,
+        "stateReturnsCalc.NE.lines.II-PA-6": 921,
+        "stateReturnsCalc.NE.lines.19": 921,
+        "stateReturnsCalc.NE.creditForOtherStates": 921,
+        "stateReturnsCalc.NE.lines.35": 1813,
+        "stateReturnsCalc.NE.totalTax": 1813,
+        "stateReturnsCalc.NE.amountOwed": 13
+      }
+    },
+    {
+      "id": "NE.2024.resident_mfj_pa_wages_schedule_ii",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Two-state case. 2024 Nebraska Schedule II (the same lines as 2025); 2024 PA-40 nonresident (50,000 x 3.07% = 1,535). Nebraska residents married filing jointly: W-2s 50,000 Pennsylvania (PA withheld 1,535) + 32,000 Nebraska (1,000 withheld), interest 3,660. Form 1040N 2024: line 5 = 85,660; line 6 = 16,700; line 14 = 68,960; line 15 = 1,559.48 + 5.01% x 22,200 = 2,672 = line 17. Schedule II (Pennsylvania): 1 = 2,672; 2 = 50,000; 3 = 50,000 / 85,660 = .5837030, .58370; 4 = 2,672 x .5837 = 1,559.65 = 1,560; 5 = 1,535; 6 = 1,535 = line 19. Line 18 = 2 x 166 = 332; nonrefundable credits 1,867; line 33 = 805. Withholding 1,000: refund 195.",
+      "covers": [
+        "NE.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1535
+              }
+            ]
+          },
+          {
+            "box1": 32000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 32000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1535,
+        "stateReturnsCalc.NE.lines.17": 2672,
+        "stateReturnsCalc.NE.lines.II-PA-3-x100000": 58370,
+        "stateReturnsCalc.NE.lines.II-PA-4": 1560,
+        "stateReturnsCalc.NE.lines.II-PA-6": 1535,
+        "stateReturnsCalc.NE.lines.19": 1535,
+        "stateReturnsCalc.NE.lines.33": 805,
+        "stateReturnsCalc.NE.totalTax": 805,
+        "stateReturnsCalc.NE.refund": 195
+      }
+    },
+    {
+      "id": "NE.2025.part_year_pa_wages_not_taxed_elsewhere",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Two-state part-year case. 2025 booklet, Schedule III line 1: 'Partial-year residents must include all items of Nebraska income for a nonresident, plus all income earned while a Nebraska resident that is not taxed by another state'; Schedule II is for full-year residents only. 2025 PA-40 nonresident (10,000 x 3.07% = 307). Single: Nebraska January 1 - June 30 (181 of 365 days), then Texas. W-2s 30,000 Nebraska (1,000 withheld), 10,000 Pennsylvania earned on assignment while a Nebraska resident (PA withheld 307), 30,000 Texas after the move; interest 3,650. Line 5 = 73,650; line 14 = 65,050. Schedule III: line 1 = 30,000 + 1,810 (interest while a resident, by days) = 31,810, the Pennsylvania wages being taxed by Pennsylvania; line 3 = 31,810; line 4 = 31,810 / 73,650 = .4319077, six decimals .431908, five .43191; line 6a = 2,905; line 7 = 171; line 8 = 2,734; line 9 = 2,734 x .43191 = 1,180.84 = 1,181 = line 15 = line 35. Withholding 1,000: owe 181.",
+      "covers": [
+        "NE.part_year",
+        "NE.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NE",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 307
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "PA"
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 307,
+        "stateReturnsCalc.NE.residentStatus": "part_year",
+        "stateReturnsCalc.NE.lines.14": 65050,
+        "stateReturnsCalc.NE.lines.III-1-less-PA": 10000,
+        "stateReturnsCalc.NE.lines.III-1": 31810,
+        "stateReturnsCalc.NE.lines.III-4-x100000": 43191,
+        "stateReturnsCalc.NE.lines.III-8": 2734,
+        "stateReturnsCalc.NE.lines.15": 1181,
+        "stateReturnsCalc.NE.lines.19": 0,
+        "stateReturnsCalc.NE.totalTax": 1181,
+        "stateReturnsCalc.NE.amountOwed": 181
+      }
     }
   ]
 }

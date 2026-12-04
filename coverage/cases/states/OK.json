@@ -1956,6 +1956,264 @@
         "stateReturnsCalc.OK.lines.23": 898,
         "stateReturnsCalc.OK.refund": 102
       }
+    },
+    {
+      "id": "OK.2025.nonresident_tx_511nr",
+      "jurisdiction": "OK",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Form 511-NR (2025), nonresident, and its instructions (lines 16-18: 'The tax base (line 16) is prorated using the AGI from Oklahoma sources divided by the AGI from all sources'). Single Texas resident all year: Oklahoma W-2 30,000 (OK withheld 800), Texas W-2 20,000. Schedule 511-NR-1 line 1: Federal 50,000, Oklahoma 30,000. Line 6 = 30,000; line 7 = 50,000; line 10 standard deduction 6,350; line 11 one exemption 1,000; line 13 = 42,650; line 14, 2025 tax table row 42,650-42,700 (single) = 1,839 = line 16; line 17 = 30,000 / 50,000 = 60.00%; line 18 = 1,839 x 60% = 1,103.40 = 1,103 = line 21 = line 23. Line 24 withholding 800: tax due (line 39) 303.",
+      "covers": [
+        "OK.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 800
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.residentStatus": "non_resident",
+        "stateReturnsCalc.OK.lines.6": 30000,
+        "stateReturnsCalc.OK.lines.7": 50000,
+        "stateReturnsCalc.OK.lines.13": 42650,
+        "stateReturnsCalc.OK.lines.14": 1839,
+        "stateReturnsCalc.OK.lines.17-x10000": 6000,
+        "stateReturnsCalc.OK.lines.18": 1103,
+        "stateReturnsCalc.OK.lines.19": 0,
+        "stateReturnsCalc.OK.totalTax": 1103,
+        "stateReturnsCalc.OK.amountOwed": 303
+      }
+    },
+    {
+      "id": "OK.2024.nonresident_fl_mfj_511nr",
+      "jurisdiction": "OK",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-NR-Pkt-2024.pdf",
+      "sourceNote": "Form 511-NR (2024), nonresident; the 2024 form repeats line 7 as line 8, so lines 8 on are one higher than in 2025. Married filing jointly, Florida residents all year: Oklahoma W-2 40,000 (OK withheld 1,000), Florida W-2 60,000. Line 6 = 40,000; lines 7 and 8 = 100,000; line 11 standard deduction 12,700; line 12 two exemptions 2,000; line 14 = 85,300; line 15, 2024 tax table row 85,300-85,350, married filing joint column = 3,676 = line 17; line 18 = 40,000 / 100,000 = 40.00%; line 19 = 3,676 x 40% = 1,470.40 = 1,470. Withholding 1,000: tax due 470.",
+      "covers": [
+        "OK.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.residentStatus": "non_resident",
+        "stateReturnsCalc.OK.lines.6": 40000,
+        "stateReturnsCalc.OK.lines.8": 100000,
+        "stateReturnsCalc.OK.lines.14": 85300,
+        "stateReturnsCalc.OK.lines.15": 3676,
+        "stateReturnsCalc.OK.lines.18-x10000": 4000,
+        "stateReturnsCalc.OK.lines.19": 1470,
+        "stateReturnsCalc.OK.totalTax": 1470,
+        "stateReturnsCalc.OK.amountOwed": 470
+      }
+    },
+    {
+      "id": "OK.2025.resident_pa_wages_511tx",
+      "jurisdiction": "OK",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-TX-2025.pdf",
+      "sourceNote": "Two-state case. 2025 Form 511-TX lines 1-7 and instructions (line 6 formula: personal services / total income from the other state x total tax paid to the other state); 2025 Form 511 packet tax table; 2025 PA-40 (the finished Pennsylvania module's nonresident figure). Single Oklahoma resident: Oklahoma W-2 30,000 (OK withheld 900), Pennsylvania W-2 20,000 (PA withheld 614). Form 511: line 1 = line 7 = 50,000; line 10 6,350; line 11 1,000; line 13 = 42,650; line 14 tax table row 42,650-42,700 single = 1,839. Form 511-TX (Pennsylvania): line 1 = 20,000 wages; line 2 = 50,000; line 3 = 40.00%; line 4 = 1,839; line 5 = 735.60 = 736; line 6 = 20,000 / 20,000 x 614 = 614; line 7 = 614 = Form 511 line 16. Line 18 = 1,839 - 614 = 1,225. Withholding 900: tax due 325.",
+      "covers": [
+        "OK.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.OK.lines.14": 1839,
+        "stateReturnsCalc.OK.lines.TX-PA-1": 20000,
+        "stateReturnsCalc.OK.lines.TX-PA-2": 50000,
+        "stateReturnsCalc.OK.lines.TX-PA-3-x10000": 4000,
+        "stateReturnsCalc.OK.lines.TX-PA-5": 736,
+        "stateReturnsCalc.OK.lines.TX-PA-6": 614,
+        "stateReturnsCalc.OK.lines.TX-PA-7": 614,
+        "stateReturnsCalc.OK.lines.16": 614,
+        "stateReturnsCalc.OK.creditForOtherStates": 614,
+        "stateReturnsCalc.OK.lines.18": 1225,
+        "stateReturnsCalc.OK.totalTax": 1225,
+        "stateReturnsCalc.OK.amountOwed": 325
+      }
+    },
+    {
+      "id": "OK.2024.resident_pa_wages_511tx_limited",
+      "jurisdiction": "OK",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-TX-2024.pdf",
+      "sourceNote": "Two-state case where the Oklahoma limitation (line 5) is the smaller. 2024 Form 511-TX lines 1-7; 2024 tax table (Form 511-NR packet 2024, same table); 2024 PA-40 (the finished Pennsylvania module's nonresident figure). Single Oklahoma resident whose only job is in Pennsylvania: Pennsylvania W-2 30,000 (PA withheld 921). Form 511: line 7 = 30,000; line 13 = 30,000 - 6,350 - 1,000 = 22,650; line 14 tax table row 22,650-22,700 single = 889. Form 511-TX: line 1 = 30,000; line 2 = 30,000; line 3 = 100%; line 4 = 889; line 5 = 889; line 6 = 30,000 x 3.07% = 921; line 7 = 889 = line 16. Line 18 = 0.",
+      "covers": [
+        "OK.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.OK.lines.14": 889,
+        "stateReturnsCalc.OK.lines.TX-PA-3-x10000": 10000,
+        "stateReturnsCalc.OK.lines.TX-PA-5": 889,
+        "stateReturnsCalc.OK.lines.TX-PA-6": 921,
+        "stateReturnsCalc.OK.lines.TX-PA-7": 889,
+        "stateReturnsCalc.OK.lines.16": 889,
+        "stateReturnsCalc.OK.lines.18": 0,
+        "stateReturnsCalc.OK.totalTax": 0
+      }
+    },
+    {
+      "id": "OK.2025.part_year_511tx_example_2",
+      "jurisdiction": "OK",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-TX-2025.pdf",
+      "sourceNote": "Two-state part-year case built on Form 511-TX (2025) Example 2 (Beth: lived in Oklahoma until the end of September, worked all year in the other state, salary 30,000 of which 22,500 while an Oklahoma resident; line 1 = 22,500; line 6 = 22,500 / 30,000 x the other state's total tax), with Pennsylvania as the other state and without the example's Oklahoma farmland rent; Form 511-NR (2025) lines 17-19. Single; Oklahoma January 1 - September 30, 2025, Texas from October 1. Pennsylvania W-2 30,000 (PA withheld 921): 22,500 assigned to the Oklahoma period, 7,500 to the Texas period. 511-NR line 6 = 22,500; line 7 = 30,000; line 13 = 30,000 - 6,350 - 1,000 = 22,650; line 14 tax table row 22,650-22,700 single = 889 = line 16; line 17 = 22,500 / 30,000 = 75.00%; line 18 = 666.75 = 667. Form 511-TX: line 1 = 22,500; line 2 = 22,500; line 3 = 100%; line 4 = 667; line 5 = 667; line 6 = 22,500 / 30,000 x 921 (PA tax 30,000 x 3.07%) = 690.75 = 691; line 7 = 667 = 511-NR line 19. Line 21 = 0.",
+      "covers": [
+        "OK.credit_other_states",
+        "OK.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OK",
+            "from": "2025-01-01",
+            "to": "2025-09-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-10-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:0",
+            "periodId": 1,
+            "amount": 22500,
+            "state": "PA"
+          },
+          {
+            "id": 2,
+            "item": "w2:0",
+            "periodId": 2,
+            "state": "PA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.OK.lines.6": 22500,
+        "stateReturnsCalc.OK.lines.14": 889,
+        "stateReturnsCalc.OK.lines.17-x10000": 7500,
+        "stateReturnsCalc.OK.lines.18": 667,
+        "stateReturnsCalc.OK.lines.TX-PA-1": 22500,
+        "stateReturnsCalc.OK.lines.TX-PA-5": 667,
+        "stateReturnsCalc.OK.lines.TX-PA-6": 691,
+        "stateReturnsCalc.OK.lines.19": 667,
+        "stateReturnsCalc.OK.totalTax": 0
+      }
     }
   ]
 }

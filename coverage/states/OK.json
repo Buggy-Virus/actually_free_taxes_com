@@ -233,39 +233,51 @@
     {
       "id": "OK.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to another state (Form 511TX)",
-      "form": "Form 511TX",
-      "authority": "https://oklahoma.gov/tax.html",
+      "title": "Credit for tax paid to another state (Form 511-TX): personal service income taxed by both states",
+      "form": "Form 511-TX lines 1-7; Form 511 line 16, Form 511-NR line 19 (2024: 20)",
+      "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-TX-2025.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines",
-      "gap": "Line 16 (Form 511-TX) still uses the old generic formula until WP-M2 implements Oklahoma's computation on personal-service and other income taxed by the other state.",
+      "engineAnchor": "export function okOtherStateCredit(ctx: StateContext, rules: OkYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Form 511-TX is figured per state for residents (Form 511 line 16) and part-year residents (Form 511-NR line 19) for 2024, 2025 and 2026: line 1 the wages and gambling winnings received while an Oklahoma resident and sourced to the other state, line 3 = line 1 / Oklahoma AGI (at most 100%), line 5 = line 4 tax x line 3, line 6 = line 1 / the other state's income x its tax (the form's formula), line 7 the lesser. Remaining: line 3 is kept to a hundredth of a percent (no rounding printed; own reading); other pay for personal services (commissions or self-employment earnings reported outside the W-2) is not in line 1; the other state's tax and income are as this app figures that return; the rule that no credit is allowed for income credited on the other state's return relies on the engine's reverse-credit marking.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
-        "finding": "Line 16: credit for tax paid to another state on Form 511-TX for income from personal services also taxed by the other state."
+        "date": "2026-12-04",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-TX-2025.pdf",
+        "finding": "Read 2026-12-04: Form 511-TX 2025, 2024 (past-year/2024/511-TX-2024.pdf) and 2026 (individuals/current/511-TX.pdf), 68 O.S. 2357(B)(1), Rule 710:50-15-72. A separate 511-TX for each state. Line 1 'Income for personal services taxed by both the other state and also Oklahoma' (wages, salaries, commissions, other pay for personal services; gambling winnings count; not interest, dividends, refunds, unemployment, rents, royalties or retirement); line 2 Oklahoma AGI (Form 511 line 7, 511-NR line 6); line 3 = 1 / 2, not over 100%; line 4 Form 511 line 14 or 511-NR line 18 (2024: 19); line 5 = 4 x 3; line 6 = line 1 / total income from the other state x total tax paid (examples: 5,000 / 20,000 x 546 = 137; 22,500 / 30,000 x 754 = 566); line 7 the lesser, to Form 511 line 16 or 511-NR line 19 (2024: 20). Nonresidents do not qualify."
       },
-      "engineFile": "src/state-rules/ok.ts"
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.resident_pa_wages_511tx"
     },
     {
       "id": "OK.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://oklahoma.gov/tax.html",
+      "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Oklahoma has no reciprocal wage agreement with any state; the engine lists none."
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+        "finding": "Searched the full text of the 2024, 2025 and 2026 Form 511-NR packets and the 2024 Form 511 packet: no reciprocal agreement or reciprocity exemption is mentioned. The only wage exemptions for nonresidents are the Military Spouses Residency Relief Act and nonresident active duty military pay."
+      },
+      "notes": "Oklahoma has no reciprocal wage agreement with any state: the 2024, 2025 and 2026 Form 511-NR packets give no reciprocity exemption (nonresidents report all Oklahoma-source wages), and no state's module lists OK. `reciprocalWith` is empty."
     },
     {
       "id": "OK.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return Form 511-NR",
-      "form": "Form 511-NR",
-      "authority": "https://oklahoma.gov/tax.html",
+      "title": "Nonresident Form 511-NR: tax on all income as a full-year resident, times Oklahoma AGI over AGI from all sources",
+      "form": "Form 511-NR lines 1-42 (2024: 1-43), Schedules 511-NR-1, A, B, C, E, F",
+      "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "The module keeps the old approximation (Oklahoma-source income less the standard deduction, now on the year's table and column) until WP-M2. Form 511-NR figures tax on all income and multiplies by Oklahoma AGI over federal AGI; not modeled.",
-      "verified": null,
-      "engineFile": "src/state-rules/ok.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form 511-NR (nonresident)', compute: computeOkPartYear },",
+      "gap": "Form 511-NR for nonresidents is figured with the part-year computation (`computeOkPartYear`, nonresident flag) for 2024, 2025 and 2026: Oklahoma Amount column from the income sourced to Oklahoma (W-2 state lines, Oklahoma rental property, assigned items), deductions and exemptions in full, tax on all income, line 17 percentage, the child care / child tax credit and EIC prorated as the schedules say. Remaining: the line 17 and Schedule E / F percentages are kept to a hundredth of a percent (no rounding rule in the 2024, 2025 or 2026 packets; own reading); income other than W-2 wages and rentals is Oklahoma income only when assigned; typed Schedule 511-NR-A and B lines take the Oklahoma share of total income; nonresident active duty military wages (Schedule 511-NR-B line 12) and income protected by the Military Spouses Residency Relief Act are not separated (a note says not to tag them to Oklahoma).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+        "finding": "Read 2026-12-04: 2025 Form 511-NR packet, 2024 packet (past-year/2024/511-NR-Pkt-2024.pdf) and the 2026 packet (individuals/current/511-NR-Pkt.pdf). Lines 16-18: 'The tax base (line 16) is prorated using the AGI from Oklahoma sources divided by the AGI from all sources ... Divide a by b. Do not enter more than 100%' (no rounding stated in any of the three years). Schedule 511-NR-1: nonresidents enter the part 'derived from or connected with Oklahoma sources'; business income from a business carried on in Oklahoma; unemployment only while a resident. Line 19: 'Nonresident taxpayers do not qualify for this credit.' No reciprocity provision."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.nonresident_tx_511nr"
     },
     {
       "id": "OK.part_year",
@@ -274,7 +286,7 @@
       "form": "Form 511-NR lines 1-42 with Schedules 511-NR-1, A, B, C, D, E and F (2024: the same lines one higher from line 8)",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
       "status": "partial",
-      "gap": "Form 511-NR for part-year residents is figured for 2024, 2025 and 2026: Schedule 511-NR-1 from the residency split, the federal and Oklahoma columns of Schedules 511-NR-A and B (retirement exclusions on each person's Oklahoma amounts, with the $10,000 limits), adjustments, deductions and exemptions in full, tax on all income, the Schedule 511-NR-E child credit (prorated when line 7 is below line 2), line 17 (line 6 over line 7, at most 100%), the 511-CR credits, the use tax (table amount times line 17), payments, the Schedule 511-NR-F earned income credit (times line 6 over line 2). Remaining: Oklahoma taxes income received while a resident, so items not assigned to a period are split by days (approximation); income from property or business outside Oklahoma while a resident is not removed from the Oklahoma column unless assigned to the other state; typed additions and subtractions (Schedules 511-NR-A lines 2-8 and B lines 8-18) take the Oklahoma share of total income; the packets state no rounding for the line 17 and Schedule E and F percentages (kept to a hundredth of a percent, as on the module's resident schedules); the low income property tax credit (538-H), the natural disaster credit (576) and the sales tax relief credit (538-S) have no line on Form 511-NR and are left out; the credit for tax paid to another state (line 19, Form 511-TX) and nonresident returns are WP-M2.",
+      "gap": "Form 511-NR for part-year residents is figured for 2024, 2025 and 2026: Schedule 511-NR-1 from the residency split, the federal and Oklahoma columns of Schedules 511-NR-A and B (retirement exclusions on each person's Oklahoma amounts, with the $10,000 limits), adjustments, deductions and exemptions in full, tax on all income, the Schedule 511-NR-E child credit (prorated when line 7 is below line 2), line 17 (line 6 over line 7, at most 100%), the 511-CR credits, the use tax (table amount times line 17), payments, the Schedule 511-NR-F earned income credit (times line 6 over line 2). Remaining: Oklahoma taxes income received while a resident, so items not assigned to a period are split by days (approximation); income from property or business outside Oklahoma while a resident is not removed from the Oklahoma column unless assigned to the other state; typed additions and subtractions (Schedules 511-NR-A lines 2-8 and B lines 8-18) take the Oklahoma share of total income; the packets state no rounding for the line 17 and Schedule E and F percentages (kept to a hundredth of a percent, as on the module's resident schedules); the low income property tax credit (538-H), the natural disaster credit (576) and the sales tax relief credit (538-S) have no line on Form 511-NR and are left out; the credit for tax paid to another state (line 19, Form 511-TX) is figured from the wages and gambling winnings received while an Oklahoma resident and sourced to the other state (see OK.credit_other_states). The 2025 and 2026 packets (read again 2026-12-04) still give no rounding rule for the line 17 percentage.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",

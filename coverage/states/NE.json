@@ -222,14 +222,20 @@
     {
       "id": "NE.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to another state (Schedule II)",
-      "form": "Nebraska Schedule II; Form 1040N, line 21",
+      "title": "Credit for tax paid to another state (Schedule II, full-year residents)",
+      "form": "Nebraska Schedule II lines 1-6; Form 1040N line 19",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['17'],",
-      "gap": "Line 19 uses the generic pre-M2 formula. Schedule II (Nebraska tax x income from the other state / Nebraska AGI, limited to the tax paid there) is WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/ne.ts"
+      "engineAnchor": "export function neScheduleII(ctx: StateContext, rules: NeYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Schedule II is figured per state for full-year residents for 2024, 2025 and 2026: line 1 Form 1040N line 17, line 2 the AGI derived from the other state, line 3 = line 2 / (line 5 + line 12 - line 13) to six decimals then five, line 4 = 1 x 3, line 5 the other state's tax, line 6 the least, the total limited to line 17. Partial-year residents get no Schedule II: the resident-period income taxed by another state is left out of Schedule III line 1 (see NE.part_year). Remaining: line 2 is the AGI-level income received while a resident and sourced to that state, at most the income that state's return taxed (the DOR Conversion Chart, a web page naming the line of each state's return to use, was not read); line 5 is the other state's tax as this app figures that return; the political subdivision taxes of the other state, S corporation / LLC income on Schedule I line 23 and the Special Conversion Chart for dual residents are not figured; no credit for foreign taxes (as the law says).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "Read 2026-12-04: 2025 booklet (line 19 and Nebraska Schedule II Instructions, p. 29), 2024 booklet (the same instructions, Schedule II to line 19) and the 2026 schedules (the same Schedule II lines). 'Full-year Nebraska residents ... must complete Nebraska Schedule II. Partial-year residents must use Nebraska Schedule III.' A separate Schedule II for each state; the total cannot exceed the Nebraska tax; line 2 the AGI or gross income from that state as shown on its return, not income left out of federal AGI after Nebraska adjustments; line 3 'to six decimal places, and then round to five decimals'; line 5 the tax due and paid, not withholding; line 6 the least of lines 1, 4 and 5. Schedule III line 1: partial-year residents include 'all income earned while a Nebraska resident that is not taxed by another state'."
+      },
+      "engineFile": "src/state-rules/ne.ts",
+      "testFile": "coverage/cases/states/NE.json",
+      "testAnchor": "NE.2025.resident_pa_wages_schedule_ii"
     },
     {
       "id": "NE.reciprocity",
@@ -237,24 +243,30 @@
       "title": "No reciprocal agreements",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "not_applicable",
-      "notes": "Nebraska has no reciprocal wage agreement with any state; the engine's NE rule correctly lists none.",
+      "notes": "Nebraska has no reciprocal wage agreement with any state: nonresidents report all Nebraska-source income on Schedule III, and residents take Schedule II for tax paid to other states. `reciprocalWith` is empty and no module lists NE.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
-        "finding": "No reciprocal agreement; credit for tax paid to another state on Schedule II."
+        "finding": "Searched the full text of the 2025 and 2024 Individual Income Tax Booklets (forms and instructions): no reciprocal agreement or reciprocity exemption is mentioned; the only nonresident wage exceptions are nonresident servicemember pay (Schedule I line 24) and the pay of a nonresident servicemember's spouse under the SCRA."
       }
     },
     {
       "id": "NE.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident and partial-year returns (Schedule III)",
-      "form": "Nebraska Schedule III",
+      "title": "Nonresident return (Form 1040N with Schedule III)",
+      "form": "Form 1040N lines 1-14; Nebraska Schedule III lines 1-10",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Schedule III computes tax on all income as a resident and multiplies by NE-source AGI / total AGI, and prorates the personal exemption credit. The engine taxes NE-source income directly after a full standard deduction, which understates tax, and gives no exemption credit.",
-      "verified": null,
-      "engineFile": "src/state-rules/ne.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form 1040N with Nebraska Schedule III (nonresident)', compute: computeNePartYear },",
+      "gap": "A nonresident's Form 1040N with Schedule III is figured with the part-year computation (`computeNePartYear`, nonresident flag) for 2024, 2025 and 2026: lines 1-14 on all income, Schedule III line 1 the income from Nebraska sources, line 2 the adjustments by the share of the income they relate to, line 4 to six decimals then five (at most 1.00000), line 6 the tax with no credits ('Nonresidents are not allowed any credits on the line 6'), line 7 the personal exemption credit, line 9 = line 8 x ratio, line 10 other tax x ratio; no earned income credit and no Form 2441N refundable child care credit (full-year and partial-year residents only). Remaining: only W-2 Nebraska wages, Nebraska rental property and items assigned to Nebraska are Nebraska source; line 1 takes income 'as they were stated on the federal return' (the 2025 and 2026 instructions still say so: Schedule I subtractions such as U.S. obligation interest stay in line 1, my literal reading); nonresident servicemember pay (Schedule I line 24) and a nonresident servicemember's spouse's pay are not separated (a note says not to tag them to Nebraska); typed nonrefundable credits taken as entered.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "Read 2026-12-04: 2025 and 2024 Individual Income Tax Booklets and the 2026 schedules (tax-forms/2026/f_1040n_schs.pdf). 'Nonresidents and partial-year residents must complete and attach Form 1040N, Schedule III, even if all income is earned in Nebraska'; Schedule III line 1 'Enter the total of all income from Nebraska sources. Include all sources and amounts of income and deductions, as they were stated on the federal return'; line 4 six decimals then five, not over 100%; 'Nonresidents are not allowed any credits on the line 6, Schedule III calculation'; line 7 the personal exemption credit; 'Nonresidents cannot claim the Nebraska earned income credit'; the Form 2441N refundable credit is for full-year or partial-year residents; the elderly or disabled credit and the nonrefundable child care credit are not for nonresidents."
+      },
+      "engineFile": "src/state-rules/ne.ts",
+      "testFile": "coverage/cases/states/NE.json",
+      "testAnchor": "NE.2025.nonresident_tx_schedule_iii"
     },
     {
       "id": "NE.part_year",
@@ -263,7 +275,7 @@
       "form": "Nebraska Schedule III lines 1-12; Form 1040N lines 15, 16, 18-23, 44; Form 2441N line 12",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "partial",
-      "gap": "Schedule III is figured for partial-year residents for 2024, 2025 and 2026 (2026 with the final 2026 Schedule III, the same lines, exemption credit $176): Form 1040N lines 1-14 as for a resident; line 1 = all income of the resident period plus Nebraska-source income of the nonresident period from the residency split (W-2 state lines; other items by days unless assigned) plus the Form NFC addback; line 2 adjustments (IRA by wages and self-employment income, SEP and self-employment tax and health insurance by self-employment income, HSA and student loan interest by line 1 over the line 4 denominator, the rest by the line 1 share of total income); line 4 = line 3 / (line 5 + line 12 - line 13) to six decimals then five, capped at 1; line 6 = tax on line 14 less the elderly and nonrefundable child care credits; line 7 exemption credit; line 9 = line 8 x ratio = line 15; line 10 other tax x ratio; line 12 EIC x ratio = line 44; Form 2441N line 12 = line 11 x ratio; lines 18-20 and 23 zero; Federal Tax Liability Worksheet kept. Remaining: line 1 is income 'as stated on the federal return', so Schedule I subtractions (U.S. obligation interest, Social Security, military retirement) of the resident period stay in line 1 and leave only the denominator (my literal reading; the Department may expect otherwise); the 'directly related' adjustments (educator, business, moving into Nebraska, penalty, alimony) are not separated and take the line 1 share; 2026 adoption credit at the resident amount (2026 booklet not published); the joint-return rule when one spouse is a full-year resident is a note only; nonresident returns are WP-M2.",
+      "gap": "Schedule III is figured for partial-year residents for 2024, 2025 and 2026 (2026 with the final 2026 Schedule III, the same lines, exemption credit $176): Form 1040N lines 1-14 as for a resident; line 1 = all income of the resident period plus Nebraska-source income of the nonresident period from the residency split (W-2 state lines; other items by days unless assigned) plus the Form NFC addback, less the resident-period income sourced to another state that taxed it, at most the income that state taxed ('all income earned while a Nebraska resident that is not taxed by another state'; Schedule II is for full-year residents only); line 2 adjustments (IRA by wages and self-employment income, SEP and self-employment tax and health insurance by self-employment income, HSA and student loan interest by line 1 over the line 4 denominator, the rest by the line 1 share of total income); line 4 = line 3 / (line 5 + line 12 - line 13) to six decimals then five, capped at 1; line 6 = tax on line 14 less the elderly and nonrefundable child care credits; line 7 exemption credit; line 9 = line 8 x ratio = line 15; line 10 other tax x ratio; line 12 EIC x ratio = line 44; Form 2441N line 12 = line 11 x ratio; lines 18-20 and 23 zero; Federal Tax Liability Worksheet kept. Remaining: line 1 is income 'as stated on the federal return', so Schedule I subtractions (U.S. obligation interest, Social Security, military retirement) of the resident period stay in line 1 and leave only the denominator (my literal reading; the Department may expect otherwise); the 'directly related' adjustments (educator, business, moving into Nebraska, penalty, alimony) are not separated and take the line 1 share; 2026 adoption credit at the resident amount (2026 booklet not published); the joint-return rule when one spouse is a full-year resident is a note only; 'taxed by another state' is read as income sourced to a state whose return (as this app figures it) shows tax and does not itself credit Nebraska's tax.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
