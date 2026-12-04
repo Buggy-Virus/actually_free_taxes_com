@@ -281,7 +281,9 @@ function computePa(ctx, rules) {
     // class shares from the nonresident split. Compensation of a resident of a reciprocal state is not PA income.
     const nr = ctx.residency === 'nonresident';
     const py = ctx.residency === 'part_year' ? ctx.partYear : nr ? ctx.nonresident : undefined;
-    const reciprocalWages = nr && !!ctx.nonresident?.reciprocalWages;
+    // The wages a reciprocal agreement with the home state exempts, as the engine hands them over (the W-2s with a PA line).
+    const reciprocalExempt = nr ? num(ctx.nonresident?.reciprocalExemptWages) : 0;
+    const reciprocalWages = reciprocalExempt > 0;
     const w2Comp = { taxpayer: 0, spouse: 0 };
     let w2LeftOut = 0; // part-year: W-2 compensation left out of PA income (Schedule SP line 6)
     // ---- Line 1a: compensation. A W-2 with a PA state line: box 16 (booklet p. 10, "The amount your employer reports in
@@ -478,7 +480,7 @@ function computePa(ctx, rules) {
         people.forEach(p => paPartYearShare(c[p], w2Comp[p], py));
         nonPaIncome = Math.max(0, dollars(full + w2LeftOut - people.reduce((t, p) => t + classTotal(c[p]), 0)));
         if (nr)
-            notes.push(`Nonresident: only PA-source income is taxed (compensation for work in Pennsylvania, business, rents and gains from property in Pennsylvania, PA gambling winnings); interest and dividends are not PA income of a nonresident unless from a PA business. Each class keeps the PA-source part of the matching federal lines; assign items to Pennsylvania to change it.${reciprocalWages ? ' Compensation is left out under the reciprocal agreement with your home state (booklet p. 11): it covers compensation only, not other income.' : ''}`);
+            notes.push(`Nonresident: only PA-source income is taxed (compensation for work in Pennsylvania, business, rents and gains from property in Pennsylvania, PA gambling winnings); interest and dividends are not PA income of a nonresident unless from a PA business. Each class keeps the PA-source part of the matching federal lines; assign items to Pennsylvania to change it.${reciprocalWages ? ` Compensation ($${Math.round(reciprocalExempt).toLocaleString('en-US')}) is left out under the reciprocal agreement with your home state (booklet p. 11): it covers compensation only, not other income.` : ''}`);
         else
             notes.push(`Part-year resident (Pennsylvania ${py.label}): only income received while a PA resident, and PA-source income while not, is taxed. Interest, dividends, gains, business, rents, estate and gambling income keep the PA part of the matching federal lines (by the residency split); assign items to a period to change it.`);
     }
@@ -1009,7 +1011,8 @@ const GL_CLASSES = [
  * line 2, per class: column A the PA amount of the income the other state taxed (the income split's part of that class
  * received while a PA resident and sourced to the other state, at most the class on the PA-40), column B the same
  * income as the other state taxed it, column C the lesser (a loss counts as zero). Interest and dividends get no credit
- * (no commercial domicile rule is offered). Line 3 = total of column C; line 4c the other state's tax; Section III when
+ * (no commercial domicile rule is offered). Compensation the other state exempts under a reciprocal agreement (the
+ * engine's `reciprocalExemptWages` on its return) is left out of line 2c: that state did not tax it. Line 3 = total of column C; line 4c the other state's tax; Section III when
  * column B (at least the income that state taxed) is more than line 3: 4d = 4c x (1 - line 3 / column B, six places);
  * line 5 = line 3 x 3.07%; line 6 the lesser of 4e and 5.
  */
@@ -1019,7 +1022,10 @@ function paOtherStateCredit(ctx, rules, _home, paClasses = {}) {
         return out;
     creditableReturns(ctx).forEach(r => {
         const base = otherStateBase(r);
-        const src = sourcedWhileResident(ctx, r);
+        const src = { ...sourcedWhileResident(ctx, r) };
+        const exempt = num(r.reciprocalExemptWages);
+        if (exempt > 0 && src['1z'])
+            src['1z'] = Math.max(0, src['1z'] - exempt);
         const k = `GL-${r.state}-`;
         let l3 = 0;
         let colB = 0;

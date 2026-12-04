@@ -2934,6 +2934,9 @@ federal) {
                     nonResidentReturns.push(reciprocityReturn(stateWages));
                 else
                     nonResidentReturns.push(runModuleReturn(nrModule, { ...ctx, nonresident: info }));
+                // The exempt wages, for the home state's credit (the module was handed them as ctx.nonresident.reciprocalExemptWages).
+                if (info.reciprocalExemptWages > 0)
+                    nonResidentReturns[nonResidentReturns.length - 1].reciprocalExemptWages = info.reciprocalExemptWages;
             }
             else if (recipHome && raw.rentalNet <= 0 && raw.other1099 <= 0 && rulesForYear(nrModule, ctx.year)) {
                 nonResidentReturns.push(reciprocityReturn(stateWages));

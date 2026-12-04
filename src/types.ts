@@ -1167,6 +1167,12 @@ export interface StateReturnCalculation extends CalculationResult {
   reverseCreditFor?: string;
   /** WP-M2: the nonresident return is the old approximation (the state has no nonresident method yet). */
   nonresidentApproximation?: boolean;
+  /**
+   * WP-M2: on a nonresident return, the wages sourced to this state that a reciprocal agreement with the filer's home
+   * state exempts (the income split's line '1z' part, scaled to the federal line). This state did not tax them, so a home
+   * state's credit leaves them out of the income taxed by both states. Missing when there is no reciprocity.
+   */
+  reciprocalExemptWages?: number;
   stateTaxLiability: number;
   localTaxLiability: number;
   stateWithholding: number;

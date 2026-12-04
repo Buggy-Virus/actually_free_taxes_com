@@ -3226,6 +3226,8 @@ export function calculateStateReturnsAndUnifiedSummary(
         const other = Object.entries(info.lines).filter(([k]) => !['9', '11', 'adj', '1z'].includes(k)).some(([, l]) => Math.abs(l.state) >= 0.5);
         if (recipHome && !other) nonResidentReturns.push(reciprocityReturn(stateWages));
         else nonResidentReturns.push(runModuleReturn(nrModule, { ...ctx, nonresident: info }));
+        // The exempt wages, for the home state's credit (the module was handed them as ctx.nonresident.reciprocalExemptWages).
+        if (info.reciprocalExemptWages > 0) nonResidentReturns[nonResidentReturns.length - 1].reciprocalExemptWages = info.reciprocalExemptWages;
       } else if (recipHome && raw.rentalNet <= 0 && raw.other1099 <= 0 && rulesForYear(nrModule, ctx.year)) {
         nonResidentReturns.push(reciprocityReturn(stateWages));
       } else if (hasNonresidentMethod(nrModule) && !nrModule.nonresident) {
