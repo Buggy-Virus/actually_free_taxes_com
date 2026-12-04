@@ -15,9 +15,10 @@
  * - IT-215-I 2024 and 2025: the NYC EIC rate worksheet and table, Worksheet C (part-year: line 5 times IT-360.1 line 20
  *   Column B / Column A, four places, at most 1).
  * - IT-270 and IT-270-I 2025: NYC income tax elimination credit (tax years beginning on or after January 1, 2025).
+ * - IT-219 and IT-219-I 2024 and 2025: credit for NYC unincorporated business tax, Parts 1-4 and Worksheets A and B.
  * - IT-203-I 2025: lines 51, 52a, 60, 60a, 60b, 63 for part-year New York State residents.
  * - 2026: IT-2105-I (2026) prints the same NYC rate schedule. The 2026 IT-201, its NYC tax table and the 2026 IT-360.1,
- *   IT-215 and IT-270 are not published: the 2025 rules are carried and the return says so.
+ *   IT-215, IT-219 and IT-270 are not published: the 2025 rules are carried and the return says so.
  *
  * Who owes it: a New York City resident (the Bronx, Brooklyn, Manhattan, Queens, Staten Island), from the residency
  * inputs (`residentLocality`, a period's `locality`), never from W-2 box 20. Box 20 only says which local tax a box 19
@@ -27,7 +28,13 @@
  * Lines, full-year city resident (IT-201):
  * - 47 = line 38 (New York State taxable income); 47a NYC tax: the table under $65,000 (the schedule at the row's
  *   midpoint), the schedule from $65,000; 48 household credit (tables 4, 5, 6; none if item C is Yes); 49 = 47a - 48.
- * - 52 = 49 + 50 + 51; 53 NYC nonrefundable credits: the UBT credit (IT-219) from the NY.nyc_ubt return; 54 = 52 - 53.
+ * - 52 = 49 + 50 + 51; 53 NYC nonrefundable credits: the UBT credit (IT-219 line 16, IT-201-ATT line 8); 54 = 52 - 53.
+ * - IT-219: line 6 the owner's UBT from the NY.nyc_ubt return (NYC-202S line 8, or NYC-202 line 21 entered); line 5 a
+ *   partner's and line 7 a beneficiary's share, entered; line 10 by line 9 (NYC taxable income): 1.000 up to $42,000,
+ *   .230 from $142,000, between them Worksheet B (1 - (income - $42,000) / $100,000 rounded to three places x .770,
+ *   used unrounded); line 11 = 8 x 10; line 16 the lesser of 11 and 15 (line 49). Part-year: Worksheet A (UBT times
+ *   IT-360.1 line 6 Column B / Column A for the Schedule C income, four places, at most 1), the partner worksheet
+ *   (days of city residence / days in the year, four places), line 11 to IT-360.1 line 54.
  * - Refundable: 69 school tax credit fixed amount ($63 / $125, income $250,000 or less); 69a rate reduction amount
  *   (0.171% / 0.228% of line 47, income $500,000 or less); 70 NYC EIC; 70a NYC income tax elimination credit (2025 on).
  * Part-year city resident (IT-360.1): line 20 Column B is the income of the city resident period (the income items of the
@@ -205,7 +212,7 @@ const NYC_YEARS: Partial<Record<TaxYear, NycYearRules>> = {
     sources: [`${PDF}/2026/it2105i_2026.pdf`, `${PDF}/2025/inc/it201i_2025.pdf`, `${PDF}/2025/inc/it270i_2025.pdf`],
     table: true,
     elimination: ELIM_2025,
-    provisional: 'The 2026 IT-201, its NYC tax table, IT-360.1, IT-215 and IT-270 are not published yet: the NYC rate schedule is the one in IT-2105-I (2026), unchanged; the tax table rule, household credit, school tax credits, NYC EIC rates and the IT-270 income thresholds are carried from 2025. Check the 2026 instructions before filing.',
+    provisional: 'The 2026 IT-201, its NYC tax table, IT-360.1, IT-215, IT-219 and IT-270 are not published yet: the NYC rate schedule is the one in IT-2105-I (2026), unchanged; the tax table rule, household credit, school tax credits, NYC EIC rates, the IT-219 credit percentages and the IT-270 income thresholds are carried from 2025. Check the 2026 instructions before filing.',
   },
 };
 
@@ -239,11 +246,21 @@ export function stateFigures(ctx: LocalContext) {
  * panel splits them (W-2 state wages and assigned items by period, the rest by days); the New York modifications (line
  * 19) by the share of days in the city (this module's reading).
  */
-export function cityColumn(ctx: LocalContext, S: ReturnType<typeof stateFigures>, locality: string): { lines: Record<string, number>; a20: number; city20: number } {
+/** The income items (allocateIncome) of the residency periods in the locality, and all year; `only` picks the items. */
+export function cityShare(ctx: LocalContext, locality: string, only?: (ref: string) => boolean): { all: number; inCity: number } {
   const periods = periodsIn(ctx.residence, locality);
   const ids = new Set(ctx.plan.periods.filter(p => p.state === ctx.state && periods.some(q => q.startDay === p.startDay && q.endDay === p.endDay)).map(p => p.id));
-  const items = allocateIncome(ctx.input, ctx.federal, ctx.plan);
-  const inCity = items.reduce((t, it) => t + it.parts.filter(p => ids.has(p.periodId)).reduce((s, p) => s + p.amount, 0) * (it.line === 'adj' ? -1 : 1), 0);
+  const items = allocateIncome(ctx.input, ctx.federal, ctx.plan).filter(it => !only || only(it.ref));
+  const sign = (line: string) => (line === 'adj' ? -1 : 1);
+  return {
+    all: items.reduce((t, it) => t + it.amount * sign(it.line), 0),
+    inCity: items.reduce((t, it) => t + it.parts.filter(p => ids.has(p.periodId)).reduce((s, p) => s + p.amount, 0) * sign(it.line), 0),
+  };
+}
+
+export function cityColumn(ctx: LocalContext, S: ReturnType<typeof stateFigures>, locality: string): { lines: Record<string, number>; a20: number; city20: number } {
+  const periods = periodsIn(ctx.residence, locality);
+  const inCity = cityShare(ctx, locality).inCity;
   const days = periods.reduce((t, p) => t + p.days, 0);
   const col = locality === 'NYC' ? 'B' : 'C';
   const lines: Record<string, number> = {};
@@ -268,10 +285,66 @@ export function nycMonths(periods: { startDay: number; endDay: number }[], year:
   return months;
 }
 
-/** The UBT credit (IT-219 line 16) from the NY.nyc_ubt return, when it was figured. */
-function ubtCredit(ctx: LocalContext): number {
-  const ubt = ctx.localReturns.find(r => r.id === 'NY-nyc_ubt' && r.supported) as LocalReturnCalculation | undefined;
-  return ubt ? pos(ubt.lines?.['IT219-16']) : 0;
+/**
+ * Form IT-219, credit for New York City unincorporated business tax, lines 5-11 (and the part-year worksheets): the
+ * UBT of the owner's own business from the NY.nyc_ubt return (NYC-202S line 8 or NYC-202 line 21), a partner's share of
+ * a partnership's UBT and a beneficiary's share (entered in "New York City resident tax"). `ti` is NYC taxable income
+ * (IT-201 line 47 or IT-360.1 line 47). Returns line 11 (the credit before the limit), or null with nothing to claim.
+ */
+function it219(ctx: LocalContext, partYear: boolean, ti: number, lines: Record<string, number>, notes: string[]): number | null {
+  const ubtReturn = ctx.localReturns.find(r => r.id === 'NY-nyc_ubt' && r.supported) as LocalReturnCalculation | undefined;
+  const own = ubtReturn ? pos(ubtReturn.lines?.UBT) : 0;
+  const partner = pos(panelSum(ctx, 'ny-nyc', 'it219PartnerUbt'));
+  const beneficiary = pos(panelSum(ctx, 'ny-nyc', 'it219BeneficiaryUbt'));
+  if (own <= 0 && partner <= 0 && beneficiary <= 0) return null;
+  if (!partYear) {
+    lines['IT219-5'] = dollars(partner);
+    lines['IT219-6'] = dollars(own);
+  } else {
+    // Part-year resident UBT allocation worksheet (partner): days of city residence / days in the year, four places.
+    const days = periodsIn(ctx.residence, 'NYC').reduce((t, p) => t + p.days, 0);
+    const dayRatio = round4(days / ctx.residence.yearDays);
+    if (partner > 0) {
+      lines['IT219-PW-3'] = dollars(partner);
+      lines['IT219-PW-4'] = days;
+      lines['IT219-PW-5'] = ctx.residence.yearDays;
+      lines['IT219-PW-6-x10000'] = Math.round(dayRatio * 10000);
+    }
+    lines['IT219-5'] = dollars(partner * dayRatio);
+    // Worksheet A: the UBT times IT-360.1 line 6 Column B / Column A for the income on NYC-202(S) line 1 (the owners' Schedule C).
+    const owners = new Set<string>();
+    if (ubtReturn?.lines && 'A8' in ubtReturn.lines) owners.add('taxpayer');
+    if (ubtReturn?.lines && 'SP-A8' in ubtReturn.lines) owners.add('spouse');
+    const refs = new Set((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && owners.has(b.owner === 'spouse' ? 'spouse' : 'taxpayer')).map(b => `business:${b.id}`));
+    lines['IT219-6'] = 0;
+    if (own > 0) {
+      const share = cityShare(ctx, 'NYC', ref => refs.has(ref));
+      lines['IT219-WA-1'] = dollars(own);
+      lines['IT219-WA-2'] = dollars(share.inCity);
+      lines['IT219-WA-3'] = dollars(share.all);
+      const ratio = lines['IT219-WA-3'] > 0 ? Math.min(1, Math.max(0, round4(lines['IT219-WA-2'] / lines['IT219-WA-3']))) : 0;
+      lines['IT219-WA-4-x10000'] = Math.round(ratio * 10000);
+      lines['IT219-WA-5'] = dollars(own * ratio);
+      lines['IT219-6'] = lines['IT219-WA-5'];
+    }
+    if (own > 0) notes.push(`IT-219 Worksheet A: your UBT (${lines['IT219-WA-1']}) times the share of your Schedule C income in your city resident period (IT-360.1 line 6, Column B ${lines['IT219-WA-2']} / Column A ${lines['IT219-WA-3']}).`);
+    if (beneficiary > 0) notes.push('IT-219 line 7: as a part-year resident, enter only the share of the estate\'s or trust\'s UBT on business income that was in your NYC taxable income for your resident period.');
+  }
+  lines['IT219-7'] = dollars(beneficiary);
+  lines['IT219-8'] = lines['IT219-5'] + lines['IT219-6'] + lines['IT219-7'];
+  lines['IT219-9'] = ti;
+  let pct: number;
+  if (ti <= 42000) pct = 1;
+  else if (ti >= 142000) pct = 0.23;
+  else {
+    // Worksheet B: 1.000 - (taxable income - $42,000) / $100,000 rounded to three places, times .770.
+    lines['IT219-WB-4'] = ti - 42000;
+    lines['IT219-WB-5-x1000'] = Math.round((ti - 42000) / 100);
+    pct = 1 - (lines['IT219-WB-5-x1000'] / 1000) * 0.77;
+  }
+  lines['IT219-10-x100000'] = Math.round(pct * 100000);
+  lines['IT219-11'] = dollars(lines['IT219-8'] * pct);
+  return lines['IT219-11'];
 }
 
 function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
@@ -294,7 +367,6 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
   const fullCredit = S.itemC ? 0 : nycHouseholdCredit(hhAgi, S.code, persons);
   const nycPeriods = periodsIn(ctx.residence, 'NYC');
   const months = partYear ? nycMonths(nycPeriods, ctx.year) : nonresident ? 0 : 12;
-  const ubt = nonresident ? 0 : ubtCredit(ctx);
 
   let tax = 0;
   let base = 0;
@@ -310,7 +382,15 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     lines['49'] = Math.max(0, lines['47a'] - lines['48']);
     lines['50'] = 0;
     lines['52'] = lines['49'];
-    lines['53'] = Math.min(ubt, lines['52']);
+    // IT-219 lines 12-16: the credit is at most the NYC tax less the household credit (line 49; IT-201-ATT lines 32
+    // and 33, the NYC taxes on lump-sum distributions, are not figured) and goes to IT-201-ATT line 8, then line 53.
+    const ubtCredit = it219(ctx, false, lines['47'], lines, notes);
+    if (ubtCredit !== null) {
+      lines['IT219-12'] = lines['49'];
+      lines['IT219-15'] = lines['IT219-12'];
+      lines['IT219-16'] = Math.min(ubtCredit, lines['IT219-15']);
+    }
+    lines['53'] = Math.min(lines['IT219-16'] || 0, lines['52']);
     lines['54'] = lines['52'] - lines['53'];
     tax = lines['47a'];
     base = lines['47'];
@@ -335,7 +415,9 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     lines['360-49'] = dollars(fullCredit * months / 12);
     lines['360-50'] = Math.max(0, lines['360-48'] - lines['360-49']);
     lines['360-53'] = lines['360-50'];
-    lines['360-54'] = Math.min(ubt, lines['360-53']);
+    // IT-219 line 11 goes to IT-360.1 line 54 (the credit cannot be more than the tax).
+    const ubtCredit = it219(ctx, true, lines['360-47'], lines, notes);
+    lines['360-54'] = Math.min(ubtCredit || 0, lines['360-53']);
     lines['360-55'] = lines['360-53'] - lines['360-54'];
     lines[F.pyTax] = lines['360-55'];
     lines[F.net] = lines[F.pyTax];
@@ -350,7 +432,11 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     st('360-48', 'NYC tax (rate schedule)'); st('360-49', 'NYC household credit prorated'); st('360-55', `Part-year NYC resident tax (${S.it203 ? 'IT-203 line 51' : 'IT-201 line 50'})`);
     notes.push(`Part-year New York City resident (${periodsLabel(nycPeriods, ctx.year)}; ${months} full months): Form IT-360.1. Column B counts the income items of your city residency periods (W-2 state wages and items you assigned to a period; other items split by days); the New York modifications are split by days in the city. Assign items to the period you received them in if that differs.`);
   }
-  if (ubt > 0) credits.push({ id: 'ubt', line: partYear ? '360-54' : '53', label: 'Credit for NYC unincorporated business tax (IT-219)', amount: partYear ? lines['360-54'] : lines['53'], refundable: false });
+  if (!nonresident && (lines['IT219-8'] || 0) > 0) {
+    credits.push({ id: 'ubt', line: partYear ? '360-54' : '53', label: 'Credit for NYC unincorporated business tax (IT-219)', amount: partYear ? lines['360-54'] : lines['53'], refundable: false });
+    st('IT219-8', 'IT-219 line 8: unincorporated business tax'); st('IT219-11', 'IT-219 line 11: UBT times the credit percentage');
+    st(partYear ? '360-54' : '53', 'Credit for NYC unincorporated business tax (IT-219)');
+  }
   if (!nonresident && !partYear) st('54', 'NYC taxes after nonrefundable credits');
   const netTax = nonresident ? 0 : lines[F.net];
 
@@ -437,12 +523,14 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
 const NYC_PANELS: StatePanelDef[] = [
   {
     key: 'ny-nyc', section: 'credits', title: 'New York City resident tax',
-    officialTitle: 'IT-360.1 line 36; IT-270 line E',
-    shortExplanation: 'Only if you moved into or out of New York City and itemize, or claim a pass-through entity tax credit.',
+    officialTitle: 'IT-360.1 line 36; IT-270 line E; IT-219 lines 5 and 7',
+    shortExplanation: 'Only if you moved into or out of New York City and itemize, claim a pass-through entity tax credit, or are a partner or beneficiary of a business that paid NYC unincorporated business tax.',
     ratingKey: 'credits-other-dependents', size: 'sm',
     fields: [
       { key: 'it360Itemized', label: 'IT-360.1 line 36: itemized deduction for your city resident period (part-year city residents who itemize)', kind: 'money' },
       { key: 'ptetCredit', label: 'I claim the NYC or NYS pass-through entity tax credit (no NYC income tax elimination credit)', kind: 'check' },
+      { key: 'it219PartnerUbt', label: 'IT-219 line 5: your share of your partnerships\' NYC unincorporated business tax (NYC-204 lines 20 + 23 times your distributive share, or the partnership\'s statement), for the whole year', kind: 'money' },
+      { key: 'it219BeneficiaryUbt', label: 'IT-219 line 7: your share of NYC unincorporated business tax of an estate or trust', kind: 'money' },
     ],
   },
 ];

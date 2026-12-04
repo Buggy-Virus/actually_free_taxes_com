@@ -1532,6 +1532,567 @@
         "localReturnsCalc.NY-mctmt.lines.52d": 540,
         "localReturnsCalc.NY-mctmt.lines.52f": 540
       }
+    },
+    {
+      "id": "NY.2024.nyc_ubt_business_tax_credit_example",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/24pdf/business_tax_forms/nyc-202s-instr_2024.pdf",
+      "sourceNote": "NYC-202S-I (2024) Schedule A line 7, example: tax on line 6 of $3,900 gives a business tax credit of $3,900 x ($5,400 - 3,900) / $2,000 = $2,925 and $975 on line 8. Hand calculation of the lines before it: a New York City resident, Schedule C net profit 112,500 (receipts 150,000, expenses 37,500) on line 1; line 2 the allowance for services, the lesser of 20% (22,500) and $10,000 = 10,000; line 3 = 102,500; line 4 exemption 5,000; line 5 = 97,500; line 6 = 4% = 3,900.",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 150000,
+              "expenses": {
+                "otherExpenses": 37500
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A1": 112500,
+        "localReturnsCalc.NY-nyc_ubt.lines.A2": 10000,
+        "localReturnsCalc.NY-nyc_ubt.lines.A3": 102500,
+        "localReturnsCalc.NY-nyc_ubt.lines.A4": 5000,
+        "localReturnsCalc.NY-nyc_ubt.lines.A5": 97500,
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 3900,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 2925,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 975,
+        "localReturnsCalc.NY-nyc_ubt.totalTax": 975,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-6": 975
+      }
+    },
+    {
+      "id": "NY.2025.nyc_ubt_business_tax_credit_example",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+      "sourceNote": "NYC-202S-I (2025) Schedule A line 7, example: tax on line 6 of $3,900 gives a business tax credit of $3,900 x ($5,400 - 3,900) / $2,000 = $2,925 and $975 on line 8. Hand calculation of the lines before it: a New York City resident, Schedule C net profit 112,500 (receipts 150,000, expenses 37,500) on line 1; line 2 the allowance for services, the lesser of 20% (22,500) and $10,000 = 10,000; line 3 = 102,500; line 4 exemption 5,000; line 5 = 97,500; line 6 = 4% = 3,900.",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 150000,
+              "expenses": {
+                "otherExpenses": 37500
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A1": 112500,
+        "localReturnsCalc.NY-nyc_ubt.lines.A2": 10000,
+        "localReturnsCalc.NY-nyc_ubt.lines.A3": 102500,
+        "localReturnsCalc.NY-nyc_ubt.lines.A4": 5000,
+        "localReturnsCalc.NY-nyc_ubt.lines.A5": 97500,
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 3900,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 2925,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 975,
+        "localReturnsCalc.NY-nyc_ubt.totalTax": 975,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-6": 975
+      }
+    },
+    {
+      "id": "NY.2025.nyc_ubt_exemption_days_example",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+      "sourceNote": "NYC-202S-I (2025) line 4, example 2: a business carried on for 263 days: exemption 263 x $13.70 = $3,603.10 (3,603 in whole dollars). Hand calculation of the rest: line 1 = 100,000 (Schedule C); line 2 = 10,000; line 3 = 90,000; line 5 = 86,397; line 6 = 4% = 3,455.88 = 3,456; line 7 = 3,456 x (5,400 - 3,456) / 2,000 = 3,359.23 = 3,359; line 8 = 97.",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 140000,
+              "expenses": {
+                "otherExpenses": 40000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s",
+                "days": 263
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A4": 3603,
+        "localReturnsCalc.NY-nyc_ubt.lines.A5": 86397,
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 3456,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 3359,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 97
+      }
+    },
+    {
+      "id": "NY.2024.nyc_ubt_exemption_months_example",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/24pdf/business_tax_forms/nyc-202s-instr_2024.pdf",
+      "sourceNote": "NYC-202S-I (2024) line 4, example 1: a sole proprietorship carried on for 9 full months: exemption 9 x $416.67 = $3,750.03 (3,750 in whole dollars). Hand calculation of the rest: line 1 = 112,500; line 2 = 10,000; line 3 = 102,500; line 5 = 98,750; line 6 = 3,950; line 7 = 3,950 x (5,400 - 3,950) / 2,000 = 2,863.75 = 2,864; line 8 = 1,086.",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 150000,
+              "expenses": {
+                "otherExpenses": 37500
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s",
+                "months": 9
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A4": 3750,
+        "localReturnsCalc.NY-nyc_ubt.lines.A5": 98750,
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 3950,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 2864,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 1086
+      }
+    },
+    {
+      "id": "NY.2025.nyc_ubt_nonresident_no_credit",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+      "sourceNote": "NYC-202S-I (2025): the UBT applies to a business carried on in New York City whatever the owner's residence; the business tax credit is none when line 6 is $5,400 or more. A New York State resident living outside the city: Schedule C net profit 150,000; line 2 = 10,000; line 3 = 140,000; line 5 = 135,000; line 6 = 5,400; line 7 = 0; line 8 = 5,400; estimated payments (line 9) 6,000: overpayment 600 (line 11). No IT-219 credit (not a city resident).",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 200000,
+              "expenses": {
+                "otherExpenses": 50000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s",
+                "estimated": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 5400,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 0,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 5400,
+        "localReturnsCalc.NY-nyc_ubt.lines.A9": 6000,
+        "localReturnsCalc.NY-nyc_ubt.refund": 600,
+        "localReturnsCalc.NY-nyc_ubt.residentStatus": "non_resident"
+      }
+    },
+    {
+      "id": "NY.2024.nyc_ubt_credit_wipes_tax",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/24pdf/business_tax_forms/nyc-202s-instr_2024.pdf",
+      "sourceNote": "NYC-202S-I (2024) line 7: a tax on line 6 of $3,400 or less is all credited; no tax is due. Schedule C net profit 60,000 (receipts 90,000, not more than the $95,000 filing threshold): line 2 = 10,000; line 3 = 50,000; line 5 = 45,000; line 6 = 1,800; line 7 = 1,800; line 8 = 0.",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 90000,
+              "expenses": {
+                "otherExpenses": 30000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 1800,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 1800,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 0,
+        "localReturnsCalc.NY-nyc_ubt.totalTax": 0
+      }
+    },
+    {
+      "id": "NY.2026.nyc_ubt_carried_from_2025",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+      "sourceNote": "The 2026 NYC-202S and its instructions are not published (nyc.gov 26pdf/business_tax_forms/nyc-202s_2026.pdf returned 404 on 2026-12-04): the 2025 rules are carried, with a note on the return. Same figures as the NYC-202S-I (2025) line 7 example: line 6 3,900, credit 2,925, tax 975.",
+      "covers": [
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 150000,
+              "expenses": {
+                "otherExpenses": 37500
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A6": 3900,
+        "localReturnsCalc.NY-nyc_ubt.lines.A7": 2925,
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 975
+      }
+    },
+    {
+      "id": "NY.2025.nyc_ubt_it219_worksheet_b",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it219i_2025.pdf",
+      "sourceNote": "IT-219 (2025): a full-year New York City resident, single, New York wages 100,000: IT-201 line 38 = 100,000 - 8,000 standard deduction = 92,000 = line 47; line 47a = 1,813 + 3.876% x 42,000 = 3,440.92 = 3,441 (rate schedule); no household credit; line 49 = 3,441. NYC-202 line 21 of 1,500 (IT-219 line 6) and a partnership share of 500 (line 5): line 8 = 2,000. Line 9 = 92,000: Worksheet B: (92,000 - 42,000) / 100,000 = .500; x .770 = .385; line 10 = .615; line 11 = 1,230; lines 12 and 15 = 3,441; line 16 = 1,230 (IT-201-ATT line 8, IT-201 line 53); line 54 = 2,211.",
+      "covers": [
+        "NY.nyc_resident.ubt_credit",
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202",
+                "nyc202Tax": 1500
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "section": "credits",
+            "itemKey": "ny-nyc",
+            "amount": 0,
+            "rows": [
+              {
+                "it219PartnerUbt": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.202-21": 1500,
+        "localReturnsCalc.NY-nyc_resident.lines.47": 92000,
+        "localReturnsCalc.NY-nyc_resident.lines.49": 3441,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-5": 500,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-6": 1500,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-8": 2000,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-10-x100000": 61500,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-11": 1230,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-16": 1230,
+        "localReturnsCalc.NY-nyc_resident.lines.53": 1230,
+        "localReturnsCalc.NY-nyc_resident.lines.54": 2211
+      }
+    },
+    {
+      "id": "NY.2024.nyc_ubt_it219_limited_to_tax",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it219i_2024.pdf",
+      "sourceNote": "IT-219 (2024): line 9 (IT-201 line 47) of $142,000 or more: line 10 = .230. Single, New York wages 150,000: line 47 = 142,000; line 47a = 1,813 + 3.876% x 92,000 = 5,378.92 = 5,379 = line 49. NYC-202 line 21 of 30,000: line 11 = 6,900; line 16 = the lesser of line 11 and line 15 (5,379) = 5,379; IT-201 line 54 = 0. The rest of the credit is lost (not refunded or carried over).",
+      "covers": [
+        "NY.nyc_resident.ubt_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 150000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202",
+                "nyc202Tax": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47": 142000,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 5379,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-10-x100000": 23000,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-11": 6900,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-16": 5379,
+        "localReturnsCalc.NY-nyc_resident.lines.53": 5379,
+        "localReturnsCalc.NY-nyc_resident.lines.54": 0
+      }
+    },
+    {
+      "id": "NY.2025.nyc_ubt_it219_part_year_worksheet_a",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it219i_2025.pdf",
+      "sourceNote": "IT-219-I (2025) Worksheet A for a part-year resident: line 1 the NYC-202S line 8; lines 2 and 3 IT-360.1 line 6 Column B and Column A for the business income; line 4 = 2 / 3 rounded to four places; line 5 = 1 x 4 to IT-219 line 6. Moved into New York City on July 1, 2025 (184 of 365 days). Schedule C net profit 120,000: NYC-202S line 5 = 105,000, line 6 = 4,200, line 7 = 4,200 x 1,200 / 2,000 = 2,520, line 8 = 1,680. Column B 120,000 x 184/365 = 60,493 (split by days); line 4 = .5041; line 5 = 846.89 = 847. Line 9 = IT-360.1 line 47 (52,219 as figured); Worksheet B: (52,219 - 42,000) / 100,000 = .102; x .770 = .07854; line 10 = .92146; line 11 = 847 x .92146 = 780.48 = 780 to IT-360.1 line 54.",
+      "covers": [
+        "NY.nyc_resident.ubt_credit",
+        "NY.nyc_ubt.unincorporated_business_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-30",
+            "locality": "OTHER"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31",
+            "locality": "NYC"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 200000,
+              "expenses": {
+                "otherExpenses": 80000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nyc-ubt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "form": "nyc202s"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_ubt.lines.A8": 1680,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-WA-2": 60493,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-WA-3": 120000,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-WA-4-x10000": 5041,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-WA-5": 847,
+        "localReturnsCalc.NY-nyc_resident.lines.360-47": 52219,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-10-x100000": 92146,
+        "localReturnsCalc.NY-nyc_resident.lines.IT219-11": 780,
+        "localReturnsCalc.NY-nyc_resident.lines.360-54": 780,
+        "localReturnsCalc.NY-nyc_resident.residentStatus": "part_year"
+      }
     }
   ]
 }

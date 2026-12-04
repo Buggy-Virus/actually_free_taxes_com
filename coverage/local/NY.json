@@ -109,12 +109,12 @@
       "regime": "NY.nyc_resident",
       "category": "credits",
       "tier": "situational",
-      "title": "NYC earned income credit (IT-215 Worksheet C), NYC income tax elimination credit (IT-270, 2025 on), NYC child and dependent care credit, UBT credit",
-      "form": "IT-201 lines 53, 70, 70a; IT-215; IT-270; IT-216; IT-219",
+      "title": "NYC earned income credit (IT-215 Worksheet C), NYC income tax elimination credit (IT-270, 2025 on), NYC child and dependent care credit",
+      "form": "IT-201 lines 70, 70a; IT-215; IT-270; IT-216",
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
       "status": "partial",
       "testAnchor": "NY.2025.nyc_elimination_credit_partial",
-      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Not figured: the NYC child and dependent care credit (IT-216, refundable, and the part-year nonrefundable part on IT-203 line 52), the accumulation distribution credit, Form IT-209 (noncustodial parent), the married-filing-separately split of the NYC EIC (Worksheet C line 4). IT-270: investment income is figured from Form 1040 lines 2a, 2b, 3b and 7 only (not rents, royalties or passive income), and the PTET credit is a checkbox in the \"New York City resident tax\" panel. The UBT credit (IT-219) comes from the NY.nyc_ubt return.",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Not figured: the NYC child and dependent care credit (IT-216, refundable, and the part-year nonrefundable part on IT-203 line 52), the accumulation distribution credit, Form IT-209 (noncustodial parent), the married-filing-separately split of the NYC EIC (Worksheet C line 4). IT-270: investment income is figured from Form 1040 lines 2a, 2b, 3b and 7 only (not rents, royalties or passive income), and the PTET credit is a checkbox in the \"New York City resident tax\" panel.",
       "verified": {
         "date": "2026-12-04",
         "source": "https://www.tax.ny.gov/pdf/2025/inc/it270i_2025.pdf",
@@ -128,6 +128,31 @@
       "engineFile": "src/local-rules/ny-nyc.ts",
       "engineAnchor": "lines['IT215-C3'] = fedEic > 0 ? dollars(fedEic * rate) : 0;",
       "testFile": "coverage/cases/local/NY.json"
+    },
+    {
+      "id": "NY.nyc_resident.ubt_credit",
+      "regime": "NY.nyc_resident",
+      "category": "credits",
+      "tier": "situational",
+      "title": "Credit for NYC unincorporated business tax (IT-219): 100% of the UBT at NYC taxable income up to $42,000, 23% from $142,000, Worksheet B between; at most the NYC tax",
+      "form": "IT-219; IT-201-ATT line 8, IT-201 line 53; IT-360.1 line 54",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it219i_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "lines['IT219-11'] = dollars(lines['IT219-8'] * pct);",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.nyc_ubt_it219_worksheet_b",
+      "gap": "Line 6 comes from the NY.nyc_ubt return (NYC-202S line 8 figured, or NYC-202 line 21 entered); a partner's share (Part 1 line 5, NYC-204 lines 20 + 23 times the distributive share, for the whole year) and a beneficiary's share (line 7) are entered in \"New York City resident tax\". Part-year: Worksheet A uses the owners' Schedule C income of the city resident period (IT-360.1 line 6 Column B, split as the residency inputs allocate it) and the ratio is capped at 1 (this module's reading); the partner worksheet uses days of city residence / days in the year. Not figured: estates and trusts (Schedule A, IT-205), IT-201-ATT lines 32 and 33 on line 13 and 14 (NYC taxes on lump-sum distributions, not figured), a joint return where only one spouse was a city resident (separate IT-219 per spouse, the line 12 exception). 2026: IT-219 2026 and its instructions are not published (tax.ny.gov pdf/2026/inc/it219_2026_fill_in.pdf and it219i_2026.pdf returned 404 on 2026-12-04); the 2025 percentages are carried with a note.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it219i_2025.pdf",
+        "finding": "IT-219 2024 and 2025 (same lines): line 8 = 5 + 6 + 7; line 9 NYC taxable income (IT-201 line 47, IT-360.1 line 47); line 10 1.000 up to $42,000, .230 from $142,000, Worksheet B 1.000 - round3((line 9 - 42,000) / 100,000) x .770; line 11 = 8 x 10 (part-year: to IT-360.1 line 54); line 16 the lesser of 11 and 15 (line 49 + IT-201-ATT 32 + 33) to IT-201-ATT line 8. Worksheet A: UBT x IT-360.1 line 6 B / A (four places)."
+      }
     },
     {
       "id": "NY.nyc_resident.withholding",
@@ -306,13 +331,26 @@
       "regime": "NY.nyc_ubt",
       "category": "self_employment",
       "tier": "situational",
-      "title": "NYC Unincorporated Business Tax on sole proprietors and partnerships doing business in NYC (4% of business income, residents and nonresidents)",
-      "form": "NYC-202 (individuals), NYC-202S; NYC UBT credit on IT-219",
-      "authority": "https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Applies to Schedule C income from a business carried on in NYC above the $95,000 gross-income filing threshold, with allocation for nonresidents, an exemption and a sliding credit; NYC residents get a partial UBT credit against NYC personal tax (IT-219). Filed with NYC Department of Finance, not with the state return.",
-      "verified": null
+      "title": "NYC unincorporated business tax of an individual on Form NYC-202S: 4% of business income after the allowance for services and the $5,000 exemption, less the business tax credit (residents and nonresidents)",
+      "form": "NYC-202S Schedules A and B; NYC-202 line 21 (entered)",
+      "authority": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-ubt.ts",
+      "engineAnchor": "lines[p + 'A7'] = ubtBusinessTaxCredit(lines[p + 'A6'], rules);",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.nyc_ubt_business_tax_credit_example",
+      "gap": "Figured on NYC-202S only, from the owner's Schedule C businesses (all one business): Form NYC-202 (business allocation for a business carried on partly outside the city, investment capital and income, NYC modifications other than the add-back of income taxes, the net operating loss deduction, credits other than the business tax credit) is not figured and its line 21 is entered; NYC-202EIN and the partnership return NYC-204 are not figured. Not figured: the underpayment penalty (NYC-221), interest and late-filing penalties. Whole dollars (the form allows cents). Schedule B lines 2, 3 and 5 are entered. 2026: the 2026 NYC-202S and its instructions are not published (nyc.gov assets/finance/downloads/pdf/26pdf/business_tax_forms/nyc-202s_2026.pdf and nyc-202s-instr_2026.pdf returned 404 on 2026-12-04); the 2025 rules are carried with a note on the return. The UBT pages under nyc.gov/site/finance/taxes/ returned 404 on 2026-12-04; the forms were read from the assets/finance/downloads paths.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+        "finding": "NYC-202S-I 2024 and 2025 (same amounts): filing threshold total gross income from all business over $95,000; Schedule B lines 1-6 (charitable at most 5% of line 4); Schedule A line 2 the lesser of 20% of line 1 and $10,000 (0 on a loss), line 4 $5,000 prorated $416.67 a whole month or $13.70 a day (examples 3,750.03 and 3,603.10), line 6 4%, line 7 all of a tax of $3,400 or less, none from $5,400, tax x (5,400 - tax) / 2,000 between (example 3,900 -> 2,925, line 8 975)."
+      },
+      "notes": "Filed with the NYC Department of Finance, not with the State return. The resident's credit (IT-219) is entry NY.nyc_resident.ubt_credit."
     }
   ]
 }
