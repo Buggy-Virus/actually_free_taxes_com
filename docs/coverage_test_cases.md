@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2440 | 22 | 181 | 402 | 1835 | 263 | 14 |
-| Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2853 | 22 | 319 | 444 | 2068 | 382 | 26 |
+| States + DC | 2440 | 22 | 181 | 402 | 1835 | 264 | 15 |
+| Local | 60 | 0 | 16 | 5 | 39 | 1 | 0 |
+| All | 2913 | 22 | 335 | 449 | 2107 | 381 | 24 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 872 | 6 | 106 | 193 | 567 |
-| 2025 | 1452 | 8 | 177 | 206 | 1061 |
-| 2026 | 529 | 8 | 36 | 45 | 440 |
+| 2024 | 888 | 6 | 112 | 196 | 574 |
+| 2025 | 1490 | 8 | 187 | 208 | 1087 |
+| 2026 | 535 | 8 | 36 | 45 | 446 |
 
 ## By jurisdiction
 
@@ -60,7 +60,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 52 | 0 | 3 | 10 | 39 | 9 | 0 |
 | New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
-| New York (NY) | 69 | 0 | 2 | 18 | 49 | 8 | 0 |
+| New York (NY) | 69 | 0 | 2 | 18 | 49 | 9 | 1 |
 | North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |
 | North Dakota (ND) | 74 | 0 | 0 | 15 | 59 | 9 | 0 |
 | Ohio (OH) | 67 | 0 | 11 | 0 | 56 | 2 | 0 |
@@ -84,12 +84,12 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Regime | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| New York City resident personal income tax `NY.nyc_resident` | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
-| Yonkers resident income tax surcharge `NY.yonkers_resident` | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Yonkers nonresident earnings tax `NY.yonkers_nonresident` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Metropolitan Commuter Transportation Mobility Tax on self-employment earnings `NY.mctmt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| New York City Unincorporated Business Tax `NY.nyc_ubt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) `MD.county` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| New York City resident personal income tax `NY.nyc_resident` | 19 | 0 | 6 | 0 | 13 | 1 | 0 |
+| Yonkers resident income tax surcharge `NY.yonkers_resident` | 6 | 0 | 0 | 1 | 5 | 0 | 0 |
+| Yonkers nonresident earnings tax `NY.yonkers_nonresident` | 4 | 0 | 0 | 2 | 2 | 0 | 0 |
+| Metropolitan Commuter Transportation Mobility Tax on self-employment earnings `NY.mctmt` | 8 | 0 | 6 | 0 | 2 | 0 | 0 |
+| New York City Unincorporated Business Tax `NY.nyc_ubt` | 9 | 0 | 4 | 0 | 5 | 0 | 0 |
+| Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) `MD.county` | 18 | 0 | 0 | 3 | 15 | 0 | 0 |
 | Pennsylvania Act 32 local earned income tax (municipal plus school district) `PA.act32_eit` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Philadelphia Wage, Earnings and Net Profits taxes `PA.philadelphia_wage` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Philadelphia School Income Tax on residents' unearned income `PA.philadelphia_sit` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (26)
+## 1. Implemented entries with no case (24)
 
 `--strict-cases` fails on this list.
 
@@ -136,16 +136,14 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `MN.other_lines` | Nongame wildlife check-off, refund applied to next year, use tax |
 | `NV.filing_status_requirements` | Nevada has no individual income tax return for wages |
 | `NH.filing_status_requirements` | New Hampshire has no individual income tax return for wages |
+| `NY.property_rent_credits.nyc_school_tax` | NYC school tax credit (fixed amount and rate reduction) |
 | `OR.reciprocity` | Reciprocal agreements |
 | `SD.filing_status_requirements` | South Dakota has no individual income tax return for wages |
 | `TN.filing_status_requirements` | Tennessee has no individual income tax return for wages |
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
-| `NY.nyc_resident.rates` | NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income |
-| `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
-| `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (232)
+## 2. Implemented entries whose only cases are hand calculations (233)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -383,8 +381,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WI.eitc` | Wisconsin earned income credit (4% / 11% / 34% of federal EITC for 1 / 2 / 3+ children, refundable) | `WI.2024.eitc_two_children`, `WI.2025.eitc_two_children`, `WI.2026.eitc_two_children` |
 | `WI.other_credits.working_families` | Working families tax credit (low-income nonrefundable credit) | `WI.2024.mfj_two_earners_married_couple_credit`, `WI.2025.mfj_two_earners_married_couple_credit`, `WI.2026.mfj_two_earners_married_couple_credit` |
 | `WI.other_lines` | Sales and use tax on out-of-state purchases, donations, IRA/HSA penalties | `WI.2024.use_tax_donations`, `WI.2025.use_tax_donations`, `WI.2026.use_tax_donations` |
+| `NY.nyc_resident.withholding` | NYC tax withheld (W-2 box 19 when box 20 does not name Yonkers) on IT-201 line 73 / IT-203 line 63 | `NY.2024.nyc_rate_schedule_single`, `NY.2025.nyc_part_year_nys_it203`, `NY.2024.nyc_withheld_not_city_resident` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (6)
+## 3. Year-sensitive entries with no case for a year they mark implemented (13)
 
 `--strict-cases` fails on this list.
 
@@ -394,6 +393,13 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025 | 2024 |
 | `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025 | 2024 |
 | `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025 | 2024 |
-| `NY.nyc_resident.rates` | NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income | 2024, 2025, 2026 | 2024, 2025, 2026 |
-| `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax | 2024, 2025, 2026 | 2024, 2025, 2026 |
+| `MD.county.applies_to_all_residents` | Local tax is owed by every Maryland resident with Maryland taxable income, whether or not the W-2 shows local wages or withholding | 2024, 2025 | 2024 |
+| `MD.county.nonresident_special_tax` | Special nonresident tax of 2.25% on Maryland-source income of nonresidents, in place of county tax | 2024, 2025 | 2024 |
+| `MD.county.part_year` | County of residence on December 31 determines the rate; part-year residents and movers between counties | 2024, 2025 | 2024 |
+| `NY.nyc_resident.residency_detection` | Who owes NYC resident tax: full-year and part-year New York City residents, from the residency inputs (never W-2 box 20) | 2024, 2025 | 2025 |
+| `NY.nyc_resident.household_credit` | NYC household credit (IT-201 line 48, tables 4-6; IT-360.1 line 49 prorated by months) | 2024, 2025 | 2024 |
+| `NY.nyc_resident.other_credits` | NYC earned income credit (IT-215 Worksheet C), NYC income tax elimination credit (IT-270, 2025 on), NYC child and dependent care credit | 2024, 2025 | 2024 |
+| `NY.nyc_resident.part_year` | Part-year New York City resident tax (Form IT-360.1 Parts 1, 3 and 4) | 2024, 2025 | 2024 |
+| `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax (Yonkers worksheet line o) | 2024, 2025 | 2024 |
+| `NY.yonkers_resident.base_and_detection` | Surcharge base (Yonkers worksheet: line 46 less refundable NYS credits) and who is a Yonkers resident (residency inputs, never W-2 box 20) | 2024, 2025 | 2024 |
 

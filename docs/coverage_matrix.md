@@ -13,17 +13,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 442 | 0 | 116 | 110 | 46 | 162 | 8 | 101 | 413 |
-| States + DC | 1214 | 0 | 263 | 603 | 74 | 77 | 197 | 289 | 2440 |
-| Local | 56 | 0 | 3 | 4 | 12 | 37 | 0 | 33 | 0 |
-| All | 1712 | 0 | 382 | 717 | 132 | 276 | 205 | 423 | 2853 |
+| States + DC | 1214 | 0 | 264 | 603 | 73 | 77 | 197 | 288 | 2440 |
+| Local | 60 | 0 | 1 | 18 | 12 | 29 | 0 | 27 | 60 |
+| All | 1716 | 0 | 381 | 731 | 131 | 268 | 205 | 416 | 2913 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 0 of 27 | 872 |
-| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 0 of 27 | 1452 |
-| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 529 |
+| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 888 |
+| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 1490 |
+| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 535 |
 
 ## Federal forms
 
@@ -164,7 +164,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |
 | NJ | ✅ | ✅ | ✅ | 🟡 | ➖ | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ❌ | ➖ | 🟡 | ✍️ | ❌ | 8 | 10 | 52 |
 | NM | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 9 | 6 | 48 |
-| NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ❌ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 12 | 69 |
+| NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ❌ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 11 | 69 |
 | NC | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ➖ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 4 | 6 | 71 |
 | ND | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ❌ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 4 | 8 | 74 |
 | OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 10 | 9 | 67 |
@@ -236,12 +236,12 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 
 | Regime | State | Entries | Worst status | Cases | Authority |
 | --- | --- | --- | --- | --- | --- |
-| New York City resident personal income tax | NY | 6 | ❌ | 0 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
-| Yonkers resident income tax surcharge | NY | 2 | 🟡 | 0 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
-| Yonkers nonresident earnings tax | NY | 1 | ❌ | 0 | https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm |
-| Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | ❌ | 0 | https://www.tax.ny.gov/bus/mctmt/ |
-| New York City Unincorporated Business Tax | NY | 1 | ❌ | 0 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
-| Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 5 | ❌ | 0 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
+| New York City resident personal income tax | NY | 8 | 🟡 | 19 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
+| Yonkers resident income tax surcharge | NY | 3 | 🟡 | 6 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
+| Yonkers nonresident earnings tax | NY | 1 | 🟡 | 4 | https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm |
+| Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | 🟡 | 8 | https://www.tax.ny.gov/bus/mctmt/ |
+| New York City Unincorporated Business Tax | NY | 1 | 🟡 | 9 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
+| Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 6 | ❌ | 18 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
 | Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | ❌ | 0 | https://dced.pa.gov/local-government/local-income-tax-information/ |
 | Philadelphia Wage, Earnings and Net Profits taxes | PA | 3 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
 | Philadelphia School Income Tax on residents' unearned income | PA | 1 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
