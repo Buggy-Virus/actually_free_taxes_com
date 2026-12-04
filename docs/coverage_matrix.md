@@ -13,17 +13,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 442 | 0 | 116 | 110 | 46 | 162 | 8 | 101 | 413 |
-| States + DC | 1214 | 0 | 264 | 603 | 73 | 77 | 197 | 288 | 2440 |
-| Local | 60 | 0 | 1 | 18 | 12 | 29 | 0 | 27 | 60 |
-| All | 1716 | 0 | 381 | 731 | 131 | 268 | 205 | 416 | 2913 |
+| States + DC | 1214 | 0 | 264 | 606 | 70 | 77 | 197 | 288 | 2440 |
+| Local | 63 | 0 | 4 | 26 | 11 | 22 | 0 | 22 | 89 |
+| All | 1719 | 0 | 384 | 742 | 127 | 261 | 205 | 411 | 2942 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 888 |
-| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 1490 |
-| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 535 |
+| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 892 |
+| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 1511 |
+| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 539 |
 
 ## Federal forms
 
@@ -146,7 +146,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | HI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ❌ | ➖ | 🟡 | 🟡 | ❌ | 10 | 9 | 59 |
 | ID | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 8 | 34 |
 | IL | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ➖ | ✅ | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ✅ | 🟡 | ❌ | 6 | 11 | 83 |
-| IN | ✅ | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 8 | 11 | 79 |
+| IN | ✅ | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 8 | 11 | 79 |
 | IA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ❌ | 🟡 | 🟡 | ❌ | 8 | 8 | 47 |
 | KS | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | ❌ | 🟡 | ✅ | ❌ | 6 | 6 | 48 |
 | KY | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 9 | 10 | 57 |
@@ -167,10 +167,10 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ❌ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 11 | 69 |
 | NC | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ➖ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 4 | 6 | 71 |
 | ND | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ❌ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 4 | 8 | 74 |
-| OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 10 | 9 | 67 |
+| OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 67 |
 | OK | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 10 | 48 |
 | OR | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | ❌ | ✍️ | 🟡 | 🟡 | ❌ | 14 | 11 | 56 |
-| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 10 | 9 | 132 |
+| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 132 |
 | RI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | ❌ | ➖ | 🟡 | ✍️ | ❌ | 7 | 10 | 46 |
 | SC | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 8 | 74 |
 | SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
@@ -242,13 +242,13 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | 🟡 | 8 | https://www.tax.ny.gov/bus/mctmt/ |
 | New York City Unincorporated Business Tax | NY | 1 | 🟡 | 9 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
 | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 6 | ❌ | 18 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
-| Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | ❌ | 0 | https://dced.pa.gov/local-government/local-income-tax-information/ |
-| Philadelphia Wage, Earnings and Net Profits taxes | PA | 3 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
+| Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | 🟡 | 10 | https://dced.pa.gov/local-government/local-income-tax-information/ |
+| Philadelphia Wage, Earnings and Net Profits taxes | PA | 3 | ❌ | 1 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
 | Philadelphia School Income Tax on residents' unearned income | PA | 1 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
-| Pennsylvania Local Services Tax | PA | 1 | ❌ | 0 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | ❌ | 0 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
-| Ohio school district income tax | OH | 2 | ❌ | 0 | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
-| Indiana county local income tax | IN | 2 | ❌ | 0 | https://www.in.gov/dor/files/dn01.pdf |
+| Pennsylvania Local Services Tax | PA | 1 | ✍️ | 1 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | ❌ | 1 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
+| Ohio school district income tax | OH | 3 | 🟡 | 9 | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
+| Indiana county local income tax | IN | 4 | 🟡 | 9 | https://www.in.gov/dor/files/dn01.pdf |
 | Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | 0 | https://web.sos.ky.gov/occupationaltax/ |
 | Michigan city income taxes | MI | 3 | ❌ | 0 | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
 | Kansas City and St. Louis earnings and profits taxes | MO | 3 | ❌ | 0 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |

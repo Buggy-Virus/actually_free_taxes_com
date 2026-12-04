@@ -12,14 +12,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
 | States + DC | 2440 | 22 | 181 | 402 | 1835 | 264 | 15 |
-| Local | 60 | 0 | 16 | 5 | 39 | 1 | 0 |
-| All | 2913 | 22 | 335 | 449 | 2107 | 381 | 24 |
+| Local | 89 | 0 | 18 | 5 | 66 | 4 | 0 |
+| All | 2942 | 22 | 337 | 449 | 2134 | 384 | 24 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 888 | 6 | 112 | 196 | 574 |
-| 2025 | 1490 | 8 | 187 | 208 | 1087 |
-| 2026 | 535 | 8 | 36 | 45 | 446 |
+| 2024 | 892 | 6 | 112 | 196 | 578 |
+| 2025 | 1511 | 8 | 189 | 208 | 1106 |
+| 2026 | 539 | 8 | 36 | 45 | 450 |
 
 ## By jurisdiction
 
@@ -90,13 +90,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Metropolitan Commuter Transportation Mobility Tax on self-employment earnings `NY.mctmt` | 8 | 0 | 6 | 0 | 2 | 0 | 0 |
 | New York City Unincorporated Business Tax `NY.nyc_ubt` | 9 | 0 | 4 | 0 | 5 | 0 | 0 |
 | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) `MD.county` | 18 | 0 | 0 | 3 | 15 | 0 | 0 |
-| Pennsylvania Act 32 local earned income tax (municipal plus school district) `PA.act32_eit` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Philadelphia Wage, Earnings and Net Profits taxes `PA.philadelphia_wage` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Pennsylvania Act 32 local earned income tax (municipal plus school district) `PA.act32_eit` | 10 | 0 | 0 | 0 | 10 | 0 | 0 |
+| Philadelphia Wage, Earnings and Net Profits taxes `PA.philadelphia_wage` | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
 | Philadelphia School Income Tax on residents' unearned income `PA.philadelphia_sit` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Pennsylvania Local Services Tax `PA.lst` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) `OH.municipal` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Ohio school district income tax `OH.school_district` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Indiana county local income tax `IN.county` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Pennsylvania Local Services Tax `PA.lst` | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) `OH.municipal` | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
+| Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Michigan city income taxes `MI.city` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -143,7 +143,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (233)
+## 2. Implemented entries whose only cases are hand calculations (235)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -381,7 +381,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WI.eitc` | Wisconsin earned income credit (4% / 11% / 34% of federal EITC for 1 / 2 / 3+ children, refundable) | `WI.2024.eitc_two_children`, `WI.2025.eitc_two_children`, `WI.2026.eitc_two_children` |
 | `WI.other_credits.working_families` | Working families tax credit (low-income nonrefundable credit) | `WI.2024.mfj_two_earners_married_couple_credit`, `WI.2025.mfj_two_earners_married_couple_credit`, `WI.2026.mfj_two_earners_married_couple_credit` |
 | `WI.other_lines` | Sales and use tax on out-of-state purchases, donations, IRA/HSA penalties | `WI.2024.use_tax_donations`, `WI.2025.use_tax_donations`, `WI.2026.use_tax_donations` |
+| `IN.county.withholding` | County tax withheld (W-2 box 19 of Indiana W-2s) on Schedule 5 line 2 / Schedule F line 2 / IT-40RNR line 8, against the county tax | `IN.2025.ct40_marion_single` |
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 box 19 when box 20 does not name Yonkers) on IT-201 line 73 / IT-203 line 63 | `NY.2024.nyc_rate_schedule_single`, `NY.2025.nyc_part_year_nys_it203`, `NY.2024.nyc_withheld_not_city_resident` |
+| `OH.school_district.rates_and_base` | School district income tax (SD 100) by district of residence: 210 taxing districts in 2025 (212 in 2024, 214 in 2026), 0.25% to 2.0%; traditional base (MAGI less exemptions) or earned income base (wages and net earnings from self-employment, limited by MAGI); $50 senior citizen credit per district | `OH.2025.sd100_traditional_big_walnut`, `OH.2025.sd100_earned_income_senior_with_city_tax`, `OH.2025.booklet_hannah_part_year_traditional`, `OH.2025.sd_not_answered`, `OH.2024.sd100_line_numbers_2024`, `OH.2025.bowling_green_before_change`, `OH.2026.bowling_green_rate_change` |
 
 ## 3. Year-sensitive entries with no case for a year they mark implemented (13)
 
