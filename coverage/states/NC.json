@@ -239,34 +239,50 @@
       "id": "NC.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state",
-      "form": "Form D-400TC, Part 2",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
+      "form": "Form D-400TC, Part 1 (Out-of-State Tax Credit Worksheet)",
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, lines['15'], Math.max(0, lines['8'] - lines['9']))",
-      "gap": "D-400TC Part 1 still uses the old generic formula (lower of the other state's tax and NC tax times other-state wages over income) until WP-M2 implements NC's worksheet (income taxed by the other state over income modified by NC adjustments, times D-400 line 15, against net tax paid).",
-      "verified": null,
-      "engineFile": "src/state-rules/nc.ts"
+      "engineAnchor": "export function ncOtherStateCredit(",
+      "gap": "D-400TC Part 1 is figured per state (Out-of-State Tax Credit Worksheet) for residents and, for income received while a resident, part-year residents: line 1 the total income from all sources while a resident modified by the Schedule S adjustments (Schedule PN line 21 with the resident-period income), line 2 the income received while a resident and sourced to the other state, line 3 four places, line 4 D-400 line 15, line 6 the other state's tax as the app figures it, line 7 the lesser; nonresidents get none. Remaining: line 6 is the other state's tax as figured here, not the net tax actually paid after refunds; the Schedule S adjustments related to the line 2 income are not split out; for a part-year resident whose other return covers both periods, line 6 is prorated by the line 2 income over that return's income (session's reading); S corporation income taxed at the entity level, taxes of countries and line 1 read as total income before federal adjustments to income (session's reading of 'total income from all sources') are not checked against a published example.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "D-401 2025 and 2024 pp. 22-23 read 2026-12-04, and D-400TC 2024 and 2025 (web-fill): Part 1 'N.C. Residents Only' ('Nonresidents are not entitled to this tax credit'), for income taxed by North Carolina 'for a period during which you were a legal resident'; line 1 total income from all sources while a resident modified by NC adjustments; line 2 the portion taxed by another state; line 3 = line 2 / line 1, four decimal places; line 4 D-400 line 15; line 5 = line 4 x line 3; line 6 the net tax paid to the other state on the line 2 income; line 7a the lesser of lines 5 and 6; more than one state: one Out-of-State Tax Credit Worksheet per state, totals on line 7a, number of states on line 7b."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.resident_pa_wages_d400tc_part1"
     },
     {
       "id": "NC.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "North Carolina has no reciprocal wage agreements; the engine lists none."
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "D-401 2025 and 2024, D-400TC 2024 and 2025 read 2026-12-04: no reciprocal agreement is mentioned; a nonresident with income from a business, trade, profession or occupation carried on in North Carolina files the D-400 with Schedule PN, wages included."
+      },
+      "notes": "North Carolina has no reciprocal wage agreements: the D-401 and D-400TC read list none, and a nonresident's wages for work in North Carolina are North Carolina-source income on Schedule PN. The module's reciprocalWith is empty."
     },
     {
       "id": "NC.nonresident_sourcing",
       "category": "nonresident_sourcing",
       "title": "Nonresident return (D-400 Schedule PN)",
       "form": "Form D-400 Schedule PN",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Schedule PN (tax on all income as if a resident times the NC share) is WP-M2. Until then the module keeps the old approximation (NC-source income less the full standard deduction), now at the year's rate instead of 4.5% for every year.",
-      "verified": null,
-      "engineFile": "src/state-rules/nc.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form D-400 with Schedule PN (nonresident)', compute: computeNc },",
+      "gap": "The nonresident D-400 with Schedule PN is figured for 2024 and 2025 (2026 uses the module's 2026 rate and deductions with the 2025 schedule): line 12b as for a resident (child deduction and NC standard or itemized deduction in full), Schedule PN Column B the income from North Carolina sources (W-2 state lines, rentals by property state, the user's assignment rows), line 24 four places, line 14 = line 12b x line 24. Remaining: typed Schedule S amounts (PN lines 17b-17e, 19e-19h, PN-1) are left out of Column B for a nonresident (a note asks the user to check); Column B of Schedule S lines that follow an income line takes that line's North Carolina share; nonresident partner and S corporation shareholder payments (lines 21c, 21d) are not figured; a joint return with one resident spouse is not split by spouse.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "D-401 2025 and 2024 read 2026-12-04: a nonresident with income from North Carolina sources (property, a business, trade, profession or occupation carried on in NC, gambling) whose total gross income exceeds the chart files the D-400 with Schedule PN; Line 13 the Schedule PN taxable percentage (four places, may exceed 100%, not below 0%); Line 14 'If you were a part-year resident or nonresident, multiply the amount from Line 12b by the taxable percentage on Line 13'; Schedule PN Column B the amount 'received from North Carolina sources or income received while a resident'."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.nonresident_fl_schedule_pn"
     },
     {
       "id": "NC.part_year",
@@ -275,7 +291,7 @@
       "form": "Form D-400 lines 13-14, D-400 Schedule PN, Schedule PN-1",
       "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "status": "partial",
-      "gap": "Schedule PN is figured for 2024 and 2025 (2026 uses the 2026 rate and deductions in the module, with the 2025 schedule): Column A the federal income lines 1-15 of both spouses (no adjustments to income), Column B the split's North Carolina column (income received while a resident plus income sourced to North Carolina: W-2 state lines; other items by days unless assigned); lines 17-20 the Schedule S additions and deductions with Column B by the share of the income line they relate to (other-state bond interest by taxable interest, refunds, U.S. interest, Social Security and retirement by their lines); line 24 four places, may exceed 100%; line 14 = line 12b x line 24. Remaining: typed Schedule S amounts (PN lines 17b-17e, 19e-19h, PN-1) go to Column B by days of residence; the sourcing of nonresident-period income to North Carolina follows the shared split (WP-M2 refines it); the credit for tax paid to another state (D-400TC Part 1) for the resident period is WP-M2 and not figured for a part-year resident.",
+      "gap": "Schedule PN is figured for 2024 and 2025 (2026 uses the 2026 rate and deductions in the module, with the 2025 schedule): Column A the federal income lines 1-15 of both spouses (no adjustments to income), Column B the split's North Carolina column (income received while a resident plus income sourced to North Carolina: W-2 state lines; other items by days unless assigned); lines 17-20 the Schedule S additions and deductions with Column B by the share of the income line they relate to (other-state bond interest by taxable interest, refunds, U.S. interest, Social Security and retirement by their lines); line 24 four places, may exceed 100%; line 14 = line 12b x line 24. D-400TC Part 1 is figured for the income received while a resident (see NC.credit_other_states). Remaining: typed Schedule S amounts (PN lines 17b-17e, 19e-19h, PN-1) go to Column B by days of residence; unassigned income other than W-2s and rentals is split by days of residence.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",

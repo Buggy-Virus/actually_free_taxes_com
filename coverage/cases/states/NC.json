@@ -2887,6 +2887,235 @@
         "stateReturnsCalc.NC.lines.15": 1251,
         "stateReturnsCalc.NC.amountOwed": 51
       }
+    },
+    {
+      "id": "NC.2025.nonresident_fl_schedule_pn",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "2025 D-401: Who Must File (nonresident with income from North Carolina sources), Line 13 (Schedule PN taxable percentage, four places), Line 14 ('If you were a part-year resident or nonresident, multiply the amount from Line 12b by the taxable percentage on Line 13'), Line 15 (4.25%), Schedule PN instructions (Column B: income 'received from North Carolina sources'). Single Florida resident all year: North Carolina W-2 40,000 (NC withheld 1,500), Florida W-2 30,000. D-400 line 6 = 70,000; line 11 NC standard deduction 12,750; line 12b = 57,250. Schedule PN: line 16 Column A 70,000, Column B 40,000; line 22 = 40,000, line 23 = 70,000, line 24 = 0.571428 = 0.5714. Line 14 = 57,250 x 0.5714 = 32,712.65 = 32,713. Line 15 = 32,713 x 4.25% = 1,390.30 = 1,390. No D-400TC Part 1 (nonresidents are not entitled). Withheld 1,500: refund 110.",
+      "covers": [
+        "NC.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.residentStatus": "non_resident",
+        "stateReturnsCalc.NC.lines.6": 70000,
+        "stateReturnsCalc.NC.lines.12b": 57250,
+        "stateReturnsCalc.NC.lines.PN-16A": 70000,
+        "stateReturnsCalc.NC.lines.PN-22": 40000,
+        "stateReturnsCalc.NC.lines.13-x10000": 5714,
+        "stateReturnsCalc.NC.lines.14": 32713,
+        "stateReturnsCalc.NC.lines.15": 1390,
+        "stateReturnsCalc.NC.totalTax": 1390,
+        "stateReturnsCalc.NC.refund": 110
+      }
+    },
+    {
+      "id": "NC.2024.nonresident_tn_mfj_child_deduction",
+      "jurisdiction": "NC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "2024 D-401: Line 10 Child Deduction Table (married filing jointly, over $80,000 up to $100,000: $1,500), Line 11 (25,500), Lines 13-14 and Schedule PN, Line 15 (4.5%). Married filing jointly, Tennessee residents all year, one qualifying child: North Carolina W-2 50,000 (NC withheld 1,800), Tennessee W-2 50,000. Line 6 = 100,000; line 10b = 1,500; line 11 = 25,500; line 12b = 100,000 - 27,000 = 73,000. Schedule PN line 22 = 50,000, line 23 = 100,000, line 24 = 0.5000. Line 14 = 73,000 x 0.5 = 36,500. Line 15 = 36,500 x 4.5% = 1,642.50 = 1,643 (D-401: round to the nearest whole dollar). Withheld 1,800: refund 157.",
+      "covers": [
+        "NC.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TN",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TN",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.residentStatus": "non_resident",
+        "stateReturnsCalc.NC.lines.10b": 1500,
+        "stateReturnsCalc.NC.lines.12b": 73000,
+        "stateReturnsCalc.NC.lines.13-x10000": 5000,
+        "stateReturnsCalc.NC.lines.14": 36500,
+        "stateReturnsCalc.NC.lines.15": 1643,
+        "stateReturnsCalc.NC.totalTax": 1643,
+        "stateReturnsCalc.NC.refund": 157
+      }
+    },
+    {
+      "id": "NC.2025.resident_pa_wages_d400tc_part1",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Two-state case. 2025 D-401 pp. 22-23, D-400TC Part 1 lines 1-7a; 2025 PA-40 (the finished Pennsylvania module's nonresident figure). Single North Carolina resident: North Carolina W-2 60,000 (NC withheld 2,000), Pennsylvania W-2 20,000 (PA withheld 614). D-400 line 6 = 80,000; line 12b = 80,000 - 12,750 = 67,250 = line 14; line 15 = 67,250 x 4.25% = 2,858.13 = 2,858. D-400TC Part 1: line 1 total income from all sources while a resident, modified by the Schedule S adjustments = 80,000; line 2 the part taxed by Pennsylvania = 20,000; line 3 = 0.2500; line 4 = 2,858; line 5 = 714.50 = 715; line 6 net tax paid to Pennsylvania = 20,000 x 3.07% = 614; line 7 / 7a = 614. D-400 line 16 = 614, line 17 = 2,244; withheld 2,000: tax due 244.",
+      "covers": [
+        "NC.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.NC.lines.15": 2858,
+        "stateReturnsCalc.NC.lines.TC-PA-1": 80000,
+        "stateReturnsCalc.NC.lines.TC-PA-2": 20000,
+        "stateReturnsCalc.NC.lines.TC-PA-3-x10000": 2500,
+        "stateReturnsCalc.NC.lines.TC-PA-4": 2858,
+        "stateReturnsCalc.NC.lines.TC-PA-5": 715,
+        "stateReturnsCalc.NC.lines.TC-PA-6": 614,
+        "stateReturnsCalc.NC.lines.TC-PA-7": 614,
+        "stateReturnsCalc.NC.lines.TC-7a": 614,
+        "stateReturnsCalc.NC.lines.16": 614,
+        "stateReturnsCalc.NC.creditForOtherStates": 614,
+        "stateReturnsCalc.NC.totalTax": 2244,
+        "stateReturnsCalc.NC.amountOwed": 244
+      }
+    },
+    {
+      "id": "NC.2025.part_year_pa_wages_d400tc_part1",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Two-state case. 2025 D-401: Schedule PN (Column B: income from North Carolina sources or received while a resident), Lines 13-15, D-400TC Part 1 ('When income is taxed by North Carolina for a period during which you were a legal resident ...'; line 1 the income from all sources while a resident; line 6 the net tax paid on the line 2 income); 2025 PA-40 (the Pennsylvania module's nonresident figure). Single; North Carolina January 1 - June 30, 2025 (181 of 365 days), Florida from July 1. W-2s: North Carolina 25,000 (NC withheld 1,000; North Carolina period), Pennsylvania 36,500 (worked in Pennsylvania all year, split by days: 18,100 in the North Carolina period, 18,400 in the Florida period), Florida 40,000 (Florida period). Line 6 = 101,500; line 12b = 101,500 - 12,750 = 88,750. Schedule PN Column B = 25,000 + 18,100 = 43,100; line 24 = 43,100 / 101,500 = 0.42463 = 0.4246; line 14 = 88,750 x 0.4246 = 37,683.25 = 37,683; line 15 = 37,683 x 4.25% = 1,601.53 = 1,602. D-400TC Part 1: line 1 = income received while a resident = 43,100; line 2 = Pennsylvania wages of the North Carolina period = 18,100; line 3 = 0.41995 = 0.4200; line 4 = 1,602; line 5 = 672.84 = 673; line 6 = Pennsylvania tax 36,500 x 3.07% = 1,120.55, the part on the line 2 income x 18,100 / 36,500 = 555.67 = 556 (session's reading of 'net tax paid ... on the income shown on Line 2'); line 7 = 556. Line 17 = 1,046; withheld 1,000: tax due 46.",
+      "covers": [
+        "NC.credit_other_states",
+        "NC.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NC",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 25000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 36500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 1121,
+        "stateReturnsCalc.NC.lines.PN-22": 43100,
+        "stateReturnsCalc.NC.lines.13-x10000": 4246,
+        "stateReturnsCalc.NC.lines.14": 37683,
+        "stateReturnsCalc.NC.lines.15": 1602,
+        "stateReturnsCalc.NC.lines.TC-PA-1": 43100,
+        "stateReturnsCalc.NC.lines.TC-PA-2": 18100,
+        "stateReturnsCalc.NC.lines.TC-PA-3-x10000": 4200,
+        "stateReturnsCalc.NC.lines.TC-PA-5": 673,
+        "stateReturnsCalc.NC.lines.TC-PA-6": 556,
+        "stateReturnsCalc.NC.lines.TC-PA-7": 556,
+        "stateReturnsCalc.NC.lines.16": 556,
+        "stateReturnsCalc.NC.totalTax": 1046,
+        "stateReturnsCalc.NC.amountOwed": 46
+      }
     }
   ]
 }

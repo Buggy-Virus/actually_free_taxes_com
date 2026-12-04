@@ -21,12 +21,19 @@
  * line 13. Sources, read 2026-12-02: D-401 2024 and 2025 (Line 13, Line 14, Instructions for Form D-400 Schedule PN and
  * PN-1, p. 21), D-400 Schedule PN and PN-1 2024 and 2025 and Schedule S 2025 (web-fill versions).
  *
- * Left to other packages: nonresident returns (WP-M2: the nonresident tax below is the old approximation), the credit for tax paid to another state (WP-M2: D-400TC Part 1
- * uses the old generic formula), the return itself (WP-O3). North Carolina has no local income tax.
+ * Nonresidents and the credit for tax paid to another state (WP-M2), read 2026-12-04 in the D-401 2024 and 2025 (Who Must
+ * File, p. 5: a nonresident files when income from North Carolina sources plus all other gross income exceeds the chart;
+ * Line 13, Line 14, Schedule PN; D-400TC Part 1, pp. 22-23, with the Out-of-State Tax Credit Worksheet) and the D-400TC
+ * 2024 and 2025 (web-fill): a nonresident files the same D-400 with Schedule PN (Column B the income from North Carolina
+ * sources), line 14 = line 12b x line 13. D-400TC Part 1 is for residents ("Nonresidents are not entitled to this tax
+ * credit"), on income received "for a period during which you were a legal resident", one worksheet per state
+ * (`ncOtherStateCredit`). North Carolina has no reciprocal agreement (no form or instruction read lists one).
+ *
+ * Left to other packages: the return itself (WP-O3). North Carolina has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import type { PartYearInfo } from './residency.js';
 
 const NCDOR = 'https://www.ncdor.gov';
@@ -264,6 +271,41 @@ export function ncSchedulePn(py: PartYearInfo, S: Record<string, number>): { lin
   return { lines: L, pct };
 }
 
+/**
+ * D-400TC Part 1 and the Out-of-State Tax Credit Worksheet (D-401 2024 and 2025, pp. 22-23), one worksheet per state:
+ * line 1 `home.income`, the total income from all sources while a resident modified by the Schedule S adjustments (the
+ * caller's figure); line 2 the part of line 1 taxed by the other state (income received while a resident and sourced to
+ * it: wages where earned, property where it is); line 3 = line 2 / line 1, four places; line 4 `home.tax` (D-400 line 15);
+ * line 5 = line 4 x line 3; line 6 the net tax paid to that state on the line 2 income (its tax as this app figures it;
+ * for a part-year resident whose other return also covers the nonresident period, prorated by the line 2 income over the
+ * income that state taxed); line 7 the lesser of lines 5 and 6. D-400TC line 7a is the total, line 7b the number of
+ * states. Nonresidents get no credit.
+ */
+export function ncOtherStateCredit(ctx: StateContext, _rules: NcYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const py = ctx.residency === 'part_year';
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const sourced = dollars(sourcedWhileResident(ctx, r)['9'] || 0);
+    const doubled = Math.max(0, Math.min(sourced, home.income, base.income > 0 ? dollars(base.income) : sourced));
+    if (doubled <= 0 || home.income <= 0) return;
+    const ratio = Math.min(1, Math.round((doubled / home.income) * 10000 + 1e-9) / 10000);
+    const share = dollars(home.tax * ratio);
+    const paid = py && base.income > doubled ? dollars(base.tax * doubled / base.income) : dollars(base.tax);
+    const allowed = Math.max(0, Math.min(share, paid));
+    const k = `TC-${r.state}-`;
+    Object.assign(out.lines, { [`${k}1`]: home.income, [`${k}2`]: doubled, [`${k}3-x10000`]: Math.round(ratio * 10000), [`${k}4`]: home.tax, [`${k}5`]: share, [`${k}6`]: paid, [`${k}7`]: allowed });
+    out.credited.push({ fromState: r.state, sourceTaxPaid: paid, homeAttributableTax: share, creditAllowed: allowed });
+    out.total += allowed;
+  });
+  if (out.credited.length) {
+    out.lines['TC-7b'] = out.credited.length;
+    out.notes.push(`D-400TC Part 1: line 2 is the income ${py ? 'received while a North Carolina resident ' : ''}that is sourced to and taxed by the other state (wages where you worked, property where it is), and line 6 is that state's tax as this app figures it; the North Carolina adjustments related to that income are not split out. The net tax paid is the tax after the other state's credits, less any refund; attach a copy of the other state's return.`);
+  }
+  return out;
+}
+
 const ADDITION_LINES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'];
 const DEDUCTION_LINES = ['17', '18', '19', '20', '21', '22', '23f', '24f', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38c', '39', '40'];
 
@@ -373,8 +415,9 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
 
   lines['12a'] = lines['9'] + lines['10b'] + lines['11'];
   lines['12b'] = lines['8'] - lines['12a'];
-  // ---- Line 13 (part-year residents): the Schedule PN taxable percentage; line 14 = line 12b x line 13.
-  const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+  // ---- Line 13 (part-year residents and nonresidents): the Schedule PN taxable percentage; line 14 = line 12b x line 13.
+  const nr = ctx.residency === 'nonresident';
+  const py = ctx.residency === 'part_year' ? ctx.partYear : nr ? ctx.nonresident : undefined;
   let PN: Record<string, number> = {};
   if (py) {
     const typedLines = typed.filter(r => pos(r.amount) > 0).map(r => String(r.line));
@@ -382,20 +425,33 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
     PN = pn.lines;
     lines['13-x10000'] = PN['24-x10000'];
     lines['14'] = dollars(lines['12b'] * pn.pct);
-    notes.unshift(`Part-year resident (North Carolina ${py.label}): line 14 is your North Carolina taxable income for the whole year (line 12b, ${lines['12b'].toLocaleString('en-US')}) times the Schedule PN taxable percentage (line 13, ${pn.pct.toFixed(4)}): the income you received while a resident or from North Carolina sources over your income from all sources.`);
-    if (typedLines.length) notes.push('Schedule PN Column B: the Schedule S amounts you typed are taken in proportion to your days of North Carolina residence; only the part that relates to income taxed by North Carolina belongs in Column B.');
+    notes.unshift(nr
+      ? `Nonresident: line 14 is your North Carolina taxable income figured as if you were a resident (line 12b, ${lines['12b'].toLocaleString('en-US')}) times the Schedule PN taxable percentage (line 13, ${pn.pct.toFixed(4)}): your income from North Carolina sources over your income from all sources.`
+      : `Part-year resident (North Carolina ${py.label}): line 14 is your North Carolina taxable income for the whole year (line 12b, ${lines['12b'].toLocaleString('en-US')}) times the Schedule PN taxable percentage (line 13, ${pn.pct.toFixed(4)}): the income you received while a resident or from North Carolina sources over your income from all sources.`);
+    if (typedLines.length) notes.push(nr
+      ? 'Schedule PN Column B: the Schedule S amounts you typed are left out of Column B (none of them is taken as relating to income from North Carolina sources); enter the part that does on your return yourself.'
+      : 'Schedule PN Column B: the Schedule S amounts you typed are taken in proportion to your days of North Carolina residence; only the part that relates to income taxed by North Carolina belongs in Column B.');
     if (PN['17aA']) notes.push('Schedule PN line 17a: interest on other states\' obligations is split like your taxable interest (D-401 example: received evenly, half in Column B for a July 1 move).');
   } else {
     lines['14'] = lines['12b']; // full-year resident
   }
   lines['15'] = Math.max(0, dollars(lines['14'] * rules.rate));
 
-  // ---- Line 16: Form D-400TC. Part 1 (credit for tax paid to another state) uses the old generic formula until WP-M2.
-  // Part-year: D-400TC Part 1 for income of the North Carolina period is WP-M2.
-  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['15'], Math.max(0, lines['8'] - lines['9']));
-  if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income tax paid to another state (D-400TC Part 1) on income received while a North Carolina resident is not figured for a part-year resident yet (WP-M2).');
+  // ---- Line 16: Form D-400TC. Part 1, the credit for income tax paid to another state (residents, and part-year
+  // residents for income received while a resident; nonresidents are not entitled). Worksheet line 1: the total income
+  // from all sources while a resident modified by the Schedule S adjustments (Schedule PN line 21: Column A for a
+  // full-year resident; for a part-year resident the same lines with only the income received while a resident).
+  let tc1 = dollars(num(fed.incomeLines?.['9'])) + S['16'] - S['41'];
+  if (py && !nr) {
+    const residentOnly: PartYearInfo = { ...py, lines: Object.fromEntries(Object.entries(py.lines).map(([k, l]) => [k, { ...l, state: l.resident }])) };
+    tc1 = ncSchedulePn(residentOnly, S).lines['21B'];
+  }
+  const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } as OtherStateCreditResult
+    : ncOtherStateCredit(ctx, rules, { tax: lines['15'], income: tc1 });
+  notes.push(...osc.notes);
   const tc = panelRows(ctx, 'nc-tax-credits')[0] || {};
   const TC: Record<string, number> = {};
+  Object.assign(TC, Object.fromEntries(Object.entries(osc.lines).map(([k, v]) => [k.replace(/^TC-/, ''), v])));
   TC['7a'] = dollars(osc.total);
   TC['8'] = dollars(pos(tc.rehab3dIncome));
   TC['9'] = dollars(pos(tc.rehab3dNonincome));
@@ -465,7 +521,7 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
   rules.provisional.forEach(n => notes.push(n));
 
   const credits: StateCredit[] = [
-    { id: 'other_states', line: '16', label: 'Credit for income tax paid to another state (D-400TC Part 1; generic formula until WP-M2)', amount: Math.min(TC['7a'], TC['18']), refundable: false },
+    { id: 'other_states', line: '16', label: 'Credit for income tax paid to another state (D-400TC Part 1)', amount: Math.min(TC['7a'], TC['18']), refundable: false },
     { id: 'd400tc_other', line: '16', label: 'Historic rehabilitation credits and carryovers (D-400TC Parts 2-3)', amount: TC['18'] - Math.min(TC['7a'], TC['18']), refundable: false },
     { id: 'nc478', line: '16', label: 'Business incentive and energy credits (Form NC-478)', amount: TC['20'] - TC['18'], refundable: false },
   ].filter(c => c.amount > 0);
@@ -505,6 +561,9 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    // What another state's credit reads: the income North Carolina taxed (lines 8 - 9 for a resident; Schedule PN line 22
+    // for a part-year resident or nonresident) and the tax after credits (line 17).
+    creditBase: { income: py ? PN['22'] : lines['8'] - lines['9'], tax: lines['17'] },
   };
 }
 
@@ -601,13 +660,17 @@ export const NC: StateModule<NcYearRules> = {
   computeResident: computeNc,
   // WP-M1: Schedule PN, the D-400 line 13 taxable percentage (computeNc reads ctx.partYear).
   partYear: { method: 'income_ratio', form: 'Form D-400 with Schedule PN (part-year resident)', compute: computeNc },
-  // Pre-M2: NC-source income less the full NC standard deduction, at the year's rate (the old table did the same at 4.5%
-  // for every year).
+  // WP-M2: the same D-400 with Schedule PN for a nonresident (Column B the income from North Carolina sources), and D-400TC
+  // Part 1 with the Out-of-State Tax Credit Worksheet.
+  nonresident: { method: 'income_ratio', form: 'Form D-400 with Schedule PN (nonresident)', compute: computeNc },
+  otherStateCredit: { form: 'Form D-400TC Part 1 (Out-of-State Tax Credit Worksheet)', compute: ncOtherStateCredit },
+  // The old table's nonresident approximation, not used while `nonresident` is set: NC-source income less the full NC
+  // standard deduction, at the year's rate.
   legacyNonresidentTax: (sourced, status, rules) => {
     const deduction = rules.standardDeduction[ncFilingStatus(status).group];
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: taxable * rules.rate, deduction };
   },
-  reciprocalWith: [], // North Carolina has no reciprocal wage agreements
+  reciprocalWith: [], // North Carolina has no reciprocal wage agreements (D-401 2024 and 2025: none listed)
   panels: PANELS,
 };
