@@ -1288,6 +1288,90 @@
       }
     },
     {
+      "id": "MO.2025.part_year_choice_mo_cr_lower",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "MO-1040 Instructions 2025, lines 31 and 32, part-year residents: 'You may take either the resident credit or the Missouri income percentage. Complete both Forms MO-CR and MO-NRI and use the one that is to your advantage'; Form MO-CR 2025: 'A part-year resident may elect to use this form to determine his or her tax as if he or she were a resident for the entire taxable year'. Single; Missouri January 1 - June 30, Texas July 1 - December 31, 2025; all income received while living in Missouri: W-2 40,000 Missouri (1,800 withheld), W-2 30,000 for work in Pennsylvania (PA withheld 921), interest 3,650 (both assigned to the Missouri period). PA-40 nonresident: 30,000 x 3.07% = 921. MO-1040 as in MO.2025.resident_pa_wages_mo_cr: line 6 = 73,650; line 13 = 1,149; line 26 = 56,751; line 30Y = 2,491. MO-NRI: line U = 73,650 (all earned while in Missouri); line 3 = 100%; line 33Y = 2,491. MO-CR (Pennsylvania): 1Y = 73,650; 2Y = 2,491; 7Y = 30,000; 8Y = 40.73% = 41%; 9Y = 1,021; 10Y = 921; 11Y = 921 = line 31Y; line 33Y = 2,491 - 921 = 1,570. MO-CR is to the filer's advantage (1,570 < 2,491): total tax 1,570; withholding 1,800: refund 230.",
+      "covers": [
+        "MO.part_year",
+        "MO.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MO",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:2",
+            "periodId": 1,
+            "state": "PA"
+          },
+          {
+            "id": 2,
+            "item": "interest",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.MO.residentStatus": "part_year",
+        "stateReturnsCalc.MO.lines.30Y": 2491,
+        "stateReturnsCalc.MO.lines.choice-MO-NRI": 2491,
+        "stateReturnsCalc.MO.lines.choice-MO-CR": 1570,
+        "stateReturnsCalc.MO.lines.CR-PA-7Y": 30000,
+        "stateReturnsCalc.MO.lines.CR-PA-8Y": 41,
+        "stateReturnsCalc.MO.lines.31Y": 921,
+        "stateReturnsCalc.MO.lines.33Y": 1570,
+        "stateReturnsCalc.MO.totalTax": 1570,
+        "stateReturnsCalc.MO.refund": 230
+      }
+    },
+    {
       "id": "MO.2024.part_year_single_move_in_treasury_interest",
       "jurisdiction": "MO",
       "year": 2024,
