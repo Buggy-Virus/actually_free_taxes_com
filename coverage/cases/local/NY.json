@@ -1121,6 +1121,417 @@
         "localReturnsCalc.NY-yonkers_resident.lines.YW-m": 4201,
         "localReturnsCalc.NY-yonkers_resident.lines.55": 704
       }
+    },
+    {
+      "id": "NY.2024.mctmt_joint_example",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "IT-201-I (2024) lines 54a and 54b, joint return example: you have Zone 1 75,000 and Zone 2 45,000; your spouse Zone 1 51,000 and Zone 2 54,000. Each spouse's Zone 1 amount exceeds $50,000: line 54a = 126,000; your Zone 2 amount does not: line 54b = 54,000. Hand calculation of the rest: 54c = 126,000 x 0.60% = 756; 54d = 54,000 x 0.34% = 183.60 = 184; 54e = 940.",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "married_joint",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business A",
+                "zone1": 75000,
+                "zone2": 45000
+              },
+              {
+                "owner": "spouse",
+                "source": "Business B",
+                "zone1": 51000,
+                "zone2": 54000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54a": 126000,
+        "localReturnsCalc.NY-mctmt.lines.54b": 54000,
+        "localReturnsCalc.NY-mctmt.lines.54c": 756,
+        "localReturnsCalc.NY-mctmt.lines.54d": 184,
+        "localReturnsCalc.NY-mctmt.lines.54e": 940,
+        "localReturnsCalc.NY-mctmt.totalTax": 940
+      }
+    },
+    {
+      "id": "NY.2024.mctmt_zone2_only_example",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "IT-201-I (2024) line 54d, first example: 40,000 allocated to Zone 1 (not over $50,000, exempt) and 70,000 to Zone 2: 70,000 x 0.0034 = 238 on line 54d.",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business",
+                "zone1": 40000,
+                "zone2": 70000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54a": 0,
+        "localReturnsCalc.NY-mctmt.lines.54b": 70000,
+        "localReturnsCalc.NY-mctmt.lines.54d": 238,
+        "localReturnsCalc.NY-mctmt.lines.54e": 238
+      }
+    },
+    {
+      "id": "NY.2024.mctmt_both_zones_example",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "IT-201-I (2024) line 54d, second example: 53,000 in Zone 1 and 57,000 in Zone 2, both over $50,000: 53,000 x 0.0060 = 318 (54c); 57,000 x 0.0034 = 194 (54d); 512 (54e).",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business",
+                "zone1": 53000,
+                "zone2": 57000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54c": 318,
+        "localReturnsCalc.NY-mctmt.lines.54d": 194,
+        "localReturnsCalc.NY-mctmt.lines.54e": 512
+      }
+    },
+    {
+      "id": "NY.2025.mctmt_joint_example",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201-I (2025) lines 54a and 54b, joint return example: you have Zone 1 75,000 and Zone 2 45,000; your spouse Zone 1 51,000 and Zone 2 54,000. Each spouse's Zone 1 amount exceeds $50,000: line 54a = 126,000; your Zone 2 amount does not: line 54b = 54,000. Hand calculation of the rest: 54c = 126,000 x 0.60% = 756; 54d = 54,000 x 0.34% = 183.60 = 184; 54e = 940.",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "married_joint",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business A",
+                "zone1": 75000,
+                "zone2": 45000
+              },
+              {
+                "owner": "spouse",
+                "source": "Business B",
+                "zone1": 51000,
+                "zone2": 54000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54a": 126000,
+        "localReturnsCalc.NY-mctmt.lines.54b": 54000,
+        "localReturnsCalc.NY-mctmt.lines.54c": 756,
+        "localReturnsCalc.NY-mctmt.lines.54d": 184,
+        "localReturnsCalc.NY-mctmt.lines.54e": 940,
+        "localReturnsCalc.NY-mctmt.totalTax": 940
+      }
+    },
+    {
+      "id": "NY.2025.mctmt_zone2_only_example",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201-I (2025) line 54d, first example: 40,000 allocated to Zone 1 (not over $50,000, exempt) and 70,000 to Zone 2: 70,000 x 0.0034 = 238 on line 54d.",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business",
+                "zone1": 40000,
+                "zone2": 70000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54a": 0,
+        "localReturnsCalc.NY-mctmt.lines.54b": 70000,
+        "localReturnsCalc.NY-mctmt.lines.54d": 238,
+        "localReturnsCalc.NY-mctmt.lines.54e": 238
+      }
+    },
+    {
+      "id": "NY.2025.mctmt_both_zones_example",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201-I (2025) line 54d, second example: 53,000 in Zone 1 and 57,000 in Zone 2, both over $50,000: 53,000 x 0.0060 = 318 (54c); 57,000 x 0.0034 = 194 (54d); 512 (54e).",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business",
+                "zone1": 53000,
+                "zone2": 57000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54c": 318,
+        "localReturnsCalc.NY-mctmt.lines.54d": 194,
+        "localReturnsCalc.NY-mctmt.lines.54e": 512
+      }
+    },
+    {
+      "id": "NY.2026.mctmt_threshold_150000",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/it2105i_2026.pdf",
+      "sourceNote": "IT-2105-I (2026): the MCTMT applies to net earnings allocated to a zone \"if such earnings exceed $150,000\". Zone 1 120,000 (not over 150,000: none) and Zone 2 160,000: 160,000 x 0.34% = 544.",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "Business",
+                "zone1": 120000,
+                "zone2": 160000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.54a": 0,
+        "localReturnsCalc.NY-mctmt.lines.54b": 160000,
+        "localReturnsCalc.NY-mctmt.lines.54d": 544,
+        "localReturnsCalc.NY-mctmt.lines.54e": 544
+      }
+    },
+    {
+      "id": "NY.2025.mctmt_nonresident_it203",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "IT-203-I (2025) lines 52b-52f: a New Jersey resident with net earnings from self-employment of 90,000 allocated to Zone 1 (a business carried on in New York City): 90,000 x 0.60% = 540 on lines 52d and 52f.",
+      "covers": [
+        "NY.mctmt.self_employed"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-mctmt",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "source": "NYC business",
+                "zone1": 90000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-mctmt.lines.52b": 90000,
+        "localReturnsCalc.NY-mctmt.lines.52d": 540,
+        "localReturnsCalc.NY-mctmt.lines.52f": 540
+      }
     }
   ]
 }

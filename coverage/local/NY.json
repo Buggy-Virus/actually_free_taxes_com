@@ -280,18 +280,26 @@
       "regime": "NY.mctmt",
       "category": "self_employment",
       "tier": "situational",
-      "title": "MCTMT on self-employed net earnings allocated to the MCTD: 0.60% Zone 1 (NYC), 0.34% Zone 2, when MCTD earnings exceed $50,000",
-      "form": "IT-201 / IT-203 lines 54a-54b (Form IT-201-ATT / MTA-6 schedule)",
-      "authority": "https://www.tax.ny.gov/bus/mctmt/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Needs Schedule SE net earnings allocated to Zone 1 (five NYC counties) and Zone 2 (Rockland, Nassau, Suffolk, Orange, Putnam, Dutchess, Westchester); no tax if total MCTD earnings are $50,000 or less, otherwise the rate applies to all allocated earnings. Zone 1 rate rose from 0.34% to 0.60% for tax years beginning on or after 2023-07-01. Estimated payments go with NY estimates.",
+      "title": "MCTMT on self-employed net earnings allocated to the MCTD: 0.60% Zone 1 (New York City), 0.34% Zone 2, when an individual's earnings in a zone exceed the threshold ($50,000 in 2024-2025, $150,000 in 2026)",
+      "form": "IT-201 lines 54a-54e; IT-203 lines 52b-52f",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "status": "partial",
+      "testAnchor": "NY.2025.mctmt_joint_example",
+      "gap": "2026: the 2026 IT-201 is not published (pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the $150,000 threshold and the rates are from IT-2105-I (2026) and the line method is carried from 2025, with a note. Inputs: the net earnings allocated to each zone are entered per business or partnership (panel \"MCTMT (self-employment in the MCTD)\"); Form IT-203-A (business allocation) and the Schedule SE figure per source are not computed, START-UP NY (IT-6-SNY) is not figured. Estimated MCTMT payments are entered with the State estimated payments.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.tax.ny.gov/bus/mctmt/",
-        "finding": "Zone 1 = NYC's five counties; Zone 2 = Rockland, Nassau, Suffolk, Orange, Putnam, Dutchess, Westchester. Rates and threshold not on this page (taken from IT-2105-I search excerpt)."
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I 2024 and 2025 lines 54a-54e: Zone 1 = the five NYC counties, Zone 2 = Dutchess, Nassau, Orange, Putnam, Rockland, Suffolk, Westchester; each individual's allocated earnings in a zone must exceed $50,000 (joint example 126,000 / 54,000); 0.60% and 0.34%; examples 238 and 318 + 194 = 512. IT-2105-I (2026): same rates, threshold $150,000 per zone."
       },
-      "notes": "The employer MCTMT (payroll-based) is employer-only and out of scope."
+      "notes": "The employer MCTMT (payroll-based) is employer-only and out of scope.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-mctmt.ts",
+      "engineAnchor": "lines[F.c] = dollars(lines[F.a] * rules.zone1Rate);",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.nyc_ubt.unincorporated_business_tax",

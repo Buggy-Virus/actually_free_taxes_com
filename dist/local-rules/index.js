@@ -1,10 +1,12 @@
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
 import { registerLocalTable } from './tables.js';
 /** Every local module, in the order they are figured. */
 const LOCAL_MODULES = [
     NY_NYC_RESIDENT,
+    NY_MCTMT,
     // Yonkers reads the NYC return's school tax credits (Yonkers worksheet line h, IT-360.1 lines 61a and 71b).
     NY_YONKERS_RESIDENT,
     NY_YONKERS_NONRESIDENT,
