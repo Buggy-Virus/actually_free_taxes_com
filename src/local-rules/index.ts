@@ -7,9 +7,16 @@
  */
 import type { StatePanelDef } from '../state-rules/types.js';
 import type { LocalityDef, LocalModule } from './types.js';
+import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { registerLocalTable } from './tables.js';
 
 /** Every local module, in the order they are figured. */
-const LOCAL_MODULES: LocalModule[] = [];
+const LOCAL_MODULES: LocalModule[] = [
+  MD_COUNTY as LocalModule,
+];
+
+// Rate tables, fetched only when a return in their state is figured.
+registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
 
 /** Every local module in the order they run. */
 export function localModules(): LocalModule[] {

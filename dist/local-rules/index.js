@@ -1,5 +1,11 @@
+import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { registerLocalTable } from './tables.js';
 /** Every local module, in the order they are figured. */
-const LOCAL_MODULES = [];
+const LOCAL_MODULES = [
+    MD_COUNTY,
+];
+// Rate tables, fetched only when a return in their state is figured.
+registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
 /** Every local module in the order they run. */
 export function localModules() {
     return LOCAL_MODULES.slice();

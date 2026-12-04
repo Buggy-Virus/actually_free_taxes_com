@@ -19,9 +19,9 @@
  * Maryland starts from federal AGI, adds and subtracts (lines 2-15), takes the standard or itemized deduction and the
  * exemptions, and figures the State tax from the tax table (under $100,000) or rate schedule I or II.
  *
- * Left to other packages: the county / Baltimore City tax (lines 28-33, local EIC and poverty credits) is WP-L1 (until
- * then the old flat 3.20% placeholder is kept, outside the state refund); interest and penalties (line 51) are not
- * figured. Part-year residents (WP-M1): Form 502 with Instruction 26, the branch on `ctx.partYear` in computeMd.
+ * Left to other packages: the county / Baltimore City tax (lines 28-33, local EIC and poverty credits, 502CR Part BB)
+ * is its own local return (WP-L1, src/local-rules/md-county.ts), which reads line 20, lines 22-23, Worksheet 18B, the
+ * income factor and Part A from this return; interest and penalties (line 51) are not figured. Part-year residents (WP-M1): Form 502 with Instruction 26, the branch on `ctx.partYear` in computeMd.
  *
  * WP-M2, read 2026-12-03 on marylandcomptroller.gov: the 2024 and 2025 nonresident booklets
  * (instructions/2024/Nonresident-Booklet.pdf, instructions/2025/nonresident-booklet.pdf), Forms 505 and 505NR for 2024
@@ -33,7 +33,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
@@ -550,11 +550,7 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
   lines['26'] = lines['22'] + lines['23'] + lines['24'];
   lines['27'] = Math.max(0, mdTaxTotal - lines['26']);
 
-  // ---- Lines 28-33: local tax (WP-L1). Kept as the old placeholder so totals do not change before WP-L1.
-  const localWh = localWithholding(ctx);
-  const hasLocalBox = ctx.documents.some(d => d.localWages > 0 || d.localTaxWithheld > 0);
-  const localLiability = hasLocalBox && !py ? r2(taxable * 0.032) : 0;
-  if (!py) notes.push('Maryland county / Baltimore City income tax (Form 502 lines 28-33) is not figured yet. Maryland W-2 box 17 usually includes the county tax withheld, so the State refund shown here is too high by your county tax.');
+  // ---- Lines 28-33: the county tax is its own local return (WP-L1, src/local-rules/md-county.ts).
 
   // ---- Refundable credits: line for the refundable EIC (Worksheet 21A or 18A.1) and Part CC.
   const refundEic = fedEic <= 0 ? 0 : withChildOrMarried
@@ -578,7 +574,7 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
   CR['CC-10'] = CR['CC-1'] + CR['CC-7'] + CR['CC-8'] + CR['CC-9'] + CR['CC-other'];
   lines[L.refundCredits] = CR['CC-10'];
 
-  // ---- Totals, payments, refund (the State part; local lines are WP-L1).
+  // ---- Totals, payments, refund (the State part; lines 28-33 are on the county return, WP-L1).
   const pay = panelRows(ctx, 'md-payments')[0] || {};
   const contribKeys = ['chesapeake', 'disabilities', 'cancer', 'fairCampaign', 'veterans'].slice(0, L.contributions.length);
   L.contributions.forEach((ln, i) => { lines[ln] = dollars(pos(pay[contribKeys[i]])); });
@@ -602,7 +598,6 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
   rules.provisional.forEach(n => notes.push(n));
   if (py) {
     notes.unshift(`Part-year resident (Maryland ${py.label}): Form 502 subtracts the income you received while not a Maryland resident (line 12) and prorates deductions, exemptions and the earned income and poverty level credits by the Maryland income factor (${factor.toFixed(6)}).`);
-    notes.push(`Maryland county / Baltimore City income tax (Form 502 lines 28-33) is not figured yet (WP-L1): for a part-year resident it is the local rate of the county or city of your last day of Maryland residence on line 20, with the local earned income and poverty credits prorated by the income factor.${localWh ? ' Local tax withheld is not counted here.' : ''}`);
     if (num(py.lines['9']?.sourced) > 0) notes.push('Maryland-source income of your nonresident period goes on a second Maryland return, Form 505 (nonresident booklet Instruction 28), which this app does not figure next to the part-year Form 502.');
     if (lines['13'] || lines['9'] || lines['14']) notes.push('Part-year: only subtractions that apply to income subject to Maryland tax are allowed (Instruction 26(j)); the child care subtraction, the two-income subtraction and the 502SU subtractions other than U.S. obligation interest are taken as entered.');
   }
@@ -651,9 +646,8 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
     notes,
     creditedStates: osc.credited,
     // For another state's credit: Maryland AGI (line 16) and the State tax (lines 21-21b) less the credits other than
-    // Part A (the county tax is WP-L1 and not part of it).
+    // Part A (the county tax is on its own local return).
     creditBase: { income: Math.max(0, lines['16']), tax: Math.max(0, mdTaxTotal - lines['22'] - lines['23'] - (CR['AA-14'] - CR['AA-1'])) },
-    localTax: !py && (localLiability || localWh) ? { liability: localLiability, withheld: localWh, label: 'MD county income tax (old flat 3.20% placeholder; Form 502 lines 28-33 are WP-L1)' } : undefined,
   };
 }
 
@@ -668,7 +662,8 @@ export const MD_RECIPROCAL = ['DC', 'PA', 'VA', 'WV'];
  * 2% capital gain tax (2025 on); line 9 Form 502 lines 21 + 21b; line 10 the tentative State credit; line 15 the other
  * state's tax (a part-year resident: the share of it on line 2 income, a reading of "do not claim a credit for tax paid
  * on nonresident income included on Line 12"); line 17 = lesser of lines 10 and 16. The local lines 11-13 and 18 (Part
- * BB) wait for the county tax (WP-L1): line 17 does not depend on them. Lines: `A-<ST>-1` to `A-<ST>-17`.
+ * BB) are on the county return (WP-L1, src/local-rules/md-county.ts), which reads these lines; line 17 does not depend
+ * on them, and lines 14 and 16 here leave out line 13. Lines: `A-<ST>-1` to `A-<ST>-17`.
  */
 export function md502crPartA(ctx: StateContext, rules: MdYearRules, o: { taxable: number; capitalGain: number; tax: number; joint: boolean; partYear: boolean }): OtherStateCreditResult {
   const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
@@ -700,7 +695,7 @@ export function md502crPartA(ctx: StateContext, rules: MdYearRules, o: { taxable
     out.credited.push({ fromState: r.state, sourceTaxPaid: base.tax, homeAttributableTax: A['10'], creditAllowed: A['17'] });
     out.notes.push(`Credit for tax paid to ${r.state} (Form 502CR Part A): income taxed by both states ${A['2']}; Maryland tax ${A['9']} less the tax without it ${A['4'] + A['8']} = ${A['10']}; ${r.state} tax ${A['15']}; credit ${A['17']}.`);
   }
-  if (out.credited.length) out.notes.push('502CR Part A takes the other state\'s tax and income from its return as figured here (its tax after its own credits, its income as its return defines it); the local tax credit (Part BB) is not figured (WP-L1).');
+  if (out.credited.length) out.notes.push('502CR Part A takes the other state\'s tax and income from its return as figured here (its tax after its own credits, its income as its return defines it); the local tax credit (Part A line 18, Part BB) is on the county return.');
   if (recip) out.notes.push('502CR Part A leaves out wages earned in the District of Columbia, Pennsylvania, Virginia or West Virginia: the reciprocal agreements exempt them there (Group II).');
   return out;
 }
@@ -919,7 +914,7 @@ export function computeMdNonresident(ctx: StateContext, rules: MdYearRules): Sta
   if (notSourced) notes.push('Refunds, pensions, IRA distributions, unemployment and Social Security are not Maryland-source income for a nonresident (Instruction 11): left in the non-Maryland column.');
   if (lines['19'] || typedLine('SU')) notes.push('Form 505 lines 19 and 23: typed additions and subtractions are taken as entered; enter only the part that applies to Maryland-source income.');
   if (lines['SU-f'] || lines['SU-x']) notes.push('Form 505SU Part II: the child care and 529 / ABLE subtractions are prorated by Maryland AGI over federal AGI (line 17).');
-  notes.push('If you live in a locality that taxes Maryland residents\' income (for example Philadelphia or Pittsburgh), you file Form 515 and pay the county rate where you work instead of the special nonresident tax; the local returns are WP-L1 and not figured.');
+  notes.push('If you live in a locality that taxes Maryland residents\' income (for example Philadelphia or Pittsburgh), you file Form 515 and pay the county rate where you work instead of the special nonresident tax; the app does not figure Form 515.');
   if (pos(fed.creditsCalc.eitc) > 0) notes.push('The Maryland earned income credit is not available to nonresidents (Instruction 20).');
   if (contributions > 0 || lines[L.applied] > 0) notes.push(`Contributions of $${contributions} and $${lines[L.applied]} applied to next year's estimated tax are taken from the overpayment.`);
   rules.provisional.forEach(n => notes.push(n));

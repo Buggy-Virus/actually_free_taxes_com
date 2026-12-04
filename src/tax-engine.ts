@@ -5259,12 +5259,6 @@ export function buildStateCalcBlocks(sr: StateReturnCalculation, allStateReturns
         constNode(`st-yonk-rate-${stateKey}`, '16.75% Yonkers Rate', 0.1675, 'percent')
       ], { value: sr.localTaxLiability, formLineLabel: 'Yonkers Local Tax' });
       p3Lines = compileFormulaToLines(yonkersNode, vars);
-    } else if (sr.state === 'MD') {
-      const mdLocalNode = opNode(`line-state-${stateKey}-local`, 'MD County Piggyback Tax', 'mul', [
-        incRef,
-        constNode(`st-md-local-rate-${stateKey}`, '3.20% County Rate', 0.032, 'percent')
-      ], { value: sr.localTaxLiability, formLineLabel: 'MD County Tax' });
-      p3Lines = compileFormulaToLines(mdLocalNode, vars);
     } else {
       const box19Node = opNode(`line-state-${stateKey}-local`, sr.localRuleLabel || 'Local Tax', 'add', [
         inputNode(`st-local-box19-${stateKey}`, `state-group-${stateKey}`, 'W-2 Box 19 Local Tax', sr.localTaxLiability)
