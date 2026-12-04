@@ -8,6 +8,8 @@ import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
 import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo } from './state-rules/residency.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
+import { runLocalReturns } from './local-rules/engine.js';
+import { localModulesFor } from './local-rules/index.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction } from './adjustments.js';
 import { computeForm8863, computeForm8880 } from './credits.js';
@@ -2747,8 +2749,8 @@ function computeReturn(state, opts) {
         form2441PartIII
     };
     // 14. State returns (modules in src/state-rules/, the legacy table for Massachusetts and the no-income-tax states) and the unified summary
-    const { stateReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(state, w2List, totalW2Wages, grossIncome, agi, filingStatus, totalTaxLiability, totalWithheld, netDifference, isRefund, scheduleECalc, itemizedCalc, creditsCalc.eitc, { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }, federalResult);
-    return { ...federalResult, stateReturnsCalc, unifiedSummaryCalc };
+    const { stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(state, w2List, totalW2Wages, grossIncome, agi, filingStatus, totalTaxLiability, totalWithheld, netDifference, isRefund, scheduleECalc, itemizedCalc, creditsCalc.eitc, { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }, federalResult);
+    return { ...federalResult, stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc };
 }
 /**
  * Multi-pass state returns and the unified tax ledger.
@@ -3342,6 +3344,18 @@ federal) {
     });
     // Combined list of all state returns: resident state first, then non-resident states
     const allStateReturns = [...(residentReturn ? [residentReturn] : []), ...partYearReturns, ...nonResidentReturns];
+    // WP-L1: local returns (src/local-rules/), after every state return, each counted once in the summary.
+    const localReturns = federal
+        ? runLocalReturns({ input: state, federal, year: year, plan, residentState, stateReturns: allStateReturns })
+        : [];
+    // A state with local modules: they account for its W-2 box 19 amounts, so the state return keeps no passthrough copy.
+    allStateReturns.forEach(sr => {
+        if (localModulesFor(sr.state).length && (sr.localTaxLiability || sr.localTaxWithheld)) {
+            sr.localTaxLiability = 0;
+            sr.localTaxWithheld = 0;
+            delete sr.localRuleLabel;
+        }
+    });
     // PASS 3: Compute Unified Tax Summary (Federal + All States = Grand Total)
     const lines = [];
     // Federal Line
@@ -3407,7 +3421,29 @@ federal) {
         }
     }
     totalStateNet = Math.round(totalStateNet * 100) / 100;
-    const grandTotalNet = Math.round((federalNetDifference + totalStateNet) * 100) / 100;
+    // WP-L1: one line per local return. A return not figured counts nothing (its reason is on the line).
+    let totalLocalLiability = 0;
+    let totalLocalWithholding = 0;
+    let totalLocalNet = 0;
+    for (const lr of localReturns) {
+        const signedNet = lr.isRefund ? lr.netOutcome : -lr.netOutcome;
+        totalLocalLiability += lr.totalTax;
+        totalLocalWithholding += lr.totalPayments;
+        totalLocalNet += signedNet;
+        lines.push({
+            jurisdiction: `${lr.name}${lr.localityName && !lr.name.includes(lr.localityName) ? ` (${lr.localityName})` : ''} (${lr.residentStatus === 'resident' ? 'Resident' : lr.residentStatus === 'part_year' ? 'Part-year resident' : 'Nonresident'})`,
+            formName: lr.formName,
+            taxLiability: lr.totalTax,
+            withholding: lr.totalPayments,
+            netOutcome: signedNet,
+            isRefund: lr.isRefund,
+            badge: lr.supported ? (lr.filedWith === 'state_return' ? 'Local tax on the state return' : 'Local return') : 'Not figured',
+        });
+    }
+    totalLocalLiability = Math.round(totalLocalLiability * 100) / 100;
+    totalLocalWithholding = Math.round(totalLocalWithholding * 100) / 100;
+    totalLocalNet = Math.round(totalLocalNet * 100) / 100;
+    const grandTotalNet = Math.round((federalNetDifference + totalStateNet + totalLocalNet) * 100) / 100;
     const isGrandTotalRefund = grandTotalNet >= 0;
     const unifiedSummaryCalc = {
         result: Math.abs(grandTotalNet),
@@ -3417,16 +3453,22 @@ federal) {
         totalStateWithholding,
         totalStateLiability,
         totalStateNet,
+        totalLocalLiability,
+        totalLocalWithholding,
+        totalLocalNet,
         grandTotalNet,
         isGrandTotalRefund,
         sourceFields: [
             'calc-final-verdict',
-            ...allStateReturns.map(s => `calc-state-${s.state.toLowerCase()}-outcome`)
+            ...allStateReturns.map(s => `calc-state-${s.state.toLowerCase()}-outcome`),
+            ...localReturns.map(l => `calc-local-${l.id.toLowerCase()}-card`)
         ],
-        generalFormula: 'Grand Total Net Outcome = Federal Net (Withholding − Tax) + ∑ State Nets (Withholding − Tax)',
-        pluggedFormula: `Grand Total = ${federalNetDifference >= 0 ? `+${formatCurrencyExact(federalNetDifference)}` : `-${formatCurrencyExact(Math.abs(federalNetDifference))}`} (Federal) + ${totalStateNet >= 0 ? `+${formatCurrencyExact(totalStateNet)}` : `-${formatCurrencyExact(Math.abs(totalStateNet))}`} (States) = ${grandTotalNet >= 0 ? `+${formatCurrencyExact(grandTotalNet)}` : `-${formatCurrencyExact(Math.abs(grandTotalNet))}`}`
+        generalFormula: localReturns.length
+            ? 'Grand Total Net Outcome = Federal Net (Withholding − Tax) + ∑ State Nets (Withholding − Tax) + ∑ Local Nets (Payments − Tax)'
+            : 'Grand Total Net Outcome = Federal Net (Withholding − Tax) + ∑ State Nets (Withholding − Tax)',
+        pluggedFormula: `Grand Total = ${federalNetDifference >= 0 ? `+${formatCurrencyExact(federalNetDifference)}` : `-${formatCurrencyExact(Math.abs(federalNetDifference))}`} (Federal) + ${totalStateNet >= 0 ? `+${formatCurrencyExact(totalStateNet)}` : `-${formatCurrencyExact(Math.abs(totalStateNet))}`} (States)${localReturns.length ? ` + ${totalLocalNet >= 0 ? `+${formatCurrencyExact(totalLocalNet)}` : `-${formatCurrencyExact(Math.abs(totalLocalNet))}`} (Local)` : ''} = ${grandTotalNet >= 0 ? `+${formatCurrencyExact(grandTotalNet)}` : `-${formatCurrencyExact(Math.abs(grandTotalNet))}`}`
     };
-    return { stateReturnsCalc: allStateReturns, unifiedSummaryCalc };
+    return { stateReturnsCalc: allStateReturns, localReturnsCalc: localReturns, unifiedSummaryCalc };
 }
 /**
  * Pure, UI-independent clustered calculation block builder.

@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { calculateTaxes } from '../tax-engine.js';
+import { loadAllLocalTables } from '../local-rules/tables.js';
 import { makeState } from './helpers.js';
 /** The repository root: the nearest folder above this file that has coverage/cases. */
 function findRoot() {
@@ -67,43 +68,47 @@ function roundAs(x, rounding) {
 }
 const ROOT = findRoot();
 const files = caseFiles(path.join(ROOT, 'coverage', 'cases'));
-const failures = [];
-const byKind = {};
-let total = 0;
-for (const file of files) {
-    const doc = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
-    for (const c of (doc.cases || [])) {
-        total++;
-        byKind[c.kind] = (byKind[c.kind] || 0) + 1;
-        const state = makeState({ ...c.input, year: c.year });
-        let result;
-        try {
-            result = calculateTaxes(state);
-        }
-        catch (e) {
-            failures.push(`${c.id}: engine threw: ${e.message}`);
-            continue;
-        }
-        for (const [p, want] of Object.entries(c.expect)) {
-            const got = readPath(result, p);
-            if (typeof want === 'number') {
-                if (typeof got !== 'number' || !isFinite(got)) {
-                    failures.push(`${c.id}: ${p} is ${JSON.stringify(got)}, expected the number ${want}`);
-                }
-                else if (roundAs(got, c.rounding || 'dollar') !== want) {
-                    failures.push(`${c.id}: ${p} = ${got} (rounded ${roundAs(got, c.rounding || 'dollar')}), expected ${want}`);
-                }
+// WP-L1: local rate tables load on demand in the app; the cases need them all before figuring.
+loadAllLocalTables().then(runCases).catch(e => { console.error(e); process.exit(1); });
+function runCases() {
+    const failures = [];
+    const byKind = {};
+    let total = 0;
+    for (const file of files) {
+        const doc = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+        for (const c of (doc.cases || [])) {
+            total++;
+            byKind[c.kind] = (byKind[c.kind] || 0) + 1;
+            const state = makeState({ ...c.input, year: c.year });
+            let result;
+            try {
+                result = calculateTaxes(state);
             }
-            else if (got !== want) {
-                failures.push(`${c.id}: ${p} = ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+            catch (e) {
+                failures.push(`${c.id}: engine threw: ${e.message}`);
+                continue;
+            }
+            for (const [p, want] of Object.entries(c.expect)) {
+                const got = readPath(result, p);
+                if (typeof want === 'number') {
+                    if (typeof got !== 'number' || !isFinite(got)) {
+                        failures.push(`${c.id}: ${p} is ${JSON.stringify(got)}, expected the number ${want}`);
+                    }
+                    else if (roundAs(got, c.rounding || 'dollar') !== want) {
+                        failures.push(`${c.id}: ${p} = ${got} (rounded ${roundAs(got, c.rounding || 'dollar')}), expected ${want}`);
+                    }
+                }
+                else if (got !== want) {
+                    failures.push(`${c.id}: ${p} = ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+                }
             }
         }
     }
+    const kinds = Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(', ') || 'none';
+    if (failures.length) {
+        console.error(`\n${failures.length} case check(s) FAILED:\n  ` + failures.join('\n  '));
+        console.error(`\n${total} case(s) run (${kinds}).`);
+        process.exit(1);
+    }
+    console.log(`✓ Test cases: ${total} case(s) from ${files.length} file(s) passed (${kinds}).`);
 }
-const kinds = Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(', ') || 'none';
-if (failures.length) {
-    console.error(`\n${failures.length} case check(s) FAILED:\n  ` + failures.join('\n  '));
-    console.error(`\n${total} case(s) run (${kinds}).`);
-    process.exit(1);
-}
-console.log(`✓ Test cases: ${total} case(s) from ${files.length} file(s) passed (${kinds}).`);

@@ -3,6 +3,7 @@
  * Provides state-specific and general state/local items across Other Income, Adjustments, Credits, and Itemized Deductions.
  */
 import { getStateModule, findModulePanel } from './state-rules/index.js';
+import { findLocalPanel, localPanelsFor } from './local-rules/index.js';
 /**
  * Panels for the states without a module: Massachusetts (figured by the legacy table until its module is written) and
  * the states with no income tax. Every other state offers its module's panels (src/state-rules/), never these.
@@ -98,14 +99,19 @@ export const STATE_PANEL_CATALOG = [
 export function getStateCatalogForSection(stateCode, section) {
     const code = stateCode.toUpperCase();
     const mod = getStateModule(code);
+    // WP-L1: the state's local modules offer their panels in the state's section, after the state's own.
+    const local = localPanelsFor(code).filter(p => p.section === section).map(p => ({ ...p, states: [code] }));
     if (mod)
-        return mod.panels.filter(p => p.section === section).map(p => ({ ...p, states: [mod.code] }));
-    return STATE_PANEL_CATALOG.filter(entry => entry.section === section && (entry.states === '*' || entry.states.includes(code)));
+        return mod.panels.filter(p => p.section === section).map(p => ({ ...p, states: [mod.code] })).concat(local);
+    return STATE_PANEL_CATALOG.filter(entry => entry.section === section && (entry.states === '*' || entry.states.includes(code))).concat(local);
 }
 export function getStateCatalogEntry(key) {
     const found = findModulePanel(key);
     if (found)
         return { ...found.panel, states: [found.code] };
+    const local = findLocalPanel(key);
+    if (local)
+        return { ...local.panel, states: [local.state] };
     return STATE_PANEL_CATALOG.find(e => e.key === key);
 }
 /**

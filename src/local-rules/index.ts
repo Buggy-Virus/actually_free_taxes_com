@@ -1,0 +1,58 @@
+/**
+ * Local framework (WP-L1): the registry of local modules.
+ *
+ * Modules run in the order of LOCAL_MODULES, after every state return: a module that reads another local return (the
+ * NYC resident tax reads the UBT return for the IT-219 credit) comes after it. A module's rate tables are registered
+ * here with their loaders (src/local-rules/tables.ts), so they are fetched only when a return in that state is figured.
+ */
+import type { StatePanelDef } from '../state-rules/types.js';
+import type { LocalityDef, LocalModule } from './types.js';
+
+/** Every local module, in the order they are figured. */
+const LOCAL_MODULES: LocalModule[] = [];
+
+/** Every local module in the order they run. */
+export function localModules(): LocalModule[] {
+  return LOCAL_MODULES.slice();
+}
+
+/** The local modules of one state. */
+export function localModulesFor(state: string): LocalModule[] {
+  const code = state.toUpperCase();
+  return LOCAL_MODULES.filter(m => m.state === code);
+}
+
+/** The localities of residence the state's modules cover (each code once), for the residency inputs. */
+export function localitiesOf(state: string): LocalityDef[] {
+  const seen = new Set<string>();
+  const out: LocalityDef[] = [];
+  localModulesFor(state).forEach(m => m.localities.forEach(l => { if (!seen.has(l.code)) { seen.add(l.code); out.push(l); } }));
+  return out;
+}
+
+/** Add a module at the end of the order (tests use it for a test-only regime). Replaces a module with the same id. */
+export function registerLocalModule(m: LocalModule): void {
+  unregisterLocalModule(m.id);
+  LOCAL_MODULES.push(m as LocalModule);
+}
+
+/** Remove a module by id (tests). */
+export function unregisterLocalModule(id: string): void {
+  const i = LOCAL_MODULES.findIndex(m => m.id === id);
+  if (i >= 0) LOCAL_MODULES.splice(i, 1);
+}
+
+/** A local module's panel by key, with the state it belongs to. */
+export function findLocalPanel(key: string): { state: string; panel: StatePanelDef } | null {
+  for (const m of LOCAL_MODULES) {
+    const panel = m.panels.find(p => p.key === key);
+    if (panel) return { state: m.state, panel };
+  }
+  return null;
+}
+
+/** The local panels of a state (each key once), in module order. */
+export function localPanelsFor(state: string): StatePanelDef[] {
+  const seen = new Set<string>();
+  return localModulesFor(state).reduce((acc, m) => acc.concat(m.panels.filter(p => !seen.has(p.key) && (seen.add(p.key), true))), [] as StatePanelDef[]);
+}

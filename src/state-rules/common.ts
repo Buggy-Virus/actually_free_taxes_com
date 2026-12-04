@@ -80,17 +80,17 @@ export function localWithholding(ctx: StateContext): number {
 }
 
 /** The items of one panel (state.statePanels for this state with this key). */
-export function panelItems(ctx: StateContext, key: string): StatePanelItem[] {
+export function panelItems(ctx: { panels: StatePanelItem[] }, key: string): StatePanelItem[] {
   return ctx.panels.filter(p => p.itemKey === key);
 }
 
 /** All rows of every item of a panel with fields. */
-export function panelRows(ctx: StateContext, key: string): Record<string, unknown>[] {
+export function panelRows(ctx: { panels: StatePanelItem[] }, key: string): Record<string, unknown>[] {
   return panelItems(ctx, key).reduce((acc, p) => acc.concat(p.rows || []), [] as Record<string, unknown>[]);
 }
 
 /** Sum of one field over every row of a panel (for a one-amount panel, field 'amount' sums the amounts). */
-export function panelSum(ctx: StateContext, key: string, field = 'amount'): number {
+export function panelSum(ctx: { panels: StatePanelItem[] }, key: string, field = 'amount'): number {
   const items = panelItems(ctx, key);
   return r2(items.reduce((s, p) => {
     if (p.rows && p.rows.length) return s + p.rows.reduce((t, r) => t + num(r[field]), 0);

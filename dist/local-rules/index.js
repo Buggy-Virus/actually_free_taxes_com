@@ -1,0 +1,46 @@
+/** Every local module, in the order they are figured. */
+const LOCAL_MODULES = [];
+/** Every local module in the order they run. */
+export function localModules() {
+    return LOCAL_MODULES.slice();
+}
+/** The local modules of one state. */
+export function localModulesFor(state) {
+    const code = state.toUpperCase();
+    return LOCAL_MODULES.filter(m => m.state === code);
+}
+/** The localities of residence the state's modules cover (each code once), for the residency inputs. */
+export function localitiesOf(state) {
+    const seen = new Set();
+    const out = [];
+    localModulesFor(state).forEach(m => m.localities.forEach(l => { if (!seen.has(l.code)) {
+        seen.add(l.code);
+        out.push(l);
+    } }));
+    return out;
+}
+/** Add a module at the end of the order (tests use it for a test-only regime). Replaces a module with the same id. */
+export function registerLocalModule(m) {
+    unregisterLocalModule(m.id);
+    LOCAL_MODULES.push(m);
+}
+/** Remove a module by id (tests). */
+export function unregisterLocalModule(id) {
+    const i = LOCAL_MODULES.findIndex(m => m.id === id);
+    if (i >= 0)
+        LOCAL_MODULES.splice(i, 1);
+}
+/** A local module's panel by key, with the state it belongs to. */
+export function findLocalPanel(key) {
+    for (const m of LOCAL_MODULES) {
+        const panel = m.panels.find(p => p.key === key);
+        if (panel)
+            return { state: m.state, panel };
+    }
+    return null;
+}
+/** The local panels of a state (each key once), in module order. */
+export function localPanelsFor(state) {
+    const seen = new Set();
+    return localModulesFor(state).reduce((acc, m) => acc.concat(m.panels.filter(p => !seen.has(p.key) && (seen.add(p.key), true))), []);
+}
