@@ -7,29 +7,84 @@
       "regime": "IN.county",
       "category": "rates",
       "tier": "core",
-      "title": "County local income tax (LIT) rate of the county of residence on January 1 (or, for non-residents of Indiana, the county of principal work on January 1); 92 counties, 0.5% to 3.0%",
-      "form": "IT-40 / IT-40PNR Schedule CT-40 (CT-40PNR)",
-      "authority": "https://www.in.gov/dor/files/dn01.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-rules/in.ts",
-      "engineAnchor": "label: 'Indiana county tax (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Liability equals W-2 Box 19 for Indiana residents, so county tax always nets to $0 and residents with no county withholding (retirees, self-employed, out-of-state employers) owe nothing in the engine. A correct computation needs the January 1 county of residence (and of principal work for Indiana non-residents, whose nonresident return currently computes $0 county tax), the annual Departmental Notice #1 rate table (92 rows, about 53 distinct rates; rates can change January 1 and October 1 but the tax-year rate is the January 1 one), and county tax on Indiana taxable income (state AGI minus exemptions).",
-      "verified": { "date": "2026-11-22", "source": "https://www.in.gov/dor/files/dn01.pdf", "finding": "Notice #1 effective 2026-10-01 lists 92 counties, rates 0.005 to 0.03 (e.g. Marion 0.0202, Lake 0.015, Allen 0.0159, Hamilton 0.011, Boone 0.0171 changed); residence and principal work county are fixed on January 1." },
-      "notes": "Since 2017 the same county rate applies to residents and to non-residents whose principal work county is in Indiana. HEA 1427 (2025) restructures LIT for later years (municipal LIT from 2028); outside 2024-2026 but will need a new regime."
+      "title": "County income tax rate of the county lived in on January 1 (residents, CT-40 / CT-40PNR Section 1) or of the county of principal work on January 1 (not an Indiana resident on January 1, CT-40PNR Section 2 / IT-40RNR); 92 counties, 0.5% to 3.0%",
+      "form": "Schedule CT-40 / CT-40PNR / IT-40RNR rate chart; IT-40 line 9",
+      "authority": "https://forms.in.gov/Download.aspx?id=16902",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/in-county.ts",
+      "engineAnchor": "lines['3A'] = Math.max(0, dollars(lines['1A'] * rA));",
+      "testAnchor": "IN.2025.ct40_marion_single",
+      "testFile": "coverage/cases/local/IN.json",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://forms.in.gov/Download.aspx?id=17279",
+        "finding": "The 2024 (id=16337), 2025 (id=16902) and 2026 (id=17279) CT-40 charts give the 92 county rates by county code (src/local-rules/data/in-county-rates.ts). Spot checks: the 2025 IT-40RNR chart (id=16925) equals the 2025 CT-40 chart for all 92 counties; the 2026 CT-40PNR chart (id=17281) equals the 2026 CT-40 chart; Departmental Notice #1 effective 2026-10-01 (www.in.gov/dor/files/dn01.pdf) agrees for 91 counties (e.g. Marion .0202, Lake .015, Allen .0159, Hamilton .011, Monroe .0214) and shows Boone .0171, marked as changed after January 1, 2026 (chart .017025)."
+      },
+      "notes": "The 2026 IT-40, CT-40, CT-40PNR and IT-40RNR are published (09/26) and used for 2026. HEA 1427 (2025) restructures local income taxes from 2027-2028 (municipal LIT); outside 2024-2026."
     },
     {
       "id": "IN.county.credits_and_base",
       "regime": "IN.county",
       "category": "credits",
       "tier": "situational",
-      "title": "County tax base and credits: county tax on Indiana taxable income; credit for local tax paid to another state's locality; part-year and two-county situations",
-      "form": "Schedule CT-40 lines for credit for local taxes paid outside Indiana",
-      "authority": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No credit for local income tax paid to a locality outside Indiana (for example an Ohio or Kentucky city), no handling of a spouse living in a different county on January 1, and no Schedule CT-40 output. County withholding is pooled with any other Box 19 amounts.",
-      "verified": null
+      "title": "County tax base and credits for residents: IT-40 (IT-40PNR) line 7, spouses in different counties on January 1, Perry County lines 5-6, credit for local taxes paid outside Indiana (Schedule 6 / Schedule G line 1)",
+      "form": "Schedule CT-40 lines 1-7; IT-40 Schedule 6 line 1; IT-40PNR Schedule G line 1",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "engineFile": "src/local-rules/in-county.ts",
+      "engineAnchor": "lines[F.credit] = Math.min(paidA, B, lines['9']);",
+      "testAnchor": "IN.2025.booklet_jacob_becca_two_counties",
+      "testFile": "coverage/cases/local/IN.json",
+      "gap": "Spouses in different counties on January 1: the split of line 7 (each spouse's income and exemptions) is entered, not figured. The credit for local taxes paid outside Indiana uses the tax paid and the income taxed as entered (not read from another state's local return) and the line 2A rate. Not figured: the community revitalization enhancement district credit and other local credits (Schedule 6 lines 2-3), military county code 00, a joint return with one spouse in Section 1 and the other in Section 2.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "IT-40 booklet 2025 pp. 36-37 (Schedule 6 line 1: lesser of A, B, C; Combined Limitation) and pp. 51-53 (county where you lived and worked defined, January 1 rule, joint returns in different counties, CT-40 lines 1-7, Perry County .0140)."
+      }
+    },
+    {
+      "id": "IN.county.nonresident",
+      "regime": "IN.county",
+      "category": "residency",
+      "tier": "situational",
+      "title": "Part-year and full-year nonresidents: CT-40PNR Section 1 (lived in an Indiana county on January 1) and Section 2 (worked in an Indiana county on January 1: principal employment income less related deductions and exemptions; no exemptions on reciprocal-state wages); Form IT-40RNR for residents of KY, MI, OH, PA, WI with only Indiana wages",
+      "form": "Schedule CT-40PNR Sections 1 and 2; Form IT-40RNR lines 1-6",
+      "authority": "https://forms.in.gov/Download.aspx?id=16921",
+      "status": "partial",
+      "engineFile": "src/local-rules/in-county.ts",
+      "engineAnchor": "const reciprocal = RECIPROCAL.includes(januaryState(ctx));",
+      "testAnchor": "IN.2025.pnr_booklet_alex_reciprocal",
+      "testFile": "coverage/cases/local/IN.json",
+      "gap": "Section 2 line 1 defaults to the person's Indiana W-2 box 16 wages; business income from the principal county, rents and sales of property there must be entered as the amount. The 30-day nonresident employee exemption is not applied (enter the income without those wages). IT-40RNR is shown as the CT-40PNR Section 2 figures with a note (same lines 1-6), not as its own form.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://forms.in.gov/Download.aspx?id=16921",
+        "finding": "IT-40PNR booklet 2025 pp. 59-63: Section 1 line 1 = IT-40PNR line 7 plus reciprocal-state wages; Section 2 lines 1-8 with the examples (Jake, Ann, Tim and Jane, Alex: reciprocal income takes no exemptions); IT-40RNR 2025 (id=16925) lines 1-15 and instructions (no exemptions, county where you worked on January 1)."
+      }
+    },
+    {
+      "id": "IN.county.withholding",
+      "regime": "IN.county",
+      "category": "withholding",
+      "tier": "core",
+      "title": "County tax withheld (W-2 box 19 of Indiana W-2s) on Schedule 5 line 2 / Schedule F line 2 / IT-40RNR line 8, against the county tax",
+      "form": "IT-40 Schedule 5 line 2; Schedule IN-W column G",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "implemented",
+      "engineFile": "src/local-rules/in-county.ts",
+      "engineAnchor": "label: 'Indiana county tax withheld (W-2 box 19)'",
+      "testAnchor": "IN.2025.ct40_marion_single",
+      "testFile": "coverage/cases/local/IN.json",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "IT-40 booklet 2025 p. 35, Schedule IN-W column G (county tax withheld) to Schedule 5 line 2 (IT-40PNR Schedule F line 2, IT-40RNR line 8)."
+      }
     }
   ]
 }

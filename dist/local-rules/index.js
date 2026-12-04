@@ -1,3 +1,4 @@
+import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
@@ -14,9 +15,11 @@ const LOCAL_MODULES = [
     NY_YONKERS_RESIDENT,
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
+    IN_COUNTY,
 ];
 // Rate tables, fetched only when a return in their state is figured.
 registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
+registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.js').then(m => m.TABLE));
 /** Every local module in the order they run. */
 export function localModules() {
     return LOCAL_MODULES.slice();
