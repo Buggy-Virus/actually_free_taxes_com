@@ -8,7 +8,7 @@ import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_T
 import { STATE_MODULES } from '../state-rules/index.js';
 import { azForm309 } from '../state-rules/az.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
-import { collectStateDocuments } from '../state-rules/common.js';
+import { collectStateDocuments, legacyOtherStateCredit } from '../state-rules/common.js';
 import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
 import { makeState } from './helpers.js';
@@ -252,19 +252,54 @@ assert.deepStrictEqual([xy['10-x10000'], xy['11'], xy['15-x10000'], xy['16'], xy
 const z = azForm309({ line7: 2086, line8: 47000, line9: 87000, line12: 2154, line13: 47000, line14: 68875 });
 assert.deepStrictEqual([z['10-x10000'], z['11'], z['15-x10000'], z['16'], z['17']], [5402, 1127, 6824, 1470, 1127]);
 console.log('✓ Arizona Form 309 matches the instructions\' worked examples');
-// (h) WP-M2, reciprocity covers wages only. An Illinois resident with Michigan wages alone gets the reciprocity return;
-// with a 1099-NEC tagged to Michigan as well, Michigan (no nonresident hook: its source documents are blocked) taxes that
-// income on its approximate nonresident return, and says the return is an approximation. When Michigan gets its
-// nonresident hook, this check must move again to a reciprocal state that still has none.
-const ilMi = (extra) => calculateTaxes(makeState({
-    year: 2025, residentState: 'IL', w2s: [{ box1: 50000, states: [{ state: 'MI', stateWages: 50000 }] }],
-    otherIncome: { ...makeState({}).otherIncome, sources: extra ? [{ id: 1, type: '1099-NEC', payer: 'N', amount: 20000, state: 'MI' }] : [] },
-})).stateReturnsCalc.find(r => r.state === 'MI');
-assert.strictEqual(ilMi(false).reciprocityExemption, true);
-const miNec = ilMi(true);
-assert.strictEqual(miNec.reciprocityExemption, false, 'nonemployee compensation is not covered by reciprocity');
-assert.strictEqual(miNec.nonresidentApproximation, true);
-assert.ok(miNec.stateTaxLiability > 0 && (miNec.notes || []).some(n => n.includes('is an approximation')));
+// A test-only state 'ZZ' for checks (h) and (j): a module with no nonresident hook and no credit hook, so the engine
+// falls back to the old nonresident approximation and the generic credit formula. It is reciprocal with Illinois. It is
+// registered only while those checks run (withTestState) and taken out afterwards, so no real state has to stay without
+// its hooks for these checks to keep their meaning.
+const ZZ_TEST_STATE = {
+    code: 'ZZ',
+    name: 'Testland',
+    forms: { resident: 'Form ZZ-1', nonresident: 'Form ZZ-1NR' },
+    years: { 2025: { sources: [], rate: 0.04 } },
+    computeResident(ctx, rules) {
+        const agi = Math.round(Number(ctx.federal.agiCalc.result) || 0);
+        const tax = Math.round(agi * rules.rate);
+        const osc = legacyOtherStateCredit(ctx, tax, agi);
+        return {
+            filingStatus: 'a', filingStatusLabel: 'Single', startingPoint: { label: 'Federal adjusted gross income', amount: agi },
+            stateIncome: agi, deductions: 0, exemptions: 0, taxableIncome: agi, taxBeforeCredits: tax,
+            credits: osc.total > 0 ? [{ id: 'other_states', label: 'Credit for tax paid to other states', amount: osc.total, refundable: false }] : [],
+            otherTaxes: [], payments: [], lines: { '1': agi, '2': tax }, steps: [], notes: [], creditedStates: osc.credited,
+        };
+    },
+    legacyNonresidentTax: (sourced, _status, rules) => ({ taxable: Math.max(0, sourced), tax: Math.max(0, sourced) * rules.rate, deduction: 0 }),
+    reciprocalWith: ['IL'],
+    panels: [],
+};
+function withTestState(run) {
+    assert.ok(!STATE_MODULES.ZZ, 'ZZ is a test-only state code');
+    STATE_MODULES.ZZ = ZZ_TEST_STATE;
+    try {
+        return run();
+    }
+    finally {
+        delete STATE_MODULES.ZZ;
+    }
+}
+assert.ok(!ZZ_TEST_STATE.nonresident && !ZZ_TEST_STATE.computeNonresident && !ZZ_TEST_STATE.otherStateCredit, 'the test state has no hooks');
+// (h) WP-M2, reciprocity covers wages only. An Illinois resident with wages in the test state alone gets the reciprocity
+// return; with a 1099-NEC tagged to the test state as well, the test state (no nonresident hook) taxes that income on its
+// approximate nonresident return, and says the return is an approximation.
+const ilZz = (extra) => withTestState(() => calculateTaxes(makeState({
+    year: 2025, residentState: 'IL', w2s: [{ box1: 50000, states: [{ state: 'ZZ', stateWages: 50000 }] }],
+    otherIncome: { ...makeState({}).otherIncome, sources: extra ? [{ id: 1, type: '1099-NEC', payer: 'N', amount: 20000, state: 'ZZ' }] : [] },
+})).stateReturnsCalc.find(r => r.state === 'ZZ'));
+assert.strictEqual(ilZz(false).reciprocityExemption, true);
+const zzNec = ilZz(true);
+assert.strictEqual(zzNec.reciprocityExemption, false, 'nonemployee compensation is not covered by reciprocity');
+assert.strictEqual(zzNec.nonresidentApproximation, true);
+assert.ok(zzNec.stateTaxLiability > 0 && (zzNec.notes || []).some(n => n.includes('is an approximation')));
+assert.ok(!STATE_MODULES.ZZ, 'the test state is taken out after the check');
 console.log('✓ Reciprocity covers wages only; a state without the nonresident hook says its return is an approximation');
 // (i) WP-M2, reverse credit: a California resident with Arizona wages. Arizona (nonresidentCreditFor CA) credits the
 // California tax on Form 140NR and is marked, so California gives no Schedule S credit for it.
@@ -279,9 +314,8 @@ assert.ok((azNr.creditedStates || []).some(c => c.fromState === 'CA' && c.credit
 assert.ok(!(caRes.creditedStates || []).some(c => c.fromState === 'AZ'), 'no California credit for Arizona tax');
 console.log('✓ A reverse credit is taken on the nonresident return and not again at home');
 // (j) WP-M2, Pennsylvania rent, which reciprocity does not cover. New Jersey (its own Schedule NJ-COJ) credits the
-// Pennsylvania tax on the rent and gives no approximation note; a resident state without its own credit schedule
-// (Michigan) keeps the generic formula and says so. When Michigan gets its credit hook, this check must move to a state
-// that still has none.
+// Pennsylvania tax on the rent and gives no approximation note; a resident state without its own credit schedule (the
+// test state 'ZZ' above) keeps the generic formula and says so.
 const njPa = calculateTaxes(makeState({
     year: 2025, residentState: 'NJ', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
     otherIncome: { ...makeState({}).otherIncome, scheduleERental: { grossRents: 18000, expenses: 5000, depreciation: 3000, propertyState: 'PA' } },
@@ -294,10 +328,10 @@ const njRes = njPa.find(r => r.state === 'NJ');
 assert.strictEqual(njRes.lines?.['COJ-PA-1'], 10000, 'Schedule NJ-COJ line 1: the rent, not the exempt wages');
 assert.ok((njRes.lines?.['44'] ?? 0) > 0 && (njRes.creditedStates || []).some(c => c.fromState === 'PA' && c.creditAllowed > 0));
 assert.ok(!(njRes.notes || []).some(n => n.includes('is an approximation')), 'New Jersey figures its own credit');
-const miPa = calculateTaxes(makeState({
-    year: 2025, residentState: 'MI', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
+const zzPa = withTestState(() => calculateTaxes(makeState({
+    year: 2025, residentState: 'ZZ', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
     otherIncome: { ...makeState({}).otherIncome, scheduleERental: { grossRents: 18000, expenses: 5000, depreciation: 3000, propertyState: 'PA' } },
-})).stateReturnsCalc;
-assert.ok((miPa.find(r => r.state === 'MI').notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
+})).stateReturnsCalc);
+assert.ok((zzPa.find(r => r.state === 'ZZ').notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
 console.log('✓ New Jersey figures Schedule NJ-COJ; a resident state without its own credit schedule says the credit is the generic formula');
 console.log('\nState framework checks passed.');
