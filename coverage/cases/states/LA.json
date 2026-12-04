@@ -1727,6 +1727,221 @@
     "stateReturnsCalc.LA.totalTax": 1983,
     "stateReturnsCalc.LA.refund": 17
    }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.nonresident_tx_it540b",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+   "sourceNote": "Form IT-540B (2025), Nonresident Return box, and IT-540Bi (2025). Single Texas resident all year: Louisiana W-2 40,000 (LA withheld 900), Texas W-2 30,000. NPR Worksheet Federal column line 1 = 70,000 = line 12; Louisiana column ('income that was earned or sourced in Louisiana') line 1 = 40,000 = line 12 = line 18 = line 21. Line 7 = 70,000; line 8 = 40,000; line 9 = 40,000 / 70,000 = 57.142857% carried to two decimal places, not rounded up = 57.14%. Line 10 standard deduction, status 1: 12,500 (not prorated); lines 11A-11E 0 (no federal itemizing). Line 12 = 40,000 - 12,500 = 27,500; line 13 = 27,500 x .03 = 825 = line 15 = line 20 = line 23 = line 25. Line 28 withholding 900: line 34 = line 40 refund 75.",
+   "covers": [
+    "LA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "TX",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 900
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.LA.residentStatus": "non_resident",
+    "stateReturnsCalc.LA.lines.NPR-F-12": 70000,
+    "stateReturnsCalc.LA.lines.NPR-1": 40000,
+    "stateReturnsCalc.LA.lines.NPR-21": 40000,
+    "stateReturnsCalc.LA.lines.7": 70000,
+    "stateReturnsCalc.LA.lines.8": 40000,
+    "stateReturnsCalc.LA.lines.9-x10000": 5714,
+    "stateReturnsCalc.LA.lines.10": 12500,
+    "stateReturnsCalc.LA.lines.12": 27500,
+    "stateReturnsCalc.LA.lines.13": 825,
+    "stateReturnsCalc.LA.totalTax": 825,
+    "stateReturnsCalc.LA.refund": 75
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.nonresident_fl_mfj_two_dependents_tcw",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2024-D10.pdf",
+   "sourceNote": "Form IT-540B (2024), Nonresident Return box, IT-540Bi (2024) and its Tax Computation Worksheet ('DO NOT USE RESIDENT TAX TABLES'). Married filing jointly, Florida residents all year, two dependents: Louisiana W-2 50,000 (LA withheld 1,000), Florida W-2 50,000. NPR Federal line 12 = 100,000; Louisiana column line 1 = 50,000 = line 20 (2024 numbering). Line 7 = 100,000; line 8 = 50,000; line 9 = 50.00%. Lines 10A-10E 0; line 11 = 50,000. Worksheet: A 50,000; B = smaller of A or 25,000 (status 2) = 25,000; C1 9,000; C2 = 2 dependents x 1,000 = 2,000; C3 11,000; E = C3 x line 9 = 5,500; F = (B - E) x 1.85% = 19,500 x .0185 = 360.75; G = (next 75,000 of A, here 25,000, less any excess of E over B, 0) x 3.5% = 875.00; H = A over 100,000 = 0; I = 1,235.75 = 1,236 = line 12. Lines 13-24 (2024) no credits: total tax 1,236. Withholding 1,000: amount owed 236.",
+   "covers": [
+    "LA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "FL",
+    "dependents": {
+     "childrenCount": 2
+    },
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     },
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "FL",
+        "stateWages": 50000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.LA.residentStatus": "non_resident",
+    "stateReturnsCalc.LA.lines.7": 100000,
+    "stateReturnsCalc.LA.lines.8": 50000,
+    "stateReturnsCalc.LA.lines.9-x10000": 5000,
+    "stateReturnsCalc.LA.lines.11": 50000,
+    "stateReturnsCalc.LA.lines.TCW-C3": 11000,
+    "stateReturnsCalc.LA.lines.TCW-E": 5500,
+    "stateReturnsCalc.LA.lines.TCW-F-x100": 36075,
+    "stateReturnsCalc.LA.lines.TCW-G-x100": 87500,
+    "stateReturnsCalc.LA.lines.TCW-I": 1236,
+    "stateReturnsCalc.LA.lines.12": 1236,
+    "stateReturnsCalc.LA.totalTax": 1236,
+    "stateReturnsCalc.LA.amountOwed": 236
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.resident_pa_wages_r10606",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/10606-1-26-F.pdf",
+   "sourceNote": "Two-state case. Form R-10606 (1/26) and its instructions, IT-540i 2025 Schedule C line 1 (lines 1A, 1B); 2025 PA-40 (the finished Pennsylvania module's nonresident figure). Single Louisiana resident: Louisiana W-2 60,000 (LA withheld 1,500), Pennsylvania W-2 20,000 (PA withheld 614). IT-540 line 7 = federal AGI 80,000 (no Schedule E); line 8 12,500; line 9D 0; line 10 = 67,500; line 11 = 67,500 x .03 = 2,025. R-10606, PA: Column 2 = 20,000 (PA taxable income, all received while a Louisiana resident); Column 3 = 20,000 / 80,000 = 25.00%; Column 4 = (line 8 + line 9D) 12,500 x 25.00% = 3,125; Column 5 = 16,875; Column 6 = 16,875 / 67,500 = 25.00%; Column 7 = 2,025 x 25.00% = 506.25 = 506; Column 8 PA tax 20,000 x 3.07% = 614; Column 9 = 506 = Schedule C 1B = line 12. Line 13 = 2,025 - 506 = 1,519 = line 22 = line 24. Withholding 1,500: amount owed 19.",
+   "covers": [
+    "LA.credit_other_states",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     },
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 20000,
+        "stateTaxWithheld": 614
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.PA.totalTax": 614,
+    "stateReturnsCalc.LA.lines.10": 67500,
+    "stateReturnsCalc.LA.lines.11": 2025,
+    "stateReturnsCalc.LA.lines.R10606-PA-2": 20000,
+    "stateReturnsCalc.LA.lines.R10606-PA-3-x10000": 2500,
+    "stateReturnsCalc.LA.lines.R10606-PA-4": 3125,
+    "stateReturnsCalc.LA.lines.R10606-PA-5": 16875,
+    "stateReturnsCalc.LA.lines.R10606-PA-6-x10000": 2500,
+    "stateReturnsCalc.LA.lines.R10606-PA-7": 506,
+    "stateReturnsCalc.LA.lines.R10606-PA-8": 614,
+    "stateReturnsCalc.LA.lines.R10606-PA-9": 506,
+    "stateReturnsCalc.LA.lines.C-1A": 614,
+    "stateReturnsCalc.LA.lines.C-1B": 506,
+    "stateReturnsCalc.LA.lines.12": 506,
+    "stateReturnsCalc.LA.creditForOtherStates": 506,
+    "stateReturnsCalc.LA.totalTax": 1519,
+    "stateReturnsCalc.LA.amountOwed": 19
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.resident_pa_wages_r10606",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/10606(1_23)F.pdf",
+   "sourceNote": "Two-state case. Form R-10606 (1/23) and its instructions (Column 4 from IT-540 line 8D, Column 6 over line 9 tax table income, Column 7 x line 10), IT-540i 2024 Schedule C line 1; 2024 PA-40 (the finished Pennsylvania module's nonresident figure). Single Louisiana resident: Louisiana W-2 30,000 (LA withheld 800), Pennsylvania W-2 10,000 (PA withheld 307). IT-540 line 7 = 40,000; line 8D 0; line 9 = 40,000; line 10: 2024 tax table (single) row 40,000-40,250, column 1 = 1,115. R-10606, PA: Column 2 = 10,000; Column 3 = 10,000 / 40,000 = 25.00%; Column 4 = 0 x 25% = 0; Column 5 = 10,000; Column 6 = 10,000 / 40,000 = 25.00%; Column 7 = 1,115 x 25% = 278.75 = 279; Column 8 PA tax 10,000 x 3.07% = 307; Column 9 = 279 = Schedule C 1B = line 11. Line 12 = 1,115 - 279 = 836 = total tax. Withholding 800: amount owed 36.",
+   "covers": [
+    "LA.credit_other_states",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 800
+       }
+      ]
+     },
+     {
+      "box1": 10000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 10000,
+        "stateTaxWithheld": 307
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.PA.totalTax": 307,
+    "stateReturnsCalc.LA.lines.9": 40000,
+    "stateReturnsCalc.LA.lines.10": 1115,
+    "stateReturnsCalc.LA.lines.R10606-PA-2": 10000,
+    "stateReturnsCalc.LA.lines.R10606-PA-4": 0,
+    "stateReturnsCalc.LA.lines.R10606-PA-6-x10000": 2500,
+    "stateReturnsCalc.LA.lines.R10606-PA-7": 279,
+    "stateReturnsCalc.LA.lines.R10606-PA-8": 307,
+    "stateReturnsCalc.LA.lines.R10606-PA-9": 279,
+    "stateReturnsCalc.LA.lines.11": 279,
+    "stateReturnsCalc.LA.lines.12": 836,
+    "stateReturnsCalc.LA.creditForOtherStates": 279,
+    "stateReturnsCalc.LA.totalTax": 836,
+    "stateReturnsCalc.LA.amountOwed": 36
+   }
   }
  ]
 }

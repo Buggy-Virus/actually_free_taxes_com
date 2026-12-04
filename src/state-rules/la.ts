@@ -15,14 +15,14 @@
  *   are not published, so every other 2025 figure is carried (partial).
  * Read 2026-11-30.
  *
- * Part-year residents (WP-M1): Form IT-540B with the NPR Worksheet, `computeLaPartYear`.
+ * Part-year residents (WP-M1) and nonresidents (WP-M2): Form IT-540B with the NPR Worksheet, `computeLaPartYear`.
+ * The credit for taxes paid to other states (WP-M2): Form R-10606 into Schedule C line 1, `laR10606`.
  *
- * Left to other packages: nonresident returns (WP-M2: IT-540B; the nonresident tax below is the old approximation), the credit for taxes paid to other states (WP-M2: Schedule C line 1 uses the old generic formula),
- * the return itself (WP-O3). Louisiana has no local income tax.
+ * Left to other packages: the return itself (WP-O3). Louisiana has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 
 const LDR = 'https://dam.ldr.la.gov/taxforms';
 
@@ -292,8 +292,11 @@ function computeLa(ctx: StateContext, rules: LaYearRules): StateComputation {
 
   // ---- Credits by priority.
   const cr = panelRows(ctx, 'la-credits')[0] || {};
-  // Schedule C (Priority 1, nonrefundable): line 1 credit for taxes paid to other states (generic formula until WP-M2).
-  const osc = legacyOtherStateCredit(ctx, K['11'], Math.max(0, K['7']));
+  // Schedule C (Priority 1, nonrefundable): line 1 credit for taxes paid to other states, Form R-10606 (residents only:
+  // a part-year or nonresident return is IT-540B, which has no such credit).
+  const osc: OtherStateCreditResult = ctx.residency === 'resident'
+    ? laR10606(ctx, rules, { tax: K['11'], income: K['10'], agi: E['1'], deductions: (K['8'] || 0) + K['9D'] })
+    : { total: 0, credited: [], lines: {}, notes: [] };
   const C1 = dollars(osc.total);
   const Cother = dollars(pos(cr.priority1));
   K['12'] = Math.min(K['11'], C1 + Cother);
@@ -355,12 +358,12 @@ function computeLa(ctx: StateContext, rules: LaYearRules): StateComputation {
   // ---- Notes.
   if (!fed.dependentsCalc.fromList && rules.tables && K['6C'] > 0) notes.push('Line 6C counts the dependents entered as numbers; list them to check each one.');
   if (scheduleE) notes.push(`Line 7 is Louisiana adjusted gross income from Schedule E ($${E['5']}), not federal AGI ($${fagi}).`);
-  if (osc.total > 0) notes.push('The credit for taxes paid to other states uses a generic formula until Form R-10606 is implemented (WP-M2).');
+  osc.notes.forEach(n => notes.push(n));
   rules.provisional.forEach(n => notes.push(n));
 
   const p1Osc = Math.min(K['12'], C1);
   const credits: StateCredit[] = [
-    { id: 'other_states', line: rules.tables ? '11' : '12', label: 'Credit for taxes paid to other states (Schedule C line 1; generic formula until WP-M2)', amount: p1Osc, refundable: false },
+    { id: 'other_states', line: rules.tables ? '11' : '12', label: 'Credit for taxes paid to other states (Schedule C line 1B, Form R-10606)', amount: p1Osc, refundable: false },
     { id: 'priority1_other', line: rules.tables ? '11' : '12', label: 'Other Priority 1 credits (Schedule C)', amount: K['12'] - p1Osc, refundable: false },
     { id: 'priority3', line: rules.tables ? '20' : '21', label: 'Priority 3 credits (Schedule J: child care, school readiness, others)', amount: K['21'], refundable: false },
     { id: 'child_care_refundable', line: rules.tables ? '13' : '14', label: 'Refundable child care credit', amount: K['14'], refundable: true },
@@ -403,11 +406,82 @@ function computeLa(ctx: StateContext, rules: LaYearRules): StateComputation {
     payments,
     lines: Object.assign(L,
       Object.fromEntries(Object.entries(E).map(([k, v]) => [`E-${k}`, v])),
-      Object.fromEntries(Object.entries(J).map(([k, v]) => [`J-${k}`, v]))),
+      Object.fromEntries(Object.entries(J).map(([k, v]) => [`J-${k}`, v])),
+      osc.lines),
     steps,
     notes,
     creditedStates: osc.credited,
+    // For another state's credit: Louisiana AGI (line 7) and the income tax after the nonrefundable credits.
+    creditBase: { income: K['7'], tax: Math.max(0, K['11'] - K['12'] - K['21']) },
   };
+}
+
+/** The resident's side of Form R-10606: IT-540 line 10 and 11 (2024: 9 and 10), Schedule E line 1, lines 8 + 9D. */
+export interface LaCreditHome extends OtherStateCreditHome {
+  /** Column 3 denominator: Form IT-540 line 7, or Schedule E line 1 when completed (federal AGI either way). */
+  agi?: number;
+  /** Column 4: deductions on IT-540 line 8 and line 9D combined (2024 R-10606 (1/23): line 8D). */
+  deductions?: number;
+}
+
+/** R-10606 percentages: "Round the percentage to two places after the decimal" (four places of the fraction, half up). */
+function laPct(n: number, d: number): number {
+  if (n <= 0 || d <= 0) return 0;
+  return Math.round((n / d) * 10000 + 1e-9) / 10000;
+}
+
+/**
+ * Form R-10606, Supplemental Worksheet for Credit for Taxes Paid to Other States (R-10606 (1/26) for 2025 on, (1/23)
+ * for 2024, with its instructions), into IT-540 Schedule C lines 1A and 1B. La. R.S. 47:33; read 2026-12-04. One row per
+ * state:
+ * - Column 2: "the income taxable to the other state that is taxable to Louisiana", from the other state's return; the
+ *   total is limited to IT-540 line 7 (or Schedule E line 1). Here the smaller of the other state's income and the
+ *   income received while a Louisiana resident and sourced there.
+ * - Column 3: Column 2 / line 7 or Schedule E line 1 (federal AGI either way), a percentage to two places.
+ * - Column 4: (line 8 + line 9D; 2024 line 8D) x Column 3, to the dollar. Column 5 = Column 2 - Column 4.
+ * - Column 6: Column 5 / line 10 (2024 line 9), a percentage to two places (held at 100% here, own reading).
+ * - Column 7: Column 6 x line 11 (2024 line 10), to the dollar. Column 8: the other state's net tax liability.
+ * - Column 9: the lesser of Columns 7 and 8; line 15 totals to Schedule C 1A (Column 8) and 1B (Column 9).
+ * No credit for a state that gives a nonresident a credit for tax paid to the state of residence (R.S. 47:33(A)(6),
+ * RIB 23-024): such a state's return is marked as a reverse credit and `creditableReturns` leaves it out.
+ */
+export function laR10606(ctx: StateContext, rules: LaYearRules, home: LaCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency !== 'resident') return out;
+  const agi = Math.max(0, dollars(home.agi ?? home.income));
+  const deductions = Math.max(0, dollars(home.deductions ?? 0));
+  let room = agi; // the total of Column 2 is limited to line 7 / Schedule E line 1
+  const W: Record<string, number> = {};
+  let c8 = 0;
+  let c9 = 0;
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const c2 = Math.min(room, Math.max(0, dollars(Math.min(base.income, sourcedWhileResident(ctx, r)['11'] || 0))));
+    if (c2 <= 0) return;
+    room -= c2;
+    const c3 = laPct(c2, agi);
+    const c4 = dollars(deductions * c3);
+    const c5 = Math.max(0, c2 - c4);
+    const c6 = Math.min(1, laPct(c5, Math.max(0, home.income)));
+    const c7 = dollars(Math.max(0, home.tax) * c6);
+    const tax = dollars(base.tax);
+    const credit = Math.min(c7, tax);
+    const p = `R10606-${r.state}`;
+    W[`${p}-2`] = c2; W[`${p}-3-x10000`] = Math.round(c3 * 10000); W[`${p}-4`] = c4; W[`${p}-5`] = c5;
+    W[`${p}-6-x10000`] = Math.round(c6 * 10000); W[`${p}-7`] = c7; W[`${p}-8`] = tax; W[`${p}-9`] = credit;
+    c8 += tax;
+    c9 += credit;
+    out.credited.push({ fromState: r.state, sourceTaxPaid: tax, homeAttributableTax: c7, creditAllowed: credit });
+  });
+  if (!out.credited.length) return out;
+  W['R10606-15-8'] = c8;
+  W['R10606-15-9'] = c9;
+  W['C-1A'] = c8;
+  W['C-1B'] = c9;
+  out.total = c9;
+  out.lines = W;
+  out.notes.push('Form R-10606: Column 2 is the income the other state taxed that Louisiana also taxes (received while a Louisiana resident), and Column 8 the other state\'s net tax liability as this app figures that return. Attach Form R-10606 and a copy of each other state\'s return. No credit is allowed for tax withheld, for taxes paid to cities or foreign countries, or to a state that credits its nonresidents for Louisiana tax (La. R.S. 47:33).');
+  return out;
 }
 
 /** IT-540B line 9: "Carry out to two decimal places in the percentage ... DO NOT ROUND UP. The percentage cannot exceed 100%." */
@@ -450,7 +524,10 @@ function nprLineIn2024(k: string): string {
  *   the federal Form 2441 expenses cannot be split, so they are left out with a note.
  */
 function computeLaPartYear(ctx: StateContext, rules: LaYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // WP-M2: the same form for a nonresident (the "Nonresident Return" box), with only Louisiana-source income in the
+  // Louisiana column.
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const input = ctx.input;
   const fed = ctx.federal;
   const year = ctx.year;
@@ -627,12 +704,15 @@ function computeLaPartYear(ctx: StateContext, rules: LaYearRules): StateComputat
   K['41'] = Math.max(0, K['25'] - K['33']);
 
   // ---- Notes.
-  notes.unshift(`Part-year resident (Louisiana ${py.label}): Form IT-540B taxes your Louisiana adjusted gross income (NPR Worksheet, Louisiana column: income earned while a Louisiana resident and Louisiana-source income while not)${rules.tables ? `, with the personal exemption-standard deduction and exemptions multiplied by line 9 (${(ratio * 100).toFixed(2)}%)` : `, less the full standard deduction (line 10)`}.`);
-  notes.push('Louisiana taxes a part-year resident on the income earned while a Louisiana resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
-  notes.push('Part-year residents may instead file Form IT-540 as a full-year resident (all income, with the credit for taxes paid to other states) when that is more beneficial (IT-540 instructions; Revenue Ruling 05-008). This return figures Form IT-540B only.');
-  if (pos(fed.creditsCalc.childCareCredit) > 0 || pos((fed.creditsCalc.form2441 || {})['3']) > 0) notes.push('Louisiana child care credits are allowed only for child care expenses incurred in Louisiana while you were a Louisiana resident, so they are not figured from your federal Form 2441 here. Figure them on the Louisiana Child Care Credit Worksheet with those expenses (IT-540B lines 16 and Schedule J-NR line 2).');
+  if (nr) notes.unshift(`Nonresident: Form IT-540B taxes your Louisiana adjusted gross income (NPR Worksheet, Louisiana column: income earned or sourced in Louisiana)${rules.tables ? `, with the personal exemption-standard deduction and exemptions multiplied by line 9 (${(ratio * 100).toFixed(2)}%)` : `, less the full standard deduction (line 10)`}. Louisiana gives a nonresident no credit for tax paid to the home state; claim it there.`);
+  else notes.unshift(`Part-year resident (Louisiana ${py.label}): Form IT-540B taxes your Louisiana adjusted gross income (NPR Worksheet, Louisiana column: income earned while a Louisiana resident and Louisiana-source income while not)${rules.tables ? `, with the personal exemption-standard deduction and exemptions multiplied by line 9 (${(ratio * 100).toFixed(2)}%)` : `, less the full standard deduction (line 10)`}.`);
+  if (!nr) {
+    notes.push('Louisiana taxes a part-year resident on the income earned while a Louisiana resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
+    notes.push('Part-year residents may instead file Form IT-540 as a full-year resident (all income, with the credit for taxes paid to other states) when that is more beneficial (IT-540 instructions; Revenue Ruling 05-008). This return figures Form IT-540B only.');
+  }
+  if (!nr && (pos(fed.creditsCalc.childCareCredit) > 0 || pos((fed.creditsCalc.form2441 || {})['3']) > 0)) notes.push('Louisiana child care credits are allowed only for child care expenses incurred in Louisiana while you were a Louisiana resident, so they are not figured from your federal Form 2441 here. Figure them on the Louisiana Child Care Credit Worksheet with those expenses (IT-540B lines 16 and Schedule J-NR line 2).');
   if (pos(fed.creditsCalc.eitc) > 0) notes.push('Form IT-540B has no Louisiana earned income credit; it is claimed on the resident Form IT-540.');
-  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Form IT-540B has no credit for taxes paid to other states (Schedule C-NR). Income taxed by another state while you lived there should not be in the Louisiana column; the resident credit on Form IT-540 is WP-M2.');
+  if (!nr && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Form IT-540B has no credit for taxes paid to other states (Schedule C-NR lists none). Income taxed by another state while you lived there should not be in the Louisiana column. Filing Form IT-540 as a full-year resident instead would give the credit on Form R-10606; that comparison is not figured here.');
   if (N['13'] || X['01E'] || Object.keys(exemptBy).some(c => X[c]) || X['06E']) notes.push('The Louisiana-column additions and exemptions (NPR lines 13 and 19A-19F) follow the split of the income they relate to; check them against what you received while a Louisiana resident.');
   if (TYPED_E.some(([c]) => X[c]) || N['14'] + N['15'] + N['16'] + N['17'] > 0) notes.push('Schedule E items you typed are used in full on the NPR Worksheet: enter only the Louisiana-column amounts.');
   rules.provisional.forEach(n => notes.push(n));
@@ -688,6 +768,8 @@ function computeLaPartYear(ctx: StateContext, rules: LaYearRules): StateComputat
     steps,
     notes,
     creditedStates: [],
+    // For another state's credit: Louisiana AGI (line 8) and the income tax after the nonrefundable credits.
+    creditBase: { income: K['8'], tax: Math.max(0, K['13'] - K['14'] - K['22']) },
   };
 }
 
@@ -780,7 +862,10 @@ export const LA: StateModule<LaYearRules> = {
   // WP-M1: Form IT-540B with the NPR Worksheet (Louisiana column taxed; excess itemized deductions, and in 2024 the
   // exemptions, times the line 9 ratio).
   partYear: { method: 'prorated_deductions', form: 'Form IT-540B (part-year resident)', compute: computeLaPartYear },
-  // Pre-M2: Louisiana-source income less the year's deduction, at the year's rates (2024: the table schedule with one
+  // WP-M2: Form IT-540B with the Nonresident Return box: the same computation, Louisiana-source income only.
+  nonresident: { method: 'prorated_deductions', form: 'Form IT-540B (nonresident)', compute: computeLaPartYear },
+  otherStateCredit: { form: 'Form R-10606 (Schedule C line 1)', compute: laR10606 },
+  // Pre-M2 (no longer used: the nonresident hook replaces it): Louisiana-source income less the year's deduction, at the year's rates (2024: the table schedule with one
   // exemption set; 2025 on: 3%).
   legacyNonresidentTax: (sourced, status, rules) => {
     const g = laFilingStatus(status).group;
