@@ -226,19 +226,29 @@
       "form": "Schedule CR",
       "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, L['17'], Math.max(0, agi));",
-      "gap": "Schedule CR uses the generic pre-M2 formula until WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/al.ts"
+      "engineAnchor": "export function alOtherStateCredit(",
+      "gap": "Schedule CR and Schedule OC Section B Part A are figured for residents: per state Column B the other state's taxable income on its return, Column C the Alabama AGI received while a resident and sourced there, Column D the Alabama tax table on Column B, Column E the other state's tax as the app figures it, Column F the smaller; A3 = line 26 / Alabama AGI kept to four places (own reading: no rounding is printed); A6 = the smaller of A4 and line 27. Not on Form 40NR. Part-year residents: allowed only when all of the other state's income fell in the Alabama residence period (own reading of 'cover the same periods'); otherwise no credit and a note. Remaining: Column B is not adjusted for items Alabama treats differently (the p. 22 example adds back losses Alabama allows); gambling winnings taxed by a state without a return (W-2G) are not separate rows.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schcr.pdf",
+        "finding": "Schedule CR 2024 and 2025 (columns B-F, lines 26-27), Schedule OC instructions 2024 and 2025 Section B Part A (A1 line 26, A2 Form 40 line 10, A3 = A1 / A2, A4 = Section A tax x A3, A5 line 27, A6 smaller of A4 and A5; residents only; part-year residents 'only if the returns filed with Alabama and the other state cover the same periods'; no credit for wages from a state without income tax), and Form 40 booklet 2025 p. 10 and the Schedule CR example p. 22, read 2026-12-04."
+      },
+      "engineFile": "src/state-rules/al.ts",
+      "testFile": "coverage/cases/states/AL.json",
+      "testAnchor": "AL.2025.resident_pa_wages_schedule_cr"
     },
     {
       "id": "AL.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://www.revenue.alabama.gov",
+      "authority": "https://www.revenue.alabama.gov/notice-alabama-income-tax-withholding-guidance-for-nonresident-employees/",
       "status": "not_applicable",
-      "notes": "Alabama has no income tax reciprocal agreements with any state; the engine lists none.",
-      "verified": null
+      "notes": "Alabama has no income tax reciprocal agreements; the engine lists none. The Department's withholding notice names only the 30-day safe harbor of Act 2025-334 and the federal carrier rules as exceptions to taxing a nonresident's wages for work in Alabama.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.revenue.alabama.gov/notice-alabama-income-tax-withholding-guidance-for-nonresident-employees/",
+        "finding": "ALDOR 'NOTICE Alabama Income Tax Withholding Guidance for Nonresident Employees' (posted 2026-08-25) read 2026-12-04: wages of a nonresident are subject to Alabama tax to the extent of services physically performed in Alabama; the only exceptions named are the 30-day safe harbor (Act 2025-334, also in the January 2026 withholding booklet whbooklet_0126.pdf) and federal rules for air, rail, motor and water carriers. No reciprocal agreement is mentioned there or in the 2024 and 2025 Form 40NR booklets."
+      }
     },
     {
       "id": "AL.nonresident_sourcing",
@@ -247,10 +257,16 @@
       "form": "Form 40NR",
       "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Form 40NR is not built (WP-M2): the nonresident tax is Alabama-source income less the chart standard deduction at the Alabama schedule, with no prorated exemptions or federal tax deduction.",
-      "verified": null,
-      "engineFile": "src/state-rules/al.ts"
+      "engineAnchor": "export function computeAlNonresident(",
+      "gap": "Form 40NR is figured for 2024 and 2025 (2026 carries the 2025 form): Column B is the Form 40 income a full-year resident would report (Schedule B interest, Schedule RS pensions, capital losses in full, Part II adjustments), Column C the Alabama-source part from the engine's income split (W-2 state lines; business, gains, rents, farm and other income by their sourced share); alimony, pensions and annuities in Column B only; line 10 = 9C / 9B to four places (0.01%), as the Department's fillable form keeps it; the standard deduction (chart on line 12 Column B), Schedule A (Form 40NR: medical floor on 12B, lines 1-21 prorated, casualty and the 2% items on 12C), the federal income tax deduction (Part IV) and the personal and dependent exemptions prorated by line 10; tax by the Form 40 table; Schedule OC credits typed. Remaining: Part IV lines 1-3 (separate Alabama return after a joint federal one) are not figured; Column C of Part I line 1 (interest and dividends with an Alabama jurisdiction) and of Part II line 1 (IRA, Keogh, SEP: prorated by Alabama earned income, an own reading) rest on the split; the 30-day safe harbor of Act 2025-334 is not applied (days are not counted: a note asks the filer not to tag such wages to Alabama); Form 40 items with no Form 40NR line (HSA, retrofit, catastrophe and home buyer savings, overtime premium, use tax, campaign fund, donations) are left out with a note; vehicle loan interest uses the Form 40 AGI for its phase-out; a part-year resident's Form 40NR for the nonresident period is not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+        "finding": "Form 40NR booklets 2024 (wp-content/uploads/2025/01/24f40nrbk.pdf) and 2025 read 2026-12-04, same structure both years: lines 1-4 personal exemption ($1,500 single and separate, $3,000 joint and head of family) x line 10 (line 15); line 5 Columns B (all sources) and C (earned in Alabama); Part I (line 1 interest and dividends in Column C only with an Alabama jurisdiction; line 2 alimony and line 3 pensions Column B only); Part II (early withdrawal penalty Column B only; IRA Column C limited to contributions from Alabama-source income; SE health insurance Column C by Alabama SE income share; moving only to a job in Alabama); line 10 = 9C / 9B, 100% when C exceeds B, 0% when C is a loss; Part III x line 10; line 13 standard deduction chart on line 12 Column B prorated by line 10; Part IV worksheet x line 10; Part V dependents chart on 12B x line 10; line 18 = 12C - 17. The Department's fillable 2025 Form 40NR (25f40nrabr.pdf) scripts write line 10 as a percent to two decimals and round each prorated amount (Math.round). Two-state cases hand-computed; no worked nonresident example in either booklet."
+      },
+      "engineFile": "src/state-rules/al.ts",
+      "testFile": "coverage/cases/states/AL.json",
+      "testAnchor": "AL.2025.nonresident_fl_form_40nr"
     },
     {
       "id": "AL.part_year",
@@ -259,7 +275,7 @@
       "form": "Form 40 (part-year)",
       "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
       "status": "partial",
-      "gap": "Form 40 is figured for 2024 and 2025 (2026 carries the 2025 booklet like the resident return) with only the income received while an Alabama resident (the split's resident column: W-2 state lines, other items by days unless assigned; U.S. obligation and other-state interest by each 1099's split); the federal adjustments by the split of the adjustments line; the standard deduction from the chart on Alabama AGI and the personal and dependent exemptions in full; Schedule A prorated by months of residence (residence days / days in the year x 12, rounded), the floors on Alabama AGI; line 12 = the federal tax worksheet x Alabama AGI / federal AGI (unrounded, 0 to 100%). Remaining: Alabama income of the nonresident period (Form 40NR filed with the Form 40) and the Schedule CR credit are WP-M2; itemized deductions actually paid while a resident cannot be entered (the months proration is the fallback the booklet allows); typed Part I other income and Part II adjustments are taken as entered; Schedule RS uses the resident share of both spouses' 1099-R lines together.",
+      "gap": "Form 40 is figured for 2024 and 2025 (2026 carries the 2025 booklet like the resident return) with only the income received while an Alabama resident (the split's resident column: W-2 state lines, other items by days unless assigned; U.S. obligation and other-state interest by each 1099's split); the federal adjustments by the split of the adjustments line; the standard deduction from the chart on Alabama AGI and the personal and dependent exemptions in full; Schedule A prorated by months of residence (residence days / days in the year x 12, rounded), the floors on Alabama AGI; line 12 = the federal tax worksheet x Alabama AGI / federal AGI (unrounded, 0 to 100%). The Schedule CR credit applies only when all of the other state's income fell in the Alabama residence period (the returns 'cover the same periods', Schedule OC instructions; own reading). Remaining: Alabama income of the nonresident period (the Form 40NR filed with the Form 40) is not figured; itemized deductions actually paid while a resident cannot be entered (the months proration is the fallback the booklet allows); typed Part I other income and Part II adjustments are taken as entered; Schedule RS uses the resident share of both spouses' 1099-R lines together.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",

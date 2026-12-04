@@ -1564,6 +1564,230 @@
     "stateReturnsCalc.AL.lines.17": 448,
     "stateReturnsCalc.AL.amountOwed": 48
    }
+  },
+  {
+   "id": "AL.2025.nonresident_fl_form_40nr",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "2025 Form 40NR booklet: line 5 (Column B all wages, Column C wages earned in Alabama), line 10 (9C / 9B; the Department's fillable 25f40nrabr.pdf keeps it to two decimals of a percent and rounds each prorated amount), line 13 (Standard Deduction Chart on line 12 Column B, prorated by line 10), line 14 and Part IV (Federal Income Tax Deduction Worksheet p. 27 x line 10), line 15 (personal exemption x line 10), line 19 (tax table pp. 21-26). Single Florida resident all year: Alabama W-2 40,000 (AL withheld 1,500), Florida W-2 30,000. Line 5 B 70,000, C 40,000 = lines 9 and 12. Line 10 = 40,000 / 70,000 = 57.14%. Line 13: chart (single, 70,000) 2,500 x 57.14% = 1,428.50 = 1,429. Line 14: federal taxable income 70,000 - 15,750 = 54,250; 2025 IRS Tax Table row 54,250-54,300 single = 6,855 = Form 1040 line 22 = worksheet line 6; x 57.14% = 3,916.95 = 3,917. Line 15: 1,500 x 57.14% = 857.10 = 857. Line 17 = 6,203; line 18 = 40,000 - 6,203 = 33,797; line 19 tax table row 33,700-33,800 = 10 + 100 + 30,750 x 5% = 1,647.50 = 1,648 = line 20. Withheld 1,500: amount owed 148.",
+   "covers": [
+    "AL.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "FL",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "FL",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.residentStatus": "non_resident",
+    "stateReturnsCalc.AL.lines.9B": 70000,
+    "stateReturnsCalc.AL.lines.9C": 40000,
+    "stateReturnsCalc.AL.lines.10-x10000": 5714,
+    "stateReturnsCalc.AL.lines.13": 1429,
+    "stateReturnsCalc.AL.lines.FTD-6": 6855,
+    "stateReturnsCalc.AL.lines.14": 3917,
+    "stateReturnsCalc.AL.lines.15": 857,
+    "stateReturnsCalc.AL.lines.18": 33797,
+    "stateReturnsCalc.AL.lines.19": 1648,
+    "stateReturnsCalc.AL.totalTax": 1648,
+    "stateReturnsCalc.AL.amountOwed": 148
+   }
+  },
+  {
+   "id": "AL.2024.nonresident_tn_mfj_two_dependents",
+   "jurisdiction": "AL",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40nrbk.pdf",
+   "sourceNote": "2024 Form 40NR booklet: lines 5, 10, 13 (chart, married filing joint, prorated), 14 (Part IV), 15 ($3,000 x line 10), 16 (Part V: dependent chart on line 12 Column B, x line 10), 19. Married filing jointly, Tennessee residents all year, two children: Alabama W-2 50,000 (AL withheld 1,800), Tennessee W-2 30,000. Line 9 B 80,000, C 50,000; line 10 = 62.50%. Line 13: chart (joint, 80,000) 5,000 x 62.50% = 3,125. Line 14: federal taxable income 80,000 - 29,200 = 50,800; 2024 IRS Tax Table row 50,800-50,850 joint = 5,635, less the child tax credit 4,000 = Form 1040 line 22 1,635 = worksheet line 6 (no refundable credits); x 62.50% = 1,021.88 = 1,022. Line 15: 3,000 x 62.50% = 1,875. Line 16: Part V 2 x 500 (line 12 Column B 50,001-100,000) = 1,000 x 62.50% = 625. Line 17 = 6,647; line 18 = 43,353; line 19 joint tax table row 43,300-43,400 = 20 + 200 + 37,350 x 5% = 2,087.50 = 2,088. Withheld 1,800: amount owed 288.",
+   "covers": [
+    "AL.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "TN",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1800
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "TN",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 2
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.residentStatus": "non_resident",
+    "stateReturnsCalc.AL.lines.10-x10000": 6250,
+    "stateReturnsCalc.AL.lines.13": 3125,
+    "stateReturnsCalc.AL.lines.FTD-6": 1635,
+    "stateReturnsCalc.AL.lines.14": 1022,
+    "stateReturnsCalc.AL.lines.15": 1875,
+    "stateReturnsCalc.AL.lines.16": 625,
+    "stateReturnsCalc.AL.lines.18": 43353,
+    "stateReturnsCalc.AL.lines.19": 2088,
+    "stateReturnsCalc.AL.totalTax": 2088,
+    "stateReturnsCalc.AL.amountOwed": 288
+   }
+  },
+  {
+   "id": "AL.2025.resident_pa_wages_schedule_cr",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schcr.pdf",
+   "sourceNote": "Two-state case. 2025 Schedule CR (Columns B-F, lines 26 and 27), 2025 Schedule OC instructions Section B Part A (A1-A6), Form 40 booklet 2025 p. 10 and the Schedule CR example p. 22; 2025 PA-40 (the finished Pennsylvania module's nonresident figure). Single Alabama resident: Alabama W-2 60,000 (AL withheld 2,000), Pennsylvania W-2 20,000 (PA withheld 614). Form 40 line 10 = 80,000; line 11 standard deduction 2,500; line 12: federal taxable income 64,250, 2025 IRS Tax Table row 64,250-64,300 single = 9,055; line 13 1,500; line 16 = 80,000 - 13,055 = 66,945; line 17 tax table row 66,900-67,000 = 10 + 100 + 63,950 x 5% = 3,307.50 = 3,308. Schedule CR, Pennsylvania: Column B PA taxable income 20,000; Column C 20,000; Column D Alabama tax table on 20,000 (row 20,000-20,100) = 10 + 100 + 17,050 x 5% = 962.50 = 963; Column E PA tax 20,000 x 3.07% = 614; Column F 614. Part A: A1 20,000, A2 80,000, A3 25%, A4 3,308 x 25% = 827, A5 614, A6 614. Line 18 = 3,308 - 614 = 2,694; withheld 2,000: amount owed 694.",
+   "covers": [
+    "AL.credit_other_states",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     },
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 20000,
+        "stateTaxWithheld": 614
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.PA.totalTax": 614,
+    "stateReturnsCalc.AL.lines.12": 9055,
+    "stateReturnsCalc.AL.lines.17": 3308,
+    "stateReturnsCalc.AL.lines.CR-PA-B": 20000,
+    "stateReturnsCalc.AL.lines.CR-PA-C": 20000,
+    "stateReturnsCalc.AL.lines.CR-PA-D": 963,
+    "stateReturnsCalc.AL.lines.CR-PA-E": 614,
+    "stateReturnsCalc.AL.lines.CR-PA-F": 614,
+    "stateReturnsCalc.AL.lines.OC-A1": 20000,
+    "stateReturnsCalc.AL.lines.OC-A2": 80000,
+    "stateReturnsCalc.AL.lines.OC-A3-x10000": 2500,
+    "stateReturnsCalc.AL.lines.OC-A4": 827,
+    "stateReturnsCalc.AL.lines.OC-A6": 614,
+    "stateReturnsCalc.AL.creditForOtherStates": 614,
+    "stateReturnsCalc.AL.totalTax": 2694,
+    "stateReturnsCalc.AL.amountOwed": 694
+   }
+  },
+  {
+   "id": "AL.2025.part_year_pa_wages_no_schedule_cr",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25schocinstr.pdf",
+   "sourceNote": "Two-state case. 2025 Schedule OC instructions Section B Part A: a part-year resident 'can claim this credit only if the returns filed with Alabama and the other state cover the same periods'. Alabama resident January 1 to June 30, 2025, then Florida: Alabama W-2 25,000, Pennsylvania W-2 36,500 earned through the year (18,100 by days while an Alabama resident), Florida W-2 40,000. The Pennsylvania nonresident return covers the whole year (PA tax 36,500 x 3.07% = 1,120.55 = 1,121) while the Alabama Form 40 covers January to June, so no Schedule CR credit (own reading of 'same periods': all of the other state's income must fall in the Alabama residence period).",
+   "covers": [
+    "AL.credit_other_states",
+    "AL.part_year",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "FL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "AL",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "FL",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 25000,
+        "stateTaxWithheld": 900
+       }
+      ]
+     },
+     {
+      "box1": 36500,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 36500
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "FL",
+        "stateWages": 40000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.residentStatus": "part_year",
+    "stateReturnsCalc.PA.totalTax": 1121,
+    "stateReturnsCalc.AL.creditForOtherStates": 0
+   }
   }
  ]
 }
