@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf } from './common.js';
 const DOR = 'https://dor.mo.gov/forms';
 /** Chart rows from the bracket width: base = cumulative tax rounded to the dollar (the rule the 2024 / 2025 charts use). */
 function chartFromWidth(width, rates) {
@@ -682,8 +682,8 @@ function computeMoPartYear(ctx, rules) {
     // The MO-CR way is the full-year resident return (all income) with Form MO-CR on line 31 ("A part-year resident may
     // elect to use this form to determine his or her tax as if he or she were a resident for the entire taxable year").
     const cr = computeMo({ ...ctx, residency: 'resident' }, rules);
-    const nriTax = moNetTax(nri);
-    const crTax = moNetTax(cr);
+    const nriTax = netTaxOf(nri);
+    const crTax = netTaxOf(cr);
     const choice = { 'choice-MO-NRI': nriTax, 'choice-MO-CR': crTax };
     if (crTax < nriTax) {
         return {
@@ -697,16 +697,6 @@ function computeMoPartYear(ctx, rules) {
     nri.notes = nri.notes.filter(n => !/that choice is not compared here/.test(n))
         .concat(`Form MO-NRI is used: its tax (${nriTax.toLocaleString('en-US')}) is not more than filing as a full-year resident with the credit for tax paid to other states on Form MO-CR (${crTax.toLocaleString('en-US')}). The MO-1040 instructions (lines 31 and 32) let a part-year resident complete both and use the one to their advantage.`);
     return nri;
-}
-/** Tax after nonrefundable credits (limited in order, as the engine does), plus other taxes, less refundable credits. */
-function moNetTax(c) {
-    let left = Math.max(0, c.taxBeforeCredits);
-    let refundable = 0;
-    c.credits.forEach(x => { if (x.refundable)
-        refundable += Math.max(0, x.amount);
-    else
-        left -= Math.min(left, Math.max(0, x.amount)); });
-    return dollars(left + c.otherTaxes.reduce((t, l) => t + l.amount, 0) - refundable);
 }
 const owner = [['taxpayer', 'Yourself'], ['spouse', 'Spouse']];
 const PANELS = [

@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, netTaxOf } from './common.js';
 const LDR = 'https://dam.ldr.la.gov/taxforms';
 const COMMON = {
     start: { single: 2400, joint: 4800 },
@@ -458,7 +458,7 @@ function nprLineIn2024(k) {
  *   incurred in Louisiana during the time a person was a Louisiana resident" (Louisiana Child Care Credit Instructions):
  *   the federal Form 2441 expenses cannot be split, so they are left out with a note.
  */
-function computeLaPartYear(ctx, rules) {
+function computeLaIt540b(ctx, rules) {
     // WP-M2: the same form for a nonresident (the "Nonresident Return" box), with only Louisiana-source income in the
     // Louisiana column.
     const nr = ctx.residency === 'nonresident';
@@ -647,14 +647,13 @@ function computeLaPartYear(ctx, rules) {
         notes.unshift(`Part-year resident (Louisiana ${py.label}): Form IT-540B taxes your Louisiana adjusted gross income (NPR Worksheet, Louisiana column: income earned while a Louisiana resident and Louisiana-source income while not)${rules.tables ? `, with the personal exemption-standard deduction and exemptions multiplied by line 9 (${(ratio * 100).toFixed(2)}%)` : `, less the full standard deduction (line 10)`}.`);
     if (!nr) {
         notes.push('Louisiana taxes a part-year resident on the income earned while a Louisiana resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
-        notes.push('Part-year residents may instead file Form IT-540 as a full-year resident (all income, with the credit for taxes paid to other states) when that is more beneficial (IT-540 instructions; Revenue Ruling 05-008). This return figures Form IT-540B only.');
     }
     if (!nr && (pos(fed.creditsCalc.childCareCredit) > 0 || pos((fed.creditsCalc.form2441 || {})['3']) > 0))
         notes.push('Louisiana child care credits are allowed only for child care expenses incurred in Louisiana while you were a Louisiana resident, so they are not figured from your federal Form 2441 here. Figure them on the Louisiana Child Care Credit Worksheet with those expenses (IT-540B lines 16 and Schedule J-NR line 2).');
     if (pos(fed.creditsCalc.eitc) > 0)
         notes.push('Form IT-540B has no Louisiana earned income credit; it is claimed on the resident Form IT-540.');
     if (!nr && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Form IT-540B has no credit for taxes paid to other states (Schedule C-NR lists none). Income taxed by another state while you lived there should not be in the Louisiana column. Filing Form IT-540 as a full-year resident instead would give the credit on Form R-10606; that comparison is not figured here.');
+        notes.push('Form IT-540B has no credit for taxes paid to other states (Schedule C-NR lists none). Income taxed by another state while you lived there should not be in the Louisiana column.');
     if (N['13'] || X['01E'] || Object.keys(exemptBy).some(c => X[c]) || X['06E'])
         notes.push('The Louisiana-column additions and exemptions (NPR lines 13 and 19A-19F) follow the split of the income they relate to; check them against what you received while a Louisiana resident.');
     if (TYPED_E.some(([c]) => X[c]) || N['14'] + N['15'] + N['16'] + N['17'] > 0)
@@ -718,6 +717,31 @@ function computeLaPartYear(ctx, rules) {
         // For another state's credit: Louisiana AGI (line 8) and the income tax after the nonrefundable credits.
         creditBase: { income: K['8'], tax: Math.max(0, K['13'] - K['14'] - K['22']) },
     };
+}
+/**
+ * Part-year residents choose (IT-540 instructions 2025: "Part-year residents have the option to file a resident or
+ * nonresident return, whichever is more beneficial. See Revenue Ruling 05-008"; RR 05-008: "To receive credit for taxes
+ * paid to another state the part-year resident must file resident form (IT-540)"). Both are figured: Form IT-540B, and
+ * Form IT-540 as a full-year resident (all income, the Form R-10606 credit on Schedule C line 1 for tax paid to another
+ * state on income earned there while a Louisiana resident); the lower tax is used (IT-540B on a tie).
+ */
+function computeLaPartYear(ctx, rules) {
+    const b = computeLaIt540b(ctx, rules);
+    if (ctx.residency === 'nonresident')
+        return b;
+    const r = computeLa({ ...ctx, residency: 'resident' }, rules);
+    const bTax = netTaxOf(b);
+    const rTax = netTaxOf(r);
+    const choice = { 'choice-IT-540B': bTax, 'choice-IT-540': rTax };
+    const why = 'Part-year residents may file a resident (IT-540) or a nonresident (IT-540B) return, whichever is more beneficial (IT-540 instructions; Revenue Ruling 05-008).';
+    if (rTax < bTax) {
+        return {
+            ...r,
+            lines: { ...r.lines, ...choice },
+            notes: [`Part-year resident (Louisiana ${ctx.partYear?.label || ''}): filed on Form IT-540 as a full-year resident, taxed on all income with the credit for taxes paid to other states (Form R-10606), because its tax (${rTax.toLocaleString('en-US')}) is lower than on Form IT-540B (${bTax.toLocaleString('en-US')}). ${why} File Form IT-540, not IT-540B.`].concat(r.notes),
+        };
+    }
+    return { ...b, lines: { ...b.lines, ...choice }, notes: b.notes.concat(`Form IT-540B is used: its tax (${bTax.toLocaleString('en-US')}) is not more than on Form IT-540 as a full-year resident (${rTax.toLocaleString('en-US')}). ${why}`) };
 }
 const PANELS = [
     {

@@ -2,7 +2,7 @@
  * State framework (WP-S0): helpers every state module may use. Nothing here is specific to one state.
  */
 import type { BracketDef, TaxAppState, StatePanelItem, StateReturnCalculation } from '../types.js';
-import type { StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
+import type { StateComputation, StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
 /** Round to cents. */
@@ -209,4 +209,16 @@ export function twoRatioCredit(o: {
   const homeShare = o.round(Math.max(0, o.homeTax) * homeRatio);
   const otherShare = o.round(Math.max(0, o.otherTax) * otherRatio);
   return { homeRatio, homeShare, otherRatio, otherShare, credit: Math.max(0, Math.min(homeShare, otherShare)) };
+}
+
+/**
+ * A computation's tax after nonrefundable credits (limited to the tax in order, as the engine does), plus other taxes,
+ * less refundable credits, in whole dollars. For a module that compares two ways of filing (a part-year resident's
+ * choice of forms, MO and LA).
+ */
+export function netTaxOf(c: StateComputation): number {
+  let left = Math.max(0, c.taxBeforeCredits);
+  let refundable = 0;
+  c.credits.forEach(x => { if (x.refundable) refundable += Math.max(0, x.amount); else left -= Math.min(left, Math.max(0, x.amount)); });
+  return Math.round(left + c.otherTaxes.reduce((t, l) => t + l.amount, 0) - refundable);
 }
