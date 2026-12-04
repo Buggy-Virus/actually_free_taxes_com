@@ -265,49 +265,53 @@
     {
       "id": "GA.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to other states",
-      "form": "Form 500, Line 18; IT-511 other state tax credit worksheet",
+      "title": "Other state(s) tax credit (Form 500 line 18, Worksheet for Other State(s) Tax Credit)",
+      "form": "Form 500 line 18; IT-511 Worksheet for Other State(s) Tax Credit",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "gap": "Line 18 uses the pre-M2 generic formula, not the Georgia worksheet. WP-M2.",
+      "gap": "The Worksheet for Other State(s) Tax Credit is figured for 2024 and 2025 (2026 with the 2026 rate): full-year residents lines 1-11 (the other states' AGI over Georgia AGI line 10, times the deduction and dependent exemption, the remaining income at the Georgia rate against the other states' tax), part-year residents lines 1-9 (the income earned in other states while a Georgia resident over Schedule 3 line 8 Column C, Schedule 3 line 13); several states added together as Line 18 says; nonresidents none. Remaining: line 1 is the income received while a resident and sourced to the other state (at most the income it taxed), not that state's own AGI figure; line 10 / 8 is the other state's tax as the app figures it, prorated for a part-year resident when the other return also covers the nonresident period (session's reading); the ratio is kept to four places (no rounding printed; session's reading); local income taxes of other states are not figured.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Line 18 and the worksheet on p. 34: income taxed by the other state and in Georgia AGI over Georgia AGI, times Georgia tax after the low income credit, limited to the other state's tax."
+        "finding": "2025 and 2024 IT-511 p. 34, Worksheet for Other State(s) Tax Credit, read 2026-12-04 (the 2025 page's full-year labels read from the rendered page): full-year residents 1 other state(s) adjusted gross income, 2 Georgia AGI (line 10), 3 ratio 1 / 2, 4 standard or itemized deductions, 5 dependent exemption (line 14), 6 = 4 + 5, 7 = 6 x 3, 8 = 1 - 7, 9 tax at the Georgia rate, 10 tax shown on the other returns, 11 the lesser of 9 and 10 to line 18; part-year residents 1 income earned in other states while a Georgia resident, 2 Schedule 3 line 8 Column C, 3 ratio, 4 Schedule 3 line 13, 5 = 4 x 3, 6 = 1 - 5, 7 tax at the Georgia rate, 8 tax on the other returns for income taxed by Georgia (reduced by credits the other states allowed), 9 the lesser. Line 18: with several states, use the total of the other states' income; include a copy of the other returns. The credit is for state (including DC) and U.S. local income taxes on net income only."
       },
       "engineFile": "src/state-rules/ga.ts",
-      "engineAnchor": "legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);"
+      "engineAnchor": "export function gaOtherStateCredit(",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.resident_pa_wages_other_state_credit_worksheet"
     },
     {
       "id": "GA.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
       "form": "None",
-      "authority": "https://dor.georgia.gov/residency-filing-requirements",
+      "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "not_applicable",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "The IT-511 describes no reciprocal agreement; residents claim the credit for taxes paid to other states."
+        "finding": "2025 and 2024 IT-511 read 2026-12-04: no reciprocal agreement is listed; nonresidents who work in Georgia file Form 500 with Schedule 3, except employees whose Georgia wages are not over the lesser of 5% of their pay everywhere or $5,000."
       },
-      "notes": "Georgia has no reciprocal wage agreement with any state; the module lists none.",
+      "notes": "Georgia has no reciprocal wage agreement with any state: the IT-511 lists none, and nonresidents who work in Georgia file Form 500 with Schedule 3 (a small-wage threshold aside). The module lists none.",
       "gap": null
     },
     {
       "id": "GA.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return (Form 500 Schedule 3)",
+      "title": "Nonresident return (Form 500 with Schedule 3)",
       "form": "Form 500 Schedule 3",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "gap": "Until WP-M2 the nonresident tax is the old table's approximation kept in the module: Georgia-source income less $12,000 ($24,000 joint) at 5.39% for every year, not Schedule 3.",
+      "gap": "The nonresident Form 500 with Schedule 3 is figured for 2024 and 2025 (2026 uses the module's 2026 figures) by the part-year computation: Column C the income from Georgia sources (W-2 state lines, rentals by property state, the user's assignment rows), the Schedule 1 adjustments by the Georgia share of their income line, line 9 four places, line 13 = (deduction + dependent exemptions) x line 9; no low income credit (session's reading: the IT-511 allows it to part-year residents only when residents at year end), no itemizer credit (full-year and part-year residents), no line 18 credit. Remaining: typed Schedule 1 amounts are left out of Column C for a nonresident (a note says so); the $5,000 / 5% wage threshold below which a nonresident employee need not file and the deferred compensation rule are not tested; IND-CR credits are taken in full; Form 1040NR filers' limited deductions are not modeled.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Schedule 3 prorates deductions and exemptions by the Georgia share of income and taxes the Georgia share."
+        "finding": "2025 and 2024 IT-511 read 2026-12-04: 'Part-year residents and nonresidents who work in Georgia or receive income from Georgia sources are required to file Georgia Form 500 and complete Form 500 Schedule 3 to calculate Georgia taxable income'; residents of other states need not file when their only Georgia activity is employment with wages not over the lesser of 5% of their income from services everywhere or $5,000; Schedule 3 Column C the Georgia income, line 9 = line 8 C / line 8 A, line 13 = line 12 x line 9; itemized and standard deductions prorated by line 9; the Georgia eligible itemizer credit for full-year or part-year residents."
       },
       "engineFile": "src/state-rules/ga.ts",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status) => {"
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form 500 with Schedule 3 (nonresident)', compute: computeGa },",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.nonresident_fl_schedule_3"
     },
     {
       "id": "GA.part_year",
@@ -316,7 +320,7 @@
       "form": "Form 500 Schedule 3",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "gap": "Schedule 3 is figured for 2024 and 2025 (2026 uses the module's 2026 figures): Column A income as a full-year resident, Column C the split's Georgia column (income received while a resident or from Georgia sources: W-2 state lines; other items by days unless assigned), Column B the difference; line 6 the federal adjustments by their split; line 7 the Schedule 1 adjustments in full (A) and their Georgia part (C: other-state bond interest, Social Security, refunds and overtime / tips by the share of their income line, U.S. interest by each 1099-INT's split, the retirement exclusion prorated by the Georgia share of earned and of unearned income as in the booklet's p. 24 example); line 9 four places, 0 to 100%; line 13 = (standard or itemized deduction + dependent exemptions) x line 9; line 14 to Form 500 line 15a. Low income credit only for a resident at the end of the year; itemizer credit for a resident at year end (2024) or also 183 days or more (2025). Remaining: typed Schedule 1 amounts (additions 2-5, Path2College, depreciation, entered subtractions) and the military retirement exclusion go to Column C by days or by the pension share; the retirement exclusion ratios use both spouses' income together (Georgia prorates each person); IND-CR credits are taken in full (the booklet gives no part-year rule); the NOL (line 15b) is not recomputed with the prorated deductions; the other state(s) tax credit for the Georgia period is WP-M2.",
+      "gap": "Schedule 3 is figured for 2024 and 2025 (2026 uses the module's 2026 figures): Column A income as a full-year resident, Column C the split's Georgia column (income received while a resident or from Georgia sources: W-2 state lines; other items by days unless assigned), Column B the difference; line 6 the federal adjustments by their split; line 7 the Schedule 1 adjustments in full (A) and their Georgia part (C: other-state bond interest, Social Security, refunds and overtime / tips by the share of their income line, U.S. interest by each 1099-INT's split, the retirement exclusion prorated by the Georgia share of earned and of unearned income as in the booklet's p. 24 example); line 9 four places, 0 to 100%; line 13 = (standard or itemized deduction + dependent exemptions) x line 9; line 14 to Form 500 line 15a. Low income credit only for a resident at the end of the year; itemizer credit for a resident at year end (2024) or also 183 days or more (2025). Remaining: typed Schedule 1 amounts (additions 2-5, Path2College, depreciation, entered subtractions) and the military retirement exclusion go to Column C by days or by the pension share; the retirement exclusion ratios use both spouses' income together (Georgia prorates each person); IND-CR credits are taken in full (the booklet gives no part-year rule); the NOL (line 15b) is not recomputed with the prorated deductions. Line 18, the Worksheet for Other State(s) Tax Credit for part-year residents, is figured for the income earned in other states while a Georgia resident (see GA.credit_other_states).",
       "verified": {
         "date": "2026-12-02",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
