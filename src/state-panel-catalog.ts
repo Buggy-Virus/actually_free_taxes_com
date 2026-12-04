@@ -5,6 +5,7 @@
 
 import { PanelSectionCategory, PanelSize } from './types.js';
 import { getStateModule, findModulePanel } from './state-rules/index.js';
+import { findLocalPanel, localPanelsFor } from './local-rules/index.js';
 import type { StatePanelField } from './state-rules/types.js';
 
 export interface StatePanelCatalogEntry {
@@ -119,15 +120,19 @@ export const STATE_PANEL_CATALOG: StatePanelCatalogEntry[] = [
 export function getStateCatalogForSection(stateCode: string, section: PanelSectionCategory): StatePanelCatalogEntry[] {
   const code = stateCode.toUpperCase();
   const mod = getStateModule(code);
-  if (mod) return mod.panels.filter(p => p.section === section).map(p => ({ ...p, states: [mod.code] }));
+  // WP-L1: the state's local modules offer their panels in the state's section, after the state's own.
+  const local = localPanelsFor(code).filter(p => p.section === section).map(p => ({ ...p, states: [code] }));
+  if (mod) return mod.panels.filter(p => p.section === section).map(p => ({ ...p, states: [mod.code] } as StatePanelCatalogEntry)).concat(local);
   return STATE_PANEL_CATALOG.filter(
     entry => entry.section === section && (entry.states === '*' || entry.states.includes(code))
-  );
+  ).concat(local);
 }
 
 export function getStateCatalogEntry(key: string): StatePanelCatalogEntry | undefined {
   const found = findModulePanel(key);
   if (found) return { ...found.panel, states: [found.code] };
+  const local = findLocalPanel(key);
+  if (local) return { ...local.panel, states: [local.state] };
   return STATE_PANEL_CATALOG.find(e => e.key === key);
 }
 

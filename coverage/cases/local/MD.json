@@ -1,0 +1,696 @@
+{
+  "jurisdiction": "MD",
+  "cases": [
+    {
+      "id": "MD.2025.county_montgomery_flat",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 resident booklet Instruction 19, Local Tax Rate Chart (Montgomery County .0320) and Local Tax Worksheet 19A. Single, W-2 60,000 (Maryland tax withheld 3,500, box 19 blank). Form 502 line 20 = 60,000 - 3,350 standard - 3,200 exemption = 53,450; line 28 = 53,450 x .0320 = 1,710.40 = 1,710; no local credits; line 33 = 1,710. No local tax in box 19, so the county return owes 1,710; Form 502 as filed: State 2,488 + local 1,710 = 4,198 total tax (line 34), withholding 3,500, balance due 698.",
+      "covers": [
+        "MD.county.rates",
+        "MD.county.applies_to_all_residents"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "MONTGOMERY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 53450,
+        "localReturnsCalc.MD-county.lines.28": 1710,
+        "localReturnsCalc.MD-county.lines.33": 1710,
+        "localReturnsCalc.MD-county.totalTax": 1710,
+        "localReturnsCalc.MD-county.amountOwed": 1710,
+        "localReturnsCalc.MD-county.combined.totalTax": 4198,
+        "localReturnsCalc.MD-county.combined.amountOwed": 698,
+        "unifiedSummaryCalc.totalLocalLiability": 1710
+      }
+    },
+    {
+      "id": "MD.2024.county_talbot_flat",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 resident booklet Instruction 19, 2024 Local Tax Rate Chart (Talbot County .0240), Worksheet 19A. Single, W-2 60,000. Line 17 = 15% x 60,000 limited to 2,700; line 19 = 3,200; line 20 = 54,100; line 28 = 54,100 x .0240 = 1,298.40 = 1,298.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "TALBOT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 54100,
+        "localReturnsCalc.MD-county.lines.28": 1298,
+        "localReturnsCalc.MD-county.totalTax": 1298
+      }
+    },
+    {
+      "id": "MD.2025.county_worcester_flat",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Local Tax Rate Chart: Worcester County .0225. Single, W-2 60,000: line 20 = 53,450; line 28 = 53,450 x .0225 = 1,202.63, 1,203 in whole dollars.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "Worcester County",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 1203,
+        "localReturnsCalc.MD-county.locality": "WORCESTER"
+      }
+    },
+    {
+      "id": "MD.2025.county_anne_arundel_table_single",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Anne Arundel County tax table, row at least 53,450 but less than 53,500: Single, MFS or dependent 1,452 (MFJ, HOH, QSS 1,444). Single, W-2 60,000: line 20 = 53,450.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "ANNE_ARUNDEL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 53450,
+        "localReturnsCalc.MD-county.lines.28": 1452
+      }
+    },
+    {
+      "id": "MD.2025.county_anne_arundel_table_joint",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Anne Arundel County tax table, row at least 53,450 but less than 53,500: MFJ, HOH or QSS 1,444. Married filing jointly, W-2 66,550: line 20 = 66,550 - 6,700 standard - 2 x 3,200 = 53,450. Worksheet 19B and 19C rate for Anne Arundel: .0270.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "ANNE_ARUNDEL",
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "w2s": [
+          {
+            "box1": 66550,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 66550
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 53450,
+        "localReturnsCalc.MD-county.lines.28": 1444,
+        "localReturnsCalc.MD-county.lines.19A-2-x10000": 270
+      }
+    },
+    {
+      "id": "MD.2024.county_anne_arundel_table_single",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 Anne Arundel County tax table, row at least 54,100 but less than 54,150: Single, MFS or dependent 1,466 (MFJ, HOH, QSS 1,461). Single, W-2 60,000: line 20 = 54,100.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "ANNE_ARUNDEL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 54100,
+        "localReturnsCalc.MD-county.lines.28": 1466
+      }
+    },
+    {
+      "id": "MD.2025.county_anne_arundel_19d",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Anne Arundel County Tax Computation Worksheet Schedule (19D), single, taxable net income 100,000 or more: 1,350 + 2.94% of the amount over 50,000 (up to 400,000). Single, W-2 150,000: line 20 = 145,850 (as figured by the State return: 150,000 - 3,350 - exemption 800 for federal AGI over 125,000 and not over 150,000). 1,350 + 0.0294 x 95,850 = 1,350 + 2,817.99 = 4,167.99 = 4,168.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "ANNE_ARUNDEL",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 150000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 145850,
+        "localReturnsCalc.MD-county.lines.28": 4168
+      }
+    },
+    {
+      "id": "MD.2025.county_frederick_single",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 booklet Instruction 19, note on Frederick County: Single, MFS or dependent, .0296 for taxable net income of at least 50,001 and not exceeding 150,000 (one rate on all of it). Single, W-2 60,000: line 20 = 53,450; 53,450 x .0296 = 1,582.12 = 1,582.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "FREDERICK",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 1582,
+        "localReturnsCalc.MD-county.lines.19A-2-x10000": 296
+      }
+    },
+    {
+      "id": "MD.2025.county_frederick_joint",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 booklet Instruction 19, note on Frederick County: MFJ, HOH or QSS, .0275 for taxable net income of at least 25,001 and not exceeding 100,000. Married filing jointly, W-2 60,000: line 20 = 60,000 - 6,700 - 6,400 = 46,900; 46,900 x .0275 = 1,289.75 = 1,290.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "FREDERICK",
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.20": 46900,
+        "localReturnsCalc.MD-county.lines.28": 1290
+      }
+    },
+    {
+      "id": "MD.2026.county_allegany_rate",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+      "sourceNote": "Comptroller memo \"2026 Maryland State and Local Withholding Information\", Attachment 1: Allegany County 3.20% for 2026 (3.03% in 2025). No 2026 booklet: Worksheet 19A carried from 2025. Single, W-2 60,000: line 20 = 53,450 (2025 amounts carried by the State return); 53,450 x .0320 = 1,710.40 = 1,710.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "ALLEGANY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 1710,
+        "localReturnsCalc.MD-county.lines.19A-2-x10000": 320
+      }
+    },
+    {
+      "id": "MD.2026.county_kent_rate",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+      "sourceNote": "Comptroller memo \"2026 Maryland State and Local Withholding Information\", Attachment 1: Kent County 3.30% for 2026 (3.20% in 2025). Single, W-2 60,000: line 20 = 53,450; 53,450 x .0330 = 1,763.85 = 1,764.",
+      "covers": [
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "KENT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 1764
+      }
+    },
+    {
+      "id": "MD.2025.county_local_eic",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 booklet Instruction 19, Worksheets 19A and 19B. Single, age 35, no children, W-2 17,000 (Maryland withheld 300, local tax in box 19 150). Federal EIC 159 (2025 EIC table, 17,000-17,050, no children). Form 502 line 22 = 159 (100% without a qualifying child). Line 20 = 17,000 - 3,350 - 3,200 = 10,450; Baltimore City .0320: line 28 = 334.40 = 334. Worksheet 19B: 159 x (.0320 x 10 = .320) = 50.88 = 51 (line 29). Line 33 = 283; box 19 withholding 150; local balance due 133.",
+      "covers": [
+        "MD.county.local_credits",
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residentLocality": "BALTIMORE_CITY",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 17000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 17000,
+                "stateTaxWithheld": 300,
+                "localTaxWithheld": 150,
+                "localityName": "BALTIMORE CITY"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 159,
+        "localReturnsCalc.MD-county.lines.28": 334,
+        "localReturnsCalc.MD-county.lines.29": 51,
+        "localReturnsCalc.MD-county.lines.33": 283,
+        "localReturnsCalc.MD-county.withholding": 150,
+        "localReturnsCalc.MD-county.amountOwed": 133
+      }
+    },
+    {
+      "id": "MD.2025.county_local_poverty_credit",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Inputs of MD.2025.poverty_level_credit (Worksheet 18B: line 2 = 31,000 earned income, line 3 = 32,150 for four persons, more than line 4 = 31,000; State credit 1,550). Howard County .0320. Line 20 = 5,100; line 28 = 5,100 x .0320 = 163.20 = 163. Worksheet 19C: A = 31,000, B = .0320, C = 992 (line 30). Line 32 = 992, line 33 = 0 (the local credits are limited to the local tax).",
+      "covers": [
+        "MD.county.local_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 31000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 31000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "1955-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            },
+            {
+              "id": 2,
+              "name": "Dependent 2",
+              "dateOfBirth": "1956-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            }
+          ]
+        },
+        "residentState": "MD",
+        "residentLocality": "HOWARD"
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 163,
+        "localReturnsCalc.MD-county.lines.30": 992,
+        "localReturnsCalc.MD-county.lines.33": 0,
+        "localReturnsCalc.MD-county.totalTax": 0
+      }
+    },
+    {
+      "id": "MD.2025.county_part_year_move_in",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Inputs of MD.2025.part_year_single_move_in (Texas January 1 - June 30, Maryland July 1 - December 31, 2025; Form 502 line 20 = 38,119), with Howard County as the county of the Maryland period. Instruction 19: the county of the last day of the tax year (for a part-year resident who moved in, Howard County on December 31). Line 28 = 38,119 x .0320 = 1,219.81 = 1,220. No earned income or poverty credit to prorate (Instruction 26(o)).",
+      "covers": [
+        "MD.county.part_year",
+        "MD.county.rates"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MD",
+            "from": "2025-07-01",
+            "to": "2025-12-31",
+            "locality": "HOWARD"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.residentStatus": "part_year",
+        "localReturnsCalc.MD-county.lines.20": 38119,
+        "localReturnsCalc.MD-county.lines.28": 1220,
+        "localReturnsCalc.MD-county.totalTax": 1220
+      }
+    },
+    {
+      "id": "MD.2025.county_502cr_part_bb_ny",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+      "sourceNote": "Inputs of MD.2025.resident_ny_wages_502cr (Part A for NY: line 3 = 63,450, line 10 = 1,425, line 15 = 1,486, line 17 = 1,425), Montgomery County .0320. Form 502 line 28 = 93,450 x .0320 = 2,990.40 = 2,990. 502CR Part A: line 11 = 2,990; line 12 = 63,450 x .0320 = 2,030.40 = 2,030; line 13 = 960; line 14 = 1,425 + 960 = 2,385; line 16 = lesser of 1,486 and 2,385 = 1,486; line 17 = 1,425; line 18 = 61 -> Part BB line 1 -> Form 502 line 31. Line 33 = 2,990 - 61 = 2,929.",
+      "covers": [
+        "MD.county.local_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 70000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "residentLocality": "MONTGOMERY"
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 2990,
+        "localReturnsCalc.MD-county.lines.CR-A-NY-12": 2030,
+        "localReturnsCalc.MD-county.lines.CR-A-NY-13": 960,
+        "localReturnsCalc.MD-county.lines.CR-A-NY-14": 2385,
+        "localReturnsCalc.MD-county.lines.CR-A-NY-16": 1486,
+        "localReturnsCalc.MD-county.lines.CR-A-NY-17": 1425,
+        "localReturnsCalc.MD-county.lines.CR-A-NY-18": 61,
+        "localReturnsCalc.MD-county.lines.31": 61,
+        "localReturnsCalc.MD-county.lines.33": 2929
+      }
+    },
+    {
+      "id": "MD.2024.county_502cr_pa_rent_no_local_credit",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502CR.pdf",
+      "sourceNote": "Inputs of MD.2024.resident_pa_rent_502cr (Part A for PA: line 3 = 54,100, line 10 = 475, line 15 = 307, line 17 = 307), Baltimore County .0320. Line 28 = 64,100 x .0320 = 2,051.20 = 2,051. Part A: line 11 = 2,051; line 12 = 54,100 x .0320 = 1,731.20 = 1,731; line 13 = 320; line 14 = 795; line 16 = lesser of 307 and 795 = 307; line 17 = 307; line 18 = 0 (the State credit takes all of the Pennsylvania tax).",
+      "covers": [
+        "MD.county.local_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "PA"
+          }
+        },
+        "residentLocality": "BALTIMORE_COUNTY"
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.lines.28": 2051,
+        "localReturnsCalc.MD-county.lines.CR-A-PA-12": 1731,
+        "localReturnsCalc.MD-county.lines.CR-A-PA-14": 795,
+        "localReturnsCalc.MD-county.lines.CR-A-PA-18": 0,
+        "localReturnsCalc.MD-county.lines.31": 0,
+        "localReturnsCalc.MD-county.totalTax": 2051
+      }
+    },
+    {
+      "id": "MD.2025.county_not_answered",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Instruction 19: the local tax is at the rate of the county (or Baltimore City) of residence on the last day of the year. With no county entered the app cannot pick a rate: the county return is not figured and the 900 of box 19 local withholding is named in its reason but not counted in the totals.",
+      "covers": [
+        "MD.county.applies_to_all_residents"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 4300,
+                "localTaxWithheld": 900
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MD-county.supported": false,
+        "localReturnsCalc.MD-county.totalPayments": 0,
+        "unifiedSummaryCalc.totalLocalLiability": 0,
+        "unifiedSummaryCalc.totalLocalWithholding": 0
+      }
+    },
+    {
+      "id": "MD.2025.county_nonresident_special_tax_only",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/nonresident-booklet.pdf",
+      "sourceNote": "Inputs of MD.2025.nonresident_nv_wages. A nonresident pays no county tax: Form 505NR line 17 special nonresident tax (Maryland taxable net income x .0225) on the state return, and no county return.",
+      "covers": [
+        "MD.county.nonresident_special_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.NR-17": 1262,
+        "unifiedSummaryCalc.totalLocalLiability": 0
+      }
+    }
+  ]
+}

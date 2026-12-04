@@ -111,7 +111,7 @@ export interface OtherStateCreditResult {
 }
 
 /** The federal return as computed, before any state return. Modules read AGI, taxable income, credits etc. from it. */
-export type FederalResult = Omit<TaxCalculationSummary, 'stateReturnsCalc' | 'unifiedSummaryCalc'>;
+export type FederalResult = Omit<TaxCalculationSummary, 'stateReturnsCalc' | 'localReturnsCalc' | 'unifiedSummaryCalc'>;
 
 /** One document line that carries state information for one state: a W-2 state line, or a 1099 / W-2G. */
 export interface StateDocument {

@@ -297,7 +297,7 @@ function assignedParts(a: IncomeAssignment, amount: number, periods: ResolvedPer
 }
 
 /** "Jan 1 – Jun 30" labels of periods. */
-export function periodsLabel(periods: ResolvedPeriod[], year: number): string {
+export function periodsLabel(periods: { startDay: number; endDay: number }[], year: number): string {
   return periods.map(p => `${dayLabel(p.startDay, year)} – ${dayLabel(p.endDay, year)}, ${year}`).join('; ');
 }
 

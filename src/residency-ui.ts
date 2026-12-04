@@ -4,6 +4,7 @@
  */
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState, TaxCalculationSummary } from './types.js';
 import { incomeItems } from './state-rules/residency.js';
+import { localitiesOf } from './local-rules/index.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -15,6 +16,20 @@ function stateOptions(current: string): string {
   return `<option value="">State…</option>` + list.map(([v, t]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${esc(t)}</option>`).join('');
 }
 
+/**
+ * WP-L1: the period's locality. For a state with local taxes the app figures, a select of its localities (plus
+ * "somewhere else"); otherwise free text, kept for the local packages still to come.
+ */
+function localityField(p: ResidencyPeriod): string {
+  const localities = p.state ? localitiesOf(p.state) : [];
+  if (!localities.length) {
+    return `<label title="City, county or school district you lived in. Kept for local taxes the app does not figure yet.">Locality <input type="text" class="w2-input" data-res-field="locality" value="${esc(p.locality)}" placeholder="e.g. Philadelphia" style="text-align: left;"></label>`;
+  }
+  const cur = (p.locality || '').toUpperCase();
+  const opts = [['', 'Choose…'] as [string, string]].concat(localities.map(l => [l.code, l.name] as [string, string]), [['OTHER', 'Somewhere else in the state']]);
+  return `<label title="City or county you lived in during this period: it decides the local tax (NYC, Yonkers, Maryland county).">Locality <select class="w2-input" data-res-field="locality">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+}
+
 function periodRow(p: ResidencyPeriod, n: number): string {
   return `
     <div class="dependent-row" data-res-id="${p.id}">
@@ -24,7 +39,7 @@ function periodRow(p: ResidencyPeriod, n: number): string {
       </div>
       <div class="dependent-row-fields">
         <label>State of residence <select class="w2-input" data-res-field="state">${stateOptions(p.state)}</select></label>
-        <label title="City, county or school district you lived in. Kept for local taxes, which are not figured yet.">Locality <input type="text" class="w2-input" data-res-field="locality" value="${esc(p.locality)}" placeholder="e.g. New York City" style="text-align: left;"></label>
+        ${localityField(p)}
         <label>From <input type="date" class="w2-input" data-res-field="from" value="${esc(p.from)}"></label>
         <label>To <input type="date" class="w2-input" data-res-field="to" value="${esc(p.to)}"></label>
       </div>
@@ -132,6 +147,8 @@ export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => 
       if (!p) return;
       const rec = p as unknown as Record<string, unknown>;
       rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' ? undefined : ''));
+      // A locality belongs to its state: a new state starts unanswered, with that state's localities offered.
+      if (field === 'state') { delete p.locality; renderResidencyPeriods(s); }
       syncResidentState(s);
       onChange();
     });

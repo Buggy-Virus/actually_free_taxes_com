@@ -8,6 +8,8 @@ import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
 import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo } from './state-rules/residency.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
+import { runLocalReturns } from './local-rules/engine.js';
+import { localModulesFor } from './local-rules/index.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction } from './adjustments.js';
 import { computeForm8863, computeForm8880 } from './credits.js';
@@ -2747,8 +2749,8 @@ function computeReturn(state, opts) {
         form2441PartIII
     };
     // 14. State returns (modules in src/state-rules/, the legacy table for Massachusetts and the no-income-tax states) and the unified summary
-    const { stateReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(state, w2List, totalW2Wages, grossIncome, agi, filingStatus, totalTaxLiability, totalWithheld, netDifference, isRefund, scheduleECalc, itemizedCalc, creditsCalc.eitc, { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }, federalResult);
-    return { ...federalResult, stateReturnsCalc, unifiedSummaryCalc };
+    const { stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(state, w2List, totalW2Wages, grossIncome, agi, filingStatus, totalTaxLiability, totalWithheld, netDifference, isRefund, scheduleECalc, itemizedCalc, creditsCalc.eitc, { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }, federalResult);
+    return { ...federalResult, stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc };
 }
 /**
  * Multi-pass state returns and the unified tax ledger.
@@ -2835,8 +2837,6 @@ federal) {
             w2Withheld: 0,
             localWages: 0,
             localWithheld: 0,
-            hasNycLocality: false,
-            hasYonkersLocality: false,
             other1099: 0,
             rentalNet: 0,
             rentalGross: 0,
@@ -2849,7 +2849,7 @@ federal) {
             if (!rawMap.has(code)) {
                 rawMap.set(code, {
                     code, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
-                    hasNycLocality: false, hasYonkersLocality: false, other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
+                    other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
                 });
             }
             const item = rawMap.get(code);
@@ -2857,13 +2857,6 @@ federal) {
             item.w2Withheld += Number(s.stateTaxWithheld) || 0;
             item.localWages += Number(s.localWages) || 0;
             item.localWithheld += Number(s.localTaxWithheld) || 0;
-            const loc = (s.localityName || '').toUpperCase().trim();
-            if (loc.includes('YONKERS')) {
-                item.hasYonkersLocality = true;
-            }
-            else if (loc.includes('NYC') || loc.includes('NEW YORK') || (code === 'NY' && (Number(s.localTaxWithheld) || 0) > 0)) {
-                item.hasNycLocality = true;
-            }
             item.sourceFieldIds.push(`w2-${w.id || wIdx}-state-${s.id || sIdx}-box16`);
             item.sourceFieldIds.push(`w2-${w.id || wIdx}-state-${s.id || sIdx}-box17`);
         });
@@ -2874,7 +2867,7 @@ federal) {
         if (!rawMap.has(code)) {
             rawMap.set(code, {
                 code, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
-                hasNycLocality: false, hasYonkersLocality: false, other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
+                other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
             });
         }
         const item = rawMap.get(code);
@@ -2893,7 +2886,7 @@ federal) {
         if (!rawMap.has(pCode)) {
             rawMap.set(pCode, {
                 code: pCode, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
-                hasNycLocality: false, hasYonkersLocality: false, other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
+                other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
             });
         }
         const item = rawMap.get(pCode);
@@ -3342,6 +3335,18 @@ federal) {
     });
     // Combined list of all state returns: resident state first, then non-resident states
     const allStateReturns = [...(residentReturn ? [residentReturn] : []), ...partYearReturns, ...nonResidentReturns];
+    // WP-L1: local returns (src/local-rules/), after every state return, each counted once in the summary.
+    const localReturns = federal
+        ? runLocalReturns({ input: state, federal, year: year, plan, residentState, stateReturns: allStateReturns })
+        : [];
+    // A state with local modules: they account for its W-2 box 19 amounts, so the state return keeps no passthrough copy.
+    allStateReturns.forEach(sr => {
+        if (localModulesFor(sr.state).length && (sr.localTaxLiability || sr.localTaxWithheld)) {
+            sr.localTaxLiability = 0;
+            sr.localTaxWithheld = 0;
+            delete sr.localRuleLabel;
+        }
+    });
     // PASS 3: Compute Unified Tax Summary (Federal + All States = Grand Total)
     const lines = [];
     // Federal Line
@@ -3407,7 +3412,29 @@ federal) {
         }
     }
     totalStateNet = Math.round(totalStateNet * 100) / 100;
-    const grandTotalNet = Math.round((federalNetDifference + totalStateNet) * 100) / 100;
+    // WP-L1: one line per local return. A return not figured counts nothing (its reason is on the line).
+    let totalLocalLiability = 0;
+    let totalLocalWithholding = 0;
+    let totalLocalNet = 0;
+    for (const lr of localReturns) {
+        const signedNet = lr.isRefund ? lr.netOutcome : -lr.netOutcome;
+        totalLocalLiability += lr.totalTax;
+        totalLocalWithholding += lr.totalPayments;
+        totalLocalNet += signedNet;
+        lines.push({
+            jurisdiction: `${lr.name}${lr.localityName && !lr.name.includes(lr.localityName) ? ` (${lr.localityName})` : ''} (${lr.residentStatus === 'resident' ? 'Resident' : lr.residentStatus === 'part_year' ? 'Part-year resident' : 'Nonresident'})`,
+            formName: lr.formName,
+            taxLiability: lr.totalTax,
+            withholding: lr.totalPayments,
+            netOutcome: signedNet,
+            isRefund: lr.isRefund,
+            badge: lr.supported ? (lr.filedWith === 'state_return' ? 'Local tax on the state return' : 'Local return') : 'Not figured',
+        });
+    }
+    totalLocalLiability = Math.round(totalLocalLiability * 100) / 100;
+    totalLocalWithholding = Math.round(totalLocalWithholding * 100) / 100;
+    totalLocalNet = Math.round(totalLocalNet * 100) / 100;
+    const grandTotalNet = Math.round((federalNetDifference + totalStateNet + totalLocalNet) * 100) / 100;
     const isGrandTotalRefund = grandTotalNet >= 0;
     const unifiedSummaryCalc = {
         result: Math.abs(grandTotalNet),
@@ -3417,16 +3444,22 @@ federal) {
         totalStateWithholding,
         totalStateLiability,
         totalStateNet,
+        totalLocalLiability,
+        totalLocalWithholding,
+        totalLocalNet,
         grandTotalNet,
         isGrandTotalRefund,
         sourceFields: [
             'calc-final-verdict',
-            ...allStateReturns.map(s => `calc-state-${s.state.toLowerCase()}-outcome`)
+            ...allStateReturns.map(s => `calc-state-${s.state.toLowerCase()}-outcome`),
+            ...localReturns.map(l => `calc-local-${l.id.toLowerCase()}-card`)
         ],
-        generalFormula: 'Grand Total Net Outcome = Federal Net (Withholding − Tax) + ∑ State Nets (Withholding − Tax)',
-        pluggedFormula: `Grand Total = ${federalNetDifference >= 0 ? `+${formatCurrencyExact(federalNetDifference)}` : `-${formatCurrencyExact(Math.abs(federalNetDifference))}`} (Federal) + ${totalStateNet >= 0 ? `+${formatCurrencyExact(totalStateNet)}` : `-${formatCurrencyExact(Math.abs(totalStateNet))}`} (States) = ${grandTotalNet >= 0 ? `+${formatCurrencyExact(grandTotalNet)}` : `-${formatCurrencyExact(Math.abs(grandTotalNet))}`}`
+        generalFormula: localReturns.length
+            ? 'Grand Total Net Outcome = Federal Net (Withholding − Tax) + ∑ State Nets (Withholding − Tax) + ∑ Local Nets (Payments − Tax)'
+            : 'Grand Total Net Outcome = Federal Net (Withholding − Tax) + ∑ State Nets (Withholding − Tax)',
+        pluggedFormula: `Grand Total = ${federalNetDifference >= 0 ? `+${formatCurrencyExact(federalNetDifference)}` : `-${formatCurrencyExact(Math.abs(federalNetDifference))}`} (Federal) + ${totalStateNet >= 0 ? `+${formatCurrencyExact(totalStateNet)}` : `-${formatCurrencyExact(Math.abs(totalStateNet))}`} (States)${localReturns.length ? ` + ${totalLocalNet >= 0 ? `+${formatCurrencyExact(totalLocalNet)}` : `-${formatCurrencyExact(Math.abs(totalLocalNet))}`} (Local)` : ''} = ${grandTotalNet >= 0 ? `+${formatCurrencyExact(grandTotalNet)}` : `-${formatCurrencyExact(Math.abs(grandTotalNet))}`}`
     };
-    return { stateReturnsCalc: allStateReturns, unifiedSummaryCalc };
+    return { stateReturnsCalc: allStateReturns, localReturnsCalc: localReturns, unifiedSummaryCalc };
 }
 /**
  * Pure, UI-independent clustered calculation block builder.
@@ -4735,7 +4768,7 @@ export function buildStateCalcBlocks(sr, allStateReturns) {
             ...(hasBuiltinCredit ? [`auto-state-${stateKey}-builtin-credit`] : [])
         ]
     });
-    // PANEL 3: Local / Municipal Tax (NYC, Yonkers, MD County, etc.)
+    // PANEL 3: W-2 box 19 local tax passed through for a state with no local module (NY and MD have local returns).
     const hasLocal = sr.localTaxLiability > 0;
     if (hasLocal) {
         let p3Lines = [];
@@ -4753,20 +4786,6 @@ export function buildStateCalcBlocks(sr, allStateReturns) {
             }));
             const localNode = bracketsNode(`line-state-${stateKey}-local`, sr.localRuleLabel || `${sr.stateName} Local Tax`, incRef, localSlices, sr.localTaxLiability, { formLineLabel: 'Local Municipal Tax' });
             p3Lines = compileFormulaToLines(localNode, vars);
-        }
-        else if (sr.state === 'NY' && sr.localRuleLabel?.includes('Yonkers')) {
-            const yonkersNode = opNode(`line-state-${stateKey}-local`, 'Yonkers Resident Surcharge', 'mul', [
-                inputNode(`st-yonk-base-${stateKey}`, tentativeId, `${sr.state} Tentative Tax`, sr.stateTaxBeforeCredit),
-                constNode(`st-yonk-rate-${stateKey}`, '16.75% Yonkers Rate', 0.1675, 'percent')
-            ], { value: sr.localTaxLiability, formLineLabel: 'Yonkers Local Tax' });
-            p3Lines = compileFormulaToLines(yonkersNode, vars);
-        }
-        else if (sr.state === 'MD') {
-            const mdLocalNode = opNode(`line-state-${stateKey}-local`, 'MD County Piggyback Tax', 'mul', [
-                incRef,
-                constNode(`st-md-local-rate-${stateKey}`, '3.20% County Rate', 0.032, 'percent')
-            ], { value: sr.localTaxLiability, formLineLabel: 'MD County Tax' });
-            p3Lines = compileFormulaToLines(mdLocalNode, vars);
         }
         else {
             const box19Node = opNode(`line-state-${stateKey}-local`, sr.localRuleLabel || 'Local Tax', 'add', [

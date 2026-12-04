@@ -493,14 +493,14 @@
       "form": "Form 502, line 28",
       "authority": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
       "status": "partial",
-      "engineAnchor": "label: 'MD county income tax (old flat 3.20% placeholder; Form 502 lines 28-33 are WP-L1)'",
-      "gap": "County / Baltimore City tax (Form 502 lines 28-33, local EIC and poverty credits, Part BB) is WP-L1. The module keeps the old placeholder (3.20% of taxable net income, only when a W-2 shows box 18/19 local amounts) outside the state refund; because Maryland W-2 box 17 usually includes county withholding, the state refund is overstated by the county tax until WP-L1 (a note says so on every return).",
+      "engineAnchor": "regime: 'MD.county',",
+      "gap": "County / Baltimore City tax (Form 502 lines 28-33, local EIC and poverty credits, 502CR Part BB) is a local return beside the State return (src/local-rules/md-county.ts, registry coverage/local/MD.json, regime MD.county), by the county entered in the residency inputs. Not figured: spouses in different counties (\"separate jurisdictions\"), Form 515. 2026 carried from 2025 with the 2026 rates.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
-        "finding": "Instruction 19 (2025): local rates .0225-.0330 by county (Anne Arundel and Frederick graduated), Local Tax Worksheet 19A, local EIC (19B), local poverty credit (19C); Tax Alert: 2026 Allegany 3.20%, Kent 3.30%."
+        "finding": "Instruction 19 (2025): local rate chart, Worksheets 19A-19D; Form 502 lines 28-33."
       },
-      "engineFile": "src/state-rules/md.ts"
+      "engineFile": "src/local-rules/md-county.ts"
     },
     {
       "id": "MD.withholding_payments",

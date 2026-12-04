@@ -839,7 +839,11 @@ export interface ResidencyPeriod {
   id: number;
   /** Two-letter state code (or DC). */
   state: string;
-  /** City, county or school district of residence, kept for the local-tax packages (WP-L1 to L3); nothing figures it yet. */
+  /**
+   * City, county or school district of residence in the period (WP-L1): a locality code of the state's local modules
+   * ('NYC', 'YONKERS', 'MONTGOMERY', ...), its name, or 'OTHER'. Empty: not answered (the last period in the year-end
+   * state then uses `residentLocality`).
+   */
   locality?: string;
   from: string;
   to: string;
@@ -874,6 +878,12 @@ export interface TaxAppState {
   year: TaxYear;
   filingStatus: FilingStatus;
   residentState?: string;
+  /**
+   * WP-L1: the locality (city or county) of residence in `residentState` at the end of the year, as a code of the
+   * state's local modules ('NYC', 'YONKERS', 'MONTGOMERY', ...), or 'OTHER' for none of them. Missing: not answered.
+   * A residency period's own `locality` takes precedence for that period.
+   */
+  residentLocality?: string;
   /** Residency periods (WP-M1). Empty or missing: a full-year resident of residentState. */
   residencyPeriods?: ResidencyPeriod[];
   /** Assignments of income items to residency periods or states (WP-M1). */
@@ -1256,8 +1266,62 @@ export interface UnifiedTaxSummary extends CalculationResult {
   totalStateWithholding: number;
   totalStateLiability: number;
   totalStateNet: number;
+  /** WP-L1: local returns' tax, payments and net (refund positive), counted once each. */
+  totalLocalLiability: number;
+  totalLocalWithholding: number;
+  totalLocalNet: number;
   grandTotalNet: number;
   isGrandTotalRefund: boolean;
+}
+
+/**
+ * WP-L1: a local return (city, county, school district or district tax), figured by a local module in
+ * src/local-rules/. Filed on its own form (NYC UBT) or as lines of the state return (NYC on IT-201 lines 47-58, Maryland
+ * county tax on Form 502 lines 28-33); either way it has its own tax, credits, payments and refund or balance due, and
+ * the summary counts it once. `combined` gives the state form's own bottom line for a local tax filed with it.
+ */
+export interface LocalReturnCalculation extends CalculationResult {
+  /** Return id without dots ('NY-nyc_resident', 'MD-county'): test paths read localReturnsCalc.<id>. */
+  id: string;
+  /** Regime id in coverage/local/universe.json ('NY.nyc_resident', 'MD.county'). */
+  regime: string;
+  state: string;
+  /** Name of the tax ('New York City resident tax'). */
+  name: string;
+  /** Locality code ('NYC', 'MONTGOMERY') and name; '' for a tax not tied to one locality. */
+  locality: string;
+  localityName: string;
+  residentStatus: 'resident' | 'part_year' | 'non_resident';
+  residencyLabel?: string;
+  /** The form or the lines of the state form ('IT-201 lines 47-58', 'Form NYC-202'). */
+  formName: string;
+  filedWith: 'state_return' | 'own_return';
+  supported: boolean;
+  unsupportedReason?: string;
+  /** Income the tax falls on, as the form names it. */
+  base: { label: string; amount: number };
+  taxBeforeCredits: number;
+  credits: { id: string; line?: string; label: string; amount: number; allowed: number; refundable: boolean }[];
+  nonrefundableCredits: number;
+  refundableCredits: number;
+  totalTax: number;
+  payments: { id: string; line?: string; label: string; amount: number; sourceIds?: string[] }[];
+  totalPayments: number;
+  /** Local tax withheld among the payments. */
+  withholding: number;
+  refund: number;
+  amountOwed: number;
+  netOutcome: number;
+  isRefund: boolean;
+  lines: Record<string, number>;
+  steps: { line: string; label: string; amount: number; sourceIds?: string[] }[];
+  notes: string[];
+  /**
+   * For a tax filed with the state return: that form's total tax, total payments and refund or amount owed with the
+   * local amounts in (the state return in the app keeps its own part only). Display only: the summary counts the state
+   * and local returns each once.
+   */
+  combined?: { form: string; totalTax: number; totalPayments: number; refund: number; amountOwed: number; note: string };
 }
 
 export interface CapitalGainsCalculation extends CalculationResult {
@@ -1566,6 +1630,8 @@ export interface TaxCalculationSummary {
   ficaCalc: FicaCalculation;
   stateTaxCalc: StateTaxCalculation;
   stateReturnsCalc: StateReturnCalculation[];
+  /** WP-L1: local returns (city, county, school district), each once, after the state returns. */
+  localReturnsCalc: LocalReturnCalculation[];
   unifiedSummaryCalc: UnifiedTaxSummary;
   effectiveRateCalc: EffectiveRateCalculation;
   dependentsCalc: DependentsResult;

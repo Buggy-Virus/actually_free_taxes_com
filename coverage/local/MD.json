@@ -7,16 +7,25 @@
       "regime": "MD.county",
       "category": "rates",
       "tier": "core",
-      "title": "County and Baltimore City local income tax rate by county of residence on December 31 (2.25% to 3.30%; graduated in Anne Arundel and Frederick)",
-      "form": "Form 502 lines 28-29 (local tax worksheet)",
+      "title": "County and Baltimore City local income tax rate by county of residence on December 31 (2.25% to 3.30%; graduated in Anne Arundel, by income level in Frederick)",
+      "form": "Form 502 line 28 (Local Tax Worksheet 19A, Anne Arundel tax table and Worksheet 19D)",
       "authority": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineFile": "src/state-rules/md.ts",
-      "engineAnchor": "const localLiability = hasLocalBox && !py ? r2(taxable * 0.032) : 0;",
-      "testAnchor": null,
-      "gap": "Engine applies a flat 3.20% to every Maryland resident. Correct only for counties at 3.20%. 2024: Allegany 3.03, Calvert 3.00, Carroll 3.03, Cecil 2.75, Charles 3.03, Garrett 2.65, Harford 3.06, St. Mary's 3.00, Talbot 2.40, Washington 2.95, Worcester 2.25. 2025: Calvert and St. Mary's rose to 3.20, Dorchester to 3.30, Cecil to 2.74. 2026: Allegany 3.20, Kent 3.30. Anne Arundel is graduated (2026: 2.70/2.94/3.20 at $50,000/$400,000 single, $75,000/$480,000 joint) and Frederick is graduated (2.25/2.75/2.96/3.20 at $25,000/$50,000/$150,000 single, $25,000/$100,000/$250,000 joint). Needs a county-of-residence input and a 24-row rate table per year (two of them bracketed).",
-      "verified": { "date": "2026-11-22", "source": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf", "finding": "DLS table gives CY2024-2026 rates for all 24 jurisdictions; 10 differ from 3.20% in 2026 (Anne Arundel and Frederick graduated, Carroll 3.03, Cecil 2.74, Charles 3.03, Dorchester 3.30, Garrett 2.65, Harford 3.06, Kent 3.30, Talbot 2.40, Washington 2.95, Worcester 2.25)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/md-county.ts",
+      "engineAnchor": "const local = mdLocalTax(lines['20'], rate, joint);",
+      "testAnchor": "MD.2025.county_anne_arundel_table_single",
+      "gap": "2026: no Form 502 or booklet is published. The 2026 county rates are the Comptroller's 2026 withholding rates (Allegany 3.20%, Kent 3.30%, Anne Arundel and Frederick brackets as in 2025), and the worksheets (19A-19D, 502CR Part A lines 11-18) are carried from 2025; the return says so. Not figured: spouses domiciled in different counties on a joint return (\"separate jurisdictions\": the tax split by each spouse's share of income at each county's rate); the one county entered is used and a note says so. Military filers (Instruction 29) are not handled.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+        "finding": "Instruction 19 (2025): rate chart Baltimore City .0320 ... Worcester .0225, Anne Arundel graduated (2.70% / 2.94% / 3.20% at 50,000 / 400,000 single, 75,000 / 480,000 joint; 2.81% middle rate in 2024), Frederick one rate by level (.0225 / .0275 / .0296 / .0320); Worksheet 19A line 20 x rate; Anne Arundel tax table under 100,000 and Worksheet 19D above. 2024 chart: Calvert .0300, Cecil .0275, Dorchester .0320, St. Mary's .0300. 2026: withholding memo Attachment 1."
+      },
+      "testFile": "coverage/cases/local/MD.json"
     },
     {
       "id": "MD.county.applies_to_all_residents",
@@ -27,11 +36,21 @@
       "form": "Form 502 line 28",
       "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
       "status": "partial",
-      "engineFile": "src/state-rules/md.ts",
-      "engineAnchor": "const hasLocalBox = ctx.documents.some(d => d.localWages > 0 || d.localTaxWithheld > 0);",
-      "testAnchor": null,
-      "gap": "Local tax is only computed when a W-2 has Box 18 or Box 19 amounts. Many Maryland employers report combined state and county withholding in Box 17 with Boxes 18-20 blank, so those residents (and every resident with only 1099, retirement or self-employment income) get $0 county tax and an overstated refund. Combined Box 17 withholding must then be credited against state plus local tax together.",
-      "verified": { "date": "2026-11-22", "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf", "finding": "Withholding is 'a combination of the State income tax ... and local tax'; local rate is set by county of residence; unknown county defaults to 3.30% for 2026." }
+      "engineFile": "src/local-rules/md-county.ts",
+      "engineAnchor": "if (!sr || sr.residentStatus === 'non_resident' || sr.supported === false || sr.engine !== 'module') return false;",
+      "testAnchor": "MD.2025.county_montgomery_flat",
+      "gap": "Every Maryland resident and part-year resident gets a county return from the county entered in the residency inputs, with or without W-2 boxes 18-20. Box 17 (State and county withholding together) stays on the State return and box 19 on the county return; the combined Form 502 bottom line is shown with both. With no county entered the county return is not figured (and says so). 2026: no Form 502 or booklet is published. The 2026 county rates are the Comptroller's 2026 withholding rates (Allegany 3.20%, Kent 3.30%, Anne Arundel and Frederick brackets as in 2025), and the worksheets (19A-19D, 502CR Part A lines 11-18) are carried from 2025; the return says so.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+        "finding": "Instruction 19: \"Maryland counties and Baltimore City levy an income tax which is a percentage of Maryland taxable net income\"; use the county resided in on the last day of the tax year. Form 502 line 41 (2025) is Maryland and local tax withheld together."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/local/MD.json"
     },
     {
       "id": "MD.county.nonresident_special_tax",
@@ -41,10 +60,22 @@
       "title": "Special nonresident tax of 2.25% on Maryland-source income of nonresidents, in place of county tax",
       "form": "Form 505 / 505NR",
       "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Nonresident Maryland returns compute no local or special nonresident tax (localTaxLiability is 0 for every nonresident return). Needs 2.25% of Maryland taxable net income from Maryland sources on Form 505. Residents of states with reciprocity (DC, PA, VA, WV wages) are exempt on wages.",
-      "verified": { "date": "2026-11-22", "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf", "finding": "Nonresident withholding rate 7.0% 'includes no local tax, but does include the Special 2.25% Nonresident rate'; out-of-state county codes 25-76 withhold 2.25%." }
+      "status": "partial",
+      "testAnchor": "MD.2025.county_nonresident_special_tax_only",
+      "gap": "Figured on the Maryland nonresident return (Form 505NR line 17, .0225 of Maryland taxable net income), never as a county return. 2026: carried from 2025 with the State nonresident return. Form 515 (nonresidents living in a locality that taxes Maryland residents, who pay the county rate of their work county instead) is entry MD.county.form_515.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/nonresident-booklet.pdf",
+        "finding": "2025 Form 505NR line 17: special nonresident tax, line 13 x .0225 (2024 the same)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/md.ts",
+      "engineAnchor": "NR['17'] = NR['13'] > 0 ? dollars(NR['13'] * rules.nonresident.specialRate) : 0;",
+      "testFile": "coverage/cases/local/MD.json"
     },
     {
       "id": "MD.county.local_credits",
@@ -52,12 +83,24 @@
       "category": "credits",
       "tier": "core",
       "title": "Local earned income credit, local poverty level credit, and local share of credit for tax paid to other states",
-      "form": "Form 502 lines 30-32; Form 502CR Part A (local)",
+      "form": "Form 502 lines 29-32; Form 502CR Part A lines 11-18 and Part BB",
       "authority": "https://www.marylandtaxes.gov/individual/income/forms/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "None of the credits that reduce county tax are applied: local EIC (federal EIC x the county rate x 10), local poverty level credit, and the 502CR credit against local tax for income taxed by another state (the engine's other-state credit only reduces state tax).",
-      "verified": null
+      "status": "partial",
+      "testAnchor": "MD.2025.county_502cr_part_bb_ny",
+      "gap": "Local EIC (19B), local poverty level credit (19C) and the local credit for tax paid to other states (502CR Part A lines 11-18, Part BB) are figured. Part A line 15 holds the other state's tax as figured by the app; tax paid to that state's localities (a Pennsylvania earned income tax, Yonkers nonresident earnings tax) is not added to line 15. Line 12 uses the county's own computation for the line 3 amount (the Anne Arundel table or 19D, the Frederick rate for that level), a reading of \"the rate applicable to the revised taxable net income\". 2026: no Form 502 or booklet is published. The 2026 county rates are the Comptroller's 2026 withholding rates (Allegany 3.20%, Kent 3.30%, Anne Arundel and Frederick brackets as in 2025), and the worksheets (19A-19D, 502CR Part A lines 11-18) are carried from 2025; the return says so.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+        "finding": "502CR Part A line 11 = Form 502 line 28; line 12 = line 3 x local rate (the rate applicable to the revised taxable net income); 13 = 11 - 12; 14 = 10 + 13; 16 = lesser of 15 and 14; 17 = lesser of 10 and 16; 18 = 16 - 17 to Part BB line 1, excess not refunded. Booklet 19B: federal EIC x 10 x local rate (Anne Arundel .0270); 19C: 18B line 2 x local rate."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/md-county.ts",
+      "engineAnchor": "lines['29'] = lines['19B-1'] > 0 ? dollars(lines['19B-1'] * local.creditRate * 10) : 0;",
+      "testFile": "coverage/cases/local/MD.json"
     },
     {
       "id": "MD.county.part_year",
@@ -67,11 +110,39 @@
       "title": "County of residence on December 31 determines the rate; part-year residents and movers between counties",
       "form": "Form 502 local tax lines; Form 502 part-year proration",
       "authority": "https://www.marylandtaxes.gov/individual/income/forms/",
+      "status": "partial",
+      "testAnchor": "MD.2025.county_part_year_move_in",
+      "gap": "2026: no Form 502 or booklet is published. The 2026 county rates are the Comptroller's 2026 withholding rates (Allegany 3.20%, Kent 3.30%, Anne Arundel and Frederick brackets as in 2025), and the worksheets (19A-19D, 502CR Part A lines 11-18) are carried from 2025; the return says so.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+        "finding": "Instruction 19: county of residence on the last day of the tax year; Instruction 26(o): the federal EIC times the Maryland income factor on 19B line 1, and 19C line c times the income factor on line 30."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/md-county.ts",
+      "engineAnchor": "const factor = py ? (L['26A-3-x1000000'] ?? 1000000) / 1e6 : 1;",
+      "testFile": "coverage/cases/local/MD.json",
+      "notes": "Maryland has no city income taxes other than Baltimore City, which acts as a county. There are no employer-only local payroll taxes in Maryland. A move between Maryland counties during the year uses the county of December 31 (the last residency period in Maryland)."
+    },
+    {
+      "id": "MD.county.form_515",
+      "regime": "MD.county",
+      "category": "filing",
+      "tier": "situational",
+      "title": "Form 515: local tax of nonresidents who live in a locality that taxes Maryland residents (county rate of the Maryland work county instead of the special nonresident tax)",
+      "form": "Form 515",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/515.pdf",
       "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No county input and no rule that the December 31 county governs (or county of last residence for those who moved out of Maryland). Part-year Maryland residents' local tax is not prorated.",
-      "verified": null,
-      "notes": "Maryland has no city income taxes other than Baltimore City, which acts as a county. There are no employer-only local payroll taxes in Maryland."
+      "gap": "Not figured. A nonresident employed in Maryland who lives in a local jurisdiction that taxes Maryland residents (for example Philadelphia or Wilmington) files Form 515 and pays the local tax of the Maryland county where employed instead of the 2.25% special nonresident tax. The app needs the out-of-state home locality and the Maryland work county; every Maryland nonresident return keeps the special nonresident tax and a note names Form 515.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/515.pdf",
+        "finding": "Form 515 (2025): nonresident local tax return for employees in Maryland living in a jurisdiction that levies a tax on Maryland residents."
+      }
     }
   ]
 }

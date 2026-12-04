@@ -32,6 +32,9 @@ import {
   IdType
 } from './types.js';
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
+import { localitiesOf } from './local-rules/index.js';
+import { buildLocalCalcBlocks } from './local-rules/engine.js';
+import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
@@ -1071,6 +1074,8 @@ class TaxApp {
       year: validYear,
       filingStatus: validStatus,
       residentState: String(parsed.residentState ?? base.residentState).toUpperCase().trim() || 'CA',
+      // WP-L1: city or county of residence at the end of the year (missing: not answered).
+      ...(parsed.residentLocality ? { residentLocality: String(parsed.residentLocality).toUpperCase().trim() } : {}),
       // WP-M1: residency periods and income assignments, kept as saved (a return saved before them has none, which is
       // a full-year resident return as before).
       ...(Array.isArray(parsed.residencyPeriods) && parsed.residencyPeriods.length ? {
@@ -1494,6 +1499,16 @@ class TaxApp {
       resStateSelect.value = this.state.residentState || 'CA';
       resStateSelect.addEventListener('change', (e: Event) => {
         this.state.residentState = (e.target as HTMLSelectElement).value;
+        // WP-L1: a locality belongs to its state; a new state starts unanswered.
+        delete this.state.residentLocality;
+        this.recalculateAndRender();
+      });
+    }
+    const resLocalitySelect = document.getElementById('select-resident-locality') as HTMLSelectElement | null;
+    if (resLocalitySelect) {
+      resLocalitySelect.addEventListener('change', (e: Event) => {
+        const v = (e.target as HTMLSelectElement).value;
+        if (v) this.state.residentLocality = v; else delete this.state.residentLocality;
         this.recalculateAndRender();
       });
     }
@@ -2586,6 +2601,7 @@ class TaxApp {
     // Reset collapse overrides and optional state fields before applying preset
     this.collapseState = { cards: {}, sections: {} };
     this.saveCollapseState();
+    delete this.state.residentLocality;
     this.state.otherIncome.sources = [];
     this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 };
     this.state.otherIncome.scheduleCExpenses = 0;
@@ -2620,6 +2636,7 @@ class TaxApp {
     if (presetName === 'nyc-dc-investor') {
       this.state.filingStatus = 'single';
       this.state.residentState = 'NY';
+      this.state.residentLocality = 'NYC';
       this.state.w2s = [
         {
           id: 0,
@@ -3911,6 +3928,18 @@ class TaxApp {
       });
     });
 
+    // 15b. Local return cards -> Final Tax Summary (WP-L1)
+    (taxData?.localReturnsCalc || []).forEach(lr => {
+      const key = lr.id.toLowerCase();
+      connections.push({
+        id: `conn-local-${key}-to-unified`,
+        sourceId: `calc-local-${key}-card`,
+        targetId: 'calc-unified-summary',
+        category: 'state',
+        label: `${lr.name} to Final Summary`
+      });
+    });
+
     // 16. Automatic Panels & State CalcBlock sourceIds
     const allAutoPanels = [
       ...this.currentAutoPanels.federal,
@@ -3949,7 +3978,30 @@ class TaxApp {
     });
   }
 
+  /**
+   * WP-L1: the "city or county on December 31" select of the Primary State panel, shown when the resident state has
+   * local modules (its localities, plus "somewhere else").
+   */
+  private renderResidentLocality(): void {
+    const group = document.getElementById('resident-locality-group');
+    const select = document.getElementById('select-resident-locality') as HTMLSelectElement | null;
+    if (!group || !select) return;
+    const code = (this.state.residentState || 'CA').toUpperCase();
+    const localities = localitiesOf(code);
+    group.hidden = localities.length === 0;
+    if (!localities.length) { select.innerHTML = ''; return; }
+    const stName = US_STATES.find(s => s.code === code)?.name || code;
+    const current = this.state.residentLocality || '';
+    select.innerHTML = [`<option value="">Choose where you lived…</option>`]
+      .concat(localities.map(l => `<option value="${l.code}">${l.name}</option>`))
+      .concat([`<option value="OTHER">Somewhere else in ${stName}</option>`]).join('');
+    select.value = localities.some(l => l.code === current) || current === 'OTHER' ? current : '';
+  }
+
   private recalculateAndRender(): void {
+    // WP-L1: rate tables of the states in play load on demand; once loaded, figure again.
+    void ensureLocalTables(this.state).then(loaded => { if (loaded) this.recalculateAndRender(); });
+    this.renderResidentLocality();
     const taxData = calculateTaxes(this.state);
     renderHouseholdResults(this.state, taxData);
     renderIncomeAssignments(this.state, taxData);
@@ -4105,7 +4157,7 @@ class TaxApp {
       totalTr.className = 'total-row';
       const grandRef = u.isGrandTotalRefund;
       totalTr.innerHTML = `
-        <td><strong>Total (Federal + All States)</strong></td>
+        <td><strong>${(taxData.localReturnsCalc || []).length ? 'Total (Federal + States + Local)' : 'Total (Federal + All States)'}</strong></td>
         <td>All Returns</td>
         <td class="num-col"><strong>${formatCurrencyExact(totalTaxLiability)}</strong></td>
         <td class="num-col"><strong>${formatCurrencyExact(totalWithholding)}</strong></td>
@@ -5384,6 +5436,27 @@ class TaxApp {
               <h2>${stateName} Calculations</h2>
             </div>
             <div class="calc-blocks-stack">${cardsHtml}</div>
+          </section>
+        `;
+      }
+      // WP-L1: the state's local returns (city, county), each with its own bottom line.
+      const localReturns = (taxData?.localReturnsCalc || []).filter(l => l.state === code);
+      if (localReturns.length) {
+        const localCards = localReturns.map(lr => {
+          const blocks = buildLocalCalcBlocks(lr);
+          this.currentStateCalcBlocks.push(...blocks);
+          const right = lr.supported ? `<span class="irs-line-tag">${lr.isRefund ? `Refund +${formatCurrencyExact(lr.netOutcome)}` : `Owed -${formatCurrencyExact(lr.netOutcome)}`}</span>` : '';
+          const notes = lr.notes.length || lr.combined
+            ? `<div class="state-note-box">${lr.notes.concat(lr.combined ? [lr.combined.note] : []).map(n => `<div>${escapeHtml(n)}</div>`).join('')}</div>`
+            : '';
+          return blocks.map(b => this.renderCalcCardHtml(b, 'state-return-card', '', right)).join('') + notes;
+        }).join('');
+        stateCalcHtml += `
+          <section class="panel-section state-subsection" id="state-${code.toLowerCase()}-local-calculations">
+            <div class="section-header-bar">
+              <h2>${stateName} Local Tax Calculations</h2>
+            </div>
+            <div class="calc-blocks-stack">${localCards}</div>
           </section>
         `;
       }

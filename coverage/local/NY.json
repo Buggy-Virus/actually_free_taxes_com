@@ -7,153 +7,350 @@
       "regime": "NY.nyc_resident",
       "category": "rates",
       "tier": "core",
-      "title": "NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income",
-      "form": "IT-201 line 47a; NYC rate schedule in IT-201-I",
-      "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
-      "status": "implemented",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "{ rate: 0.03078, min: 0, max: 12000 }",
-      "testAnchor": null,
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm", "finding": "2025 schedule matches NYC_LOCAL_BRACKETS exactly: single/MFS 12,000/25,000/50,000; MFJ 21,600/45,000/90,000; HOH 14,400/30,000/60,000; rates 3.078/3.762/3.819/3.876%." },
-      "notes": "The same table is used for every tax year. Rates have been unchanged since 2017; the FY2027 state budget (enacted May 2026) reportedly did not change NYC rates for 2026, but the 2026 IT-201-I was not yet read."
+      "title": "NYC resident tax: the NYC tax table under $65,000 (the rate schedule at each row's midpoint) and the rate schedule (3.078% to 3.876%) from $65,000",
+      "form": "IT-201 line 47a; IT-360.1 line 48 (rate schedule only)",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['47a'] = nycTax(lines['47'], sched, rules.table && lines['47'] < 65000);",
+      "testAnchor": "NY.2025.nyc_tax_table_example_mfj",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+        "finding": "Every row of the 2024 and 2025 NYC tax tables (1,302 rows, three status columns) equals the rate schedule at the row midpoint rounded to whole dollars; the module reproduces all of them. Example: MFJ 38,275 = 1,292. Schedule single 12,000/25,000/50,000 (369/858/1,813), MFJ 21,600/45,000/90,000 (665/1,545/3,264), HOH 14,400/30,000/60,000 (443/1,030/2,176); IT-2105-I (2026) the same."
+      },
+      "notes": "The table rule was checked with a script against the tax.ny.gov HTML tables; the 2024 and 2025 tables are identical.",
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "testFile": "coverage/cases/local/NY.json",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Line 47 is line 38: the Charitable Gifts Trust Fund worksheet (line 47 worksheet) is not figured; the return notes it when you itemize. Other NYC taxes on line 51 (IT-201-ATT Part 3, lump-sum distributions) are not figured."
     },
     {
       "id": "NY.nyc_resident.residency_detection",
       "regime": "NY.nyc_resident",
       "category": "residency",
       "tier": "core",
-      "title": "Who owes NYC resident tax: full-year and part-year NYC residents, regardless of where they work",
-      "form": "IT-201 (residency questions D/F); IT-360.1 for part-year city residents",
-      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
+      "title": "Who owes NYC resident tax: full-year and part-year New York City residents, from the residency inputs (never W-2 box 20)",
+      "form": "IT-201 lines 47-54; IT-360.1; IT-203 line 51",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
       "status": "partial",
-      "engineAnchor": "loc.includes('NYC') || loc.includes('NEW YORK') || (code === 'NY' && (Number(s.localTaxWithheld) || 0) > 0)",
-      "testAnchor": null,
-      "gap": "Residence is inferred from W-2 Box 20 text or any NY Box 19 amount, not asked. A NYC resident with no NYC withholding (employer outside NY, self-employed, retiree) owes nothing in the engine; a NY resident with non-NYC local withholding is treated as a NYC resident. Needs an explicit 'lived in NYC' input and IT-360.1 part-year allocation.",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm", "finding": "NYC tax applies to city residents filing IT-201; part-year city residents use IT-360.1. Page states no rates." },
-      "notes": "NYC has no tax on nonresident commuters (the commuter tax was repealed in 1999), so nonresidents working in NYC owe nothing locally except UBT if self-employed."
+      "engineAnchor": "return statusIn(ctx.residence, 'NYC') !== 'non_resident' || withheld > 0;",
+      "testAnchor": "NY.2024.nyc_resident_without_city_withholding",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. A joint return where only one spouse was a city resident, or the spouses had different city resident periods (IT-201 line 51, a separate IT-360.1 for each): the module assumes both spouses share the residence entered and says so on the return.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Lines 47-48: \"NYC full-year residents only; part-year residents, see line 50\"; joint returns with one city resident go on line 51."
+      },
+      "notes": "Residence comes from residentLocality and the residency periods (locality New York City, its boroughs and counties). A New York State return with the locality unanswered gets a \"not figured\" NYC return asking for it. A non-city resident with NYC tax withheld gets a return with no tax and the withholding refunded (line 73).",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.nyc_resident.household_credit",
       "regime": "NY.nyc_resident",
       "category": "credits",
       "tier": "core",
-      "title": "NYC household credit (IT-201 line 48), $15 to $210 by AGI and household size",
+      "title": "NYC household credit (IT-201 line 48, tables 4-6; IT-360.1 line 49 prorated by months)",
       "form": "IT-201 line 48, Tables 4-6",
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not subtracted from NYC tax. Needs Tables 4 (single, AGI up to $12,500), 5 (MFJ/HOH/QSS, AGI up to $22,500, per household member) and 6 (MFS).",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm", "finding": "2025 tables confirmed: single $15 (AGI <= $10,000) / $10 (<= $12,500); MFJ-type $30 per person up to $15,000 tapering to $10 per person at $22,500." }
+      "status": "partial",
+      "testAnchor": "NY.2025.nyc_household_credit_and_eic_single",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Build America Bond interest (special condition code A6) is not subtracted from federal AGI.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Table 4 single 15 (AGI to 10,000) / 10 (to 12,500); table 5 30/25/15/10 per person (AGI to 15,000/17,500/20,000/22,500); table 6 (MFS, combined AGI) 15/13/8/5 per person, rounded amounts for 1-7 persons; none with item C Yes. 2024 identical. IT-360.1-I: prorated by full months (examples 1 and 2)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "export function nycHouseholdCredit(agi: number, code: string, persons: number): number {",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.nyc_resident.school_tax_credit",
       "regime": "NY.nyc_resident",
       "category": "credits",
       "tier": "core",
-      "title": "NYC school tax credit: fixed amount ($63 / $125) and rate reduction amount (0.171% / 0.228%)",
-      "form": "IT-201 lines 69 and 69a",
+      "title": "NYC school tax credit: fixed amount ($63 / $125; table 2 by months for part-year) and rate reduction amount (0.171% / 0.228% of NYC taxable income)",
+      "form": "IT-201 lines 69 and 69a; IT-203 lines 60 and 60a",
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Neither credit is applied. Fixed amount: $63 single/MFS/HOH, $125 MFJ/QSS for income <= $250,000, prorated for part-year. Rate reduction: 0.171% of NYC taxable income up to the first bracket, then 0.228% of the excess, for income <= $500,000. Both are refundable.",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm", "finding": "2025 fixed $63/$125 (income <= $250,000) and rate reduction 0.171%/0.228% (income <= $500,000) confirmed." }
+      "status": "partial",
+      "testAnchor": "NY.2024.nyc_rate_schedule_single",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Joint returns with one full-year and one part-year spouse (credits added separately) are not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Line 69: 63 (status 1, 3, 4) / 125 (2, 5), income (federal AGI less IRA distributions) 250,000 or less, table 2 by months (5 ... 63; 10 ... 125). Line 69a: income 500,000 or less; 0.171% to 12,000 / 21,600 / 14,400, then 21 / 37 / 25 + 0.228%. 2024 identical."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "export function nycSchoolRateReduction(taxable: number, sched: Sched): number {",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.nyc_resident.other_credits",
       "regime": "NY.nyc_resident",
       "category": "credits",
       "tier": "situational",
-      "title": "NYC earned income credit, NYC child and dependent care credit, new NYC low-income credit, other-city credits",
-      "form": "IT-201 line 70 (IT-215), IT-216, IT-201-ATT",
+      "title": "NYC earned income credit (IT-215 Worksheet C), NYC income tax elimination credit (IT-270, 2025 on), NYC child and dependent care credit",
+      "form": "IT-201 lines 70, 70a; IT-215; IT-270; IT-216",
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No NYC EIC (IT-215), NYC child care credit (IT-216), or the low-income NYC credit created by the FY2026 state budget (reported by secondary sources, not yet read on tax.ny.gov). NYC tax is also never reduced for the NYS resident credit attributable to city tax.",
-      "verified": null
+      "status": "partial",
+      "testAnchor": "NY.2025.nyc_elimination_credit_partial",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Not figured: the NYC child and dependent care credit (IT-216, refundable, and the part-year nonrefundable part on IT-203 line 52), the accumulation distribution credit, Form IT-209 (noncustodial parent), the married-filing-separately split of the NYC EIC (Worksheet C line 4). IT-270: investment income is figured from Form 1040 lines 2a, 2b, 3b and 7 only (not rents, royalties or passive income), and the PTET credit is a checkbox in the \"New York City resident tax\" panel.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it270i_2025.pdf",
+        "finding": "IT-215-I (2024, 2025) NYC EIC rate table .30 / .25 / .20 / .15 / .10 with the .00002 phase-downs; Worksheet C. IT-270 (2025): eligibility A-E, thresholds by dependents (MFJ/QSS 36,789 ... 91,902; others 31,503 ... 88,361), line 5 = (5,000 - excess) / 5,000, line 11 = (line 54 - NYC child care - NYC EIC) x line 5."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "lines['IT215-C3'] = fedEic > 0 ? dollars(fedEic * rate) : 0;",
+      "testFile": "coverage/cases/local/NY.json"
+    },
+    {
+      "id": "NY.nyc_resident.ubt_credit",
+      "regime": "NY.nyc_resident",
+      "category": "credits",
+      "tier": "situational",
+      "title": "Credit for NYC unincorporated business tax (IT-219): 100% of the UBT at NYC taxable income up to $42,000, 23% from $142,000, Worksheet B between; at most the NYC tax",
+      "form": "IT-219; IT-201-ATT line 8, IT-201 line 53; IT-360.1 line 54",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it219i_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "lines['IT219-11'] = dollars(lines['IT219-8'] * pct);",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.nyc_ubt_it219_worksheet_b",
+      "gap": "Line 6 comes from the NY.nyc_ubt return (NYC-202S line 8 figured, or NYC-202 line 21 entered); a partner's share (Part 1 line 5, NYC-204 lines 20 + 23 times the distributive share, for the whole year) and a beneficiary's share (line 7) are entered in \"New York City resident tax\". Part-year: Worksheet A uses the owners' Schedule C income of the city resident period (IT-360.1 line 6 Column B, split as the residency inputs allocate it) and the ratio is capped at 1 (this module's reading); the partner worksheet uses days of city residence / days in the year. Not figured: estates and trusts (Schedule A, IT-205), IT-201-ATT lines 32 and 33 on line 13 and 14 (NYC taxes on lump-sum distributions, not figured), a joint return where only one spouse was a city resident (separate IT-219 per spouse, the line 12 exception). 2026: IT-219 2026 and its instructions are not published (tax.ny.gov pdf/2026/inc/it219_2026_fill_in.pdf and it219i_2026.pdf returned 404 on 2026-12-04); the 2025 percentages are carried with a note.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it219i_2025.pdf",
+        "finding": "IT-219 2024 and 2025 (same lines): line 8 = 5 + 6 + 7; line 9 NYC taxable income (IT-201 line 47, IT-360.1 line 47); line 10 1.000 up to $42,000, .230 from $142,000, Worksheet B 1.000 - round3((line 9 - 42,000) / 100,000) x .770; line 11 = 8 x 10 (part-year: to IT-360.1 line 54); line 16 the lesser of 11 and 15 (line 49 + IT-201-ATT 32 + 33) to IT-201-ATT line 8. Worksheet A: UBT x IT-360.1 line 6 B / A (four places)."
+      }
     },
     {
       "id": "NY.nyc_resident.withholding",
       "regime": "NY.nyc_resident",
       "category": "withholding",
       "tier": "core",
-      "title": "NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax",
-      "form": "IT-201 line 73",
-      "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
+      "title": "NYC tax withheld (W-2 box 19 when box 20 does not name Yonkers) on IT-201 line 73 / IT-203 line 63",
+      "form": "IT-201 line 73; IT-203 line 63",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
       "status": "implemented",
-      "engineFile": "src/state-rules/ny.ts",
-      "engineAnchor": "localTax: localLiability || localWh ? { liability: localLiability, withheld: localWh",
-      "testAnchor": null,
-      "verified": null,
-      "notes": "All NY Box 19 amounts are pooled, so Yonkers and NYC withholding on the same return are not separated."
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "const wh = nyLocalWithholding(ctx, 'NYC');",
+      "testAnchor": "NY.2024.nyc_rate_schedule_single",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Lines 72-74: NYS, NYC and Yonkers tax withheld from Forms W-2 (IT-2 summary)."
+      },
+      "notes": "Box 20 only classifies a box 19 amount: Yonkers names go to line 74 (NY.yonkers_resident), anything else to line 73. A box 19 amount never makes the filer a city resident.",
+      "testFile": "coverage/cases/local/NY.json"
+    },
+    {
+      "id": "NY.nyc_resident.part_year",
+      "regime": "NY.nyc_resident",
+      "category": "residency",
+      "tier": "situational",
+      "title": "Part-year New York City resident tax (Form IT-360.1 Parts 1, 3 and 4)",
+      "form": "IT-360.1 lines 1-55; IT-201 line 50; IT-203 line 51",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "lines['360-48'] = nycTax(lines['360-47'], sched, false);",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.nyc_part_year_std_deduction_example1",
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Column B (income of the city resident period) is the income items of the city residency periods as the residency panel splits them (W-2 state wages and assigned items by period, the rest by days); the New York modifications (line 19) are split by the share of days in the city, the module's reading. Itemizers: IT-360.1 Part 2 is not figured; line 36 is entered in the \"New York City resident tax\" panel, and without it the prorated standard deduction is used with a note. Not figured: special accruals on a move out of the city, the Charitable Gifts Trust Fund worksheet (line 43), lump-sum distributions (lines 51-52), the Yonkers part (Part 5, NY.yonkers_resident).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+        "finding": "Full months: more than half a month counts. Proration chart = the full-year amounts x months / 12 rounded (standard deduction, dependent exemption 1,000). Line 48 by the NYC tax rates (schedule). Line 49 household credit x months / 12 (examples 1 and 2). Examples: MFJ moving in April 1 -> 12,038; two dependents, moving out July 10 -> 1,000."
+      }
     },
     {
       "id": "NY.yonkers_resident.rate",
       "regime": "NY.yonkers_resident",
       "category": "rates",
       "tier": "core",
-      "title": "Yonkers resident income tax surcharge: 16.75% of net New York State tax",
+      "title": "Yonkers resident income tax surcharge: 16.75% of net New York State tax (Yonkers worksheet line o)",
       "form": "IT-201 line 55, Yonkers worksheet in IT-201-I",
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
-      "status": "implemented",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineFile": "src/state-rules/ny.ts",
-      "engineAnchor": "L['55'] = r2(L['39'] * 0.1675);",
-      "testAnchor": null,
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm", "finding": "2025 Yonkers worksheet: 'Yonkers resident tax rate (16.75%)'. Engine value matches." }
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testAnchor": "NY.2025.yonkers_resident_worksheet_single",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Yonkers worksheet line n: \"Yonkers resident tax rate (16.75%)\", 2024 and 2025; IT-2105-I (2026) line 22a: \"The current rate for Yonkers is 16.75%\"."
+      },
+      "gap": "2026: the 2026 IT-201, IT-360.1 and Y-203 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); IT-2105-I (2026) gives the 16.75% rate and keeps Form Y-203; the worksheet, IT-360.1 Part 5 and the Y-203 exclusion table are carried from 2025 with a note on the return.",
+      "engineFile": "src/local-rules/ny-yonkers.ts",
+      "engineAnchor": "lines['YW-o'] = dollars(lines['YW-m'] * RATE);",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.yonkers_resident.base_and_detection",
       "regime": "NY.yonkers_resident",
       "category": "computation",
       "tier": "core",
-      "title": "Surcharge base (net state tax after credits) and who is a Yonkers resident",
-      "form": "IT-201 Yonkers worksheet; IT-360.1",
+      "title": "Surcharge base (Yonkers worksheet: line 46 less refundable NYS credits) and who is a Yonkers resident (residency inputs, never W-2 box 20)",
+      "form": "IT-201 line 55 and the Yonkers worksheet; line 74",
       "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
       "status": "partial",
-      "engineAnchor": "if (loc.includes('YONKERS')) {",
-      "testAnchor": null,
-      "gap": "Residence is inferred only from Box 20 text containing YONKERS, so a nonresident who works in Yonkers is charged the 16.75% resident surcharge instead of the 0.5% nonresident tax, and a resident without Yonkers withholding pays nothing. The surcharge is computed on tentative state tax before the credit for taxes paid to other states; the worksheet uses net state tax after credits. No part-year (IT-360.1) handling.",
-      "verified": null
+      "testAnchor": "NY.2025.yonkers_resident_worksheet_escc",
+      "gap": "2026: the 2026 IT-201, IT-360.1 and Y-203 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); IT-2105-I (2026) gives the 16.75% rate and keeps Form Y-203; the worksheet, IT-360.1 Part 5 and the Y-203 exclusion table are carried from 2025 with a note on the return. Worksheet lines not subtracted because the app does not figure them: c (IT-214 real property tax credit), f (IT-209), g (IT-272 college tuition credit), i (IT-201-ATT line 13), k (STAR reconciliation, IT-119); a note says so when other refundable credits were entered. A joint return with only one Yonkers resident spouse (special condition code Y1) is not figured; the return notes it.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Yonkers worksheet (2024, 2025): a line 46; b IT-213; c IT-214; d IT-216 line 14; e IT-215 line 16; f IT-209; g IT-272; h lines 69 and 69a; i IT-201-ATT line 13; j = b..i; k IT-119 line 3; m = a - (j - k); o = m x 16.75%."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-yonkers.ts",
+      "engineAnchor": "return statusIn(ctx.residence, 'YONKERS') !== 'non_resident';",
+      "testFile": "coverage/cases/local/NY.json",
+      "notes": "Yonkers withholding: W-2 box 19 whose box 20 names Yonkers goes to line 74 (IT-203 line 64) on this return, or on the Y-203 return when the filer never lived in Yonkers."
+    },
+    {
+      "id": "NY.yonkers_resident.part_year",
+      "regime": "NY.yonkers_resident",
+      "category": "residency",
+      "tier": "situational",
+      "title": "Part-year Yonkers resident income tax surcharge (Form IT-360.1 Part 5)",
+      "form": "IT-360.1 lines 56-77; IT-201 line 57; IT-203 line 54",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-yonkers.ts",
+      "engineAnchor": "lines['360-77'] = dollars(base * RATE);",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.yonkers_part_year_to_nyc",
+      "gap": "2026: the 2026 IT-201, IT-360.1 and Y-203 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); IT-2105-I (2026) gives the 16.75% rate and keeps Form Y-203; the worksheet, IT-360.1 Part 5 and the Y-203 exclusion table are carried from 2025 with a note on the return. Column C (income of the Yonkers resident period) is the income items of the Yonkers residency periods as the residency panel splits them; the New York modifications are split by days in Yonkers (the module's reading). The income percentage is capped at 1.0000 (the worksheet does not say). Line 63 (IT-201-ATT line 13) and the STAR reconciliation are not subtracted.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+        "finding": "Part 5: full-year NYS residents lines 56-65 and 74; part-year NYS residents lines 66-72 and 75; line 73 income percentage = line 20 Column C / Column A, four places; line 77 = 74 or 75 x .1675."
+      }
     },
     {
       "id": "NY.yonkers_nonresident.earnings_tax",
       "regime": "NY.yonkers_nonresident",
       "category": "rates",
       "tier": "core",
-      "title": "Yonkers nonresident earnings tax: 0.5% of wages and net self-employment earnings from Yonkers, after an exclusion",
-      "form": "Form Y-203 attached to IT-201 or IT-203",
-      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No Y-203. Needs Yonkers-source wages (days-worked allocation), the exclusion ($3,000 phasing to $0 between $20,000 and $30,000 of earnings), 0.5% rate, and crediting of Yonkers nonresident withholding. Today such a filer is misclassified as a Yonkers resident (see NY.yonkers_resident.base_and_detection).",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm", "finding": "Nonresidents with Yonkers wages or business file Form Y-203; the page gives no rate (0.5% and exclusion are from the Y-203 instructions, not read)." }
+      "title": "Yonkers nonresident earnings tax: 0.5% of wages and net self-employment earnings from Yonkers, after the exclusion (Form Y-203)",
+      "form": "Form Y-203; IT-201 line 56; IT-203 line 53",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/y203i_2025.pdf",
+      "status": "partial",
+      "testAnchor": "NY.2025.yonkers_nonresident_schedule_a",
+      "gap": "2026: the 2026 IT-201, IT-360.1 and Y-203 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); IT-2105-I (2026) gives the 16.75% rate and keeps Form Y-203; the worksheet, IT-360.1 Part 5 and the Y-203 exclusion table are carried from 2025 with a note on the return. Inputs: one row per job or business in the \"Yonkers nonresident earnings (Form Y-203)\" panel (wages and days worked in Yonkers for Schedule A, or the Yonkers net earnings from self-employment). Not figured: START-UP NY wages (line 3a), the Schedule C business allocation formula (the Yonkers part is entered), the limitation to the resident surcharge (Y-203-I \"Limitation on tax\"; noted on the return). Yonkers tax withheld with no Yonkers residence and no Yonkers earnings entered gives a \"not figured\" return.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/y203i_2025.pdf",
+        "finding": "Y-203 (2024, 2025): line 1 wages earned in Yonkers (Schedule A: days in Yonkers / days worked, four places), line 2 net earnings from self-employment, exclusion table by months of nonresidence (3,000 / 2,000 / 1,000 for line 3b up to 10,000 / 20,000 / 30,000; none over 30,000), line 6 = line 5 x 0.5%. Each spouse files a separate Y-203."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-yonkers.ts",
+      "engineAnchor": "lines[`${p}6`] = dollars(lines[`${p}5`] * 0.005);",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.mctmt.self_employed",
       "regime": "NY.mctmt",
       "category": "self_employment",
       "tier": "situational",
-      "title": "MCTMT on self-employed net earnings allocated to the MCTD: 0.60% Zone 1 (NYC), 0.34% Zone 2, when MCTD earnings exceed $50,000",
-      "form": "IT-201 / IT-203 lines 54a-54b (Form IT-201-ATT / MTA-6 schedule)",
-      "authority": "https://www.tax.ny.gov/bus/mctmt/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Needs Schedule SE net earnings allocated to Zone 1 (five NYC counties) and Zone 2 (Rockland, Nassau, Suffolk, Orange, Putnam, Dutchess, Westchester); no tax if total MCTD earnings are $50,000 or less, otherwise the rate applies to all allocated earnings. Zone 1 rate rose from 0.34% to 0.60% for tax years beginning on or after 2023-07-01. Estimated payments go with NY estimates.",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/bus/mctmt/", "finding": "Zone 1 = NYC's five counties; Zone 2 = Rockland, Nassau, Suffolk, Orange, Putnam, Dutchess, Westchester. Rates and threshold not on this page (taken from IT-2105-I search excerpt)." },
-      "notes": "The employer MCTMT (payroll-based) is employer-only and out of scope."
+      "title": "MCTMT on self-employed net earnings allocated to the MCTD: 0.60% Zone 1 (New York City), 0.34% Zone 2, when an individual's earnings in a zone exceed the threshold ($50,000 in 2024-2025, $150,000 in 2026)",
+      "form": "IT-201 lines 54a-54e; IT-203 lines 52b-52f",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "status": "partial",
+      "testAnchor": "NY.2025.mctmt_joint_example",
+      "gap": "2026: the 2026 IT-201 is not published (pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the $150,000 threshold and the rates are from IT-2105-I (2026) and the line method is carried from 2025, with a note. Inputs: the net earnings allocated to each zone are entered per business or partnership (panel \"MCTMT (self-employment in the MCTD)\"); Form IT-203-A (business allocation) and the Schedule SE figure per source are not computed, START-UP NY (IT-6-SNY) is not figured. Estimated MCTMT payments are entered with the State estimated payments.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I 2024 and 2025 lines 54a-54e: Zone 1 = the five NYC counties, Zone 2 = Dutchess, Nassau, Orange, Putnam, Rockland, Suffolk, Westchester; each individual's allocated earnings in a zone must exceed $50,000 (joint example 126,000 / 54,000); 0.60% and 0.34%; examples 238 and 318 + 194 = 512. IT-2105-I (2026): same rates, threshold $150,000 per zone."
+      },
+      "notes": "The employer MCTMT (payroll-based) is employer-only and out of scope.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-mctmt.ts",
+      "engineAnchor": "lines[F.c] = dollars(lines[F.a] * rules.zone1Rate);",
+      "testFile": "coverage/cases/local/NY.json"
     },
     {
       "id": "NY.nyc_ubt.unincorporated_business_tax",
       "regime": "NY.nyc_ubt",
       "category": "self_employment",
       "tier": "situational",
-      "title": "NYC Unincorporated Business Tax on sole proprietors and partnerships doing business in NYC (4% of business income, residents and nonresidents)",
-      "form": "NYC-202 (individuals), NYC-202S; NYC UBT credit on IT-219",
-      "authority": "https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Applies to Schedule C income from a business carried on in NYC above the $95,000 gross-income filing threshold, with allocation for nonresidents, an exemption and a sliding credit; NYC residents get a partial UBT credit against NYC personal tax (IT-219). Filed with NYC Department of Finance, not with the state return.",
-      "verified": null
+      "title": "NYC unincorporated business tax of an individual on Form NYC-202S: 4% of business income after the allowance for services and the $5,000 exemption, less the business tax credit (residents and nonresidents)",
+      "form": "NYC-202S Schedules A and B; NYC-202 line 21 (entered)",
+      "authority": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ny-ubt.ts",
+      "engineAnchor": "lines[p + 'A7'] = ubtBusinessTaxCredit(lines[p + 'A6'], rules);",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.nyc_ubt_business_tax_credit_example",
+      "gap": "Figured on NYC-202S only, from the owner's Schedule C businesses (all one business): Form NYC-202 (business allocation for a business carried on partly outside the city, investment capital and income, NYC modifications other than the add-back of income taxes, the net operating loss deduction, credits other than the business tax credit) is not figured and its line 21 is entered; NYC-202EIN and the partnership return NYC-204 are not figured. Not figured: the underpayment penalty (NYC-221), interest and late-filing penalties. Whole dollars (the form allows cents). Schedule B lines 2, 3 and 5 are entered. 2026: the 2026 NYC-202S and its instructions are not published (nyc.gov assets/finance/downloads/pdf/26pdf/business_tax_forms/nyc-202s_2026.pdf and nyc-202s-instr_2026.pdf returned 404 on 2026-12-04); the 2025 rules are carried with a note on the return. The UBT pages under nyc.gov/site/finance/taxes/ returned 404 on 2026-12-04; the forms were read from the assets/finance/downloads paths.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.nyc.gov/assets/finance/downloads/pdf/25pdf/business_tax_forms/nyc-202s-instr_2025.pdf",
+        "finding": "NYC-202S-I 2024 and 2025 (same amounts): filing threshold total gross income from all business over $95,000; Schedule B lines 1-6 (charitable at most 5% of line 4); Schedule A line 2 the lesser of 20% of line 1 and $10,000 (0 on a loss), line 4 $5,000 prorated $416.67 a whole month or $13.70 a day (examples 3,750.03 and 3,603.10), line 6 4%, line 7 all of a tax of $3,400 or less, none from $5,400, tax x (5,400 - tax) / 2,000 between (example 3,900 -> 2,925, line 8 975)."
+      },
+      "notes": "Filed with the NYC Department of Finance, not with the State return. The resident's credit (IT-219) is entry NY.nyc_resident.ubt_credit."
     }
   ]
 }
