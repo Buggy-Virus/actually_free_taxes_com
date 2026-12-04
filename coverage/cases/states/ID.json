@@ -1359,6 +1359,83 @@
       }
     },
     {
+      "id": "ID.2025.part_year_no_maintaining_home_credit",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "2025 Idaho booklet (EIN00046_03-02-2026), Form 43 instructions, line 64 'Maintaining a Home for a Family Member Age 65 or Older or a Family Member with a Developmental Disability': 'Part-year residents and nonresidents don't qualify for this credit' (Form 39NR Part F: 'Only residents, including Idaho residents on active military duty outside Idaho, can claim this credit'). Same return as ID.2025.part_year_single_move_in (Washington January 1 - July 31, Idaho August 1 - December 31, 2025; Washington W-2 35,000, Idaho W-2 25,000 with 900 withheld, interest 730) with one family member 65 or older in the home: line 64 = 0, so line 70 = 65 + 900 = 965 and the refund stays 217 (line 53 = 748).",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ID",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WA",
+            "from": "2025-01-01",
+            "to": "2025-07-31"
+          },
+          {
+            "id": 2,
+            "state": "ID",
+            "from": "2025-08-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 35000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 35000
+              }
+            ]
+          },
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 25000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 730
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "familyMembersHome": 1
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "part_year",
+        "stateReturnsCalc.ID.lines.42": 738,
+        "stateReturnsCalc.ID.lines.63": 65,
+        "stateReturnsCalc.ID.lines.64": 0,
+        "stateReturnsCalc.ID.lines.70": 965,
+        "stateReturnsCalc.ID.lines.53": 748,
+        "stateReturnsCalc.ID.refund": 217
+      }
+    },
+    {
       "id": "ID.2024.part_year_mfj_move_out_children",
       "jurisdiction": "ID",
       "year": 2024,
