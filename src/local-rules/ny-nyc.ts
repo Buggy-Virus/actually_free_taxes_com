@@ -76,7 +76,7 @@ export function nyLocalWithholding(ctx: LocalContext, which: 'NYC' | 'YONKERS'):
   return { amount: r2(docs.reduce((s, d) => s + d.localTaxWithheld, 0)), docs };
 }
 
-type Sched = 'single' | 'mfj' | 'hoh';
+export type Sched = 'single' | 'mfj' | 'hoh';
 /** A rate schedule row as printed: over, the tax at that amount, the rate on the excess. */
 type Row = [number, number, number];
 
@@ -88,7 +88,7 @@ export const NYC_SCHEDULE: Record<Sched, Row[]> = {
 };
 
 /** Status codes: 1 single, 2 married filing jointly, 3 married filing separately, 4 head of household, 5 qualifying surviving spouse. */
-const schedOf = (code: string): Sched => (code === '2' || code === '5' ? 'mfj' : code === '4' ? 'hoh' : 'single');
+export const schedOf = (code: string): Sched => (code === '2' || code === '5' ? 'mfj' : code === '4' ? 'hoh' : 'single');
 
 /** The NYC rate schedule on `taxable` (not rounded). */
 export function nycScheduleTax(taxable: number, sched: Sched): number {
@@ -140,7 +140,7 @@ export function nycHouseholdCredit(agi: number, code: string, persons: number): 
   ]);
 }
 
-const round4 = (x: number): number => Math.round(x * 10000 + 1e-9) / 10000;
+export const round4 = (x: number): number => Math.round(x * 10000 + 1e-9) / 10000;
 
 /** IT-215-I NYC EIC rate worksheet: the decimal for New York AGI. */
 export function nycEicRate(nyagi: number): number {
@@ -209,8 +209,8 @@ const NYC_YEARS: Partial<Record<TaxYear, NycYearRules>> = {
   },
 };
 
-/** The NY state return's figures this module reads, by the form filed (IT-201 or IT-203). */
-function stateFigures(ctx: LocalContext) {
+/** The NY state return's figures the New York local modules read, by the form filed (IT-201 or IT-203). */
+export function stateFigures(ctx: LocalContext) {
   const sr = ctx.stateReturn!;
   const L = sr.lines || {};
   const it203 = sr.residentStatus !== 'resident';
@@ -231,6 +231,29 @@ function stateFigures(ctx: LocalContext) {
     nyagi: it203 ? num(L['32']) : num(L['33']),
     nysTaxable: it203 ? num(L['37']) : num(L['38']),
   };
+}
+
+/**
+ * IT-360.1 Part 1: New York AGI of the whole year (Column A) and of the residence periods in one city (Column B for New
+ * York City, Column C for Yonkers). The city column is the income items of the city's residency periods as the residency
+ * panel splits them (W-2 state wages and assigned items by period, the rest by days); the New York modifications (line
+ * 19) by the share of days in the city (this module's reading).
+ */
+export function cityColumn(ctx: LocalContext, S: ReturnType<typeof stateFigures>, locality: string): { lines: Record<string, number>; a20: number; city20: number } {
+  const periods = periodsIn(ctx.residence, locality);
+  const ids = new Set(ctx.plan.periods.filter(p => p.state === ctx.state && periods.some(q => q.startDay === p.startDay && q.endDay === p.endDay)).map(p => p.id));
+  const items = allocateIncome(ctx.input, ctx.federal, ctx.plan);
+  const inCity = items.reduce((t, it) => t + it.parts.filter(p => ids.has(p.periodId)).reduce((s, p) => s + p.amount, 0) * (it.line === 'adj' ? -1 : 1), 0);
+  const days = periods.reduce((t, p) => t + p.days, 0);
+  const col = locality === 'NYC' ? 'B' : 'C';
+  const lines: Record<string, number> = {};
+  lines['360-18A'] = S.fedAgi;
+  lines[`360-18${col}`] = dollars(inCity);
+  lines['360-19A'] = S.nyagi - S.fedAgi;
+  lines[`360-19${col}`] = dollars(lines['360-19A'] * days / ctx.residence.yearDays);
+  lines['360-20A'] = S.nyagi;
+  lines[`360-20${col}`] = lines[`360-18${col}`] + lines[`360-19${col}`];
+  return { lines, a20: lines['360-20A'], city20: lines[`360-20${col}`] };
 }
 
 /** Full months of residence in the periods: a month counts when the days in it are more than half the month (IT-360.1-I). */
@@ -296,16 +319,7 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     st('48', 'NYC household credit'); st('49', 'NYC tax after the household credit');
   } else {
     // ---- IT-360.1 (part-year city resident): Part 1 Column B, Parts 3 and 4.
-    const nycIds = new Set(ctx.plan.periods.filter(p => p.state === 'NY' && nycPeriods.some(q => q.startDay === p.startDay && q.endDay === p.endDay)).map(p => p.id));
-    const items = allocateIncome(ctx.input, ctx.federal, ctx.plan);
-    const inNyc = items.reduce((t, it) => t + it.parts.filter(p => nycIds.has(p.periodId)).reduce((s, p) => s + p.amount, 0) * (it.line === 'adj' ? -1 : 1), 0);
-    const nycDays = nycPeriods.reduce((t, p) => t + p.days, 0);
-    lines['360-18A'] = S.fedAgi;
-    lines['360-18B'] = dollars(inNyc);
-    lines['360-19A'] = S.nyagi - S.fedAgi;
-    lines['360-19B'] = dollars(lines['360-19A'] * nycDays / ctx.residence.yearDays);
-    lines['360-20A'] = S.nyagi;
-    lines['360-20B'] = lines['360-18B'] + lines['360-19B'];
+    Object.assign(lines, cityColumn(ctx, S, 'NYC').lines);
     lines['360-39'] = months;
     lines['360-40'] = dollars(1000 * months / 12);
     lines['360-41'] = S.dependents;

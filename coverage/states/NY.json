@@ -475,12 +475,12 @@
     {
       "id": "NY.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "NYC resident income tax and Yonkers resident surcharge (local returns, WP-L1)",
+      "title": "NYC resident income tax and Yonkers taxes (local returns, WP-L1)",
       "form": "Form IT-201, lines 47-58",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
       "engineAnchor": "regime: 'NY.nyc_resident',",
-      "gap": "New York City resident tax (IT-201 lines 47-54, 69-70a, 73; IT-360.1) is a local return beside the State return (src/local-rules/ny-nyc.ts, registry coverage/local/NY.json, regime NY.nyc_resident), by the locality entered in the residency inputs. Yonkers, MCTMT and UBT: see coverage/local/NY.json.",
+      "gap": "New York City resident tax (IT-201 lines 47-54, 69-70a, 73; IT-360.1; src/local-rules/ny-nyc.ts) and Yonkers (resident surcharge line 55 / IT-360.1 Part 5, nonresident earnings tax Form Y-203, line 74; src/local-rules/ny-yonkers.ts) are local returns beside the State return (registry coverage/local/NY.json), by the locality entered in the residency inputs. MCTMT and UBT: see coverage/local/NY.json.",
       "verified": {
         "date": "2026-12-04",
         "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",

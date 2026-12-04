@@ -655,6 +655,472 @@
         "localReturnsCalc.NY-nyc_resident.lines.47a": 1508,
         "localReturnsCalc.NY-nyc_resident.lines.73": 0
       }
+    },
+    {
+      "id": "NY.2025.yonkers_resident_worksheet_single",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201-I (2025) line 55, Yonkers worksheet: single Yonkers resident, wages 60,000. Line a = IT-201 line 46 = 2,697 (NYS tax on 52,000); lines b-i 0; m = 2,697; o = 2,697 x 16.75% = 451.75 = 452. Line 74: Yonkers tax withheld 400 (box 19, box 20 \"YONKERS\"). Amount owed 52.",
+      "covers": [
+        "NY.yonkers_resident.rate",
+        "NY.yonkers_resident.base_and_detection"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "YONKERS",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500,
+                "localWages": 60000,
+                "localTaxWithheld": 400,
+                "localityName": "YONKERS"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.46": 2697,
+        "localReturnsCalc.NY-yonkers_resident.lines.YW-m": 2697,
+        "localReturnsCalc.NY-yonkers_resident.lines.55": 452,
+        "localReturnsCalc.NY-yonkers_resident.lines.74": 400,
+        "localReturnsCalc.NY-yonkers_resident.amountOwed": 52
+      }
+    },
+    {
+      "id": "NY.2025.yonkers_resident_worksheet_escc",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201-I (2025) Yonkers worksheet: married filing jointly, wages 120,000, two children (ages 2 and 8), Yonkers residents. Line a = line 46 = 5,357; line b = Empire State child credit (line 63) 1,165 (as in NY.2025.empire_state_child_credit); m = 4,192; o = 4,192 x 16.75% = 702.16 = 702 (line 55). Box 20 \"City of Yonkers\" is read as Yonkers tax withheld (line 74, 600).",
+      "covers": [
+        "NY.yonkers_resident.base_and_detection"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "Yonkers",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 5000,
+                "localWages": 120000,
+                "localTaxWithheld": 600,
+                "localityName": "City of Yonkers"
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.63": 1165,
+        "localReturnsCalc.NY-yonkers_resident.lines.YW-b": 1165,
+        "localReturnsCalc.NY-yonkers_resident.lines.YW-m": 4192,
+        "localReturnsCalc.NY-yonkers_resident.lines.55": 702,
+        "localReturnsCalc.NY-yonkers_resident.lines.74": 600
+      }
+    },
+    {
+      "id": "NY.2025.yonkers_part_year_to_nyc",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "sourceNote": "IT-360.1-I (2025), box C (moved from Yonkers to New York City on July 1), full-year New York State resident, single, wages 60,000. Part 4 (NYC): Column B 60,000 x 184/365 = 30,247; line 47 = 30,247 - 4,000 = 26,247; line 48 = 858 + 3.819% x 1,247 = 905.62 = 906 (IT-201 line 50); school tax credits 31 (6 months) and 53. Part 5 (Yonkers): line 56 = 2,697; line 61a = 31 + 53 = 84; line 65 = 2,613; income percentage 29,753 / 60,000 = .4959; line 74 = 1,295.79 = 1,296; line 77 = 1,296 x 16.75% = 217.08 = 217 (IT-201 line 57).",
+      "covers": [
+        "NY.yonkers_resident.part_year",
+        "NY.nyc_resident.part_year"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-30",
+            "locality": "YONKERS"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31",
+            "locality": "NYC"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.50": 906,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-20C": 29753,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-61a": 84,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-65": 2613,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-73-x10000": 4959,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-74": 1296,
+        "localReturnsCalc.NY-yonkers_resident.lines.57": 217
+      }
+    },
+    {
+      "id": "NY.2025.yonkers_part_year_nys_it203",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "sourceNote": "IT-360.1-I (2025) Part 5, part-year New York State resident (moved from Connecticut into Yonkers on July 1), single: line 66 = IT-203 line 44 base tax 3,796 (NYS tax on 80,000 - 8,000 = 72,000); lines 67, 69, 71, 71b 0; line 72 = 3,796; income percentage = Column C 40,000 (the New York W-2) / Column A 80,000 = .5000; line 75 = 1,898; line 77 = 1,898 x 16.75% = 317.92 = 318 (IT-203 line 54). Line 64: Yonkers tax withheld 150.",
+      "covers": [
+        "NY.yonkers_resident.part_year"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CT",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31",
+            "locality": "YONKERS"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800,
+                "localWages": 40000,
+                "localTaxWithheld": 150,
+                "localityName": "YONKERS"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-yonkers_resident.lines.360-66": 3796,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-72": 3796,
+        "localReturnsCalc.NY-yonkers_resident.lines.360-75": 1898,
+        "localReturnsCalc.NY-yonkers_resident.lines.54": 318,
+        "localReturnsCalc.NY-yonkers_resident.lines.64": 150
+      }
+    },
+    {
+      "id": "NY.2025.yonkers_nonresident_schedule_a",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/y203i_2025.pdf",
+      "sourceNote": "Y-203-I (2025) Schedule A and lines 1-6: New York State resident living outside Yonkers, one job, wages 60,000, 240 days worked, 180 of them in Yonkers: line 20 = 180 / 240 = .7500; line 22 = 45,000 = line 1; line 3b = 45,000 (over 30,000: no exclusion); line 6 = 45,000 x 0.5% = 225 (IT-201 line 56). Yonkers tax withheld 200 on line 74; owed 25.",
+      "covers": [
+        "NY.yonkers_nonresident.earnings_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-yonkers-nonresident",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "employer": "Yonkers employer",
+                "wages": 60000,
+                "daysWorked": 240,
+                "yonkersDays": 180
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500,
+                "localWages": 60000,
+                "localTaxWithheld": 200,
+                "localityName": "Yonkers"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-A1-22": 45000,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-4": 0,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-6": 225,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.56": 225,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.74": 200,
+        "localReturnsCalc.NY-yonkers_nonresident.amountOwed": 25
+      }
+    },
+    {
+      "id": "NY.2024.yonkers_nonresident_exclusion",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/y203_2024_fill_in.pdf",
+      "sourceNote": "Y-203 (2024) exclusion table: 12 months of nonresidence, line 3b over $10,000 but not over $20,000: exclusion $2,000. Wages earned in Yonkers 18,000 (all of the job): line 5 = 16,000; line 6 = 80.",
+      "covers": [
+        "NY.yonkers_nonresident.earnings_tax"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-yonkers-nonresident",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "employer": "Yonkers employer",
+                "wages": 18000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 18000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-4": 2000,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-5": 16000,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.56": 80
+      }
+    },
+    {
+      "id": "NY.2024.yonkers_moved_out_y203_prorated",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/y203i_2024.pdf",
+      "sourceNote": "Y-203-I (2024) line 4: a part-year Yonkers resident prorates the exclusion by months of nonresidence. Moved out of Yonkers on April 1 (nine months of nonresidence), kept a job in Yonkers paying 9,000 after the move: exclusion table, 9 months, line 3b not over $10,000 = 2,250; line 5 = 6,750; line 6 = 33.75 = 34. The resident period (Jan 1 - Mar 31) is on IT-360.1 Part 5.",
+      "covers": [
+        "NY.yonkers_nonresident.earnings_tax",
+        "NY.yonkers_resident.part_year"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2024-01-01",
+            "to": "2024-03-31",
+            "locality": "YONKERS"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2024-04-01",
+            "to": "2024-12-31",
+            "locality": "OTHER"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-yonkers-nonresident",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "employer": "Yonkers employer",
+                "wages": 9000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-4": 2250,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.Y203-6": 34,
+        "localReturnsCalc.NY-yonkers_nonresident.residentStatus": "non_resident",
+        "localReturnsCalc.NY-yonkers_resident.residentStatus": "part_year"
+      }
+    },
+    {
+      "id": "NY.2025.yonkers_nonresident_nys_nonresident",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "IT-203-I (2025) line 53 and Y-203: a New Jersey resident (New York State nonresident) whose whole job (wages 50,000) is in Yonkers: line 1 = 50,000, no exclusion, line 6 = 250 on IT-203 line 53. Yonkers tax withheld 250 on IT-203 line 64.",
+      "covers": [
+        "NY.yonkers_nonresident.earnings_tax"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-yonkers-nonresident",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "employer": "Yonkers employer",
+                "wages": 50000
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000,
+                "localWages": 50000,
+                "localTaxWithheld": 250,
+                "localityName": "YONKERS"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-yonkers_nonresident.lines.53": 250,
+        "localReturnsCalc.NY-yonkers_nonresident.lines.64": 250,
+        "localReturnsCalc.NY-yonkers_nonresident.amountOwed": 0
+      }
+    },
+    {
+      "id": "NY.2026.yonkers_resident_rate_carried",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/it2105i_2026.pdf",
+      "sourceNote": "IT-2105-I (2026) line 22a: \"The current rate for Yonkers is 16.75%\". The 2026 Yonkers worksheet is carried from 2025: married filing jointly, wages 100,000: line 46 = 4,201 (2026 NYS tax on 83,950); m = 4,201; o = 4,201 x 16.75% = 703.67 = 704.",
+      "covers": [
+        "NY.yonkers_resident.rate"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "YONKERS",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.46": 4201,
+        "localReturnsCalc.NY-yonkers_resident.lines.YW-m": 4201,
+        "localReturnsCalc.NY-yonkers_resident.lines.55": 704
+      }
     }
   ]
 }
