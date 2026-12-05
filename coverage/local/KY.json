@@ -7,16 +7,26 @@
       "regime": "KY.occupational",
       "category": "rates",
       "tier": "core",
-      "title": "Occupational license taxes on gross wages by the work-location city, county and (in some counties) school board; about 170 cities and 87 counties, typically 0.5% to 2.5%",
-      "form": "Withheld by employer; individuals file only where withholding is missing (e.g. Louisville Metro OL-3 individual return)",
-      "authority": "https://web.sos.ky.gov/occupationaltax/",
-      "status": "passthrough",
-      "engineFile": "src/state-rules/ky.ts",
-      "engineAnchor": "label: 'KY local occupational license tax (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Liability equals Box 19 for Kentucky residents; non-residents of Kentucky working there get $0. The tax is based on where the work is performed, not residence, and layered (Louisville Metro 2.2% total for residents with 1.45% for non-residents; Lexington-Fayette 2.25% plus 0.5% school tax; many counties plus a city plus a school board). Correct computation needs work-location jurisdictions, the rate table, wage base (usually Medicare wages, sometimes capped at a wage ceiling, as in some counties), credits between city and county taxes where the county ordinance grants them, and allocation for days worked elsewhere.",
-      "verified": null,
-      "notes": "The Kentucky Secretary of State maintains the KRS 67.766 database of every taxing district's ordinances, forms and a rate spreadsheet (city, county and school board). KACo 2025 data brief: 87 counties levy on payroll, rates 0.5% to 2.5%, median 1%. Revenue Cabinet does not administer these taxes. Gross receipts license taxes on businesses are out of scope."
+      "title": "Occupational license tax on wages of the work-location city, county and school board, withheld by the employer; the withholding is final for employees",
+      "form": "No employee return: employer withholding (KRS 67.780); returns are for business entities (KRS 67.768)",
+      "authority": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23793",
+      "status": "implemented",
+      "engineFile": "src/local-rules/ky-occupational.ts",
+      "engineAnchor": "lines.tax = r2(withheld - refund);",
+      "testAnchor": "KY.2025.occupational_withholding_final",
+      "gap": "Modeled as final withholding: each Kentucky W-2 box 19 amount is the tax and its payment on the 'KY-occupational' return (net zero unless a refund is claimed). KRS 67.768 requires returns only of business entities (KRS 67.750(1); an employee is not one, 67.750(4)), and KRS 67.780 / 67.783 put the duty to withhold, and the liability for not withholding, on the employer, so no rate table is needed for wages. Under-withholding by an employer is the employer's liability and is not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=40272",
+        "finding": "KRS 67.768(1): 'All business entities' returns for the preceding taxable year shall be made by April 15'; KRS 67.780: 'Every employer making payment of compensation to an employee shall deduct and withhold upon the payment of the compensation any tax imposed against the compensation by a tax district'; KRS 67.750(4): an independent contractor is not an employee. Second source: the Secretary of State's occupational tax page (KRS 67.766) lists 229 taxing districts with their forms, none an employee annual return."
+      },
+      "notes": "The Kentucky Secretary of State maintains the KRS 67.766 database of every taxing district's ordinances, forms and a rate spreadsheet (city, county and school board). KACo 2025 data brief: 87 counties levy on payroll, rates 0.5% to 2.5%, median 1%. Revenue Cabinet does not administer these taxes. Gross receipts license taxes on businesses are out of scope.",
+      "testFile": "coverage/cases/local/KY.json",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      }
     },
     {
       "id": "KY.occupational.net_profits",
@@ -28,7 +38,7 @@
       "authority": "https://web.sos.ky.gov/occupationaltax/",
       "status": "not_modeled",
       "testAnchor": null,
-      "gap": "Not computed. Needs apportionment of net profit to each taxing district (payroll and sales factors under KRS 67.753), the rate table, and the standard return due April 15.",
+      "gap": "Not computed. Needs apportionment of net profit to each taxing district (payroll and sales factors under KRS 67.753), the district's rate, and the standard return (Form OL-S, KRS 67.767) due April 15 (KRS 67.768). The occupational return notes it when the federal return has a Schedule C profit.",
       "verified": null
     },
     {
@@ -36,13 +46,25 @@
       "regime": "KY.occupational",
       "category": "refunds",
       "tier": "situational",
-      "title": "Refund of occupational tax withheld for days worked outside the taxing district",
-      "form": "Local refund request with employer statement",
-      "authority": "https://web.sos.ky.gov/occupationaltax/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No days-worked allocation or refund claim.",
-      "verified": null
+      "title": "Employee refund of occupational tax withheld on work done outside the taxing district (KRS 67.788(3))",
+      "form": "Each district's refund application (forms posted under KRS 67.766)",
+      "authority": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23796",
+      "status": "partial",
+      "testAnchor": "KY.2025.occupational_refund_days_outside",
+      "gap": "The refund claimed is the tax withheld times days worked outside the district over workdays (entered per W-2, or per district by its box 20 name), in cents. A district's wage ceiling, minimum tax or its own allocation rules are not read (no consolidated official table of district ordinances; the Secretary of State posts each district's forms separately), so the claim may differ from what the district refunds; the note says so.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23796",
+        "finding": "KRS 67.788(3): an employee with compensation 'attributable to activities performed outside a tax district, based on time spent outside the tax district', whose employer withheld and remitted the tax on it, 'may file for a refund within two (2) years', with 'a schedule and computation sufficient to verify the refund claim'."
+      },
+      "engineFile": "src/local-rules/ky-occupational.ts",
+      "engineAnchor": "lines[`J${n}-refund`] = r2(d.localTaxWithheld * share);",
+      "testFile": "coverage/cases/local/KY.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      }
     }
   ]
 }

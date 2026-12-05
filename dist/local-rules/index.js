@@ -1,4 +1,5 @@
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
+import { KY_OCCUPATIONAL } from './ky-occupational.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { MI_DETROIT, MI_OTHER_CITIES } from './mi-city.js';
 import { NY_MCTMT } from './ny-mctmt.js';
@@ -22,6 +23,7 @@ const LOCAL_MODULES = [
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
     IN_COUNTY,
+    KY_OCCUPATIONAL,
     MI_DETROIT,
     MI_OTHER_CITIES,
     OH_SCHOOL_DISTRICT,

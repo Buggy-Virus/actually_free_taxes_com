@@ -64,7 +64,17 @@ Once a state has a local module, its state return no longer copies W-2 box 19, s
 figured yet is registered with `passthroughModule` (`src/local-rules/passthrough.ts`): it claims the box 19 amounts its
 `claims(document)` picks (from the box 20 name), shows them as both the tax and the payment (net zero, the summary's
 local totals as before) and says why it is not figured. Replace it with the real module when the regime is done (Ohio municipal tax, Philadelphia and the
-Pennsylvania LST started as passthroughs).
+Pennsylvania LST started as passthroughs). Michigan keeps one: Detroit is figured (`src/local-rules/mi-city.ts`) and
+the other cities' box 19 stays a passthrough, split by the box 20 name.
+
+## A tax whose withholding is final
+
+Read the law before modeling a return: when the employee files no return for a local tax on wages (Kentucky
+occupational license taxes: returns are a duty of business entities, KRS 67.768, and the employer must withhold,
+KRS 67.780), the module says so instead of passing box 19 through: the tax is the amount withheld, shown as the tax
+and the payment, with a note citing the law, and only what the employee can actually file is figured (Kentucky: the
+refund application for days worked outside the district, `src/local-rules/ky-occupational.ts`). The registry entry is
+`implemented`, not `passthrough`: the result is the rule, not a placeholder.
 
 ## Module shape
 

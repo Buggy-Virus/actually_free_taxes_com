@@ -109,6 +109,15 @@ async function main() {
     assert.ok((detroit.unsupportedReason || '').includes('$1,400'), 'the not-figured Detroit return names the withholding');
     assert.strictEqual(miUnanswered.localReturnsCalc.find(l => l.id === 'MI-city').withholding, 300);
     console.log('✓ MI: Detroit withholding without a city of residence is named on a not-figured return; other cities keep theirs');
+    // ---- Kentucky: occupational license taxes (one regime; the employer's withholding is final).
+    checkClaims('KY, city, county and school board on one W-2 and Louisville on another', {
+        year: 2025, residentState: 'KY',
+        w2s: [
+            w2With('KY', 60000, [{ localityName: 'BOWLING GREEN', localTaxWithheld: 600 }, { localityName: 'WARREN CO', localTaxWithheld: 300 }, { localityName: 'WARREN CO SCHOOL', localTaxWithheld: 150 }]),
+            w2With('KY', 20000, [{ localityName: 'LOUISVILLE METRO', localTaxWithheld: 440 }]),
+        ],
+        statePanels: [panel('KY', 'ky-occupational-refund', [{ w2: 2, workdays: 200, daysOutside: 20 }], 1)],
+    }, 'KY', { 'KY-occupational': 1490 });
     console.log('\nLocal withholding claims checked.');
 }
 main().catch(e => { console.error(e); process.exit(1); });

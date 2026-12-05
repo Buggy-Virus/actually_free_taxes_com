@@ -8,6 +8,7 @@
 import type { StatePanelDef } from '../state-rules/types.js';
 import type { LocalityDef, LocalModule } from './types.js';
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
+import { KY_OCCUPATIONAL } from './ky-occupational.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { MI_DETROIT, MI_OTHER_CITIES } from './mi-city.js';
 import { NY_MCTMT } from './ny-mctmt.js';
@@ -32,6 +33,7 @@ const LOCAL_MODULES: LocalModule[] = [
   NY_YONKERS_NONRESIDENT as LocalModule,
   MD_COUNTY as LocalModule,
   IN_COUNTY as LocalModule,
+  KY_OCCUPATIONAL,
   MI_DETROIT as LocalModule,
   MI_OTHER_CITIES,
   OH_SCHOOL_DISTRICT as LocalModule,
