@@ -120,7 +120,7 @@
       "source": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-Transit-Tax.aspx",
       "sourceNote": "Box 19 named OR STT (statewide transit tax, 0.1% of wages withheld by the employer) is claimed by the OR-transit_withholding passthrough: 300 tax and 300 paid, as the Oregon return copied it before; neither the Metro nor the Multnomah return counts it.",
       "covers": [
-        "OR.transit.self_employment"
+        "OR.transit.statewide_withholding"
       ],
       "input": {
         "filingStatus": "single",
@@ -408,6 +408,120 @@
         "localReturnsCalc.OR-metro_shs.lines.INC-30-x1000000": 504110,
         "localReturnsCalc.OR-metro_shs.lines.5": 75215,
         "localReturnsCalc.OR-metro_shs.lines.6": 752
+      }
+    },
+    {
+      "id": "OR.2025.trimet_self_employment_portland",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-tm-instructions_555-001-1_2025.pdf",
+      "sourceNote": "2025 Form OR-TM: line 1 federal Schedule SE line 3 = 52,000 - 2,000 = 50,000; line 2 100%; line 3 50,000; line 4 exclusion 400; line 5 49,600; line 6 x 0.008237 = 408.56 -> 409 (whole dollars); no prepayments; line 8 tax to pay 409.",
+      "covers": [
+        "OR.transit.self_employment"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "expenses": {
+                "supplies": 2000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 52000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-transit-self-employment",
+            "amount": 0,
+            "rows": [
+              {
+                "person": "taxpayer",
+                "district": "TriMet"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-transit_self_employment.lines.TRIMET-T-5": 49600,
+        "localReturnsCalc.OR-transit_self_employment.lines.TRIMET-T-6": 409,
+        "localReturnsCalc.OR-transit_self_employment.amountOwed": 409
+      }
+    },
+    {
+      "id": "OR.2024.ltd_self_employment_apportioned",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-ltd_560-001_2024.pdf",
+      "sourceNote": "2024 Form OR-LTD: line 1 Schedule SE line 3 = 31,000 - 1,000 = 30,000; line 2 Schedule OR-TSE-AP 60.0000%; line 3 18,000; line 4 (400); line 5 17,600; line 6 x 0.0079 = 139.04 -> 139; line 7 prepayments 50; line 8 tax to pay 89.",
+      "covers": [
+        "OR.transit.self_employment"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "ELSEWHERE",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {
+                "supplies": 1000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 31000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-transit-self-employment",
+            "amount": 0,
+            "rows": [
+              {
+                "person": "taxpayer",
+                "district": "LTD",
+                "apportionmentPercent": 60,
+                "prepayments": 50
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-transit_self_employment.lines.LTD-T-3": 18000,
+        "localReturnsCalc.OR-transit_self_employment.lines.LTD-T-6": 139,
+        "localReturnsCalc.OR-transit_self_employment.amountOwed": 89
       }
     }
   ]

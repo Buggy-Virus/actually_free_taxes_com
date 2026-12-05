@@ -58,18 +58,25 @@
       "regime": "OR.transit",
       "category": "self_employment",
       "tier": "situational",
-      "title": "TriMet (0.8237%) and Lane Transit District (about 0.8%) self-employment taxes on net earnings from self-employment for work in the district",
+      "title": "TriMet (0.8137% 2024, 0.8237% 2025) and Lane Transit District (0.79% 2024, 0.80% 2025) self-employment taxes on net earnings from self-employment for business in the district",
       "form": "Form OR-TM (TriMet) and OR-LTD, filed with Oregon DOR",
       "authority": "https://trimet.org/taxinfo/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Needs Schedule SE net earnings allocated to the TriMet or LTD district, the year's rate (TriMet rose by 0.01 point a year to 0.8237%), the $400 minimum-earnings rule, and the OR-TM / OR-LTD return.",
+      "status": "partial",
+      "testAnchor": "OR.2025.trimet_self_employment_portland",
+      "gap": "Figured on the OR-transit_self_employment return: Form OR-TM / OR-LTD per person and district from a typed row (district, earnings of the businesses in the district or by default the person's Schedule SE line 3, the Schedule OR-TSE-AP percentage, prepayments), the $400 exclusion once per person, the year's rate, whole dollars. Not figured: Schedule OR-TSE-AP itself (the percentage is typed), the partnership return for its partners, penalties and interest. A Metro resident with self-employment earnings who has not answered gets a not-figured return asking for the district. 2026: no 2026 form is published; the 2025 forms are carried (TriMet's page gives 0.8237% for 2026; the LTD 2025 rate 0.0080 is carried unconfirmed).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://trimet.org/taxinfo/",
-        "finding": "Current TriMet rate 0.8237% on wages (employer) and net self-employment earnings for services within the district; no year table shown."
+        "date": "2026-12-04",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-tran-se_500-406_2025.pdf",
+        "finding": "Publication OR-TRAN-SE (Rev. 10-27-25) rate table: TriMet 2025 0.008237, 2024 0.008137; LTD 2025 0.0080, 2024 0.0079. Second sources agree: 2025 Form OR-TM line 6 'Multiply the amount on line 5 by 0.008237', 2024 Form OR-TM 0.008137, 2025 Form OR-LTD 0.0080, 2024 Form OR-LTD 0.0079; TriMet tax page (Updated February 2026) 0.8237%."
       },
-      "notes": "The TriMet and LTD payroll taxes on wages are employer-only (out of scope). The 0.1% statewide transit tax withheld from employees is a state tax and belongs in coverage/states/OR.json payroll_contributions; its Box 19 reporting is part of why Box 19 passthrough is wrong."
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-transit.ts",
+      "engineAnchor": "const l6 = whole(l5 * rules.rate[district]);",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.portland_business.net_income",
@@ -100,6 +107,31 @@
         "date": "2026-11-22",
         "source": "https://www.portland.gov/revenue/personal-tax",
         "finding": "Residents 18 and older with income above the federal poverty level and $1,000 or more in income must file and pay; amount is on the separate Arts Tax page (not read)."
+      }
+    },
+    {
+      "id": "OR.transit.statewide_withholding",
+      "regime": "OR.transit",
+      "category": "payroll_fee",
+      "tier": "situational",
+      "title": "Statewide transit tax (0.1% of wages) withheld by employers and other Oregon W-2 box 19 amounts not named Metro or Multnomah County",
+      "form": "Employer withholding (W-2 box 19); Form OR-STI for individuals not withheld",
+      "authority": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-Transit-Tax.aspx",
+      "status": "passthrough",
+      "byYear": {
+        "2024": "passthrough",
+        "2025": "passthrough",
+        "2026": "passthrough"
+      },
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "engineAnchor": "id: 'OR-transit_withholding',",
+      "testFile": "coverage/cases/local/OR.json",
+      "testAnchor": "OR.2025.transit_withholding_passthrough",
+      "gap": "Box 19 amounts whose box 20 names neither Metro nor Multnomah County are shown as tax and payment on the OR-transit_withholding return, as the Oregon return did before. The statewide transit tax is withheld by the employer and final for an employee (ORS 320.550); Form OR-STI (residents whose out-of-state employer did not withhold) is not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-Transit-Tax.aspx",
+        "finding": "'employers began withholding the tax (one-tenth of 1 percent or .001) from: Wages of Oregon residents (regardless of where the work is performed). Wages of nonresidents who perform services in Oregon'; 'Self-employment income is not subject to this tax'; Measure 120 did not pass (May 19, 2026): continue at .001."
       }
     }
   ]
