@@ -384,9 +384,14 @@
       "category": "local_income_taxes",
       "title": "Local intangibles tax on interest and dividends (some counties, cities and townships)",
       "authority": "https://www.ksrevenue.gov",
-      "status": "not_modeled",
-      "gap": "No local intangibles tax on interest and dividends for residents of levying localities. See coverage/local/KS.json.",
-      "verified": null
+      "status": "partial",
+      "gap": "The local intangibles tax is a local return (coverage/local/KS.json, Form 200 filed with the county clerk) figured from rates the filer types. The K-40 does not carry it.",
+      "verified": null,
+      "engineFile": "src/local-rules/ks-intangibles.ts",
+      "engineAnchor": "id: 'KS-intangibles',",
+      "testFile": "coverage/cases/local/KS.json",
+      "testAnchor": "KS.2025.intangibles_huron_city",
+      "notes": "Regime detail is in coverage/local/KS.json."
     },
     {
       "id": "KS.withholding_payments",

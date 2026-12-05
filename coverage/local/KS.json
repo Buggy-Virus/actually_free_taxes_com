@@ -10,11 +10,23 @@
       "title": "Local intangibles tax on interest and dividend income of residents of the few cities, counties or townships that still levy it, with a senior/disability exemption",
       "form": "Kansas Form 200, Local Intangibles Tax Return (filed with the county clerk; county treasurer bills)",
       "authority": "https://www.ksrevenue.gov/pdf/20025.pdf",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed and not mentioned to the user. Needs the levying jurisdiction (city if inside city limits, otherwise township, plus county), its rate, the intangibles base (interest from deposits, notes, bonds and secured transactions; dividends, with exemptions for certain Kansas institutions), and the Part II senior/disability exemption. The return goes to the county, not to KDOR, so the app could at least flag the filing requirement.",
-      "verified": { "date": "2026-11-22", "source": "https://www.ksrevenue.gov/pdf/20025.pdf", "finding": "Form 200 (Rev. 7-24) for tax year 2024 still exists; asks city or township and county of residence on January 1, 2025; county clerk computes the tax and treasurer bills; no rates stated." },
-      "notes": "Statutory authority K.S.A. 12-1,101 et seq. The number of jurisdictions still levying could not be confirmed from an official list; it is believed to be small."
+      "status": "partial",
+      "testAnchor": "KS.2025.intangibles_huron_city",
+      "gap": "Form 200 is figured for Kansas residents (full or part year) who enter the rates under 'Kansas local intangibles tax (Form 200)': Part I lines 4-11 (line 4 federal taxable interest less U.S. obligation interest, line 5 ordinary dividends, line 8 other states' tax-exempt bond interest less the Kansas part, the other lines typed), Part II the special senior citizen or disability exemption (born on or before January 1, 1965 for 2024 earnings, 1966 for 2025; household income under $20,000; $5,000 less the income over $15,000), line 3, and the tax as line 3 times the county rate plus the city or township rate, not billed under $5. Not loaded: the rate list (Form 200's own pages, many columns): the filer types the two rates, so no rate is checked by the app. Tax year 2026 carries the 2025 form (Form 200 '2027' not published). No prompt is shown to Kansas residents who leave the panel empty (most Kansas counties levy 0%). Not figured: nonresidents' accounts receivable with a Kansas business situs, fiscal years. Adding the county rate and the city or township rate is this module's reading of the rate list ('If your city/township is not listed, you may still be required to file ... to determine the county portion').",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ksrevenue.gov/pdf/20026.pdf",
+        "finding": "Form 200 2026 (tax year 2025): Part I lines 4-11, Part II lines 12-17 (born after January 1, 1966 must be blind or disabled; household income must be less than $20,000; line 16 $5,000 at $15,000 or less, reduced by the excess); tax under $5 not billed. Rate spot-check of five jurisdictions against the Form 200 2025 list (pdf/20025.pdf, tax year 2024): Atchison County 0% / 0%, Huron 2.25 / 2.25, Muscotah 2.25 / 2.25, Jewell County .75% / .75%, Mankato 2.25 / 2.25, Ionia Twp 0.25 / 0.25 (same in both editions)."
+      },
+      "notes": "Statutory authority K.S.A. 12-1,101 et seq.; Part II K.S.A. 12-1,109(c)(1). The instructions' text gives ages and years one year earlier than the form's lines 12 and 14 on both editions; the form's lines are followed.",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ks-intangibles.ts",
+      "engineAnchor": "id: 'KS-intangibles',",
+      "testFile": "coverage/cases/local/KS.json"
     }
   ]
 }
