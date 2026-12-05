@@ -396,11 +396,14 @@
       "category": "local_income_taxes",
       "title": "Michigan city income taxes (Detroit, Grand Rapids, Lansing, etc.)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "passthrough",
-      "engineAnchor": "label: 'Michigan city income tax (copied from W-2 box 19; city returns are WP-L2)'",
-      "gap": "City income taxes are WP-L2. The module keeps the old behaviour: city tax equals W-2 box 19 withholding, shown with the state but kept out of the Michigan refund; no city rates, exemptions or credits.",
+      "status": "partial",
+      "engineAnchor": "id: 'MI-detroit',",
+      "gap": "City income taxes are local returns (coverage/local/MI.json): Detroit's resident and nonresident returns (Forms 5118 / 5119) are figured; part-year Form 5120 is not; the other 23 cities' W-2 box 19 is copied as the tax and its payment on their own local return (MI.city passthrough). The MI-1040 no longer carries box 19.",
       "verified": null,
-      "engineFile": "src/state-rules/mi.ts"
+      "engineFile": "src/local-rules/mi-city.ts",
+      "testFile": "coverage/cases/local/MI.json",
+      "testAnchor": "MI.2025.detroit_resident_single",
+      "notes": "Regime detail is in coverage/local/MI.json."
     },
     {
       "id": "MI.withholding_payments",

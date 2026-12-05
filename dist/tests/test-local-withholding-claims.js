@@ -88,6 +88,27 @@ async function main() {
     assert.ok((ohCity.unsupportedReason || '').includes('$1,400'), 'the not-figured Ohio municipal return names the withholding');
     assert.ok(!ohUnanswered.localReturnsCalc.some(l => l.id === 'OH-municipal_work'));
     console.log('✓ OH: municipal withholding without a residence city is named on a not-figured return');
+    // ---- Michigan: the Detroit return and the other cities' passthrough.
+    checkClaims('MI, Detroit resident with a second job in Grand Rapids', {
+        year: 2025, residentState: 'MI', residentLocality: 'DETROIT',
+        w2s: [
+            w2With('MI', 60000, [{ localityName: 'DETROIT', localTaxWithheld: 1400 }]),
+            w2With('MI', 20000, [{ localityName: 'GRAND RAPIDS', localTaxWithheld: 150 }]),
+        ],
+    }, 'MI', { 'MI-detroit': 1400, 'MI-city': 150 });
+    checkClaims('MI, Lansing resident working in Detroit', {
+        year: 2025, residentState: 'MI', residentLocality: 'OTHER',
+        w2s: [w2With('MI', 50000, [{ localityName: 'CITY OF DETROIT', localTaxWithheld: 600 }, { localityName: 'LANSING', localTaxWithheld: 500 }])],
+    }, 'MI', { 'MI-detroit': 600, 'MI-city': 500 });
+    const miUnanswered = calculateTaxes(makeState({
+        year: 2025, residentState: 'MI',
+        w2s: [w2With('MI', 60000, [{ localityName: 'DETROIT', localTaxWithheld: 1400 }, { localityName: 'FLINT', localTaxWithheld: 300 }])],
+    }));
+    const detroit = miUnanswered.localReturnsCalc.find(l => l.id === 'MI-detroit');
+    assert.strictEqual(detroit.supported, false);
+    assert.ok((detroit.unsupportedReason || '').includes('$1,400'), 'the not-figured Detroit return names the withholding');
+    assert.strictEqual(miUnanswered.localReturnsCalc.find(l => l.id === 'MI-city').withholding, 300);
+    console.log('✓ MI: Detroit withholding without a city of residence is named on a not-figured return; other cities keep theirs');
     console.log('\nLocal withholding claims checked.');
 }
 main().catch(e => { console.error(e); process.exit(1); });

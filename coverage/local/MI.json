@@ -7,42 +7,126 @@
       "regime": "MI.city",
       "category": "rates",
       "tier": "core",
-      "title": "City income tax under the Uniform City Income Tax Ordinance: 24 cities, residents 1.0% and non-residents 0.5% except Detroit (2.4% / 1.2%), Grand Rapids (1.5% / 0.75%), Highland Park (2.0% / 1.0%) and Saginaw (1.5% / 0.75%)",
-      "form": "City return of each city (Detroit D-1040 filed through Michigan Treasury with the MI-1040; other cities' own forms)",
+      "title": "City income tax of the 23 Michigan cities other than Detroit (Uniform City Income Tax Ordinance; residents 1.0% and nonresidents 0.5% in most, Grand Rapids 1.5% / 0.75%, Highland Park 2.0% / 1.0%, Saginaw 1.5% / 0.75%)",
+      "form": "Each city's own return (the city administers it)",
       "authority": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
       "status": "passthrough",
-      "engineFile": "src/state-rules/mi.ts",
-      "engineAnchor": "label: 'Michigan city income tax (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Liability equals Box 19 for Michigan residents; non-residents of Michigan working in a city get $0. A correct computation needs the residence city and work cities, the 24-row rate table, resident tax on all income (wages, interest, dividends, business, rental, capital gains; pensions and Social Security exempt), non-resident tax on city-source wages and business income only, the per-person exemption ($600 in most cities, higher in some), and a Michigan return per city.",
-      "verified": { "date": "2026-11-22", "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/", "finding": "Lists 24 cities; 1.00%/0.50% for most, Detroit 2.40%/1.2%, Grand Rapids 1.50%/0.75%, Highland Park 2.00%/1.00%. It shows Saginaw at 1.00%/0.50%, while other sources show 1.5%/0.75%; the city ordinance needs checking." },
-      "notes": "michigan.gov 'What cities impose an income tax' (24 cities) returned HTTP 403. Detroit is administered by Michigan Treasury; the other 23 cities administer their own taxes."
+      "engineFile": "src/local-rules/mi-city.ts",
+      "engineAnchor": "claims: d => !isDetroitDoc(d),",
+      "testAnchor": "MI.2025.detroit_resident_joint_other_city_credit",
+      "gap": "Not figured: box 19 amounts whose box 20 does not name Detroit are claimed by the 'MI-city' return and shown as both the tax and the payment (net zero). Each of these cities publishes its own forms, rates and exemptions; no state-published table exists (michigan.gov's list returned 403), so a correct return needs each city's ordinance figures, residence city and work cities.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
+        "finding": "Lists 24 cities; 1.00%/0.50% for most, Detroit 2.40%/1.2%, Grand Rapids 1.50%/0.75%, Highland Park 2.00%/1.00%. It shows Saginaw at 1.00%/0.50%, while other sources show 1.5%/0.75%; the city ordinance needs checking."
+      },
+      "notes": "michigan.gov 'What cities impose an income tax' (24 cities) returned HTTP 403. Detroit is administered by Michigan Treasury; the other 23 cities administer their own taxes.",
+      "testFile": "coverage/cases/local/MI.json",
+      "byYear": {
+        "2024": "passthrough",
+        "2025": "passthrough",
+        "2026": "passthrough"
+      }
+    },
+    {
+      "id": "MI.city.detroit_resident",
+      "regime": "MI.city",
+      "category": "rates",
+      "tier": "core",
+      "title": "City of Detroit resident return (Form 5118): AGI with Detroit additions and subtractions, $600 exemptions, 2.4%",
+      "form": "Form 5118, City of Detroit Resident Income Tax Return",
+      "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+      "status": "partial",
+      "engineFile": "src/local-rules/mi-city.ts",
+      "engineAnchor": "lines['16'] = dependentUnder ? 0 : dollars(lines['15'] * rules.residentRate);",
+      "testAnchor": "MI.2025.detroit_resident_single",
+      "testFile": "coverage/cases/local/MI.json",
+      "gap": "Entered, not derived: early retirement distributions (taxable, line 30), U.S. obligation interest (32), Renaissance Zone (35), other subtractions such as military pay and employee business expenses (36), other additions such as S corporation losses and the federal NOL (28), and the deaf / blind / disabled count (8c). 2026: the 2026 forms are not published; the 2025 rule is carried with a note on the return. The Detroit residence is the residency answer 'Detroit'.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
+        "finding": "Detroit 2.4% resident / 1.2% nonresident and $600 per exemption: Form 5118 line 16 and line 14, Form 5119 line 19 and line 17 (2025), and the 2024 booklet (Form 5120 line 34 instructions: 2.4 percent and 1.2 percent; lines 15 / 18: $600). Second source: the City of Grand Rapids list of Michigan cities with income tax shows Detroit 2.40% / 1.2%."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
+    },
+    {
+      "id": "MI.city.detroit_nonresident",
+      "regime": "MI.city",
+      "category": "rates",
+      "tier": "core",
+      "title": "City of Detroit nonresident return (Form 5119): wages earned in Detroit by days worked there, $600 exemptions, 1.2%",
+      "form": "Form 5119, City of Detroit Nonresident Income Tax Return; Form 5121 Part 3",
+      "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+      "status": "partial",
+      "engineFile": "src/local-rules/mi-city.ts",
+      "engineAnchor": "return Math.floor(Math.min(1, pos(row.daysInDetroit) / workdays) * 10000) / 10000;",
+      "testAnchor": "MI.2025.detroit_nonresident_days",
+      "testFile": "coverage/cases/local/MI.json",
+      "gap": "Wages: W-2 box 1 times days in Detroit over workdays (percent to two decimals, not rounded); a W-2 with Detroit tax and no days entered counts in full, as the booklet says when Form 5121 Part 3 is not completed. Entered: business income apportioned in Part 5 (lines 35-47 not figured), Detroit property gains, rental and partnership income (lines 11-13), employee business expenses (28). Form 5121 itself could not be fetched (michigan.gov returned Access Denied), so its column layout was read from the Form 5119 instructions only. 2026 carries the 2025 rule.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
+        "finding": "Detroit 2.4% resident / 1.2% nonresident and $600 per exemption: Form 5118 line 16 and line 14, Form 5119 line 19 and line 17 (2025), and the 2024 booklet (Form 5120 line 34 instructions: 2.4 percent and 1.2 percent; lines 15 / 18: $600). Second source: the City of Grand Rapids list of Michigan cities with income tax shows Detroit 2.40% / 1.2%."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      }
     },
     {
       "id": "MI.city.credits",
       "regime": "MI.city",
       "category": "credits",
       "tier": "core",
-      "title": "Resident credit for tax paid to another Michigan city (limited to half the home-city resident rate) and to out-of-state localities",
-      "form": "City resident return, credit for income tax paid to another city",
-      "authority": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No credit logic. A resident of one taxing city who works in another pays both; the home city credits the work-city tax up to the non-resident rate of the home city.",
-      "verified": null
+      "title": "Detroit resident credit for income tax paid to another city (Form 5118 line 20), limited to the Detroit nonresident tax on that income",
+      "form": "Form 5118 line 20",
+      "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf",
+      "status": "partial",
+      "testAnchor": "MI.2025.detroit_resident_joint_other_city_credit",
+      "gap": "Detroit: each W-2 with another Michigan city's box 19 gives the smaller of that tax and 1.2% of the W-2's local wages (box 18, else box 1); a city outside Michigan is entered (tax and income). The tax actually owed to the other city (rather than withheld) is not figured, since those cities are not figured. The form adds line 20 to payments (line 21), so the credit is treated as refundable. Credits of the other 23 cities' resident returns are not modeled.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf",
+        "finding": "2025 booklet, Form 5118 line 20: the credit 'may not exceed the tax a nonresident of Detroit would have paid on the same income earned in the City of Detroit' and applies only to income received while a resident; 2024 booklet Form 5120 line 39: 'may not exceed 1.2 percent'."
+      },
+      "engineFile": "src/local-rules/mi-city.ts",
+      "engineAnchor": "amount += Math.min(d.localTaxWithheld, dollars(income * rules.nonresidentRate));",
+      "testFile": "coverage/cases/local/MI.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      }
     },
     {
       "id": "MI.city.filing_and_refunds",
       "regime": "MI.city",
       "category": "filing",
       "tier": "situational",
-      "title": "Filing requirement, days-worked-outside allocation for non-residents, part-year residents",
-      "form": "City return Schedule NR / part-year schedule",
-      "authority": "https://www.michigan.gov/taxes/citytax",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No city return output. Non-residents allocate wages by days worked in the city and often get refunds; part-year residents split income between resident and non-resident periods.",
-      "verified": null
+      "title": "Detroit filing: who files which form, nonresident refunds for days worked outside Detroit, part-year residents (Form 5120)",
+      "form": "Forms 5118 / 5119 / 5120",
+      "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf",
+      "status": "partial",
+      "testAnchor": "MI.2025.detroit_residence_unanswered",
+      "gap": "Figured: resident (lived in Detroit all year) and nonresident (including nonresidents of Michigan) returns, refunds of nonresident withholding for days outside Detroit, the dependent under $600 rule, the $1 refund / balance rules as notes. Not figured: part-year Form 5120 (the return names the Detroit withholding), interest and penalty (lines 22b-22d), credit forward, and the other 23 cities' returns. A Michigan resident who has not answered the city gets a not-figured Detroit return naming Detroit withholding.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf",
+        "finding": "2025 booklet: residents file Form 5118, nonresidents Form 5119, part-year residents Form 5120; 'If Part 3 is not completed, all wages are assumed to have been earned 100% inside the City of Detroit'; the Department does not refund amounts under $1."
+      },
+      "engineFile": "src/local-rules/mi-city.ts",
+      "engineAnchor": "notFigured: `You lived in Detroit part of the year: the part-year return (Form 5120) is not figured yet.",
+      "testFile": "coverage/cases/local/MI.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      }
     }
   ]
 }

@@ -19,12 +19,12 @@
  *
  * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Schedule NR; the nonresident tax below is
  * the old approximation), the credit for tax imposed by government units outside Michigan (WP-M2: line 18 uses the old
- * generic formula), city income taxes (WP-L2: W-2 box 19 is copied, as before, and kept out of the MI refund), the home
+ * generic formula), city income taxes (local returns, src/local-rules/mi-city.ts: Detroit figured, other cities passed through), the home
  * heating credit MI-1040CR-7 (a separate claim; see the registry), the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 
 const FORMS = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT';
@@ -527,7 +527,6 @@ function computeMi(ctx: StateContext, rules: MiYearRules): StateComputation {
     step(L(34), 'Total refundable credits and payments'), step(L(36), 'You owe'), step(L(37), 'Overpayment'), step(L(39), 'Refund'),
   ];
 
-  const local = localWithholding(ctx);
   return {
     filingStatus: status.code,
     filingStatusLabel: status.label,
@@ -547,7 +546,6 @@ function computeMi(ctx: StateContext, rules: MiYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'Michigan city income tax (copied from W-2 box 19; city returns are WP-L2)' } : undefined,
   };
 }
 

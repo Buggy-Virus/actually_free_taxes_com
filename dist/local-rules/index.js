@@ -1,5 +1,6 @@
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { MI_DETROIT, MI_OTHER_CITIES } from './mi-city.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
@@ -21,6 +22,8 @@ const LOCAL_MODULES = [
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
     IN_COUNTY,
+    MI_DETROIT,
+    MI_OTHER_CITIES,
     OH_SCHOOL_DISTRICT,
     // The residence-city return credits the work-city tax.
     OH_MUNICIPAL_WORK,

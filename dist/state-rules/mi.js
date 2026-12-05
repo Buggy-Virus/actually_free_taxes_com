@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 const FORMS = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT';
 const USE_TAX = {
@@ -454,7 +454,6 @@ function computeMi(ctx, rules) {
         step(L(26), 'Homestead property tax credit'), step(L(28), 'Earned income tax credit'), step(L(31), 'Michigan tax withheld'),
         step(L(34), 'Total refundable credits and payments'), step(L(36), 'You owe'), step(L(37), 'Overpayment'), step(L(39), 'Refund'),
     ];
-    const local = localWithholding(ctx);
     return {
         filingStatus: status.code,
         filingStatusLabel: status.label,
@@ -471,7 +470,6 @@ function computeMi(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
-        localTax: local > 0 ? { liability: local, withheld: local, label: 'Michigan city income tax (copied from W-2 box 19; city returns are WP-L2)' } : undefined,
     };
 }
 const SCHEDULE_1_TYPED = [

@@ -9,6 +9,7 @@ import type { StatePanelDef } from '../state-rules/types.js';
 import type { LocalityDef, LocalModule } from './types.js';
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { MI_DETROIT, MI_OTHER_CITIES } from './mi-city.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
@@ -31,6 +32,8 @@ const LOCAL_MODULES: LocalModule[] = [
   NY_YONKERS_NONRESIDENT as LocalModule,
   MD_COUNTY as LocalModule,
   IN_COUNTY as LocalModule,
+  MI_DETROIT as LocalModule,
+  MI_OTHER_CITIES,
   OH_SCHOOL_DISTRICT as LocalModule,
   // The residence-city return credits the work-city tax.
   OH_MUNICIPAL_WORK,
