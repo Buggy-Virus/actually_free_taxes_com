@@ -37,12 +37,14 @@
  * (schedule-or-asc-np_101-064_<year>.pdf) and Publication OR-17 2024 and 2025 (credit code 802, pages 99-103 of 2025).
  * Oregon has no reciprocal wage agreement (none is named in Publication OR-17 or the OR-40-N instructions).
  *
- * Left to other packages: the transit taxes and Portland-area local taxes (WP-L3: W-2 box 19 is copied as the local tax),
- * and the return itself (WP-O3).
+ * Local taxes (WP-L3) are local returns: the Metro SHS and Multnomah County PFA personal income taxes and the other W-2
+ * box 19 amounts (statewide transit tax) in src/local-rules/or-portland-area.ts. The Oregon return no longer copies box 19.
+ *
+ * Left to other packages: the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, localWithholding, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
 const ORDOR = 'https://www.oregon.gov/dor/forms/FormsPubs';
@@ -535,7 +537,6 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
     step(L.kids, 'Oregon Kids Credit'), step('40', 'Total payments and refundable credits'), step('42', 'Tax to pay'), step('47', 'Refund'),
   ];
 
-  const local = localWithholding(ctx);
   return {
     filingStatus: st.code,
     filingStatusLabel: st.label,
@@ -559,7 +560,6 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
     notes,
     creditedStates: osc.credited,
     creditBase: { income: magi, tax: Math.max(0, lines['31'] + Math.min(ASC['D-802'], lines['24'])) },
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'OR local and transit taxes (copied from W-2 box 19; local returns are WP-L3)' } : undefined,
   };
 }
 
@@ -823,7 +823,6 @@ function computeOrPartYear(ctx: StateContext, rules: OrYearRules): StateComputat
   if (nr && N['43']) notes.push('Line 43: the tip and overtime deductions are limited to the tips and overtime in the Oregon column; this return takes the federal deductions in the proportion of your wages in the Oregon column.');
   if (nr && P['46']) notes.push('Line 47: a nonresident figures installment interest only on obligations from dispositions of Oregon property; the amount entered is taken as it is.');
   if (pos(pay.politicalParty)) notes.push('Political party checkoff: Form OR-40-P has no line for it here; it is not taken from the refund.');
-  if (full.localTax) notes.push(`Oregon transit taxes and the Portland-area taxes (Metro SHS, Multnomah County PFA) for a ${nr ? 'nonresident' : 'part-year resident'} are local packages (WP-L3) and are not figured.`);
 
   // Form OR-40-N numbers every line from the tax on (OR-40-P line 45) one higher than Form OR-40-P.
   const ln = (l: string) => {

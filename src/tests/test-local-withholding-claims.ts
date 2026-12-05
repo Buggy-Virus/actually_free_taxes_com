@@ -199,6 +199,29 @@ async function main(): Promise<void> {
     ],
   }, 'AL', { 'AL-occupational': 600 });
 
+  // ---- Oregon (WP-L3): Metro SHS (box 20 METRO), Multnomah County PFA (MULT), and the statewide transit tax and any
+  // other name (passthrough).
+  checkClaims('OR, Portland resident with Metro, Multnomah and statewide transit tax withheld', {
+    year: 2025, residentState: 'OR', residentLocality: 'PORTLAND_MULTNOMAH',
+    w2s: [
+      w2With('OR', 300000, [{ localityName: 'METRO', localTaxWithheld: 1500 }, { localityName: 'MULT', localTaxWithheld: 2500 }, { localityName: 'OR STT', localTaxWithheld: 300 }]),
+      w2With('OR', 20000, [{ localityName: 'STT', localTaxWithheld: 20 }], 'taxpayer'),
+    ],
+  }, 'OR', { 'OR-metro_shs': 1500, 'OR-multnomah_pfa': 2500, 'OR-transit_withholding': 320 });
+  checkClaims('OR, Washington resident working in Portland', {
+    year: 2025, residentState: 'WA',
+    w2s: [w2With('OR', 180000, [{ localityName: 'METRO SHS', localTaxWithheld: 550 }, { localityName: 'MULTCO PFA', localTaxWithheld: 825 }])],
+  }, 'OR', { 'OR-metro_shs': 550, 'OR-multnomah_pfa': 825 });
+  const orUnanswered = calculateTaxes(makeState({
+    year: 2025, residentState: 'OR',
+    w2s: [w2With('OR', 150000, [{ localityName: 'METRO', localTaxWithheld: 250 }])],
+  }));
+  const shs = orUnanswered.localReturnsCalc.find(l => l.id === 'OR-metro_shs')!;
+  assert.strictEqual(shs.supported, false);
+  assert.ok((shs.unsupportedReason || '').includes('$250'), 'the not-figured Metro return names the withholding');
+  assert.ok(!orUnanswered.localReturnsCalc.some(l => l.id === 'OR-transit_withholding'), 'the transit passthrough does not claim Metro withholding');
+  console.log('✓ OR: Metro withholding without an Oregon locality is named on a not-figured return');
+
   console.log('\nLocal withholding claims checked.');
 }
 

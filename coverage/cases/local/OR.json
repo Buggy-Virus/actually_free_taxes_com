@@ -1,0 +1,414 @@
+{
+  "jurisdiction": "OR",
+  "cases": [
+    {
+      "id": "OR.2025.metro_shs_resident_single_balance_due",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/2025met40-instructions",
+      "sourceNote": "2025 Form MET-40 instructions: line 1 Oregon taxable income (OR-40 line 19 of this return) 295,700; line 4 single exemption (125,000); line 5 170,700; line 6 x 1% = 1,707; line 8 Schedule W-2 (box 20 METRO) (1,500); line 12/14 balance due 207. Whole dollars.",
+      "covers": [
+        "OR.metro_shs.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box5": 300000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 300000,
+                "stateTaxWithheld": 25000,
+                "localWages": 300000,
+                "localTaxWithheld": 1500,
+                "localityName": "METRO"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 300000,
+                "localTaxWithheld": 2500,
+                "localityName": "MULT"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 300000,
+                "localTaxWithheld": 300,
+                "localityName": "OR STT"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-metro_shs.lines.1": 295700,
+        "localReturnsCalc.OR-metro_shs.lines.5": 170700,
+        "localReturnsCalc.OR-metro_shs.lines.6": 1707,
+        "localReturnsCalc.OR-metro_shs.withholding": 1500,
+        "localReturnsCalc.OR-metro_shs.amountOwed": 207
+      }
+    },
+    {
+      "id": "OR.2025.multnomah_pfa_resident_two_tiers",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/2025mc40-instructions",
+      "sourceNote": "2025 Form MC-40 instructions: line 1 295,700; line 4 (125,000); line 5 = 5a 170,700; line 5b = line 5 - 125,000 = 45,700; line 6 1.5% x 170,700 = 2,560.50 -> 2,561; line 7 1.5% x 45,700 = 685.50 -> 686; line 8 3,247; line 10 withholding (box 20 MULT) (2,500); line 16 owed 747. Cents rounded to whole dollars (Schedule W-2 instructions: round off cents).",
+      "covers": [
+        "OR.multnomah_pfa.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box5": 300000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 300000,
+                "stateTaxWithheld": 25000,
+                "localWages": 300000,
+                "localTaxWithheld": 1500,
+                "localityName": "METRO"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 300000,
+                "localTaxWithheld": 2500,
+                "localityName": "MULT"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 300000,
+                "localTaxWithheld": 300,
+                "localityName": "OR STT"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-multnomah_pfa.lines.5b": 45700,
+        "localReturnsCalc.OR-multnomah_pfa.lines.6": 2561,
+        "localReturnsCalc.OR-multnomah_pfa.lines.7": 686,
+        "localReturnsCalc.OR-multnomah_pfa.lines.8": 3247,
+        "localReturnsCalc.OR-multnomah_pfa.withholding": 2500,
+        "localReturnsCalc.OR-multnomah_pfa.amountOwed": 747
+      }
+    },
+    {
+      "id": "OR.2025.transit_withholding_passthrough",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-Transit-Tax.aspx",
+      "sourceNote": "Box 19 named OR STT (statewide transit tax, 0.1% of wages withheld by the employer) is claimed by the OR-transit_withholding passthrough: 300 tax and 300 paid, as the Oregon return copied it before; neither the Metro nor the Multnomah return counts it.",
+      "covers": [
+        "OR.transit.self_employment"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box5": 300000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 300000,
+                "stateTaxWithheld": 25000,
+                "localWages": 300000,
+                "localTaxWithheld": 1500,
+                "localityName": "METRO"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 300000,
+                "localTaxWithheld": 2500,
+                "localityName": "MULT"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 300000,
+                "localTaxWithheld": 300,
+                "localityName": "OR STT"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-transit_withholding.totalTax": 300,
+        "localReturnsCalc.OR-transit_withholding.withholding": 300,
+        "localReturnsCalc.OR-transit_withholding.amountOwed": 0
+      }
+    },
+    {
+      "id": "OR.2025.metro_shs_joint_beaverton_no_withholding",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/2025met40-instructions",
+      "sourceNote": "2025 Form MET-40: married filing jointly, Washington County inside Metro; line 1 OR-40 line 19 of this return 249,230; line 4 joint exemption (200,000); line 5 49,230; line 6 x 1% = 492.30 -> 492; no withholding; owed 492. No Multnomah County return (not a county resident, no MULT withholding).",
+      "covers": [
+        "OR.metro_shs.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "OR",
+        "residentLocality": "METRO_WASHINGTON_CLACKAMAS",
+        "w2s": [
+          {
+            "box1": 260000,
+            "box5": 260000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 260000,
+                "stateTaxWithheld": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-metro_shs.lines.4": -200000,
+        "localReturnsCalc.OR-metro_shs.lines.6": 492,
+        "localReturnsCalc.OR-metro_shs.amountOwed": 492
+      }
+    },
+    {
+      "id": "OR.2025.metro_shs_washington_resident_commuter",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/2025met40np-instructions",
+      "sourceNote": "2025 Form MET-40-NP and Schedule INC: Washington resident working in Portland. 29F = OR-40-N line 34F 180,000; 29M = W-2 box 18 for METRO 180,000; line 30 100%; line 31 Oregon standard deduction (2,835) (OR-40-N line 39); line 32 federal tax subtraction 0 (line 40); line 38 (2,835). Return: line 1 180,000; line 3 (2,835); line 4 (125,000); line 5 52,165; line 6 x 1% = 521.65 -> 522; line 8 (550); overpayment 28.",
+      "covers": [
+        "OR.metro_shs.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 180000,
+            "box5": 180000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 180000,
+                "stateTaxWithheld": 14000,
+                "localWages": 180000,
+                "localTaxWithheld": 550,
+                "localityName": "METRO"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 180000,
+                "localTaxWithheld": 825,
+                "localityName": "MULT"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-metro_shs.lines.INC-38": -2835,
+        "localReturnsCalc.OR-metro_shs.lines.5": 52165,
+        "localReturnsCalc.OR-metro_shs.lines.6": 522,
+        "localReturnsCalc.OR-metro_shs.refund": 28
+      }
+    },
+    {
+      "id": "OR.2025.multnomah_pfa_washington_resident_commuter",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/2025mc40np-instructions",
+      "sourceNote": "2025 Form MC-40-NP: same Schedule INC as MET-40-NP (29M = MULT box 18 180,000, line 38 (2,835)); line 5 52,165; line 6 1.5% = 782.48 -> 782; line 7 0 (under 250,000); line 10 (825); overpayment 43.",
+      "covers": [
+        "OR.multnomah_pfa.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 180000,
+            "box5": 180000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 180000,
+                "stateTaxWithheld": 14000,
+                "localWages": 180000,
+                "localTaxWithheld": 550,
+                "localityName": "METRO"
+              },
+              {
+                "state": "OR",
+                "stateWages": 0,
+                "stateTaxWithheld": 0,
+                "localWages": 180000,
+                "localTaxWithheld": 825,
+                "localityName": "MULT"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-multnomah_pfa.lines.6": 782,
+        "localReturnsCalc.OR-multnomah_pfa.lines.8": 782,
+        "localReturnsCalc.OR-multnomah_pfa.refund": 43
+      }
+    },
+    {
+      "id": "OR.2025.metro_shs_under_threshold_refund_of_withholding",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/personal-tax",
+      "sourceNote": "Personal tax page: \"if your employer has withheld the taxes from your wages, you will be required to file a personal income tax return ... in order to receive a refund\". MET-40 line 1 88,665 under the 125,000 exemption: line 5 0, tax 0, withholding 300 refunded.",
+      "covers": [
+        "OR.metro_shs.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "box5": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 7000,
+                "localWages": 100000,
+                "localTaxWithheld": 300,
+                "localityName": "METRO"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-metro_shs.lines.5": 0,
+        "localReturnsCalc.OR-metro_shs.totalTax": 0,
+        "localReturnsCalc.OR-metro_shs.refund": 300
+      }
+    },
+    {
+      "id": "OR.2026.metro_shs_resident_2026_threshold",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/personal-tax",
+      "sourceNote": "Personal tax page threshold table: 2026 single 128,000. MET-40 (2025 form carried): line 1 197,090 (OR-40 line 19 of this return); line 4 (128,000); line 5 69,090; line 6 690.90 -> 691.",
+      "covers": [
+        "OR.metro_shs.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "METRO_WASHINGTON_CLACKAMAS",
+        "w2s": [
+          {
+            "box1": 200000,
+            "box5": 200000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 200000,
+                "stateTaxWithheld": 15000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-metro_shs.lines.4": -128000,
+        "localReturnsCalc.OR-metro_shs.lines.6": 691,
+        "localReturnsCalc.OR-metro_shs.amountOwed": 691
+      }
+    },
+    {
+      "id": "OR.2025.metro_shs_part_year_moved_to_portland",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/2025met40np-instructions",
+      "sourceNote": "MET-40-NP / Schedule INC for a full-year Oregon resident who moved into Portland on July 1 (184 of 365 days): 29F = OR-40 line 15 + line 10 = 400,000; 29M = 400,000 x 184/365 = 201,643.84 -> 201,644 (income by days: this module's default, typed 29M overrides); line 30 = 0.504110; line 34 (2,835); line 36 (1,429); line 5 = 201,644 - 1,429 - 125,000 = 75,215; line 6 752.15 -> 752.",
+      "covers": [
+        "OR.metro_shs.rate_and_threshold"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "locality": "ELSEWHERE",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OR",
+            "locality": "PORTLAND_MULTNOMAH",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 400000,
+            "box5": 400000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 400000,
+                "stateTaxWithheld": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-metro_shs.lines.INC-29M": 201644,
+        "localReturnsCalc.OR-metro_shs.lines.INC-30-x1000000": 504110,
+        "localReturnsCalc.OR-metro_shs.lines.5": 75215,
+        "localReturnsCalc.OR-metro_shs.lines.6": 752
+      }
+    }
+  ]
+}

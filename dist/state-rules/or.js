@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, localWithholding, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { incomeSourcedWhileResident } from './residency.js';
 const ORDOR = 'https://www.oregon.gov/dor/forms/FormsPubs';
 const RATES = [0.0475, 0.0675, 0.0875, 0.099];
@@ -463,7 +463,6 @@ function computeOr(ctx, rules) {
         ...(L.kicker ? [step(L.kicker, 'Kicker')] : []), step(L.withholding, 'Oregon tax withheld'), step(L.eic, 'Earned income credit'),
         step(L.kids, 'Oregon Kids Credit'), step('40', 'Total payments and refundable credits'), step('42', 'Tax to pay'), step('47', 'Refund'),
     ];
-    const local = localWithholding(ctx);
     return {
         filingStatus: st.code,
         filingStatusLabel: st.label,
@@ -481,7 +480,6 @@ function computeOr(ctx, rules) {
         notes,
         creditedStates: osc.credited,
         creditBase: { income: magi, tax: Math.max(0, lines['31'] + Math.min(ASC['D-802'], lines['24'])) },
-        localTax: local > 0 ? { liability: local, withheld: local, label: 'OR local and transit taxes (copied from W-2 box 19; local returns are WP-L3)' } : undefined,
     };
 }
 /**
@@ -764,8 +762,6 @@ function computeOrPartYear(ctx, rules) {
         notes.push('Line 47: a nonresident figures installment interest only on obligations from dispositions of Oregon property; the amount entered is taken as it is.');
     if (pos(pay.politicalParty))
         notes.push('Political party checkoff: Form OR-40-P has no line for it here; it is not taken from the refund.');
-    if (full.localTax)
-        notes.push(`Oregon transit taxes and the Portland-area taxes (Metro SHS, Multnomah County PFA) for a ${nr ? 'nonresident' : 'part-year resident'} are local packages (WP-L3) and are not figured.`);
     // Form OR-40-N numbers every line from the tax on (OR-40-P line 45) one higher than Form OR-40-P.
     const ln = (l) => {
         const m = /^(\d+)(.*)$/.exec(l);

@@ -10,14 +10,23 @@
       "title": "Metro Supportive Housing Services personal income tax: 1% of Metro taxable income above $125,000 single / $200,000 joint (2024-2025), $128,000 / $205,000 (2026, indexed from 2026)",
       "form": "MET-40 (full-year resident), MET-40-NP (part-year and non-resident), or combined SHS/PFA return on Portland Revenue Online",
       "authority": "https://www.portland.gov/revenue/personal-tax",
-      "status": "passthrough",
-      "byYear": { "2024": "passthrough", "2025": "passthrough", "2026": "passthrough" },
-      "engineFile": "src/state-rules/or.ts",
-      "engineAnchor": "label: 'OR local and transit taxes (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "No SHS logic: for Oregon residents whatever is in Box 19 (which mixes statewide transit tax, SHS and PFA withholding) becomes the liability; residents without SHS withholding owe $0 and Washington residents working in the Metro district get $0. Needs Metro residency or Metro-source income, Metro taxable income (Oregon taxable income, apportioned for non-residents), the year's threshold (only the excess is taxed), estimated payments ($5,000 threshold from 2026), and SHS withholding by type.",
-      "verified": { "date": "2026-11-22", "source": "https://www.portland.gov/revenue/personal-tax", "finding": "SHS 1%; thresholds $125,000/$200,000 for 2021-2025, $128,000/$205,000 for 2026 (indexed annually from 2026), $132,000/$211,000 for 2027; applies to residents, part-year residents and non-residents with Metro-source income." },
-      "notes": "Tier is situational because only filers above the threshold owe it."
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "engineAnchor": "lines['6'] = whole(lines['5'] * 0.01);",
+      "testAnchor": "OR.2025.metro_shs_resident_single_balance_due",
+      "gap": "Figured on its own return (OR-metro_shs): MET-40 for full-year residents (line 1 OR-40 line 19, the year's threshold, 1%, withholding under box 20 METRO, typed prepayments, exempt PERS / federal retirement, Schedule PTI modification and other-state credit); MET-40-NP with Schedule INC for part-year residents and nonresidents (29F from the Oregon return, the percentage, lines 31-38). Not figured: line 29M is the typed amount or, by default, the income of the days lived in Metro (by days, not by when each item was received) plus typed nonresident-period income, or for a nonresident the W-2 box 18 METRO wages; Schedule INC line 27 (PERS) and Schedule ASC are not figured (line 33 typed); the credit for taxes paid to another state is typed (the Revenue Division's policy computes it); penalties, interest and underpayment interest are not figured; 2026 carries the 2025 form with the 2026 thresholds (no 2026 form published).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/revenue/personal-tax",
+        "finding": "Threshold table: 2021-2025 $125,000 / $200,000, 2026 $128,000 / $205,000, 2027 $132,000 / $211,000; 1%; W-2 locality 'METRO'; estimated payments when tax >= $1,000 (2021-2025), $5,000 from 2026. Second source: 2025 Form MET-40 (Rev. 01/21/2026) line 4 '$125K for single; $200K for joint', line 6 'line 5 x 1%', and its instructions; 2024 Form MET-40 same lines. Both thresholds and the rate agree."
+      },
+      "notes": "Tier is situational because only filers above the threshold owe it.",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.multnomah_pfa.rate_and_threshold",
@@ -27,13 +36,22 @@
       "title": "Multnomah County Preschool for All personal income tax: 1.5% of county taxable income above $125,000 single / $200,000 joint, plus 1.5% above $250,000 / $400,000",
       "form": "MC-40 / MC-40-NP or combined SHS/PFA return on Portland Revenue Online",
       "authority": "https://www.portland.gov/revenue/personal-tax",
-      "status": "passthrough",
-      "byYear": { "2024": "passthrough", "2025": "passthrough", "2026": "passthrough" },
-      "engineFile": "src/state-rules/or.ts",
-      "engineAnchor": "label: 'OR local and transit taxes (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Same Box 19 passthrough as SHS. Needs Multnomah residency or county-source income, the two-tier rate, and non-resident apportionment. The page says the rate will increase by 0.8% in 2028 (outside the supported years).",
-      "verified": { "date": "2026-11-22", "source": "https://www.portland.gov/revenue/personal-tax", "finding": "PFA 1.5% over $125,000/$200,000 and additional 1.5% over $250,000/$400,000; no indexing stated; rate increase of 0.8% in 2028." }
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "engineAnchor": "lines['5b'] = Math.max(0, lines['5'] - (isJoint(ctx) ? 200000 : 125000));",
+      "testAnchor": "OR.2025.multnomah_pfa_resident_two_tiers",
+      "gap": "Figured on its own return (OR-multnomah_pfa): MC-40 / MC-40-NP with the same lines as the Metro return, two tiers (line 5a = line 5, line 5b = line 5 less $125,000 / $200,000, each 1.5%), withholding under box 20 MULT. Same limits as OR.metro_shs: Schedule INC line 29M by days or W-2 box 18 unless typed, PERS line 27 and Schedule ASC not figured, other-state credit typed, penalties and interest not figured; 2026 carries the 2025 form (no indexing stated for PFA). The 0.8% rate increase in 2028 is outside the supported years.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/revenue/2025mc40-instructions",
+        "finding": "2025 MC-40 instructions: line 4 $125,000 single / $200,000 joint; 'Line 5b ... line 5 minus $125,000 if filing single ... or line 5 minus $200,000 if filing married filing jointly, head of household, or qualifying surviving spouse'; lines 6 and 7 x 1.5%. Second source: personal tax page, '1.5% ... over $125,000 ... $200,000 ... and an additional 1.5% ... over $250,000 ... $400,000'; 2024 Form MC-40 lines 1-16 the same."
+      },
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.transit.self_employment",
@@ -46,7 +64,11 @@
       "status": "not_modeled",
       "testAnchor": null,
       "gap": "Not computed. Needs Schedule SE net earnings allocated to the TriMet or LTD district, the year's rate (TriMet rose by 0.01 point a year to 0.8237%), the $400 minimum-earnings rule, and the OR-TM / OR-LTD return.",
-      "verified": { "date": "2026-11-22", "source": "https://trimet.org/taxinfo/", "finding": "Current TriMet rate 0.8237% on wages (employer) and net self-employment earnings for services within the district; no year table shown." },
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://trimet.org/taxinfo/",
+        "finding": "Current TriMet rate 0.8237% on wages (employer) and net self-employment earnings for services within the district; no year table shown."
+      },
       "notes": "The TriMet and LTD payroll taxes on wages are employer-only (out of scope). The 0.1% statewide transit tax withheld from employees is a state tax and belongs in coverage/states/OR.json payroll_contributions; its Box 19 reporting is part of why Box 19 passthrough is wrong."
     },
     {
@@ -74,7 +96,11 @@
       "status": "not_modeled",
       "testAnchor": null,
       "gap": "Not computed or flagged. Needs Portland residency, age, the $1,000 income test and the poverty-level exemption.",
-      "verified": { "date": "2026-11-22", "source": "https://www.portland.gov/revenue/personal-tax", "finding": "Residents 18 and older with income above the federal poverty level and $1,000 or more in income must file and pay; amount is on the separate Arts Tax page (not read)." }
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.portland.gov/revenue/personal-tax",
+        "finding": "Residents 18 and older with income above the federal poverty level and $1,000 or more in income must file and pay; amount is on the separate Arts Tax page (not read)."
+      }
     }
   ]
 }
