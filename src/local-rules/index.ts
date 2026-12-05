@@ -12,6 +12,7 @@ import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { KY_OCCUPATIONAL } from './ky-occupational.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { MI_DETROIT, MI_OTHER_CITIES } from './mi-city.js';
+import { MO_KANSAS_CITY, MO_ST_LOUIS, MO_ST_LOUIS_PROFITS } from './mo-earnings.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
@@ -38,6 +39,9 @@ const LOCAL_MODULES: LocalModule[] = [
   KY_OCCUPATIONAL,
   MI_DETROIT as LocalModule,
   MI_OTHER_CITIES,
+  MO_ST_LOUIS as LocalModule,
+  MO_ST_LOUIS_PROFITS as LocalModule,
+  MO_KANSAS_CITY,
   OH_SCHOOL_DISTRICT as LocalModule,
   // The residence-city return credits the work-city tax.
   OH_MUNICIPAL_WORK,

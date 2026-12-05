@@ -118,6 +118,33 @@ async function main() {
         ],
         statePanels: [panel('KY', 'ky-occupational-refund', [{ w2: 2, workdays: 200, daysOutside: 20 }], 1)],
     }, 'KY', { 'KY-occupational': 1490 });
+    // ---- Missouri (WP-L3): St. Louis earnings tax is figured; Kansas City's box 19 stays a passthrough.
+    checkClaims('MO, St. Louis resident with a second job in Kansas City', {
+        year: 2025, residentState: 'MO', residentLocality: 'ST_LOUIS',
+        w2s: [
+            w2With('MO', 60000, [{ localityName: 'ST LOUIS', localTaxWithheld: 600 }]),
+            w2With('MO', 20000, [{ localityName: 'KANSAS CITY', localTaxWithheld: 200 }]),
+        ],
+    }, 'MO', { 'MO-st_louis': 600, 'MO-kansas_city': 200 });
+    checkClaims('MO, Illinois resident working in St. Louis (box 20 blank)', {
+        year: 2025, residentState: 'IL',
+        w2s: [w2With('MO', 52000, [{ localityName: '', localTaxWithheld: 520 }])],
+        statePanels: [panel('MO', 'mo-st-louis-work', [{ w2: 1, workdays: 260, daysOutside: 0 }], 1)],
+    }, 'MO', { 'MO-st_louis': 520 });
+    checkClaims('MO, Kansas City resident (box 20 blank)', {
+        year: 2025, residentState: 'MO', residentLocality: 'KANSAS_CITY',
+        w2s: [w2With('MO', 50000, [{ localityName: '', localTaxWithheld: 500 }])],
+    }, 'MO', { 'MO-kansas_city': 500 });
+    // St. Louis withholding of someone who said neither where they live nor that they worked in the city.
+    const moUnanswered = calculateTaxes(makeState({
+        year: 2025, residentState: 'MO',
+        w2s: [w2With('MO', 50000, [{ localityName: 'CITY OF ST. LOUIS', localTaxWithheld: 500 }])],
+    }));
+    const stl = moUnanswered.localReturnsCalc.find(l => l.id === 'MO-st_louis');
+    assert.strictEqual(stl.supported, false);
+    assert.ok((stl.unsupportedReason || '').includes('$500'), 'the not-figured St. Louis return names the withholding');
+    assert.ok(!moUnanswered.localReturnsCalc.some(l => l.id === 'MO-kansas_city'), 'Kansas City does not claim St. Louis withholding');
+    console.log('✓ MO: St. Louis withholding without a residence or work answer is named on a not-figured return');
     // ---- Iowa (WP-L3): the school district and EMS surtax is paid with the state tax; Iowa has no local wage
     // withholding, so the surtax return claims no box 19 and the state return still copies none.
     checkClaims('IA, Ames resident', {

@@ -385,9 +385,6 @@ function computeMo(ctx, rules) {
     // ---- Filing requirement (p. 3).
     if (lines['6'] < 1200 || lines['6'] < standard)
         notes.push('Missouri AGI is under $1,200 or under your standard deduction: a Missouri return is not required, but you may file to get a refund of Missouri withholding.');
-    const local = localWithholding(ctx);
-    if (local > 0)
-        notes.push('Kansas City / St. Louis earnings tax is not figured yet: W-2 box 19 is shown as the earnings tax, outside the state refund.');
     rules.provisional.forEach(n => notes.push(n));
     // The engine applies nonrefundable credits against the tax: the resident credit is already in lines 31; MO-TC and the
     // WFTC are limited to the tax; the property tax credit is refundable.
@@ -426,7 +423,6 @@ function computeMo(ctx, rules) {
         notes,
         creditedStates: osc.credited,
         creditBase: { income: lines['6'], tax: Math.max(0, lines['30Y'] + lines['30S'] - Math.min(lines['42'], lines['30Y'] + lines['30S']) - lines['44']) },
-        localTax: local > 0 ? { liability: local, withheld: local, label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19; WP-L2)' } : undefined,
     };
 }
 /**
