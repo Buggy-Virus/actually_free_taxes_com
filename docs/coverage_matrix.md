@@ -13,17 +13,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 442 | 0 | 116 | 110 | 46 | 162 | 8 | 101 | 413 |
-| States + DC | 1214 | 0 | 264 | 606 | 70 | 77 | 197 | 288 | 2440 |
-| Local | 63 | 0 | 4 | 26 | 11 | 22 | 0 | 22 | 89 |
-| All | 1719 | 0 | 384 | 742 | 127 | 261 | 205 | 411 | 2942 |
+| States + DC | 1214 | 0 | 265 | 607 | 68 | 77 | 197 | 288 | 2440 |
+| Local | 68 | 0 | 8 | 40 | 7 | 13 | 0 | 11 | 134 |
+| All | 1724 | 0 | 389 | 757 | 121 | 252 | 205 | 400 | 2987 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 892 |
-| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 1511 |
-| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 539 |
+| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 898 |
+| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 5 of 27 | 1543 |
+| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 546 |
 
 ## Federal forms
 
@@ -149,12 +149,12 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | IN | ✅ | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 8 | 11 | 79 |
 | IA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ❌ | 🟡 | 🟡 | ❌ | 8 | 8 | 47 |
 | KS | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | ❌ | 🟡 | ✅ | ❌ | 6 | 6 | 48 |
-| KY | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 9 | 10 | 57 |
+| KY | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ✅ | 🟡 | 🟡 | ❌ | 8 | 10 | 57 |
 | LA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 7 | 41 |
 | ME | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 59 |
 | MD | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 66 |
 | MA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 13 | 0 |
-| MI | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ✅ | ➖ | ❌ | ✅ | 🟡 | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 7 | 8 | 49 |
+| MI | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ✅ | ➖ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 7 | 8 | 49 |
 | MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 14 | 11 | 70 |
 | MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 62 |
 | MO | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 14 | 9 | 31 |
@@ -243,14 +243,14 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | New York City Unincorporated Business Tax | NY | 1 | 🟡 | 9 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
 | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 6 | ❌ | 18 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
 | Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | 🟡 | 10 | https://dced.pa.gov/local-government/local-income-tax-information/ |
-| Philadelphia Wage, Earnings and Net Profits taxes | PA | 3 | ❌ | 1 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
-| Philadelphia School Income Tax on residents' unearned income | PA | 1 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
-| Pennsylvania Local Services Tax | PA | 1 | ✍️ | 1 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | ❌ | 1 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
+| Philadelphia Wage, Earnings and Net Profits taxes | PA | 4 | 🟡 | 7 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
+| Philadelphia School Income Tax on residents' unearned income | PA | 2 | 🟡 | 4 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
+| Pennsylvania Local Services Tax | PA | 2 | 🟡 | 11 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | 🟡 | 11 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
 | Ohio school district income tax | OH | 3 | 🟡 | 9 | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
 | Indiana county local income tax | IN | 4 | 🟡 | 9 | https://www.in.gov/dor/files/dn01.pdf |
-| Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | 0 | https://web.sos.ky.gov/occupationaltax/ |
-| Michigan city income taxes | MI | 3 | ❌ | 0 | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
+| Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | 6 | https://web.sos.ky.gov/occupationaltax/ |
+| Michigan city income taxes | MI | 5 | ✍️ | 9 | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
 | Kansas City and St. Louis earnings and profits taxes | MO | 3 | ❌ | 0 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
 | Wilmington earned income and net profits tax | DE | 2 | ❌ | 0 | https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax |
 | Alabama municipal and county occupational license taxes | AL | 2 | ❌ | 0 | https://www.birminghamal.gov/ |
