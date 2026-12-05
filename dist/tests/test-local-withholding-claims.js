@@ -198,8 +198,8 @@ async function main() {
     assert.ok((shs.unsupportedReason || '').includes('$250'), 'the not-figured Metro return names the withholding');
     assert.ok(!orUnanswered.localReturnsCalc.some(l => l.id === 'OR-transit_withholding'), 'the transit passthrough does not claim Metro withholding');
     console.log('✓ OR: Metro withholding without an Oregon locality is named on a not-figured return');
-    // ---- Colorado (WP-L3): flat monthly amounts withheld by employers (no Colorado city taxes income), one regime,
-    // every box 19 amount claimed whatever box 20 says.
+    // ---- Colorado and West Virginia (WP-L3): flat amounts withheld by employers (no city taxes income in either state),
+    // one regime each, every box 19 amount claimed whatever box 20 says.
     checkClaims('CO, Wyoming resident working in Denver and Glendale', {
         year: 2025, residentState: 'WY',
         w2s: [
@@ -207,6 +207,13 @@ async function main() {
             w2With('CO', 10000, [{ localityName: '', localTaxWithheld: 30 }]),
         ],
     }, 'CO', { 'CO-occupational_privilege': 99 });
+    checkClaims('WV, Charleston and Huntington on one W-2 each', {
+        year: 2025, residentState: 'WV',
+        w2s: [
+            w2With('WV', 40000, [{ localityName: 'CHARLESTON', localTaxWithheld: 156 }]),
+            w2With('WV', 20000, [{ localityName: 'HUNTINGTON', localTaxWithheld: 78 }]),
+        ],
+    }, 'WV', { 'WV-city_service_fee': 234 });
     console.log('\nLocal withholding claims checked.');
 }
 main().catch(e => { console.error(e); process.exit(1); });
