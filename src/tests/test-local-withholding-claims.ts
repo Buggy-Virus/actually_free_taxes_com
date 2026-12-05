@@ -222,6 +222,16 @@ async function main(): Promise<void> {
   assert.ok(!orUnanswered.localReturnsCalc.some(l => l.id === 'OR-transit_withholding'), 'the transit passthrough does not claim Metro withholding');
   console.log('✓ OR: Metro withholding without an Oregon locality is named on a not-figured return');
 
+  // ---- Colorado (WP-L3): flat monthly amounts withheld by employers (no Colorado city taxes income), one regime,
+  // every box 19 amount claimed whatever box 20 says.
+  checkClaims('CO, Wyoming resident working in Denver and Glendale', {
+    year: 2025, residentState: 'WY',
+    w2s: [
+      w2With('CO', 50000, [{ localityName: 'DENVER', localTaxWithheld: 69 }]),
+      w2With('CO', 10000, [{ localityName: '', localTaxWithheld: 30 }]),
+    ],
+  }, 'CO', { 'CO-occupational_privilege': 99 });
+
   console.log('\nLocal withholding claims checked.');
 }
 

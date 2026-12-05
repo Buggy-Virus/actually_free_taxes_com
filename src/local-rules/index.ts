@@ -8,6 +8,7 @@
 import type { StatePanelDef } from '../state-rules/types.js';
 import type { LocalityDef, LocalModule } from './types.js';
 import { AL_OCCUPATIONAL } from './al-occupational.js';
+import { CO_OCCUPATIONAL_PRIVILEGE } from './co-occupational-privilege.js';
 import { KS_INTANGIBLES } from './ks-intangibles.js';
 import { IA_SURTAXES, IA_SURTAX_TABLE } from './ia-surtaxes.js';
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
@@ -41,6 +42,7 @@ const LOCAL_MODULES: LocalModule[] = [
   NY_YONKERS_NONRESIDENT as LocalModule,
   MD_COUNTY as LocalModule,
   AL_OCCUPATIONAL,
+  CO_OCCUPATIONAL_PRIVILEGE,
   KS_INTANGIBLES,
   IN_COUNTY as LocalModule,
   IA_SURTAXES as LocalModule,
