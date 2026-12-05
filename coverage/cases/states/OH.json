@@ -2792,7 +2792,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-      "sourceNote": "2025 IT 1040: wages 60,000, tax 1,217 (see OH.2025.single_60k); withheld 1,000 (line 14); estimated payments 300 (line 15); pass-through entity credit 200 (Schedule of Credits line 43, refundable; line 16). Line 17 = 1,500; line 23 overpayment 283; 50 carried forward (line 24). Municipal tax withheld 900 in W-2 box 19 stays out of the Ohio refund: it is the Ohio municipal local return (not figured; box 19 copied as its tax and payment, WP-L2).",
+      "sourceNote": "2025 IT 1040: wages 60,000, tax 1,217 (see OH.2025.single_60k); withheld 1,000 (line 14); estimated payments 300 (line 15); pass-through entity credit 200 (Schedule of Credits line 43, refundable; line 16). Line 17 = 1,500; line 23 overpayment 283; 50 carried forward (line 24). Municipal tax withheld 900 in W-2 box 19 stays out of the Ohio refund: it belongs to the Ohio municipal local return, which is not figured here because the municipality lived in is not answered (it names the $900 instead of counting it).",
       "covers": [
         "OH.withholding_payments",
         "OH.local_income_taxes",
@@ -2857,8 +2857,8 @@
         "stateReturnsCalc.OH.lines.24": 50,
         "stateReturnsCalc.OH.lines.26": 233,
         "stateReturnsCalc.OH.localTaxLiability": 0,
-        "localReturnsCalc.OH-municipal.totalTax": 900,
-        "localReturnsCalc.OH-municipal.withholding": 900
+        "localReturnsCalc.OH-municipal.withholding": 0,
+        "localReturnsCalc.OH-municipal.supported": false
       }
     },
     {

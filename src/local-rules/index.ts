@@ -13,7 +13,7 @@ import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
 import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
-import { OH_MUNICIPAL } from './oh-municipal.js';
+import { OH_MUNICIPAL, OH_MUNICIPAL_TABLE, OH_MUNICIPAL_WORK } from './oh-municipal.js';
 import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
 import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
 import { PA_LST, PA_LST_TABLE } from './pa-lst.js';
@@ -32,6 +32,8 @@ const LOCAL_MODULES: LocalModule[] = [
   MD_COUNTY as LocalModule,
   IN_COUNTY as LocalModule,
   OH_SCHOOL_DISTRICT as LocalModule,
+  // The residence-city return credits the work-city tax.
+  OH_MUNICIPAL_WORK,
   OH_MUNICIPAL,
   PA_ACT32_EIT as LocalModule,
   PA_PHILADELPHIA_WAGE,
@@ -43,6 +45,7 @@ const LOCAL_MODULES: LocalModule[] = [
 // Rate tables, fetched only when a return in their state is figured.
 registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
 registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.js').then(m => m.TABLE));
+registerLocalTable(OH_MUNICIPAL_TABLE, 'OH', () => import('./data/oh-municipal-rates.js').then(m => m.TABLE));
 registerLocalTable(OH_SD_TABLE, 'OH', () => import('./data/oh-school-district-rates.js').then(m => m.TABLE));
 registerLocalTable(PA_EIT_TABLE, 'PA', () => import('./data/pa-eit-rates.js').then(m => m.TABLE));
 registerLocalTable(PA_PHILADELPHIA_TABLE, 'PA', () => import('./data/pa-philadelphia-rates.js').then(m => m.TABLE));

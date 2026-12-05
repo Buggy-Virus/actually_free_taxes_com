@@ -64,6 +64,30 @@ async function main() {
     assert.ok((phila.unsupportedReason || '').includes('$2,401'), 'the not-figured Philadelphia return names the withholding');
     assert.strictEqual(unanswered.localReturnsCalc.reduce((s, l) => s + l.withholding, 0), 0);
     console.log('✓ PA: Philadelphia withholding without a work answer is named on a not-figured return');
+    // ---- Ohio: municipal tax of the residence city and of work cities (school district tax has its own test cases).
+    checkClaims('OH, Kent resident working in Akron with a second job in Kent', {
+        year: 2025, residentState: 'OH', residentLocality: '6705',
+        w2s: [
+            w2With('OH', 60000, [{ localityName: 'AKRON', localTaxWithheld: 1500 }]),
+            w2With('OH', 12000, [{ localityName: 'KENT', localTaxWithheld: 270 }]),
+        ],
+        statePanels: [panel('OH', 'oh-municipal-work', [{ w2: 1, workCity: 'AKRON' }], 1)],
+    }, 'OH', { 'OH-municipal_work': 1500, 'OH-municipal': 270 });
+    checkClaims('OH, township resident working in Dublin', {
+        year: 2025, residentState: 'OH', residentLocality: 'OTHER',
+        w2s: [w2With('OH', 80000, [{ localityName: 'DUBLIN', localTaxWithheld: 1600 }])],
+    }, 'OH', { 'OH-municipal_work': 1600 });
+    // The city lived in not answered: box 19 cannot be split between residence and work cities, so the residence-city
+    // return is not figured and names all of it; the work-city return does not count it.
+    const ohUnanswered = calculateTaxes(makeState({
+        year: 2025, residentState: 'OH',
+        w2s: [w2With('OH', 70000, [{ localityName: 'COLUMBUS', localTaxWithheld: 1400 }])],
+    }));
+    const ohCity = ohUnanswered.localReturnsCalc.find(l => l.id === 'OH-municipal');
+    assert.strictEqual(ohCity.supported, false);
+    assert.ok((ohCity.unsupportedReason || '').includes('$1,400'), 'the not-figured Ohio municipal return names the withholding');
+    assert.ok(!ohUnanswered.localReturnsCalc.some(l => l.id === 'OH-municipal_work'));
+    console.log('✓ OH: municipal withholding without a residence city is named on a not-figured return');
     console.log('\nLocal withholding claims checked.');
 }
 main().catch(e => { console.error(e); process.exit(1); });
