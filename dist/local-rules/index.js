@@ -1,3 +1,4 @@
+import { IA_SURTAXES, IA_SURTAX_TABLE } from './ia-surtaxes.js';
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { KY_OCCUPATIONAL } from './ky-occupational.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
@@ -23,6 +24,7 @@ const LOCAL_MODULES = [
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
     IN_COUNTY,
+    IA_SURTAXES,
     KY_OCCUPATIONAL,
     MI_DETROIT,
     MI_OTHER_CITIES,
@@ -38,6 +40,7 @@ const LOCAL_MODULES = [
 ];
 // Rate tables, fetched only when a return in their state is figured.
 registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
+registerLocalTable(IA_SURTAX_TABLE, 'IA', () => import('./data/ia-surtax-rates.js').then(m => m.TABLE));
 registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.js').then(m => m.TABLE));
 registerLocalTable(OH_MUNICIPAL_TABLE, 'OH', () => import('./data/oh-municipal-rates.js').then(m => m.TABLE));
 registerLocalTable(OH_SD_TABLE, 'OH', () => import('./data/oh-school-district-rates.js').then(m => m.TABLE));

@@ -7,26 +7,50 @@
       "regime": "IA.surtaxes",
       "category": "rates",
       "tier": "core",
-      "title": "School district income surtax: a percentage (0% to 20% combined) of Iowa tax after credits, by school district of residence on December 31",
+      "title": "School district income surtax: a percentage (0% to 20%) of IA 1040 line 18, by the county and school district lived in on December 31 (residents and part-year residents who moved in)",
       "form": "IA 1040 line 19 (line 18 x surtax rate); Form 41-027 School District Surtax / EMS table",
       "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed; Iowa is not in the engine's local list. Needs the December 31 school district of residence (tax-mapper.iowa.gov 'school surtax' lookup), the annual Form 41-027 table (about 330 districts, most levying a few percent), and the surtax applied to IA 1040 line 18. Part-year and nonresident filers owe no surtax. Employers do not withhold it separately, so it is a balance due the app currently omits for most Iowa residents.",
-      "verified": { "date": "2026-11-22", "source": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency", "finding": "2025 line 19: multiply line 18 by the district rate; residency on December 31 governs; rate table is Form 41-027; rates not stated on the page." }
+      "status": "partial",
+      "testAnchor": "IA.2025.surtax_adair_casey_single",
+      "gap": "2026: Form 41-027 for 2026 is not published (revenue.iowa.gov forms list and the Tax Mapper stop at 2025, checked 2026-12-04), so the user types the district's 2026 rate; the 2026 table should be added when published. W-2 box 19 on an Iowa W-2 is not counted (Iowa has no local wage withholding; as before WP-L3).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://tax-mapper.iowa.gov/TaxMapper/SchoolSurTax",
+        "finding": "Form 41-027 2024 (media/4094) and 2025 (media/4382) parsed: 99 counties, 325 districts, 738 pairs each year; every district has one rate in non-EMS counties and that rate + 1 in EMS counties. Spot-checked against the Department's Iowa Tax Mapper (GetSchoolSurtaxRate by district, county, year): 28 pairs for 2025 and 26 for 2024, including a district of every EMS county, all equal. Rule (line 18 x rate, December 31 district; nonresidents 0000 and movers-out 9999 owe none) read on the 2025 expanded instructions pages for line 19 and Before You Begin and the 2024 expanded instructions (media/4152)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ia-surtaxes.ts",
+      "engineAnchor": "lines['19'] = r2(lines['18'] * ratePercent / 100);",
+      "testFile": "coverage/cases/local/IA.json"
     },
     {
       "id": "IA.surtaxes.ems",
       "regime": "IA.surtaxes",
       "category": "rates",
       "tier": "situational",
-      "title": "Emergency medical services income surtax in Appanoose, Cass, Pocahontas, Sac, Shelby and Winnebago counties, combined in the school surtax table",
+      "title": "Emergency medical services income surtax (1 percent) in Appanoose, Pocahontas, Shelby and Winnebago counties (2024) and also Cass and Sac (2025), included in the Form 41-027 rate",
       "form": "IA 1040 line 19; Form 41-027",
       "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed; needs county of residence and the combined rate from Form 41-027.",
-      "verified": { "date": "2026-11-22", "source": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency", "finding": "EMS surtax counties for 2025: Appanoose, Cass, Pocahontas, Sac, Shelby, Winnebago; included in the school district surtax table." }
+      "status": "partial",
+      "testAnchor": "IA.2025.surtax_ems_centerville_appanoose",
+      "gap": "2026: included in the rate the user types (no 2026 Form 41-027 yet).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://revenue.iowa.gov/media/4382/download?inline",
+        "finding": "2025 table marks Appanoose, Cass, Pocahontas, Sac, Shelby, Winnebago with * and a footnote: rates include a 1 percent EMS surtax; 2024 table and 2024 instructions name Appanoose, Pocahontas, Shelby, Winnebago. The Tax Mapper agrees for 2025 (EMSRate 1 in Cass and Sac too), although the Tax Mapper's EMS map layer gives Cass and Sac a start date of 2026-01-01; the form's table is followed."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/ia-surtaxes.ts",
+      "engineAnchor": "(table.data.emsCounties[ctx.year] || []).includes(county)",
+      "testFile": "coverage/cases/local/IA.json"
     }
   ]
 }

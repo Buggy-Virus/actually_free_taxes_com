@@ -245,10 +245,10 @@ function computeIa(ctx, rules) {
     L['16'] = r2(L['14'] - L['15']);
     L['17'] = Math.min(L['16'], r2(pos(facts.ia148Nonrefundable)));
     L['18'] = r2(L['16'] - L['17']);
-    // Line 19: school district / EMS surtax, left to the local packages.
+    // Line 19: school district / EMS surtax, figured by the local module (src/local-rules/ia-surtaxes.ts).
     L['19'] = 0;
     if (L['18'] > 0)
-        notes.push('Iowa school district and EMS surtax (line 19) is not figured yet: it will be added with the local tax packages. Your Iowa total may be understated by the surtax rate of your school district times line 18.');
+        notes.push('Iowa school district and EMS surtax (line 19) is figured on its own local return (Iowa school district and EMS surtax), from the school district you lived in on December 31; this return keeps line 19 at zero, and the combined IA 1040 total is shown with the surtax.');
     L['20'] = r2(L['18'] + L['19']);
     L['21'] = r2(pos(facts.contributions));
     L['22'] = r2(L['20'] + L['21']);
@@ -572,7 +572,7 @@ function computeIaPartYear(ctx, rules) {
     if (num(F['17']) || num(F['26']))
         notes.push('IA 148 credits: a nonresident or part-year resident claims them in the ratio of Iowa-source net income to all-source net income. Enter the prorated amounts.');
     if (L['18'] > 0)
-        notes.push('Iowa school district and EMS surtax (line 19) is not figured yet: it will be added with the local tax packages.');
+        notes.push('Iowa school district and EMS surtax (line 19) is figured on its own local return when you lived in Iowa on December 31 (nonresidents and those who moved out owe none); this return keeps line 19 at zero.');
     notes.push(...osc.notes);
     const cr = full.credits.filter(c => !['other_states', 'child_care', 'eitc'].includes(c.id));
     cr.push({ id: 'part_year', line: '13', label: 'Nonresident or part-year resident credit (IA 126)', amount: L['13'], refundable: false });

@@ -118,6 +118,29 @@ async function main() {
         ],
         statePanels: [panel('KY', 'ky-occupational-refund', [{ w2: 2, workdays: 200, daysOutside: 20 }], 1)],
     }, 'KY', { 'KY-occupational': 1490 });
+    // ---- Iowa (WP-L3): the school district and EMS surtax is paid with the state tax; Iowa has no local wage
+    // withholding, so the surtax return claims no box 19 and the state return still copies none.
+    checkClaims('IA, Ames resident', {
+        year: 2025, residentState: 'IA', residentLocality: '85-0225',
+        w2s: [{ box1: 50000, states: [{ state: 'IA', stateWages: 50000, stateTaxWithheld: 1500 }] }],
+    }, 'IA', { 'IA-surtaxes': 0 });
+    // A part-year resident owes the surtax only when living in Iowa on December 31 (IA 1040 "Before You Begin": 9999 for
+    // those who moved out, the December 31 district for those who moved in).
+    const movedOut = calculateTaxes(makeState({
+        year: 2025, residentState: 'MN',
+        residencyPeriods: [{ id: 1, state: 'IA', locality: '85-0225', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'MN', from: '2025-07-01', to: '2025-12-31' }],
+        w2s: [{ box1: 50000, states: [{ state: 'IA', stateWages: 25000, stateTaxWithheld: 700 }, { state: 'MN', stateWages: 25000, stateTaxWithheld: 900 }] }],
+    }));
+    assert.ok(!movedOut.localReturnsCalc.some(l => l.id === 'IA-surtaxes'), 'no surtax after moving out of Iowa');
+    const movedIn = calculateTaxes(makeState({
+        year: 2025, residentState: 'IA', residentLocality: '85-0225',
+        residencyPeriods: [{ id: 1, state: 'MN', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'IA', from: '2025-07-01', to: '2025-12-31' }],
+        w2s: [{ box1: 50000, states: [{ state: 'IA', stateWages: 25000, stateTaxWithheld: 700 }, { state: 'MN', stateWages: 25000, stateTaxWithheld: 900 }] }],
+    }));
+    const iaMovedIn = movedIn.localReturnsCalc.find(l => l.id === 'IA-surtaxes');
+    assert.ok(iaMovedIn && iaMovedIn.supported && iaMovedIn.residentStatus === 'part_year', 'surtax for a part-year resident who moved in');
+    assert.strictEqual(iaMovedIn.lines['19-rate-percent'], 3);
+    console.log(`✓ IA: surtax only when living in Iowa on December 31 (moved in: ${iaMovedIn.lines['19']} on line 18 ${iaMovedIn.lines['18']})`);
     console.log('\nLocal withholding claims checked.');
 }
 main().catch(e => { console.error(e); process.exit(1); });
