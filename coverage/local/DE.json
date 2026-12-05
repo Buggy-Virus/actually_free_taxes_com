@@ -14,7 +14,7 @@
       "engineFile": "src/state-rules/de.ts",
       "engineAnchor": "localTax: localTax > 0 ? { liability: localTax, withheld: localTax, label: 'Wilmington earned income tax",
       "testAnchor": null,
-      "gap": "Liability equals Box 19 for Delaware residents; PA, MD and NJ residents working in Wilmington get $0. Needs Wilmington residency and work-location inputs, 1.25% of wages, refund for days worked outside the city by non-residents, and a return where the employer did not withhold.",
+      "gap": "Liability equals Box 19 for Delaware residents; PA, MD and NJ residents working in Wilmington get $0. Needs Wilmington residency and work-location inputs, 1.25% of wages, refund for days worked outside the city by non-residents, and a return where the employer did not withhold. WP-L3 (2026-12-04) could not read the rules: every wilmingtonde.gov page and document (the earned income tax page, residents/earned-income-tax-and-net-profits-tax, home/showpublisheddocument links for Form WCWT-5 and the Earned Income Tax Regulations) answered HTTP 403 (Akamai 'Access Denied') to curl and to PowerShell, so the module was not written and the Delaware return still copies box 19. The owner should save the Wilmington Earned Income Tax Regulations, Form WCWT-5 (application for refund of Wilmington City Wage Tax) and the guidance 'Earned Income Tax Refunds for Non-resident Employees' (showpublisheddocument?id=9785) by hand. A State of Delaware job aid (dhr.delaware.gov/policies/documents/request-refund-wilmington-city-wage-tax.pdf, read) confirms only that nonresidents claim refunds on WCWT-5 with employer certification.",
       "verified": null
     },
     {
@@ -27,7 +27,7 @@
       "authority": "https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax",
       "status": "not_modeled",
       "testAnchor": null,
-      "gap": "Schedule C, partnership and rental profit is not taxed; needs apportionment for activity partly outside the city.",
+      "gap": "Schedule C, partnership and rental profit is not taxed; needs apportionment for activity partly outside the city. WP-L3 (2026-12-04): the Wilmington net profits tax return and regulations could not be fetched (wilmingtonde.gov HTTP 403); not started.",
       "verified": null,
       "notes": "Wilmington also levies a per-employee head tax on employers (employer-only, out of scope). No other Delaware city or county taxes income."
     }

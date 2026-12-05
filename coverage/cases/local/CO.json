@@ -1,0 +1,153 @@
+{
+  "jurisdiction": "CO",
+  "cases": [
+    {
+      "id": "CO.2025.opt_denver_withholding_final",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
+      "sourceNote": "Denver Business Tax FAQ: the Employee OPT of $5.75 a month is withheld by the employer from an individual earning at least $500 in a calendar month for services in Denver; employees file no return. 12 months x 5.75 = 69.00 withheld (W-2 box 19, box 20 DENVER) is the tax: nothing owed or refunded.",
+      "covers": [
+        "CO.opt.employee_head_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box5": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localTaxWithheld": 69,
+                "localityName": "DENVER"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.CO-occupational_privilege.totalTax": 69,
+        "localReturnsCalc.CO-occupational_privilege.withholding": 69,
+        "localReturnsCalc.CO-occupational_privilege.refund": 0,
+        "localReturnsCalc.CO-occupational_privilege.amountOwed": 0
+      }
+    },
+    {
+      "id": "CO.2024.opt_aurora_and_denver_two_jobs",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://auroragov.org/business_services/taxes/occupational_privilege_tax",
+      "sourceNote": "City of Aurora OPT page: $2 a month from employees earning $250 or more in a calendar month in Aurora (repealed from January 1, 2025): 12 x 2 = 24.00; Denver Business Tax FAQ: $5.75 a month: 6 months = 34.50. Both withheld amounts are the tax (no employee return): 58.50, nothing owed or refunded.",
+      "covers": [
+        "CO.opt.employee_head_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box5": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0,
+                "localWages": 40000,
+                "localTaxWithheld": 24,
+                "localityName": "AURORA"
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "box5": 20000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0,
+                "localWages": 20000,
+                "localTaxWithheld": 34.5,
+                "localityName": "DENVER"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.CO-occupational_privilege.totalTax": 58.5,
+        "localReturnsCalc.CO-occupational_privilege.withholding": 58.5,
+        "localReturnsCalc.CO-occupational_privilege.refund": 0,
+        "localReturnsCalc.CO-occupational_privilege.amountOwed": 0
+      }
+    },
+    {
+      "id": "CO.2025.opt_denver_sole_proprietor",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
+      "sourceNote": "Denver Business Tax FAQ: 'If the business is a sole proprietor or a partnership, remit only the Business OPT portion at the rate of $4.00 a month for each owner or partner'; the $500 test does not apply. 12 months x 4.00 = 48.00, 12.00 paid during the year: 36.00 owed.",
+      "covers": [
+        "CO.opt.employee_head_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "expenses": {
+                "supplies": 5000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 40000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "credits",
+            "itemKey": "co-opt-self-employed",
+            "amount": 0,
+            "rows": [
+              {
+                "city": "Denver",
+                "periods": 12,
+                "prepayments": 12
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.CO-occupational_privilege.totalTax": 48,
+        "localReturnsCalc.CO-occupational_privilege.withholding": 0,
+        "localReturnsCalc.CO-occupational_privilege.refund": 0,
+        "localReturnsCalc.CO-occupational_privilege.amountOwed": 36
+      }
+    }
+  ]
+}

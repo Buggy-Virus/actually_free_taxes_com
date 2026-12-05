@@ -1,13 +1,23 @@
+import { AL_OCCUPATIONAL } from './al-occupational.js';
+import { CO_OCCUPATIONAL_PRIVILEGE } from './co-occupational-privilege.js';
+import { KS_INTANGIBLES } from './ks-intangibles.js';
+import { WV_CITY_SERVICE_FEE } from './wv-city-service-fee.js';
+import { IA_SURTAXES, IA_SURTAX_TABLE } from './ia-surtaxes.js';
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { KY_OCCUPATIONAL } from './ky-occupational.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { MI_DETROIT, MI_OTHER_CITIES } from './mi-city.js';
+import { MO_KANSAS_CITY, MO_ST_LOUIS, MO_ST_LOUIS_PROFITS } from './mo-earnings.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
 import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
 import { OH_MUNICIPAL, OH_MUNICIPAL_TABLE, OH_MUNICIPAL_WORK } from './oh-municipal.js';
 import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
+import { OR_METRO_SHS, OR_MULTNOMAH_PFA, OR_TRANSIT_WITHHOLDING } from './or-portland-area.js';
+import { OR_PORTLAND_ARTS_TAX } from './or-arts-tax.js';
+import { OR_PORTLAND_BUSINESS } from './or-portland-business.js';
+import { OR_TRANSIT_SELF_EMPLOYMENT } from './or-transit.js';
 import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
 import { PA_LST, PA_LST_TABLE } from './pa-lst.js';
 import { PA_PHILADELPHIA_NPT, PA_PHILADELPHIA_SIT, PA_PHILADELPHIA_TABLE, PA_PHILADELPHIA_WAGE } from './pa-philadelphia.js';
@@ -22,14 +32,28 @@ const LOCAL_MODULES = [
     NY_YONKERS_RESIDENT,
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
+    AL_OCCUPATIONAL,
+    CO_OCCUPATIONAL_PRIVILEGE,
+    KS_INTANGIBLES,
+    WV_CITY_SERVICE_FEE,
     IN_COUNTY,
+    IA_SURTAXES,
     KY_OCCUPATIONAL,
     MI_DETROIT,
     MI_OTHER_CITIES,
+    MO_ST_LOUIS,
+    MO_ST_LOUIS_PROFITS,
+    MO_KANSAS_CITY,
     OH_SCHOOL_DISTRICT,
     // The residence-city return credits the work-city tax.
     OH_MUNICIPAL_WORK,
     OH_MUNICIPAL,
+    OR_METRO_SHS,
+    OR_MULTNOMAH_PFA,
+    OR_TRANSIT_WITHHOLDING,
+    OR_TRANSIT_SELF_EMPLOYMENT,
+    OR_PORTLAND_ARTS_TAX,
+    OR_PORTLAND_BUSINESS,
     PA_ACT32_EIT,
     PA_PHILADELPHIA_WAGE,
     PA_PHILADELPHIA_NPT,
@@ -38,6 +62,7 @@ const LOCAL_MODULES = [
 ];
 // Rate tables, fetched only when a return in their state is figured.
 registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
+registerLocalTable(IA_SURTAX_TABLE, 'IA', () => import('./data/ia-surtax-rates.js').then(m => m.TABLE));
 registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.js').then(m => m.TABLE));
 registerLocalTable(OH_MUNICIPAL_TABLE, 'OH', () => import('./data/oh-municipal-rates.js').then(m => m.TABLE));
 registerLocalTable(OH_SD_TABLE, 'OH', () => import('./data/oh-school-district-rates.js').then(m => m.TABLE));

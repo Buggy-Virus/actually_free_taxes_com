@@ -20,8 +20,11 @@ export interface PassthroughSpec {
   name: string;
   form: string;
   years: TaxYear[];
-  /** True for the documents whose box 19 this regime claims (from the box 20 name). */
-  claims(d: StateDocument): boolean;
+  /**
+   * True for the documents whose box 19 this regime claims (from the box 20 name). WP-L3: `ctx` lets a regime leave a
+   * blank box 20 to a figured regime of the same state that claims it from the residence or work answers.
+   */
+  claims(d: StateDocument, ctx: LocalContext): boolean;
   /** Why the tax is not figured (the registry gap, in a sentence). */
   why: string;
   /** Which state returns carry it (default: any module return of the state). */
@@ -30,7 +33,7 @@ export interface PassthroughSpec {
 
 /** The box 19 amounts a passthrough regime claims. */
 function claimed(ctx: LocalContext, spec: PassthroughSpec): { amount: number; docs: StateDocument[] } {
-  const docs = ctx.documents.filter(d => d.localTaxWithheld > 0 && spec.claims(d));
+  const docs = ctx.documents.filter(d => d.localTaxWithheld > 0 && spec.claims(d, ctx));
   return { amount: r2(docs.reduce((s, d) => s + d.localTaxWithheld, 0)), docs };
 }
 

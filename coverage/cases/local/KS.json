@@ -1,0 +1,186 @@
+{
+  "jurisdiction": "KS",
+  "cases": [
+    {
+      "id": "KS.2025.intangibles_huron_city",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.ksrevenue.gov/pdf/20026.pdf",
+      "sourceNote": "Form 200 (2026 form, tax year 2025): line 4 interest 2,000; line 5 dividends 1,000; line 11 = line 3 = 3,000. Rate list: Atchison County 0%, Huron (city) 2.25. Tax figured here 3,000 x 2.25% = 67.50 (the county clerk computes it and the treasurer bills it; nothing paid with the return).",
+      "covers": [
+        "KS.intangibles.tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KS",
+            "section": "credits",
+            "itemKey": "ks-intangibles",
+            "amount": 0,
+            "rows": [
+              {
+                "county": "Atchison",
+                "countyRatePercent": 0,
+                "cityOrTownship": "Huron",
+                "cityOrTownshipRatePercent": 2.25
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.KS-intangibles.lines.4": 2000,
+        "localReturnsCalc.KS-intangibles.lines.5": 1000,
+        "localReturnsCalc.KS-intangibles.lines.3": 3000,
+        "localReturnsCalc.KS-intangibles.totalTax": 67.5,
+        "localReturnsCalc.KS-intangibles.amountOwed": 67.5
+      }
+    },
+    {
+      "id": "KS.2025.intangibles_senior_exemption_mankato",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.ksrevenue.gov/pdf/20026.pdf",
+      "sourceNote": "Form 200 (2026 form) Part II: born before January 1, 1966; line 14 household income 17,000 (under 20,000); line 16 = 5,000 - (17,000 - 15,000) = 3,000 (the instructions' example: 18,000 gives 2,000); line 15 = 4,000 interest; line 17 = line 3 = 1,000. Rates: Jewell County .75%, Mankato (city) 2.25: 1,000 x 3.00% = 30.00.",
+      "covers": [
+        "KS.intangibles.tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "taxpayer": {
+          "dateOfBirth": "1958-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 4000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KS",
+            "section": "credits",
+            "itemKey": "ks-intangibles",
+            "amount": 0,
+            "rows": [
+              {
+                "county": "Jewell",
+                "countyRatePercent": 0.75,
+                "cityOrTownship": "Mankato",
+                "cityOrTownshipRatePercent": 2.25,
+                "householdIncome": 17000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.KS-intangibles.lines.16": 3000,
+        "localReturnsCalc.KS-intangibles.lines.17": 1000,
+        "localReturnsCalc.KS-intangibles.lines.3": 1000,
+        "localReturnsCalc.KS-intangibles.totalTax": 30
+      }
+    },
+    {
+      "id": "KS.2024.intangibles_under_five_not_billed",
+      "jurisdiction": "KS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.ksrevenue.gov/pdf/20025.pdf",
+      "sourceNote": "Form 200 (2025 form, tax year 2024): 'If your tax is less than $5, you will not be billed' and need not file. Jewell County .75% + Ionia Twp 0.25 = 1.00% x 400 interest = 4.00: no tax.",
+      "covers": [
+        "KS.intangibles.tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KS",
+            "section": "credits",
+            "itemKey": "ks-intangibles",
+            "amount": 0,
+            "rows": [
+              {
+                "county": "Jewell",
+                "countyRatePercent": 0.75,
+                "cityOrTownship": "Ionia Township",
+                "cityOrTownshipRatePercent": 0.25
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.KS-intangibles.lines.3": 400,
+        "localReturnsCalc.KS-intangibles.totalTax": 0,
+        "localReturnsCalc.KS-intangibles.amountOwed": 0
+      }
+    }
+  ]
+}

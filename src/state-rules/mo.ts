@@ -18,8 +18,9 @@
  *
  * Part-year residents (WP-M1) and nonresidents (WP-M2): Form MO-NRI (computeMoPartYear). The resident credit (line 31,
  * WP-M2) is Form MO-CR, figured per spouse (`moResidentCredit`). A part-year resident's return is figured both ways
- * (MO-NRI, and a full-year resident return with MO-CR) and the lower tax is used. Left to other packages: Kansas City and St. Louis earnings taxes are WP-L2
- * (W-2 box 19 copied, outside the refund); the property tax credit (MO-PTS) and the MO-TC credits are typed amounts;
+ * (MO-NRI, and a full-year resident return with MO-CR) and the lower tax is used. The Kansas City and St. Louis earnings taxes are local
+ * returns (src/local-rules/mo-earnings.ts, WP-L3); W-2 box 19 stays the earnings tax deducted on MO-A Part 2 line 10.
+ * Left to other packages: the property tax credit (MO-PTS) and the MO-TC credits are typed amounts;
  * MO-2210 is not figured.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
@@ -444,8 +445,6 @@ function computeMo(ctx: StateContext, rules: MoYearRules): StateComputation {
 
   // ---- Filing requirement (p. 3).
   if (lines['6'] < 1200 || lines['6'] < standard) notes.push('Missouri AGI is under $1,200 or under your standard deduction: a Missouri return is not required, but you may file to get a refund of Missouri withholding.');
-  const local = localWithholding(ctx);
-  if (local > 0) notes.push('Kansas City / St. Louis earnings tax is not figured yet: W-2 box 19 is shown as the earnings tax, outside the state refund.');
   rules.provisional.forEach(n => notes.push(n));
 
   // The engine applies nonrefundable credits against the tax: the resident credit is already in lines 31; MO-TC and the
@@ -485,7 +484,6 @@ function computeMo(ctx: StateContext, rules: MoYearRules): StateComputation {
     notes,
     creditedStates: osc.credited,
     creditBase: { income: lines['6'], tax: Math.max(0, lines['30Y'] + lines['30S'] - Math.min(lines['42'], lines['30Y'] + lines['30S']) - lines['44']) },
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19; WP-L2)' } : undefined,
   };
 }
 

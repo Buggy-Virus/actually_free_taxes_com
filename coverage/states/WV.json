@@ -465,7 +465,7 @@
       "title": "Local income taxes",
       "authority": "https://tax.wv.gov",
       "status": "not_applicable",
-      "notes": "No West Virginia locality taxes income. The municipal city service (user) fees withheld by employers in about ten cities are payroll fees, not income taxes, and never reach the IT-140; they are tracked as open in coverage/local/WV.json (WV.city_service_fee.flat_fee) for WP-L3.",
+      "notes": "No West Virginia locality taxes income. The municipal city service (user) fees withheld by employers in about ten cities are payroll fees, not income taxes, and never reach the IT-140; W-2 box 19 for them is shown on the local return 'WV-city_service_fee' (regime WV.city_service_fee, coverage/local/WV.json).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",

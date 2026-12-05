@@ -1,7 +1,7 @@
 import { r2 } from '../state-rules/common.js';
 /** The box 19 amounts a passthrough regime claims. */
 function claimed(ctx, spec) {
-    const docs = ctx.documents.filter(d => d.localTaxWithheld > 0 && spec.claims(d));
+    const docs = ctx.documents.filter(d => d.localTaxWithheld > 0 && spec.claims(d, ctx));
     return { amount: r2(docs.reduce((s, d) => s + d.localTaxWithheld, 0)), docs };
 }
 /** A local module that copies the regime's W-2 box 19 amounts as its liability and payment (not figured). */

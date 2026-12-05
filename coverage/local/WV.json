@@ -8,13 +8,25 @@
       "category": "payroll_fee",
       "tier": "situational",
       "title": "Municipal city service (user) fees: flat weekly amounts withheld from everyone working in the city (e.g. Charleston, Huntington, Morgantown, Wheeling, Fairmont, Parkersburg, Weirton, Bluefield)",
-      "form": "Withheld by employer; reported in W-2 Box 14 or Box 19; no individual return",
-      "authority": "https://www.charlestonwv.gov/government/city-departments/city-collectors-office",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not tracked. Like Colorado OPT, these are fees, not income taxes: no individual return exists, so the app only needs to avoid treating the fee as income tax withholding (WV is not in the engine's Box 19 list, so it is ignored today) and may treat it as a deductible local tax. Amounts (roughly $2 to $5 per week) vary by city and should be confirmed with each city.",
-      "verified": null,
-      "notes": "WV Code 8-13-13 authorizes the fees. Several cities also levy a 1% municipal sales tax, which is not an income tax. No West Virginia locality taxes income."
+      "form": "Withheld by employer (W-2 box 19); no employee return; the city's City Service Fee Return for the self-employed; the city's refund claim for a fee withheld in error",
+      "authority": "https://www.charlestonwv.gov/sites/default/files/documents/2022-12/CITY%20SERVICE%20FEE%20OVERVIEW%2012.22%20%282%29.pdf",
+      "status": "partial",
+      "testAnchor": "WV.2025.city_service_fee_withholding_final",
+      "gap": "Modeled as final withholding: every West Virginia W-2 box 19 amount is the fee and its payment on the 'WV-city_service_fee' return (no West Virginia city taxes income), with a typed refund of a fee withheld in error and the self-employed fee as weeks worked times a typed weekly amount, less amounts paid. No weekly amount is loaded: only Charleston's documents were read ($3.00 a week, revised 12/2022), and a later Charleston increase reported in the press is not on the city's own pages, so the amount is typed for every city. The other cities (Huntington, Morgantown, Wheeling, Fairmont, Parkersburg, Weirton, Bluefield and others) were not read. Not figured: deducting the fee as a local tax on federal Schedule A.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.charlestonwv.gov/sites/default/files/documents/2022-12/CITY%20SERVICE%20FEE%20OVERVIEW%2012.22%20%282%29.pdf",
+        "finding": "Charleston City Service Fee Overview (revised 12/2022): $3.00 per week on employees and self-employed individuals who regularly work in Charleston, withheld by employers; refund of a fee withheld in error on a Refund Claim Form within three years. Second sources: City Service Fee Administrative Regulations (revised 12/2022): the fee accrues each calendar week with no proration; a self-employed individual not withheld on files a City Service Fee Return; refund claims on Form CSF-3 within 3 years. City Service Fee FAQ (revised 12/2022): two jobs pay once (Form CSF-1). An older Form CSF-4 (Rev. 12-2017) limits a claim to $39.00 within 30 days; the 2022 regulations are followed."
+      },
+      "notes": "W. Va. Code 8-13-13 (read 2026-12-04, code.wvlegislature.gov/8-13-13): a municipality furnishing essential or special services may 'impose by ordinance upon the users of the service reasonable rates, fees, and charges to be collected in the manner specified in the ordinance'. Several cities also levy a 1% municipal sales tax, which is not an income tax. No West Virginia locality taxes income.",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/wv-city-service-fee.ts",
+      "engineAnchor": "id: 'WV-city_service_fee',",
+      "testFile": "coverage/cases/local/WV.json"
     }
   ]
 }

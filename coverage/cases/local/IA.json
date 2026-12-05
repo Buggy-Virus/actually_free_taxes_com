@@ -1,0 +1,119 @@
+{
+  "jurisdiction": "IA",
+  "cases": [
+    {
+      "id": "IA.2025.surtax_adair_casey_single",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4382/download?inline",
+      "sourceNote": "2025 Form 41-027: 01-ADAIR, 0018 Adair-Casey 8%. 2025 expanded instructions, line 19: multiply line 18 by the surtax rate. Single, Iowa wages 50,000: line 4 = 50,000 - 15,750 = 34,250; line 5 = 3.8% = 1,301.50; exemption credit 40; line 18 = 1,261.50 (state case IA.2025.single_50000). Line 19 = 1,261.50 x 8% = 100.92; line 20 = 1,362.42. No payments, so the surtax is owed; the IA 1040 as filed totals 1,362.42.",
+      "covers": ["IA.surtaxes.school_district"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "residentLocality": "01-0018",
+        "w2s": [{ "box1": 50000, "owner": "taxpayer", "states": [{ "state": "IA", "stateWages": 50000, "stateTaxWithheld": 0 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.IA-surtaxes.lines.18": 1261.5,
+        "localReturnsCalc.IA-surtaxes.lines.19-rate-percent": 8,
+        "localReturnsCalc.IA-surtaxes.lines.19": 100.92,
+        "localReturnsCalc.IA-surtaxes.lines.20": 1362.42,
+        "localReturnsCalc.IA-surtaxes.totalTax": 100.92,
+        "localReturnsCalc.IA-surtaxes.amountOwed": 100.92,
+        "localReturnsCalc.IA-surtaxes.combined.totalTax": 1362.42,
+        "stateReturnsCalc.IA.lines.19": 0
+      }
+    },
+    {
+      "id": "IA.2025.surtax_ems_centerville_appanoose",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4382/download?inline",
+      "sourceNote": "2025 Form 41-027: 04-APPANOOSE* (footnote: rates of Appanoose, Cass, Pocahontas, Sac, Shelby and Winnebago residents include a 1 percent EMS surtax), 1071 Centerville 6% (the Iowa Tax Mapper gives school 5% + EMS 1%). Single, Iowa wages 50,000, line 18 = 1,261.50 as in IA.2025.surtax_adair_casey_single. Line 19 = 1,261.50 x 6% = 75.69.",
+      "covers": ["IA.surtaxes.school_district", "IA.surtaxes.ems"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "residentLocality": "04-1071",
+        "w2s": [{ "box1": 50000, "owner": "taxpayer", "states": [{ "state": "IA", "stateWages": 50000, "stateTaxWithheld": 1300 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.IA-surtaxes.lines.19-rate-percent": 6,
+        "localReturnsCalc.IA-surtaxes.lines.19": 75.69,
+        "localReturnsCalc.IA-surtaxes.amountOwed": 75.69,
+        "localReturnsCalc.IA-surtaxes.combined.totalTax": 1337.19,
+        "localReturnsCalc.IA-surtaxes.combined.refund": 0,
+        "localReturnsCalc.IA-surtaxes.combined.amountOwed": 37.19
+      }
+    },
+    {
+      "id": "IA.2024.surtax_postville_single",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4094/download?inline",
+      "sourceNote": "2024 Form 41-027: 03-ALLAMAKEE, 5310 Postville 15% (Iowa Tax Mapper, 2024: 15). 2024 expanded instructions (media/4152) line 19: line 18 x the rate. Single, Iowa wages 50,000: line 4 = 35,400, line 5 = 1,718.48, exemption credit 40, line 18 = 1,678.48 (state case IA.2024.single_50000). Line 19 = 1,678.48 x 15% = 251.772 = 251.77.",
+      "covers": ["IA.surtaxes.school_district"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "residentLocality": "03-5310",
+        "w2s": [{ "box1": 50000, "owner": "taxpayer", "states": [{ "state": "IA", "stateWages": 50000, "stateTaxWithheld": 0 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.IA-surtaxes.lines.18": 1678.48,
+        "localReturnsCalc.IA-surtaxes.lines.19-rate-percent": 15,
+        "localReturnsCalc.IA-surtaxes.lines.19": 251.77,
+        "localReturnsCalc.IA-surtaxes.totalTax": 251.77
+      }
+    },
+    {
+      "id": "IA.2025.surtax_ems_same_district_other_county",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4382/download?inline",
+      "sourceNote": "2025 Form 41-027: 4023 Manson-Northwest Webster is 9% under 76-POCAHONTAS* (EMS county) and 8% under 94-WEBSTER. A Webster County resident of that district: line 19 = 1,261.50 x 8% = 100.92 (same income as IA.2025.surtax_adair_casey_single).",
+      "covers": ["IA.surtaxes.school_district", "IA.surtaxes.ems"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "residentLocality": "94-4023",
+        "w2s": [{ "box1": 50000, "owner": "taxpayer", "states": [{ "state": "IA", "stateWages": 50000, "stateTaxWithheld": 0 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.IA-surtaxes.lines.19-rate-percent": 8,
+        "localReturnsCalc.IA-surtaxes.lines.19": 100.92
+      }
+    },
+    {
+      "id": "IA.2026.surtax_rate_typed",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency",
+      "sourceNote": "No 2026 Form 41-027 is published; the 2025 rule (line 18 x the district rate) with a rate of 5% typed by the user. Single, Iowa wages 40,100: line 4 = 24,000 and line 5 = 912 (state case IA.2026.ia1040es_example_flat_rate, 2026 IA 1040ES example); exemption credit 40 (2025 amount carried); line 18 = 872. Line 19 = 872 x 5% = 43.60.",
+      "covers": ["IA.surtaxes.school_district"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "residentLocality": "85-0225",
+        "w2s": [{ "box1": 40100, "owner": "taxpayer", "states": [{ "state": "IA", "stateWages": 40100, "stateTaxWithheld": 0 }] }],
+        "statePanels": [{ "id": 1, "state": "IA", "section": "credits", "itemKey": "ia-surtax", "amount": 0, "rows": [{ "ratePercent": 5 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.IA-surtaxes.lines.18": 872,
+        "localReturnsCalc.IA-surtaxes.lines.19": 43.6,
+        "localReturnsCalc.IA-surtaxes.totalTax": 43.6
+      }
+    }
+  ]
+}

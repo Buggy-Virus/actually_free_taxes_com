@@ -450,11 +450,14 @@
       "title": "Kansas City and St. Louis 1% earnings taxes",
       "form": "Filed with the cities (RD-109/E-1), not on MO-1040",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19; WP-L2)'",
-      "gap": "The engine just copies W-2 box 19 local withholding as the local liability for MO residents; it does not compute the 1% earnings tax, handle nonresidents of the city who work there, or self-employment earnings. See coverage/local/MO.json for the regime detail. Kept outside the state refund (WP-L2).",
+      "status": "partial",
+      "engineAnchor": "id: 'MO-st_louis',",
+      "gap": "Earnings taxes are local returns (coverage/local/MO.json): St. Louis Forms E-1, E-1R, E-1CR and E-234 (type E-2) are figured; Kansas City's W-2 box 19 is copied as the tax and its payment on its own local return (MO.earnings passthrough), because kcmo.gov could not be read. The MO-1040 no longer carries box 19; box 19 is still the earnings tax deducted on MO-A Part 2 line 10.",
       "verified": null,
-      "engineFile": "src/state-rules/mo.ts"
+      "engineFile": "src/local-rules/mo-earnings.ts",
+      "testFile": "coverage/cases/local/MO.json",
+      "testAnchor": "MO.2025.st_louis_resident_e1_balance_due",
+      "notes": "Regime detail is in coverage/local/MO.json."
     },
     {
       "id": "MO.withholding_payments",

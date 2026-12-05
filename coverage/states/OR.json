@@ -474,12 +474,14 @@
       "title": "Portland Metro SHS, Multnomah County PFA, TriMet/LTD self-employment taxes",
       "form": "Portland Metro / Multnomah County combined return; OR-TM, OR-LTD",
       "authority": "https://www.oregon.gov/dor",
-      "status": "passthrough",
-      "engineAnchor": "OR local and transit taxes (copied from W-2 box 19",
-      "gap": "The module copies W-2 box 19 into the local tax (liability equal to withholding), as before. Metro supportive housing services tax, Multnomah County preschool for all tax, the TriMet and Lane transit self-employment taxes, the statewide transit tax for individuals (Form OR-STI) and the Portland arts tax belong to WP-L3.",
+      "status": "partial",
+      "engineAnchor": "id: 'OR-transit_withholding',",
+      "gap": "Local taxes are local returns (coverage/local/OR.json): Metro SHS (MET-40 / MET-40-NP) and Multnomah County PFA (MC-40 / MC-40-NP) are figured; other Oregon W-2 box 19 amounts (statewide transit tax) are final withholding shown as tax and payment (OR.transit passthrough). The Oregon return no longer copies box 19. Not yet figured: TriMet and Lane Transit self-employment taxes, the Portland Arts Tax, the Portland / Multnomah business income taxes.",
       "verified": null,
       "notes": "Regime detail is in coverage/local/OR.json.",
-      "engineFile": "src/state-rules/or.ts"
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "testFile": "coverage/cases/local/OR.json",
+      "testAnchor": "OR.2025.metro_shs_resident_single_balance_due"
     },
     {
       "id": "OR.withholding_payments",

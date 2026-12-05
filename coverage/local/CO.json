@@ -7,14 +7,26 @@
       "regime": "CO.opt",
       "category": "payroll_fee",
       "tier": "situational",
-      "title": "Municipal occupational privilege taxes (flat monthly employee amounts withheld by work location): Denver $5.75/month (over $500/month wages), Aurora $2, Greenwood Village $2, Sheridan $3, Glendale $5",
-      "form": "Withheld by employer; reported in W-2 Box 14 or Box 19 with locality name; no individual return except self-employed",
+      "title": "Municipal occupational privilege taxes (flat monthly employee amounts withheld by work location): Denver $5.75/month (at least $500 earned in Denver that month); Aurora $2/month until its repeal on January 1, 2025; Greenwood Village, Sheridan and Glendale",
+      "form": "Withheld by employer (W-2 box 19 with the city in box 20); no employee return; the business OPT return of a sole proprietor or partner",
       "authority": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not tracked. There is no individual return for employees, so the only practical effects are: OPT is not an income tax and must not be credited as income tax withholding if it appears in Box 19 (Colorado is not in the engine's Box 19 list, so it is currently ignored, which is acceptable), it may be deductible as a state and local tax on Schedule A, and self-employed people working in Denver owe the employee and employer portions themselves. Needs a note or input, not a computation.",
-      "verified": null,
-      "notes": "Denver FAQ (search excerpt, page not opened directly) gives $4.00 employer and $5.75 employee per month. Other amounts are from earlier notes and need confirming with each city. Employer portions (Denver $4, Aurora $2, Greenwood Village $2, Sheridan $3, Glendale $5) are employer-only. Colorado FAMLI is a state program (states/CO.json). No Colorado locality taxes income."
+      "status": "partial",
+      "testAnchor": "CO.2025.opt_denver_withholding_final",
+      "gap": "Modeled as final withholding: every Colorado W-2 box 19 amount is the tax and its payment on the 'CO-occupational_privilege' return (no Colorado city taxes income, so box 19 there is an OPT), with notes on Aurora's 2025 repeal and Denver's one-OPT-per-month rule (Form TD 269). A sole proprietor or partner owes Denver's Business OPT of $4.00 per month worked in Denver (typed months); for another city the monthly amount is typed. Not read from the cities' own pages: Greenwood Village, Sheridan and Glendale (no amount of theirs is used). The Denver FAQ is undated; its amounts are used for 2024-2026. Not figured: deducting the employee OPT as a local tax on federal Schedule A.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
+        "finding": "Denver Business Tax FAQ: Employee OPT 'withheld by the employer at a rate of $5.75 per month' for individuals earning at least $500 in a calendar month for services in Denver; sole proprietor or partnership: 'remit only the Business OPT portion at the rate of $4.00 a month for each owner or partner'; two Denver employers: pay once, Form TD 269. Second sources: Denver Form TD 269 (4/04), the withholding certificate; City of Aurora OPT page (auroragov.org/business_services/taxes/occupational_privilege_tax): $2 a month from employees earning $250 or more, 'repealed effective Jan. 1, 2025' (Ordinance 2022-77)."
+      },
+      "notes": "Employer portions (Denver $4.00 per employee and per owner or partner, Aurora $2 match until 2024) are the employer's. Colorado FAMLI is a state program (states/CO.json). No Colorado locality taxes income.",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/co-occupational-privilege.ts",
+      "engineAnchor": "id: 'CO-occupational_privilege',",
+      "testFile": "coverage/cases/local/CO.json"
     }
   ]
 }

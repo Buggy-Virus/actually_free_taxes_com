@@ -1,0 +1,155 @@
+{
+  "jurisdiction": "WV",
+  "cases": [
+    {
+      "id": "WV.2025.city_service_fee_withholding_final",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.charlestonwv.gov/sites/default/files/documents/2022-12/CITY%20SERVICE%20FEE%20OVERVIEW%2012.22%20%282%29.pdf",
+      "sourceNote": "City of Charleston City Service Fee Overview (revised 12/2022): employers withhold $3.00 per week from everyone who regularly works in Charleston; employees file no return. 52 weeks x 3.00 = 156.00 withheld (W-2 box 19, box 20 CHARLESTON) is the fee: nothing owed or refunded.",
+      "covers": [
+        "WV.city_service_fee.flat_fee"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 45000,
+            "box5": 45000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0,
+                "localWages": 45000,
+                "localTaxWithheld": 156,
+                "localityName": "CHARLESTON"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.WV-city_service_fee.totalTax": 156,
+        "localReturnsCalc.WV-city_service_fee.withholding": 156,
+        "localReturnsCalc.WV-city_service_fee.refund": 0,
+        "localReturnsCalc.WV-city_service_fee.amountOwed": 0
+      }
+    },
+    {
+      "id": "WV.2025.city_service_fee_refund_withheld_in_error",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.charlestonwv.gov/sites/default/files/documents/2022-12/CSF%20ADMINISTRATIVE%20REGULATIONS%2012.22.pdf",
+      "sourceNote": "Charleston City Service Fee Administrative Regulations section 6 and FAQ: a fee withheld in error is refunded on Form CSF-3 within 3 years. Withheld 156.00, of which 39.00 (13 weeks worked outside the city) claimed: fee 117.00, refund 39.00.",
+      "covers": [
+        "WV.city_service_fee.flat_fee"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 45000,
+            "box5": 45000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0,
+                "localWages": 45000,
+                "localTaxWithheld": 156,
+                "localityName": "CHARLESTON"
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-city-service-fee-refund",
+            "amount": 0,
+            "rows": [
+              {
+                "city": "Charleston",
+                "amount": 39
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.WV-city_service_fee.totalTax": 117,
+        "localReturnsCalc.WV-city_service_fee.withholding": 156,
+        "localReturnsCalc.WV-city_service_fee.refund": 39,
+        "localReturnsCalc.WV-city_service_fee.amountOwed": 0
+      }
+    },
+    {
+      "id": "WV.2025.city_service_fee_self_employed",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.charlestonwv.gov/sites/default/files/documents/2022-12/CSF%20ADMINISTRATIVE%20REGULATIONS%2012.22.pdf",
+      "sourceNote": "Charleston City Service Fee Administrative Regulations section 2(a) and (d): the fee accrues for each calendar week worked in the city with no proration, and a self-employed individual not withheld on files a City Service Fee Return; $3.00 a week (Overview, revised 12/2022, typed). 50 weeks x 3.00 = 150.00, 75.00 paid in quarterly returns: 75.00 owed.",
+      "covers": [
+        "WV.city_service_fee.flat_fee"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repair",
+              "expenses": {
+                "supplies": 5000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 40000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-city-service-fee-self-employed",
+            "amount": 0,
+            "rows": [
+              {
+                "city": "Charleston",
+                "periods": 50,
+                "amountPerPeriod": 3,
+                "prepayments": 75
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.WV-city_service_fee.totalTax": 150,
+        "localReturnsCalc.WV-city_service_fee.withholding": 0,
+        "localReturnsCalc.WV-city_service_fee.refund": 0,
+        "localReturnsCalc.WV-city_service_fee.amountOwed": 75
+      }
+    }
+  ]
+}

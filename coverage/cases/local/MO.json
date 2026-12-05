@@ -1,0 +1,125 @@
+{
+  "jurisdiction": "MO",
+  "cases": [
+    {
+      "id": "MO.2025.st_louis_resident_e1_balance_due",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-1_2026.pdf",
+      "sourceNote": "Form E-1 lines 1-8: a City of St. Louis resident all year (taxed on gross income regardless of where earned), W-2 box 1 60,000, St. Louis earnings tax withheld 400 (box 19, box 20 ST LOUIS). Line 2 = 60,000; line 3 = 0 (resident all year); line 4 = 60,000; line 5 = 1% = 600; line 6 = 400; line 8 = 600 - 400 = 200 balance due.",
+      "covers": ["MO.earnings.st_louis"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "ST_LOUIS",
+        "w2s": [{ "box1": 60000, "states": [{ "state": "MO", "stateWages": 60000, "stateTaxWithheld": 2000, "localWages": 60000, "localTaxWithheld": 400, "localityName": "ST LOUIS" }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.MO-st_louis.lines.T-2": 60000,
+        "localReturnsCalc.MO-st_louis.lines.T-3": 0,
+        "localReturnsCalc.MO-st_louis.lines.5": 600,
+        "localReturnsCalc.MO-st_louis.lines.6": 400,
+        "localReturnsCalc.MO-st_louis.lines.8": 200,
+        "localReturnsCalc.MO-st_louis.totalTax": 600,
+        "localReturnsCalc.MO-st_louis.withholding": 400,
+        "localReturnsCalc.MO-st_louis.amountOwed": 200,
+        "stateReturnsCalc.MO.localTaxLiability": 0
+      }
+    },
+    {
+      "id": "MO.2025.st_louis_nonresident_e1r_refund",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-1R_2026.pdf",
+      "sourceNote": "Form E-1R lines 1-7 and the non-residency deduction formula: an Illinois resident working in the City of St. Louis, W-2 box 1 52,000, St. Louis earnings tax withheld 520. Formula: total work days 260 (the standard work year), whole days worked outside the city 52, 52 / 260 = 20%; deduction = 52,000 x 20% = 10,400 (line 3). Line 4 = 41,600; line 5 = 1% = 416; line 6 = 520; line 7 refund = 104.",
+      "covers": ["MO.earnings.st_louis"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [{ "box1": 52000, "states": [{ "state": "MO", "stateWages": 52000, "stateTaxWithheld": 1500, "localWages": 52000, "localTaxWithheld": 520, "localityName": "CITY OF ST LOUIS" }] }],
+        "statePanels": [{ "id": 1, "state": "MO", "section": "credits", "itemKey": "mo-st-louis-work", "amount": 0, "rows": [{ "w2": 1, "workdays": 260, "daysOutside": 52 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.MO-st_louis.residentStatus": "non_resident",
+        "localReturnsCalc.MO-st_louis.lines.T-3": 10400,
+        "localReturnsCalc.MO-st_louis.lines.4": 41600,
+        "localReturnsCalc.MO-st_louis.lines.5": 416,
+        "localReturnsCalc.MO-st_louis.lines.13": 104,
+        "localReturnsCalc.MO-st_louis.refund": 104,
+        "localReturnsCalc.MO-st_louis.formName": "Form E-1R (City of St. Louis earnings tax)"
+      }
+    },
+    {
+      "id": "MO.2025.st_louis_resident_e1cr_credit",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-1CR_2026.pdf",
+      "sourceNote": "Form E-1CR lines 1-6 and Form E-1 line 7: a City of St. Louis resident with W-2 box 1 50,000 earned in Illinois, nothing withheld for St. Louis. E-1 line 5 = 1% x 50,000 = 500. E-1CR (Illinois): line 1 = 50,000; line 2 = 1% = 500; line 3 Illinois tax paid 2,475; line 4 MO-CR credit 2,000 (entered); line 5 = 475; line 6 = smaller of 500 and 475 = 475. E-1 line 8 = 500 - 0 - 475 = 25.",
+      "covers": ["MO.earnings.st_louis"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "ST_LOUIS",
+        "w2s": [{ "box1": 50000, "states": [{ "state": "IL", "stateWages": 50000, "stateTaxWithheld": 2475 }] }],
+        "statePanels": [{ "id": 1, "state": "MO", "section": "credits", "itemKey": "mo-st-louis-credit", "amount": 0, "rows": [{ "person": "taxpayer", "place": "Illinois", "income": 50000, "taxPaid": 2475, "moCredit": 2000 }] }]
+      },
+      "rounding": "cent",
+      "expect": {
+        "localReturnsCalc.MO-st_louis.lines.5": 500,
+        "localReturnsCalc.MO-st_louis.lines.T-CR1-6": 475,
+        "localReturnsCalc.MO-st_louis.lines.7": 475,
+        "localReturnsCalc.MO-st_louis.totalTax": 25,
+        "localReturnsCalc.MO-st_louis.amountOwed": 25
+      }
+    },
+    {
+      "id": "MO.2025.st_louis_resident_e234_net_profit",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234-Instructions_2026.pdf",
+      "sourceNote": "Form E-234 type E-2 and its instructions (9.D: a resident business cannot allocate and is taxed on 100% of the net profit; 10.B line 10 = 1% of line 9; whole dollars): a City of St. Louis resident with a Schedule C, 1099-NEC receipts 32,000 less supplies 2,000 = net profit 30,000 (line 7 = line 9). Line 10 = 300; no payroll expense tax credit or prepayments; amount due 300.",
+      "covers": ["MO.earnings.net_profits"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "ST_LOUIS",
+        "otherIncome": { "scheduleCBusinesses": [{ "id": 1, "name": "Design", "expenses": { "supplies": 2000 } }], "sources": [{ "id": 1, "type": "1099-NEC", "payer": "Client", "amount": 32000, "businessId": 1 }] }
+      },
+      "expect": {
+        "localReturnsCalc.MO-st_louis_profits.lines.T-7": 30000,
+        "localReturnsCalc.MO-st_louis_profits.lines.9": 30000,
+        "localReturnsCalc.MO-st_louis_profits.lines.10": 300,
+        "localReturnsCalc.MO-st_louis_profits.amountOwed": 300
+      }
+    },
+    {
+      "id": "MO.2025.st_louis_nonresident_e234_allocated",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234_2026.pdf",
+      "sourceNote": "Form E-234 Sections B and C: a nonresident (Kansas City resident) whose business transacts business within and without the City of St. Louis, allocation percent 40% (Section B line 2, entered). Net profit 30,000 (as in MO.2025.st_louis_resident_e234_net_profit); line 8b = 12,000 = line 9; line 10 = 120; prepayment 50 (line 13); amount due 70.",
+      "covers": ["MO.earnings.net_profits"],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "KANSAS_CITY",
+        "otherIncome": { "scheduleCBusinesses": [{ "id": 1, "name": "Design", "expenses": { "supplies": 2000 } }], "sources": [{ "id": 1, "type": "1099-NEC", "payer": "Client", "amount": 32000, "businessId": 1 }] },
+        "statePanels": [{ "id": 1, "state": "MO", "section": "credits", "itemKey": "mo-st-louis-business", "amount": 0, "rows": [{ "person": "taxpayer", "inCity": "yes", "allocationPercent": 40, "prepaid": 50 }] }]
+      },
+      "expect": {
+        "localReturnsCalc.MO-st_louis_profits.residentStatus": "non_resident",
+        "localReturnsCalc.MO-st_louis_profits.lines.T-8a": 40,
+        "localReturnsCalc.MO-st_louis_profits.lines.9": 12000,
+        "localReturnsCalc.MO-st_louis_profits.lines.10": 120,
+        "localReturnsCalc.MO-st_louis_profits.amountOwed": 70
+      }
+    }
+  ]
+}

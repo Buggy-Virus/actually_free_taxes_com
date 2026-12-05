@@ -11,12 +11,12 @@
       "form": "RD-109 (resident), RD-109NR (non-resident refund/return), RD-110 profits return",
       "authority": "https://www.kcmo.gov/city-hall/departments/finance/earnings-tax",
       "status": "passthrough",
-      "engineFile": "src/state-rules/mo.ts",
-      "engineAnchor": "label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19",
+      "engineFile": "src/local-rules/mo-earnings.ts",
+      "engineAnchor": "id: 'MO-kansas_city',",
       "testAnchor": null,
-      "gap": "Liability equals Box 19 for Missouri residents. Kansas residents working in Kansas City, MO (a very large group) get $0 because nonresident-state returns compute no local tax. Needs residency/work-in-city inputs, the 1% rate on wages and net profits, the resident return when the employer withheld nothing (remote workers for out-of-town employers), and the non-resident refund for days worked outside the city (RD-109NR).",
+      "gap": "Not figured: every kcmo.gov page and form (earnings-tax page, tax forms page, RD-109, RD-109NR, RD-110, showpublisheddocument links) answered HTTP 403 (Akamai 'Access Denied') to curl and to PowerShell on 2026-12-04, so the Kansas City rules could not be read from an official source. W-2 box 19 not claimed by St. Louis (box 20 not naming St. Louis, or blank for someone with no St. Louis residence or work answer) is copied as the tax and its payment on a Kansas City local return, now also for nonresidents of Missouri (net zero, as before for residents). Missing: the 1% tax on residents' and nonresidents' earnings, the RD-109 resident return when the employer did not withhold, the RD-109NR refund for days worked outside the city, the RD-110 profits return. The owner should save the Kansas City RD-109, RD-109NR and RD-110 forms and instructions by hand.",
       "verified": null,
-      "notes": "Voters renewed the tax on 2026-04-07 for five more years (secondary sources; kcmo.gov returned HTTP 403)."
+      "notes": "Voters renewed the tax on 2026-04-07 for five more years (secondary sources; kcmo.gov returned HTTP 403 again on 2026-12-04)."
     },
     {
       "id": "MO.earnings.st_louis",
@@ -24,15 +24,24 @@
       "category": "rates",
       "tier": "core",
       "title": "City of St. Louis earnings tax: 1% of earned income of residents and of non-residents for work performed in the city",
-      "form": "E-1 / E-1R (individual return and refund), E-234 / E-1V as applicable",
+      "form": "Form E-1 (return), E-1R (nonresident refund), E-1CR (credit for tax paid elsewhere)",
       "authority": "https://www.stlouis-mo.gov/government/departments/collector-of-revenue/",
-      "status": "passthrough",
-      "engineFile": "src/state-rules/mo.ts",
-      "engineAnchor": "label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Same as Kansas City: Box 19 passthrough for residents only, $0 for Illinois residents working in St. Louis, no resident self-filing when unwithheld, no refund for days worked outside the city.",
-      "verified": null,
-      "notes": "Proposition E (2026-04-07) continued the 1% tax for five years (secondary source). St. Louis also levies a 0.5% payroll expense tax that is employer-only and out of scope. St. Louis County and other Missouri cities have no income tax."
+      "status": "implemented",
+      "engineFile": "src/local-rules/mo-earnings.ts",
+      "engineAnchor": "lines[key('5')] = r2(lines[key('4')] * rules.rate);",
+      "testAnchor": "MO.2025.st_louis_nonresident_e1r_refund",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/individual-earnings-tax-info.cfm",
+        "finding": "1% on residents regardless of employer location and on employees of businesses located or working in the city; part-year residents liable for wages earned while living or working in the city by the E-1 non-residency formula (260-day standard year, whole days outside only); E-1R for nonresidents' refunds verified by the employer; joint returns not permitted; no extensions. Forms E-1_2026.pdf, E-1R_2026.pdf (Rev 06/24 content), E-1CR_2026.pdf read. The forms are not dated by tax year; the same rules serve 2024-2026."
+      },
+      "notes": "Proposition E (2026-04-07) continued the 1% tax (secondary source). St. Louis also levies a 0.5% payroll expense tax that is employer-only and out of scope. St. Louis County and other Missouri cities have no income tax. Penalty and interest, and stock options not on the W-2, are not figured.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "testFile": "coverage/cases/local/MO.json"
     },
     {
       "id": "MO.earnings.net_profits",
@@ -40,12 +49,19 @@
       "category": "self_employment",
       "tier": "situational",
       "title": "1% tax on net profits of self-employed residents and of non-residents' business activity in Kansas City or St. Louis",
-      "form": "Kansas City RD-110; St. Louis Form P-1 / M-1",
+      "form": "St. Louis Form E-234 type E-2; Kansas City RD-110",
       "authority": "https://www.stlouis-mo.gov/government/departments/collector-of-revenue/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Schedule C and partnership income is not taxed; needs apportionment for non-residents.",
-      "verified": null
+      "status": "partial",
+      "testAnchor": "MO.2025.st_louis_resident_e234_net_profit",
+      "gap": "St. Louis E-234 (type E-2) is figured from Schedule C net profit: residents 100%, nonresidents by the Section B allocation percent they enter, the Section C-1 payroll expense tax credit from the P-10 amount entered, prepayments entered. Not figured: the Section B allocation itself (entered as a percent), partnership and corporation returns (E-3, E-4; a resident's partnership share), a part-year resident's split (figured by days lived in the city, an interpretation: the form has no part-year line), and the whole Kansas City RD-110 profits return (kcmo.gov unreadable).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234-Instructions_2026.pdf",
+        "finding": "Every resident or nonresident individual conducting business including self-employment in the city files E-234; a city resident with a business outside the city is subject to the tax; resident businesses cannot allocate (100%); nonresident businesses within and without the city allocate by property, receipts and wages; line 10 = 1% of line 9, no tax under $1; payroll expense tax credit = lesser of 20% of P-10 tax and 25% of line 10; whole dollars."
+      },
+      "engineFile": "src/local-rules/mo-earnings.ts",
+      "engineAnchor": "function computeStLouisProfits(",
+      "testFile": "coverage/cases/local/MO.json"
     }
   ]
 }

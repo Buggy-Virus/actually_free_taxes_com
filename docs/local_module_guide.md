@@ -62,7 +62,9 @@ lines of the state form. That classification of a payment is the only use of box
 
 Once a state has a local module, its state return no longer copies W-2 box 19, so a regime of that state that is not
 figured yet is registered with `passthroughModule` (`src/local-rules/passthrough.ts`): it claims the box 19 amounts its
-`claims(document)` picks (from the box 20 name), shows them as both the tax and the payment (net zero, the summary's
+`claims(document, ctx)` picks (from the box 20 name; WP-L3 passes the context too, so a passthrough can leave a blank
+box 20 to a figured regime of the same state that claims it from the residence or work answers), shows them as both the
+tax and the payment (net zero, the summary's
 local totals as before) and says why it is not figured. Replace it with the real module when the regime is done (Ohio municipal tax, Philadelphia and the
 Pennsylvania LST started as passthroughs). Michigan keeps one: Detroit is figured (`src/local-rules/mi-city.ts`) and
 the other cities' box 19 stays a passthrough, split by the box 20 name.
@@ -75,6 +77,40 @@ KRS 67.780), the module says so instead of passing box 19 through: the tax is th
 and the payment, with a note citing the law, and only what the employee can actually file is figured (Kentucky: the
 refund application for days worked outside the district, `src/local-rules/ky-occupational.ts`). The registry entry is
 `implemented`, not `passthrough`: the result is the rule, not a placeholder.
+
+WP-L3 reuses the pattern:
+
+- Alabama occupational taxes (`src/local-rules/al-occupational.ts`): every Alabama box 19 amount is final, with the
+  two things an employee can file figured from rows: the city's refund request for time worked outside the city, and
+  the city's individual return when the employer did not withhold (gross pay times the percent in the city times a
+  typed rate).
+- Flat amounts per month or week (Colorado occupational privilege taxes, West Virginia city service fees):
+  `employerWithheldFlatFeeModule` (`src/local-rules/employer-withheld-flat-fee.ts`) takes the regime, the years with
+  any known self-employed amount per city, the period (`'month'` or `'week'`), the notes and the panel texts, and
+  builds a module that claims every box 19 amount of the state, figures a self-employed person's fee (periods times
+  the amount, less amounts paid) and, when the cities take employee refund claims, a typed refund of a fee withheld in
+  error. Use it only for a state where no locality taxes income, since it claims all of the state's box 19.
+- A module that adds the first local module of a state takes over that state's box 19 for good: add the state to
+  `src/tests/test-local-withholding-claims.ts` with W-2s whose box 20 names each regime, a blank box 20, and a
+  nonresident.
+
+## Patterns added in WP-L3
+
+- One locality list for several modules of a state: the Primary State and residency panels offer the union of the
+  state's modules' `localities` (`localitiesOf` in `src/local-rules/index.ts`), so modules that share residence
+  answers export one list and the others use it (Oregon: `OR_LOCALITIES` in `src/local-rules/or-portland-area.ts`, with `METRO_LOCALITIES` and
+  `MULTNOMAH_LOCALITIES` for the Metro SHS and Multnomah PFA tests). A module with no residence test (transit
+  self-employment tax, Portland business taxes) sets `localities: []` and reads the shared lists.
+- Two regimes on one form: Metro SHS and Multnomah PFA share one `figure()` (resident lines 1-5, the Schedule INC
+  nonresident and part-year lines, then the rate lines) and differ in their year rules and tiers; each is its own
+  module and return.
+- A prompt instead of silence: when the inputs make a regime likely (a Portland-area resident with self-employment
+  earnings, a Portland or Multnomah resident with a Schedule C) but its panel is empty, `applies` returns
+  `{ notFigured }` with what to enter; rows that answer "none" return `false`. Do this only where the regime is likely;
+  Kansas intangibles (most counties levy 0%) shows no prompt.
+- Typed rates, partial status: where no official table can be loaded (Alabama city rates, Kansas intangibles rates
+  laid out in many columns in Form 200, West Virginia weekly fees), the panel asks for the rate with where to find it,
+  the registry entry is `partial`, and the gap says what the app does not check.
 
 ## Module shape
 

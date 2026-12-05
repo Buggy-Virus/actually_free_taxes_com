@@ -410,7 +410,7 @@
       "title": "Local income or wage taxes",
       "authority": "https://tax.colorado.gov",
       "status": "not_applicable",
-      "notes": "No Colorado locality taxes income. Denver, Aurora, Glendale, Greenwood Village and Sheridan levy flat monthly occupational privilege taxes (payroll fees, not income taxes); they are tracked as regime CO.opt in coverage/local/CO.json.",
+      "notes": "No Colorado locality taxes income. Denver, Glendale, Greenwood Village and Sheridan (Aurora until 2024) levy flat monthly occupational privilege taxes (payroll fees, not income taxes); W-2 box 19 for them is shown on the local return 'CO-occupational_privilege' (regime CO.opt, coverage/local/CO.json), not on the Colorado return.",
       "verified": null
     },
     {

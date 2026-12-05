@@ -10,14 +10,23 @@
       "title": "Metro Supportive Housing Services personal income tax: 1% of Metro taxable income above $125,000 single / $200,000 joint (2024-2025), $128,000 / $205,000 (2026, indexed from 2026)",
       "form": "MET-40 (full-year resident), MET-40-NP (part-year and non-resident), or combined SHS/PFA return on Portland Revenue Online",
       "authority": "https://www.portland.gov/revenue/personal-tax",
-      "status": "passthrough",
-      "byYear": { "2024": "passthrough", "2025": "passthrough", "2026": "passthrough" },
-      "engineFile": "src/state-rules/or.ts",
-      "engineAnchor": "label: 'OR local and transit taxes (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "No SHS logic: for Oregon residents whatever is in Box 19 (which mixes statewide transit tax, SHS and PFA withholding) becomes the liability; residents without SHS withholding owe $0 and Washington residents working in the Metro district get $0. Needs Metro residency or Metro-source income, Metro taxable income (Oregon taxable income, apportioned for non-residents), the year's threshold (only the excess is taxed), estimated payments ($5,000 threshold from 2026), and SHS withholding by type.",
-      "verified": { "date": "2026-11-22", "source": "https://www.portland.gov/revenue/personal-tax", "finding": "SHS 1%; thresholds $125,000/$200,000 for 2021-2025, $128,000/$205,000 for 2026 (indexed annually from 2026), $132,000/$211,000 for 2027; applies to residents, part-year residents and non-residents with Metro-source income." },
-      "notes": "Tier is situational because only filers above the threshold owe it."
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "engineAnchor": "lines['6'] = whole(lines['5'] * 0.01);",
+      "testAnchor": "OR.2025.metro_shs_resident_single_balance_due",
+      "gap": "Figured on its own return (OR-metro_shs): MET-40 for full-year residents (line 1 OR-40 line 19, the year's threshold, 1%, withholding under box 20 METRO, typed prepayments, exempt PERS / federal retirement, Schedule PTI modification and other-state credit); MET-40-NP with Schedule INC for part-year residents and nonresidents (29F from the Oregon return, the percentage, lines 31-38). Not figured: line 29M is the typed amount or, by default, the income of the days lived in Metro (by days, not by when each item was received) plus typed nonresident-period income, or for a nonresident the W-2 box 18 METRO wages; Schedule INC line 27 (PERS) and Schedule ASC are not figured (line 33 typed); the credit for taxes paid to another state is typed (the Revenue Division's policy computes it); penalties, interest and underpayment interest are not figured; 2026 carries the 2025 form with the 2026 thresholds (no 2026 form published).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/revenue/personal-tax",
+        "finding": "Threshold table: 2021-2025 $125,000 / $200,000, 2026 $128,000 / $205,000, 2027 $132,000 / $211,000; 1%; W-2 locality 'METRO'; estimated payments when tax >= $1,000 (2021-2025), $5,000 from 2026. Second source: 2025 Form MET-40 (Rev. 01/21/2026) line 4 '$125K for single; $200K for joint', line 6 'line 5 x 1%', and its instructions; 2024 Form MET-40 same lines. Both thresholds and the rate agree."
+      },
+      "notes": "Tier is situational because only filers above the threshold owe it.",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.multnomah_pfa.rate_and_threshold",
@@ -27,27 +36,47 @@
       "title": "Multnomah County Preschool for All personal income tax: 1.5% of county taxable income above $125,000 single / $200,000 joint, plus 1.5% above $250,000 / $400,000",
       "form": "MC-40 / MC-40-NP or combined SHS/PFA return on Portland Revenue Online",
       "authority": "https://www.portland.gov/revenue/personal-tax",
-      "status": "passthrough",
-      "byYear": { "2024": "passthrough", "2025": "passthrough", "2026": "passthrough" },
-      "engineFile": "src/state-rules/or.ts",
-      "engineAnchor": "label: 'OR local and transit taxes (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Same Box 19 passthrough as SHS. Needs Multnomah residency or county-source income, the two-tier rate, and non-resident apportionment. The page says the rate will increase by 0.8% in 2028 (outside the supported years).",
-      "verified": { "date": "2026-11-22", "source": "https://www.portland.gov/revenue/personal-tax", "finding": "PFA 1.5% over $125,000/$200,000 and additional 1.5% over $250,000/$400,000; no indexing stated; rate increase of 0.8% in 2028." }
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "engineAnchor": "lines['5b'] = Math.max(0, lines['5'] - (isJoint(ctx) ? 200000 : 125000));",
+      "testAnchor": "OR.2025.multnomah_pfa_resident_two_tiers",
+      "gap": "Figured on its own return (OR-multnomah_pfa): MC-40 / MC-40-NP with the same lines as the Metro return, two tiers (line 5a = line 5, line 5b = line 5 less $125,000 / $200,000, each 1.5%), withholding under box 20 MULT. Same limits as OR.metro_shs: Schedule INC line 29M by days or W-2 box 18 unless typed, PERS line 27 and Schedule ASC not figured, other-state credit typed, penalties and interest not figured; 2026 carries the 2025 form (no indexing stated for PFA). The 0.8% rate increase in 2028 is outside the supported years.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/revenue/2025mc40-instructions",
+        "finding": "2025 MC-40 instructions: line 4 $125,000 single / $200,000 joint; 'Line 5b ... line 5 minus $125,000 if filing single ... or line 5 minus $200,000 if filing married filing jointly, head of household, or qualifying surviving spouse'; lines 6 and 7 x 1.5%. Second source: personal tax page, '1.5% ... over $125,000 ... $200,000 ... and an additional 1.5% ... over $250,000 ... $400,000'; 2024 Form MC-40 lines 1-16 the same."
+      },
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.transit.self_employment",
       "regime": "OR.transit",
       "category": "self_employment",
       "tier": "situational",
-      "title": "TriMet (0.8237%) and Lane Transit District (about 0.8%) self-employment taxes on net earnings from self-employment for work in the district",
+      "title": "TriMet (0.8137% 2024, 0.8237% 2025) and Lane Transit District (0.79% 2024, 0.80% 2025) self-employment taxes on net earnings from self-employment for business in the district",
       "form": "Form OR-TM (TriMet) and OR-LTD, filed with Oregon DOR",
       "authority": "https://trimet.org/taxinfo/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Needs Schedule SE net earnings allocated to the TriMet or LTD district, the year's rate (TriMet rose by 0.01 point a year to 0.8237%), the $400 minimum-earnings rule, and the OR-TM / OR-LTD return.",
-      "verified": { "date": "2026-11-22", "source": "https://trimet.org/taxinfo/", "finding": "Current TriMet rate 0.8237% on wages (employer) and net self-employment earnings for services within the district; no year table shown." },
-      "notes": "The TriMet and LTD payroll taxes on wages are employer-only (out of scope). The 0.1% statewide transit tax withheld from employees is a state tax and belongs in coverage/states/OR.json payroll_contributions; its Box 19 reporting is part of why Box 19 passthrough is wrong."
+      "status": "partial",
+      "testAnchor": "OR.2025.trimet_self_employment_portland",
+      "gap": "Figured on the OR-transit_self_employment return: Form OR-TM / OR-LTD per person and district from a typed row (district, earnings of the businesses in the district or by default the person's Schedule SE line 3, the Schedule OR-TSE-AP percentage, prepayments), the $400 exclusion once per person, the year's rate, whole dollars. Not figured: Schedule OR-TSE-AP itself (the percentage is typed), the partnership return for its partners, penalties and interest. A Metro resident with self-employment earnings who has not answered gets a not-figured return asking for the district. 2026: no 2026 form is published; the 2025 forms are carried (TriMet's page gives 0.8237% for 2026; the LTD 2025 rate 0.0080 is carried unconfirmed).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-tran-se_500-406_2025.pdf",
+        "finding": "Publication OR-TRAN-SE (Rev. 10-27-25) rate table: TriMet 2025 0.008237, 2024 0.008137; LTD 2025 0.0080, 2024 0.0079. Second sources agree: 2025 Form OR-TM line 6 'Multiply the amount on line 5 by 0.008237', 2024 Form OR-TM 0.008137, 2025 Form OR-LTD 0.0080, 2024 Form OR-LTD 0.0079; TriMet tax page (Updated February 2026) 0.8237%."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-transit.ts",
+      "engineAnchor": "const l6 = whole(l5 * rules.rate[district]);",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.portland_business.net_income",
@@ -55,26 +84,74 @@
       "category": "self_employment",
       "tier": "situational",
       "title": "City of Portland Business License Tax (2.6%) and Multnomah County Business Income Tax (2.0%) on net income of sole proprietors, partners and residential rental owners doing business in the city or county",
-      "form": "Combined Portland/Multnomah business tax return",
+      "form": "Form SP (Business Tax Return for Individuals)",
       "authority": "https://www.portland.gov/revenue/business-tax",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed or flagged. Applies to Schedule C, E (rentals) and partnership income with gross receipts above the $50,000 filing threshold, after an owner's compensation deduction, apportioned to the city/county.",
-      "verified": null,
-      "notes": "Rates from earlier notes and Portland Revenue materials, not read this session."
+      "status": "partial",
+      "testAnchor": "OR.2025.portland_business_sole_proprietor",
+      "gap": "Figured on the OR-portland_business return when the filer says the business works in Portland or Multnomah County: Form SP lines 1-6 (typed sales, default all in both), 7 (Schedule C), 9 (less the deductible SE tax, other amounts typed), 10-12 typed, 11 Schedule E line 26 when rentals are included, the owner's compensation deduction (75%, the year's caps, one or two owners), apportionment, the typed NOL (75% limit), 2% / 2.6% with the $100 minimums, the gross receipts exemptions, prepayments. A Portland or Multnomah County resident with a Schedule C business who has not answered gets a not-figured return. Not figured: Schedule F (line 8), Form 4797 gains, non-business income allocation (lines 19 / 29), the DBI credit, heavy vehicle use tax, residential rental registration fee, the county's nine-unit rental exemption, the Metro SHS business income tax (not owed by sole proprietors), penalties and underpayment interest. 2026: no SP-2026; the 2025 caps carried with the city's $75,000 exemption threshold.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/revenue/sp2025instructions",
+        "finding": "SP-2025 instructions: owner's compensation 'up to 75% ... cannot exceed $158,500 per owner for Multnomah County' and '$160,500 per owner for the City of Portland'; line 23 x 2% and line 33 x 2.6%, 'The minimum amount of tax owed is $100'; gross receipts exemption under $50,000 (city) and $100,000 (county). SP-2024 instructions: caps $154,000 (county) and $156,000 (city), same rates and minimums. Business tax page: rates 2.6% and 2%; city exemption $50,000 through 2025, $75,000 for 2026, $100,000 from 2027; county $100,000."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-portland-business.ts",
+      "engineAnchor": "L[n(2)] = L[n(1)] > 0 ? -whole(Math.min(L[n(1)] * 0.75, j.ownerCompensationCap * owners)) : 0;",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.portland_arts_tax.flat_tax",
       "regime": "OR.portland_arts_tax",
       "category": "payroll_fee",
       "tier": "situational",
-      "title": "Portland Arts Education and Access Income Tax: flat $35 per Portland resident aged 18+ with at least $1,000 of income and household income above the federal poverty level",
+      "title": "Portland Arts Education and Access Income Tax: $35 per income-earning resident 18+ (2012-2025, household poverty exemption); from 2026 $50 per return ($100 married filing jointly) when Oregon taxable income after deductions exceeds $20,000 single / $40,000 joint",
       "form": "Arts Tax return on Portland Revenue Online",
-      "authority": "https://www.portland.gov/revenue/personal-tax",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed or flagged. Needs Portland residency, age, the $1,000 income test and the poverty-level exemption.",
-      "verified": { "date": "2026-11-22", "source": "https://www.portland.gov/revenue/personal-tax", "finding": "Residents 18 and older with income above the federal poverty level and $1,000 or more in income must file and pay; amount is on the separate Arts Tax page (not read)." }
+      "authority": "https://www.portland.gov/code/6/10",
+      "status": "partial",
+      "testAnchor": "OR.2025.arts_tax_joint_one_income_earner",
+      "gap": "Figured on the OR-portland_arts_tax return for anyone who lived in Portland more than 30 days. 2024-2025: $35 for the filer and the spouse on a joint return aged 18+ (date of birth; unknown taken as adult) with $1,000 or more of their own income, unless household income is at or below the HHS guideline; the per-person split (wages and self-employment by owner, other income to the filer) and the default household income (federal gross income plus untaxed Social Security) are approximations the filer can override by typing. Not figured: dependents 18+ with income (they file their own), the LIC-11.15 permanent exemption, penalties. 2026: Oregon taxable income (OR-40 line 19 or OR-40-P line 43 x line 35) less typed exempt income and the PCC 6.10.140 dependent deduction (2026 HHS step $5,680; half for joint returns, read as married filing jointly, head of household and qualifying surviving spouse) against $20,000 / $40,000.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/code/6/10",
+        "finding": "PCC 6.10.110 A ($35, 2012-2025, poverty-guideline household exemption) and B/D ($50; $100 married filing jointly; $20,000 / $40,000 thresholds for 2026). Second source: Arts Tax page and the September 18, 2026 news release give the same 2026 amounts and thresholds; the exemptions page gives the 2012-2025 '$1,000' and household poverty exemptions. HHS: 2024 $15,060 + $5,380, 2025 $15,650 + $5,500 (the 2025 computations page's 2024 column matches the 2024 page), 2026 step $5,680."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/or-arts-tax.ts",
+      "engineAnchor": "const exemptHousehold = householdIncome <= povertyLine;",
+      "testFile": "coverage/cases/local/OR.json"
+    },
+    {
+      "id": "OR.transit.statewide_withholding",
+      "regime": "OR.transit",
+      "category": "payroll_fee",
+      "tier": "situational",
+      "title": "Statewide transit tax (0.1% of wages) withheld by employers and other Oregon W-2 box 19 amounts not named Metro or Multnomah County",
+      "form": "Employer withholding (W-2 box 19); Form OR-STI for individuals not withheld",
+      "authority": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-Transit-Tax.aspx",
+      "status": "passthrough",
+      "byYear": {
+        "2024": "passthrough",
+        "2025": "passthrough",
+        "2026": "passthrough"
+      },
+      "engineFile": "src/local-rules/or-portland-area.ts",
+      "engineAnchor": "id: 'OR-transit_withholding',",
+      "testFile": "coverage/cases/local/OR.json",
+      "testAnchor": "OR.2025.transit_withholding_passthrough",
+      "gap": "Box 19 amounts whose box 20 names neither Metro nor Multnomah County are shown as tax and payment on the OR-transit_withholding return, as the Oregon return did before. The statewide transit tax is withheld by the employer and final for an employee (ORS 320.550); Form OR-STI (residents whose out-of-state employer did not withhold) is not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.oregon.gov/dor/programs/businesses/Pages/Statewide-Transit-Tax.aspx",
+        "finding": "'employers began withholding the tax (one-tenth of 1 percent or .001) from: Wages of Oregon residents (regardless of where the work is performed). Wages of nonresidents who perform services in Oregon'; 'Self-employment income is not subject to this tax'; Measure 120 did not pass (May 19, 2026): continue at .001."
+      }
     }
   ]
 }

@@ -1,0 +1,203 @@
+{
+  "jurisdiction": "AL",
+  "cases": [
+    {
+      "id": "AL.2025.occupational_withholding_final",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/individual%20return%20of%20occupation%20license%20fee.pdf",
+      "sourceNote": "City of Auburn Individual Occupation License Fee Return instructions: the individual return is filed only when the employer did NOT deduct the fee; the employer's withholding is the tax (City of Leeds/Avenu annual reconciliation is the employer's report for Birmingham). Birmingham 1% withheld 500.00 on 50,000: tax 500.00, nothing owed or refunded. (Form linked from the City of Auburn revenue page, auburnal.gov/revenue, on the city's static.auburnalabama.org host.)",
+      "covers": [
+        "AL.occupational.rates"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box5": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 50000,
+                "localTaxWithheld": 500,
+                "localityName": "BIRMINGHAM"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.AL-occupational.totalTax": 500,
+        "localReturnsCalc.AL-occupational.withholding": 500,
+        "localReturnsCalc.AL-occupational.refund": 0,
+        "localReturnsCalc.AL-occupational.amountOwed": 0
+      }
+    },
+    {
+      "id": "AL.2025.occupational_refund_time_outside",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/OCC-Refund-Request-Form.pdf",
+      "sourceNote": "City of Auburn Occupation License Fee Refund Request Form Section III: line 1 withheld 600.00; line 2 Auburn earnings 60,000 x 75% time worked in Auburn = 45,000; line 3 fee due 1% = 450.00; line 5 refund 600.00 - 450.00 = 150.00 (the module: 600.00 x 25% outside = 150.00). (Form linked from the City of Auburn revenue page, auburnal.gov/revenue, on the city's static.auburnalabama.org host.)",
+      "covers": [
+        "AL.occupational.rates"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box5": 60000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localTaxWithheld": 600,
+                "localityName": "AUBURN"
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "credits",
+            "itemKey": "al-occupational-refund",
+            "amount": 0,
+            "rows": [
+              {
+                "w2": 1,
+                "percentInCity": 75
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.AL-occupational.lines.J1-refund": 150,
+        "localReturnsCalc.AL-occupational.totalTax": 450,
+        "localReturnsCalc.AL-occupational.refund": 150
+      }
+    },
+    {
+      "id": "AL.2025.occupational_not_withheld_individual_return",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/individual%20return%20of%20occupation%20license%20fee.pdf",
+      "sourceNote": "City of Auburn Individual Occupation License Fee Return: line 1 gross compensation 42,000.00 (typed, before deductions); line 2 earned outside 0; line 3 42,000.00; line 4 x 1% = 420.00 owed (no employer withholding). Rate typed by the filer from the Auburn form. (Form linked from the City of Auburn revenue page, auburnal.gov/revenue, on the city's static.auburnalabama.org host.)",
+      "covers": [
+        "AL.occupational.rates"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box5": 40000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "credits",
+            "itemKey": "al-occupational-not-withheld",
+            "amount": 0,
+            "rows": [
+              {
+                "city": "Auburn",
+                "ratePercent": 1,
+                "grossCompensation": 42000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.AL-occupational.lines.R1-4": 420,
+        "localReturnsCalc.AL-occupational.totalTax": 420,
+        "localReturnsCalc.AL-occupational.withholding": 0,
+        "localReturnsCalc.AL-occupational.amountOwed": 420
+      }
+    },
+    {
+      "id": "AL.2025.occupational_not_withheld_from_w2_part_time_in_city",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/individual%20return%20of%20occupation%20license%20fee.pdf",
+      "sourceNote": "City of Auburn Individual Occupation License Fee Return schedule of compensation: column A gross 32,000.00 (W-2 box 5, no gross pay typed), column B 50% of time worked in Auburn, column C 16,000.00, column D 16,000.00; line 4 x 1% = 160.00. (Form linked from the City of Auburn revenue page, auburnal.gov/revenue, on the city's static.auburnalabama.org host.)",
+      "covers": [
+        "AL.occupational.rates"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box5": 32000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "credits",
+            "itemKey": "al-occupational-not-withheld",
+            "amount": 0,
+            "rows": [
+              {
+                "city": "Auburn",
+                "ratePercent": 1,
+                "w2": 1,
+                "percentInCity": 50
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.AL-occupational.lines.R1-1": 32000,
+        "localReturnsCalc.AL-occupational.lines.R1-2": 16000,
+        "localReturnsCalc.AL-occupational.lines.R1-4": 160,
+        "localReturnsCalc.AL-occupational.amountOwed": 160
+      }
+    }
+  ]
+}
