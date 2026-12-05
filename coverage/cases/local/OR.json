@@ -523,6 +523,154 @@
         "localReturnsCalc.OR-transit_self_employment.lines.LTD-T-6": 139,
         "localReturnsCalc.OR-transit_self_employment.amountOwed": 89
       }
+    },
+    {
+      "id": "OR.2025.arts_tax_joint_one_income_earner",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/code/6/10",
+      "sourceNote": "PCC 6.10.110 A: $35 on each income-earning resident 18 or older; household (LIC-11.10) of 2 with income 60,800 is over the 2025 HHS guideline for 2 (21,150). Taxpayer income 60,000 -> $35; spouse income 800 is under the $1,000 exemption (Arts Tax exemptions page, 2012-2025) -> 0. Tax 35.",
+      "covers": [
+        "OR.portland_arts_tax.flat_tax"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "taxpayer": {
+          "dateOfBirth": "1980-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1982-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          },
+          {
+            "box1": 800,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 800,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_arts_tax.lines.poverty-guideline": 21150,
+        "localReturnsCalc.OR-portland_arts_tax.lines.T-tax": 35,
+        "localReturnsCalc.OR-portland_arts_tax.lines.S-tax": 0,
+        "localReturnsCalc.OR-portland_arts_tax.totalTax": 35
+      }
+    },
+    {
+      "id": "OR.2024.arts_tax_household_poverty_exemption",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/policies/licensing-and-income-taxes/arts-education-and-access-income-tax/lic-1110-household",
+      "sourceNote": "LIC-11.10 A: residents of a household at or below the HHS poverty guideline owe no tax. Household of 1, income 14,000, 2024 guideline (48 states) 15,060 (aspe.hhs.gov 2024 computations): exempt, tax 0.",
+      "covers": [
+        "OR.portland_arts_tax.flat_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_WASHINGTON_CLACKAMAS",
+        "w2s": [
+          {
+            "box1": 14000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 14000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_arts_tax.lines.poverty-guideline": 15060,
+        "localReturnsCalc.OR-portland_arts_tax.totalTax": 0
+      }
+    },
+    {
+      "id": "OR.2026.arts_tax_joint_over_threshold",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/code/6/10",
+      "sourceNote": "PCC 6.10.110 B and D.1 (2026): married filing jointly, Oregon taxable income (OR-40 line 19 of this return) 77,737 over 40,000 -> $100.",
+      "covers": [
+        "OR.portland_arts_tax.flat_tax"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 90000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_arts_tax.lines.threshold": 40000,
+        "localReturnsCalc.OR-portland_arts_tax.totalTax": 100,
+        "localReturnsCalc.OR-portland_arts_tax.amountOwed": 100
+      }
+    },
+    {
+      "id": "OR.2026.arts_tax_single_under_threshold",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/arts-tax",
+      "sourceNote": "Arts Tax page (2026): no tax if Oregon taxable income is at or below $20,000 single. OR-40 line 19 of this return 17,597 -> 0.",
+      "covers": [
+        "OR.portland_arts_tax.flat_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 21000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 21000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_arts_tax.lines.threshold": 20000,
+        "localReturnsCalc.OR-portland_arts_tax.totalTax": 0
+      }
     }
   ]
 }

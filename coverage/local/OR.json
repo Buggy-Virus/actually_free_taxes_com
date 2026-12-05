@@ -97,17 +97,25 @@
       "regime": "OR.portland_arts_tax",
       "category": "payroll_fee",
       "tier": "situational",
-      "title": "Portland Arts Education and Access Income Tax: flat $35 per Portland resident aged 18+ with at least $1,000 of income and household income above the federal poverty level",
+      "title": "Portland Arts Education and Access Income Tax: $35 per income-earning resident 18+ (2012-2025, household poverty exemption); from 2026 $50 per return ($100 married filing jointly) when Oregon taxable income after deductions exceeds $20,000 single / $40,000 joint",
       "form": "Arts Tax return on Portland Revenue Online",
-      "authority": "https://www.portland.gov/revenue/personal-tax",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed or flagged. Needs Portland residency, age, the $1,000 income test and the poverty-level exemption.",
+      "authority": "https://www.portland.gov/code/6/10",
+      "status": "partial",
+      "testAnchor": "OR.2025.arts_tax_joint_one_income_earner",
+      "gap": "Figured on the OR-portland_arts_tax return for anyone who lived in Portland more than 30 days. 2024-2025: $35 for the filer and the spouse on a joint return aged 18+ (date of birth; unknown taken as adult) with $1,000 or more of their own income, unless household income is at or below the HHS guideline; the per-person split (wages and self-employment by owner, other income to the filer) and the default household income (federal gross income plus untaxed Social Security) are approximations the filer can override by typing. Not figured: dependents 18+ with income (they file their own), the LIC-11.15 permanent exemption, penalties. 2026: Oregon taxable income (OR-40 line 19 or OR-40-P line 43 x line 35) less typed exempt income and the PCC 6.10.140 dependent deduction (2026 HHS step $5,680; half for joint returns, read as married filing jointly, head of household and qualifying surviving spouse) against $20,000 / $40,000.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.portland.gov/revenue/personal-tax",
-        "finding": "Residents 18 and older with income above the federal poverty level and $1,000 or more in income must file and pay; amount is on the separate Arts Tax page (not read)."
-      }
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/code/6/10",
+        "finding": "PCC 6.10.110 A ($35, 2012-2025, poverty-guideline household exemption) and B/D ($50; $100 married filing jointly; $20,000 / $40,000 thresholds for 2026). Second source: Arts Tax page and the September 18, 2026 news release give the same 2026 amounts and thresholds; the exemptions page gives the 2012-2025 '$1,000' and household poverty exemptions. HHS: 2024 $15,060 + $5,380, 2025 $15,650 + $5,500 (the 2025 computations page's 2024 column matches the 2024 page), 2026 step $5,680."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/or-arts-tax.ts",
+      "engineAnchor": "const exemptHousehold = householdIncome <= povertyLine;",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.transit.statewide_withholding",

@@ -21,6 +21,7 @@ import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
 import { OH_MUNICIPAL, OH_MUNICIPAL_TABLE, OH_MUNICIPAL_WORK } from './oh-municipal.js';
 import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
 import { OR_METRO_SHS, OR_MULTNOMAH_PFA, OR_TRANSIT_WITHHOLDING } from './or-portland-area.js';
+import { OR_PORTLAND_ARTS_TAX } from './or-arts-tax.js';
 import { OR_TRANSIT_SELF_EMPLOYMENT } from './or-transit.js';
 import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
 import { PA_LST, PA_LST_TABLE } from './pa-lst.js';
@@ -54,6 +55,7 @@ const LOCAL_MODULES: LocalModule[] = [
   OR_MULTNOMAH_PFA as LocalModule,
   OR_TRANSIT_WITHHOLDING,
   OR_TRANSIT_SELF_EMPLOYMENT as LocalModule,
+  OR_PORTLAND_ARTS_TAX as LocalModule,
   PA_ACT32_EIT as LocalModule,
   PA_PHILADELPHIA_WAGE,
   PA_PHILADELPHIA_NPT,
