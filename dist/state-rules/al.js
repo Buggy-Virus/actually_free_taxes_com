@@ -426,7 +426,7 @@ function computeAl(ctx, rules) {
     if (exemptRet > 0)
         notes.push(`$${dollars(exemptRet)} of retirement income marked exempt in Alabama is left out of income (Schedule RS Part I).`);
     if (localWithholding(ctx) > 0)
-        notes.push('Municipal and county occupational tax (W-2 box 19) is shown as withheld and owed; it is not figured yet (WP-L3). It is an Alabama itemized deduction (Schedule A line 8).');
+        notes.push('Municipal and county occupational tax (W-2 box 19) is on its own local return; it is an Alabama itemized deduction (Schedule A line 8).');
     if (input.filingStatus === 'head_of_household' && (fed.dependentsCalc.people || []).some(p => p.hohQualifyingPerson && list.find(d => d.id === p.id)?.relationship === 'foster_child')) {
         notes.push('Head of Family: a foster child is not a qualifying person in Alabama; file as Single if no other person qualifies.');
     }
@@ -456,7 +456,6 @@ function computeAl(ctx, rules) {
         step('17', `Income tax (${tax.method === 'table' ? 'tax table' : 'over $100,000 worksheet'})`), step('18', 'Net tax after credits'),
         step('19', 'Additional taxes'), step('21', 'Total tax liability'), step('27', 'Total payments'), step('30', 'Amount you owe'), step('35', 'Refund'),
     ];
-    const localWh = localWithholding(ctx);
     return {
         filingStatus: status.code,
         filingStatusLabel: status.label,
@@ -475,7 +474,6 @@ function computeAl(ctx, rules) {
         creditedStates: osc.credited,
         // What another state's credit reads: Alabama AGI and the tax after Schedule OC credits other than this one.
         creditBase: { income: Math.max(0, agi), tax: L['17'] - ocOther },
-        localTax: localWh > 0 ? { liability: localWh, withheld: localWh, label: 'Alabama municipal / county occupational tax (W-2 box 19; not figured until WP-L3)' } : undefined,
     };
 }
 /**
@@ -720,8 +718,6 @@ export function computeAlNonresident(ctx, rules) {
     notes.push('No credit for taxes paid to other states on Form 40NR: a nonresident claims it on the home state\'s return.');
     if (L['5C'] > 0)
         notes.push('Act 2025-334 exempts the Alabama wages of a nonresident who worked in Alabama 30 or fewer days in the calendar year (ALDOR withholding booklet, January 2026). The app does not count days: if it applies, do not tag those wages to Alabama.');
-    if (localWithholding(ctx) > 0)
-        notes.push('Municipal and county occupational tax (W-2 box 19) is shown as withheld and owed; it is not figured yet (WP-L3).');
     rules.provisional.forEach(n => notes.push(n));
     const credits = [
         { id: 'schedule_oc', line: '20', label: 'Schedule OC credits', amount: L['OC-other'], refundable: false },
@@ -742,7 +738,6 @@ export function computeAlNonresident(ctx, rules) {
         step('18', 'Taxable income'), step('19', `Income tax (${tax.method === 'table' ? 'tax table' : 'over $100,000 worksheet'})`), step('20', 'Net tax due Alabama'),
         step('26', 'Total payments'), step('29', 'Amount you owe'), step('33', 'Refund'),
     ];
-    const localWh = localWithholding(ctx);
     return {
         filingStatus: status.code,
         filingStatusLabel: status.label,
@@ -760,7 +755,6 @@ export function computeAlNonresident(ctx, rules) {
         notes,
         // What another state's credit reads: Alabama-source AGI (line 12 Column C) and the net tax due Alabama.
         creditBase: { income: Math.max(0, L['12C']), tax: L['20'] },
-        localTax: localWh > 0 ? { liability: localWh, withheld: localWh, label: 'Alabama municipal / county occupational tax (W-2 box 19; not figured until WP-L3)' } : undefined,
     };
 }
 const PANELS = [

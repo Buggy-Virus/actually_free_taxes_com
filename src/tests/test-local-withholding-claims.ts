@@ -190,6 +190,15 @@ async function main(): Promise<void> {
   assert.strictEqual(iaMovedIn.lines['19-rate-percent'], 3);
   console.log(`✓ IA: surtax only when living in Iowa on December 31 (moved in: ${iaMovedIn.lines['19']} on line 18 ${iaMovedIn.lines['18']})`);
 
+  // ---- Alabama (WP-L3): city occupational taxes, one regime; the employer's withholding is final.
+  checkClaims('AL, Birmingham on one W-2 and Bessemer and Fairfield on another (a nonresident of Alabama)', {
+    year: 2025, residentState: 'GA',
+    w2s: [
+      w2With('AL', 40000, [{ localityName: 'BIRMINGHAM', localTaxWithheld: 400 }]),
+      w2With('AL', 20000, [{ localityName: 'BESSEMER', localTaxWithheld: 150 }, { localityName: 'FAIRFIELD', localTaxWithheld: 50 }]),
+    ],
+  }, 'AL', { 'AL-occupational': 600 });
+
   console.log('\nLocal withholding claims checked.');
 }
 

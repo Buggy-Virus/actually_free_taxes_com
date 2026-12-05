@@ -1,3 +1,4 @@
+import { AL_OCCUPATIONAL } from './al-occupational.js';
 import { IA_SURTAXES, IA_SURTAX_TABLE } from './ia-surtaxes.js';
 import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { KY_OCCUPATIONAL } from './ky-occupational.js';
@@ -24,6 +25,7 @@ const LOCAL_MODULES = [
     NY_YONKERS_RESIDENT,
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
+    AL_OCCUPATIONAL,
     IN_COUNTY,
     IA_SURTAXES,
     KY_OCCUPATIONAL,

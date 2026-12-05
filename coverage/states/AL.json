@@ -357,11 +357,15 @@
       "category": "local_income_taxes",
       "title": "Municipal and county occupational taxes",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "passthrough",
-      "engineAnchor": "localTax: localWh > 0 ? { liability: localWh, withheld: localWh",
-      "gap": "Municipal and county occupational taxes are not figured (WP-L3): W-2 box 19 is shown as both withheld and owed. Box 19 is deducted on Alabama Schedule A line 8.",
+      "status": "partial",
+      "engineAnchor": "id: 'AL-occupational',",
+      "gap": "Occupational taxes are a local return (coverage/local/AL.json): box 19 is final employer withholding with the city's refund request for time worked outside; the individual return when the employer did not withhold uses a rate the filer types. Form 40 no longer carries box 19; box 19 is still deducted on Alabama Schedule A line 8.",
       "verified": null,
-      "engineFile": "src/state-rules/al.ts"
+      "engineFile": "src/local-rules/al-occupational.ts",
+      "form": "Filed with the cities, not on Form 40",
+      "testFile": "coverage/cases/local/AL.json",
+      "testAnchor": "AL.2025.occupational_withholding_final",
+      "notes": "Regime detail is in coverage/local/AL.json."
     },
     {
       "id": "AL.withholding_payments",
