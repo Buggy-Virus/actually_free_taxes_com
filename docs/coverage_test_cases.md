@@ -12,14 +12,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
 | States + DC | 2440 | 22 | 181 | 402 | 1835 | 265 | 16 |
-| Local | 134 | 0 | 19 | 5 | 110 | 8 | 0 |
-| All | 2987 | 22 | 338 | 449 | 2178 | 389 | 25 |
+| Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
+| All | 3028 | 22 | 338 | 449 | 2219 | 390 | 25 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 898 | 6 | 112 | 196 | 584 |
-| 2025 | 1543 | 8 | 190 | 208 | 1137 |
-| 2026 | 546 | 8 | 36 | 45 | 457 |
+| 2024 | 904 | 6 | 112 | 196 | 590 |
+| 2025 | 1574 | 8 | 190 | 208 | 1168 |
+| 2026 | 550 | 8 | 36 | 45 | 461 |
 
 ## By jurisdiction
 
@@ -99,18 +99,18 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
 | Michigan city income taxes `MI.city` | 9 | 0 | 0 | 0 | 9 | 0 | 0 |
-| Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 5 | 0 | 0 | 0 | 5 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Alabama municipal and county occupational license taxes `AL.occupational` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Iowa school district income surtax and emergency medical services surtax `IA.surtaxes` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Kansas local intangibles tax `KS.intangibles` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Metro Supportive Housing Services personal income tax `OR.metro_shs` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Multnomah County Preschool for All personal income tax `OR.multnomah_pfa` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| TriMet and Lane Transit District self-employment taxes `OR.transit` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners `OR.portland_business` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Portland Arts Education and Access Income Tax `OR.portland_arts_tax` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
+| Iowa school district income surtax and emergency medical services surtax `IA.surtaxes` | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
+| Kansas local intangibles tax `KS.intangibles` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
+| Metro Supportive Housing Services personal income tax `OR.metro_shs` | 6 | 0 | 0 | 0 | 6 | 0 | 0 |
+| Multnomah County Preschool for All personal income tax `OR.multnomah_pfa` | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
+| TriMet and Lane Transit District self-employment taxes `OR.transit` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
+| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners `OR.portland_business` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
+| Portland Arts Education and Access Income Tax `OR.portland_arts_tax` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
+| Colorado municipal occupational privilege taxes `CO.opt` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
+| West Virginia municipal city service fees `WV.city_service_fee` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 
 ## 1. Implemented entries with no case (25)
 
@@ -144,7 +144,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (238)
+## 2. Implemented entries whose only cases are hand calculations (239)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -384,12 +384,13 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WI.other_lines` | Sales and use tax on out-of-state purchases, donations, IRA/HSA penalties | `WI.2024.use_tax_donations`, `WI.2025.use_tax_donations`, `WI.2026.use_tax_donations` |
 | `IN.county.withholding` | County tax withheld (W-2 box 19 of Indiana W-2s) on Schedule 5 line 2 / Schedule F line 2 / IT-40RNR line 8, against the county tax | `IN.2025.ct40_marion_single` |
 | `KY.occupational.rates` | Occupational license tax on wages of the work-location city, county and school board, withheld by the employer; the withholding is final for employees | `KY.2025.occupational_withholding_final`, `KY.2025.occupational_refund_one_district_of_three`, `KY.2025.occupational_ohio_resident_working_in_kentucky`, `KY.2024.occupational_withholding_final` |
+| `MO.earnings.st_louis` | City of St. Louis earnings tax: 1% of earned income of residents and of non-residents for work performed in the city | `MO.2025.st_louis_resident_e1_balance_due`, `MO.2025.st_louis_nonresident_e1r_refund`, `MO.2025.st_louis_resident_e1cr_credit` |
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 box 19 when box 20 does not name Yonkers) on IT-201 line 73 / IT-203 line 63 | `NY.2024.nyc_rate_schedule_single`, `NY.2025.nyc_part_year_nys_it203`, `NY.2024.nyc_withheld_not_city_resident` |
 | `OH.school_district.rates_and_base` | School district income tax (SD 100) by district of residence: 210 taxing districts in 2025 (212 in 2024, 214 in 2026), 0.25% to 2.0%; traditional base (MAGI less exemptions) or earned income base (wages and net earnings from self-employment, limited by MAGI); $50 senior citizen credit per district | `OH.2025.sd100_traditional_big_walnut`, `OH.2025.sd100_earned_income_senior_with_city_tax`, `OH.2025.booklet_hannah_part_year_traditional`, `OH.2025.sd_not_answered`, `OH.2024.sd100_line_numbers_2024`, `OH.2025.bowling_green_before_change`, `OH.2026.bowling_green_rate_change` |
 | `PA.philadelphia_wage.rates` | Philadelphia Wage / Earnings Tax on compensation: residents on all compensation, nonresidents on compensation for work in Philadelphia, at the rates of each half year (the rate changes each July 1) | `PA.2025.philadelphia_wage_tax_credit`, `PA.2025.philadelphia_resident_earnings_tax`, `PA.2026.philadelphia_resident_2026_rates`, `PA.2024.philadelphia_nonresident_refund_outside_days`, `PA.2025.philadelphia_part_year_resident` |
 | `PA.philadelphia_wage.income_based_rate` | Income-based Wage, Earnings and Net Profits Tax rate of 1.5% for people approved for PA tax forgiveness (PA-40 Schedule SP) | `PA.2025.philadelphia_income_based_rate` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (15)
+## 3. Year-sensitive entries with no case for a year they mark implemented (17)
 
 `--strict-cases` fails on this list.
 
@@ -399,10 +400,12 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025 | 2024 |
 | `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025 | 2024 |
 | `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025 | 2024 |
+| `IA.surtaxes.ems` | Emergency medical services income surtax (1 percent) in Appanoose, Pocahontas, Shelby and Winnebago counties (2024) and also Cass and Sac (2025), included in the Form 41-027 rate | 2024, 2025 | 2024 |
 | `KY.occupational.rates` | Occupational license tax on wages of the work-location city, county and school board, withheld by the employer; the withholding is final for employees | 2024, 2025, 2026 | 2026 |
 | `MD.county.applies_to_all_residents` | Local tax is owed by every Maryland resident with Maryland taxable income, whether or not the W-2 shows local wages or withholding | 2024, 2025 | 2024 |
 | `MD.county.nonresident_special_tax` | Special nonresident tax of 2.25% on Maryland-source income of nonresidents, in place of county tax | 2024, 2025 | 2024 |
 | `MD.county.part_year` | County of residence on December 31 determines the rate; part-year residents and movers between counties | 2024, 2025 | 2024 |
+| `MO.earnings.st_louis` | City of St. Louis earnings tax: 1% of earned income of residents and of non-residents for work performed in the city | 2024, 2025, 2026 | 2024, 2026 |
 | `NY.nyc_resident.residency_detection` | Who owes NYC resident tax: full-year and part-year New York City residents, from the residency inputs (never W-2 box 20) | 2024, 2025 | 2025 |
 | `NY.nyc_resident.household_credit` | NYC household credit (IT-201 line 48, tables 4-6; IT-360.1 line 49 prorated by months) | 2024, 2025 | 2024 |
 | `NY.nyc_resident.other_credits` | NYC earned income credit (IT-215 Worksheet C), NYC income tax elimination credit (IT-270, 2025 on), NYC child and dependent care credit | 2024, 2025 | 2024 |
