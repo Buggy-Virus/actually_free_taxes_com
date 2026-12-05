@@ -1,0 +1,144 @@
+/**
+ * WP-L2: in a state with several local regimes, every W-2 box 19 amount is claimed by exactly one of them.
+ *
+ * A state with local modules gets no box 19 passthrough on its state return, so its modules together must count each
+ * box 19 amount once: as a withholding payment on a figured local return, or named in a not-figured one. W-2 box 20
+ * only says which local tax a box 19 amount paid. Each scenario lists the box 19 amounts and checks that the local
+ * returns' withholding adds up to them, that no return counts another regime's amount, and that the state return no
+ * longer copies box 19.
+ */
+import assert from 'assert';
+import { calculateTaxes } from '../tax-engine.js';
+import { loadAllLocalTables } from '../local-rules/tables.js';
+import type { LocalReturnCalculation, StatePanelItem, TaxCalculationSummary } from '../types.js';
+import { makeState, StateOverrides } from './helpers.js';
+
+interface Box19Line { localityName: string; localTaxWithheld: number }
+
+/** One W-2 with several state lines of `state`, one per box 19 amount (box 16 on the first only). */
+function w2With(state: string, wages: number, lines: Box19Line[], owner?: 'taxpayer' | 'spouse') {
+  return {
+    box1: wages,
+    ...(owner ? { owner } : {}),
+    states: lines.map((l, i) => ({ state, stateWages: i === 0 ? wages : 0, stateTaxWithheld: 0, localWages: wages, localTaxWithheld: l.localTaxWithheld, localityName: l.localityName })),
+  };
+}
+
+const panel = (state: string, itemKey: string, rows: Record<string, unknown>[], id: number): StatePanelItem =>
+  ({ id, state, section: 'credits', itemKey, amount: 0, rows });
+
+/** The local returns of `state` and the box 19 each one counts as withholding. */
+function claimsOf(res: TaxCalculationSummary, state: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  res.localReturnsCalc.filter(l => l.state === state).forEach((l: LocalReturnCalculation) => { out[l.id] = l.withholding; });
+  return out;
+}
+
+function checkClaims(label: string, overrides: StateOverrides, state: string, expected: Record<string, number>): TaxCalculationSummary {
+  const res = calculateTaxes(makeState(overrides));
+  const claims = claimsOf(res, state);
+  const box19 = (overrides.w2s || []).reduce((s, w) => s + (w.states || []).filter(x => x.state === state).reduce((t, x) => t + (Number(x.localTaxWithheld) || 0), 0), 0);
+  Object.entries(expected).forEach(([id, amount]) => assert.strictEqual(claims[id] || 0, amount, `${label}: ${id} claims ${claims[id] || 0}, expected ${amount}`));
+  const total = Object.values(claims).reduce((s, v) => s + v, 0);
+  assert.strictEqual(Math.round(total * 100) / 100, box19, `${label}: local returns claim ${total} of ${box19} box 19`);
+  const sr = res.stateReturnsCalc.find(s => s.state === state);
+  assert.ok(sr && sr.localTaxLiability === 0, `${label}: the ${state} return no longer copies box 19`);
+  console.log(`✓ ${label}: ${Object.entries(claims).map(([id, v]) => `${id} ${v}`).join(', ')} = box 19 ${box19}`);
+  return res;
+}
+
+async function main(): Promise<void> {
+  await loadAllLocalTables();
+
+  // ---- Pennsylvania: Act 32 EIT, Philadelphia Wage Tax, local services tax.
+  checkClaims('PA, Bethel Park resident working in Philadelphia', {
+    year: 2025, residentState: 'PA', residentLocality: '730201',
+    w2s: [
+      w2With('PA', 70000, [{ localityName: 'PHILADELPHIA', localTaxWithheld: 2401 }, { localityName: 'LST', localTaxWithheld: 52 }]),
+      w2With('PA', 10000, [{ localityName: 'BETHEL PARK', localTaxWithheld: 150 }]),
+    ],
+    statePanels: [panel('PA', 'pa-philadelphia-work', [{ w2: 1, workdays: 250, daysOutside: 0 }], 1)],
+  }, 'PA', { 'PA-philadelphia_wage': 2401, 'PA-lst': 52, 'PA-act32_eit': 150 });
+
+  checkClaims('PA, Philadelphia resident', {
+    year: 2025, residentState: 'PA', residentLocality: '510101',
+    w2s: [w2With('PA', 63000, [{ localityName: 'PHILA', localTaxWithheld: 2360 }, { localityName: 'EMST', localTaxWithheld: 52 }, { localityName: 'UPPER DARBY', localTaxWithheld: 100 }])],
+  }, 'PA', { 'PA-philadelphia_wage': 2360, 'PA-lst': 52, 'PA-act32_eit': 100 });
+
+  // Philadelphia withholding of a nonresident who has not said where the W-2's work was: a not-figured return that
+  // names the amount, never a silent zero, and nobody else counts it.
+  const unanswered = calculateTaxes(makeState({
+    year: 2025, residentState: 'PA', residentLocality: '730201',
+    w2s: [w2With('PA', 70000, [{ localityName: 'PHILADELPHIA', localTaxWithheld: 2401 }])],
+  }));
+  const phila = unanswered.localReturnsCalc.find(l => l.id === 'PA-philadelphia_wage')!;
+  assert.strictEqual(phila.supported, false);
+  assert.ok((phila.unsupportedReason || '').includes('$2,401'), 'the not-figured Philadelphia return names the withholding');
+  assert.strictEqual(unanswered.localReturnsCalc.reduce((s, l) => s + l.withholding, 0), 0);
+  console.log('✓ PA: Philadelphia withholding without a work answer is named on a not-figured return');
+
+  // ---- Ohio: municipal tax of the residence city and of work cities (school district tax has its own test cases).
+  checkClaims('OH, Kent resident working in Akron with a second job in Kent', {
+    year: 2025, residentState: 'OH', residentLocality: '6705',
+    w2s: [
+      w2With('OH', 60000, [{ localityName: 'AKRON', localTaxWithheld: 1500 }]),
+      w2With('OH', 12000, [{ localityName: 'KENT', localTaxWithheld: 270 }]),
+    ],
+    statePanels: [panel('OH', 'oh-municipal-work', [{ w2: 1, workCity: 'AKRON' }], 1)],
+  }, 'OH', { 'OH-municipal_work': 1500, 'OH-municipal': 270 });
+
+  checkClaims('OH, township resident working in Dublin', {
+    year: 2025, residentState: 'OH', residentLocality: 'OTHER',
+    w2s: [w2With('OH', 80000, [{ localityName: 'DUBLIN', localTaxWithheld: 1600 }])],
+  }, 'OH', { 'OH-municipal_work': 1600 });
+
+  // The city lived in not answered: box 19 cannot be split between residence and work cities, so the residence-city
+  // return is not figured and names all of it; the work-city return does not count it.
+  const ohUnanswered = calculateTaxes(makeState({
+    year: 2025, residentState: 'OH',
+    w2s: [w2With('OH', 70000, [{ localityName: 'COLUMBUS', localTaxWithheld: 1400 }])],
+  }));
+  const ohCity = ohUnanswered.localReturnsCalc.find(l => l.id === 'OH-municipal')!;
+  assert.strictEqual(ohCity.supported, false);
+  assert.ok((ohCity.unsupportedReason || '').includes('$1,400'), 'the not-figured Ohio municipal return names the withholding');
+  assert.ok(!ohUnanswered.localReturnsCalc.some(l => l.id === 'OH-municipal_work'));
+  console.log('✓ OH: municipal withholding without a residence city is named on a not-figured return');
+
+  // ---- Michigan: the Detroit return and the other cities' passthrough.
+  checkClaims('MI, Detroit resident with a second job in Grand Rapids', {
+    year: 2025, residentState: 'MI', residentLocality: 'DETROIT',
+    w2s: [
+      w2With('MI', 60000, [{ localityName: 'DETROIT', localTaxWithheld: 1400 }]),
+      w2With('MI', 20000, [{ localityName: 'GRAND RAPIDS', localTaxWithheld: 150 }]),
+    ],
+  }, 'MI', { 'MI-detroit': 1400, 'MI-city': 150 });
+
+  checkClaims('MI, Lansing resident working in Detroit', {
+    year: 2025, residentState: 'MI', residentLocality: 'OTHER',
+    w2s: [w2With('MI', 50000, [{ localityName: 'CITY OF DETROIT', localTaxWithheld: 600 }, { localityName: 'LANSING', localTaxWithheld: 500 }])],
+  }, 'MI', { 'MI-detroit': 600, 'MI-city': 500 });
+
+  const miUnanswered = calculateTaxes(makeState({
+    year: 2025, residentState: 'MI',
+    w2s: [w2With('MI', 60000, [{ localityName: 'DETROIT', localTaxWithheld: 1400 }, { localityName: 'FLINT', localTaxWithheld: 300 }])],
+  }));
+  const detroit = miUnanswered.localReturnsCalc.find(l => l.id === 'MI-detroit')!;
+  assert.strictEqual(detroit.supported, false);
+  assert.ok((detroit.unsupportedReason || '').includes('$1,400'), 'the not-figured Detroit return names the withholding');
+  assert.strictEqual(miUnanswered.localReturnsCalc.find(l => l.id === 'MI-city')!.withholding, 300);
+  console.log('✓ MI: Detroit withholding without a city of residence is named on a not-figured return; other cities keep theirs');
+
+  // ---- Kentucky: occupational license taxes (one regime; the employer's withholding is final).
+  checkClaims('KY, city, county and school board on one W-2 and Louisville on another', {
+    year: 2025, residentState: 'KY',
+    w2s: [
+      w2With('KY', 60000, [{ localityName: 'BOWLING GREEN', localTaxWithheld: 600 }, { localityName: 'WARREN CO', localTaxWithheld: 300 }, { localityName: 'WARREN CO SCHOOL', localTaxWithheld: 150 }]),
+      w2With('KY', 20000, [{ localityName: 'LOUISVILLE METRO', localTaxWithheld: 440 }]),
+    ],
+    statePanels: [panel('KY', 'ky-occupational-refund', [{ w2: 2, workdays: 200, daysOutside: 20 }], 1)],
+  }, 'KY', { 'KY-occupational': 1490 });
+
+  console.log('\nLocal withholding claims checked.');
+}
+
+main().catch(e => { console.error(e); process.exit(1); });

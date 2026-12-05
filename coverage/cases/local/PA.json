@@ -102,7 +102,7 @@
    "year": 2025,
    "kind": "hand_calculation",
    "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
-   "sourceNote": "CLGS-32-1 line 12 instructions: \"You may use any wage tax paid to Philadelphia as a credit toward your local earned income tax liability\", never more than the tax. Bethel Park Boro / Bethel Park SD (PSD 730201), 2025 register 1.5%. W-2 70,000 for work in Philadelphia, Philadelphia wage tax withheld 2,401 (box 20 PHILADELPHIA), no EIT withheld. Line 9 = 1,050; line 12 = lesser of 2,401 and 1,050 = 1,050; balance 0. The Philadelphia wage tax is its own local return (not figured: box 19 copied as its tax and payment).",
+   "sourceNote": "CLGS-32-1 line 12 instructions: \"You may use any wage tax paid to Philadelphia as a credit toward your local earned income tax liability\", never more than the tax. Bethel Park Boro / Bethel Park SD (PSD 730201), 2025 register 1.5%. W-2 70,000 for work in Philadelphia, Philadelphia wage tax withheld 2,401 (box 20 PHILADELPHIA), no EIT withheld. Line 9 = 1,050; line 12 = lesser of 2,401 and 1,050 = 1,050; balance 0. The Philadelphia wage tax is its own local return (2025 Annual Reconciliation of Employee Earnings Tax, https://www.phila.gov/media/20260112134531/2025-fillable-Earnings-Tax-return-form.pdf): a nonresident of Philadelphia, all 250 workdays in the city (\"Philadelphia wage tax: work in Philadelphia\"). Compensation 70,000 split by calendar days: January to June 70,000 x 181/365 = 34,712, July to December 35,288. Line 12 = 34,712 x .0344 = 1,194; line 15 = 35,288 x .0343 = 1,210; line 16 = 2,404; line 17 withheld 2,401; line 18 balance due 3.",
    "covers": [
     "PA.act32_eit.resident_credit",
     "PA.philadelphia_wage.rates"
@@ -125,6 +125,22 @@
        }
       ]
      }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 250,
+        "daysOutside": 0
+       }
+      ]
+     }
     ]
    },
    "expect": {
@@ -133,8 +149,11 @@
     "localReturnsCalc.PA-act32_eit.lines.A-16": 0,
     "localReturnsCalc.PA-act32_eit.totalTax": 0,
     "localReturnsCalc.PA-act32_eit.refund": 0,
-    "localReturnsCalc.PA-philadelphia_wage.totalTax": 2401,
-    "localReturnsCalc.PA-philadelphia_wage.withholding": 2401
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 2404,
+    "localReturnsCalc.PA-philadelphia_wage.withholding": 2401,
+    "localReturnsCalc.PA-philadelphia_wage.amountOwed": 3,
+    "localReturnsCalc.PA-philadelphia_wage.lines.12": 1194,
+    "localReturnsCalc.PA-philadelphia_wage.lines.15": 1210
    }
   },
   {
@@ -441,8 +460,8 @@
    "jurisdiction": "PA",
    "year": 2025,
    "kind": "hand_calculation",
-   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
-   "sourceNote": "Local services tax withheld ($52, box 20 \"LST\") is its own local return, not figured: box 19 copied as its tax and payment, as the state return did before. The EIT return does not count it.",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "Local services tax withheld ($52, box 20 \"LST\") with no work place entered: the amount withheld is taken as the LST of that place (no exemption check), so the LST return shows $52 of tax and $52 withheld, nothing to refund. The EIT return does not count it.",
    "covers": [
     "PA.lst.flat_tax"
    ],
@@ -479,6 +498,1096 @@
     "localReturnsCalc.PA-lst.withholding": 52,
     "localReturnsCalc.PA-act32_eit.lines.A-10": 1800,
     "localReturnsCalc.PA-act32_eit.refund": 0
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_resident_earnings_tax",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20260112134531/2025-fillable-Earnings-Tax-return-form.pdf",
+   "sourceNote": "2025 EARN lines 1-20 for a Philadelphia resident all year (PSD 510101). W-2 box 1 60,000, box 5 63,000 (3,000 of 401(k) deferrals: \"Employee Pension Plan contributions (such as 401k contributions) are subject to Earnings Tax\", instructions page 1), so line 1 = 63,000, the highest compensation figure. Split by calendar days: January to June 63,000 x 181/365 = 31,241 (line 4), July to December 31,759 (line 7). Line 6 = 31,241 x .037500 = 1,172; line 9 = 31,759 x .037400 = 1,188; line 16 = 2,360; line 17 Wage Tax withheld 2,360; line 18 = 0.",
+   "covers": [
+    "PA.philadelphia_wage.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "w2s": [
+     {
+      "box1": 60000,
+      "box5": 63000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 63000,
+        "stateTaxWithheld": 1934,
+        "localWages": 63000,
+        "localTaxWithheld": 2360,
+        "localityName": "PHILA"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_wage.lines.1": 63000,
+    "localReturnsCalc.PA-philadelphia_wage.lines.4": 31241,
+    "localReturnsCalc.PA-philadelphia_wage.lines.6": 1172,
+    "localReturnsCalc.PA-philadelphia_wage.lines.7": 31759,
+    "localReturnsCalc.PA-philadelphia_wage.lines.9": 1188,
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 2360,
+    "localReturnsCalc.PA-philadelphia_wage.refund": 0,
+    "localReturnsCalc.PA-philadelphia_wage.amountOwed": 0
+   }
+  },
+  {
+   "id": "PA.2026.philadelphia_resident_2026_rates",
+   "jurisdiction": "PA",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/documents/tax-rate-schedule/",
+   "sourceNote": "Tax rate history (revised June 11, 2026): Wage and Earnings Tax residents 3.74% July 1, 2025 to June 30, 2026 and 3.735% from July 1, 2026. 2026 EARN form not published: the 2025 form's lines are used. W-2 50,000, Philadelphia resident all year. January to June 50,000 x 181/365 = 24,795; July to December 25,205. Line 6 = 24,795 x .0374 = 927; line 9 = 25,205 x .03735 = 941; line 16 = 1,868 = withheld.",
+   "covers": [
+    "PA.philadelphia_wage.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1535,
+        "localWages": 50000,
+        "localTaxWithheld": 1868,
+        "localityName": "PHILADELPHIA"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_wage.lines.6": 927,
+    "localReturnsCalc.PA-philadelphia_wage.lines.9": 941,
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 1868,
+    "localReturnsCalc.PA-philadelphia_wage.refund": 0
+   }
+  },
+  {
+   "id": "PA.2024.philadelphia_nonresident_refund_outside_days",
+   "jurisdiction": "PA",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20250110114137/Philly-Wage-Tax-refund-2024-salaried-employees-form-and-instructions.pdf",
+   "sourceNote": "2024 Wage Tax refund petition (salaried employees) and 2024 EARN Page 2. Resident of Bethel Park (PSD 730201, 2024 EIT rate 1.5% entered), works for a Philadelphia employer: 240 workdays, 96 of them required by the employer outside Philadelphia. Line 2E = 96 / 240 = 0.4000. 2024 has 366 days: January to June 80,000 x 182/366 = 39,781, July to December 40,219. Nontaxable 2F: 39,781 x .4 = 15,912 and 40,219 x .4 = 16,088 (Page 2 line 5 / EARN line 2 = 32,000). Taxable 23,869 and 24,131 at the 2024 nonresident rate .0344 both halves: 821 + 830 = 1,651 (line 16). Wage Tax withheld on all 80,000 at 3.44% = 2,752; refund 2,752 - 1,651 = 1,101 (petition line 7).",
+   "covers": [
+    "PA.philadelphia_wage.nonresident_refund",
+    "PA.philadelphia_wage.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "730201",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 80000,
+        "stateTaxWithheld": 2456,
+        "localWages": 80000,
+        "localTaxWithheld": 2752,
+        "localityName": "PHILADELPHIA"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 240,
+        "daysOutside": 96
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-eit-rates",
+      "amount": 0,
+      "rows": [
+       {
+        "psd": "730201",
+        "rate": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_wage.lines.2": 32000,
+    "localReturnsCalc.PA-philadelphia_wage.lines.12": 821,
+    "localReturnsCalc.PA-philadelphia_wage.lines.15": 830,
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 1651,
+    "localReturnsCalc.PA-philadelphia_wage.lines.petition": 1101,
+    "localReturnsCalc.PA-philadelphia_wage.refund": 1101
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_income_based_rate",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20260128153824/Philadelphia-Income-Based-Wage-Tax-Refund-Petition-form-fillable.pdf",
+   "sourceNote": "Income-based Wage Tax refund petition (line 3 = line 2 x 0.015; line 5 = W-2 box 19 - line 3) and 2025 EARN lines 5 and 8. Head of household, two children, W-2 27,750: PA-40 Schedule SP forgiveness 10% (PA case PA.2025.sp_table_single_2_children_27750_10pct), so the 1.5% rate applies. Philadelphia resident all year. January to June 27,750 x 181/365 = 13,761 (line 5), July to December 13,989 (line 8). Line 6 = 13,761 x .015 = 206; line 9 = 13,989 x .015 = 210; line 16 = 416. Wage Tax withheld 1,039; refund through the income-based petition 623.",
+   "covers": [
+    "PA.philadelphia_wage.income_based_rate"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "dependents": {
+     "childrenCount": 2
+    },
+    "w2s": [
+     {
+      "box1": 27750,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 27750,
+        "stateTaxWithheld": 0,
+        "localWages": 27750,
+        "localTaxWithheld": 1039,
+        "localityName": "PHILADELPHIA"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_wage.lines.5": 13761,
+    "localReturnsCalc.PA-philadelphia_wage.lines.8": 13989,
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 416,
+    "localReturnsCalc.PA-philadelphia_wage.refund": 623
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_part_year_resident",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20260112134531/2025-fillable-Earnings-Tax-return-form.pdf",
+   "sourceNote": "2025 EARN for a person who moved from Bethel Park (PSD 730201) to Philadelphia on July 1 and works outside Philadelphia. W-2 60,000: January to June 60,000 x 181/365 = 29,753, all nonresident and earned outside the city (Page 2: not taxable, line 2 = 29,753); July to December 30,247, all resident (line 7). Line 9 = 30,247 x .0374 = 1,131 = line 16; nothing withheld for Philadelphia, line 20 tax due 1,131. The Act 32 return taxes the January to June share: 29,753 x 1.5% = 446.",
+   "covers": [
+    "PA.philadelphia_wage.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "PA",
+      "locality": "730201",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "PA",
+      "locality": "510101",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 60000,
+        "localTaxWithheld": 450,
+        "localityName": "BETHEL PARK"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_wage.lines.2": 29753,
+    "localReturnsCalc.PA-philadelphia_wage.lines.7": 30247,
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 1131,
+    "localReturnsCalc.PA-philadelphia_wage.amountOwed": 1131,
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 446
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_npt_birt_credit",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20260112134300/2025-fillable-Net-Profits-Tax-NPT-form.pdf",
+   "sourceNote": "2025 NPT for a Philadelphia resident sole proprietor: Schedule C 32,000 receipts less 2,000 supplies = 30,000 (Worksheet A line 4, line 1). Line 2 = 30,000 x .037400 = 1,122; line 11 = 1,122. BIRT page 1 line 1 entered 1,713; Worksheet K line 2 = 60% = 1,028; line 12 = lesser of 1,028 and 1,122 = 1,028; line 13 = 94; no payments, line 15 = 94.",
+   "covers": [
+    "PA.philadelphia_wage.net_profits"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "scheduleCBusinesses": [
+      {
+       "id": 1,
+       "name": "Design",
+       "expenses": {
+        "supplies": 2000
+       }
+      }
+     ],
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-NEC",
+       "payer": "Client",
+       "amount": 32000,
+       "businessId": 1
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-npt",
+      "amount": 0,
+      "rows": [
+       {
+        "birtLine1": 1713
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_npt.lines.A-2": 1122,
+    "localReturnsCalc.PA-philadelphia_npt.lines.A-12": 1028,
+    "localReturnsCalc.PA-philadelphia_npt.lines.13": 94,
+    "localReturnsCalc.PA-philadelphia_npt.totalTax": 94,
+    "localReturnsCalc.PA-philadelphia_npt.amountOwed": 94
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_sit_part_year_example",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://www.phila.gov/media/20260128151226/2025-School-Income-Tax-SIT-instructions.pdf",
+   "sourceNote": "2025 SIT instructions page 1: \"if you owned a stock for the entire year and received a dividend of $1,000, but moved to Philadelphia on July 1, 2025, only $500 of the dividend would be taxable ... you would enter $500 on Line 1\". Line 12 = 500 x .037400 = 19 (hand calculation from the 2025 return's rate).",
+   "covers": [
+    "PA.philadelphia_sit.unearned_income",
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "PA",
+      "locality": "730201",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "PA",
+      "locality": "510101",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 1000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.1": 500,
+    "localReturnsCalc.PA-philadelphia_sit.totalTax": 19
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_sit_joint_lines",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20260112134706/2025-fillable-School-Income-Tax-return.pdf",
+   "sourceNote": "2025 SIT, married couple living in Philadelphia all year filing one return. Line 1 dividends (1099-DIV) 4,000; bank interest 900 not taxable (instructions page 3), bond interest entered 600 on line 2; line 6 short-term loss -500 entered as 0 (\"If this is a net loss, enter 0\"); line 8 royalties 1,200; line 9 = 5,800; line 10 expenses 150; line 11 = 5,650; line 12 = 5,650 x .037400 = 211; line 14 tax due 211.",
+   "covers": [
+    "PA.philadelphia_sit.unearned_income",
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 4000,
+       "qualifiedDividends": 3000
+      },
+      {
+       "id": 2,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 900
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-sit",
+      "amount": 0,
+      "rows": [
+       {
+        "taxableInterest": 600,
+        "shortTermGains": -500,
+        "otherIncome": 1200,
+        "expenses": 150
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.6": 0,
+    "localReturnsCalc.PA-philadelphia_sit.lines.9": 5800,
+    "localReturnsCalc.PA-philadelphia_sit.lines.11": 5650,
+    "localReturnsCalc.PA-philadelphia_sit.lines.12": 211,
+    "localReturnsCalc.PA-philadelphia_sit.amountOwed": 211
+   }
+  },
+  {
+   "id": "PA.2024.philadelphia_sit_rate",
+   "jurisdiction": "PA",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20250213105221/Fillable-School-Income-Tax-2024-return.pdf",
+   "sourceNote": "2024 SIT line 12 rate .037500: Philadelphia resident all year with 2,000 of dividends (line 1); line 12 = 2,000 x .0375 = 75; prior-year credit 25 on line 13; line 14 = 50.",
+   "covers": [
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 2000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-sit",
+      "amount": 0,
+      "rows": [
+       {
+        "priorCredit": 25
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.12": 75,
+    "localReturnsCalc.PA-philadelphia_sit.lines.14": 50,
+    "localReturnsCalc.PA-philadelphia_sit.amountOwed": 50
+   }
+  },
+  {
+   "id": "PA.2026.philadelphia_sit_rate",
+   "jurisdiction": "PA",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/documents/tax-rate-schedule/",
+   "sourceNote": "Tax rate history (revised June 11, 2026): School Income Tax 2026 3.735%. The 2026 SIT form is not published; the 2025 lines are used. Dividends 10,000, Philadelphia resident all year: line 12 = 10,000 x .03735 = 374 (373.5 rounded to whole dollars).",
+   "covers": [
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 10000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.12": 374
+   }
+  },
+  {
+   "id": "PA.2025.lst_two_employers_yearly_limit",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: over $10 combined the tax is assessed pro rata by payroll periods; \"The total LST paid by any taxpayer in a calendar year remains limited to $52, regardless of the number of political subdivisions\". Job 1 January-June in Bethel Park (PSD 730201, register 2025: $52) = 52 x 6/12 = $26; job 2 July-December in Pittsburgh (700102, $52) = $26; total $52, within the limit. Each employer withheld $52 (box 19 \"LST\"): $104 withheld, refund $52 (refund application reason 1, overpaid, and 3, multiple employers).",
+   "covers": [
+    "PA.lst.flat_tax",
+    "PA.lst.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0,
+        "localWages": 30000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0,
+        "localWages": 30000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "730201",
+        "firstMonth": 1,
+        "lastMonth": 6
+       },
+       {
+        "w2": 2,
+        "workPsd": "700102",
+        "firstMonth": 7,
+        "lastMonth": 12
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 52,
+    "localReturnsCalc.PA-lst.withholding": 104,
+    "localReturnsCalc.PA-lst.refund": 52,
+    "localReturnsCalc.PA-lst.lines.A-job1": 26,
+    "localReturnsCalc.PA-lst.lines.A-job2": 26
+   }
+  },
+  {
+   "id": "PA.2025.lst_concurrent_job_not_principal",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: \"Taxpayers are not subject to the payment of the LST at more than one place of employment during a payroll period\"; the principal employment has priority. Two full-year jobs, Pittsburgh (700102, $52, withheld $52) and Bethel Park (730201, $52, withheld $52), the second marked as not the principal employment: $52 owed at Pittsburgh, $0 at Bethel Park, refund $52.",
+   "covers": [
+    "PA.lst.flat_tax"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     },
+     {
+      "box1": 15000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 15000,
+        "stateTaxWithheld": 0,
+        "localWages": 15000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "700102"
+       },
+       {
+        "w2": 2,
+        "workPsd": "730201",
+        "notPrincipal": true
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 52,
+    "localReturnsCalc.PA-lst.refund": 52,
+    "localReturnsCalc.PA-lst.lines.A-job2": 0
+   }
+  },
+  {
+   "id": "PA.2025.lst_low_income_exemption",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: a political subdivision levying more than $10 must exempt taxpayers whose \"total earned income and net profits from all sources within the political subdivision is less than $12,000\". Worked January-March in Pittsburgh (700102, register 2025: $52, municipal LST LIE $12,000) earning $9,000; the employer withheld $4.33 a month (the page's monthly share of $52) for 3 months = $12.99. Earnings under $12,000: no LST owed, refund $12.99 (refund application reason 4).",
+   "covers": [
+    "PA.lst.flat_tax",
+    "PA.lst.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 9000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 9000,
+        "stateTaxWithheld": 0,
+        "localWages": 9000,
+        "localTaxWithheld": 12.99,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "700102",
+        "firstMonth": 1,
+        "lastMonth": 3
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 0,
+    "localReturnsCalc.PA-lst.withholding": 12.99,
+    "localReturnsCalc.PA-lst.refund": 12.99
+   },
+   "rounding": "cent"
+  },
+  {
+   "id": "PA.2025.lst_school_district_exemption",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: \"The school district for the municipality in which a worksite is located may or may not levy an LST. If it does, the income exemption provided may differ from the municipality\". Conyngham Twp (PSD 400301), register 2025: municipal LST $5 (no exemption), Greater Nanticoke Area School District LST $5 with exemption $4,000; combined $10, collected at once. Earned $3,500 there, $10 withheld: the school district share is exempt, $5 owed, refund $5.",
+   "covers": [
+    "PA.lst.flat_tax",
+    "PA.lst.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "400301",
+    "w2s": [
+     {
+      "box1": 3500,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 3500,
+        "stateTaxWithheld": 0,
+        "localWages": 3500,
+        "localTaxWithheld": 10,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "400301"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 5,
+    "localReturnsCalc.PA-lst.refund": 5
+   }
+  },
+  {
+   "id": "PA.2026.lst_harrisburg_school_district_share",
+   "jurisdiction": "PA",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://apps.dced.pa.gov/munstats-public/ReportToPdf.aspx?report=EitWithCollector_Dyn_Excel&paramList=O;2026",
+   "sourceNote": "DCED official tax register 2026, PSD 220401 Harrisburg City: municipal LST $151 (effective 01/01/2016) with LST LIE $24,500, Harrisburg City School District LST $5 with no exemption, total LST $156. Full year there earning $20,000, $156 withheld: the municipal $151 is exempt (earnings under $24,500), the school district $5 is owed; the yearly limit is the $156 the place levies. Refund $151.",
+   "covers": [
+    "PA.lst.flat_tax",
+    "PA.lst.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "220401",
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0,
+        "localWages": 20000,
+        "localTaxWithheld": 156,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "220401"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 5,
+    "localReturnsCalc.PA-lst.refund": 151,
+    "localReturnsCalc.PA-lst.lines.A-2": 156
+   }
+  },
+  {
+   "id": "PA.2025.lst_monthly_rounding",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: \"a $52 tax would be collected ... at $4.33 per month for taxpayers paid monthly\" (each share rounded down to the cent). Full year in Pittsburgh (700102, $52), paid monthly, $51.96 withheld (12 x $4.33), pay periods not entered: the $0.04 is the employer's rounding, so $51.96 is the LST and nothing is owed or refunded.",
+   "covers": [
+    "PA.lst.flat_tax"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 51.96,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "700102"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 51.96,
+    "localReturnsCalc.PA-lst.refund": 0,
+    "localReturnsCalc.PA-lst.amountOwed": 0
+   },
+   "rounding": "cent"
+  },
+  {
+   "id": "PA.2025.lst_pay_periods_part_year",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: pro rata share per payroll period = the combined rate / the payroll periods of the year, rounded down to the cent ($52 / 12 = $4.33). Started in Pittsburgh (700102, $52) in April, paid monthly (12 periods entered): 9 periods x $4.33 = $38.97 owed. The employer withheld $51.96 (12 x $4.33): refund $12.99.",
+   "covers": [
+    "PA.lst.flat_tax"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 45000,
+        "stateTaxWithheld": 0,
+        "localWages": 45000,
+        "localTaxWithheld": 51.96,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "700102",
+        "firstMonth": 4,
+        "payPeriodsPerYear": 12
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 38.97,
+    "localReturnsCalc.PA-lst.refund": 12.99
+   },
+   "rounding": "cent"
+  },
+  {
+   "id": "PA.2024.lst_entered_rate",
+   "jurisdiction": "PA",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page (pro rata by payroll periods over $10). 2024 register not in the app: the work place's yearly LST, $52, is entered. Worked there July-December: 52 x 6/12 = $26 owed; $52 withheld; refund $26.",
+   "covers": [
+    "PA.lst.flat_tax",
+    "PA.lst.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0,
+        "localWages": 40000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "700102",
+        "totalLst": 52,
+        "firstMonth": 7
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 26,
+    "localReturnsCalc.PA-lst.refund": 26
+   }
+  },
+  {
+   "id": "PA.2025.lst_military_exemption",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: political subdivisions must exempt members of a reserve component called to active duty and veterans 100% disabled from a service-connected disability (refund application reasons 5 and 6). Pittsburgh (700102), $52 withheld, exemption ticked: $0 owed, refund $52.",
+   "covers": [
+    "PA.lst.flat_tax"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0,
+        "localWages": 40000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "700102"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst",
+      "amount": 0,
+      "rows": [
+       {
+        "militaryExempt": true
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 0,
+    "localReturnsCalc.PA-lst.refund": 52
+   }
+  },
+  {
+   "id": "PA.2025.lst_joint_each_spouse_limit",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+   "sourceNote": "DCED LST page: the $52 limit is per taxpayer. Married filing jointly: you work all year in Bethel Park (730201, $52, withheld $52); your spouse has two jobs, Pittsburgh (700102) January-June and Bethel Park July-December, each employer withholding $52. Yours: $52. Spouse: $26 + $26 = $52 (limit), withheld $104. Return: tax $104, withheld $156, refund $52.",
+   "covers": [
+    "PA.lst.flat_tax"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "PA",
+    "residentLocality": "730201",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     },
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 25000,
+        "stateTaxWithheld": 0,
+        "localWages": 25000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ],
+      "owner": "spouse"
+     },
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 25000,
+        "stateTaxWithheld": 0,
+        "localWages": 25000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-lst-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workPsd": "730201"
+       },
+       {
+        "w2": 2,
+        "workPsd": "700102",
+        "lastMonth": 6
+       },
+       {
+        "w2": 3,
+        "workPsd": "730201",
+        "firstMonth": 7
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 104,
+    "localReturnsCalc.PA-lst.withholding": 156,
+    "localReturnsCalc.PA-lst.refund": 52,
+    "localReturnsCalc.PA-lst.lines.B-3": 52
    }
   }
  ]

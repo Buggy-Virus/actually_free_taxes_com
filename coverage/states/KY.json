@@ -420,11 +420,14 @@
       "category": "local_income_taxes",
       "title": "City and county occupational license taxes",
       "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
-      "status": "passthrough",
-      "engineAnchor": "KY local occupational license tax (copied from W-2 box 19",
-      "gap": "The module copies W-2 box 19 into the local tax (liability equal to withholding), as before; city, county and school board occupational license taxes (Louisville Metro, Lexington-Fayette and the rest) and their net profits returns belong to WP-L2. See coverage/local/KY.json.",
+      "status": "implemented",
+      "engineAnchor": "id: 'KY-occupational',",
+      "gap": "Occupational license taxes on wages are the 'KY-occupational' local return (coverage/local/KY.json): the employer's withholding is final (KRS 67.780, 67.768), with an optional refund for days worked outside the district (KRS 67.788(3)). The Form 740 no longer carries box 19. Net profits license tax on a business is a separate regime entry (not modeled).",
       "verified": null,
-      "engineFile": "src/state-rules/ky.ts"
+      "engineFile": "src/local-rules/ky-occupational.ts",
+      "testFile": "coverage/cases/local/KY.json",
+      "testAnchor": "KY.2025.occupational_withholding_final",
+      "notes": "Regime detail is in coverage/local/KY.json."
     },
     {
       "id": "KY.withholding_payments",

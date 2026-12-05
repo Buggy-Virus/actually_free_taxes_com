@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 const KYDOR = 'https://revenue.ky.gov/Forms';
 /** Build the printed table from its columns of bounds (100%, 90%, ... 10%). */
 const fam = (bounds) => bounds.map((notOver, i) => ({ notOver, pct: 100 - 10 * i }));
@@ -556,7 +556,6 @@ function figureKy(ctx, rules, facts, code) {
         step('27', 'Use tax'), step('28', 'Total tax liability'), step('32', 'Payments and refundable credits'), step('36', 'Amount you owe'),
         step('37', 'Amount overpaid'), step('41', 'Refund'),
     ];
-    const local = localWithholding(ctx);
     const comp = {
         filingStatus: code,
         filingStatusLabel: STATUS_LABEL[code],
@@ -573,7 +572,6 @@ function figureKy(ctx, rules, facts, code) {
         steps,
         notes,
         creditedStates: osc.credited,
-        localTax: local > 0 ? { liability: local, withheld: local, label: 'KY local occupational license tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
     };
     return { comp, liability: lines['28'], bothHadIncome: L5.A > 0 && L5.B > 0 };
 }

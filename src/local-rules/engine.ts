@@ -117,7 +117,7 @@ export function finalizeLocalReturn(m: LocalModule, comp: LocalComputation): Loc
     localityName: comp.localityName,
     residentStatus: comp.residentStatus,
     ...(comp.residencyLabel ? { residencyLabel: comp.residencyLabel } : {}),
-    formName: m.form,
+    formName: comp.formName || m.form,
     filedWith: m.filedWith,
     supported: true,
     base: comp.base,

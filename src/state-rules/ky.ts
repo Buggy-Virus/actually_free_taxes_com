@@ -25,12 +25,12 @@
  *
  * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Form 740-NP; the nonresident tax below is
  * the old approximation), the credit for tax paid to another state (WP-M2: Schedule ITC line 6 uses the old generic
- * formula, put in column B), local occupational license taxes (WP-L2: W-2 box 19 is copied as the local tax), and the
+ * formula, put in column B), local occupational license taxes (the local return in src/local-rules/ky-occupational.ts), and the
  * return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 
 const KYDOR = 'https://revenue.ky.gov/Forms';
 
@@ -614,7 +614,6 @@ function figureKy(ctx: StateContext, rules: KyYearRules, facts: KyFacts, code: '
     step('37', 'Amount overpaid'), step('41', 'Refund'),
   ];
 
-  const local = localWithholding(ctx);
   const comp: StateComputation = {
     filingStatus: code,
     filingStatusLabel: STATUS_LABEL[code],
@@ -633,7 +632,6 @@ function figureKy(ctx: StateContext, rules: KyYearRules, facts: KyFacts, code: '
     steps,
     notes,
     creditedStates: osc.credited,
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'KY local occupational license tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
   };
   return { comp, liability: lines['28'], bothHadIncome: L5.A > 0 && L5.B > 0 };
 }

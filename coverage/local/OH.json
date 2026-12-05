@@ -7,57 +7,87 @@
       "regime": "OH.municipal",
       "category": "rates",
       "tier": "core",
-      "title": "Municipal income tax rate of the work city (non-resident) and home city (resident), roughly 0.5% to 3.0% across about 600 municipalities and JEDDs/JEDZs",
-      "form": "Municipal return of the home city (RITA Form 37, CCA Form IR-25, or the city's own form)",
-      "authority": "https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx",
-      "status": "passthrough",
+      "title": "Municipal income tax rate of the residence city and of each work city or JEDD/JEDZ, by year",
+      "form": "RITA Form 37 line 3 (residence city); work-city tax on wages earned there",
+      "authority": "https://dam.assets.ohio.gov/image/upload/v1741618460/tax.ohio.gov/muni-net-profit/municipal.tax.rate-3.7.25.pdf",
+      "status": "partial",
       "engineFile": "src/local-rules/oh-municipal.ts",
-      "engineAnchor": "claims: d => !isSchoolDistrictDoc(d),",
-      "testAnchor": "OH.2025.sd100_earned_income_senior_with_city_tax",
-      "gap": "Not figured. Ohio W-2 box 19 amounts whose box 20 does not name a school district are copied as the municipal tax and its payment on an \"Ohio municipal income tax\" local return (net zero; src/local-rules/passthrough.ts), as the state return did before WP-L2. Needs: residence municipality and each work municipality (from the module's own inputs, not box 20), each municipality's rate for the year (the Ohio Finder rate table or RITA / CCA lists), and a return per home city. Non-residents of Ohio working in an Ohio city get the same copy of box 19.",
-      "verified": null,
+      "engineAnchor": "if (city.odtEffective > `${ctx.year}0101`) {",
+      "testAnchor": "OH.2025.municipal_kent_resident_akron_credit",
+      "gap": "Rates: RITA members from RITA's table for the year (with periods for a mid-year change, applied by days); other cities and JEDDs from the Department of Taxation table \"Rates as of 3/7/2025\" (the newest edition found), used when its rate took effect by January 1 of the year; a rate that took effect later in the year, or in a later year, is entered (the table shows only the new rate). 2026 for cities outside RITA: the March 2025 table is carried (note on the return). 28 RITA members not found by name in the Department's table are listed separately as \"R\" and their RITA code. A city in neither table (for example a CCA-only village the Department does not list) is entered.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ritaohio.com/TaxRatesTable",
+        "finding": "src/local-rules/data/oh-municipal-rates.ts: Department table, 813 municipalities and JEDDs with rate and effective date (e.g. 2504 Columbus 2.50 from 10/1/2009, 1814 Cleveland 2.50 from 1/1/2017, 7701 Akron 2.50 from 1/1/2018, 3106 Cincinnati 1.80 from 10/2/2020, 4808 Toledo 2.50 from 1/1/2021); RITA tables 2024-2026, 489 members. Second source: RITA's 2025 rate equals the Department's for 456 of the 459 members found in both whose Department rate took effect by January 1, 2025 (e.g. Kent 2.25, Cleveland Heights 2.25, Bexley 2.50, Upper Arlington 2.50, Mount Healthy 2.00); it differs for Greenfield (Department 1.63, RITA 1.625), Mingo Junction (1.00 / 2.0) and Ridgeway (0.50 / 1.0 from July 1, 2024). RITA's figures are used for its members."
+      },
       "notes": "Machine-readable rate data: the Ohio Finder downloadable municipal rate table (thefinder.tax.ohio.gov; instructions URL returned 404 on 2026-11-22) and RITA's Tax Rates table with export (https://www.ritaohio.com/TaxRatesTable, data did not load without a browser).",
-      "testFile": "coverage/cases/local/OH.json"
+      "testFile": "coverage/cases/local/OH.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      }
     },
     {
       "id": "OH.municipal.resident_credit",
       "regime": "OH.municipal",
       "category": "credits",
       "tier": "core",
-      "title": "Home-city credit for tax paid to the work city: credit rate and credit limit set by each city (from 0% to 100% of the home rate)",
-      "form": "Municipal return, Worksheet / Schedule of credits for tax paid to other municipalities",
-      "authority": "https://www.ritaohio.com/Municipalities/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No credit logic. A resident who works in another city owes home tax minus credit, where credit = min(work-city tax, credit factor x credit rate x wages). Many cities give full credit, some partial (for example 50% up to 1.0%), some none, so a correct answer needs the per-city credit factor and credit limit as well as the rate. Box 19 often contains only work-city withholding, so residents frequently owe a balance the engine never shows.",
-      "verified": null
+      "title": "Residence-city credit for tax paid to work cities: Credit Rate Worksheet (lesser of wages earned elsewhere x credit rate and the work-city tax) times the credit factor",
+      "form": "RITA Form 37 lines 4a-6 and the Credit Rate Worksheet",
+      "authority": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+      "status": "partial",
+      "testAnchor": "OH.2025.municipal_cleveland_heights_partial_credit",
+      "gap": "Credit factor and credit rate come from RITA's table for its members; a residence city outside RITA (Columbus, Cleveland, Cincinnati, Toledo, Dayton, Akron and others) has them entered, and the return is not figured until they are when wages were earned in another city. Credits for tax paid on Schedule J income to other cities, for out-of-state county or city taxes, and for pass-through entity tax (line 7b) are not figured. The work-city tax credited is the work-city return's figure (after any refund for days worked outside), not more than the amount withheld.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+        "finding": "2025 Form 37 instructions: Column C = each W-2 earned outside the resident municipality x its Credit Rate, Column D = work tax paid or withheld (reduced by refunds), Column E = the lesser; line 5c = lesser of 5a and 5b; line 6 = 5c x Credit Factor; a 0% credit rate gives no credit."
+      },
+      "engineFile": "src/local-rules/oh-municipal.ts",
+      "engineAnchor": "lines[key('6')] = dollars(lines[key('5c')] * (creditFactor || 0));",
+      "testFile": "coverage/cases/local/OH.json"
     },
     {
       "id": "OH.municipal.income_base",
       "regime": "OH.municipal",
       "category": "income_base",
       "tier": "core",
-      "title": "Uniform municipal base under ORC Chapter 718: qualifying wages (Box 5 Medicare wages with adjustments) plus net profits; intangible income, pensions and Social Security exempt",
-      "form": "Municipal return",
-      "authority": "https://tax.ohio.gov/business/ohio-business-taxes/municipal-net-profit",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Engine never builds the municipal base. Needs qualifying wages (Medicare wages, adjusted for deferred comp per ORC 718.01), Schedule C/E/K-1 net profit with the five-year NOL carryforward, rental income (taxed by most cities), and exclusion of interest, dividends, capital gains and retirement income.",
-      "verified": null
+      "title": "Municipal taxable income: qualifying wages (the greater of W-2 box 5 and box 18) plus Schedule J income (self-employment, rental, partnership; losses not against wages); interest, dividends, pensions, Social Security and unemployment exempt",
+      "form": "RITA Form 37 lines 1a, 1b and 2",
+      "authority": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+      "status": "partial",
+      "testAnchor": "OH.2025.municipal_schedule_c_income",
+      "gap": "Line 1b is the federal Schedule C net profit of the filer(s) (not below 0 in total) plus an entered amount for rentals, partnerships and other taxable income; Schedule J allocation by place, net operating loss carryforwards, W-2G winnings and the exemption of income of people under 18 are not figured. A part-year resident's income is split by days lived in the city (Form 37 allocates by the dates it was earned).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+        "finding": "Taxable: qualifying wages (\"cannot be less than Medicare wages (Box 5)\"; \"the greater of ... Box 5 or ... Box 18\"), self-employment, rental and partnership income, gambling winnings; not taxable: interest, dividends, Social Security, pensions, unemployment, military pay, income of people under 18; Schedule C net profit not reduced by half of self-employment tax; losses do not offset W-2 income."
+      },
+      "engineFile": "src/local-rules/oh-municipal.ts",
+      "engineAnchor": "return dollars(Math.max(0, box5, box18));",
+      "testFile": "coverage/cases/local/OH.json"
     },
     {
       "id": "OH.municipal.filing_and_refunds",
       "regime": "OH.municipal",
       "category": "filing",
       "tier": "core",
-      "title": "Who must file (most cities require all adult residents to file even when withholding covers the tax), occasional-entrant 20-day rule, and non-resident refunds for days worked outside the work city",
-      "form": "RITA Form 37 / Form 10A refund; CCA IR-25 / IR-27; city refund forms",
-      "authority": "https://www.ritaohio.com/Municipalities/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "The app does not produce any municipal return, identify the collector (RITA, CCA, Ohio DOT for electing businesses, or the city), or compute refunds for work outside the principal-place-of-work city (20-day occasional-entrant rule, home-office days).",
-      "verified": null,
-      "notes": "Joint Economic Development Districts (JEDDs/JEDZs) levy the same kind of income tax and are part of this regime. Ohio has no county or township income taxes on individuals other than JEDD-type districts."
+      "title": "Residence-city return (RITA Form 37, CCA or the city), work-city tax on wages earned there and its refund for days worked outside the city (Form 10A), $10 thresholds",
+      "form": "RITA Form 37 lines 7a-19; RITA Form 10A; city refund forms",
+      "authority": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+      "status": "partial",
+      "testAnchor": "OH.2025.municipal_nonresident_refund_days_outside",
+      "gap": "Two returns: the work cities (tax on wages earned in each city not lived in, by workdays entered; without a work city the withholding is taken as the tax) and the residence city (Form 37 lines; named RITA Form 37 for members, otherwise the city's return, figured the same way: CCA and self-administered city forms are not read). Not figured: Schedule K tax for wages earned in a RITA city without withholding when no work city is entered; the occasional-entrant 20-day rule (days outside are entered); estimated tax for next year; penalties. Balances and refunds of $10 or less are noted, not dropped from the figures. A resident who has not chosen the city lived in gets a not-figured return naming the municipal withholding.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+        "finding": "2025 Form 37 instructions: residents file whether or not tax is due; nonresidents file when tax was not withheld; excess payroll withholding is refunded on Form 10A; balances of $10 or less are not collected (line 16) and refunds of $10 or less not paid (line 19)."
+      },
+      "engineFile": "src/local-rules/oh-municipal.ts",
+      "engineAnchor": "const share = workdays > 0 ? Math.round((1 - outside / workdays) * 10000) / 10000 : 1;",
+      "testFile": "coverage/cases/local/OH.json",
+      "notes": "Joint Economic Development Districts (JEDDs/JEDZs) levy the same kind of income tax and are part of this regime (they are in both rate tables). Ohio has no county or township income taxes on individuals."
     },
     {
       "id": "OH.school_district.rates_and_base",

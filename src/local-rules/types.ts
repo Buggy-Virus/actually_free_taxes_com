@@ -98,6 +98,8 @@ export interface LocalComputation {
   residentStatus: LocalReturnCalculation['residentStatus'];
   /** Part-year: when the filer lived there ('Jan 1 - Jun 30'). */
   residencyLabel?: string;
+  /** The form of this return when it depends on the locality (RITA Form 37 or a city's own form); default: the module's `form`. */
+  formName?: string;
   /** Income the tax falls on, as the form names it. */
   base: { label: string; amount: number };
   /** Every tax before credits. */

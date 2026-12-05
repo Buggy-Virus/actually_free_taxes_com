@@ -1,0 +1,389 @@
+{
+ "jurisdiction": "MI",
+ "cases": [
+  {
+   "id": "MI.2025.detroit_resident_single",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+   "sourceNote": "Form 5118 2025: line 9 AGI 60,000; line 14 one exemption x $600 = 600; line 15 59,400; line 16 x 2.4% = 1,425.60, 1,426; line 17 withheld 1,400; line 22a due 26.",
+   "covers": [
+    "MI.city.detroit_resident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 1400,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.15": 59400,
+    "localReturnsCalc.MI-detroit.totalTax": 1426,
+    "localReturnsCalc.MI-detroit.amountOwed": 26
+   }
+  },
+  {
+   "id": "MI.2025.detroit_resident_joint_other_city_credit",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+   "sourceNote": "Form 5118 2025, joint: 8a 2, 8b 1 (taxpayer 65 or older), 8d 1 child, 8f 4, line 14 2,400; AGI 100,000; line 15 97,600; line 16 2,342.40, 2,342. Line 20: Grand Rapids tax withheld on the spouse's 30,000 of wages, 225, limited to the Detroit nonresident tax on that income (1.2% x 30,000 = 360), 225. Line 21 1,500 + 225 = 1,725; due 617. The Grand Rapids return is not figured (box 19 shown as tax and payment).",
+   "covers": [
+    "MI.city.detroit_resident",
+    "MI.city.credits",
+    "MI.city.rates"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "taxpayer": {
+     "dateOfBirth": "1959-03-01"
+    },
+    "dependents": {
+     "childrenCount": 1
+    },
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 70000,
+        "stateTaxWithheld": 0,
+        "localWages": 70000,
+        "localTaxWithheld": 1500,
+        "localityName": "DETROIT"
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "owner": "spouse",
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0,
+        "localWages": 30000,
+        "localTaxWithheld": 225,
+        "localityName": "GRAND RAPIDS"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.8f": 4,
+    "localReturnsCalc.MI-detroit.totalTax": 2342,
+    "localReturnsCalc.MI-detroit.lines.20": 225,
+    "localReturnsCalc.MI-detroit.amountOwed": 617,
+    "localReturnsCalc.MI-city.withholding": 225,
+    "localReturnsCalc.MI-city.amountOwed": 0
+   }
+  },
+  {
+   "id": "MI.2025.detroit_nonresident_days",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+   "sourceNote": "Form 5119 2025 and Form 5121 Part 3 (booklet line 9 (b)): W-2 wages 80,000, 180 of 240 workdays in Detroit = 75.00%; line 9 60,000; line 17 600; line 18 59,400; line 19 x 1.2% = 712.80, 713; withheld 960; refund 247.",
+   "covers": [
+    "MI.city.detroit_nonresident",
+    "MI.city.filing_and_refunds"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "OTHER",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0,
+        "localWages": 80000,
+        "localTaxWithheld": 960,
+        "localityName": "CITY OF DETROIT"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "MI",
+      "section": "credits",
+      "itemKey": "mi-detroit-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 240,
+        "daysInDetroit": 180
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.9": 60000,
+    "localReturnsCalc.MI-detroit.totalTax": 713,
+    "localReturnsCalc.MI-detroit.refund": 247
+   }
+  },
+  {
+   "id": "MI.2025.detroit_ohio_resident_all_wages_in_detroit",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+   "sourceNote": "Form 5119 2025, a nonresident of Michigan with no workdays entered: booklet line 9, 'If Part 3 is not completed, all wages are assumed to have been earned 100% inside the City of Detroit'. 50,000 - 600 = 49,400 x 1.2% = 592.80, 593; withheld 600; refund 7.",
+   "covers": [
+    "MI.city.detroit_nonresident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "OTHER",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 600,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.9": 50000,
+    "localReturnsCalc.MI-detroit.totalTax": 593,
+    "localReturnsCalc.MI-detroit.refund": 7
+   }
+  },
+  {
+   "id": "MI.2025.detroit_self_employment_addition",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+   "sourceNote": "Form 5118 2025 Part 4: line 26 adds back the deductible part of self-employment tax (20,000 x 0.9235 x 15.3% / 2 = 1,413), so line 11 = AGI 58,587 + 1,413 = 60,000; line 15 59,400; tax 1,426; withheld 900; due 526.",
+   "covers": [
+    "MI.city.detroit_resident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0,
+        "localWages": 40000,
+        "localTaxWithheld": 900,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "scheduleCBusinesses": [
+      {
+       "id": 1,
+       "name": "Design",
+       "expenses": {}
+      }
+     ],
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-NEC",
+       "payer": "Client",
+       "amount": 20000,
+       "businessId": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.26": 1413,
+    "localReturnsCalc.MI-detroit.lines.11": 60000,
+    "localReturnsCalc.MI-detroit.amountOwed": 526
+   }
+  },
+  {
+   "id": "MI.2025.detroit_dependent_under_600",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf",
+   "sourceNote": "2025 booklet, Form 5118 line 6 and line 15: a filer who can be claimed as a dependent claims no exemption; taxable income 500 is under $600, so no tax is due and the 12 withheld is refunded.",
+   "covers": [
+    "MI.city.detroit_resident",
+    "MI.city.filing_and_refunds"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "taxpayer": {
+     "canBeClaimedAsDependent": true
+    },
+    "w2s": [
+     {
+      "box1": 500,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 500,
+        "stateTaxWithheld": 0,
+        "localWages": 500,
+        "localTaxWithheld": 12,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.8f": 0,
+    "localReturnsCalc.MI-detroit.totalTax": 0,
+    "localReturnsCalc.MI-detroit.refund": 12
+   }
+  },
+  {
+   "id": "MI.2024.detroit_resident_single",
+   "jurisdiction": "MI",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2024/5313_City-Book.pdf?rev=e9309fbef5134ff1a9b4864d0853d4b8&hash=EB7536C724A60218565B91A680C08F61",
+   "sourceNote": "2024 booklet: 2.4% resident rate and $600 per exemption, as in 2025. 60,000 - 600 = 59,400 x 2.4% = 1,426; withheld 1,400; due 26.",
+   "covers": [
+    "MI.city.detroit_resident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 1400,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.totalTax": 1426,
+    "localReturnsCalc.MI-detroit.amountOwed": 26
+   }
+  },
+  {
+   "id": "MI.2026.detroit_resident_carried",
+   "jurisdiction": "MI",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+   "sourceNote": "2026 Detroit forms are not published: the 2025 Form 5118 rule is carried (note on the return). 59,400 x 2.4% = 1,426; due 26.",
+   "covers": [
+    "MI.city.detroit_resident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 1400,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.totalTax": 1426,
+    "localReturnsCalc.MI-detroit.amountOwed": 26
+   }
+  },
+  {
+   "id": "MI.2025.detroit_residence_unanswered",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf",
+   "sourceNote": "Residents file Form 5118 and nonresidents Form 5119 (2025 booklet); with the city of residence unanswered the return cannot be chosen, so it is not figured and names the 1,400 withheld; nothing counts it as paid.",
+   "covers": [
+    "MI.city.filing_and_refunds"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 1400,
+        "localityName": "DETROIT"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.supported": false,
+    "localReturnsCalc.MI-detroit.withholding": 0
+   }
+  }
+ ]
+}

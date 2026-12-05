@@ -1,0 +1,283 @@
+{
+ "jurisdiction": "KY",
+ "cases": [
+  {
+   "id": "KY.2025.occupational_withholding_final",
+   "jurisdiction": "KY",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23793",
+   "sourceNote": "KRS 67.780 (employer withholds) and 67.768 (returns are for business entities): Louisville Metro tax withheld 1,100.00 on 50,000 is the tax; nothing owed or refunded.",
+   "covers": [
+    "KY.occupational.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "KY",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "KY",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 1100,
+        "localityName": "LOUISVILLE METRO"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.KY-occupational.totalTax": 1100,
+    "localReturnsCalc.KY-occupational.withholding": 1100,
+    "localReturnsCalc.KY-occupational.refund": 0,
+    "localReturnsCalc.KY-occupational.amountOwed": 0
+   }
+  },
+  {
+   "id": "KY.2025.occupational_refund_days_outside",
+   "jurisdiction": "KY",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "rounding": "cent",
+   "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23796",
+   "sourceNote": "KRS 67.788(3): refund of tax withheld on compensation for time spent outside the district. Lexington-Fayette withheld 1,125.00; 50 of 250 workdays outside = 20%; refund claimed 225.00; tax 900.00.",
+   "covers": [
+    "KY.occupational.refunds"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "KY",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "KY",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 1125,
+        "localityName": "LEXINGTON-FAYETTE"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "KY",
+      "section": "credits",
+      "itemKey": "ky-occupational-refund",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 250,
+        "daysOutside": 50
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.KY-occupational.lines.J1-refund": 225,
+    "localReturnsCalc.KY-occupational.totalTax": 900,
+    "localReturnsCalc.KY-occupational.refund": 225
+   }
+  },
+  {
+   "id": "KY.2025.occupational_refund_one_district_of_three",
+   "jurisdiction": "KY",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "rounding": "cent",
+   "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23796",
+   "sourceNote": "KRS 67.788(3) per district: a W-2 with city 600.00, county 300.00 and school board 150.00; 30 of 240 workdays outside the city only (row naming the city): refund 600 x 30 / 240 = 75.00; the county and school board taxes stay final. Tax 975.00.",
+   "covers": [
+    "KY.occupational.refunds",
+    "KY.occupational.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "KY",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "KY",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 600,
+        "localityName": "BOWLING GREEN"
+       },
+       {
+        "state": "KY",
+        "stateWages": 0,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 300,
+        "localityName": "WARREN CO"
+       },
+       {
+        "state": "KY",
+        "stateWages": 0,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 150,
+        "localityName": "WARREN CO SCHOOL"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "KY",
+      "section": "credits",
+      "itemKey": "ky-occupational-refund",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "district": "Bowling Green",
+        "workdays": 240,
+        "daysOutside": 30
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.KY-occupational.refund": 75,
+    "localReturnsCalc.KY-occupational.totalTax": 975,
+    "localReturnsCalc.KY-occupational.withholding": 1050
+   }
+  },
+  {
+   "id": "KY.2025.occupational_ohio_resident_working_in_kentucky",
+   "jurisdiction": "KY",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23793",
+   "sourceNote": "The tax is levied where the work is done (KRS 67.780 withholding by the employer): a nonresident of Kentucky with Covington tax withheld, 450.00, has the same final withholding.",
+   "covers": [
+    "KY.occupational.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "OTHER",
+    "w2s": [
+     {
+      "box1": 18000,
+      "states": [
+       {
+        "state": "KY",
+        "stateWages": 18000,
+        "stateTaxWithheld": 0,
+        "localWages": 18000,
+        "localTaxWithheld": 450,
+        "localityName": "COVINGTON"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.KY-occupational.totalTax": 450,
+    "localReturnsCalc.KY-occupational.amountOwed": 0
+   }
+  },
+  {
+   "id": "KY.2024.occupational_withholding_final",
+   "jurisdiction": "KY",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23793",
+   "sourceNote": "KRS 67.780 and 67.768, unchanged since 2012: Louisville Metro tax withheld 1,100.00 is the tax.",
+   "covers": [
+    "KY.occupational.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "KY",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "KY",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 1100,
+        "localityName": "LOUISVILLE METRO"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.KY-occupational.totalTax": 1100,
+    "localReturnsCalc.KY-occupational.refund": 0
+   }
+  },
+  {
+   "id": "KY.2026.occupational_refund_days_outside",
+   "jurisdiction": "KY",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "rounding": "cent",
+   "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23796",
+   "sourceNote": "KRS 67.788(3) for 2026: 1,125.00 withheld, 25 of 250 workdays outside = 10%, refund 112.50.",
+   "covers": [
+    "KY.occupational.refunds"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "KY",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "KY",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 1125,
+        "localityName": "LEXINGTON-FAYETTE"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "KY",
+      "section": "credits",
+      "itemKey": "ky-occupational-refund",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 250,
+        "daysOutside": 25
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.KY-occupational.refund": 112.5,
+    "localReturnsCalc.KY-occupational.totalTax": 1012.5
+   }
+  }
+ ]
+}

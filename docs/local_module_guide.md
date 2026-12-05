@@ -63,14 +63,28 @@ lines of the state form. That classification of a payment is the only use of box
 Once a state has a local module, its state return no longer copies W-2 box 19, so a regime of that state that is not
 figured yet is registered with `passthroughModule` (`src/local-rules/passthrough.ts`): it claims the box 19 amounts its
 `claims(document)` picks (from the box 20 name), shows them as both the tax and the payment (net zero, the summary's
-local totals as before) and says why it is not figured. Example: Ohio municipal tax (`src/local-rules/oh-municipal.ts`)
-beside the SD 100. Replace it with the real module when the regime is done.
+local totals as before) and says why it is not figured. Replace it with the real module when the regime is done (Ohio municipal tax, Philadelphia and the
+Pennsylvania LST started as passthroughs). Michigan keeps one: Detroit is figured (`src/local-rules/mi-city.ts`) and
+the other cities' box 19 stays a passthrough, split by the box 20 name.
+
+## A tax whose withholding is final
+
+Read the law before modeling a return: when the employee files no return for a local tax on wages (Kentucky
+occupational license taxes: returns are a duty of business entities, KRS 67.768, and the employer must withhold,
+KRS 67.780), the module says so instead of passing box 19 through: the tax is the amount withheld, shown as the tax
+and the payment, with a note citing the law, and only what the employee can actually file is figured (Kentucky: the
+refund application for days worked outside the district, `src/local-rules/ky-occupational.ts`). The registry entry is
+`implemented`, not `passthrough`: the result is the rule, not a placeholder.
 
 ## Module shape
 
 See `src/local-rules/types.ts`. A module has `regime` (universe id), `id` (the regime id with `-` for `.`, since test
-paths split on dots), `state`, `name`, `form`, `filedWith`, `localities`, `years`, optional `tables`, `applies`,
-`compute` and `panels` (WP-L2: optional `localityPattern` and `schoolDistricts`). Panel keys start with the state code (`ny-nyc-...`, `md-local-...`) and are stored with the
+paths split on dots; a regime filed on more than one return registers one module per return with the same `regime` and
+its own `id`, as Philadelphia's Earnings Tax `PA-philadelphia_wage` and Net Profits Tax `PA-philadelphia_npt`), `state`, `name`, `form`, `filedWith`, `localities`, `years`, optional `tables`, `applies`,
+`compute` and `panels` (WP-L2: optional `localityPattern` and `schoolDistricts`). A computation may set `formName` when the
+form depends on the locality (Ohio: RITA Form 37 for a RITA member, the city's own return otherwise). A regime owed to
+two places, such as the Ohio work city and residence city, can register two modules: the one listed first (work
+cities) is read by the second through `ctx.localReturns` for its credit. Panel keys start with the state code (`ny-nyc-...`, `md-local-...`) and are stored with the
 state's panels.
 
 ## Checklist

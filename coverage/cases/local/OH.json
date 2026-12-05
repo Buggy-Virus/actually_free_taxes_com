@@ -53,7 +53,7 @@
    "year": 2025,
    "kind": "hand_calculation",
    "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/sd100-bundle.pdf",
-   "sourceNote": "2025 SD 100, full-year resident of Hillsdale LSD (0302), earned income base at .0125. Single, 66 at the end of 2025, W-2 70,000. Line 3 70,000, line 4 2,150 (MAGI 40,001-80,000), line 5 67,850. Line 29A wages 70,000 (Form 1040 line 1z), 30A 0, 31A 70,000, 32A 70,000, 33A 70,000, 35A = 875; senior citizen credit 36A $50 (65 or older at year end, \"$50 per district\"); 37A = 825 = line 7 = line 10. SD withheld 875 (box 20 \"SD 0302\"): overpayment and refund 50. The other box 19 amount (1,400, box 20 COLUMBUS) is municipal tax, not figured: copied as the municipal tax and its payment as before.",
+   "sourceNote": "2025 SD 100, full-year resident of Hillsdale LSD (0302), earned income base at .0125. Single, 66 at the end of 2025, W-2 70,000. Line 3 70,000, line 4 2,150 (MAGI 40,001-80,000), line 5 67,850. Line 29A wages 70,000 (Form 1040 line 1z), 30A 0, 31A 70,000, 32A 70,000, 33A 70,000, 35A = 875; senior citizen credit 36A $50 (65 or older at year end, \"$50 per district\"); 37A = 825 = line 7 = line 10. SD withheld 875 (box 20 \"SD 0302\"): overpayment and refund 50. The other box 19 amount (1,400, box 20 COLUMBUS) is municipal tax, not figured: copied as the municipal tax and its payment as before. Municipal tax: the municipality lived in is not answered, so the Ohio municipal return is not figured and names the $1,400 of COLUMBUS withholding (formerly copied as its tax and payment).",
    "covers": [
     "OH.school_district.rates_and_base",
     "OH.municipal.rates"
@@ -104,10 +104,8 @@
     "localReturnsCalc.OH-school_district.lines.21": 50,
     "localReturnsCalc.OH-school_district.refund": 50,
     "localReturnsCalc.OH-school_district.totalTax": 825,
-    "localReturnsCalc.OH-municipal.totalTax": 1400,
-    "localReturnsCalc.OH-municipal.withholding": 1400,
-    "localReturnsCalc.OH-municipal.refund": 0,
-    "localReturnsCalc.OH-municipal.amountOwed": 0
+    "localReturnsCalc.OH-municipal.supported": false,
+    "localReturnsCalc.OH-municipal.withholding": 0
    }
   },
   {
@@ -438,6 +436,498 @@
     "localReturnsCalc.OH-school_district.lines.22A": 57850,
     "localReturnsCalc.OH-school_district.lines.25A": 723,
     "localReturnsCalc.OH-school_district.lines.10": 723
+   }
+  },
+  {
+   "id": "OH.2025.municipal_kent_resident_akron_credit",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "RITA tax rate table 2025: Kent (RITA 392) 2.250%, credit factor 100%, credit rate 2.250%; Department of Taxation table: Akron (7701) 2.50 from 1/1/2018. Kent resident, $60,000 qualifying wages earned in Akron, $1,500 Akron tax withheld. Work city: 60,000 x 2.5% = $1,500 = withheld. Form 37: line 1a 60,000, line 3 = 60,000 x 2.25% = 1,350; 4a/5a 1,500; Credit Rate Worksheet: lesser of 60,000 x 2.25% = 1,350 and 1,500 = 1,350 (5b); 5c 1,350; line 6 = 1,350 x 100% = 1,350; line 9 = 0.",
+   "covers": [
+    "OH.municipal.rates",
+    "OH.municipal.resident_credit",
+    "OH.municipal.income_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "6705",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 1500,
+        "localityName": "AKRON"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workCity": "AKRON"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.lines.3": 1350,
+    "localReturnsCalc.OH-municipal.lines.5b": 1350,
+    "localReturnsCalc.OH-municipal.lines.6": 1350,
+    "localReturnsCalc.OH-municipal.amountOwed": 0,
+    "localReturnsCalc.OH-municipal_work.totalTax": 1500,
+    "localReturnsCalc.OH-municipal_work.withholding": 1500,
+    "localReturnsCalc.OH-municipal_work.refund": 0
+   }
+  },
+  {
+   "id": "OH.2025.municipal_cleveland_heights_partial_credit",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "RITA tax rate table 2025: Cleveland Heights (RITA 210) 2.250%, credit factor 50%, credit rate 1.000%; Department table: Cleveland (1814) 2.50. Resident of Cleveland Heights, $50,000 earned in Cleveland, $1,250 Cleveland tax withheld. Line 3 = 50,000 x 2.25% = 1,125; 5a 1,250; 5b = lesser of 50,000 x 1% = 500 and 1,250 = 500; 5c 500; line 6 = 500 x 50% = 250; line 9 = 875 due.",
+   "covers": [
+    "OH.municipal.rates",
+    "OH.municipal.resident_credit"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "1815",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0,
+        "localWages": 50000,
+        "localTaxWithheld": 1250,
+        "localityName": "CLEVELAND"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workCity": "1814"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.lines.3": 1125,
+    "localReturnsCalc.OH-municipal.lines.5b": 500,
+    "localReturnsCalc.OH-municipal.lines.6": 250,
+    "localReturnsCalc.OH-municipal.amountOwed": 875,
+    "localReturnsCalc.OH-municipal_work.totalTax": 1250
+   }
+  },
+  {
+   "id": "OH.2025.municipal_columbus_resident_withheld",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/v1741618460/tax.ohio.gov/muni-net-profit/municipal.tax.rate-3.7.25.pdf",
+   "sourceNote": "Department of Taxation table: Columbus (2504) 2.50 from 10/1/2009. Columbus resident working in Columbus: $70,000 qualifying wages, $1,750 withheld (box 20 \"CITY OF COLUMBUS\", the residence city). Tax 70,000 x 2.5% = 1,750 (line 3); line 7a 1,750; nothing due. No work city, so no credit figures are needed.",
+   "covers": [
+    "OH.municipal.rates",
+    "OH.municipal.filing_and_refunds"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "2504",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 70000,
+        "stateTaxWithheld": 0,
+        "localWages": 70000,
+        "localTaxWithheld": 1750,
+        "localityName": "CITY OF COLUMBUS"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.totalTax": 1750,
+    "localReturnsCalc.OH-municipal.withholding": 1750,
+    "localReturnsCalc.OH-municipal.amountOwed": 0,
+    "localReturnsCalc.OH-municipal.refund": 0
+   }
+  },
+  {
+   "id": "OH.2026.municipal_columbus_rate_carried",
+   "jurisdiction": "OH",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/v1741618460/tax.ohio.gov/muni-net-profit/municipal.tax.rate-3.7.25.pdf",
+   "sourceNote": "Department of Taxation table as of 3/7/2025, carried to 2026 (no later table): Columbus 2.50. Columbus resident, $40,000 wages, $1,000 withheld for Columbus: tax $1,000, nothing due, note that the rate is carried.",
+   "covers": [
+    "OH.municipal.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "2504",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0,
+        "localWages": 40000,
+        "localTaxWithheld": 1000,
+        "localityName": "COLUMBUS"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.totalTax": 1000,
+    "localReturnsCalc.OH-municipal.amountOwed": 0
+   }
+  },
+  {
+   "id": "OH.2025.municipal_columbus_entered_credit",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "Columbus is not a RITA member: its credit figures are entered (credit factor 100%, credit rate 2.5%, as an example of the input). Department table: Columbus 2.50, Dublin (2506) 2.00. Columbus resident earning $70,000 in Dublin, $1,400 Dublin tax withheld. Line 3 = 1,750; 5b = lesser of 70,000 x 2.5% = 1,750 and 1,400 = 1,400; line 6 = 1,400; due 350 (Form 37 line method).",
+   "covers": [
+    "OH.municipal.resident_credit"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "2504",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 70000,
+        "stateTaxWithheld": 0,
+        "localWages": 70000,
+        "localTaxWithheld": 1400,
+        "localityName": "DUBLIN"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workCity": "DUBLIN"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-rates",
+      "amount": 0,
+      "rows": [
+       {
+        "city": "2504",
+        "rate": 2.5,
+        "creditFactor": 100,
+        "creditRate": 2.5
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.lines.6": 1400,
+    "localReturnsCalc.OH-municipal.amountOwed": 350
+   }
+  },
+  {
+   "id": "OH.2025.municipal_resident_credit_not_entered",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "A Columbus resident (not a RITA member) who earned wages in Dublin: the credit factor and credit rate are not in an official table the app reads, so the residence-city return is not figured and asks for them; the Dublin withholding ($1,400) is the work-city return's.",
+   "covers": [
+    "OH.municipal.resident_credit"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "2504",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 70000,
+        "stateTaxWithheld": 0,
+        "localWages": 70000,
+        "localTaxWithheld": 1400,
+        "localityName": "DUBLIN"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workCity": "DUBLIN"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.supported": false,
+    "localReturnsCalc.OH-municipal_work.withholding": 1400
+   }
+  },
+  {
+   "id": "OH.2025.municipal_nonresident_refund_days_outside",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "Department table: Dublin (2506) 2.00. Lives in a township with no municipal income tax; $80,000 wages, $1,600 Dublin tax withheld; 240 workdays, 60 required to be worked outside Dublin. Wages earned in Dublin = 80,000 x 180/240 = 60,000; tax 1,200; refund 400 (Form 10A or the city's refund request).",
+   "covers": [
+    "OH.municipal.filing_and_refunds",
+    "OH.municipal.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "OTHER",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0,
+        "localWages": 80000,
+        "localTaxWithheld": 1600,
+        "localityName": "DUBLIN"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workCity": "DUBLIN",
+        "workdays": 240,
+        "daysOutside": 60
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal_work.totalTax": 1200,
+    "localReturnsCalc.OH-municipal_work.refund": 400
+   }
+  },
+  {
+   "id": "OH.2024.municipal_rita_new_tax_july",
+   "jurisdiction": "OH",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://service.ritaohio.com/Individual/2024%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "RITA tax rate table 2024: Blanchester (RITA 118) 0.000% to June 30, \"New Tax as of 07/01/2024\" 1.000%, credit factor 100%, credit rate 1.000%; Form 37 instructions: allocate income before and after a mid-year rate change. Full-year resident, $36,600 wages, nothing withheld: rate by days 1% x 184/366; tax = 36,600 x 184/366% = 184.",
+   "covers": [
+    "OH.municipal.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "R118",
+    "w2s": [
+     {
+      "box1": 36600,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 36600,
+        "stateTaxWithheld": 0,
+        "localWages": 36600,
+        "localTaxWithheld": 0,
+        "localityName": "X"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.totalTax": 184,
+    "localReturnsCalc.OH-municipal.amountOwed": 184
+   }
+  },
+  {
+   "id": "OH.2025.municipal_schedule_c_income",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+   "sourceNote": "Form 37 line 1b (Schedule J): Schedule C net profit is taxable, not reduced by half of self-employment tax. Kent (RITA 2.25%) resident with $30,000 wages withheld for Kent ($675) and a business with $10,000 of 1099-NEC income: line 2 = 40,000, line 3 = 900, line 7a 675, due 225.",
+   "covers": [
+    "OH.municipal.income_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "6705",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0,
+        "localWages": 30000,
+        "localTaxWithheld": 675,
+        "localityName": "KENT"
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "scheduleCBusinesses": [
+      {
+       "id": 1,
+       "name": "Consulting",
+       "expenses": {}
+      }
+     ],
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-NEC",
+       "payer": "Client",
+       "amount": 10000,
+       "businessId": 1
+      }
+     ]
+    }
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.lines.1b": 10000,
+    "localReturnsCalc.OH-municipal.lines.3": 900,
+    "localReturnsCalc.OH-municipal.amountOwed": 225
+   }
+  },
+  {
+   "id": "OH.2026.municipal_rita_2026_partial_credit",
+   "jurisdiction": "OH",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.ritaohio.com/TaxRatesTable",
+   "sourceNote": "RITA tax rate table 2026: Cleveland Heights 2.250%, credit factor 50%, credit rate 1.000% (unchanged); Department table (carried): Cleveland 2.50. Resident earning $40,000 in Cleveland, $1,000 withheld there: line 3 = 900; 5b = lesser of 400 and 1,000 = 400; line 6 = 200; due 700.",
+   "covers": [
+    "OH.municipal.resident_credit",
+    "OH.municipal.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentLocality": "1815",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0,
+        "localWages": 40000,
+        "localTaxWithheld": 1000,
+        "localityName": "CLEVELAND"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-municipal-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workCity": "CLEVELAND"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-municipal.lines.6": 200,
+    "localReturnsCalc.OH-municipal.amountOwed": 700
    }
   }
  ]
