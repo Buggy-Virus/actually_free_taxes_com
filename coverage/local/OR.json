@@ -84,13 +84,24 @@
       "category": "self_employment",
       "tier": "situational",
       "title": "City of Portland Business License Tax (2.6%) and Multnomah County Business Income Tax (2.0%) on net income of sole proprietors, partners and residential rental owners doing business in the city or county",
-      "form": "Combined Portland/Multnomah business tax return",
+      "form": "Form SP (Business Tax Return for Individuals)",
       "authority": "https://www.portland.gov/revenue/business-tax",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed or flagged. Applies to Schedule C, E (rentals) and partnership income with gross receipts above the $50,000 filing threshold, after an owner's compensation deduction, apportioned to the city/county.",
-      "verified": null,
-      "notes": "Rates from earlier notes and Portland Revenue materials, not read this session."
+      "status": "partial",
+      "testAnchor": "OR.2025.portland_business_sole_proprietor",
+      "gap": "Figured on the OR-portland_business return when the filer says the business works in Portland or Multnomah County: Form SP lines 1-6 (typed sales, default all in both), 7 (Schedule C), 9 (less the deductible SE tax, other amounts typed), 10-12 typed, 11 Schedule E line 26 when rentals are included, the owner's compensation deduction (75%, the year's caps, one or two owners), apportionment, the typed NOL (75% limit), 2% / 2.6% with the $100 minimums, the gross receipts exemptions, prepayments. A Portland or Multnomah County resident with a Schedule C business who has not answered gets a not-figured return. Not figured: Schedule F (line 8), Form 4797 gains, non-business income allocation (lines 19 / 29), the DBI credit, heavy vehicle use tax, residential rental registration fee, the county's nine-unit rental exemption, the Metro SHS business income tax (not owed by sole proprietors), penalties and underpayment interest. 2026: no SP-2026; the 2025 caps carried with the city's $75,000 exemption threshold.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.portland.gov/revenue/sp2025instructions",
+        "finding": "SP-2025 instructions: owner's compensation 'up to 75% ... cannot exceed $158,500 per owner for Multnomah County' and '$160,500 per owner for the City of Portland'; line 23 x 2% and line 33 x 2.6%, 'The minimum amount of tax owed is $100'; gross receipts exemption under $50,000 (city) and $100,000 (county). SP-2024 instructions: caps $154,000 (county) and $156,000 (city), same rates and minimums. Business tax page: rates 2.6% and 2%; city exemption $50,000 through 2025, $75,000 for 2026, $100,000 from 2027; county $100,000."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/or-portland-business.ts",
+      "engineAnchor": "L[n(2)] = L[n(1)] > 0 ? -whole(Math.min(L[n(1)] * 0.75, j.ownerCompensationCap * owners)) : 0;",
+      "testFile": "coverage/cases/local/OR.json"
     },
     {
       "id": "OR.portland_arts_tax.flat_tax",

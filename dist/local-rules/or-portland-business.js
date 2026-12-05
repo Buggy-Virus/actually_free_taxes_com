@@ -1,0 +1,166 @@
+import { num, pos } from '../state-rules/common.js';
+import { MULTNOMAH_LOCALITIES } from './or-portland-area.js';
+import { PORTLAND_LOCALITIES } from './or-arts-tax.js';
+const SP_2025 = 'https://www.portland.gov/revenue/sp2025instructions';
+const SP_2024 = 'https://www.portland.gov/revenue/documents/instructions-form-sp-2024/download';
+const BUSINESS_TAX_PAGE = 'https://www.portland.gov/revenue/business-tax';
+const BUSINESS_TAX_YEARS = {
+    2024: { sources: [SP_2024, BUSINESS_TAX_PAGE], county: { rate: 0.02, minimumTax: 100, ownerCompensationCap: 154000, grossReceiptsExemption: 100000 }, city: { rate: 0.026, minimumTax: 100, ownerCompensationCap: 156000, grossReceiptsExemption: 50000 } },
+    2025: { sources: [SP_2025, BUSINESS_TAX_PAGE], county: { rate: 0.02, minimumTax: 100, ownerCompensationCap: 158500, grossReceiptsExemption: 100000 }, city: { rate: 0.026, minimumTax: 100, ownerCompensationCap: 160500, grossReceiptsExemption: 50000 } },
+    2026: { sources: [SP_2025, BUSINESS_TAX_PAGE], county: { rate: 0.02, minimumTax: 100, ownerCompensationCap: 158500, grossReceiptsExemption: 100000 }, city: { rate: 0.026, minimumTax: 100, ownerCompensationCap: 160500, grossReceiptsExemption: 75000 }, carriedFrom: 2025 },
+};
+const panelRow = (ctx) => (ctx.panels.find(p => p.itemKey === 'or-portland-business')?.rows || [])[0];
+const entered = (v) => v !== undefined && v !== null && String(v).trim() !== '';
+const yes = (v) => /^(y|yes|true|1|x)$/i.test(String(v ?? '').trim());
+const no = (v) => /^(n|no|none|false|0)$/i.test(String(v ?? '').trim());
+const whole = (n) => Math.round(n);
+const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+const ratio = (part, total) => total > 0 ? Math.min(1, Math.round(part / total * 1e6) / 1e6) : 0;
+function scheduleCTotals(ctx) {
+    const list = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee);
+    return {
+        net: list.reduce((s, b) => s + num(b.netProfit), 0),
+        grossReceipts: list.reduce((s, b) => s + Math.max(0, num(b.lines['3'])) + Math.max(0, num(b.lines['6'])), 0),
+    };
+}
+function appliesTo(ctx) {
+    const sr = ctx.stateReturn;
+    if (!sr || sr.supported === false || sr.engine !== 'module')
+        return false;
+    if (!BUSINESS_TAX_YEARS[ctx.year])
+        return false;
+    const row = panelRow(ctx);
+    if (row)
+        return !no(row.doesBusinessThere);
+    // A Portland or Multnomah County resident with a Schedule C business: say the business taxes may apply.
+    const local = ctx.residence.periods.some(p => p.locality && (PORTLAND_LOCALITIES.includes(p.locality) || MULTNOMAH_LOCALITIES.includes(p.locality)));
+    if (local && (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) !== 0)) {
+        return { notFigured: 'You have a Schedule C business and live in Portland or Multnomah County: if the business works there (a home office counts), you file Form SP for the Portland Business License Tax and the Multnomah County Business Income Tax, even when exempt. Answer under "Portland / Multnomah County business taxes" to figure it ("no" if the business does not work there).', residentStatus: 'resident' };
+    }
+    return false;
+}
+function compute(ctx) {
+    const rules = BUSINESS_TAX_YEARS[ctx.year];
+    const row = panelRow(ctx) || {};
+    const fed = ctx.federal;
+    const L = {};
+    const notes = [];
+    const sc = scheduleCTotals(ctx);
+    const includeRentals = yes(row.includeRentals);
+    const rentals = includeRentals ? num(fed.scheduleECalc?.allowableNet) : 0;
+    const rentalReceipts = includeRentals ? (entered(row.rentalGrossReceipts) ? pos(row.rentalGrossReceipts) : pos(fed.scheduleECalc?.grossRents)) : 0;
+    const gross = entered(row.totalSales) ? pos(row.totalSales) : sc.grossReceipts + rentalReceipts;
+    // Part I: apportionment.
+    L['1'] = whole(entered(row.countySales) ? pos(row.countySales) : gross);
+    L['2'] = whole(gross);
+    L['3-x1000000'] = Math.round(ratio(L['1'], L['2']) * 1e6);
+    L['4'] = whole(entered(row.citySales) ? pos(row.citySales) : gross);
+    L['5'] = L['2'];
+    L['6-x1000000'] = Math.round(ratio(L['4'], L['5']) * 1e6);
+    // Part II: net income.
+    L['7'] = whole(sc.net);
+    L['8'] = 0;
+    L['9'] = -whole(num(fed.otherTaxesCalc.halfSelfEmploymentTaxDeduction)) + whole(num(row.otherAdjustments));
+    L['10'] = whole(num(row.otherBusinessIncome));
+    L['11'] = whole(rentals);
+    L['12'] = whole(pos(row.incomeTaxAddBack));
+    L['13'] = L['7'] + L['8'] + L['9'] + L['10'] + L['11'] + L['12'];
+    const owners = Math.max(1, Math.min(2, Math.round(num(row.owners) || 1)));
+    const part = (base, mods, pctTimesMillion, j, first) => {
+        const n = (k) => String(first + k);
+        L[n(0)] = whole(mods);
+        L[n(1)] = base + L[n(0)];
+        L[n(2)] = L[n(1)] > 0 ? -whole(Math.min(L[n(1)] * 0.75, j.ownerCompensationCap * owners)) : 0;
+        L[n(3)] = L[n(1)] + L[n(2)];
+        L[n(4)] = whole(L[n(3)] * pctTimesMillion / 1e6);
+        L[n(5)] = 0;
+        L[n(6)] = L[n(4)] + L[n(5)];
+        L[n(7)] = -Math.min(whole(pos(row.netOperatingLoss)), Math.max(0, whole(L[n(6)] * 0.75)));
+        L[n(8)] = Math.max(0, L[n(6)] + L[n(7)]);
+        const exempt = gross < j.grossReceiptsExemption;
+        L[n(9)] = exempt ? 0 : Math.max(j.minimumTax, whole(L[n(8)] * j.rate));
+        return exempt;
+    };
+    // A jurisdiction with no sales in it (apportionment 0) owes nothing and claims no exemption.
+    const countyExempt = L['3-x1000000'] > 0 ? part(L['13'], num(row.countyModifications), L['3-x1000000'], rules.county, 14) : false;
+    if (!(L['3-x1000000'] > 0))
+        L['23'] = 0;
+    const cityExempt = L['6-x1000000'] > 0 ? part(L['13'], num(row.cityModifications), L['6-x1000000'], rules.city, 24) : false;
+    if (!(L['6-x1000000'] > 0))
+        L['33'] = 0;
+    L['37'] = L['33'];
+    L['38'] = L['23'] + L['37'];
+    L['42'] = -whole(pos(row.prepayments));
+    const balance = L['38'] + L['42'];
+    L['43'] = Math.max(0, -balance);
+    L['45'] = Math.max(0, balance);
+    const steps = [];
+    const step = (line, label) => { if (L[line] !== undefined)
+        steps.push({ line, label, amount: L[line] }); };
+    step('13', 'Adjusted net income (Schedule C, less deductible SE tax, plus other business income)');
+    step('16', `County owner's compensation deduction (75%, at most ${money(rules.county.ownerCompensationCap)} per owner)`);
+    step('22', 'Multnomah County income subject to tax');
+    step('23', countyExempt ? 'Multnomah County Business Income Tax: exempt' : 'Multnomah County Business Income Tax (2%, minimum $100)');
+    step('26', `City owner's compensation deduction (75%, at most ${money(rules.city.ownerCompensationCap)} per owner)`);
+    step('32', 'City of Portland income subject to tax');
+    step('33', cityExempt ? 'Portland Business License Tax: exempt' : 'Portland Business License Tax (2.6%, minimum $100)');
+    step('38', 'Total business taxes');
+    notes.push('Portland Business License Tax and Multnomah County Business Income Tax: Form SP, filed with the City of Portland Revenue Division (pro.portland.gov) by April 15, even when exempt (an exempt business files to claim the exemption).');
+    if (countyExempt || cityExempt)
+        notes.push(`Gross receipts from all business: ${money(gross)}. Exempt under ${money(rules.city.grossReceiptsExemption)} (city) and ${money(rules.county.grossReceiptsExemption)} (county): ${[cityExempt ? 'City of Portland' : '', countyExempt ? 'Multnomah County' : ''].filter(Boolean).join(' and ')}.`);
+    if (!entered(row.countySales) || !entered(row.citySales))
+        notes.push('Apportionment: all sales are taken as made in Multnomah County and in Portland. Enter the sales in each if the business also works elsewhere.');
+    if (includeRentals)
+        notes.push('Line 11 is the whole of Schedule E line 26 (rentals and royalties, not K-1 items). Owners of nine or fewer residential units with no other business are exempt from the county tax; Portland rentals also owe the residential rental registration fee (Schedule R), not figured.');
+    notes.push('Not figured: Schedule F, business gains on Form 4797 and installment interest (enter them as other business income), the Downtown Business Incentive credit, the heavy vehicle use tax, the residential rental registration fee, and penalties and quarterly underpayment interest. Quarterly estimated payments are required when the tax is over $1,000.');
+    if (rules.carriedFrom)
+        notes.push(`Form SP-${ctx.year} is not published yet: the ${rules.carriedFrom} form and owner's compensation caps are used, with the city's ${money(rules.city.grossReceiptsExemption)} exemption threshold for ${ctx.year} from the business tax page.`);
+    return {
+        locality: '',
+        localityName: 'City of Portland and Multnomah County',
+        residentStatus: 'resident',
+        formName: 'Form SP (Business Tax Return for Individuals)',
+        base: { label: 'Adjusted net income (line 13)', amount: L['13'] },
+        taxBeforeCredits: L['38'],
+        credits: [],
+        otherTaxes: [],
+        payments: L['42'] ? [{ id: 'prepayments', line: '42', label: 'Quarterly estimated payments and other prepayments', amount: -L['42'] }] : [],
+        lines: L,
+        steps,
+        notes,
+    };
+}
+export const OR_PORTLAND_BUSINESS = {
+    regime: 'OR.portland_business',
+    id: 'OR-portland_business',
+    state: 'OR',
+    name: 'Portland Business License Tax and Multnomah County Business Income Tax',
+    form: 'Form SP',
+    filedWith: 'own_return',
+    localities: [],
+    years: BUSINESS_TAX_YEARS,
+    applies: appliesTo,
+    compute,
+    panels: [{
+            key: 'or-portland-business', section: 'credits', title: 'Portland / Multnomah County business taxes (Form SP)',
+            officialTitle: 'Form SP, Business Tax Return for Individuals',
+            shortExplanation: 'For a sole proprietor (Schedule C), and rentals if you include them, doing business in Portland or Multnomah County. Leave the sales blank if all your business is there. Enter 2 owners only if both spouses own or work the business. Answer "no" to the first field if your business does not work there.',
+            ratingKey: 'credits-other-dependents', size: 'lg',
+            fields: [
+                { key: 'doesBusinessThere', label: 'Does the business work in Portland or Multnomah County? (yes / no)', kind: 'text' },
+                { key: 'countySales', label: 'Sales in Multnomah County (line 1)', kind: 'number' },
+                { key: 'citySales', label: 'Sales in the City of Portland (line 4)', kind: 'number' },
+                { key: 'totalSales', label: 'Total gross receipts everywhere (line 2; blank = Schedule C lines 3 and 6)', kind: 'number' },
+                { key: 'includeRentals', label: 'Include Schedule E rentals (yes / no)', kind: 'text' },
+                { key: 'rentalGrossReceipts', label: 'Rental gross receipts (Schedule E lines 23a and 23b; blank = the rents on Schedule E)', kind: 'number' },
+                { key: 'otherBusinessIncome', label: 'Other business income: business gains, installment interest (line 10)', kind: 'number' },
+                { key: 'otherAdjustments', label: 'Other line 9 amounts: SE retirement and health insurance (negative), Oregon business modifications', kind: 'number' },
+                { key: 'incomeTaxAddBack', label: 'Taxes on income deducted on Schedule C (line 12)', kind: 'number' },
+                { key: 'countyModifications', label: 'Multnomah County modifications (line 14)', kind: 'number' },
+                { key: 'cityModifications', label: 'City of Portland modifications, e.g. broker income (line 24)', kind: 'number' },
+                { key: 'owners', label: 'Owners for the owner\'s compensation deduction (1 or 2)', kind: 'number' },
+                { key: 'netOperatingLoss', label: 'Net operating loss from prior Form SP returns', kind: 'number' },
+                { key: 'prepayments', label: 'Quarterly estimated payments and other prepayments', kind: 'number' },
+            ],
+        }],
+};

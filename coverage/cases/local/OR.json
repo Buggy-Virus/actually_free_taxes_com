@@ -671,6 +671,181 @@
         "localReturnsCalc.OR-portland_arts_tax.lines.threshold": 20000,
         "localReturnsCalc.OR-portland_arts_tax.totalTax": 0
       }
+    },
+    {
+      "id": "OR.2025.portland_business_sole_proprietor",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.portland.gov/revenue/sp2025instructions",
+      "sourceNote": "Form SP-2025 instructions: line 7 Schedule C 120,000; line 9 less deductible SE tax (Schedule 1 line 15) 8,477.73 -> (8,478); line 13 111,522; line 16 owner's compensation 75% = 83,641.50 -> (83,642) (under 158,500); line 17 = 18 = 22 27,880 (apportionment 1.0); line 23 x 2% = 557.60 -> 558; city lines 26-32 the same (cap 160,500); line 33 x 2.6% = 724.88 -> 725; line 38 1,283.",
+      "covers": [
+        "OR.portland_business.net_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "expenses": {
+                "supplies": 30000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 150000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-portland-business",
+            "amount": 0,
+            "rows": [
+              {
+                "doesBusinessThere": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_business.lines.13": 111522,
+        "localReturnsCalc.OR-portland_business.lines.16": -83642,
+        "localReturnsCalc.OR-portland_business.lines.23": 558,
+        "localReturnsCalc.OR-portland_business.lines.33": 725,
+        "localReturnsCalc.OR-portland_business.amountOwed": 1283
+      }
+    },
+    {
+      "id": "OR.2025.portland_business_county_gross_receipts_exemption",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.portland.gov/revenue/sp2025instructions",
+      "sourceNote": "Form SP-2025 instructions, gross receipts exemption: under $100,000 for the county, $50,000 for the city. Gross receipts 80,000 (Schedule C line 3): county exempt (line 23 0); city not exempt: line 13 55,761, line 26 (41,821), line 32 13,940, line 33 x 2.6% = 362.44 -> 362.",
+      "covers": [
+        "OR.portland_business.net_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "expenses": {
+                "supplies": 20000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 80000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-portland-business",
+            "amount": 0,
+            "rows": [
+              {
+                "doesBusinessThere": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_business.lines.23": 0,
+        "localReturnsCalc.OR-portland_business.lines.33": 362,
+        "localReturnsCalc.OR-portland_business.amountOwed": 362
+      }
+    },
+    {
+      "id": "OR.2024.portland_business_apportioned_capped",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://www.portland.gov/revenue/documents/instructions-form-sp-2024/download",
+      "sourceNote": "Form SP-2024 instructions: line 13 360,000 - 15,274 = 344,726; county line 16 capped at 154,000 -> line 17 190,726, line 3 1.0, line 23 x 2% = 3,814.52 -> 3,815; city line 26 capped at 156,000 -> 188,726 x line 6 0.25 (100,000 / 400,000) = 47,181.50 -> 47,182, line 33 x 2.6% = 1,226.73 -> 1,227; line 38 5,042; line 42 prepayments (1,000); owed 4,042.",
+      "covers": [
+        "OR.portland_business.net_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "MULTNOMAH_INSIDE_METRO",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "expenses": {
+                "supplies": 40000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 400000,
+              "businessId": 1
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-portland-business",
+            "amount": 0,
+            "rows": [
+              {
+                "doesBusinessThere": "yes",
+                "countySales": 400000,
+                "citySales": 100000,
+                "prepayments": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_business.lines.16": -154000,
+        "localReturnsCalc.OR-portland_business.lines.26": -156000,
+        "localReturnsCalc.OR-portland_business.lines.28": 47182,
+        "localReturnsCalc.OR-portland_business.lines.38": 5042,
+        "localReturnsCalc.OR-portland_business.amountOwed": 4042
+      }
     }
   ]
 }

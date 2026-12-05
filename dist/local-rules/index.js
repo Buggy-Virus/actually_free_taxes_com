@@ -13,6 +13,7 @@ import { OH_MUNICIPAL, OH_MUNICIPAL_TABLE, OH_MUNICIPAL_WORK } from './oh-munici
 import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
 import { OR_METRO_SHS, OR_MULTNOMAH_PFA, OR_TRANSIT_WITHHOLDING } from './or-portland-area.js';
 import { OR_PORTLAND_ARTS_TAX } from './or-arts-tax.js';
+import { OR_PORTLAND_BUSINESS } from './or-portland-business.js';
 import { OR_TRANSIT_SELF_EMPLOYMENT } from './or-transit.js';
 import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
 import { PA_LST, PA_LST_TABLE } from './pa-lst.js';
@@ -46,6 +47,7 @@ const LOCAL_MODULES = [
     OR_TRANSIT_WITHHOLDING,
     OR_TRANSIT_SELF_EMPLOYMENT,
     OR_PORTLAND_ARTS_TAX,
+    OR_PORTLAND_BUSINESS,
     PA_ACT32_EIT,
     PA_PHILADELPHIA_WAGE,
     PA_PHILADELPHIA_NPT,
