@@ -417,11 +417,26 @@
     {
       "id": "MN.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "No employee payroll contributions credited on the M1",
-      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_applicable",
-      "notes": "MN has no employee state disability or UI withholding claimed on the M1. Minnesota Paid Leave premiums (employee share, starting January 2026) are administered by DEED, not reconciled on the income tax return.",
-      "verified": null
+      "title": "Minnesota Paid Leave employee premium",
+      "authority": "https://pl.mn.gov/individuals/how-paid-leave-works",
+      "status": "implemented",
+      "notes": "Recognised from labels (MN PL, MN PFML, MNPL; PFML on a W-2 with a MN line) or picked on the W-2 screen. Counted as state income tax on Schedule A line 5a: Rev. Rul. 2025-4 from 2025; for 2024, the line 5a instructions' \"state family leave programs\" (an interpretation for the owner to confirm).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://pl.mn.gov/individuals/how-paid-leave-works",
+        "finding": "pl.mn.gov: 'For 2026 and 2027, the premium rate is 0.88 percent ... Employers can collect up to 0.44 percent from employees'. DEED small employer notice: wages 'up to the Social Security withholding limit, rounded to the nearest thousand dollars (currently $185,000)'. Employee maximum 814.00. Premiums begin in 2026: nothing in 2024 or 2025. The state return's instructions were not re-read in this pass; the earlier registry note said the return has no line for it."
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2026.paid_leave_one_employer_schedule_a",
+      "form": "W-2 box 14 (MN PL); no line on Form M1",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'mn_paid_leave',",
+      "gap": "The previous status was not_applicable: corrected for 2026, when premiums start. The pages read do not say whether an employee who pays the maximum to two employers is refunded: the amount is shown, not claimed. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "MN.local_income_taxes",

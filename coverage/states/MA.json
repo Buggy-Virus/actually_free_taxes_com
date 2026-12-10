@@ -321,9 +321,10 @@
       "category": "payroll_contributions",
       "title": "MA Paid Family and Medical Leave employee contributions",
       "authority": "https://www.mass.gov/info-details/paid-family-and-medical-leave-pfml-contribution-rates-and-calculator",
-      "status": "not_applicable",
+      "status": "not_modeled",
       "verified": null,
-      "notes": "MA PFML employee contributions are withheld by employers and have no deduction or excess-contribution credit line on Form 1, so nothing on the income tax return depends on them."
+      "notes": "Massachusetts PFML employee contributions exist (withheld from wages up to the Social Security base; the employer may deduct part of the total), and Form 1 has no line for them, so the MA return does not change. Federally they would be state income tax on Schedule A line 5a (Rev. Rul. 2025-4 from 2025). Until the figures are entered, a box 14 'MA PFML' amount stays as typed and has no effect.",
+      "gap": "Not added: every mass.gov page tried answered 403 (https://www.mass.gov/info-details/paid-family-and-medical-leave-employer-contribution-rates-and-calculator, https://www.mass.gov/info-details/calculate-employer-paid-family-and-medical-leave-contributions, https://www.mass.gov/doc/employer-toolkit-for-paid-family-and-medical-leave/download, https://www.mass.gov/doc/dfml-fy2025-annual-report/download). The owner must save the contribution-rates page for 2024, 2025 and 2026 (total rate, employee share, the multi-employer rule) by hand; then the data and federal treatment can be added in src/state-rules/payroll-contributions.ts like the other paid leave programmes. The earlier note's claim that nothing depends on the contribution was wrong for the federal return."
     },
     {
       "id": "MA.local_income_taxes",

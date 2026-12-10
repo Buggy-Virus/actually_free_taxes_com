@@ -420,11 +420,26 @@
     {
       "id": "PA.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "Employee payroll contributions",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
-      "status": "not_applicable",
-      "verified": null,
-      "notes": "PA has no state disability or paid family leave program. The employee unemployment compensation contribution (0.07% of wages) is withheld by employers but has no deduction or excess-contribution credit on the PA-40."
+      "title": "Employee unemployment compensation (UC) contribution",
+      "authority": "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding.html",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding.html",
+        "finding": "Department of Labor and Industry, Employee Withholding: '2023 and thereafter 0.07% (.0007)' on total gross wages in covered employment, no wage limit. US DOL Comparison of State UI Laws (2023), Financing: 'Alaska, New Jersey, and Pennsylvania require payment of UI taxes by workers'. Pennsylvania has no state disability or paid family leave programme (DOL Comparison 2023, chapter 8, lists the TDI states; none is PA). The state return's instructions were not re-read in this pass; the earlier registry note said the return has no line for it."
+      },
+      "notes": "Recognised from labels (PA UC, PA SUI; UC, SUI or UI on a W-2 with a PA line) or picked on the W-2 screen. No maximum, so no excess. Counted as state income tax on Schedule A line 5a (the instructions list mandatory contributions to the Pennsylvania state unemployment fund).",
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.uc_one_employer_schedule_a",
+      "form": "W-2 box 14 (PA UC, PA SUI); no line on Form PA-40",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'pa_unemployment_compensation',",
+      "gap": "The previous status was not_applicable: corrected, the contribution exists and is deductible federally. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "PA.local_income_taxes",

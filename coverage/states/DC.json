@@ -416,7 +416,11 @@
       "form": "None",
       "authority": "https://otr.cfo.dc.gov",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://dcpaidfamilyleave.dc.gov/employer-information/",
+        "finding": "DC Office of Paid Family Leave: the PFL tax rose to 0.75% 'of the wage paid to each covered employee' on July 1, 2024 (D.C. Code § 32-541.03); benefits are for 'private-sector employees whose employer pays the PFL tax'. No employee contribution; DC has no TDI programme or employee UI contribution (US DOL Comparison of State UI Laws, 2023)."
+      },
       "notes": "DC Paid Family Leave is funded only by an employer payroll tax; employees pay no DC disability, family leave or unemployment contribution."
     },
     {

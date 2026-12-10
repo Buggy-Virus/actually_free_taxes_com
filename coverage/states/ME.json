@@ -465,10 +465,25 @@
       "id": "ME.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Maine Paid Family and Medical Leave contributions",
-      "authority": "https://www.maine.gov/paidleave/",
-      "status": "not_applicable",
-      "verified": null,
-      "notes": "Maine PFML payroll contributions (from 2025) are withheld by employers and have no deduction or excess-contribution credit on Form 1040ME, so the income tax return does not depend on them."
+      "authority": "https://www.maine.gov/paidleave/docs/2024/pfml/languages/englishfaq09122024.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.maine.gov/paidleave/docs/2024/pfml/languages/englishfaq09122024.pdf",
+        "finding": "Maine DOL PFML FAQ (September 2024): contributions begin January 1, 2025; for 2025-2027 the combined rate is 1% (15 or more employees, employer may deduct up to half) or 0.5% (fewer than 15, employer may deduct all), so the employee pays at most 0.5%; wages exclude amounts above the Social Security base. Maxima 880.50 (2025) and 922.50 (2026). Nothing in 2024. The state return's instructions were not re-read in this pass; the earlier registry note said the return has no line for it."
+      },
+      "notes": "Recognised from labels (ME PFML; PFML on a W-2 with an ME line) or picked on the W-2 screen. Counted as state income tax on Schedule A line 5a: Rev. Rul. 2025-4 from 2025; for 2024, the line 5a instructions' \"state family leave programs\" (an interpretation for the owner to confirm).",
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.pfml_one_employer_schedule_a",
+      "form": "W-2 box 14 (ME PFML); no line on Form 1040ME",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'me_paid_family_medical_leave',",
+      "gap": "The previous status was not_applicable: corrected for 2025 and 2026. The pages read do not say whether an employee who pays the maximum to two employers is refunded: the amount is shown, not claimed. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "ME.local_income_taxes",

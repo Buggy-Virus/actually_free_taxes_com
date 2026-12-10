@@ -30,11 +30,24 @@
       "id": "AK.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Alaska employee unemployment insurance contribution",
-      "form": "W-2 Box 14",
-      "authority": "https://labor.alaska.gov/estax/",
-      "status": "not_modeled",
-      "gap": "Alaska withholds an employee share of unemployment insurance tax up to the annual wage base. The engine neither checks the amount nor handles over-withholding across two employers.",
-      "verified": null
+      "form": "W-2 box 14; Employee Application for Refund (Form 07-1466)",
+      "authority": "https://labor.alaska.gov/estax/faq/w1.htm",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://labor.alaska.gov/estax/faq/w1.htm",
+        "finding": "Employee rate 0.50%; wage base $49,700 / $51,700 / $54,200; employee total $248.50 / $258.50 / $271.00 for 2024 / 2025 / 2026. Form 07-1466 (8/22): two or more liable employers, withholdings over the maximum annual employee tax, filed by December 31 of the following year, W-2 copies, overpayment $5 or greater. The DOLWD FAQ says the IRS told it the employee tax is deductible on Schedule A as other taxes; the IRS Schedule A instructions (2024, 2025) list it under line 5a, which the app follows."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "engineAnchor": "id: 'ak_unemployment_insurance',",
+      "testFile": "coverage/cases/states/AK.json",
+      "testAnchor": "AK.2025.ui_two_employers_refund_application",
+      "notes": "Recognised from box 14 labels (AK UI, AK SUI, AK ESC; UI, SUI or ESC on a W-2 with an AK line) or picked on the W-2 screen. Alaska has no income tax return: the excess is shown with the application's conditions in the notes of the Alaska (no-income-tax) return when the filer lives in Alaska, and always in the result's payrollContributions. Counted as state income tax on federal Schedule A line 5a."
     },
     {
       "id": "AK.return_output",

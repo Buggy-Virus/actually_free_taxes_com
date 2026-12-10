@@ -1,0 +1,235 @@
+{
+  "jurisdiction": "AK",
+  "cases": [
+    {
+      "jurisdiction": "AK",
+      "id": "AK.2025.ui_two_employers_refund_application",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://labor.alaska.gov/estax/forms/eerefund.pdf",
+      "rounding": "cent",
+      "sourceNote": "Alaska DOLWD wage base table: 2025 employee rate 0.50%, wage base $51,700, employee total $258.50. Employer 1 (wages 40,000) withheld 200.00, employer 2 (wages 30,000) 150.00: 350.00, 91.50 over the maximum, refunded on the Employee Application for Refund (Form 07-1466: two or more employers, $5 or more, by December 31 of the next year). Schedule A line 5a = 350 (Alaska state unemployment fund).",
+      "covers": [
+        "AK.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "AK",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 40000,
+            "box14Items": [
+              {
+                "label": "AK SUI",
+                "amount": 200
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 30000,
+            "box14Items": [
+              {
+                "label": "SUI",
+                "amount": 150
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.total": 350,
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.excessAcrossEmployers": 91.5,
+        "itemizedCalc.scheduleALines.5a": 350
+      }
+    },
+    {
+      "jurisdiction": "AK",
+      "id": "AK.2024.ui_single_employer_over_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://labor.alaska.gov/estax/faq/w1.htm",
+      "rounding": "cent",
+      "sourceNote": "2024: 0.50% to $49,700, employee total $248.50. One employer withheld 0.5% of 60,000 = 300.00: 51.50 over, refunded by that employer (the application needs two or more employers).",
+      "covers": [
+        "AK.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "AK",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "AK UI",
+                "amount": 300
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.overWithheldBySingleEmployers": 51.5,
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "AK",
+      "id": "AK.2026.ui_two_employers_under_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://labor.alaska.gov/estax/faq/w1.htm",
+      "rounding": "cent",
+      "sourceNote": "2026: 0.50% to $54,200, employee total $271.00. Wages 20,000 and 10,000: 100.00 + 50.00 = 150.00, under the maximum.",
+      "covers": [
+        "AK.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "AK",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 20000,
+            "box14Items": [
+              {
+                "label": "AK UI",
+                "amount": 100
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 10000,
+            "box14Items": [
+              {
+                "label": "AK UI",
+                "amount": 50
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.total": 150,
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "AK",
+      "id": "AK.2026.ui_excess_under_five_dollars",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://labor.alaska.gov/estax/forms/eerefund.pdf",
+      "rounding": "cent",
+      "sourceNote": "Form 07-1466: eligible only if 'your overpayment is $5 or greater'. Wages 30,000 and 25,000: 150.00 + 125.00 = 275.00, 4.00 over the 2026 maximum of $271.00: under $5, nothing to claim.",
+      "covers": [
+        "AK.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "AK",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 30000,
+            "box14Items": [
+              {
+                "label": "AK UI",
+                "amount": 150
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 25000,
+            "box14Items": [
+              {
+                "label": "AK UI",
+                "amount": 125
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "AK",
+                "stateWages": 25000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.totalUpToEachEmployersMaximum": 275,
+        "payrollContributions.people.ak_unemployment_insurance-taxpayer.excessAcrossEmployers": 0
+      }
+    }
+  ]
+}

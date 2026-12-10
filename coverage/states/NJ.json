@@ -441,15 +441,25 @@
       "id": "NJ.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Excess UI/WF/SWF, disability (DI) and family leave (FLI) contributions",
-      "form": "Form NJ-1040, lines 59-61; Form NJ-2450",
+      "form": "Form NJ-1040, lines 59-61; Form NJ-1040NR, lines 53-55; Form NJ-2450",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "Employees with two or more employers whose combined UI/WF/SWF, DI or FLI withholding exceeds the annual maximum get the excess back as a credit on the NJ-1040 (Form NJ-2450). The engine reads no W-2 box 14 NJ contributions and has no excess calculation.",
+      "status": "implemented",
+      "gap": "New Jersey disability and family leave benefits received are not an input (NJ taxes disability benefits only above the employee's own contributions and does not tax FLI benefits; federal treatment per Rev. Rul. 2025-4): needs a benefits input (WP-F7). The two-year claim limit and the private-plan numbers are noted, not checked.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 booklet includes Form NJ-2450 for excess unemployment/disability/family leave insurance contributions claimed on the NJ-1040."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.nj.gov/labor/ea/employer-services/rate-info/",
+        "finding": "Worker rates UI 0.3825%, WF/SWF 0.0425%, DI 0.00% / 0.23% / 0.19%, FLI 0.09% / 0.33% / 0.23% (2024 / 2025 / 2026); wage bases UI and WF/SWF $42,300 / $43,300 / $44,800, TDI and FLI workers $161,400 / $165,400 / $171,100. Form NJ-2450 2024, 2025, 2026 line 3: UI/WF/SWF 179.78 / 184.02 / 190.40, DI 0.00 / 380.42 / 325.09, FLI 145.26 / 545.82 / 393.53; lines 4-6 to NJ-1040 lines 59-61 (NJ-1040NR 53-55); one NJ-2450 per spouse; a single employer's overwithholding is refunded by the employer; two-year claim limit; Form UC-9A after a denial."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "export function njForm2450(ctx: StateContext)",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.nj2450_two_employers_over_maximum",
+      "notes": "The amounts come from W-2 box 14 (labels UI/WF/SWF, UI/HC/WD, DI, FLI, with or without NJ and a private plan number) or a choice on the W-2 screen; the rates and maxima are in src/state-rules/payroll-contributions.ts. Counted as state income tax on federal Schedule A line 5a."
     },
     {
       "id": "NJ.local_income_taxes",

@@ -23,7 +23,9 @@
  * nonresident Form 540NR (`computeCaPartYear` with the nonresident split) and Schedule S, the other state tax credit
  * (`caOtherStateCredit`, code 187: Form 540 line 43, Form 540NR line 58). California has no reciprocal agreements;
  * residents of Arizona, Oregon and Virginia take Schedule S on Form 540NR for the tax paid at home (a reverse credit).
- * Left to other packages: SDI (WP-P1), the return itself (WP-O3).
+ * SDI (WP-P1): src/state-rules/payroll-contributions.ts. From 2024 SDI has no wage limit or maximum and Form 540 has no
+ * excess SDI line ("reserved for future use"), so nothing reaches this return; the return carries a note with the amount.
+ * Left to other packages: the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';

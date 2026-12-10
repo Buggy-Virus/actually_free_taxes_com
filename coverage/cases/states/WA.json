@@ -974,6 +974,159 @@
         "stateReturnsCalc.WA.lines.E": 110000,
         "stateReturnsCalc.WA.lines.F": 7700
       }
+    },
+    {
+      "jurisdiction": "WA",
+      "id": "WA.2026.pfml_and_cares_one_employer",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://esd.wa.gov/about-us/news-release/2025/paid-family-medical-leave-premium-rate-increases-113-2026",
+      "rounding": "cent",
+      "sourceNote": "ESD: 2026 premium 1.13%, employees 71.43%: 0.807159% of 100,000 = 807.16. WA Cares 0.58% of 100,000 = 580.00 (RCW 50B.04.080). Schedule A line 5a counts PFML only (Rev. Rul. 2025-4): 807.16.",
+      "covers": [
+        "WA.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "WA PFML",
+                "amount": 807.16
+              },
+              {
+                "label": "WA Cares",
+                "amount": 580
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "WA",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.total": 807.16,
+        "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.overWithheldBySingleEmployers": 0,
+        "payrollContributions.people.wa_cares_long_term_care-taxpayer.total": 580,
+        "itemizedCalc.scheduleALines.5a": 807.16
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "id": "WA.2024.pfml_single_employer_over_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://esd.wa.gov/newsroom/paid-leave-2024-premiums",
+      "rounding": "cent",
+      "sourceNote": "ESD 2024: 0.74%, employees 71.43%: 0.528582%; Social Security cap $168,600 (IRS Publication 15, 2024): maximum 891.19. One employer withheld 0.528582% of 200,000 = 1,057.16: 165.97 over, the employer's to put right.",
+      "covers": [
+        "WA.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "WA PFML",
+                "amount": 1057.16
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "WA",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.overWithheldBySingleEmployers": 165.97,
+        "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "id": "WA.2025.pfml_two_employers_each_at_maximum",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://esd.wa.gov/about-us/news-release/2024/paid-family-medical-leave-premiums-increase-2025",
+      "rounding": "cent",
+      "sourceNote": "ESD 2025: 0.92%, employees 71.52%: 0.657984% of $176,100 = 1,158.71 per employer. Two employers each at the maximum: 2,317.42, 1,158.71 over one employer's maximum; ESD guidance read does not describe an employee refund, so nothing is claimed and the note says to ask ESD.",
+      "covers": [
+        "WA.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 180000,
+            "box14Items": [
+              {
+                "label": "WA PFML",
+                "amount": 1158.71
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "WA",
+                "stateWages": 180000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 180000,
+            "box14Items": [
+              {
+                "label": "PFML",
+                "amount": 1158.71
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "WA",
+                "stateWages": 180000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.totalUpToEachEmployersMaximum": 2317.42,
+        "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.excessAcrossEmployers": 0
+      }
     }
   ]
 }

@@ -2866,6 +2866,154 @@
         "stateReturnsCalc.HI.refund": 183,
         "stateReturnsCalc.AZ.totalTax": 198
       }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.tdi_one_employer_not_deductible",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf",
+      "rounding": "cent",
+      "sourceNote": "DCD 2026 notice: maximum weekly deduction $7.50 (0.5% of $1,500.21). Weekly wages $1,000: 0.5% = 5.00 a week, 52 weeks = 260.00, within the limit. No N-11 line; not on the Schedule A line 5a list, so line 5a stays the 2,500 HI withheld.",
+      "covers": [
+        "HI.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 52000,
+            "box14Items": [
+              {
+                "label": "HI TDI",
+                "amount": 260
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "HI",
+                "stateWages": 52000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.total": 260,
+        "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.overWithheldBySingleEmployers": 0,
+        "itemizedCalc.scheduleALines.5a": 2500
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.tdi_single_employer_over_weekly_limit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf",
+      "rounding": "cent",
+      "sourceNote": "The weekly limit of $7.50 over at most 53 weekly paydays allows 397.50 in a year. An employer that withheld 450.00 withheld at least 52.50 over the limit: the employer's to put right.",
+      "covers": [
+        "HI.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 120000,
+            "box14Items": [
+              {
+                "label": "TDI",
+                "amount": 450
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "HI",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.overWithheldBySingleEmployers": 52.5,
+        "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.tdi_two_employers_no_refund",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://labor.hawaii.gov/dcd/home/about-tdi/",
+      "rounding": "cent",
+      "sourceNote": "DCD About TDI: 'the employee's contribution cannot exceed 0.5% of the employee's weekly wages, nor the maximum weekly deduction'; each employer's plan is its own. Two employers each withheld 390.00 (52 x 7.50): 780.00, nothing refunded and no N-11 line.",
+      "covers": [
+        "HI.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 90000,
+            "box14Items": [
+              {
+                "label": "HI TDI",
+                "amount": 390
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "HI",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 85000,
+            "box14Items": [
+              {
+                "label": "HI TDI",
+                "amount": 390
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "HI",
+                "stateWages": 85000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.total": 780,
+        "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.excessAcrossEmployers": 0
+      }
     }
   ]
 }

@@ -305,8 +305,10 @@ export interface W2Data {
 /**
  * What a W-2 box 14 amount is. Railroad employers report tier 1 and Medicare RRTA tax and Additional Medicare Tax
  * withheld on RRTA compensation in box 14 (Schedule 8812 Additional Medicare Tax and RRTA Tax Worksheet lines 8 and 9;
- * Form 8959 line 23). The other kinds are recorded for later packages: state benefit fund contributions (Schedule A
- * line 5a, WP-P1) and the 2025 overtime and tips amounts some employers show in box 14 (Schedule 1-A, WP-F5).
+ * Form 8959 line 23). 'state_benefit_fund' is a state payroll contribution (disability, family leave, unemployment;
+ * which one is `payrollContribution` or the label), read by src/state-rules/payroll-contributions.ts for the state's
+ * excess credit and Schedule A line 5a (WP-P1). The 2025 overtime and tips amounts some employers show in box 14 are
+ * Schedule 1-A (WP-F5).
  */
 export type W2Box14Kind =
   | 'other'
@@ -322,7 +324,37 @@ export interface W2Box14Item {
   label: string;
   amount: number;
   kind?: W2Box14Kind;
+  /**
+   * WP-P1: which state payroll contribution a 'state_benefit_fund' amount is (src/state-rules/payroll-contributions.ts).
+   * Missing: worked out from the label and the W-2's states when the label is one states and payroll providers print.
+   */
+  payrollContribution?: PayrollContributionId;
 }
+
+/**
+ * WP-P1: a contribution a state makes employees pay through payroll (disability insurance, paid family and medical
+ * leave, the employee share of unemployment insurance), as defined in src/state-rules/payroll-contributions.ts.
+ */
+export type PayrollContributionId =
+  | 'ak_unemployment_insurance'
+  | 'ca_state_disability_insurance'
+  | 'hi_temporary_disability_insurance'
+  | 'nj_unemployment_workforce_funds'
+  | 'nj_disability_insurance'
+  | 'nj_family_leave_insurance'
+  | 'ny_paid_family_leave'
+  | 'ny_disability_benefits'
+  | 'or_paid_leave'
+  | 'ri_temporary_disability_insurance'
+  | 'wa_paid_family_medical_leave'
+  | 'wa_cares_long_term_care'
+  | 'ma_paid_family_medical_leave'
+  | 'ct_paid_leave'
+  | 'co_paid_family_medical_leave'
+  | 'de_paid_leave'
+  | 'me_paid_family_medical_leave'
+  | 'mn_paid_leave'
+  | 'pa_unemployment_compensation';
 
 export type IncomeSourceType =
   | '1099-NEC'
@@ -1673,6 +1705,11 @@ export interface TaxCalculationSummary {
   schedule1Adjustments?: Schedule1Adjustments;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
   retirementDistributions?: RetirementDistribution[];
+  /**
+   * WP-P1: state payroll contributions found on the W-2s, per person and contribution, with the excess across
+   * employers and the Schedule A line 5a amount (src/state-rules/payroll-contributions.ts).
+   */
+  payrollContributions?: import('./state-rules/payroll-contributions.js').PayrollContributionsResult;
 }
 
 /** Schedule 1 Part II lines with limits of their own, as figured (WP-F5). */

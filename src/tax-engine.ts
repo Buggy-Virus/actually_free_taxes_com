@@ -60,6 +60,7 @@ import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
 import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo } from './state-rules/residency.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
+import { computePayrollContributions } from './state-rules/payroll-contributions.js';
 import type { FederalResult, StateContext } from './state-rules/types.js';
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
@@ -1112,6 +1113,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const totalStateWages = stateLines.reduce((sum, s) => sum + (Number(s.stateWages) || 0), 0);
   const totalStateTaxWithheld = stateLines.reduce((sum, s) => sum + (Number(s.stateTaxWithheld) || 0), 0);
   const totalLocalTaxWithheld = stateLines.reduce((sum, s) => sum + (Number(s.localTaxWithheld) || 0), 0);
+  // WP-P1: state payroll contributions (W-2 box 14, or box 19 named in box 20), per person, with the excess across
+  // employers and the part that is state income tax on Schedule A line 5a (src/state-rules/payroll-contributions.ts).
+  const payrollContributions = computePayrollContributions(year, state.w2s || [], state.residentState || '');
 
   const stateMap = new Map<string, { state: string; stateWages: number; stateTaxWithheld: number; localTaxWithheld: number; sourceFieldIds: string[] }>();
   stateLines.forEach(s => {
@@ -1799,7 +1803,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // paid in the year) or, when the box is checked, general sales taxes instead ("You can't deduct both"). Line 5b is
   // the typed real estate tax plus real estate taxes paid from escrow (Form 1098 box 10); line 5c personal property tax.
   const salesTaxElected = !!itm?.salesTaxElection;
-  const incomeTaxesForLine5a = r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0));
+  // Box 14 state payroll contributions that are state income tax (CA SDI, NJ UI/WF/SWF, DI and FLI, ...) are added once;
+  // one already in box 19 is not added again, and a box 19 amount that is a contribution but not state income tax comes
+  // out (WP-P1).
+  const incomeTaxesForLine5a = r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0)
+    + payrollContributions.scheduleALine5aAddition - payrollContributions.scheduleALine5aRemoval);
   const scheduleALine5a = salesTaxElected ? Math.max(0, Number(itm?.generalSalesTax) || 0) : incomeTaxesForLine5a;
   const realEstateTax = r2((Number(itm?.realEstateTax) || 0) + form1098.realEstateTaxes);
   const scheduleALine5c = Math.max(0, Number(itm?.personalPropertyTax) || 0);
@@ -2989,7 +2997,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
     retirementDistributions,
     w2Summary,
-    form2441PartIII
+    form2441PartIII,
+    payrollContributions
   };
 
   // 14. State returns (modules in src/state-rules/, the legacy table for Massachusetts and the no-income-tax states) and the unified summary
@@ -3634,6 +3643,13 @@ export function calculateStateReturnsAndUnifiedSummary(
 
   // Combined list of all state returns: resident state first, then non-resident states
   const allStateReturns = [...(residentReturn ? [residentReturn] : []), ...partYearReturns, ...nonResidentReturns];
+  // WP-P1: the payroll contribution notes (what was withheld, an employer over the maximum, the excess across employers
+  // and how it is recovered) go on the return of the state that charges the contribution, once per state.
+  Object.entries(federal?.payrollContributions?.notesByState || {}).forEach(([code, list]) => {
+    const sr = allStateReturns.find(r => r.state === code);
+    if (!sr) return;
+    sr.notes = (sr.notes || []).concat(list.filter(n => !(sr.notes || []).includes(n)));
+  });
 
   // WP-L1: local returns (src/local-rules/), after every state return, each counted once in the summary.
   const localReturns: LocalReturnCalculation[] = federal

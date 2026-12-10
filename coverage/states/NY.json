@@ -466,11 +466,25 @@
       "id": "NY.payroll_contributions",
       "category": "payroll_contributions",
       "title": "NY paid family leave and disability benefits contributions",
-      "form": "W-2 Box 14 (NY PFL / SDI)",
-      "authority": "https://www.tax.ny.gov/pit/file/pfl.htm",
-      "status": "not_modeled",
-      "gap": "Employee PFL (0.373% 2024, 0.388% 2025, capped) and DBL contributions are not captured; NY gives no return credit for excess PFL from multiple employers (refund is through the employer), so the effect is informational, but PFL benefits received are taxable and not prompted.",
-      "verified": null
+      "form": "W-2 box 14 (NY PFL, NY SDI/DBL); no line on Form IT-201 or IT-203",
+      "authority": "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-pay-deduction-notice-2025.pdf",
+      "status": "implemented",
+      "gap": "PFL and DBL benefits received are not an input (taxable per N-17-12 and Rev. Rul. 2025-4; WP-F7). The 2024 PFL wage base (52 x the 2024 State Average Weekly Wage) is not on a page read, so only the published maximum is used for every year. Counting DBL as state income tax rests on the Schedule A list naming the New York Nonoccupational Disability Benefit Fund, though most employees pay toward a private carrier's plan: owner to confirm.",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-pay-deduction-notice-2025.pdf",
+        "finding": "PFL: 0.373% capped at $333.25 (2024 WCB release), 0.388% capped at $354.53 (2025 notice), 0.432% capped at $411.91 (2026 notice); coverage and the cap are per employer (PFL part-time employees fact sheet). DBL: 0.5% of wages, not more than 60 cents a week (WCB employee disability benefits page, WCL §209); with two jobs the employee asks the employers to adjust. Tax Department notice N-17-12: PFL premiums come from after-tax wages, reported in box 14; benefits are taxable. The IT-201 instructions for 2024 and 2025 have no line or mention of either contribution: no credit on the return."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "engineAnchor": "id: 'ny_paid_family_leave',",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.pfl_and_dbl_one_employer_schedule_a",
+      "notes": "Recognised from labels (NY PFL, PFL; NY SDI, NY DBL, or SDI/DBL on a W-2 with only a NY line) or picked on the W-2 screen. Shown on the NY return's notes with any single employer's overwithholding (the employer's to refund) and why paying two employers is not refunded. Both counted as state income tax on Schedule A line 5a."
     },
     {
       "id": "NY.local_income_taxes",

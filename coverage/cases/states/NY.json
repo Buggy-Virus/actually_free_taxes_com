@@ -2828,6 +2828,224 @@
         "stateReturnsCalc.NY.totalTax": 4031,
         "stateReturnsCalc.NY.amountOwed": 531
       }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.pfl_and_dbl_one_employer_schedule_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-pay-deduction-notice-2025.pdf",
+      "rounding": "cent",
+      "sourceNote": "WCB 2025 employee notice: PFL 0.388% of wages, annual maximum $354.53; 0.388% of 80,000 = 310.40. DBL (WCB employee disability benefits page, WCL §209): 0.5% of wages, not more than 60 cents a week: 52 x 0.60 = 31.20. Nothing on the IT-201. Federal Schedule A line 5a (2025 instructions; Rev. Rul. 2025-4): 4,000 NY withheld + 310.40 + 31.20 = 4,341.60.",
+      "covers": [
+        "NY.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 80000,
+            "box14Items": [
+              {
+                "label": "NY PFL",
+                "amount": 310.4
+              },
+              {
+                "label": "NY SDI",
+                "amount": 31.2
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 80000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.total": 310.4,
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.overWithheldBySingleEmployers": 0,
+        "payrollContributions.people.ny_disability_benefits-taxpayer.total": 31.2,
+        "payrollContributions.people.ny_disability_benefits-taxpayer.overWithheldBySingleEmployers": 0,
+        "itemizedCalc.scheduleALines.5a": 4341.6
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.pfl_two_employers_each_at_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.wcb.ny.gov/content/main/PressRe/pfl-enhancements-2024.jsp",
+      "rounding": "cent",
+      "sourceNote": "WCB 2024 release: 0.373%, annual maximum $333.25. Two employers each withheld the maximum: 666.50 in all. The PFL part-time employees fact sheet: coverage, and so the cap, is per employer ('If you are paying into Paid Family Leave for more than one employer, you are entitled to take leave from each'): nothing is refunded and the IT-201 has no line for it.",
+      "covers": [
+        "NY.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "NY PFL",
+                "amount": 333.25
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 95000,
+            "box14Items": [
+              {
+                "label": "PFL",
+                "amount": 333.25
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 95000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.total": 666.5,
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.totalUpToEachEmployersMaximum": 666.5,
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.pfl_single_employer_over_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-pay-deduction-notice-2026.pdf",
+      "rounding": "cent",
+      "sourceNote": "WCB 2026 employee notice: 0.432% of wages, annual maximum $411.91. One employer withheld 0.432% of 120,000 = 518.40, not stopping at the cap: 106.49 over, the employer's to refund.",
+      "covers": [
+        "NY.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 120000,
+            "box14Items": [
+              {
+                "label": "NY PFL",
+                "amount": 518.4
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.overWithheldBySingleEmployers": 106.49,
+        "payrollContributions.people.ny_paid_family_leave-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.dbl_two_jobs_no_refund",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.wcb.ny.gov/content/main/DisabilityBenefits/employee-disability-benefits.jsp",
+      "rounding": "cent",
+      "sourceNote": "WCB employee disability benefits page: with two jobs at once 'you may request each of your employers to adjust your contributions in proportion to the earnings'; 'The combined contributions may not exceed 60 cents per week.' Two employers each withheld 31.20 (52 x 0.60): 62.40, each within its own weekly limit; there is no refund claim, so the excess across employers is 0 and the note says to ask the employers.",
+      "covers": [
+        "NY.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 40000,
+            "box14Items": [
+              {
+                "label": "NY SDI",
+                "amount": 31.2
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 30000,
+            "box14Items": [
+              {
+                "label": "NY DBL",
+                "amount": 31.2
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ny_disability_benefits-taxpayer.total": 62.4,
+        "payrollContributions.people.ny_disability_benefits-taxpayer.overWithheldBySingleEmployers": 0,
+        "payrollContributions.people.ny_disability_benefits-taxpayer.excessAcrossEmployers": 0
+      }
     }
   ]
 }

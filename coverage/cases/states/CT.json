@@ -3731,6 +3731,174 @@
         "stateReturnsCalc.CT.totalTax": 1349,
         "stateReturnsCalc.CT.amountOwed": 349
       }
+    },
+    {
+      "jurisdiction": "CT",
+      "id": "CT.2025.paid_leave_two_employers_authority_refund",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ctpaidleave.org/how-ct-paid-leave-works/contributions",
+      "rounding": "cent",
+      "sourceNote": "0.5% to the 2025 Social Security base of $176,100 (maximum 880.50). Wages 120,000 and 100,000: 600.00 + 500.00 = 1,100.00, 219.50 over: refunded by the CT Paid Leave Authority on request ('Employee Overpayment Reimbursement'). Schedule A line 5a: 6,000 + 5,000 CT withheld + 1,100 = 12,100.",
+      "covers": [
+        "CT.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "CT",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 120000,
+            "box14Items": [
+              {
+                "label": "CT PL",
+                "amount": 600
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CT",
+                "stateWages": 120000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "CT PFML",
+                "amount": 500
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CT",
+                "stateWages": 100000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ct_paid_leave-taxpayer.total": 1100,
+        "payrollContributions.people.ct_paid_leave-taxpayer.excessAcrossEmployers": 219.5,
+        "itemizedCalc.scheduleALines.5a": 12100
+      }
+    },
+    {
+      "jurisdiction": "CT",
+      "id": "CT.2024.paid_leave_single_employer_over_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ctpaidleave.org/-/media/ctpl/english-pdfs-and-docs/employee-resource-pdfs/ctpl-employee-fact-sheet-english-rev-0523.pdf",
+      "rounding": "cent",
+      "sourceNote": "0.5% to $168,600 (maximum 843.00). One employer withheld 0.5% of 200,000 = 1,000.00: 157.00 over, the employer's to refund; the Authority's refund is for two or more employers.",
+      "covers": [
+        "CT.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "CT",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "CT PL",
+                "amount": 1000
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CT",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ct_paid_leave-taxpayer.overWithheldBySingleEmployers": 157,
+        "payrollContributions.people.ct_paid_leave-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "CT",
+      "id": "CT.2026.paid_leave_two_employers_under_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ctpaidleave.org/how-ct-paid-leave-works/contributions",
+      "rounding": "cent",
+      "sourceNote": "0.5% to $184,500 (maximum 922.50). Wages 60,000 and 40,000: 300.00 + 200.00 = 500.00, under the maximum.",
+      "covers": [
+        "CT.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "CT",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "CT PL",
+                "amount": 300
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 40000,
+            "box14Items": [
+              {
+                "label": "CT PL",
+                "amount": 200
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ct_paid_leave-taxpayer.total": 500,
+        "payrollContributions.people.ct_paid_leave-taxpayer.excessAcrossEmployers": 0
+      }
     }
   ]
 }
