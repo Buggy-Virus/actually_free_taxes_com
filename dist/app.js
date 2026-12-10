@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4423,7 +4423,8 @@ class TaxApp {
         ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0 || (this.state.adjustments?.alimonyPaidAgreements || []).length > 0);
         ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
         ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
-        ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0);
+        ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0
+            || [this.state.taxpayer, this.state.spouse].some(p => !!p?.electiveDeferralFacts && Object.values(p.electiveDeferralFacts).some(v => !!v)));
         // W-2 box 8 allocated tips belong on line 1c unless records show less (Form 4137).
         ensure('wages-form-8919', (this.state.otherIncome?.uncollectedTaxWageFirms || []).length > 0);
         ensure('unreported-tips-4137', (Number(this.state.otherIncome?.unreportedTipsSpouse) || 0) > 0
@@ -4636,7 +4637,7 @@ class TaxApp {
         return this.createPanelShell(entry, `income-source-card-${src.id}`, inputsHtml, `data-close-source-id="${src.id}" data-close-panel="${entry.key}"`);
     }
     createSingleFieldPanelElement(entry) {
-        var _a, _b;
+        var _a, _b, _c, _d;
         const val = (id) => {
             switch (id) {
                 case 'input-other-interest': return Number(this.state.otherIncome?.interest) || 0;
@@ -4807,15 +4808,25 @@ class TaxApp {
         <div class="w2-extra-hint">Gambling winnings come from Forms W-2G (line 8b) and the Form 2555 exclusion from its own panel (line 8d). Once any item is entered here, enter jury duty pay here on line 8h: line 24a is limited to it. Line 8m is subtracted again on line 24c when AGI with it is not more than $1,000,000 ($500,000 married filing separately).${shown ? ` Line 8: ${shown}; line 9 ${formatCurrency(L['9'] || 0)}.` : ''}${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
         }
         else if (entry.key === 'wage-lines-1b-1h') {
-            const I = calculateTaxes(this.state).incomeLines || {};
+            const wageResult = calculateTaxes(this.state);
+            const I = wageResult.incomeLines || {};
+            const jointDeferrals = this.state.filingStatus === 'married_joint';
+            const deferralPeople = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+            if (jointDeferrals)
+                deferralPeople.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+            const deferralRows = deferralPeople.map(p => (p.electiveDeferralFacts ?? (p.electiveDeferralFacts = {})));
+            const deferralShown = (wageResult.excessElectiveDeferrals || []).filter(d => d.totalDeferrals > 0)
+                .map(d => `${d.who === 'spouse' ? 'Spouse' : 'You'}: deferrals ${formatCurrency(d.totalDeferrals)}, limit ${formatCurrency(d.limit)}${d.catchUpLimit ? ` plus catch-up ${formatCurrency(d.catchUpLimit)}` : ''}, excess ${formatCurrency(d.excess)}${d.excessInBox1 ? ` (${formatCurrency(d.excessInBox1)} already in box 1)` : ''}.`).join(' ');
+            const wageNotes = (wageResult.scheduleOneNotes || []).filter(n => n.startsWith('Form 1040 line 1h')).map(escapeHtml).join(' ');
             inputsHtml = `${renderDocList('wageline', 'Line 1b and 1h items', (this.state.otherIncome.wageLineItems || []), WAGE_LINE_FIELDS, '+ Add item')}
-        <div class="w2-extra-hint">Line 1b: wages as a household employee that were not on a W-2 (an employer need not give one below $2,700 in 2024, $2,800 in 2025, $3,000 in 2026). Line 1h: excess elective deferrals are the deferrals over the year's limit not counting catch-up contributions or designated Roth contributions. Scholarships not on a W-2 go on Schedule 1 line 8r. Line 1b ${formatCurrency(I['1b'] || 0)}, line 1h ${formatCurrency(I['1h'] || 0)}, line 1z ${formatCurrency(I['1z'] || 0)}.</div>`;
+        ${renderDocList('deferralfacts', jointDeferrals ? 'Excess elective deferrals: you (first row) and your spouse (second row)' : 'Excess elective deferrals', deferralRows, ELECTIVE_DEFERRAL_FACT_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">Line 1b: wages as a household employee that were not on a W-2 (an employer need not give one below $2,700 in 2024, $2,800 in 2025, $3,000 in 2026). Line 1h: the excess elective deferral is figured from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limit plus catch-up contributions at 50 or older; the part that was designated Roth contributions is already in box 1 and is left out. A typed line 1h item of that kind replaces the figured amount. Scholarships not on a W-2 go on Schedule 1 line 8r. ${deferralShown ? deferralShown + ' ' : ''}Line 1b ${formatCurrency(I['1b'] || 0)}, line 1h ${formatCurrency(I['1h'] || 0)}, line 1z ${formatCurrency(I['1z'] || 0)}.${wageNotes ? ' ' + wageNotes : ''}</div>`;
         }
         else if (entry.key === 'medicaid-waiver') {
             const joint = this.state.filingStatus === 'married_joint';
-            const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+            const people = [((_c = this.state).taxpayer ?? (_c.taxpayer = {}))];
             if (joint)
-                people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+                people.push(((_d = this.state).spouse ?? (_d.spouse = {})));
             const rows = people.map(p => (p.medicaidWaiverPayments ?? (p.medicaidWaiverPayments = {})));
             const r = calculateTaxes(this.state);
             inputsHtml = `${renderDocList('medicaid', joint ? 'You (first row) and your spouse (second row)' : 'Your payments', rows, MEDICAID_WAIVER_FIELDS, '', undefined, true)}
@@ -5124,6 +5135,13 @@ class TaxApp {
         // WP-F7: Schedule 1 line 8 and 24 items, Form 1040 lines 1b, 1d and 1h, alimony agreements.
         bindDocList('otherincomeline', () => { var _a; return ((_a = this.state.otherIncome).otherIncomeItems ?? (_a.otherIncomeItems = [])); }, id => ({ id, line: '8z', amount: 0, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('wageline', () => { var _a; return ((_a = this.state.otherIncome).wageLineItems ?? (_a.wageLineItems = [])); }, id => ({ id, line: '1b', amount: 0, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('deferralfacts', () => {
+            var _a, _b;
+            const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+            if (this.state.filingStatus === 'married_joint')
+                people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+            return people.map(p => (p.electiveDeferralFacts ?? (p.electiveDeferralFacts = {})));
+        }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('medicaid', () => {
             var _a, _b;
             const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
@@ -5415,6 +5433,10 @@ class TaxApp {
                 break;
             case 'wage-lines-1b-1h':
                 this.state.otherIncome.wageLineItems = undefined;
+                if (this.state.taxpayer)
+                    this.state.taxpayer.electiveDeferralFacts = undefined;
+                if (this.state.spouse)
+                    this.state.spouse.electiveDeferralFacts = undefined;
                 break;
             case 'medicaid-waiver':
                 if (this.state.taxpayer)

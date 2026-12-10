@@ -562,6 +562,12 @@ export const MEDICAID_WAIVER_FIELDS = [
     { key: 'nontaxableNotInBox1', label: 'Nontaxable payments not in W-2 box 1 and not on a 1099 (for example W-2 box 12 code II)', kind: 'money' },
     { key: 'includeNontaxableInEarnedIncome', label: 'Include nontaxable payments in earned income (EIC, additional child tax credit)', kind: 'check', title: 'Including them may increase or decrease the credits; spouses can choose differently.' },
 ];
+/** One person's facts for the excess elective deferral on Form 1040 line 1h beyond W-2 box 12 (WP-F7). */
+export const ELECTIVE_DEFERRAL_FACT_FIELDS = [
+    { key: 'simpleHigherLimit', label: 'My SIMPLE plan allows the higher SIMPLE limit', kind: 'check', title: 'Ask the plan administrator. The higher limit is $17,600 for 2024 and 2025 and $18,100 for 2026.' },
+    { key: 'section403bFifteenYearIncrease', label: '403(b) 15-year rule increase to the limit (at most $3,000)', kind: 'money', title: 'For at least 15 years of service with a public school system, hospital, home health or health and welfare service agency, or church (Pub. 571).' },
+    { key: 'rothExcessDistributed', label: 'Part of the excess I told the plan was Roth contributions and was paid back', kind: 'money', title: 'Leave blank unless you told the plan which contributions were the excess. Otherwise the excess counts as pre-tax deferrals first.' },
+];
 /** Schedule 1 lines 24b and 24d-24k, one row per item (WP-F7). */
 export const OTHER_ADJUSTMENT_FIELDS = [
     { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
