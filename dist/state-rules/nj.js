@@ -1,6 +1,44 @@
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { monthsOfResidence } from './residency.js';
+import { payrollContributionPeople } from './payroll-contributions.js';
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
+/** Form NJ-2450 columns: A UI/WF/SWF, B disability insurance, C family leave insurance. */
+const NJ_2450_COLUMNS = [
+    { column: 'A', contribution: 'nj_unemployment_workforce_funds', excessLine: '4' },
+    { column: 'B', contribution: 'nj_disability_insurance', excessLine: '5' },
+    { column: 'C', contribution: 'nj_family_leave_insurance', excessLine: '6' },
+];
+/**
+ * Form NJ-2450, Employee's Claim for Credit for Excess UI/WF/SWF, Disability Insurance, and/or Family Leave Insurance
+ * Contributions (2024, 2025 and 2026 forms, read 2026-12-10), one per person ("Each spouse/CU partner must file a
+ * separate Form NJ-2450"). Line 1: each employer's amount, not more than the maximum ("enter the maximum in the
+ * appropriate column(s) and contact that employer for a refund of the balance"); line 2 the total; line 3 the
+ * maximum; lines 4-6 line 2 less line 3, only with two or more employers (with one, "Do not complete Form NJ-2450").
+ * Lines are prefixed '2450T-' (taxpayer) and '2450S-' (spouse), in cents; the totals of lines 4, 5 and 6 go on NJ-1040
+ * lines 59, 60 and 61 (NJ-1040NR lines 53, 54 and 55), in whole dollars.
+ */
+export function njForm2450(ctx) {
+    const lines = {};
+    const totals = { '4': 0, '5': 0, '6': 0 };
+    NJ_2450_COLUMNS.forEach(col => {
+        payrollContributionPeople(ctx.federal.payrollContributions, col.contribution).forEach(p => {
+            const prefix = p.person === 'spouse' ? '2450S-' : '2450T-';
+            lines[`${prefix}2${col.column}`] = p.totalUpToEachEmployersMaximum;
+            lines[`${prefix}3${col.column}`] = p.maximum ?? 0;
+            lines[`${prefix}${col.excessLine}`] = p.excessAcrossEmployers;
+            totals[col.excessLine] = r2(totals[col.excessLine] + p.excessAcrossEmployers);
+        });
+    });
+    return { lines, excessUi: dollars(totals['4']), excessDi: dollars(totals['5']), excessFli: dollars(totals['6']) };
+}
+/** The refundable credits of NJ-1040 lines 59-61 (NJ-1040NR lines 53-55). */
+function njExcessContributionCredits(lines, line) {
+    return [
+        { id: 'excess_ui_wf_swf', line: line.ui, label: 'Excess UI/WF/SWF contributions (Form NJ-2450)', amount: lines[line.ui], refundable: true },
+        { id: 'excess_disability_insurance', line: line.di, label: 'Excess disability insurance contributions (Form NJ-2450)', amount: lines[line.di], refundable: true },
+        { id: 'excess_family_leave_insurance', line: line.fli, label: 'Excess family leave insurance contributions (Form NJ-2450)', amount: lines[line.fli], refundable: true },
+    ].filter(c => c.amount > 0);
+}
 // Tax Rate Schedules (njtaxratesch.pdf, "Schedule used for 2020 and after"; the 2026 NJ-1040-ES prints the same).
 const TABLE_A = [
     { rate: 0.014, min: 0, max: 20000 }, { rate: 0.0175, min: 20000, max: 35000 }, { rate: 0.035, min: 35000, max: 40000 },
@@ -394,9 +432,12 @@ function computeNj(ctx, rules, py) {
         lines['58'] = dollars(rules.eitc.ageException * monthShare);
     else
         lines['58'] = 0;
-    lines['59'] = 0;
-    lines['60'] = 0;
-    lines['61'] = 0; // excess UI/WF/SWF, DI, FLI (Form NJ-2450): WP-P1
+    // Lines 59-61: excess UI/WF/SWF, DI and FLI withheld by two or more employers (Form NJ-2450, WP-P1).
+    const nj2450 = njForm2450(ctx);
+    Object.assign(lines, nj2450.lines);
+    lines['59'] = nj2450.excessUi;
+    lines['60'] = nj2450.excessDi;
+    lines['61'] = nj2450.excessFli;
     lines['62'] = dollars(pos(cr.woundedWarrior));
     lines['63'] = dollars(pos(cr.baitCredit));
     // Line 64: Worksheet J.
@@ -443,6 +484,7 @@ function computeNj(ctx, rules, py) {
         { id: 'nj_business_credits', line: '49', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: lines['49'], refundable: false },
         { id: 'property_tax_credit', line: '56', label: 'Property tax credit', amount: lines['56'], refundable: true },
         { id: 'eitc', line: '58', label: 'New Jersey earned income tax credit', amount: lines['58'], refundable: true },
+        ...njExcessContributionCredits(lines, { ui: '59', di: '60', fli: '61' }),
         { id: 'wounded_warrior', line: '62', label: 'Wounded Warrior Caregivers credit', amount: lines['62'], refundable: true },
         { id: 'bait', line: '63', label: 'Pass-Through Business Alternative Income Tax credit', amount: lines['63'], refundable: true },
         { id: 'child_care', line: '64', label: 'Child and dependent care credit', amount: lines['64'], refundable: true },
@@ -624,10 +666,13 @@ function computeNjNonresident(ctx, rules) {
     L['50'] = dollars(wh.amount);
     const other = paymentsFromPanel(ctx, { estimated: '51', priorYearOverpayment: '51', extension: '51' });
     L['51'] = dollars(other.reduce((s, p) => s + p.amount, 0));
+    // Lines 53-55: excess UI/WF/SWF, DI and FLI (Form NJ-2450, WP-P1).
+    const nj2450 = njForm2450(ctx);
+    Object.assign(L, nj2450.lines);
     L['52'] = 0;
-    L['53'] = 0;
-    L['54'] = 0;
-    L['55'] = 0;
+    L['53'] = nj2450.excessUi;
+    L['54'] = nj2450.excessDi;
+    L['55'] = nj2450.excessFli;
     L['56'] = num(F['63']);
     L['57'] = ['50', '51', '52', '53', '54', '55', '56'].reduce((s, k) => s + L[k], 0);
     L['58'] = Math.max(0, L['49'] - L['57']);
@@ -655,6 +700,7 @@ function computeNjNonresident(ctx, rules) {
     const credits = [
         { id: 'nj_business_credits', line: '46', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: L['46'], refundable: false },
         { id: 'bait', line: '56', label: 'Pass-Through Business Alternative Income Tax credit', amount: L['56'], refundable: true },
+        ...njExcessContributionCredits(L, { ui: '53', di: '54', fli: '55' }),
     ].filter(c => c.amount > 0);
     const step = (line, label) => ({ line, label, amount: L[line] || 0 });
     return {

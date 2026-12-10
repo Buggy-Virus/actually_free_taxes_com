@@ -25,7 +25,10 @@
  * paid to other jurisdictions (WP-M2): Schedule NJ-COJ with Worksheet I, `njScheduleCoj` (NJ-1040 instructions pp.
  * 31-35, 2024 and 2025).
  *
- * Left to other packages: excess UI/WF/SWF, DI and FLI contributions (WP-P1: lines 59-61), the return itself (WP-O3).
+ * Excess UI/WF/SWF, DI and FLI contributions (WP-P1): Form NJ-2450 for each person, `njForm2450`, from the W-2 amounts
+ * read by src/state-rules/payroll-contributions.ts (rates, wage bases and maxima there), on NJ-1040 lines 59-61 and
+ * NJ-1040NR lines 53-55 as refundable credits.
+ * Left to other packages: the return itself (WP-O3).
  * No NJ city taxes income.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
@@ -33,8 +36,50 @@ import type { OtherStateCreditResult, StateComputation, StateContext, StateCredi
 import type { BracketDef } from '../types.js';
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
+import { payrollContributionPeople } from './payroll-contributions.js';
+import type { PayrollContributionId } from '../types.js';
 
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
+
+/** Form NJ-2450 columns: A UI/WF/SWF, B disability insurance, C family leave insurance. */
+const NJ_2450_COLUMNS: { column: 'A' | 'B' | 'C'; contribution: PayrollContributionId; excessLine: '4' | '5' | '6' }[] = [
+  { column: 'A', contribution: 'nj_unemployment_workforce_funds', excessLine: '4' },
+  { column: 'B', contribution: 'nj_disability_insurance', excessLine: '5' },
+  { column: 'C', contribution: 'nj_family_leave_insurance', excessLine: '6' },
+];
+
+/**
+ * Form NJ-2450, Employee's Claim for Credit for Excess UI/WF/SWF, Disability Insurance, and/or Family Leave Insurance
+ * Contributions (2024, 2025 and 2026 forms, read 2026-12-10), one per person ("Each spouse/CU partner must file a
+ * separate Form NJ-2450"). Line 1: each employer's amount, not more than the maximum ("enter the maximum in the
+ * appropriate column(s) and contact that employer for a refund of the balance"); line 2 the total; line 3 the
+ * maximum; lines 4-6 line 2 less line 3, only with two or more employers (with one, "Do not complete Form NJ-2450").
+ * Lines are prefixed '2450T-' (taxpayer) and '2450S-' (spouse), in cents; the totals of lines 4, 5 and 6 go on NJ-1040
+ * lines 59, 60 and 61 (NJ-1040NR lines 53, 54 and 55), in whole dollars.
+ */
+export function njForm2450(ctx: StateContext): { lines: Record<string, number>; excessUi: number; excessDi: number; excessFli: number } {
+  const lines: Record<string, number> = {};
+  const totals = { '4': 0, '5': 0, '6': 0 };
+  NJ_2450_COLUMNS.forEach(col => {
+    payrollContributionPeople(ctx.federal.payrollContributions, col.contribution).forEach(p => {
+      const prefix = p.person === 'spouse' ? '2450S-' : '2450T-';
+      lines[`${prefix}2${col.column}`] = p.totalUpToEachEmployersMaximum;
+      lines[`${prefix}3${col.column}`] = p.maximum ?? 0;
+      lines[`${prefix}${col.excessLine}`] = p.excessAcrossEmployers;
+      totals[col.excessLine] = r2(totals[col.excessLine] + p.excessAcrossEmployers);
+    });
+  });
+  return { lines, excessUi: dollars(totals['4']), excessDi: dollars(totals['5']), excessFli: dollars(totals['6']) };
+}
+
+/** The refundable credits of NJ-1040 lines 59-61 (NJ-1040NR lines 53-55). */
+function njExcessContributionCredits(lines: Record<string, number>, line: { ui: string; di: string; fli: string }): StateCredit[] {
+  return [
+    { id: 'excess_ui_wf_swf', line: line.ui, label: 'Excess UI/WF/SWF contributions (Form NJ-2450)', amount: lines[line.ui], refundable: true },
+    { id: 'excess_disability_insurance', line: line.di, label: 'Excess disability insurance contributions (Form NJ-2450)', amount: lines[line.di], refundable: true },
+    { id: 'excess_family_leave_insurance', line: line.fli, label: 'Excess family leave insurance contributions (Form NJ-2450)', amount: lines[line.fli], refundable: true },
+  ].filter(c => c.amount > 0);
+}
 
 type NjSchedule = 'A' | 'B';
 type Bands = { income: number; joint: number; single: number; mfs: number };
@@ -458,7 +503,10 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   if (fedEic > 0 && mfsEicOk) lines['58'] = dollars(fedEic * monthShare * rules.eitc.share);
   else if (cr.eicAgeException && fed.dependentsCalc.eicChildren === 0 && !input.taxpayer?.canBeClaimedAsDependent) lines['58'] = dollars(rules.eitc.ageException * monthShare);
   else lines['58'] = 0;
-  lines['59'] = 0; lines['60'] = 0; lines['61'] = 0; // excess UI/WF/SWF, DI, FLI (Form NJ-2450): WP-P1
+  // Lines 59-61: excess UI/WF/SWF, DI and FLI withheld by two or more employers (Form NJ-2450, WP-P1).
+  const nj2450 = njForm2450(ctx);
+  Object.assign(lines, nj2450.lines);
+  lines['59'] = nj2450.excessUi; lines['60'] = nj2450.excessDi; lines['61'] = nj2450.excessFli;
   lines['62'] = dollars(pos(cr.woundedWarrior));
   lines['63'] = dollars(pos(cr.baitCredit));
   // Line 64: Worksheet J.
@@ -502,6 +550,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
     { id: 'nj_business_credits', line: '49', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: lines['49'], refundable: false },
     { id: 'property_tax_credit', line: '56', label: 'Property tax credit', amount: lines['56'], refundable: true },
     { id: 'eitc', line: '58', label: 'New Jersey earned income tax credit', amount: lines['58'], refundable: true },
+    ...njExcessContributionCredits(lines, { ui: '59', di: '60', fli: '61' }),
     { id: 'wounded_warrior', line: '62', label: 'Wounded Warrior Caregivers credit', amount: lines['62'], refundable: true },
     { id: 'bait', line: '63', label: 'Pass-Through Business Alternative Income Tax credit', amount: lines['63'], refundable: true },
     { id: 'child_care', line: '64', label: 'Child and dependent care credit', amount: lines['64'], refundable: true },
@@ -673,7 +722,10 @@ function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateCompu
   L['50'] = dollars(wh.amount);
   const other = paymentsFromPanel(ctx, { estimated: '51', priorYearOverpayment: '51', extension: '51' });
   L['51'] = dollars(other.reduce((s, p) => s + p.amount, 0));
-  L['52'] = 0; L['53'] = 0; L['54'] = 0; L['55'] = 0;
+  // Lines 53-55: excess UI/WF/SWF, DI and FLI (Form NJ-2450, WP-P1).
+  const nj2450 = njForm2450(ctx);
+  Object.assign(L, nj2450.lines);
+  L['52'] = 0; L['53'] = nj2450.excessUi; L['54'] = nj2450.excessDi; L['55'] = nj2450.excessFli;
   L['56'] = num(F['63']);
   L['57'] = ['50', '51', '52', '53', '54', '55', '56'].reduce((s, k) => s + L[k], 0);
   L['58'] = Math.max(0, L['49'] - L['57']);
@@ -698,6 +750,7 @@ function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateCompu
   const credits: StateCredit[] = [
     { id: 'nj_business_credits', line: '46', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: L['46'], refundable: false },
     { id: 'bait', line: '56', label: 'Pass-Through Business Alternative Income Tax credit', amount: L['56'], refundable: true },
+    ...njExcessContributionCredits(L, { ui: '53', di: '54', fli: '55' }),
   ].filter(c => c.amount > 0);
   const step = (line: string, label: string): StateLine => ({ line, label, amount: L[line] || 0 });
   return {

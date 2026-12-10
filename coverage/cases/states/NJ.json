@@ -2392,6 +2392,531 @@
         "stateReturnsCalc.NJ.totalTax": 2943,
         "stateReturnsCalc.NJ.refund": 57
       }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.nj2450_two_employers_over_maximum",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2450.pdf",
+      "sourceNote": "Form NJ-2450 (2025), line 3: maxima UI/WF/SWF 184.02, DI 380.42, FLI 545.82 (DOL rates: 0.425% to $43,300; DI 0.23% and FLI 0.33% to $165,400). Employer 1, wages 100,000: UI/WF/SWF 184.02, DI 230.00, FLI 330.00. Employer 2, wages 90,000: 184.02, 207.00, 297.00. Line 2: 368.04, 437.00, 627.00. Lines 4-6: 184.02, 56.58, 81.18. NJ-1040 lines 59-61 (whole dollars): 184, 57, 81, refundable. Schedule A line 5a: the six box 14 amounts 1,432.04.",
+      "covers": [
+        "NJ.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 184.02
+              },
+              {
+                "label": "DI",
+                "amount": 230
+              },
+              {
+                "label": "FLI",
+                "amount": 330
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 90000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 184.02
+              },
+              {
+                "label": "DI",
+                "amount": 207
+              },
+              {
+                "label": "FLI",
+                "amount": 297
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.59": 184,
+        "stateReturnsCalc.NJ.lines.60": 57,
+        "stateReturnsCalc.NJ.lines.61": 81,
+        "stateReturnsCalc.NJ.credits.excess_ui_wf_swf.amount": 184,
+        "stateReturnsCalc.NJ.credits.excess_disability_insurance.amount": 57,
+        "stateReturnsCalc.NJ.credits.excess_family_leave_insurance.amount": 81,
+        "stateReturnsCalc.NJ.lines.2450T-2B": 437,
+        "stateReturnsCalc.NJ.lines.2450T-3C": 546,
+        "payrollContributions.people.nj_unemployment_workforce_funds-taxpayer.excessAcrossEmployers": 184,
+        "itemizedCalc.scheduleALines.5a": 1432
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.nj2450_two_employers_cents",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2450.pdf",
+      "rounding": "cent",
+      "sourceNote": "The same two W-2s as NJ.2025.nj2450_two_employers_over_maximum, in cents: NJ-2450 line 4 = 368.04 - 184.02 = 184.02; line 5 = 437.00 - 380.42 = 56.58; line 6 = 627.00 - 545.82 = 81.18.",
+      "covers": [
+        "NJ.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 184.02
+              },
+              {
+                "label": "DI",
+                "amount": 230
+              },
+              {
+                "label": "FLI",
+                "amount": 330
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 90000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 184.02
+              },
+              {
+                "label": "DI",
+                "amount": 207
+              },
+              {
+                "label": "FLI",
+                "amount": 297
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.2450T-4": 184.02,
+        "stateReturnsCalc.NJ.lines.2450T-5": 56.58,
+        "stateReturnsCalc.NJ.lines.2450T-6": 81.18
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.single_employer_over_maximum_no_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "rounding": "cent",
+      "sourceNote": "2024 NJ-1040 instructions, lines 59-61: maxima UI/WF/SWF $179.78, DI $0.00, FLI $145.26; 'If you had only one employer, you must contact that employer for the refund of any amount that was overwithheld. Do not complete Form NJ-2450.' One employer withheld FLI 180.00 (0.09% of 200,000, not stopped at the $161,400 base): 34.74 over the maximum, refunded by the employer. Lines 59-61 are 0.",
+      "covers": [
+        "NJ.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 179.78
+              },
+              {
+                "label": "FLI",
+                "amount": 180
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.59": 0,
+        "stateReturnsCalc.NJ.lines.60": 0,
+        "stateReturnsCalc.NJ.lines.61": 0,
+        "payrollContributions.people.nj_family_leave_insurance-taxpayer.overWithheldBySingleEmployers": 34.74,
+        "payrollContributions.people.nj_family_leave_insurance-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.nj2450_two_employers_ui_only",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/2450.pdf",
+      "sourceNote": "Form NJ-2450 (2024), line 3: 179.78 / 0.00 / 145.26 (DI worker rate 0.0000 in 2024). Employer 1, wages 60,000: UI/WF/SWF 179.78 (0.425% x 42,300), FLI 54.00; employer 2, wages 50,000: 179.78, FLI 45.00. Line 2: 359.56, 0, 99.00. Line 4 = 179.78 (line 59: 180); FLI 99.00 is under 145.26 (line 61: 0).",
+      "covers": [
+        "NJ.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 179.78
+              },
+              {
+                "label": "FLI",
+                "amount": 54
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 179.78
+              },
+              {
+                "label": "FLI",
+                "amount": 45
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.59": 180,
+        "stateReturnsCalc.NJ.lines.60": 0,
+        "stateReturnsCalc.NJ.lines.61": 0
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.two_employers_under_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/2450.pdf",
+      "sourceNote": "Form NJ-2450 (2026), line 3: 190.40 / 325.09 / 393.53 (DOL: 0.425% to $44,800; DI 0.19% and FLI 0.23% to $171,100). Wages 20,000 and 15,000: UI/WF/SWF 85.00 + 63.75 = 148.75; DI 38.00 + 28.50 = 66.50; FLI 46.00 + 34.50 = 80.50. All under the maxima: lines 59-61 are 0.",
+      "covers": [
+        "NJ.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 20000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 85
+              },
+              {
+                "label": "DI",
+                "amount": 38
+              },
+              {
+                "label": "FLI",
+                "amount": 46
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 15000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 63.75
+              },
+              {
+                "label": "DI",
+                "amount": 28.5
+              },
+              {
+                "label": "FLI",
+                "amount": 34.5
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.59": 0,
+        "stateReturnsCalc.NJ.lines.60": 0,
+        "stateReturnsCalc.NJ.lines.61": 0,
+        "payrollContributions.people.nj_unemployment_workforce_funds-taxpayer.total": 149
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.joint_each_spouse_own_nj2450",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/2450.pdf",
+      "sourceNote": "Form NJ-2450 (2026): 'Each spouse/CU partner must file a separate Form NJ-2450.' Taxpayer, two employers (wages 60,000 and 50,000): UI/WF/SWF 190.40 each, line 4 = 190.40. Spouse, one employer (wages 100,000): 190.40, no NJ-2450. The spouses' amounts are not added together. Line 59 = 190.",
+      "covers": [
+        "NJ.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 190.4
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 190.4
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "employer": "Employer 3",
+            "ein": "03-0000003",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 190.4
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.59": 190,
+        "payrollContributions.people.nj_unemployment_workforce_funds-spouse.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.nonresident_nj2450_lines_53_55",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040nri.pdf",
+      "sourceNote": "2025 NJ-1040NR instructions: amounts from Form NJ-2450 lines 4, 5 and 6 go on lines 53, 54 and 55. A Florida resident with the two New Jersey W-2s of NJ.2025.nj2450_two_employers_over_maximum: lines 53-55 = 184, 57, 81.",
+      "covers": [
+        "NJ.payroll_contributions",
+        "NJ.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "FL",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 184.02
+              },
+              {
+                "label": "DI",
+                "amount": 230
+              },
+              {
+                "label": "FLI",
+                "amount": 330
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 90000,
+            "box14Items": [
+              {
+                "label": "UI/WF/SWF",
+                "amount": 184.02
+              },
+              {
+                "label": "DI",
+                "amount": 207
+              },
+              {
+                "label": "FLI",
+                "amount": 297
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "NJ",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.residentStatus": "non_resident",
+        "stateReturnsCalc.NJ.lines.53": 184,
+        "stateReturnsCalc.NJ.lines.54": 57,
+        "stateReturnsCalc.NJ.lines.55": 81
+      }
     }
   ]
 }

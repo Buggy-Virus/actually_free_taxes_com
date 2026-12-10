@@ -126,8 +126,79 @@ const CA_SDI: PayrollContributionDefinition = {
   },
 };
 
+const NJ_DOL_RATES = 'https://www.nj.gov/labor/ea/employer-services/rate-info/';
+const NJ_2450_2024 = 'https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/2450.pdf';
+const NJ_2450_2025 = 'https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/2450.pdf';
+const NJ_2450_2026 = 'https://www.nj.gov/treasury/taxation/pdf/current/2450.pdf';
+const NJ_EXCESS_RECOVERY = 'New Jersey credits it on your return with Form NJ-2450 (Form NJ-1040 lines 59-61, Form NJ-1040NR lines 53-55): enclose the NJ-2450 and the W-2s, which must show the UI/WF/SWF, disability and family leave amounts separately; on a joint return each spouse files a separate NJ-2450; claims later than two years after the year the wages were paid are not processed. If the Division of Taxation denies it, refile with the Department of Labor and Workforce Development on Form UC-9A.';
+const NJ_FEDERAL_SOURCES = [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025];
+
+/**
+ * New Jersey worker contributions, read 2026-12-10 on the Department of Labor and Workforce Development "Rate
+ * Information" page (worker rates and taxable wage bases by year) and on Form NJ-2450 for 2024, 2025 and 2026 (line 3,
+ * "Correct UI/WF/SWF, Disability Insurance, and/or Family Leave Deductions"):
+ * - UI 0.3825% + WF/SWF 0.0425% = 0.425% on wages up to $42,300 (2024), $43,300 (2025), $44,800 (2026); NJ-2450 line 3
+ *   $179.78, $184.02, $190.40 (0.425% x 43,300 is 184.025: the form prints 184.02).
+ * - DI 0.00% (2024), 0.23% (2025), 0.19% (2026) and FLI 0.09%, 0.33%, 0.23% on wages up to $161,400, $165,400,
+ *   $171,100 ("TDI, FLI - workers only"); NJ-2450 line 3 DI $0.00, $380.42, $325.09 and FLI $145.26, $545.82, $393.53.
+ * The NJ-1040 and NJ-1040NR instructions (lines 59-61 and 53-55): "If you had only one employer, you must contact that
+ * employer for the refund of any amount that was overwithheld. Do not complete Form NJ-2450"; "If you had multiple
+ * employers but one employer withheld more than the maximum, do not enter more than the maximum amount for that
+ * employer on Form NJ-2450." Workers of governmental reimbursable employers pay UI at 0.0825%; the form's maximum is
+ * the same.
+ */
+const NJ_UI: PayrollContributionDefinition = {
+  id: 'nj_unemployment_workforce_funds',
+  state: 'NJ',
+  name: 'New Jersey unemployment insurance, Workforce Development Partnership Fund and Supplemental Workforce Fund (UI/WF/SWF)',
+  shortName: 'NJ UI/WF/SWF',
+  labelWithState: /^(NJ)?(UIWFSWF|UIHCWD|UIWF|UIWFSWFWD)$|^NJ(UI|SUI|UC|UNEMPLOYMENT)$/,
+  labelWithoutState: /^(UI|SUI)$/,
+  years: {
+    2024: { employeeRate: 0.00425, wageBasePerEmployer: 42300, maxPerEmployer: 179.78, sources: [NJ_DOL_RATES, NJ_2450_2024] },
+    2025: { employeeRate: 0.00425, wageBasePerEmployer: 43300, maxPerEmployer: 184.02, sources: [NJ_DOL_RATES, NJ_2450_2025] },
+    2026: { employeeRate: 0.00425, wageBasePerEmployer: 44800, maxPerEmployer: 190.40, sources: [NJ_DOL_RATES, NJ_2450_2026] },
+  },
+  excessAcrossEmployers: 'credit_on_state_return',
+  excessRecovery: NJ_EXCESS_RECOVERY,
+  federal: { treatment: 'state_income_tax', sources: NJ_FEDERAL_SOURCES, reason: 'Schedule A instructions, line 5a: mandatory contributions to the New Jersey state unemployment fund.' },
+};
+
+const NJ_DI: PayrollContributionDefinition = {
+  id: 'nj_disability_insurance',
+  state: 'NJ',
+  name: 'New Jersey disability insurance (DI)',
+  shortName: 'NJ DI',
+  labelWithState: /^NJ(SDI|DI|TDI|DISABILITY|DISABILITYINSURANCE)(PP[0-9]*)?$/,
+  labelWithoutState: /^(SDI|DI|TDI)(PP[0-9]*)?$/,
+  years: {
+    2024: { employeeRate: 0, wageBasePerEmployer: 161400, maxPerEmployer: 0, sources: [NJ_DOL_RATES, NJ_2450_2024] },
+    2025: { employeeRate: 0.0023, wageBasePerEmployer: 165400, maxPerEmployer: 380.42, sources: [NJ_DOL_RATES, NJ_2450_2025] },
+    2026: { employeeRate: 0.0019, wageBasePerEmployer: 171100, maxPerEmployer: 325.09, sources: [NJ_DOL_RATES, NJ_2450_2026] },
+  },
+  excessAcrossEmployers: 'credit_on_state_return',
+  excessRecovery: NJ_EXCESS_RECOVERY,
+  federal: { treatment: 'state_income_tax', sources: NJ_FEDERAL_SOURCES, reason: 'Schedule A instructions, line 5a: mandatory contributions to the New Jersey Nonoccupational Disability Benefit Fund.' },
+};
+
+const NJ_FLI: PayrollContributionDefinition = {
+  id: 'nj_family_leave_insurance',
+  state: 'NJ',
+  name: 'New Jersey family leave insurance (FLI)',
+  shortName: 'NJ FLI',
+  labelWithState: /^(NJ)?FLI(PP[0-9]*)?$|^NJ(FAMILYLEAVE|FAMILYLEAVEINSURANCE)$/,
+  years: {
+    2024: { employeeRate: 0.0009, wageBasePerEmployer: 161400, maxPerEmployer: 145.26, sources: [NJ_DOL_RATES, NJ_2450_2024] },
+    2025: { employeeRate: 0.0033, wageBasePerEmployer: 165400, maxPerEmployer: 545.82, sources: [NJ_DOL_RATES, NJ_2450_2025] },
+    2026: { employeeRate: 0.0023, wageBasePerEmployer: 171100, maxPerEmployer: 393.53, sources: [NJ_DOL_RATES, NJ_2450_2026] },
+  },
+  excessAcrossEmployers: 'credit_on_state_return',
+  excessRecovery: NJ_EXCESS_RECOVERY,
+  federal: { treatment: 'state_income_tax', sources: NJ_FEDERAL_SOURCES, reason: 'Schedule A instructions, line 5a: mandatory contributions to state family leave programs, such as the New Jersey Family Leave Insurance (FLI) program.' },
+};
+
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [CA_SDI];
+export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [CA_SDI, NJ_UI, NJ_DI, NJ_FLI];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
