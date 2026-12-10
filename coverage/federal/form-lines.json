@@ -287,13 +287,13 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);",
-      "gap": "Line 1z adds lines 1a-1h: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26) and 1h. Open: line 1f, employer-provided adoption benefits from Form 8839 Part III (no exclusion figured; W-2 box 12 code T is left out of income), and line 1g, Form 8919 wages; line 1h excess deferrals are typed (FED.f1040.1h).",
+      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h. Open only through line 1h: the excess elective deferral is typed, not figured from W-2 box 12 (FED.f1040.1h).",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: lines 1a-1i and 1z."
       },
-      "testAnchor": "FED.2025.lines_1b_1h_household_and_strike",
+      "testAnchor": "FED.2025.form8839_benefits_phaseout_line_1f",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -2075,11 +2075,11 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "not_modeled",
       "tier": "situational",
-      "gap": "Form 2106 is not modeled.",
+      "gap": "Form 2106 is not modeled. Building it needs Part II Section C (actual vehicle expenses with depreciation and the lease inclusion amount), the line 7 reimbursement allocation between the two columns, and the qualified performing artist tests (two employers paying $200 or more each, expenses over 10% of performing-arts income, AGI of $16,000 or less before the deduction); more than the time set for one small form in WP-F7.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 12: \"Business expenses of reservists, performing artists, fee-basis officials (Form 2106)\"."
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+        "finding": "Form 2106 (2024, 2025, 2026) and instructions (2024, 2025): Part I lines 1-10 to Schedule 1 line 12 for Armed Forces reservists (travel more than 100 miles), qualified performing artists and fee-basis officials, impairment-related work expenses to Schedule A line 16; line 22 standard mileage 67 cents (2024), 70 cents (2025), 72.5 / 76 cents (2026, before / after July 1); meals 50%."
       }
     },
     {
