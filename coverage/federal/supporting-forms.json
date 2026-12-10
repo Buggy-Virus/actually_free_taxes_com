@@ -1237,10 +1237,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8839",
       "status": "partial",
-      "engineAnchor": "const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));",
+      "engineAnchor": "export function computeForm8839(input: {",
       "testAnchor": "2025 refundable adoption credit is $5,000",
-      "gap": "Max ($16,810/$17,280/$17,670) and 2025+ refundable portion ($5,000/$5,120) are applied once per return; both are per eligible child. MAGI phase-out (2025: $259,190-$299,190) not applied. No special-needs full-credit rule, no expense timing rules, no carryforward of unused nonrefundable credit, no exclusion of employer benefits (W-2 box 12 code T, Part III).",
-      "verified": null
+      "gap": "Parts II and III built per child. Missing: the year-by-year carryforward worksheet, the Exclusion of Prior Year Benefits Worksheet for foreign adoptions, and the rules for which year each expense is counted (the filer enters the line 5 amount).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+        "finding": "Form 8839 and instructions 2024, 2025 and 2026."
+      },
+      "engineFile": "src/form8839.ts"
     },
     {
       "id": "FED.f5695.residential_energy",
@@ -1278,9 +1283,15 @@
       "form": "f8853",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
-      "status": "not_modeled",
-      "gap": "No Archer MSA deduction or LTC per-diem exclusion limit; 1099-LTC payments have no input.",
-      "verified": null
+      "status": "partial",
+      "gap": "Section A Part I (the Archer MSA deduction, Schedule 1 line 23) is built. Part II distributions and the 20% tax, Section B (Medicare Advantage MSA) and Section C (long-term care per diem payments, Form 1099-LTC) are not; Schedule 1 line 8e is a typed amount.",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+        "finding": "Form 8853 Part I built for 2024-2026 (cases FED.2024.form8853_archer_msa_self_only and others)."
+      },
+      "engineAnchor": "export function computeArcherMsaDeduction(input: {",
+      "engineFile": "src/form8853.ts"
     },
     {
       "id": "FED.f8801.form",
@@ -1411,10 +1422,13 @@
       "form": "f3903",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-3903",
-      "status": "passthrough",
-      "engineAnchor": "const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);",
-      "gap": "Typed amount deducted with no PCS check, no lodging/transport worksheet, and no reduction for reimbursements excluded in W-2 box 12 code P. OBBBA made the non-military suspension permanent and adds intelligence community members from 2026; not reflected.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "M['5'] = movingForm.certified && M['3'] > M['4'] ? r2(M['3'] - M['4']) : 0;",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i3903--2025.pdf",
+        "finding": "Form 3903 lines 1-5 and the certification box built for 2024-2026 (cases FED.2024.form3903_moving_deduction, FED.2025.form3903_reimbursement_over_expenses, FED.2026.form3903_two_mileage_rates)."
+      }
     },
     {
       "id": "FED.f2106.form",
@@ -1435,8 +1449,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4137",
       "status": "partial",
-      "engineAnchor": "form4137['10'] = Math.min(form4137['6'], form4137['9']);",
-      "gap": "Form 4137 lines 6-13 are figured (line 10 limited to the wage base less W-2 boxes 3 and 7), and line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. Open: the tips are one amount (line 4) with no employer rows (line 1) and no line 5 (tips under $20 in a month, not subject to the taxes), and on a joint return they are counted as the taxpayer's (WP-F7). They are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
+      "engineAnchor": "f['10'] = Math.min(f['6'], f['9']);",
+      "gap": "Form 4137 lines 4 and 6-13 are figured for each person (line 10 limited to the wage base less that person's W-2 boxes 3 and 7), with W-2 box 8 allocated tips included unless records show less (FED.f1040.1c); line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. Open: the line 1 employer rows and line 5 (tips under $20 in a month, not subject to the taxes). The tips are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
@@ -1452,9 +1466,14 @@
       "form": "f8919",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8919",
-      "status": "not_modeled",
-      "gap": "No input; misclassified workers can only report the income as 1099-NEC and pay full SE tax.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 8 leaves out RRTA compensation (not kept for each person).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
+        "finding": "Form 8919 2024, 2025 and 2026: one row per firm (columns a-f), line 6 for each person to Form 1040 line 1g, line 7 wage base $168,600 / $176,100 / $184,500, line 8 W-2 boxes 3 and 7 plus Form 4137 line 10, lines 10-13 (6.2% and 1.45%), line 13 to Schedule 2 line 6; line 6 to Form 8959 line 3; line 10 to Schedule SE line 8c."
+      },
+      "engineAnchor": "f['8'] = r2(seLine8aBy[who] + (form4137By[who]['10'] || 0));"
     },
     {
       "id": "FED.f8862.form",
@@ -1512,10 +1531,16 @@
       "form": "f7206",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-7206",
-      "status": "passthrough",
-      "engineAnchor": "const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);",
-      "gap": "Typed amount deducted. Not limited to net SE profit minus half SE tax and SE retirement contributions, no months-eligible test (spouse employer plan), no Medicare/LTC premium age caps, no PTC interaction.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));",
+      "gap": "The Form 1040 instructions' Self-Employed Health Insurance Deduction Worksheet is used for every return (premiums limited to the owner's net profit less Schedule 1 lines 15 and 16, or S corporation Medicare wages; see FED.sch1.17). Form 7206 itself is not built: more than one self-employment source, qualified long-term care premium age limits, Form 2555, and the premium tax credit interaction (Pub. 974).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions (2025), Schedule 1 line 17 Exceptions: use Form 7206 instead of the worksheet with more than one source of self-employment income, Form 2555, or long-term care premiums; Pub. 974 with the premium tax credit."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_17_limited_to_net_profit"
     },
     {
       "id": "FED.f8379.form",

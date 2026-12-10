@@ -65,8 +65,11 @@ import type { FederalResult, StateContext } from './state-rules/types.js';
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
+import { computeArcherMsaDeduction, ArcherMsaPartI } from './form8853.js';
+import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
+import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
@@ -1026,6 +1029,8 @@ interface ComputeOptions {
   filerAgi?: number;
   /** Social security repayment over $3,000: figure the return with the IRC 1341 credit instead of the deduction. */
   claimOfRightCredit?: boolean;
+  /** Form 8839 line 25 (modified AGI for the benefits exclusion) from the first figuring of the return. */
+  adoptionBenefitsMagi?: number;
 }
 
 /**
@@ -1039,8 +1044,16 @@ interface ComputeOptions {
 export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let opts: ComputeOptions = {};
   let result = computeReturn(state, opts);
+  // Form 8839 Part III: line 1f depends on the line 25 modified AGI, which is AGI figured with every benefit included.
+  // The first figuring excludes the benefits in full; when its line 25 amount is over the phase-out start, the return
+  // is figured again with that amount (it does not change between the two: what moves to line 1f leaves line 30).
+  const f8839 = result.form8839;
+  if (f8839 && f8839.partIII['23'] > 0 && f8839.partIII['25'] > FORM_8839_PHASEOUT_START[state.year as TaxYear]) {
+    opts = { adoptionBenefitsMagi: f8839.partIII['25'] };
+    result = computeReturn(state, opts);
+  }
   if (result.dependentsCalc.usesFilerAgi) {
-    opts = { filerAgi: result.agiCalc.result };
+    opts = { ...opts, filerAgi: result.agiCalc.result };
     result = computeReturn(state, opts);
   }
   // Pub. 915, Deduction exceeds $3,000: figure the tax both ways and keep the smaller; "If both methods produce the same
@@ -1056,6 +1069,17 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     return chosen;
   }
   return result;
+}
+
+/**
+ * A Form 1099-K split into the part in error or for personal items sold at a loss (not income; entry space at the top
+ * of Schedule 1), and the part that is business income: box 1a less that part and the part reported elsewhere.
+ */
+function form1099KBusinessPart(s: IncomeSource): { notIncome: number; business: number } {
+  const gross = Number(s.amount) || 0;
+  const notIncome = Math.min(Math.max(0, gross), Math.max(0, Number(s.notIncomeAmount) || 0));
+  const elsewhere = Math.min(Math.max(0, gross) - notIncome, Math.max(0, Number(s.reportedElsewhereAmount) || 0));
+  return { notIncome, business: Math.round((gross - notIncome - elsewhere) * 100) / 100 };
 }
 
 function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculationSummary {
@@ -1190,10 +1214,31 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
 
   // Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)
   const interestIncome = Number(state.otherIncome?.interest) || 0;
-  const alimonyReceived = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
+  // Schedule 1 lines 2a and 2b: with agreement rows, only alimony under an agreement entered into before 2019 and not
+  // changed to exclude it (src/schedule1-other-lines.ts); returns saved before the rows keep the one typed amount.
+  const scheduleOneNotes: string[] = [];
+  const alimonyReceivedRows = state.otherIncome?.alimonyReceivedAgreements;
+  const alimonyReceivedResult = alimonyReceivedRows ? alimonyUnderAgreements(alimonyReceivedRows, false) : undefined;
+  if (alimonyReceivedResult) scheduleOneNotes.push(...alimonyReceivedResult.notes);
+  const alimonyReceived = alimonyReceivedResult ? alimonyReceivedResult.amount : Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
   const feieLimit = rules.foreignEarnedIncomeExclusion;
   const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
-  const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
+  // Form 1040 line 1c / Form 4137 line 4, for each person. Form 4137 (2024, 2025 and 2026), "Allocated tips": line 1c
+  // "should include any allocated tips shown on your Form(s) W-2, box 8, unless you have adequate records to show that
+  // your unreported tips are less than the amount in box 8." Without that, each person's unreported tips are at least
+  // the box 8 total of that person's Forms W-2; with it, the amounts entered are used.
+  const allocatedTipsBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  w2List.forEach(w => { allocatedTipsBy[isJointReturn && w.owner === 'spouse' ? 'spouse' : 'taxpayer'] += Math.max(0, Number(w.box8) || 0); });
+  const tipsRecordsShowLess = !!state.otherIncome?.allocatedTipsRecordsShowLess;
+  const typedUnreportedTipsBy: Record<PersonRole, number> = {
+    taxpayer: Math.max(0, Number(state.otherIncome?.unreportedTips) || 0),
+    spouse: isJointReturn ? Math.max(0, Number(state.otherIncome?.unreportedTipsSpouse) || 0) : 0,
+  };
+  const unreportedTipsBy: Record<PersonRole, number> = {
+    taxpayer: r2(tipsRecordsShowLess ? typedUnreportedTipsBy.taxpayer : Math.max(typedUnreportedTipsBy.taxpayer, allocatedTipsBy.taxpayer)),
+    spouse: r2(tipsRecordsShowLess ? typedUnreportedTipsBy.spouse : Math.max(typedUnreportedTipsBy.spouse, allocatedTipsBy.spouse)),
+  };
+  const unreportedTips = r2(unreportedTipsBy.taxpayer + unreportedTipsBy.spouse);
   const extraSources = state.otherIncome?.sources || [];
   let nonSsaExtraSourcesTotal = 0;
   let qualifiedDividendsTotal = 0;
@@ -1207,6 +1252,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   let retirement1099RTotal = 0;
   let earlyDist1099RTotal = 0;
   let extra1099WithheldTotal = 0;
+  let line25cSourceWithheld = 0;
   // Where each source goes on the return (Schedule 1 lines 3, 6, 7 and 8z).
   let scheduleFProfit = 0;
   let unemployment1099G = 0;
@@ -1246,9 +1292,23 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 1098 box 4: refunds of mortgage interest deducted in an earlier year.
   const form1098 = form1098Totals(state.itemizedDeductions?.form1098s);
   const otherRecoveryAmounts = form1098.refunds;
+  // Forms 1099-K (2024, 2025 and 2026 instructions, Schedule 1 "Form(s) 1099-K"): payments "included in error (for
+  // example, money for gifts or reimbursements) or for personal items that you sold at a loss" go in the entry space at
+  // the top of Schedule 1, not in income; "The remaining amounts ... should be reported elsewhere on your return
+  // depending on the nature of the transactions" (a personal item sold at a gain: Form 8949). Both parts are left out of
+  // Schedule C; the rest of box 1a is business income as before.
+  let form1099KNotIncomeTotal = 0;
   extraSources.forEach(s => {
     let amt = Number(s.amount) || 0;
+    if (s.type === '1099-K') {
+      const part = form1099KBusinessPart(s);
+      form1099KNotIncomeTotal = r2(form1099KNotIncomeTotal + part.notIncome);
+      amt = part.business;
+    }
     extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);
+    // Line 25c, not 25b: "Federal income tax withheld on your Form(s) W-2G" and "Federal income tax withheld that is
+    // shown on a Schedule K-1".
+    if (s.type === 'W-2G' || s.type === 'Schedule K-1') line25cSourceWithheld += Math.max(0, Number(s.federalTaxWithheld) || 0);
     if (s.type === '1099-NEC') necGoldenParachute += Math.max(0, Number(s.goldenParachutePayments) || 0);
     const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
 
@@ -1325,6 +1385,64 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
   nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
 
+  // Schedule 1 lines 8a-8z entered as amounts (8a, the net operating loss deduction, subtracted), Form 1040 lines 1b
+  // and 1h, and the Medicaid waiver payments of each person: line 1d, and the nontaxable part on line 8s as a negative
+  // amount (src/schedule1-other-lines.ts). Lines 1b, 1d and 1h are wages on line 1z.
+  const scheduleOneItems = scheduleOneOtherIncome(state.otherIncome?.otherIncomeItems, isJointReturn);
+  const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
+  const medicaidWaiver = medicaidWaiverLines(isJointReturn
+    ? [{ who: 'taxpayer', info: state.taxpayer }, { who: 'spouse', info: state.spouse }]
+    : [{ who: 'taxpayer', info: state.taxpayer }]);
+  // Lines 8t and 8u amounts that a W-2 also has in box 1 leave line 1a (they are counted once, on Schedule 1).
+  // Form 1040 line 1f: Form 8839 line 31, the employer-provided adoption benefits (W-2 box 12 code T) not excluded in
+  // Part III. With no adopted child entered, nothing is excluded and all of box 12 code T is taxable.
+  // With one child and no line 22 amount typed, line 22 is the W-2 box 12 code T total.
+  const adoptionChildrenTyped = state.dependents?.adoptionChildren || [];
+  const adoptionChildren = adoptionChildrenTyped.length === 1 && !(Number(adoptionChildrenTyped[0].employerBenefits) > 0)
+    ? [{ ...adoptionChildrenTyped[0], employerBenefits: w2Summary.adoptionBenefits }] : adoptionChildrenTyped;
+  const form8839Params: Form8839Params = { maxPerChild: rules.adoptionCreditMax, refundableMaxPerChild: rules.adoptionCreditRefundableMax, phaseoutStart: FORM_8839_PHASEOUT_START[year] };
+  const adoptionPartIII = adoptionChildren && adoptionChildren.length
+    ? form8839PartIII(adoptionChildren, year, form8839Params, opts.adoptionBenefitsMagi ?? 0) : null;
+  const line1fAdoptionBenefits = adoptionPartIII ? adoptionPartIII.partIII['31'] : r2(w2Summary.adoptionBenefits);
+  if (adoptionPartIII && Math.abs(adoptionPartIII.partIII['23'] - w2Summary.adoptionBenefits) >= 0.01) {
+    scheduleOneNotes.push(`Form 8839 line 23 (${formatCurrencyExact(adoptionPartIII.partIII['23'])}) is not the W-2 box 12 code T total (${formatCurrencyExact(w2Summary.adoptionBenefits)}); check the benefits entered for each adopted child.`);
+  }
+  if (!adoptionPartIII && w2Summary.adoptionBenefits > 0) {
+    scheduleOneNotes.push('Form 1040 line 1f: W-2 box 12 code T adoption benefits are taxable until the adopted child is entered on Form 8839 (Credits, adoption).');
+  }
+  // Form 1040 line 1g: Form 8919 line 6, wages from each firm that treated the person as an independent contractor
+  // (column (f)), for each person.
+  const form8919Firms = state.otherIncome?.uncollectedTaxWageFirms || [];
+  const form8919WagesBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  form8919Firms.forEach(f => { form8919WagesBy[f.owner === 'spouse' && isJointReturn ? 'spouse' : 'taxpayer'] += Math.max(0, Number(f.wages) || 0); });
+  const line1gForm8919Wages = r2(form8919WagesBy.taxpayer + form8919WagesBy.spouse);
+  if (form8919Firms.some(f => f.received1099 && (Number(f.wages) || 0) > 0) && (state.otherIncome?.sources || []).some(s => s.type === '1099-NEC' || s.type === '1099-MISC')) {
+    scheduleOneNotes.push('Form 8919: wages from a firm that also sent a Form 1099-NEC or 1099-MISC go on line 1g only; leave that form\'s amount out of the 1099 entries so it is not counted twice.');
+  }
+  // Form 3903 (2024, 2025 and 2026 forms and instructions). Line 2 includes car mileage at 21 cents a mile (2024, 2025)
+  // or 20.5 cents (2026; 23.5 cents after June 30, 2026). Line 4 is the government's reimbursement not in W-2 box 1, W-2
+  // box 12 code P. Line 5 (Schedule 1 line 14) is line 3 less line 4 only for a filer who checks the certification
+  // box; when line 4 is more than line 3 the difference goes on Form 1040 line 1h.
+  const movingForm = state.adjustments?.movingExpenseForm;
+  const movingFormUsed = !!movingForm && (!!movingForm.certified || ['transportationAndStorage', 'travel', 'miles', 'milesAfterJune30'].some(k => (Number((movingForm as Record<string, unknown>)[k]) || 0) > 0));
+  let form3903: Record<string, number> | undefined;
+  if (movingForm && movingFormUsed) {
+    const mileRate = year >= 2026 ? 0.205 : 0.21;
+    const M: Record<string, number> = {};
+    M['1'] = Math.max(0, Number(movingForm.transportationAndStorage) || 0);
+    M['2'] = r2(Math.max(0, Number(movingForm.travel) || 0) + Math.max(0, Number(movingForm.miles) || 0) * mileRate
+      + (year >= 2026 ? Math.max(0, Number(movingForm.milesAfterJune30) || 0) * 0.235 : 0));
+    M['3'] = r2(M['1'] + M['2']);
+    M['4'] = r2(w2Summary.box12ByCode['P'] || 0);
+    M['5'] = movingForm.certified && M['3'] > M['4'] ? r2(M['3'] - M['4']) : 0;
+    M.reimbursementOverExpenses = M['4'] > M['3'] ? r2(M['4'] - M['3']) : 0;
+    if (!movingForm.certified && M['3'] > 0) scheduleOneNotes.push('Form 3903: moving expenses are deductible only after you check the box certifying an Armed Forces permanent change of station move' + (year >= 2026 ? ' or an intelligence community relocation.' : '.'));
+    form3903 = M;
+  }
+  const movingReimbursementLine1h = form3903 ? form3903.reimbursementOverExpenses : 0;
+  const wageLinesTotal = r2(movingReimbursementLine1h + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
+  nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s;
+
   // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
   // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
   // those wages are already in the wage total, so only the difference is added.
@@ -1360,26 +1478,48 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     spouse: ssWagesBy.spouse + w2Summary.socialSecurityTips.spouse,
   };
 
-  // Form 4137 (Schedule 2 line 5), lines 6-13. The one unreported-tips amount (Form 1040 line 1c, Form 4137 line 4) has no
-  // owner, so it is the taxpayer's; line 5 (tips under $20 in a month) has no input, so line 6 = line 4. Line 8 is the
-  // taxpayer's W-2 boxes 3 and 7; line 10 the smaller of line 6 or the wage base left (line 9).
-  const form4137: Record<string, number> = {};
-  if (unreportedTips > 0) {
-    form4137['6'] = unreportedTips;
-    form4137['7'] = rules.ssWageLimit;
-    form4137['8'] = r2(seLine8aBy.taxpayer);
-    form4137['9'] = r2(Math.max(0, form4137['7'] - form4137['8']));
-    form4137['10'] = Math.min(form4137['6'], form4137['9']);
-    form4137['11'] = r2(form4137['10'] * 0.062);
-    form4137['12'] = r2(form4137['6'] * 0.0145);
-    form4137['13'] = r2(form4137['11'] + form4137['12']);
-  }
-  const unreportedTipsFicaTax = form4137['13'] || 0;
+  // Form 4137 (Schedule 2 line 5), lines 6-13, one for each person with unreported tips (line 4 above). Line 5 (tips
+  // under $20 in a month) has no input, so line 6 = line 4. Line 8 is the person's W-2 boxes 3 and 7; line 10 the
+  // smaller of line 6 or the wage base left (line 9).
+  const form4137By: Record<PersonRole, Record<string, number>> = { taxpayer: {}, spouse: {} };
+  (['taxpayer', 'spouse'] as PersonRole[]).forEach(who => {
+    const f = form4137By[who];
+    if (!(unreportedTipsBy[who] > 0)) return;
+    f['4'] = unreportedTipsBy[who];
+    f['6'] = unreportedTipsBy[who];
+    f['7'] = rules.ssWageLimit;
+    f['8'] = r2(seLine8aBy[who]);
+    f['9'] = r2(Math.max(0, f['7'] - f['8']));
+    f['10'] = Math.min(f['6'], f['9']);
+    f['11'] = r2(f['10'] * 0.062);
+    f['12'] = r2(f['6'] * 0.0145);
+    f['13'] = r2(f['11'] + f['12']);
+  });
+  const form4137 = form4137By.taxpayer;
+  const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));
+
+  // Form 8919 lines 6-13 (2024, 2025 and 2026 forms), one for each person with line 1g wages. Line 7 is the wage base
+  // ($168,600 / $176,100 / $184,500); line 8 is W-2 boxes 3 and 7 plus Form 4137 line 10 (RRTA compensation is not
+  // split by person and is left out); line 13 goes on Schedule 2 line 6.
+  const form8919By: Record<PersonRole, Record<string, number>> = { taxpayer: {}, spouse: {} };
+  (['taxpayer', 'spouse'] as PersonRole[]).forEach(who => {
+    const f = form8919By[who];
+    if (!(form8919WagesBy[who] > 0)) return;
+    f['6'] = r2(form8919WagesBy[who]);
+    f['7'] = rules.ssWageLimit;
+    f['8'] = r2(seLine8aBy[who] + (form4137By[who]['10'] || 0));
+    f['9'] = r2(Math.max(0, f['7'] - f['8']));
+    f['10'] = Math.min(f['6'], f['9']);
+    f['11'] = r2(f['10'] * 0.062);
+    f['12'] = r2(f['6'] * 0.0145);
+    f['13'] = r2(f['11'] + f['12']);
+  });
+  const uncollectedWagesFicaTax = r2((form8919By.taxpayer['13'] || 0) + (form8919By.spouse['13'] || 0));
 
   // Schedule SE, one for each person with self-employment income (2024, 2025 and 2026 forms; lines 1a and 2 are Schedule
   // F, Schedule C and Schedule K-1 box 14 code A, combined on line 3 with losses). Line 4a is 92.35% of line 3 when it is
   // more than zero; line 4c below $400 means no self-employment tax. Line 8d is W-2 boxes 3 and 7 plus Form 4137 line
-  // 10. Lines 1b (CRP payments), 4b (optional methods), 5a (church employee income) and 8c (Form 8919) have no inputs.
+  // 10, line 8c Form 8919 line 10. Lines 1b (CRP payments), 4b (optional methods) and 5a (church employee income) have no inputs.
   let selfEmploymentTax = 0;
   let halfSelfEmploymentTaxDeduction = 0;
   let seTaxableEarnings = 0;
@@ -1398,8 +1538,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     L['6'] = L['4c'];
     L['7'] = rules.ssWageLimit;
     L['8a'] = r2(seLine8aBy[who]);
-    L['8b'] = who === 'taxpayer' ? (form4137['10'] || 0) : 0;
-    L['8d'] = r2(L['8a'] + L['8b']);
+    L['8b'] = form4137By[who]['10'] || 0;
+    L['8c'] = form8919By[who]['10'] || 0;
+    L['8d'] = r2(L['8a'] + L['8b'] + L['8c']);
     L['9'] = r2(Math.max(0, L['7'] - L['8d']));
     L['10'] = Math.round(Math.min(L['6'], L['9']) * 0.124 * 100) / 100;
     L['11'] = Math.round(L['6'] * 0.029 * 100) / 100;
@@ -1433,8 +1574,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // actual earnings is used. "If, in the same month, both you and your spouse were either students or disabled, only
   // one of you can be treated as having earned income in that month": the months that must overlap (both counts less
   // 12) go to whichever spouse gives the larger smaller-of-the-two.
-  const careActual = (who: PersonRole) => personWages(who, w => w.box1)
-    + (who === 'taxpayer' ? unreportedTips - foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
+  const careActual = (who: PersonRole) => personWages(who, w => w.box1) + wageLines.by[who] + medicaidWaiver.line1dBy[who]
+    + unreportedTipsBy[who] + form8919WagesBy[who] - (who === 'taxpayer' ? foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
   const careMonthsOf = (who: PersonRole) => {
     const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
     const entered = Math.max(0, Math.min(12, Math.floor(Number(info.monthsStudentOrDisabled) || 0)));
@@ -1470,8 +1611,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     : undefined;
   const taxableDependentCareBenefits = form2441PartIII ? form2441PartIII.taxableBenefits : 0;
   // Wages for the income totals: every W-2 box 1 (statutory employee wages included; they are on Schedule C line 1
-  // instead of line 1a) plus Form 1040 line 1e.
-  const wageIncome = Math.round((totalW2Wages + taxableDependentCareBenefits) * 100) / 100;
+  // instead of line 1a) plus Form 1040 lines 1b, 1d, 1e and 1h.
+  const wageIncome = Math.round((totalW2Wages + taxableDependentCareBenefits + wageLinesTotal) * 100) / 100;
 
   // Above-the-Line Adjustments (Schedule 1 Part II)
   // Schedule 1 line 13: Form 8889 Part I for each account holder (src/adjustments.ts). Returns saved before the
@@ -1501,8 +1642,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     }));
   });
   const hsaDeduction = Math.round(hsaForms.reduce((t, f) => t + f.deduction, 0) * 100) / 100;
+  // Schedule 1 line 11: "up to $300 [2026: $350] of qualified expenses"; on a joint return with two eligible educators
+  // the maximum is $600 [$700], but "neither spouse can deduct more than $300 [$350] of their qualified expenses". With
+  // amounts for each educator each is limited; a return with one combined amount keeps the older limit (twice the cap
+  // on a joint return).
+  const educatorByPerson = state.adjustments?.educatorExpensesByPerson;
+  const educatorLimited = (v: unknown) => Math.min(rules.educatorExpenseMax, Math.max(0, Number(v) || 0));
   const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
-  const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
+  const educatorExpenses = educatorByPerson
+    ? r2(educatorLimited(educatorByPerson.taxpayer) + (isJointReturn ? educatorLimited(educatorByPerson.spouse) : 0))
+    : Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
   // Schedule 1 line 16 (src/adjustments.ts): each self-employed plan with Pub. 560's limits, from the owner's net
   // profit and line 15 deduction. A return saved before the plan rows holds one typed amount, kept as the taxpayer's.
   const sePlanRows = state.adjustments?.seRetirementPlans;
@@ -1522,16 +1671,61 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   if (sePlanRows) seRetirementPlans.forEach(p => { seRetirementBy[p.owner] += p.deduction; });
   else seRetirementBy.taxpayer = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
   const seRetirement = Math.round((seRetirementBy.taxpayer + seRetirementBy.spouse) * 100) / 100;
-  const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
-  const alimonyPaid = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
-  const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
+  // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet (2024, 2025 and 2026 instructions): line 1
+  // the premiums paid for coverage established under the business, not counting months eligible for an employer's
+  // subsidized plan (entered); line 2 "your net profit ... from the business under which the insurance plan is
+  // established, minus any deductions on Schedule 1, lines 15 and 16" (for a more-than-2% S corporation shareholder,
+  // the Medicare wages from that corporation); line 3 the smaller. The owner's net profit is Schedule SE line 3 for
+  // that person; Form 7206 (more than one self-employment source, long-term care premiums, Form 2555) is not built.
+  const seHealthOwner: PersonRole = isJointReturn && state.adjustments?.seHealthInsuranceOwner === 'spouse' ? 'spouse' : 'taxpayer';
+  const seHealthLine1 = r2(Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0));
+  const seHealthSCorpWages = Math.max(0, Number(state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0);
+  const seHealthLine2 = r2(Math.max(0, seHealthSCorpWages > 0 ? seHealthSCorpWages
+    : seProfitBy[seHealthOwner] - seTaxBy[seHealthOwner] / 2 - seRetirementBy[seHealthOwner]));
+  const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));
+  const selfEmployedHealthInsuranceWorksheet = { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance };
+  // Schedule 1 line 23: Form 8853 Part I (src/form8853.ts). Line 4 left blank is the person's W-2 box 1 wages plus the
+  // business's net profit less half the self-employment tax.
+  const archerAccounts = (state.adjustments?.archerMsaAccounts || []).filter(a => isJointReturn || a.owner !== 'spouse');
+  let form8853PartI: ArcherMsaPartI[] | undefined;
+  let archerMsaDeduction = 0;
+  if (archerAccounts.length) {
+    const codeRBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+    w2List.forEach(w => w2Box12Entries(w).forEach(({ code, amount }) => { if (code === 'R') codeRBy[ownerOf(w)] += amount; }));
+    const compensationOf = (who: PersonRole) => personWages(who, w => w.box1) + Math.max(0, seProfitBy[who] - seTaxBy[who] / 2);
+    const archer = computeArcherMsaDeduction({
+      year, accounts: archerAccounts, marriedFilingSeparately: filingStatus === 'married_separate',
+      dependentBy: { taxpayer: !!state.taxpayer?.canBeClaimedAsDependent, spouse: !!state.spouse?.canBeClaimedAsDependent },
+      employerContributionsBy: codeRBy,
+      compensationBy: { taxpayer: compensationOf('taxpayer'), spouse: compensationOf('spouse') },
+    });
+    form8853PartI = archer.parts;
+    archerMsaDeduction = archer.deduction;
+    archer.parts.forEach(p => scheduleOneNotes.push(...p.notes));
+  }
+  // Schedule 1 lines 19a-19c: the same pre-2019 rule as line 2a.
+  const alimonyPaidRows = state.adjustments?.alimonyPaidAgreements;
+  const alimonyPaidResult = alimonyPaidRows ? alimonyUnderAgreements(alimonyPaidRows, true) : undefined;
+  if (alimonyPaidResult) scheduleOneNotes.push(...alimonyPaidResult.notes);
+  const alimonyPaid = alimonyPaidResult ? alimonyPaidResult.amount : Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
+  const militaryMoving = form3903 ? form3903['5'] : Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
   // Schedule 1 line 18: the typed amount plus box 2 of every Form 1099-INT.
   const earlyWithdrawalPenalty = Math.round((Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0) + form1099EarlyWithdrawalPenalty) * 100) / 100;
-  const juryDutyPay = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
+  // Schedule 1 line 24a: jury duty pay given to the employer. With the line 8 items entered, it is limited to the jury
+  // duty pay on line 8h ("Enter any jury duty pay and see the instructions for line 24a"); returns saved before the line
+  // 8 items keep the typed amount (their jury pay was typed into the 1099-MISC panel).
+  const juryDutyPayTyped = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
+  const juryDutyPay = state.otherIncome?.otherIncomeItems ? Math.min(juryDutyPayTyped, scheduleOneItems.byLine['8h'] || 0) : juryDutyPayTyped;
+  if (juryDutyPay < juryDutyPayTyped) scheduleOneNotes.push('Schedule 1 line 24a is limited to the jury duty pay entered on line 8h.');
+  // Lines 24b and 24d-24k (24h and 24i limited to the income from the action or award). Line 24z: "Leave line 24z
+  // blank" (2024, 2025 and 2026 draft instructions).
+  const otherAdjustmentLines = scheduleOneOtherAdjustments(state.adjustments?.otherAdjustmentItems);
+  const otherAdjustmentsTyped = r2(Object.values(otherAdjustmentLines).reduce((t, v) => t + v, 0));
 
   // Schedule 1 lines 11-19a, 23 and 25: every adjustment except the IRA deduction (line 20) and student loan interest
-  // (line 21), whose modified AGI limits are figured from total income less these.
-  const adjustmentsBeforeIra = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay + halfSelfEmploymentTaxDeduction) * 100) / 100;
+  // (line 21), whose modified AGI limits are figured from total income less these. Line 24c (the Olympic medal
+  // exclusion) is added below, once AGI with the medals can be figured.
+  const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + archerMsaDeduction + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
 
   // Schedule E Rental Real Estate (Schedule 1, Line 5 & Form 8582 Passive Activity Loss Rules)
   const rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
@@ -1544,7 +1738,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
   // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
   // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
-  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIra - halfSelfEmploymentTaxDeduction));
+  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction));
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
 
@@ -1567,16 +1761,33 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
   const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: foreignEarnedExclusion, base: ssBase };
 
+  // Schedule 1 line 24c: "first figure your adjusted gross income, including the amount of your medals and prize money.
+  // If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are
+  // nontaxable" and the line 8m amount is subtracted on line 24c. AGI here is total income less the other adjustments
+  // before the IRA and student loan deductions (both are zero or fixed at that income unless an IRA deduction has no
+  // limit: then the test can only be stricter by that deduction).
+  const olympicMedals = scheduleOneItems.byLine['8m'] || 0;
+  let olympicExclusion = 0;
+  if (olympicMedals > 0) {
+    const ssForOlympicTest = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIraWithoutOlympicExclusion, lumpSums: [] }).taxable : 0;
+    const agiWithMedals = incomeBesidesBenefits + ssForOlympicTest - adjustmentsBeforeIraWithoutOlympicExclusion;
+    const olympicLimit = effectiveStatus === 'married_separate' ? OLYMPIC_EXCLUSION_AGI_LIMIT.marriedSeparate : OLYMPIC_EXCLUSION_AGI_LIMIT.other;
+    if (agiWithMedals <= olympicLimit) olympicExclusion = olympicMedals;
+    else scheduleOneNotes.push(`Olympic and Paralympic medals and USOC prize money stay taxable: AGI with them is more than ${formatCurrency(olympicLimit)}.`);
+  }
+  const adjustmentsBeforeIra = r2(adjustmentsBeforeIraWithoutOlympicExclusion + olympicExclusion);
+
   // Schedule 1 line 20, the IRA deduction (src/adjustments.ts). Modified AGI is Pub. 590-A Worksheet 1-1: AGI without
   // the IRA and student loan interest deductions, plus the Form 2555 exclusion. With social security benefits the
   // taxable benefits in it are Appendix B Worksheet 1 line 17 (the benefits worksheet figured without the IRA
   // deduction and student loan interest); Appendix B Worksheet 3 is then the regular benefits worksheet below, with the
   // IRA deduction among the adjustments.
   const ssForIraMagi = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIra, lumpSums: [] }).taxable : 0;
-  // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839; the engine leaves every
-  // W-2 box 12 code T amount out of income, so all of it is added back.
-  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + w2Summary.adoptionBenefits) * 100) / 100;
-  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, alimonyReceived + unreportedTips);
+  // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
+  const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
+  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded) * 100) / 100;
+  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
+    { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
   const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
     : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
       : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
@@ -1597,6 +1808,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     filingStatus === 'married_separate', !!state.taxpayer?.canBeClaimedAsDependent || (isJointReturn && !!state.spouse?.canBeClaimedAsDependent));
   const studentLoanInterest = studentLoanCalc.deduction;
   const totalAdjustments = Math.round((adjustmentsBeforeIra + iraDeduction + studentLoanInterest) * 100) / 100;
+  // Schedule 1 Part II as the form numbers it (line 12, Form 2106, and line 23, Form 8853, have no inputs).
+  const schedule1AdjustmentLines: Record<string, number> = {
+    '11': r2(educatorExpenses), '13': hsaDeduction, '14': r2(militaryMoving), '15': r2(halfSelfEmploymentTaxDeduction),
+    '16': seRetirement, '17': r2(seHealthInsurance), '18': earlyWithdrawalPenalty, '19a': r2(alimonyPaid),
+    '20': r2(iraDeduction), '21': r2(studentLoanInterest), '23': archerMsaDeduction, '24a': r2(juryDutyPay), ...otherAdjustmentLines, '24c': olympicExclusion, '24z': 0,
+  };
+  schedule1AdjustmentLines['25'] = r2(Object.keys(schedule1AdjustmentLines).filter(k => /^24[a-z]$/.test(k)).reduce((t, k) => t + schedule1AdjustmentLines[k], 0));
+  schedule1AdjustmentLines['26'] = totalAdjustments;
 
   const extraSourcesTotal = Math.round((nonSsaExtraSourcesTotal + taxableSocialSecurity) * 100) / 100;
 
@@ -1630,21 +1849,24 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     '5': r2(allowableRentalNet + k1IncomeTotal),
     '6': r2(scheduleFProfit),
     '7': r2(unemployment1099G),
+    ...scheduleOneItems.byLine,
     '8b': r2(gamblingWinningsTotal),
     '8d': r2(-foreignEarnedExclusion),
-    '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z),
+    '8s': medicaidWaiver.line8s,
+    '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
   };
-  schedule1Lines['9'] = r2(schedule1Lines['8b'] + schedule1Lines['8d'] + schedule1Lines['8z']);
+  // Line 9: lines 8a through 8z.
+  schedule1Lines['9'] = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k)).reduce((t, k) => t + schedule1Lines[k], 0));
   schedule1Lines['10'] = r2(schedule1Lines['1'] + schedule1Lines['2a'] + schedule1Lines['3'] + schedule1Lines['4'] + schedule1Lines['5'] + schedule1Lines['6'] + schedule1Lines['7'] + schedule1Lines['9']);
   const incomeLines: Record<string, number> = {
-    '1a': w2Summary.line1a,
-    '1b': 0,
+    '1a': r2(w2Summary.line1a - scheduleOneItems.movedFromW2Box1),
+    '1b': wageLines.line1b,
     '1c': unreportedTips,
-    '1d': 0,
+    '1d': medicaidWaiver.line1d,
     '1e': taxableDependentCareBenefits,
-    '1f': 0,
-    '1g': 0,
-    '1h': 0,
+    '1f': line1fAdoptionBenefits,
+    '1g': line1gForm8919Wages,
+    '1h': r2(wageLines.line1h + movingReimbursementLine1h),
     '1i': 0, // set from the EIC combat pay election below
     '2a': r2(taxExemptInterestTotal),
     '2b': r2(interestIncome + net1099InterestTotal),
@@ -1751,12 +1973,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // return. On a separate return the spouse's boxes can be checked only if the spouse "had no income, isn't filing a
   // return, and can't be claimed as a dependent"; head of household (and QSS, whose spouse died before the year) has
   // none. With the taxpayer's date of birth the boxes come from the birth dates and the blind checkboxes; returns
-  // without one keep the typed count, capped at 2 boxes, or 4 where the spouse's boxes are allowed.
+  // without one keep the typed count, capped at 2 boxes, or 4 where the spouse's boxes are allowed. "If you were born on
+  // January 1, [year - 64], you are considered to be age 65 at the end of [year]"; for someone who died during the year
+  // the instructions send you to Pub. 501, which gives the higher standard deduction only if the person was 65 or older
+  // at the time of death (a person reaches 65 on the day before the 65th birthday). Both are in reached65.
   const tpInfo: FilerInfo = state.taxpayer || {};
   const spInfo: FilerInfo = state.spouse || {};
   const spouseBoxesAllowed = isJointReturn
     || (effectiveStatus === 'married_separate' && !!state.household?.spouseNoIncomeNotFiling && !spInfo.canBeClaimedAsDependent);
-  const boxesFor = (p: FilerInfo) => ((ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65 ? 1 : 0) + (p.blind ? 1 : 0);
+  const boxesFor = (p: FilerInfo) => (reached65(p, year) === true ? 1 : 0) + (p.blind ? 1 : 0);
   const age65OrBlindCount = tpInfo.dateOfBirth
     ? boxesFor(tpInfo) + (spouseBoxesAllowed ? boxesFor(spInfo) : 0)
     : Math.max(0, Math.min(spouseBoxesAllowed ? 4 : 2, parseInt(String(state.dependents?.age65OrBlindCount), 10) || 0));
@@ -1769,23 +1994,33 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // for Dependents: line 2 is the greater of $1,300 (2024) / $1,350 (2025, 2026) or earned income + $450; line 4a the
   // smaller of line 2 and the regular amount; line 4b adds the line 12d boxes. Earned income is "Form 1040 line 1z, and
   // Schedule 1, lines 3, 6, 8r, 8t, and 8u minus the amount, if any, on Schedule 1, line 15": here W-2 box 1, Form 4137
-  // tips, Schedule C and F profit, less half the self-employment tax. (Lines 8r, 8t and 8u have no inputs.)
+  // tips, lines 1b, 1d and 1h, Schedule C and F profit and Schedule 1 lines 8r, 8t and 8u, less half the
+  // self-employment tax.
   const claimableFiler = !!tpInfo.canBeClaimedAsDependent || (isJointReturn && !!spInfo.canBeClaimedAsDependent);
-  const dependentEarnedIncome = Math.round((wageIncome + unreportedTips + netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
+  const dependentEarnedIncome = Math.round((wageIncome + unreportedTips + netScheduleCProfit
+    + scheduleOneItems.dependentWorksheetEarnedBy.taxpayer + scheduleOneItems.dependentWorksheetEarnedBy.spouse - halfSelfEmploymentTaxDeduction) * 100) / 100;
   // Line 12b: married filing separately and the spouse itemizes. "Your standard deduction is zero, even if you were
   // born before January 2, 1961, or were blind" (2025 instructions, Exception 2).
   const spouseItemizesSeparately = effectiveStatus === 'married_separate' && !!state.household?.spouseItemizes;
-  let standardDeductionRule: 'regular' | 'dependent' | 'spouse_itemizes' = 'regular';
+  // Line 12c, Exception 3: "If you checked the box on line 12c, your standard deduction is zero, even if you were born
+  // before January 2, [year - 64], or were blind." The box is not checked by a dual-status alien who files jointly with
+  // a spouse who was a U.S. citizen or resident at the end of the year and chose to be taxed on combined worldwide
+  // income (2024: the "you were a dual-status alien" box on the Spouse standard deduction line, same rule).
+  const dualStatusNoStandardDeduction = !!tpInfo.dualStatusAlien && !(isJointReturn && !!state.household?.residentElection);
+  let standardDeductionRule: 'regular' | 'dependent' | 'spouse_itemizes' | 'dual_status_alien' = 'regular';
   let basicStandardDeduction = regularBasicStandardDeduction;
   if (spouseItemizesSeparately) {
     standardDeductionRule = 'spouse_itemizes';
+    basicStandardDeduction = 0;
+  } else if (dualStatusNoStandardDeduction) {
+    standardDeductionRule = 'dual_status_alien';
     basicStandardDeduction = 0;
   } else if (claimableFiler) {
     standardDeductionRule = 'dependent';
     const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);
     basicStandardDeduction = Math.min(dependentLine2, regularBasicStandardDeduction);
   }
-  const standardDeductionBase = spouseItemizesSeparately ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
+  const standardDeductionBase = spouseItemizesSeparately || dualStatusNoStandardDeduction ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
 
   // Schedule A line 1: medical and dental expenses, with the Medicare premiums deducted from social security benefits
   // (Form SSA-1099; Pub. 915 "Medicare premiums deducted from your benefits").
@@ -1868,10 +2103,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       return { employer: w.employer || 'Employer', owner: ownerOf(w), codes: t.codes, w2Tips: t.w2Tips, form4137Tips: t.form4137Tips, qualified: Math.max(t.w2Tips, t.form4137Tips), note: t.note };
     });
     // Deductions allocable to a business: the owner's half SE tax and line 16 by its share of the owner's
-    // self-employment profit, and (taxpayer) the line 17 self-employed health insurance deduction.
+    // self-employment profit, and (for the plan's owner) the line 17 self-employed health insurance deduction.
     const allocable = (who: PersonRole, profit: number) => {
       const share = seProfitBy[who] > 0 ? Math.max(0, profit) / seProfitBy[who] : 0;
-      return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === 'taxpayer' ? seHealthInsurance : 0)) * share;
+      return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
     };
     const tipForm = (src: IncomeSource) => (src.type === '1099-NEC' || src.type === '1099-K') && tippedCodes(src.tippedOccupationCode).listed ? Math.max(0, Number(src.qualifiedTips) || 0) : 0;
     const business: TipsBusinessRow[] = [];
@@ -2029,7 +2264,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // insurance) reduce its QBI in proportion to its share of the owner's self-employment profit.
   const qbiAllocable = (who: PersonRole, part: number) => {
     const share = seProfitBy[who] > 0 ? Math.max(0, part) / seProfitBy[who] : 0;
-    return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === 'taxpayer' ? seHealthInsurance : 0)) * share;
+    return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
   };
   const qbiBusinesses: QbiBusiness[] = [];
   const pooledSe: Record<PersonRole, number> = { taxpayer: seProfitBy.taxpayer, spouse: seProfitBy.spouse };
@@ -2413,12 +2648,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     return sum + Math.max(0, creditable - maxAnnualSSTax);
   }, 0) * 100) / 100;
 
-  // Form 8959: 0.9% Additional Medicare Tax. Part I line 4 is W-2 box 5 plus Form 4137 line 6 (line 3, Form 8919, has no
-  // input); Part II (2026: Part IV) is Schedule SE line 6 over the threshold less line 4. Added together they are 0.9% of
+  // Form 8959: 0.9% Additional Medicare Tax. Part I line 4 is W-2 box 5 plus Form 4137 line 6 and Form 8919 line 6
+  // (line 3); Part II (2026: Part IV) is Schedule SE line 6 over the threshold less line 4. Added together they are 0.9% of
   // the combined amount over the threshold. For 2026 the wage and RRTA part goes on Schedule 2 line 17b and the
   // self-employment part on line 11 (2026 draft instructions, What's New); the total is unchanged.
   const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
-  const form8959Line4 = r2(totalMedWages + (form4137['6'] || 0));
+  const form8959Line2 = r2((form4137By.taxpayer['6'] || 0) + (form4137By.spouse['6'] || 0));
+  const form8959Line3 = r2((form8919By.taxpayer['6'] || 0) + (form8919By.spouse['6'] || 0));
+  const form8959Line4 = r2(totalMedWages + form8959Line2 + form8959Line3);
   const combinedMedAndSeWages = r2(form8959Line4 + seTaxableEarnings);
   const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
   // Form 8959 Part III (lines 14-17): RRTA compensation from W-2 box 14 over the same threshold, figured on its own.
@@ -2467,7 +2704,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     marriedNotJoint: filingStatus === 'married_separate' || (filingStatus === 'head_of_household' && hh.marriedAtYearEnd === true),
     params: rules.eitc,
     agi,
-    wages: line1zWages,
+    // EIC Step 5 line 3: line 1z less the line 8s Medicaid waiver payments not chosen as earned income.
+    wages: r2(line1zWages - medicaidWaiver.excludedFromEarnedIncome),
     selfEmployment: netSelfEmployment,
     selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0 || k1SeEarnings !== 0,
     combatPay: isJointReturn ? [combatPayBy.taxpayer, combatPayBy.spouse] : [combatPayBy.taxpayer],
@@ -2483,6 +2721,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ageTest: eicAgeTest(year, isJointReturn ? [tpInfo.dateOfBirth, spInfo.dateOfBirth] : [tpInfo.dateOfBirth]),
     mainHomeInUnitedStates: hh.mainHomeInUnitedStates !== false,
     disallowance: hh.eicDisallowance || 'none',
+    declined: !!hh.declineEarnedIncomeCredit,
   });
   const eitc = eicCalc.credit;
   incomeLines['1i'] = eicCalc.combatPayElected;
@@ -2632,10 +2871,29 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const saversCreditRaw = form8880.credit;
 
   const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);
-  const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
-  // 2025+: up to $5,000 ($5,120 for 2026) of the adoption credit is refundable (IRC §23(a)(4))
-  const adoptionCreditRefundable = Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
-  const adoptionCreditRaw = Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
+  // Form 8839 Part II (src/form8839.ts) for each adopted child entered: line 7 modified AGI is line 11 plus the Form 2555
+  // exclusions; Part III line 25 is AGI with every employer benefit included, plus student loan interest (Schedule 1
+  // line 21 is not among the adjustments the MAGI worksheet subtracts) and the Form 2555 exclusions.
+  let form8839: Form8839Result | undefined;
+  if (adoptionChildren.length) {
+    form8839 = computeForm8839({
+      year, children: adoptionChildren, params: form8839Params,
+      creditMagi: r2(agi + foreignEarnedExclusion),
+      benefitsMagi: r2(agi - line1fAdoptionBenefits + (adoptionPartIII ? adoptionPartIII.partIII['23'] : 0) + studentLoanInterest + foreignEarnedExclusion),
+      carryforward: Math.max(0, Number(state.dependents?.adoptionCreditCarryforward) || 0),
+    });
+    // Line 31 as figured for line 1f (Part III uses the line 25 amount passed in; see calculateTaxes).
+    if (adoptionPartIII) {
+      form8839.partIII = { ...adoptionPartIII.partIII, '25': form8839.partIII['25'] };
+      form8839.children.forEach((c, i) => { c.partIII = adoptionPartIII.lines[i]; });
+      form8839.taxableBenefits = adoptionPartIII.partIII['31'];
+    }
+  }
+  // Without adopted children entered: the typed credit, capped once per return, with the 2025+ refundable part
+  // (IRC §23(a)(4)) taken first.
+  const adoptionCreditTotal = form8839 ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+  const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
+  const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
   const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
 
 
@@ -2661,7 +2919,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const residentialCleanEnergyRaw = Math.max(0, Number(state.dependents?.residentialCleanEnergyCredit) || 0) + (year >= 2026 ? cleanEnergyCreditRaw : 0);
   schedule3['5b'] = takeCredit(year >= 2026 ? 0 : cleanEnergyCreditRaw);
   schedule3['5a'] = takeCredit(residentialCleanEnergyRaw);
+  const adoptionCreditLimit = taxLeft;
   schedule3['6c'] = takeCredit(adoptionCreditRaw);
+  if (form8839) {
+    // Credit Limit Worksheet line 5 and the credit (2025+: lines 17 and 18; 2024: lines 15 and 16), and the unused part
+    // carried forward (up to five years; the year-by-year carryforward worksheet is not kept).
+    const [limitLine, creditLine] = year >= 2025 ? ['17', '18'] : ['15', '16'];
+    form8839.partII[limitLine] = r2(Math.min(adoptionCreditRaw, adoptionCreditLimit));
+    form8839.partII[creditLine] = schedule3['6c'];
+    form8839.partII.carryforwardToNextYear = r2(adoptionCreditRaw - schedule3['6c']);
+  }
   const creditLimitWorksheetB = r2(schedule3['5a'] + schedule3['6c']);
   const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + schedule3['6d']);
   schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);
@@ -2677,14 +2944,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     creditsBeforeCtc,
     creditLimitWorksheetB,
     files2555,
-    earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment) * 100) / 100,
+    // Earned Income Worksheet: lines 1a-2e, less line 4 (Medicaid waiver payments on line 8s not chosen as earned income).
+    earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment - medicaidWaiver.excludedFromEarnedIncome) * 100) / 100,
     nontaxableCombatPay,
     // Additional Medicare Tax and RRTA Tax Worksheet: lines 1-6 (boxes 4 and 6, Form 8959 lines 7 and 22), line 7
     // (half of Form 8959 line 13) and lines 8-10 (tier 1 and Medicare RRTA tax from W-2 box 14, Form 8959 line 17).
     // Lines 12-15 (employee representatives, Form CT-2) have no inputs.
     line21: totalSSTax + totalMedTax + form8959Line7 - form8959Line22 + form8959Line13 / 2 + w2Summary.rrtaTier1Tax + w2Summary.rrtaMedicareTax + form8959Line17,
-    // Schedule 1 line 15 + Schedule 2 lines 5, 6 and 13 (line 6, Form 8919, has no input).
-    line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax + w2Summary.uncollectedTax,
+    // Schedule 1 line 15 + Schedule 2 lines 5, 6 (Form 8919) and 13.
+    line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax + uncollectedWagesFicaTax + w2Summary.uncollectedTax,
     line24: eitc + excessSSTaxCredit,
     disallowance: hh.ctcDisallowance || 'none',
   });
@@ -2773,7 +3041,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // figured) and line 17k (code K, the excise tax itself).
   // The 20% of a 1099-NEC box 3 excess parachute payment joins line 17k.
   const w2ScheduleTwoTaxes = Math.round((w2Summary.uncollectedTax + w2Summary.section409ATax + w2Summary.goldenParachuteExcise + necGoldenParachute * 0.20) * 100) / 100;
-  const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
+  const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + uncollectedWagesFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
   // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT is in Part I, on line 17).
   const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;
 
@@ -2824,7 +3092,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8959Line24,
     scheduleSE,
     form4137,
-    form8959: { '1': r2(totalMedWages), '2': form4137['6'] || 0, '4': form8959Line4, '5': addMedThreshold, '7': form8959Line7, '13': form8959Line13, '17': form8959Line17, '18': additionalMedicareTax, '22': form8959Line22, '24': form8959Line24 },
+    form4137By,
+    unreportedTipsFicaTax,
+    form8919By,
+    uncollectedWagesFicaTax,
+    form8959: { '1': r2(totalMedWages), '2': form8959Line2, '4': form8959Line4, '5': addMedThreshold, '7': form8959Line7, '13': form8959Line13, '17': form8959Line17, '18': additionalMedicareTax, '22': form8959Line22, '24': form8959Line24 },
     form8960,
     sourceFields: ['calc-agi', ...w2List.map((w, idx) => `w2-${w.id || idx}-box5`)],
     generalFormula: 'Schedule 2 Other Taxes = Schedule SE (15.3%) + Form 8959 Additional Medicare (0.9% over $200k) + Form 8960 NIIT (3.8%) + Form 6251 AMT',
@@ -2864,7 +3136,17 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const box2Values = w2List.map(w => Number(w.box2) || 0);
   const w2Box2Total = box2Values.reduce((sum, val) => sum + val, 0);
   const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
-  const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;
+  // Form 1040 line 25c (2024, 2025 and 2026 instructions): W-2G box 4, Schedule K-1 withholding, Form 8959 line 24, and
+  // "Tax withheld that is shown on Form 1042-S, Form 8805, or Form 8288-A" (entered as one amount). Line 25b is the
+  // Forms 1099 (and SSA-1099 / RRB-1099) withholding.
+  const otherFormsWithholding = Math.max(0, Number(state.dependents?.otherFormsWithholding) || 0);
+  const withholdingLines = {
+    line25a: r2(w2Box2Total),
+    line25b: r2(extra1099WithheldTotal - line25cSourceWithheld),
+    line25c: r2(line25cSourceWithheld + form8959Line24 + otherFormsWithholding),
+    line25d: r2(w2Box2Total + extra1099WithheldTotal + form8959Line24 + otherFormsWithholding),
+  };
+  const totalWithheld = Math.round((withholdingLines.line25d + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;
   const w2WithheldFieldIds = [
     ...w2List.map((w, idx) => `w2-${w.id || idx}-box2`),
     ...(excessSSTaxCredit > 0 ? ['calc-fica-breakdown'] : []),
@@ -2874,6 +3156,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const paymentExtras: string[] = [];
   if (extra1099WithheldTotal > 0) paymentExtras.push(`${formatCurrencyExact(extra1099WithheldTotal)} (1099 WH)`);
   if (form8959Line24 > 0) paymentExtras.push(`${formatCurrencyExact(form8959Line24)} (Form 8959 Add'l Medicare WH)`);
+  if (otherFormsWithholding > 0) paymentExtras.push(`${formatCurrencyExact(otherFormsWithholding)} (1042-S / 8805 / 8288-A WH)`);
   if (estimatedTaxPayments > 0) paymentExtras.push(`${formatCurrencyExact(estimatedTaxPayments)} (1040-ES)`);
   if (totalRefundableCredits > 0) paymentExtras.push(`${formatCurrencyExact(totalRefundableCredits)} (Refundable Credits)`);
   if (excessSSTaxCredit > 0) paymentExtras.push(`${formatCurrencyExact(excessSSTaxCredit)} (Excess SS Credit)`);
@@ -2908,6 +3191,31 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       ? `Refund = ${formatCurrencyExact(totalWithheld)} − ${formatCurrencyExact(totalTaxLiability)} = ${formatCurrencyExact(finalAmount)}`
       : `Amount Owed = ${formatCurrencyExact(totalTaxLiability)} − ${formatCurrencyExact(totalWithheld)} = ${formatCurrencyExact(finalAmount)}`
   };
+
+  // Form 1040 lines 34 to 36: "Enter on line 36 the amount, if any, of the overpayment on line 34 you want applied to
+  // your [next year] estimated tax"; line 35a is the rest of line 34 ("Lines 35a, 36, and 38 must equal line 34").
+  const overpaymentLine34 = isRefund ? finalAmount : 0;
+  const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
+  const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
+  const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
+  const form1040Notes: string[] = [];
+  if (overpaymentLine36Typed > overpaymentLine36) {
+    form1040Notes.push(overpaymentLine34 > 0
+      ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
+      : 'Line 36: there is no overpayment on line 34 to apply to next year\'s estimated tax.');
+  }
+  // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
+  // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
+  // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
+  // amount on Schedule 1 line 8v (digital assets received as ordinary income), means the answer is Yes.
+  const digitalAssetsAnswer = hh.digitalAssetsAnswer === 'yes' || hh.digitalAssetsAnswer === 'no' ? hh.digitalAssetsAnswer : null;
+  const digitalAssetEntries = (state.otherIncome?.capitalSales || []).some(sale => sale.reportedOn === '1099-DA' || !!sale.digitalAsset)
+    || (schedule1Lines['8v'] || 0) !== 0;
+  if (digitalAssetEntries && digitalAssetsAnswer !== 'yes') {
+    form1040Notes.push(digitalAssetsAnswer === 'no'
+      ? 'Digital assets question: you answered No, but a digital asset sale (Form 1099-DA or marked as a digital asset) or a Schedule 1 line 8v amount is entered, so the answer should be Yes.'
+      : 'Digital assets question: a digital asset sale or a Schedule 1 line 8v amount is entered, so answer Yes.');
+  }
 
   // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
   const ficaCalc: FicaCalculation = {
@@ -2994,6 +3302,22 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     scheduleC,
     recoveries,
     socialSecurity,
+    schedule1AdjustmentLines,
+    alimonyDetails: {
+      receivedAgreementMonth: alimonyReceivedResult?.agreementMonth || '',
+      paidAgreementMonth: alimonyPaidResult?.agreementMonth || '',
+      paidRecipientSsn: alimonyPaidResult?.recipientSsn || '',
+    },
+    scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
+    form8839,
+    form3903,
+    form8853PartI,
+    withholdingLines,
+    form1099KNotIncomeTotal,
+    selfEmployedHealthInsuranceWorksheet,
+    overpaymentLines,
+    digitalAssetsAnswer,
+    form1040Notes,
     schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
     retirementDistributions,
     w2Summary,
@@ -3830,7 +4154,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const totalInterest = interestDirect + interest1099;
   const totalDiv = sources.filter(s => s.type === '1099-DIV').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalNecOnly = sources.filter(s => s.type === '1099-NEC').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-  const total1099K = sources.filter(s => s.type === '1099-K').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const total1099K = sources.filter(s => s.type === '1099-K').reduce((s, x) => s + form1099KBusinessPart(x).business, 0);
   const totalSchedF = sources.filter(s => s.type === 'Schedule F').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalNecGross = totalNecOnly + total1099K + totalSchedF;
   const schedCExp = Math.max(0, Number(state.otherIncome?.scheduleCExpenses) || 0);
@@ -3841,7 +4165,8 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const k1Total = sources.filter(s => s.type === 'Schedule K-1').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const ssaGross = sources.filter(s => s.type === 'SSA-1099').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const alimonyRec = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
-  const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
+  // Form 1040 line 1c as figured (with W-2 box 8 allocated tips and the spouse's amount).
+  const unreportedTips = summary.incomeLines?.['1c'] ?? Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
   const feieLimit = rules.foreignEarnedIncomeExclusion;
   const foreignEarnedExcl = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
 
@@ -3870,7 +4195,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const adjSeRetEntered = (Number(state.adjustments?.seRetirement) || 0) !== 0 || (state.adjustments?.seRetirementPlans || []).length > 0;
   const adjSeHealth = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
   const adjAlimony = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
-  const adjMilitary = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
+  const adjMilitary = summary.schedule1AdjustmentLines?.['14'] ?? Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
   const adjEarlyWithdr = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
   const adjJury = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
   const halfSeTax = summary.otherTaxesCalc.halfSelfEmploymentTaxDeduction;
@@ -3903,7 +4228,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     (Number(state.dependents?.educationExpensesLlc) || 0) > 0 ||
     (Number(state.dependents?.foreignTaxCredit) || 0) > 0 ||
     (Number(state.dependents?.cleanEnergyCredit) || 0) > 0 ||
-    (Number(state.dependents?.adoptionCredit) || 0) > 0 ||
+    (Number(state.dependents?.adoptionCredit) || 0) > 0 || (state.dependents?.adoptionChildren || []).length > 0 ||
     (Number(state.dependents?.elderlyDisabledCredit) || 0) > 0 ||
     (Number(state.dependents?.premiumTaxCredit) || 0) > 0 ||
     summary.creditsCalc.totalNonRefundableCredits > 0 ||
@@ -4516,9 +4841,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         {
           label: stdRule === 'dependent'
             ? `Dependent Limit (greater of ${formatCurrency(rules.dependentStandardDeduction.minimum)} or earned income + ${formatCurrency(rules.dependentStandardDeduction.earnedIncomeAddOn)})`
-            : (stdRule === 'spouse_itemizes' ? 'Spouse Itemizes on a Separate Return ($0)' : `Filing Status (${filingStatusLabel(state.filingStatus)})`),
+            : (stdRule === 'spouse_itemizes' ? 'Spouse Itemizes on a Separate Return ($0)' : stdRule === 'dual_status_alien' ? 'Dual-Status Alien, Line 12c ($0)' : `Filing Status (${filingStatusLabel(state.filingStatus)})`),
           sign: '+' as const, amount: stdBasic, amountFormatted: formatCurrency(stdBasic), isSetUp: true,
-          targetElementId: stdRule === 'regular' ? 'select-filing-status' : (stdRule === 'dependent' ? 'check-taxpayer-claimable' : 'check-spouse-itemizes')
+          targetElementId: stdRule === 'regular' ? 'select-filing-status' : (stdRule === 'dependent' ? 'check-taxpayer-claimable' : stdRule === 'dual_status_alien' ? 'check-taxpayer-dual-status' : 'check-spouse-itemizes')
         },
         { label: 'Age 65+ / Blind Extra', sign: '+' as const, amount: summary.itemizedCalc.standardDeduction - stdBasic, amountFormatted: formatCurrency(summary.itemizedCalc.standardDeduction - stdBasic), isSetUp: (summary.itemizedCalc.standardDeductionBoxes || 0) > 0, targetElementId: 'input-age65-blind', panelKey: 'cred-age-blind', panelSection: 'credits' }
       ] as CalcVariableContributor[]).map((c) => ({ ...c, targetElementId: summary.itemizedCalc.chosenMethod === 'standard' ? 'auto-fed-std-deduction' : c.targetElementId }))),
@@ -4669,9 +4994,10 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const llc = Number(state.dependents?.educationExpensesLlc) || 0;
     const ftc = Number(state.dependents?.foreignTaxCredit) || 0;
     const clean = Number(state.dependents?.cleanEnergyCredit) || 0;
-    const adoptionTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
     const adoptionRefundable = cr.adoptionCreditRefundable || 0;
-    const adoption = Math.round((adoptionTotal - adoptionRefundable) * 100) / 100;
+    const adoption = summary.form8839 ? summary.form8839.nonrefundableBeforeLimit
+      : Math.round((Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0)) - adoptionRefundable) * 100) / 100;
+    const adoptionTotal = Math.round((adoption + adoptionRefundable) * 100) / 100;
     const elderly = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
     const ptc = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
 
@@ -4795,7 +5121,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   {
     const ot = summary.otherTaxesCalc;
     // Form 4137 line 13 (6.2% of line 10, up to the wage base left, plus 1.45% of line 6).
-    const unreportedTipsFica = ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
+    const unreportedTipsFica = ot.unreportedTipsFicaTax ?? ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
     const householdTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
     const vars: Record<string, CalcVariableBreakdown> = {
       se_tax: makeVar('se_tax', 'Self-Employment Tax (Sched SE)', ot.selfEmploymentTax, [
@@ -4816,6 +5142,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       ], true),
       unreported_tips_tax: makeVar('unreported_tips_tax', 'Unreported Tips FICA (Form 4137)', unreportedTipsFica, [
         { label: 'Form 4137: 6.2% (to the wage base) + 1.45% on Unreported Tips', sign: '+', amount: unreportedTipsFica, amountFormatted: formatCurrencyExact(unreportedTipsFica), isSetUp: unreportedTipsFica > 0, targetElementId: 'input-unreported-tips', panelKey: 'unreported-tips-4137', panelSection: 'other-income' }
+      ], true),
+      uncollected_wages_tax: makeVar('uncollected_wages_tax', 'Uncollected Social Security and Medicare Tax on Wages (Form 8919)', ot.uncollectedWagesFicaTax || 0, [
+        { label: 'Form 8919: 6.2% (to the wage base) + 1.45% on Line 1g Wages', sign: '+', amount: ot.uncollectedWagesFicaTax || 0, amountFormatted: formatCurrencyExact(ot.uncollectedWagesFicaTax || 0), isSetUp: (ot.uncollectedWagesFicaTax || 0) > 0, targetElementId: 'section-federal-other-income', panelKey: 'wages-form-8919', panelSection: 'other-income' }
       ], true),
       household_tax: makeVar('household_tax', 'Household Employment Tax (Sched H)', householdTax, [
         { label: 'Schedule H Nanny / Household FICA & FUTA', sign: '+', amount: householdTax, amountFormatted: formatCurrencyExact(householdTax), isSetUp: householdTax > 0, targetElementId: 'input-household-tax', panelKey: 'sched-h-household', panelSection: 'credits' }
@@ -4913,6 +5242,12 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         inputNode('tips-amt', 'input-unreported-tips', 'Unreported Tips', unreportedTips, { varId: 'unreported_tips_tax' }),
         constNode('tips-fica-rate', '7.65% FICA Rate', 0.0765, 'percent')
       ], { value: unreportedTipsFica, expandIntermediate: true }));
+    }
+
+    if ((ot.uncollectedWagesFicaTax || 0) > 0) {
+      otherTaxNodes.push(opNode('line-uncollected-wages-tax', 'Form 8919 Uncollected Social Security and Medicare Tax', 'add', [
+        inputNode('uncollected-wages-tax-val', 'section-federal-other-income', 'Form 8919 Line 13', ot.uncollectedWagesFicaTax || 0, { varId: 'uncollected_wages_tax' })
+      ], { value: ot.uncollectedWagesFicaTax || 0, expandIntermediate: true }));
     }
 
     if (householdTax > 0) {
@@ -5396,6 +5731,7 @@ export function buildAutoPanels(
     amount: stdAmt,
     formulaSummary: stdRuleForPanel === 'spouse_itemizes'
       ? 'Zero: your spouse itemizes on a separate return (line 12b)'
+      : stdRuleForPanel === 'dual_status_alien' ? 'Zero: you were a dual-status alien (line 12c)'
       : `${stdRuleForPanel === 'dependent' ? 'Standard Deduction Worksheet for Dependents' : 'Base Standard'}${age65Count > 0 ? ` + ${age65Count} × Age 65+/Blind Add-on` : ''}`,
     shortExplanation: 'Automatically granted based on your filing status and tax year unless your Schedule A itemized deductions exceed it.',
     sourceIds: ['select-filing-status', 'select-tax-year'],

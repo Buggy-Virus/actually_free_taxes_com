@@ -89,6 +89,8 @@ export function computeEic(inp) {
             lines: { earnedIncome: base, creditOnEarnedIncome: 0, agi: inp.agi, creditOnAgi: null, credit: 0 },
         };
     };
+    if (inp.declined)
+        return zero('EIC: you chose not to claim the earned income credit (Form 1040 line 27c).');
     // Step 1
     if (!inp.filerSsnOk)
         return zero('EIC: you (and your spouse on a joint return) need an SSN that allows work, issued by the return due date (Step 1, question 2).');

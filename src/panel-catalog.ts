@@ -338,11 +338,11 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'cred-estimated-payments',
     section: 'credits',
     title: 'Estimated Tax Payments',
-    officialTitle: 'Form 1040-ES • Line 26',
-    shortExplanation: 'Quarterly estimated federal tax payments already sent to the IRS.',
+    officialTitle: 'Form 1040-ES • Lines 25c, 26 and 36',
+    shortExplanation: 'Quarterly estimated federal tax payments already sent to the IRS, withholding on Forms 1042-S, 8805 and 8288-A, and the part of a refund applied to next year.',
     ratingKey: 'credits-estimated-payments',
     size: 'sm',
-    inputIds: ['input-estimated-payments']
+    inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
   },
 
   // ===================== ITEMIZED DEDUCTIONS =====================
@@ -449,6 +449,36 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-alimony-received']
   },
   {
+    key: 'sch1-other-income-lines',
+    section: 'other-income',
+    title: 'Other Income (Schedule 1 Line 8)',
+    officialTitle: 'Schedule 1 • Lines 8a-8z',
+    shortExplanation: 'Net operating loss, canceled debt, prizes, jury pay, hobby income, scholarships, ABLE and other income items, each on its own line.',
+    ratingKey: 'income-1099-misc',
+    size: 'lg',
+    inputIds: []
+  },
+  {
+    key: 'wage-lines-1b-1h',
+    section: 'other-income',
+    title: 'Wages Without a W-2 & Other Earned Income',
+    officialTitle: 'Form 1040 • Lines 1b and 1h',
+    shortExplanation: 'Household employee wages not on a W-2, strike benefits, excess elective deferrals, disability pensions before retirement age.',
+    ratingKey: 'w2-box1',
+    size: 'lg',
+    inputIds: []
+  },
+  {
+    key: 'medicaid-waiver',
+    section: 'other-income',
+    title: 'Medicaid Waiver Payments',
+    officialTitle: 'Form 1040 • Line 1d / Schedule 1 • Line 8s',
+    shortExplanation: 'Payments for caring for someone who lives in your home; the nontaxable part can count as earned income for the EIC if you choose.',
+    ratingKey: 'w2-box1',
+    size: 'lg',
+    inputIds: []
+  },
+  {
     key: 'foreign-earned-income-2555',
     section: 'other-income',
     title: 'Foreign Earned Income Excl.',
@@ -462,21 +492,41 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'unreported-tips-4137',
     section: 'other-income',
     title: 'Unreported Tip Income',
-    officialTitle: 'Form 4137 • Line 1a / Sched 2',
-    shortExplanation: 'Tips not reported to your employer; adds to wages and triggers 7.65% SS/Medicare tax.',
+    officialTitle: 'Form 4137 • Form 1040 Line 1c / Sched 2 Line 5',
+    shortExplanation: 'Tips not reported to your employer, including W-2 box 8 allocated tips; social security and Medicare tax on Form 4137.',
     ratingKey: 'w2-box1',
     size: 'sm',
     inputIds: ['input-unreported-tips']
+  },
+  {
+    key: 'wages-form-8919',
+    section: 'other-income',
+    title: 'Wages From a Firm That Treated You as a Contractor',
+    officialTitle: 'Form 8919 • Form 1040 Line 1g / Sched 2 Line 6',
+    shortExplanation: 'Pay for work as an employee where the firm withheld no social security or Medicare tax and gave no W-2; your share of those taxes on Form 8919.',
+    ratingKey: 'w2-box1',
+    size: 'sm',
+    inputIds: []
+  },
+  {
+    key: 'adj-archer-msa',
+    section: 'adjustments',
+    title: 'Archer MSA Contributions',
+    officialTitle: 'Form 8853 Part I • Schedule 1 Line 23',
+    shortExplanation: 'Your own contributions to an Archer medical savings account, limited by the high deductible health plan and your compensation.',
+    ratingKey: 'adj-educator',
+    size: 'sm',
+    inputIds: []
   },
   {
     key: 'adj-military-moving',
     section: 'adjustments',
     title: 'Military Moving Expenses',
     officialTitle: 'Form 3903 • Schedule 1 Line 14',
-    shortExplanation: 'Unreimbursed moving expenses for active-duty Armed Forces PCS orders.',
+    shortExplanation: 'Moving expenses for an active-duty Armed Forces permanent change of station (from 2026, also an intelligence community relocation), less the government reimbursement in W-2 box 12 code P.',
     ratingKey: 'adj-educator',
     size: 'sm',
-    inputIds: ['input-adj-military-moving']
+    inputIds: ['input-adj-military-moving', 'input-moving-transportation', 'input-moving-travel', 'input-moving-miles', 'input-moving-miles-after-june']
   },
   {
     key: 'adj-early-withdrawal-penalty',
@@ -539,14 +589,24 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-adj-jury-duty']
   },
   {
+    key: 'sch1-other-adjustments',
+    section: 'adjustments',
+    title: 'Other Adjustments (Schedule 1 Line 24)',
+    officialTitle: 'Schedule 1 • Lines 24b-24k',
+    shortExplanation: 'Personal property rental expenses, reforestation, Trade Act repayments, 501(c)(18)(D) and chaplain 403(b) contributions, discrimination and whistleblower attorney fees, and more.',
+    ratingKey: 'adj-educator',
+    size: 'lg',
+    inputIds: []
+  },
+  {
     key: 'cred-adoption',
     section: 'credits',
     title: 'Adoption Credit',
-    officialTitle: 'Form 8839 • Schedule 3 Line 6c',
-    shortExplanation: 'Qualified adoption expenses credit up to $16,810 (2024) / $17,280 (2025) / $17,670 (2026); up to $5,000 refundable from 2025.',
+    officialTitle: 'Form 8839 • Form 1040 Lines 1f and 30 • Schedule 3 Line 6c',
+    shortExplanation: 'Adoption credit and employer adoption benefits for each child, up to $16,810 (2024) / $17,280 (2025) / $17,670 (2026); up to $5,000 ($5,120 in 2026) of the credit is refundable from 2025.',
     ratingKey: 'credits-children',
     size: 'sm',
-    inputIds: ['input-adoption-credit']
+    inputIds: ['input-adoption-credit', 'input-adoption-carryforward']
   },
   {
     key: 'cred-ptc-8962',

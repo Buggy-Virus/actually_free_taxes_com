@@ -388,6 +388,8 @@
               <label class="household-check"><input type="checkbox" id="check-taxpayer-blind"> I was blind at the end of the year</label>
               <label title="Form 2441: for each month you were a full-time student or unable to care for yourself, your earned income counts as at least $250 ($500 with two or more qualifying persons)">Months I was a full-time student or unable to care for myself <input type="number" min="0" max="12" step="1" class="w2-input" style="max-width:5rem;padding-left:0.5rem" id="input-taxpayer-student-months"></label>
               <label class="household-check"><input type="checkbox" id="check-taxpayer-nonresident"> I was a nonresident alien for part of the year</label>
+              <label class="household-check" title="Form 1040 line 12c: your standard deduction is then zero. Leave it unchecked if you file jointly with a spouse who was a U.S. citizen or resident at the end of the year and you both chose to be taxed on your combined worldwide income."><input type="checkbox" id="check-taxpayer-dual-status"> I was a dual-status alien (Form 1040 line 12c)</label>
+              <label title="Only if you are filing for someone who died during the year. Line 12d: a person who died before reaching 65 gets no age box (Pub. 501).">Date of death (this year) <input type="date" id="input-taxpayer-dod" class="w2-input"></label>
               <label class="household-check" title="Traditional IRA deduction limit (Pub. 590-A). A W-2 with box 13 &quot;Retirement plan&quot; checked, or a self-employed plan entered on Schedule 1 line 16, already counts."><input type="checkbox" id="check-taxpayer-covered-plan"> I was covered by a retirement plan at work or through self-employment not shown on a W-2 here</label>
             </fieldset>
             <fieldset class="household-group" id="household-spouse-group">
@@ -434,6 +436,11 @@
               <label class="household-check"><input type="checkbox" id="check-remarried"> Remarried before year end</label>
               <label class="household-check" title="Form 1040 line 12b: your standard deduction is then zero."><input type="checkbox" id="check-spouse-itemizes"> Filing separately: my spouse itemizes deductions</label>
               <label class="household-check" title="Form 1040 line 12d: only then can you check your spouse's age 65 and blind boxes on a separate return."><input type="checkbox" id="check-spouse-no-income"> Filing separately: my spouse had no income and isn't filing a return</label>
+              <label title="Form 1040 digital assets question: answer Yes if at any time during the year you received digital assets (as a reward, award or payment for property or services), or sold, exchanged or otherwise disposed of a digital asset or a financial interest in one. Only holding digital assets, or moving them between your own wallets, is No.">Digital assets this year? <select id="select-digital-assets" class="w2-input">
+                <option value="">Not answered</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select></label>
             </fieldset>
             <fieldset class="household-group">
               <legend>Earned income credit and child tax credit</legend>
@@ -441,6 +448,7 @@
               <label class="household-check" title="Answer no if that person isn't required to file and isn't filing, or files only to get a refund of withholding."><input type="checkbox" id="check-taxpayer-qc-of-another"> I could be the qualifying child of another person</label>
               <label class="household-check" title="Earned income credit special rule for separated spouses."><input type="checkbox" id="check-separation-agreement"> Legally separated under a written agreement, and not living with my spouse on December 31</label>
               <label class="household-check"><input type="checkbox" id="check-resident-election"> On our joint return we chose to treat a nonresident spouse as a U.S. resident</label>
+              <label class="household-check" title="Form 1040 line 27c (2025 and later)"><input type="checkbox" id="check-decline-eic"> I don't want to claim the earned income credit</label>
               <label>Earned income credit denied in an earlier year? <select id="select-eic-disallowance" class="w2-input">
                 <option value="none">No</option>
                 <option value="form8862">Yes: Form 8862 needed this year</option>

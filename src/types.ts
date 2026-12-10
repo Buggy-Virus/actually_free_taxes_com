@@ -41,6 +41,12 @@ export interface FilerInfo {
   /** Was a nonresident alien for any part of the year (EIC Step 1 question 4). */
   nonresidentAlienPartOfYear?: boolean;
   /**
+   * Form 1040 line 12c (2024: "you were a dual-status alien" on the Spouse standard deduction line): the person was a
+   * dual-status alien. The standard deduction is then zero, unless the couple files jointly and chose to be taxed as
+   * U.S. residents on their combined worldwide income (then the box is not checked). Read for the taxpayer only.
+   */
+  dualStatusAlien?: boolean;
+  /**
    * Covered by a retirement plan at work or through self-employment that is not shown by a W-2 box 13 "Retirement
    * plan" check (traditional IRA deduction limit, Pub. 590-A). For a separate return, the spouse's flag is the
    * spouse's coverage.
@@ -73,6 +79,8 @@ export interface FilerInfo {
    */
   saversOtherYearDistributionsJoint?: number;
   saversOtherYearDistributionsSeparate?: number;
+  /** Medicaid waiver payments received by this person (Form 1040 line 1d, Schedule 1 line 8s). WP-F7. */
+  medicaidWaiverPayments?: MedicaidWaiverPayments;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -130,6 +138,14 @@ export interface HouseholdInfo {
    * the 2-year (reckless or intentional disregard) or 10-year (fraud) period. Default 'none'.
    */
   eicDisallowance?: CreditDisallowanceStatus;
+  /** Form 1040 line 27c (2025 and later; 2024 has no box): you do not want to claim the earned income credit. */
+  declineEarnedIncomeCredit?: boolean;
+  /**
+   * The Form 1040 digital assets question: at any time during the year did you receive (as a reward, award or payment
+   * for property or services), or sell, exchange or otherwise dispose of, a digital asset or a financial interest in one.
+   * Empty: not answered yet.
+   */
+  digitalAssetsAnswer?: 'yes' | 'no';
   /** The same for the child tax credit, additional child tax credit and credit for other dependents. */
   ctcDisallowance?: CreditDisallowanceStatus;
   /** American opportunity credit disallowed in an earlier year (Form 8862). WP-F6. */
@@ -370,11 +386,99 @@ export type IncomeSourceType =
   | 'W-2G'
   | 'Other';
 
+/** Form 8853 Part I for one account holder (WP-F7). */
+export interface ArcherMsaAccount {
+  id: number;
+  owner?: PersonRole;
+  /** Line 1: employer contributions; blank uses the person's W-2 box 12 code R. */
+  employerContributions?: number;
+  /** Line 2: contributions you made for the year (through the unextended due date), not rollovers. */
+  contributions?: number;
+  /** The high deductible health plan's coverage on the first day of the months counted. */
+  coverage?: 'self_only' | 'family';
+  /** The plan's annual deductible. */
+  annualDeductible?: number;
+  /** Line 3 worksheet: months you were an eligible individual on the first day of the month and not enrolled in Medicare. */
+  eligibleMonths?: number;
+  /** Line 4: compensation from the employer maintaining the plan (self-employed: earned income from the business); blank uses all wages and self-employment earnings. */
+  compensation?: number;
+}
+
+/** Form 3903, Moving Expenses (WP-F7). */
+export interface MovingExpenseForm {
+  /** "Check here to certify": an Armed Forces member on active duty moving under a permanent change of station order (from 2026, also an intelligence community member relocated by a change in assignment). */
+  certified?: boolean;
+  /** Line 1: transportation and storage of household goods and personal effects. */
+  transportationAndStorage?: number;
+  /** Line 2: travel and lodging from the old home to the new home (no meals), other than car mileage. */
+  travel?: number;
+  /** Line 2: miles driven in your own vehicle (21 cents a mile in 2024 and 2025; 20.5 cents in 2026 before July). */
+  miles?: number;
+  /** Line 2 (2026 only): miles driven after June 30, 2026 (23.5 cents a mile). */
+  milesAfterJune30?: number;
+}
+
+/** Form 8919 lines 1-5, one firm (WP-F7). */
+export interface UncollectedTaxWageFirm {
+  id: number;
+  owner?: PersonRole;
+  /** Column (a). */
+  firmName?: string;
+  /** Column (b): EIN or SSN, or "unknown". */
+  firmIdentificationNumber?: string;
+  /** Column (c): A, C, G or H. */
+  reasonCode?: string;
+  /** Column (d): only for reason code A or C. */
+  determinationDate?: string;
+  /** Column (e): a Form 1099-MISC or 1099-NEC was received from the firm. */
+  received1099?: boolean;
+  /** Column (f): wages with no social security or Medicare tax withheld and not on a Form W-2. */
+  wages?: number;
+}
+
+/** Form 8839 Part I, one eligible child (under 18, or unable to care for themselves). WP-F7. */
+export interface AdoptionChild {
+  id: number;
+  name?: string;
+  birthYear?: number;
+  /** Column (d): a U.S. child with special needs. */
+  specialNeeds?: boolean;
+  /** Column (e): not a U.S. citizen or resident when the adoption effort began. */
+  foreignChild?: boolean;
+  /** Column (g): the year the adoption became final (empty: not final yet). */
+  adoptionFinalYear?: number;
+  /**
+   * Lines 2 and 19: the filer's share of the maximum per child when another person (other than a spouse filing jointly)
+   * also paid expenses or received benefits for the same child. Empty: the whole maximum.
+   */
+  limitShare?: number;
+  /** Line 3: the amounts on lines 3 and 6 of the last Form 8839 filed for this child. */
+  priorYearCreditAmounts?: number;
+  /** Line 5: qualified adoption expenses for this year's credit (paid in the years the instructions say). */
+  qualifiedExpenses?: number;
+  /** Line 20: the amounts on lines 20 and 24 of the last Form 8839 filed for this child. */
+  priorYearBenefits?: number;
+  /** Line 22: employer-provided adoption benefits received this year for this child (W-2 box 12 code T). */
+  employerBenefits?: number;
+  /** Line 24: the employer has a written qualified adoption assistance program (the special needs rule). */
+  employerHasQualifiedProgram?: boolean;
+}
+
 export interface IncomeSource {
   id: number;
   type: IncomeSourceType;
   payer: string;
   amount: number;
+  /**
+   * Form 1099-K: the part of box 1a that was included in error (gifts, reimbursements) or was for personal items sold at
+   * a loss. It is not income: it goes in the entry space at the top of Schedule 1 (2024 and later).
+   */
+  notIncomeAmount?: number;
+  /**
+   * Form 1099-K: the part of box 1a reported elsewhere on the return (for example a personal item sold at a gain,
+   * entered as a Form 8949 sale). It is left out of Schedule C.
+   */
+  reportedElsewhereAmount?: number;
   qualifiedDividends?: number; // 1099-DIV Box 1b
   accruedInterestPaid?: number; // 1099-INT Schedule B adjustment for accrued interest paid on bond purchase
   taxExemptInterest?: number; // 1099-INT Box 8 municipal bond tax-exempt interest (included in MAGI/SS provisional income)
@@ -643,8 +747,108 @@ export interface ScheduleCBusiness {
   notAtRisk?: boolean;
 }
 
+/**
+ * Schedule 1 lines 8a-8z entered as one amount each (WP-F7). Line 8b comes from Forms W-2G, 8d from the Form 2555
+ * exclusion and 8s from the Medicaid waiver facts on each person; the generic 1099-MISC panel still goes to line 8z.
+ */
+export type ScheduleOneOtherIncomeLine =
+  | '8a' | '8c' | '8e' | '8f' | '8g' | '8h' | '8i' | '8j' | '8k' | '8l' | '8m' | '8n' | '8o' | '8p' | '8q' | '8r'
+  | '8t' | '8u' | '8v' | '8z';
+
+/** One amount on a Schedule 1 line 8 (WP-F7). Every amount is entered as a positive number; 8a is subtracted. */
+export interface ScheduleOneOtherIncomeItem {
+  id: number;
+  line: ScheduleOneOtherIncomeLine;
+  amount: number;
+  /** Line 8z: the type of income ("List type and amount"); any line: a note for the filer. */
+  description?: string;
+  owner?: PersonRole; // whose income on a joint return (default taxpayer)
+  /**
+   * Lines 8t and 8u: the amount is also in box 1 of a Form W-2 entered on this return. It is taken off line 1a ("do not
+   * include this amount on Form 1040, line 1a"; "Do not report these wages on line 1a").
+   */
+  reportedInW2Box1?: boolean;
+  /**
+   * Line 8r: the person was a degree candidate, and the part of the grant used for tuition and course-related expenses
+   * ("if you were a degree candidate, include on line 8r only the amounts you used for expenses other than tuition and
+   * course-related expenses"). `amount` is then the whole grant not reported on a W-2.
+   */
+  degreeCandidate?: boolean;
+  usedForTuitionAndCourseExpenses?: number;
+}
+
+/** Schedule 1 lines 24b and 24d-24k entered as one amount each (WP-F7). Line 24a is Adjustments.juryDutyPay, 24c is figured. */
+export type ScheduleOneOtherAdjustmentLine = '24b' | '24d' | '24e' | '24f' | '24g' | '24h' | '24i' | '24j' | '24k';
+
+/** One amount on a Schedule 1 line 24 (WP-F7). */
+export interface ScheduleOneOtherAdjustmentItem {
+  id: number;
+  line: ScheduleOneOtherAdjustmentLine;
+  amount: number;
+  /**
+   * Line 24h: the gross income from the discrimination action included in income this year; line 24i: the part of the
+   * IRS whistleblower award included in gross income. The deduction is limited to it ("only to the extent of gross
+   * income from such actions"; "up to the amount of the award includible in your gross income").
+   */
+  relatedIncomeIncluded?: number;
+  description?: string;
+}
+
+/**
+ * Form 1040 line 1b (household employee wages not on a W-2) or line 1h (other earned income) (WP-F7). For line 1h the
+ * kind says which of the instructions' items it is.
+ */
+export interface WageLineItem {
+  id: number;
+  line: '1b' | '1h';
+  /** Line 1h only: strike or lockout benefits, excess elective deferrals, a disability pension before minimum
+   * retirement age, or a corrective distribution of excess deferrals or contributions. */
+  otherEarnedIncomeKind?: 'strike_benefits' | 'excess_elective_deferrals' | 'disability_pension' | 'corrective_distribution';
+  amount: number;
+  owner?: PersonRole; // default taxpayer; spouse items count on a joint return only
+  description?: string;
+}
+
+/**
+ * One person's Medicaid waiver payments for care of someone living in their home (Form 1040 line 1d, Schedule 1 line
+ * 8s, EIC Step 5 line 2, Schedule 8812 Earned Income Worksheet line 4) (WP-F7).
+ */
+export interface MedicaidWaiverPayments {
+  /** Nontaxable payments included in W-2 box 1 (they stay on line 1a and are subtracted on line 8s). */
+  nontaxableInW2Box1?: number;
+  /** Payments reported on Form 1099-MISC or 1099-NEC with no separate business: all go on line 1d. The taxable part. */
+  form1099Taxable?: number;
+  /** The nontaxable part of the 1099-MISC / 1099-NEC payments (line 1d and line 8s). */
+  form1099Nontaxable?: number;
+  /** Taxable payments not reported on any Form W-2 or 1099 (line 1d). */
+  taxableNotReported?: number;
+  /** Nontaxable payments not in box 1 of a W-2 and not on a 1099 (for example W-2 box 12 code II with box 1 blank):
+   * on lines 1d and 8s only when the person chooses to include nontaxable payments in earned income. */
+  nontaxableNotInBox1?: number;
+  /** The choice to include nontaxable payments in earned income for the EIC and the additional child tax credit. */
+  includeNontaxableInEarnedIncome?: boolean;
+}
+
+/** Schedule 1 lines 2a/2b and 19a-19c: alimony under one divorce or separation agreement (WP-F7). */
+export interface AlimonyAgreement {
+  id: number;
+  amount: number;
+  /** Date of the original divorce or separation agreement (YYYY-MM-DD; the form asks for month and year). */
+  agreementDate?: string;
+  /** The agreement was changed after 2018 to say expressly that alimony isn't income to the recipient. */
+  modifiedToExcludeFromIncome?: boolean;
+  /** Line 19b: the recipient's SSN or ITIN (alimony paid). */
+  recipientSsn?: string;
+}
+
 export interface OtherIncome {
   interest: number;
+  /** Schedule 1 lines 8a-8z entered as amounts (WP-F7). */
+  otherIncomeItems?: ScheduleOneOtherIncomeItem[];
+  /** Form 1040 lines 1b and 1h (WP-F7). */
+  wageLineItems?: WageLineItem[];
+  /** Schedule 1 lines 2a and 2b, one row per agreement (WP-F7). When present, alimonyReceived is ignored. */
+  alimonyReceivedAgreements?: AlimonyAgreement[];
   /** Form 8995 line 3 / 8995-A Schedule C line 2: qualified business net loss carried from last year (a positive
    * amount), and Form 8995 line 7: the qualified REIT dividend / PTP loss carryforward. WP-F6. */
   qbiLossCarryforward?: number;
@@ -666,6 +870,16 @@ export interface OtherIncome {
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
   unreportedTips?: number; // Form 4137 unreported tip income
+  /** The spouse's unreported tips on a joint return (the spouse's own Form 4137). */
+  unreportedTipsSpouse?: number;
+  /** Form 8919 lines 1-5: wages from firms that treated the worker as an independent contractor (Form 1040 line 1g). */
+  uncollectedTaxWageFirms?: UncollectedTaxWageFirm[];
+  /**
+   * Form 4137 "Allocated tips": the W-2 box 8 allocated tips are included in line 1c "unless you have adequate records to
+   * show that your unreported tips are less than the amount in box 8". Checked: the unreported tips entered are used as
+   * they are; otherwise each person's line 1c is at least that person's box 8 total.
+   */
+  allocatedTipsRecordsShowLess?: boolean;
 }
 
 /** One person's IRA contributions for the year (Schedule 1 line 20, Pub. 590-A). */
@@ -751,6 +965,12 @@ export interface Adjustments {
   hsaAccounts?: HsaAccount[];
   educatorExpenses?: number; // Schedule 1 Line 11 (up to $300 / $600 MFJ)
   /**
+   * Schedule 1 line 11 for each eligible educator: qualified expenses after the reductions the instructions list. When
+   * present it replaces `educatorExpenses`; each person is limited to $300 ($350 from 2026), the spouse only on a joint
+   * return.
+   */
+  educatorExpensesByPerson?: Partial<Record<PersonRole, number>>;
+  /**
    * Schedule 1 line 16 as one typed amount (returns saved before WP-F5): kept as entered, the taxpayer's, when
    * `seRetirementPlans` is absent.
    */
@@ -758,10 +978,25 @@ export interface Adjustments {
   /** Self-employed plans with their contributions (WP-F5). When present, `seRetirement` is ignored. */
   seRetirementPlans?: SeRetirementPlan[];
   seHealthInsurance?: number; // Schedule 1 Line 17 (Self-employed health insurance)
+  /** Line 17 worksheet: whose business the insurance plan is established under (the spouse only on a joint return). */
+  seHealthInsuranceOwner?: PersonRole;
+  /**
+   * Line 17 worksheet line 2 for a more-than-2% S corporation shareholder: Medicare wages (W-2 box 5) from the S
+   * corporation under which the plan is established. Empty: the owner's net profit is used.
+   */
+  seHealthInsuranceSCorpMedicareWages?: number;
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
-  militaryMoving?: number; // Form 3903 / Schedule 1 Line 14
+  militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
+  /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
+  archerMsaAccounts?: ArcherMsaAccount[];
+  /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
+  movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
   juryDutyPay?: number; // Schedule 1 Line 24a (Jury duty pay given to employer)
+  /** Schedule 1 lines 24b and 24d-24k (WP-F7). */
+  otherAdjustmentItems?: ScheduleOneOtherAdjustmentItem[];
+  /** Schedule 1 lines 19a-19c, one row per agreement (WP-F7). When present, alimonyPaid is ignored. */
+  alimonyPaidAgreements?: AlimonyAgreement[];
 }
 
 /** A student on Form 8863 Part III (WP-F6). */
@@ -804,10 +1039,21 @@ export interface Dependents {
   /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
   residentialCleanEnergyCredit?: number;
   adoptionCredit?: number; // Form 8839 Adoption Credit
+  /**
+   * Form 8839 Part I, one row for each eligible child (WP-F7). When present, Form 8839 Parts II and III are figured
+   * from these rows and `adoptionCredit` is not used.
+   */
+  adoptionChildren?: AdoptionChild[];
+  /** Form 8839 line 15 (2024: line 13): the adoption credit carried forward from earlier years. */
+  adoptionCreditCarryforward?: number;
   premiumTaxCredit?: number; // Form 8962 Net Premium Tax Credit (Refundable)
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
+  /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
+  otherFormsWithholding?: number;
+  /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
+  overpaymentAppliedToNextYearEstimatedTax?: number;
 }
 
 /**
@@ -1127,6 +1373,13 @@ export interface OtherTaxesCalculation extends CalculationResult {
   scheduleSE?: Partial<Record<PersonRole, Record<string, number>>>;
   /** Form 4137 lines 6-13 (the taxpayer's unreported tips). */
   form4137?: Record<string, number>;
+  /** Form 4137 for each person (lines 4 and 6-13); `form4137` is the taxpayer's. */
+  form4137By?: Record<PersonRole, Record<string, number>>;
+  /** Schedule 2 line 5: line 13 of both Forms 4137. */
+  unreportedTipsFicaTax?: number;
+  /** Form 8919 lines 6-13 for each person, and line 13 for both (Schedule 2 line 6). */
+  form8919By?: Record<PersonRole, Record<string, number>>;
+  uncollectedWagesFicaTax?: number;
   /** Form 8959 lines (2025 numbering: 7 wages, 13 self-employment, 17 RRTA, 18 total, 22-24 withholding). */
   form8959?: Record<string, number>;
   /** Form 8960 lines 1-17. */
@@ -1398,7 +1651,7 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
    * Which standard deduction rule applied: the regular amount, the Standard Deduction Worksheet for Dependents
    * (line 12a), or zero because the spouse itemizes on a separate return (line 12b).
    */
-  standardDeductionRule?: 'regular' | 'dependent' | 'spouse_itemizes';
+  standardDeductionRule?: 'regular' | 'dependent' | 'spouse_itemizes' | 'dual_status_alien';
   /** Standard deduction before the line 12d additional amounts (worksheet line 4a for a dependent). */
   basicStandardDeduction?: number;
   /** Earned income used by the Standard Deduction Worksheet for Dependents. */
@@ -1685,8 +1938,31 @@ export interface TaxCalculationSummary {
   personIncome: Record<PersonRole, PersonIncome>;
   /** Form 1040 income lines by line number ('1a' to '1z', '2a' to '9', '11'), as the form adds them. */
   incomeLines?: Record<string, number>;
-  /** Schedule 1 Part I lines by number ('1' to '10', with '8b', '8d', '8z' for the line 8 items). */
+  /** Schedule 1 Part I lines by number ('1' to '10', with '8a' to '8z' for the line 8 items that have an amount). */
   schedule1Lines?: Record<string, number>;
+  /** Schedule 1 Part II lines by number ('11' to '26', with '24a' to '24z'). WP-F7. */
+  schedule1AdjustmentLines?: Record<string, number>;
+  /** Schedule 1 lines 2b, 19b and 19c (month and year of the agreement, recipient's SSN). WP-F7. */
+  alimonyDetails?: { receivedAgreementMonth: string; paidAgreementMonth: string; paidRecipientSsn: string };
+  /** What the Schedule 1 and Form 1040 line 1 inputs need or why an amount was not counted. WP-F7. */
+  scheduleOneNotes?: string[];
+  /** Forms 1099-K amounts included in error or for personal items sold at a loss: the entry space at the top of Schedule 1. */
+  form1099KNotIncomeTotal?: number;
+  /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
+  selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  /** Form 8853 Part I for each account holder (Schedule 1 line 23). */
+  form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
+  /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
+  form3903?: Record<string, number>;
+  /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */
+  form8839?: import('./form8839.js').Form8839Result;
+  /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
+  withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
+  /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
+  overpaymentLines?: { line34: number; line35a: number; line36: number };
+  /** The digital assets question as answered (null: not answered), and notes when the entries say otherwise. */
+  digitalAssetsAnswer?: 'yes' | 'no' | null;
+  form1040Notes?: string[];
   /** W-2 boxes and their effects. */
   w2Summary?: W2Summary;
   /** Form 2441 Part III, when a W-2 shows dependent care benefits in box 10. */

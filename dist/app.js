@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -80,6 +80,9 @@ function normalizeFiler(raw) {
     if (!raw || typeof raw !== 'object')
         return undefined;
     return {
+        // Filer facts added after WP-F1 (date of death, Medicaid waiver payments, ...) pass through as entered; the fields
+        // below are checked.
+        ...raw,
         dateOfBirth: dateOrUndef(raw.dateOfBirth),
         idType: ID_TYPE_VALUES.includes(raw.idType) ? raw.idType : undefined,
         canBeClaimedAsDependent: boolOrUndef(raw.canBeClaimedAsDependent),
@@ -95,6 +98,9 @@ function normalizeHousehold(raw) {
         return undefined;
     const year = parseInt(raw.spouseDeathYear, 10);
     return {
+        // Keep the fields not checked below (the line 27c box, the digital assets answer, the AOTC disallowance and the
+        // other later additions); the checked ones override.
+        ...raw,
         paidOverHalfHomeCost: boolOrUndef(raw.paidOverHalfHomeCost),
         paidOverHalfParentHomeCost: boolOrUndef(raw.paidOverHalfParentHomeCost),
         marriedAtYearEnd: boolOrUndef(raw.marriedAtYearEnd),
@@ -1995,6 +2001,8 @@ class TaxApp {
               <td><strong>${taxData.finalResultCalc.isRefund ? 'AMOUNT OVERPAID (YOUR REFUND)' : 'AMOUNT YOU OWE TO THE IRS'}</strong></td>
               <td class="td-num" style="font-size: 1.1rem; color: ${taxData.finalResultCalc.isRefund ? '#16a34a' : '#dc2626'};">${formatCurrencyExact(taxData.finalResultCalc.result)}</td>
             </tr>
+            ${taxData.overpaymentLines && taxData.overpaymentLines.line36 > 0 ? `<tr><td>Line 35a</td><td>Refunded to you</td><td class="td-num">${formatCurrencyExact(taxData.overpaymentLines.line35a)}</td></tr>
+            <tr><td>Line 36</td><td>Applied to next year's estimated tax</td><td class="td-num">${formatCurrencyExact(taxData.overpaymentLines.line36)}</td></tr>` : ''}
           </tbody>
         </table>
       </body>
@@ -4406,10 +4414,22 @@ class TaxApp {
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
-        ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0);
+        ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0);
+        ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
+        ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
+            || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
-        ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0);
-        ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0);
+        ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0 || (Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0) !== 0);
+        ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0 || (this.state.adjustments?.alimonyPaidAgreements || []).length > 0);
+        ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
+        ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
+        ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0);
+        // W-2 box 8 allocated tips belong on line 1c unless records show less (Form 4137).
+        ensure('wages-form-8919', (this.state.otherIncome?.uncollectedTaxWageFirms || []).length > 0);
+        ensure('unreported-tips-4137', (Number(this.state.otherIncome?.unreportedTipsSpouse) || 0) > 0
+            || (this.state.w2s || []).some(w => (Number(w.box8) || 0) > 0));
+        ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
+        ensure('sch1-other-adjustments', (this.state.adjustments?.otherAdjustmentItems || []).length > 0);
         ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
             || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
         ensure('s1a-overtime', (Number(this.state.additionalDeductions?.qualifiedOvertime) || 0) > 0
@@ -4424,7 +4444,8 @@ class TaxApp {
         ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
         ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
         ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
-        ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0);
+        ensure('cred-adoption', (Number(this.state.dependents?.adoptionCredit) || 0) > 0 || (this.state.dependents?.adoptionChildren || []).length > 0 || (Number(this.state.dependents?.adoptionCreditCarryforward) || 0) > 0);
+        ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.otherFormsWithholding) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
         ensure('itemized-medical', (Number(this.state.itemizedDeductions?.medicalExpenses) || 0) > 0);
         ensure('itemized-real-estate', (Number(this.state.itemizedDeductions?.realEstateTax) || 0) > 0);
         ensure('itemized-mortgage', (Number(this.state.itemizedDeductions?.mortgageInterest) || 0) > 0);
@@ -4615,6 +4636,7 @@ class TaxApp {
         return this.createPanelShell(entry, `income-source-card-${src.id}`, inputsHtml, `data-close-source-id="${src.id}" data-close-panel="${entry.key}"`);
     }
     createSingleFieldPanelElement(entry) {
+        var _a, _b;
         const val = (id) => {
             switch (id) {
                 case 'input-other-interest': return Number(this.state.otherIncome?.interest) || 0;
@@ -4633,6 +4655,9 @@ class TaxApp {
                 case 'input-adj-ira': return Number(this.state.adjustments?.ira) || 0;
                 case 'input-adj-hsa': return Number(this.state.adjustments?.hsa) || 0;
                 case 'input-adj-educator': return Number(this.state.adjustments?.educatorExpenses) || 0;
+                case 'input-adj-educator-taxpayer': return Number(this.state.adjustments?.educatorExpensesByPerson?.taxpayer) || 0;
+                case 'input-adj-educator-spouse': return Number(this.state.adjustments?.educatorExpensesByPerson?.spouse) || 0;
+                case 'input-adj-se-health-scorp-wages': return Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0;
                 case 'input-adj-se-retirement': return Number(this.state.adjustments?.seRetirement) || 0;
                 case 'input-adj-se-health': return Number(this.state.adjustments?.seHealthInsurance) || 0;
                 case 'input-adj-alimony': return Number(this.state.adjustments?.alimonyPaid) || 0;
@@ -4655,6 +4680,8 @@ class TaxApp {
                 case 'input-qbi-loss-carryforward': return Number(this.state.otherIncome?.qbiLossCarryforward) || 0;
                 case 'input-reit-loss-carryforward': return Number(this.state.otherIncome?.reitPtpLossCarryforward) || 0;
                 case 'input-estimated-payments': return Number(this.state.dependents?.estimatedTaxPayments) || 0;
+                case 'input-other-forms-withholding': return Number(this.state.dependents?.otherFormsWithholding) || 0;
+                case 'input-overpayment-applied': return Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0;
                 case 'input-itemized-medical': return Number(this.state.itemizedDeductions?.medicalExpenses) || 0;
                 case 'input-itemized-real-estate': return Number(this.state.itemizedDeductions?.realEstateTax) || 0;
                 case 'input-itemized-mortgage': return Number(this.state.itemizedDeductions?.mortgageInterest) || 0;
@@ -4665,7 +4692,12 @@ class TaxApp {
                 case 'input-alimony-received': return Number(this.state.otherIncome?.alimonyReceived) || 0;
                 case 'input-foreign-earned-excl': return Number(this.state.otherIncome?.foreignEarnedIncomeExclusion) || 0;
                 case 'input-unreported-tips': return Number(this.state.otherIncome?.unreportedTips) || 0;
+                case 'input-unreported-tips-spouse': return Number(this.state.otherIncome?.unreportedTipsSpouse) || 0;
                 case 'input-adj-military-moving': return Number(this.state.adjustments?.militaryMoving) || 0;
+                case 'input-moving-transportation': return Number(this.state.adjustments?.movingExpenseForm?.transportationAndStorage) || 0;
+                case 'input-moving-travel': return Number(this.state.adjustments?.movingExpenseForm?.travel) || 0;
+                case 'input-moving-miles': return Number(this.state.adjustments?.movingExpenseForm?.miles) || 0;
+                case 'input-moving-miles-after-june': return Number(this.state.adjustments?.movingExpenseForm?.milesAfterJune30) || 0;
                 case 'input-adj-early-withdrawal': return Number(this.state.adjustments?.earlyWithdrawalPenalty) || 0;
                 case 'input-adj-jury-duty': return Number(this.state.adjustments?.juryDutyPay) || 0;
                 case 'input-s1a-tips': return Number(this.state.additionalDeductions?.qualifiedTips) || 0;
@@ -4673,6 +4705,7 @@ class TaxApp {
                 case 'input-s1a-car-loan': return Number(this.state.additionalDeductions?.carLoanInterest) || 0;
                 case 'input-s1a-seniors': return Number(this.state.additionalDeductions?.seniorCount) || 0;
                 case 'input-adoption-credit': return Number(this.state.dependents?.adoptionCredit) || 0;
+                case 'input-adoption-carryforward': return Number(this.state.dependents?.adoptionCreditCarryforward) || 0;
                 case 'input-ptc-credit': return Number(this.state.dependents?.premiumTaxCredit) || 0;
                 case 'input-elderly-credit': return Number(this.state.dependents?.elderlyDisabledCredit) || 0;
                 case 'input-household-tax': return Number(this.state.dependents?.householdEmploymentTax) || 0;
@@ -4713,6 +4746,15 @@ class TaxApp {
             inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
         ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []), FORM_1098_FIELDS, '+ Add Form 1098')}
         <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
+        }
+        else if (entry.key === 'cred-adoption') {
+            const rows = this.state.dependents.adoptionChildren || [];
+            const f = calculateTaxes(this.state).form8839;
+            const late = this.state.year >= 2025;
+            inputsHtml = `${rows.length ? '' : numBox(entry.inputIds[0], 'Adoption credit as one amount (older entry; capped once for the return, with no income limit; enter each child below instead)')}
+        ${renderDocList('adoptionchild', 'Adopted children (Form 8839)', rows, ADOPTION_CHILD_FIELDS, '+ Add child')}
+        ${numBox('input-adoption-carryforward', `Adoption credit carried forward from earlier years (line ${late ? '15' : '13'})`)}
+        <div class="w2-extra-hint">${f ? `Credit before the tax limit ${formatCurrency(f.nonrefundableBeforeLimit)}${late ? `, refundable (Form 1040 line 30) ${formatCurrency(f.refundableCredit)}` : ''}, nonrefundable (Schedule 3 line 6c) ${formatCurrency(f.partII[late ? '18' : '16'] || 0)}, carried forward ${formatCurrency(f.partII.carryforwardToNextYear || 0)}. Taxable employer benefits (Form 1040 line 1f) ${formatCurrency(f.taxableBenefits)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}` : 'Each child is limited to the maximum, and the credit and the benefits exclusion phase out above the income limit (Form 8839 lines 7-9 and 25-27).'}</div>`;
         }
         else if (entry.key === 'cred-clean-energy') {
             const s3 = calculateTaxes(this.state).creditsCalc.schedule3;
@@ -4755,6 +4797,43 @@ class TaxApp {
         }
         else if (entry.key === 'ssa-lump-sum') {
             inputsHtml = renderDocList('lumpsum', 'Lump-sum payments for earlier years', (this.state.otherIncome.socialSecurityLumpSums || []), LUMP_SUM_FIELDS, '+ Add earlier year');
+        }
+        else if (entry.key === 'sch1-other-income-lines') {
+            // Schedule 1 lines 8a-8z (WP-F7).
+            const r = calculateTaxes(this.state);
+            const L = r.schedule1Lines || {};
+            const shown = Object.keys(L).filter(k => /^8[a-z]$/.test(k) && L[k] !== 0).sort().map(k => `${k} ${formatCurrency(L[k])}`).join(', ');
+            inputsHtml = `${renderDocList('otherincomeline', 'Schedule 1 line 8 items', (this.state.otherIncome.otherIncomeItems || []), OTHER_INCOME_LINE_FIELDS, '+ Add income item')}
+        <div class="w2-extra-hint">Gambling winnings come from Forms W-2G (line 8b) and the Form 2555 exclusion from its own panel (line 8d). Once any item is entered here, enter jury duty pay here on line 8h: line 24a is limited to it. Line 8m is subtracted again on line 24c when AGI with it is not more than $1,000,000 ($500,000 married filing separately).${shown ? ` Line 8: ${shown}; line 9 ${formatCurrency(L['9'] || 0)}.` : ''}${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
+        }
+        else if (entry.key === 'wage-lines-1b-1h') {
+            const I = calculateTaxes(this.state).incomeLines || {};
+            inputsHtml = `${renderDocList('wageline', 'Line 1b and 1h items', (this.state.otherIncome.wageLineItems || []), WAGE_LINE_FIELDS, '+ Add item')}
+        <div class="w2-extra-hint">Line 1b: wages as a household employee that were not on a W-2 (an employer need not give one below $2,700 in 2024, $2,800 in 2025, $3,000 in 2026). Line 1h: excess elective deferrals are the deferrals over the year's limit not counting catch-up contributions or designated Roth contributions. Scholarships not on a W-2 go on Schedule 1 line 8r. Line 1b ${formatCurrency(I['1b'] || 0)}, line 1h ${formatCurrency(I['1h'] || 0)}, line 1z ${formatCurrency(I['1z'] || 0)}.</div>`;
+        }
+        else if (entry.key === 'medicaid-waiver') {
+            const joint = this.state.filingStatus === 'married_joint';
+            const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+            if (joint)
+                people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+            const rows = people.map(p => (p.medicaidWaiverPayments ?? (p.medicaidWaiverPayments = {})));
+            const r = calculateTaxes(this.state);
+            inputsHtml = `${renderDocList('medicaid', joint ? 'You (first row) and your spouse (second row)' : 'Your payments', rows, MEDICAID_WAIVER_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">Line 1d ${formatCurrency(r.incomeLines?.['1d'] || 0)}; Schedule 1 line 8s ${formatCurrency(r.schedule1Lines?.['8s'] || 0)}. Payments that are not chosen as earned income are subtracted from earned income for the EIC (Step 5 line 2) and the additional child tax credit (Earned Income Worksheet line 4).</div>`;
+        }
+        else if (entry.key === 'sch1-other-adjustments') {
+            const A = calculateTaxes(this.state).schedule1AdjustmentLines || {};
+            inputsHtml = `${renderDocList('otheradjustment', 'Schedule 1 line 24 items', (this.state.adjustments.otherAdjustmentItems || []), OTHER_ADJUSTMENT_FIELDS, '+ Add adjustment')}
+        <div class="w2-extra-hint">Line 24a (jury duty pay) has its own panel; line 24c is figured from line 8m; line 24z is left blank. Line 25 ${formatCurrency(A['25'] || 0)}.</div>`;
+        }
+        else if (entry.key === 'alimony-received' || entry.key === 'adj-alimony') {
+            const received = entry.key === 'alimony-received';
+            const rows = received ? this.state.otherIncome.alimonyReceivedAgreements : this.state.adjustments.alimonyPaidAgreements;
+            const r = calculateTaxes(this.state);
+            const counted = received ? (r.schedule1Lines?.['2a'] || 0) : (r.schedule1AdjustmentLines?.['19a'] || 0);
+            inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], `Alimony ${received ? 'received' : 'paid'} as one amount (older entry; counted as entered until an agreement is added below)`)}
+        ${renderDocList(received ? 'alimonyreceived' : 'alimonypaid', 'Divorce or separation agreements', (rows || []), received ? ALIMONY_FIELDS : ALIMONY_PAID_FIELDS, '+ Add agreement')}
+        <div class="w2-extra-hint">Counted on line ${received ? '2a' : '19a'}: ${formatCurrency(counted)}.${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
         }
         else if (entry.key === 'adj-ira') {
             const rows = this.state.adjustments.iraContributions;
@@ -4851,6 +4930,87 @@ class TaxApp {
           </div>
           ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
         </details>`;
+        }
+        else if (entry.key === 'unreported-tips-4137') {
+            // Form 1040 line 1c / Form 4137: tips not reported to the employer, at least the W-2 box 8 allocated tips.
+            const oi = this.state.otherIncome;
+            const joint = this.state.filingStatus === 'married_joint';
+            const r = calculateTaxes(this.state);
+            const box8 = (this.state.w2s || []).reduce((t, w) => t + (Number(w.box8) || 0), 0);
+            inputsHtml = `<div class="panel-multi-inputs">
+          ${numBox(entry.inputIds[0], joint ? 'Your tips not reported to your employer' : 'Tips not reported to your employer')}
+          ${joint ? numBox('input-unreported-tips-spouse', 'Your spouse\'s tips not reported to their employer') : ''}
+        </div>
+        <label class="household-check"><input type="checkbox" id="check-allocated-tips-records"${oi.allocatedTipsRecordsShowLess ? ' checked' : ''}> I have records showing my unreported tips are less than the W-2 box 8 allocated tips</label>
+        <div class="w2-extra-hint">${box8 > 0 ? `W-2 box 8 allocated tips: ${formatCurrency(box8)}. Unless the box above is checked, line 1c includes at least that amount for each person. ` : ''}Line 1c: ${formatCurrency(r.incomeLines?.['1c'] || 0)}; Form 4137 social security and Medicare tax: ${formatCurrencyExact(r.otherTaxesCalc.unreportedTipsFicaTax || 0)}.</div>`;
+        }
+        else if (entry.key === 'wages-form-8919') {
+            // Form 1040 line 1g / Form 8919: wages from firms that treated the worker as an independent contractor.
+            const r = calculateTaxes(this.state);
+            const missingCode = (this.state.otherIncome.uncollectedTaxWageFirms || []).some(f => (Number(f.wages) || 0) > 0 && !f.reasonCode);
+            inputsHtml = `${renderDocList('form8919firm', 'Firms (Form 8919 lines 1-5)', (this.state.otherIncome.uncollectedTaxWageFirms || []), FORM_8919_FIRM_FIELDS, '+ Add firm')}
+        <div class="w2-extra-hint">Line 1g: ${formatCurrency(r.incomeLines?.['1g'] || 0)}; Form 8919 social security and Medicare tax (Schedule 2 line 6): ${formatCurrencyExact(r.otherTaxesCalc.uncollectedWagesFicaTax || 0)}. If none of the reason codes applies, use code G and file Form SS-8 by the date you file the return.${missingCode ? ' Choose a reason code for each firm.' : ''}</div>`;
+        }
+        else if (entry.key === 'adj-archer-msa') {
+            // Schedule 1 line 23 / Form 8853 Part I.
+            const r = calculateTaxes(this.state);
+            const parts = r.form8853PartI || [];
+            inputsHtml = `${renderDocList('archermsa', 'Archer MSAs (Form 8853 Part I)', (this.state.adjustments.archerMsaAccounts || []), ARCHER_MSA_FIELDS, '+ Add account')}
+        <div class="w2-extra-hint">Schedule 1 line 23: ${formatCurrency(r.schedule1AdjustmentLines?.['23'] || 0)}.${parts.map(p => ` ${p.owner === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(p.lines['3'] || 0)}, line 4 ${formatCurrency(p.lines['4'] || 0)}, line 5 ${formatCurrency(p.lines['5'] || 0)}.`).join('')}${parts.flatMap(p => p.notes).map(n => ' ' + escapeHtml(n)).join('')}</div>`;
+        }
+        else if (entry.key === 'adj-military-moving') {
+            // Schedule 1 line 14 / Form 3903.
+            const mf = this.state.adjustments.movingExpenseForm || {};
+            const r = calculateTaxes(this.state);
+            const f = r.form3903;
+            const late = this.state.year >= 2026;
+            inputsHtml = `${f ? '' : numBox(entry.inputIds[0], 'Moving expense deduction as one amount (older entry; used until the form below is filled in)')}
+        <label class="household-check"><input type="checkbox" id="check-moving-certified"${mf.certified ? ' checked' : ''}> I certify that I am a member of the Armed Forces on active duty and, due to a military order, I, my spouse or my dependents moved because of a permanent change of station${late ? ', or I am a member of the intelligence community who moved because of a change in assignment that requires relocation' : ''}</label>
+        <div class="panel-multi-inputs">
+          ${numBox('input-moving-transportation', 'Line 1: transportation and storage of household goods and personal effects')}
+          ${numBox('input-moving-travel', 'Line 2: travel and lodging to the new home (no meals), other than car mileage')}
+          ${numBox('input-moving-miles', late ? 'Line 2: miles driven in your own vehicle before July 1, 2026 (20.5 cents a mile)' : 'Line 2: miles driven in your own vehicle (21 cents a mile)')}
+          ${late ? numBox('input-moving-miles-after-june', 'Line 2: miles driven after June 30, 2026 (23.5 cents a mile)') : ''}
+        </div>
+        <div class="w2-extra-hint">${f ? `Line 3 ${formatCurrency(f['3'])}; line 4 (W-2 box 12 code P) ${formatCurrency(f['4'])}; line 5 (Schedule 1 line 14) ${formatCurrency(f['5'])}.${f.reimbursementOverExpenses > 0 ? ` The reimbursement over the expenses, ${formatCurrency(f.reimbursementOverExpenses)}, is income on Form 1040 line 1h.` : ''}` : 'Don\'t include moving or storage services the government provided, or expenses paid by an allowance you don\'t include in income.'}</div>`;
+        }
+        else if (entry.key === 'adj-educator') {
+            // Schedule 1 line 11: each eligible educator's qualified expenses, each limited to $300 ($350 from 2026).
+            const adj = this.state.adjustments;
+            const joint = this.state.filingStatus === 'married_joint';
+            const legacy = !adj.educatorExpensesByPerson && (Number(adj.educatorExpenses) || 0) > 0;
+            inputsHtml = `${legacy ? numBox(entry.inputIds[0], 'Educator expenses as one amount (older entry; up to twice the limit on a joint return until amounts are entered for each educator below)') : ''}
+        <div class="panel-multi-inputs">
+          ${numBox('input-adj-educator-taxpayer', 'Your qualified expenses as an eligible educator')}
+          ${joint ? numBox('input-adj-educator-spouse', 'Your spouse\'s qualified expenses as an eligible educator') : ''}
+        </div>
+        <div class="w2-extra-hint">Each educator can deduct up to ${formatCurrency(this.state.year >= 2026 ? 350 : 300)}. Reduce the expenses by tax-free savings bond interest, qualified tuition program and Coverdell distributions, and reimbursements not in W-2 box 1.</div>`;
+        }
+        else if (entry.key === 'adj-se-health') {
+            // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet.
+            const adj = this.state.adjustments;
+            const joint = this.state.filingStatus === 'married_joint';
+            const ws = calculateTaxes(this.state).selfEmployedHealthInsuranceWorksheet;
+            inputsHtml = `<div class="panel-multi-inputs">
+          ${numBox(entry.inputIds[0], 'Premiums for coverage under the business (not for months you or your spouse could join an employer\'s subsidized plan)')}
+          ${numBox('input-adj-se-health-scorp-wages', 'More-than-2% S corporation shareholder: Medicare wages (W-2 box 5) from that corporation')}
+        </div>
+        ${joint ? `<label class="panel-input-label">Plan established under the business of <select id="select-adj-se-health-owner" class="w2-input">
+          <option value="taxpayer"${adj.seHealthInsuranceOwner === 'spouse' ? '' : ' selected'}>You</option>
+          <option value="spouse"${adj.seHealthInsuranceOwner === 'spouse' ? ' selected' : ''}>Your spouse</option>
+        </select></label>` : ''}
+        ${ws && ws.line1 > 0 ? `<div class="w2-extra-hint">Worksheet: line 1 ${formatCurrencyExact(ws.line1)}; line 2 (net profit less Schedule 1 lines 15 and 16, or the S corporation wages) ${formatCurrencyExact(ws.line2)}; line 17 ${formatCurrencyExact(ws.line3)}. Use Form 7206 instead with more than one self-employment source, long-term care premiums or Form 2555.</div>` : ''}`;
+        }
+        else if (entry.key === 'cred-estimated-payments') {
+            // Form 1040 line 26, and line 36 (the part of the overpayment applied to next year's estimated tax).
+            const r = calculateTaxes(this.state);
+            const o = r.overpaymentLines;
+            inputsHtml = `<div class="panel-multi-inputs">
+          ${numBox('input-estimated-payments', 'Estimated tax paid for this year, with last year\'s overpayment applied to it (line 26)')}
+          ${numBox('input-other-forms-withholding', 'Tax withheld shown on Forms 1042-S, 8805 and 8288-A (line 25c; attach the forms)')}
+          ${numBox('input-overpayment-applied', 'Part of this year\'s overpayment to apply to next year\'s estimated tax (line 36)')}
+        </div>
+        ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
         }
         else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
             inputsHtml = numBox(entry.inputIds[0], undefined, true);
@@ -4961,14 +5121,67 @@ class TaxApp {
             }
             return ad.vehicleLoans;
         }, id => ({ id, vin: '', interestPaid: 0, deductedElsewhere: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        // WP-F7: Schedule 1 line 8 and 24 items, Form 1040 lines 1b, 1d and 1h, alimony agreements.
+        bindDocList('otherincomeline', () => { var _a; return ((_a = this.state.otherIncome).otherIncomeItems ?? (_a.otherIncomeItems = [])); }, id => ({ id, line: '8z', amount: 0, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('wageline', () => { var _a; return ((_a = this.state.otherIncome).wageLineItems ?? (_a.wageLineItems = [])); }, id => ({ id, line: '1b', amount: 0, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('medicaid', () => {
+            var _a, _b;
+            const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+            if (this.state.filingStatus === 'married_joint')
+                people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+            return people.map(p => (p.medicaidWaiverPayments ?? (p.medicaidWaiverPayments = {})));
+        }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('otheradjustment', () => { var _a; return ((_a = this.state.adjustments).otherAdjustmentItems ?? (_a.otherAdjustmentItems = [])); }, id => ({ id, line: '24b', amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('archermsa', () => { var _a; return ((_a = this.state.adjustments).archerMsaAccounts ?? (_a.archerMsaAccounts = [])); }, id => ({ id, owner: 'taxpayer', coverage: 'self_only', eligibleMonths: 12 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('form8919firm', () => { var _a; return ((_a = this.state.otherIncome).uncollectedTaxWageFirms ?? (_a.uncollectedTaxWageFirms = [])); }, id => ({ id, owner: 'taxpayer', wages: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('alimonyreceived', () => {
+            if (!this.state.otherIncome.alimonyReceivedAgreements) {
+                // The first row takes over the older single amount; its date still has to be entered.
+                const legacy = Number(this.state.otherIncome.alimonyReceived) || 0;
+                this.state.otherIncome.alimonyReceivedAgreements = legacy > 0 ? [{ id: 1, amount: legacy }] : [];
+                this.state.otherIncome.alimonyReceived = 0;
+            }
+            return this.state.otherIncome.alimonyReceivedAgreements;
+        }, id => ({ id, amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('alimonypaid', () => {
+            if (!this.state.adjustments.alimonyPaidAgreements) {
+                const legacy = Number(this.state.adjustments.alimonyPaid) || 0;
+                this.state.adjustments.alimonyPaidAgreements = legacy > 0 ? [{ id: 1, amount: legacy }] : [];
+                this.state.adjustments.alimonyPaid = 0;
+            }
+            return this.state.adjustments.alimonyPaidAgreements;
+        }, id => ({ id, amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-adj-student-loan', v => this.state.adjustments.studentLoan = v);
         bindNum('input-adj-ira', v => this.state.adjustments.ira = v);
         bindNum('input-adj-hsa', v => this.state.adjustments.hsa = v);
         bindNum('input-adj-educator', v => this.state.adjustments.educatorExpenses = v);
         bindNum('input-adj-se-retirement', v => this.state.adjustments.seRetirement = v);
         bindNum('input-adj-se-health', v => this.state.adjustments.seHealthInsurance = v);
+        bindNum('input-adj-se-health-scorp-wages', v => this.state.adjustments.seHealthInsuranceSCorpMedicareWages = v);
+        const seHealthOwnerSelect = document.getElementById('select-adj-se-health-owner');
+        seHealthOwnerSelect?.addEventListener('change', () => {
+            this.state.adjustments.seHealthInsuranceOwner = seHealthOwnerSelect.value === 'spouse' ? 'spouse' : 'taxpayer';
+            this.recalculateAndRender();
+        });
+        const educatorFor = (who) => (v) => {
+            const adj = this.state.adjustments;
+            // The first amount for one educator replaces the older combined amount, which then counts as the taxpayer's.
+            if (!adj.educatorExpensesByPerson)
+                adj.educatorExpensesByPerson = { taxpayer: Number(adj.educatorExpenses) || 0 };
+            adj.educatorExpenses = 0;
+            adj.educatorExpensesByPerson[who] = v;
+        };
+        bindNum('input-adj-educator-taxpayer', educatorFor('taxpayer'));
+        bindNum('input-adj-educator-spouse', educatorFor('spouse'));
         bindNum('input-adj-alimony', v => this.state.adjustments.alimonyPaid = v);
         bindNum('input-adj-military-moving', v => this.state.adjustments.militaryMoving = v);
+        const movingForm = () => { var _a; return ((_a = this.state.adjustments).movingExpenseForm ?? (_a.movingExpenseForm = {})); };
+        bindNum('input-moving-transportation', v => movingForm().transportationAndStorage = v);
+        bindNum('input-moving-travel', v => movingForm().travel = v);
+        bindNum('input-moving-miles', v => movingForm().miles = v);
+        bindNum('input-moving-miles-after-june', v => movingForm().milesAfterJune30 = v);
+        const movingCertified = document.getElementById('check-moving-certified');
+        movingCertified?.addEventListener('change', () => { movingForm().certified = movingCertified.checked; this.recalculateAndRender(); this.renderFederalPanelSections(); });
         bindNum('input-adj-early-withdrawal', v => this.state.adjustments.earlyWithdrawalPenalty = v);
         bindNum('input-adj-jury-duty', v => this.state.adjustments.juryDutyPay = v);
         const getAddDed = () => { var _a; return ((_a = this.state).additionalDeductions ?? (_a.additionalDeductions = {})); };
@@ -4979,6 +5192,12 @@ class TaxApp {
         bindNum('input-alimony-received', v => this.state.otherIncome.alimonyReceived = v);
         bindNum('input-foreign-earned-excl', v => this.state.otherIncome.foreignEarnedIncomeExclusion = v);
         bindNum('input-unreported-tips', v => this.state.otherIncome.unreportedTips = v);
+        bindNum('input-unreported-tips-spouse', v => this.state.otherIncome.unreportedTipsSpouse = v);
+        const tipsRecordsCheck = document.getElementById('check-allocated-tips-records');
+        tipsRecordsCheck?.addEventListener('change', () => {
+            this.state.otherIncome.allocatedTipsRecordsShowLess = tipsRecordsCheck.checked;
+            this.recalculateAndRender();
+        });
         bindNum('input-children-count', v => this.state.dependents.childrenCount = v);
         bindNum('input-other-dependents', v => this.state.dependents.otherDependentsCount = v);
         bindNum('input-age65-blind', v => this.state.dependents.age65OrBlindCount = v);
@@ -5010,10 +5229,14 @@ class TaxApp {
         bindNum('input-qbi-loss-carryforward', v => this.state.otherIncome.qbiLossCarryforward = v);
         bindNum('input-reit-loss-carryforward', v => this.state.otherIncome.reitPtpLossCarryforward = v);
         bindNum('input-adoption-credit', v => this.state.dependents.adoptionCredit = v);
+        bindNum('input-adoption-carryforward', v => this.state.dependents.adoptionCreditCarryforward = v);
+        bindDocList('adoptionchild', () => { var _a; return ((_a = this.state.dependents).adoptionChildren ?? (_a.adoptionChildren = [])); }, id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
         bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
         bindNum('input-household-tax', v => this.state.dependents.householdEmploymentTax = v);
         bindNum('input-estimated-payments', v => this.state.dependents.estimatedTaxPayments = v);
+        bindNum('input-other-forms-withholding', v => this.state.dependents.otherFormsWithholding = v);
+        bindNum('input-overpayment-applied', v => this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = v);
         bindNum('input-itemized-medical', v => getItemized().medicalExpenses = v);
         bindNum('input-itemized-real-estate', v => getItemized().realEstateTax = v);
         bindNum('input-itemized-mortgage', v => getItemized().mortgageInterest = v);
@@ -5110,15 +5333,19 @@ class TaxApp {
                 break;
             case 'adj-educator':
                 this.state.adjustments.educatorExpenses = 0;
+                delete this.state.adjustments.educatorExpensesByPerson;
                 break;
             case 'adj-se-retirement':
                 this.state.adjustments.seRetirement = 0;
                 break;
             case 'adj-se-health':
                 this.state.adjustments.seHealthInsurance = 0;
+                delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages;
+                delete this.state.adjustments.seHealthInsuranceOwner;
                 break;
             case 'adj-alimony':
                 this.state.adjustments.alimonyPaid = 0;
+                this.state.adjustments.alimonyPaidAgreements = undefined;
                 break;
             case 'cred-children':
                 this.state.dependents.childrenCount = 0;
@@ -5146,6 +5373,8 @@ class TaxApp {
                 break;
             case 'cred-estimated-payments':
                 this.state.dependents.estimatedTaxPayments = 0;
+                this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = 0;
+                this.state.dependents.otherFormsWithholding = 0;
                 break;
             case 'itemized-medical':
                 if (this.state.itemizedDeductions)
@@ -5179,15 +5408,40 @@ class TaxApp {
                 break;
             case 'alimony-received':
                 this.state.otherIncome.alimonyReceived = 0;
+                this.state.otherIncome.alimonyReceivedAgreements = undefined;
+                break;
+            case 'sch1-other-income-lines':
+                this.state.otherIncome.otherIncomeItems = undefined;
+                break;
+            case 'wage-lines-1b-1h':
+                this.state.otherIncome.wageLineItems = undefined;
+                break;
+            case 'medicaid-waiver':
+                if (this.state.taxpayer)
+                    this.state.taxpayer.medicaidWaiverPayments = undefined;
+                if (this.state.spouse)
+                    this.state.spouse.medicaidWaiverPayments = undefined;
+                break;
+            case 'sch1-other-adjustments':
+                this.state.adjustments.otherAdjustmentItems = undefined;
                 break;
             case 'foreign-earned-income-2555':
                 this.state.otherIncome.foreignEarnedIncomeExclusion = 0;
                 break;
+            case 'wages-form-8919':
+                this.state.otherIncome.uncollectedTaxWageFirms = [];
+                break;
             case 'unreported-tips-4137':
                 this.state.otherIncome.unreportedTips = 0;
+                this.state.otherIncome.unreportedTipsSpouse = 0;
+                this.state.otherIncome.allocatedTipsRecordsShowLess = false;
+                break;
+            case 'adj-archer-msa':
+                this.state.adjustments.archerMsaAccounts = [];
                 break;
             case 'adj-military-moving':
                 this.state.adjustments.militaryMoving = 0;
+                this.state.adjustments.movingExpenseForm = undefined;
                 break;
             case 'adj-early-withdrawal-penalty':
                 this.state.adjustments.earlyWithdrawalPenalty = 0;
@@ -5213,6 +5467,8 @@ class TaxApp {
                 break;
             case 'cred-adoption':
                 this.state.dependents.adoptionCredit = 0;
+                this.state.dependents.adoptionChildren = [];
+                this.state.dependents.adoptionCreditCarryforward = 0;
                 break;
             case 'cred-ptc-8962':
                 this.state.dependents.premiumTaxCredit = 0;
