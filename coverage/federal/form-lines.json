@@ -2108,15 +2108,17 @@
       "form": "sch1",
       "line": "14",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);",
-      "gap": "Typed amount is deducted; no Form 3903 computation or reimbursement offset.",
+      "engineAnchor": "const militaryMoving = form3903 ? form3903['5'] : Math.max(0, Number(state.adjustments?.militaryMoving) || 0);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 14: \"Moving expenses for members of the Armed Forces (Form 3903)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i3903--2025.pdf",
+        "finding": "Form 3903 2024, 2025 and 2026 and their instructions: certification box (2026 adds intelligence community members), line 1 transportation and storage, line 2 travel and lodging with car mileage at 21 cents (2024, 2025) or 20.5 / 23.5 cents (2026, before / after June 30), line 4 W-2 box 12 code P, line 5 to Schedule 1 line 14, and line 4 over line 3 to Form 1040 line 1h."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form3903_moving_deduction",
+      "notes": "The single typed amount (older entry) is used only until the Form 3903 inputs are filled in."
     },
     {
       "id": "FED.sch1.15",

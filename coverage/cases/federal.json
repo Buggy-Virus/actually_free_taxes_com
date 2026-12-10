@@ -20507,6 +20507,144 @@
         "otherTaxesCalc.selfEmploymentTax": 1094,
         "otherTaxesCalc.additionalMedicareTax": 0
       }
+    },
+    {
+      "id": "FED.2024.form3903_moving_deduction",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f3903--2024.pdf",
+      "sourceNote": "2024 Form 3903 and instructions (https://www.irs.gov/pub/irs-prior/i3903--2024.pdf, read 2026-12-10): certification box checked; line 1 3,000; line 2 lodging 400 plus 1,000 miles at 21 cents (210) = 610; line 3 3,610; line 4 W-2 box 12 code P 1,000; line 5 2,610 (Schedule 1 line 14). W-2 box 1 50,000: AGI 47,390.",
+      "covers": [
+        "FED.sch1.14"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box2": 0,
+            "box5": 50000,
+            "box12aCode": "P",
+            "box12aAmount": 1000
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 400,
+            "miles": 1000
+          }
+        }
+      },
+      "expect": {
+        "form3903.2": 610,
+        "form3903.5": 2610,
+        "schedule1AdjustmentLines.14": 2610,
+        "agiCalc.result": 47390
+      }
+    },
+    {
+      "id": "FED.2025.form3903_reimbursement_over_expenses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f3903--2025.pdf",
+      "sourceNote": "2025 Form 3903 and instructions (https://www.irs.gov/pub/irs-prior/i3903--2025.pdf, read 2026-12-10): certification box checked; line 1 500; line 2 1,000 miles at 21 cents = 210; line 3 710; line 4 (W-2 box 12 code P) 2,000. Line 3 is less than line 4: no deduction, and 2,000 - 710 = 1,290 goes on Form 1040 line 1h. W-2 box 1 40,000: AGI 41,290.",
+      "covers": [
+        "FED.sch1.14"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box5": 40000,
+            "box12aCode": "P",
+            "box12aAmount": 2000
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 500,
+            "miles": 1000
+          }
+        }
+      },
+      "expect": {
+        "form3903.3": 710,
+        "form3903.5": 0,
+        "incomeLines.1h": 1290,
+        "schedule1AdjustmentLines.14": 0,
+        "agiCalc.result": 41290
+      }
+    },
+    {
+      "id": "FED.2025.form3903_not_certified",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f3903--2025.pdf",
+      "sourceNote": "2025 Form 3903 (read 2026-12-10), \"Before you begin: You can deduct moving expenses only if you are a Member of the Armed Forces on active duty\" moving under a permanent change of station order, and must check the box to certify it. Expenses of 1,000 with the box not checked: no deduction. W-2 box 1 40,000: AGI 40,000.",
+      "covers": [
+        "FED.sch1.14"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box5": 40000
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "transportationAndStorage": 1000
+          }
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.14": 0,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2026.form3903_two_mileage_rates",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f3903.pdf",
+      "sourceNote": "2026 Form 3903 and instructions (https://www.irs.gov/pub/irs-pdf/i3903.pdf, read 2026-12-10): \"20.5 cents a mile (23.5 cents a mile after June 30, 2026)\". Certification box checked; line 1 2,000; line 2 1,000 miles before July (205) and 1,000 after June 30 (235) = 440; line 3 2,440; line 4 0; line 5 2,440 (Schedule 1 line 14). W-2 box 1 40,000: AGI 37,560.",
+      "covers": [
+        "FED.sch1.14"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box5": 40000
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000,
+            "miles": 1000,
+            "milesAfterJune30": 1000
+          }
+        }
+      },
+      "expect": {
+        "form3903.2": 440,
+        "schedule1AdjustmentLines.14": 2440,
+        "agiCalc.result": 37560
+      }
     }
   ]
 }

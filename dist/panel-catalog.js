@@ -494,10 +494,10 @@ export const PANEL_CATALOG = [
         section: 'adjustments',
         title: 'Military Moving Expenses',
         officialTitle: 'Form 3903 • Schedule 1 Line 14',
-        shortExplanation: 'Unreimbursed moving expenses for active-duty Armed Forces PCS orders.',
+        shortExplanation: 'Moving expenses for an active-duty Armed Forces permanent change of station (from 2026, also an intelligence community relocation), less the government reimbursement in W-2 box 12 code P.',
         ratingKey: 'adj-educator',
         size: 'sm',
-        inputIds: ['input-adj-military-moving']
+        inputIds: ['input-adj-military-moving', 'input-moving-transportation', 'input-moving-travel', 'input-moving-miles', 'input-moving-miles-after-june']
     },
     {
         key: 'adj-early-withdrawal-penalty',

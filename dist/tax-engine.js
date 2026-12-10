@@ -1214,7 +1214,29 @@ function computeReturn(state, opts) {
     if (form8919Firms.some(f => f.received1099 && (Number(f.wages) || 0) > 0) && (state.otherIncome?.sources || []).some(s => s.type === '1099-NEC' || s.type === '1099-MISC')) {
         scheduleOneNotes.push('Form 8919: wages from a firm that also sent a Form 1099-NEC or 1099-MISC go on line 1g only; leave that form\'s amount out of the 1099 entries so it is not counted twice.');
     }
-    const wageLinesTotal = r2(wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
+    // Form 3903 (2024, 2025 and 2026 forms and instructions). Line 2 includes car mileage at 21 cents a mile (2024, 2025)
+    // or 20.5 cents (2026; 23.5 cents after June 30, 2026). Line 4 is the government's reimbursement not in W-2 box 1, W-2
+    // box 12 code P. Line 5 (Schedule 1 line 14) is line 3 less line 4 only for a filer who checks the certification
+    // box; when line 4 is more than line 3 the difference goes on Form 1040 line 1h.
+    const movingForm = state.adjustments?.movingExpenseForm;
+    const movingFormUsed = !!movingForm && (!!movingForm.certified || ['transportationAndStorage', 'travel', 'miles', 'milesAfterJune30'].some(k => (Number(movingForm[k]) || 0) > 0));
+    let form3903;
+    if (movingForm && movingFormUsed) {
+        const mileRate = year >= 2026 ? 0.205 : 0.21;
+        const M = {};
+        M['1'] = Math.max(0, Number(movingForm.transportationAndStorage) || 0);
+        M['2'] = r2(Math.max(0, Number(movingForm.travel) || 0) + Math.max(0, Number(movingForm.miles) || 0) * mileRate
+            + (year >= 2026 ? Math.max(0, Number(movingForm.milesAfterJune30) || 0) * 0.235 : 0));
+        M['3'] = r2(M['1'] + M['2']);
+        M['4'] = r2(w2Summary.box12ByCode['P'] || 0);
+        M['5'] = movingForm.certified && M['3'] > M['4'] ? r2(M['3'] - M['4']) : 0;
+        M.reimbursementOverExpenses = M['4'] > M['3'] ? r2(M['4'] - M['3']) : 0;
+        if (!movingForm.certified && M['3'] > 0)
+            scheduleOneNotes.push('Form 3903: moving expenses are deductible only after you check the box certifying an Armed Forces permanent change of station move' + (year >= 2026 ? ' or an intelligence community relocation.' : '.'));
+        form3903 = M;
+    }
+    const movingReimbursementLine1h = form3903 ? form3903.reimbursementOverExpenses : 0;
+    const wageLinesTotal = r2(movingReimbursementLine1h + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
     nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s;
     // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
     // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
@@ -1463,7 +1485,7 @@ function computeReturn(state, opts) {
     if (alimonyPaidResult)
         scheduleOneNotes.push(...alimonyPaidResult.notes);
     const alimonyPaid = alimonyPaidResult ? alimonyPaidResult.amount : Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
-    const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
+    const militaryMoving = form3903 ? form3903['5'] : Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
     // Schedule 1 line 18: the typed amount plus box 2 of every Form 1099-INT.
     const earlyWithdrawalPenalty = Math.round((Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0) + form1099EarlyWithdrawalPenalty) * 100) / 100;
     // Schedule 1 line 24a: jury duty pay given to the employer. With the line 8 items entered, it is limited to the jury
@@ -1609,7 +1631,7 @@ function computeReturn(state, opts) {
         '1e': taxableDependentCareBenefits,
         '1f': line1fAdoptionBenefits,
         '1g': line1gForm8919Wages,
-        '1h': wageLines.line1h,
+        '1h': r2(wageLines.line1h + movingReimbursementLine1h),
         '1i': 0,
         '2a': r2(taxExemptInterestTotal),
         '2b': r2(interestIncome + net1099InterestTotal),
@@ -3028,6 +3050,7 @@ function computeReturn(state, opts) {
         },
         scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
         form8839,
+        form3903,
         withholdingLines,
         form1099KNotIncomeTotal,
         selfEmployedHealthInsuranceWorksheet,
@@ -3837,7 +3860,7 @@ export function buildCalculationBlocks(state, summary) {
     const adjSeRetEntered = (Number(state.adjustments?.seRetirement) || 0) !== 0 || (state.adjustments?.seRetirementPlans || []).length > 0;
     const adjSeHealth = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
     const adjAlimony = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
-    const adjMilitary = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
+    const adjMilitary = summary.schedule1AdjustmentLines?.['14'] ?? Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
     const adjEarlyWithdr = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
     const adjJury = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
     const halfSeTax = summary.otherTaxesCalc.halfSelfEmploymentTaxDeduction;

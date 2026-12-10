@@ -386,6 +386,20 @@ export type IncomeSourceType =
   | 'W-2G'
   | 'Other';
 
+/** Form 3903, Moving Expenses (WP-F7). */
+export interface MovingExpenseForm {
+  /** "Check here to certify": an Armed Forces member on active duty moving under a permanent change of station order (from 2026, also an intelligence community member relocated by a change in assignment). */
+  certified?: boolean;
+  /** Line 1: transportation and storage of household goods and personal effects. */
+  transportationAndStorage?: number;
+  /** Line 2: travel and lodging from the old home to the new home (no meals), other than car mileage. */
+  travel?: number;
+  /** Line 2: miles driven in your own vehicle (21 cents a mile in 2024 and 2025; 20.5 cents in 2026 before July). */
+  miles?: number;
+  /** Line 2 (2026 only): miles driven after June 30, 2026 (23.5 cents a mile). */
+  milesAfterJune30?: number;
+}
+
 /** Form 8919 lines 1-5, one firm (WP-F7). */
 export interface UncollectedTaxWageFirm {
   id: number;
@@ -954,7 +968,9 @@ export interface Adjustments {
    */
   seHealthInsuranceSCorpMedicareWages?: number;
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
-  militaryMoving?: number; // Form 3903 / Schedule 1 Line 14
+  militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
+  /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
+  movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
   juryDutyPay?: number; // Schedule 1 Line 24a (Jury duty pay given to employer)
   /** Schedule 1 lines 24b and 24d-24k (WP-F7). */
@@ -1914,6 +1930,8 @@ export interface TaxCalculationSummary {
   form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
+  form3903?: Record<string, number>;
   /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */
   form8839?: import('./form8839.js').Form8839Result;
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */

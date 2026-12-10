@@ -4414,6 +4414,7 @@ class TaxApp {
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
+        ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
             || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
@@ -4692,6 +4693,10 @@ class TaxApp {
                 case 'input-unreported-tips': return Number(this.state.otherIncome?.unreportedTips) || 0;
                 case 'input-unreported-tips-spouse': return Number(this.state.otherIncome?.unreportedTipsSpouse) || 0;
                 case 'input-adj-military-moving': return Number(this.state.adjustments?.militaryMoving) || 0;
+                case 'input-moving-transportation': return Number(this.state.adjustments?.movingExpenseForm?.transportationAndStorage) || 0;
+                case 'input-moving-travel': return Number(this.state.adjustments?.movingExpenseForm?.travel) || 0;
+                case 'input-moving-miles': return Number(this.state.adjustments?.movingExpenseForm?.miles) || 0;
+                case 'input-moving-miles-after-june': return Number(this.state.adjustments?.movingExpenseForm?.milesAfterJune30) || 0;
                 case 'input-adj-early-withdrawal': return Number(this.state.adjustments?.earlyWithdrawalPenalty) || 0;
                 case 'input-adj-jury-duty': return Number(this.state.adjustments?.juryDutyPay) || 0;
                 case 'input-s1a-tips': return Number(this.state.additionalDeductions?.qualifiedTips) || 0;
@@ -4945,6 +4950,22 @@ class TaxApp {
             inputsHtml = `${renderDocList('form8919firm', 'Firms (Form 8919 lines 1-5)', (this.state.otherIncome.uncollectedTaxWageFirms || []), FORM_8919_FIRM_FIELDS, '+ Add firm')}
         <div class="w2-extra-hint">Line 1g: ${formatCurrency(r.incomeLines?.['1g'] || 0)}; Form 8919 social security and Medicare tax (Schedule 2 line 6): ${formatCurrencyExact(r.otherTaxesCalc.uncollectedWagesFicaTax || 0)}. If none of the reason codes applies, use code G and file Form SS-8 by the date you file the return.${missingCode ? ' Choose a reason code for each firm.' : ''}</div>`;
         }
+        else if (entry.key === 'adj-military-moving') {
+            // Schedule 1 line 14 / Form 3903.
+            const mf = this.state.adjustments.movingExpenseForm || {};
+            const r = calculateTaxes(this.state);
+            const f = r.form3903;
+            const late = this.state.year >= 2026;
+            inputsHtml = `${f ? '' : numBox(entry.inputIds[0], 'Moving expense deduction as one amount (older entry; used until the form below is filled in)')}
+        <label class="household-check"><input type="checkbox" id="check-moving-certified"${mf.certified ? ' checked' : ''}> I certify that I am a member of the Armed Forces on active duty and, due to a military order, I, my spouse or my dependents moved because of a permanent change of station${late ? ', or I am a member of the intelligence community who moved because of a change in assignment that requires relocation' : ''}</label>
+        <div class="panel-multi-inputs">
+          ${numBox('input-moving-transportation', 'Line 1: transportation and storage of household goods and personal effects')}
+          ${numBox('input-moving-travel', 'Line 2: travel and lodging to the new home (no meals), other than car mileage')}
+          ${numBox('input-moving-miles', late ? 'Line 2: miles driven in your own vehicle before July 1, 2026 (20.5 cents a mile)' : 'Line 2: miles driven in your own vehicle (21 cents a mile)')}
+          ${late ? numBox('input-moving-miles-after-june', 'Line 2: miles driven after June 30, 2026 (23.5 cents a mile)') : ''}
+        </div>
+        <div class="w2-extra-hint">${f ? `Line 3 ${formatCurrency(f['3'])}; line 4 (W-2 box 12 code P) ${formatCurrency(f['4'])}; line 5 (Schedule 1 line 14) ${formatCurrency(f['5'])}.${f.reimbursementOverExpenses > 0 ? ` The reimbursement over the expenses, ${formatCurrency(f.reimbursementOverExpenses)}, is income on Form 1040 line 1h.` : ''}` : 'Don\'t include moving or storage services the government provided, or expenses paid by an allowance you don\'t include in income.'}</div>`;
+        }
         else if (entry.key === 'adj-educator') {
             // Schedule 1 line 11: each eligible educator's qualified expenses, each limited to $300 ($350 from 2026).
             const adj = this.state.adjustments;
@@ -5145,6 +5166,13 @@ class TaxApp {
         bindNum('input-adj-educator-spouse', educatorFor('spouse'));
         bindNum('input-adj-alimony', v => this.state.adjustments.alimonyPaid = v);
         bindNum('input-adj-military-moving', v => this.state.adjustments.militaryMoving = v);
+        const movingForm = () => { var _a; return ((_a = this.state.adjustments).movingExpenseForm ?? (_a.movingExpenseForm = {})); };
+        bindNum('input-moving-transportation', v => movingForm().transportationAndStorage = v);
+        bindNum('input-moving-travel', v => movingForm().travel = v);
+        bindNum('input-moving-miles', v => movingForm().miles = v);
+        bindNum('input-moving-miles-after-june', v => movingForm().milesAfterJune30 = v);
+        const movingCertified = document.getElementById('check-moving-certified');
+        movingCertified?.addEventListener('change', () => { movingForm().certified = movingCertified.checked; this.recalculateAndRender(); this.renderFederalPanelSections(); });
         bindNum('input-adj-early-withdrawal', v => this.state.adjustments.earlyWithdrawalPenalty = v);
         bindNum('input-adj-jury-duty', v => this.state.adjustments.juryDutyPay = v);
         const getAddDed = () => { var _a; return ((_a = this.state).additionalDeductions ?? (_a.additionalDeductions = {})); };
@@ -5401,6 +5429,7 @@ class TaxApp {
                 break;
             case 'adj-military-moving':
                 this.state.adjustments.militaryMoving = 0;
+                this.state.adjustments.movingExpenseForm = undefined;
                 break;
             case 'adj-early-withdrawal-penalty':
                 this.state.adjustments.earlyWithdrawalPenalty = 0;

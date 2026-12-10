@@ -1416,10 +1416,13 @@
       "form": "f3903",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-3903",
-      "status": "passthrough",
-      "engineAnchor": "const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);",
-      "gap": "Typed amount deducted with no PCS check, no lodging/transport worksheet, and no reduction for reimbursements excluded in W-2 box 12 code P. OBBBA made the non-military suspension permanent and adds intelligence community members from 2026; not reflected.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "M['5'] = movingForm.certified && M['3'] > M['4'] ? r2(M['3'] - M['4']) : 0;",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i3903--2025.pdf",
+        "finding": "Form 3903 lines 1-5 and the certification box built for 2024-2026 (cases FED.2024.form3903_moving_deduction, FED.2025.form3903_reimbursement_over_expenses, FED.2026.form3903_two_mileage_rates)."
+      }
     },
     {
       "id": "FED.f2106.form",
