@@ -3401,6 +3401,152 @@
         "stateReturnsCalc.MN.totalTax": 3522,
         "stateReturnsCalc.MN.amountOwed": 522
       }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2026.paid_leave_one_employer_schedule_a",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://pl.mn.gov/individuals/how-paid-leave-works",
+      "rounding": "cent",
+      "sourceNote": "0.88% premium, employees up to 0.44%: 0.44% of 80,000 = 352.00. Schedule A line 5a: 4,000 MN withheld + 352.00 = 4,352.00.",
+      "covers": [
+        "MN.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "MN",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 80000,
+            "box14Items": [
+              {
+                "label": "MN PL",
+                "amount": 352
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "MN",
+                "stateWages": 80000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.mn_paid_leave-taxpayer.total": 352,
+        "itemizedCalc.scheduleALines.5a": 4352
+      }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2026.paid_leave_single_employer_over_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://mn.gov/deed/assets/paid-leave-small-employer-premium-rate-designation-acc_tcm1045-716947.pdf",
+      "rounding": "cent",
+      "sourceNote": "0.44% of wages up to $185,000: maximum 814.00. One employer withheld 0.44% of 200,000 = 880.00: 66.00 over, the employer's to refund.",
+      "covers": [
+        "MN.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "MN",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "MN PFML",
+                "amount": 880
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "MN",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.mn_paid_leave-taxpayer.overWithheldBySingleEmployers": 66
+      }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2026.paid_leave_two_employers_under_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://pl.mn.gov/individuals/how-paid-leave-works",
+      "rounding": "cent",
+      "sourceNote": "0.44% of 50,000 + 0.44% of 40,000 = 220.00 + 176.00 = 396.00, under the 814.00 maximum.",
+      "covers": [
+        "MN.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "MN",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "MN PL",
+                "amount": 220
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 40000,
+            "box14Items": [
+              {
+                "label": "MN PL",
+                "amount": 176
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.mn_paid_leave-taxpayer.total": 396,
+        "payrollContributions.people.mn_paid_leave-taxpayer.excessAcrossEmployers": 0
+      }
     }
   ]
 }

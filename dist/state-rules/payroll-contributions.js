@@ -413,8 +413,30 @@ const CO_FAMLI = {
     excessRecovery: `Colorado's FAMLI Division applies the Social Security wage cap to each employer's premiums. ${ASK_THE_PROGRAM}`,
     federal: PFML_FEDERAL,
 };
+const MN_HOW_PAID_LEAVE_WORKS = 'https://pl.mn.gov/individuals/how-paid-leave-works';
+const MN_SMALL_EMPLOYER_RATE = 'https://mn.gov/deed/assets/paid-leave-small-employer-premium-rate-designation-acc_tcm1045-716947.pdf';
+/**
+ * Minnesota Paid Leave, read 2026-12-10: "For 2026 and 2027, the premium rate is 0.88 percent ... Employers can collect
+ * up to 0.44 percent from employees" (pl.mn.gov); DEED's small employer rate notice: "0.88% of wages paid to employees
+ * up to the Social Security withholding limit, rounded to the nearest thousand dollars (currently $185,000)". Premiums
+ * start in 2026; nothing in 2024 or 2025.
+ */
+const MN_PAID_LEAVE = {
+    id: 'mn_paid_leave',
+    state: 'MN',
+    name: 'Minnesota Paid Leave employee premium',
+    shortName: 'MN Paid Leave',
+    labelWithState: /^(MN|MINN|MINNESOTA)(PL|PFML|PFL|PAIDLEAVE|MNPL|PLEE)$|^MNPL$|^(PFML|PL)MN$/,
+    labelWithoutState: /^(PFML)$/,
+    years: {
+        2026: { employeeRate: 0.0044, wageBasePerEmployer: 185000, maxPerEmployer: 814.00, sources: [MN_HOW_PAID_LEAVE_WORKS, MN_SMALL_EMPLOYER_RATE] },
+    },
+    excessAcrossEmployers: 'refund_not_published',
+    excessRecovery: `Minnesota applies its wage limit to the wages each employer pays. ${ASK_THE_PROGRAM}`,
+    federal: PFML_FEDERAL,
+};
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, CO_FAMLI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
+export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, CO_FAMLI, HI_TDI, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
 // ---------------------------------------------------------------------------------------------------------------
