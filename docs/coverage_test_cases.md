@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 430 | 0 | 138 | 42 | 250 | 116 | 9 |
+| Federal | 536 | 0 | 138 | 42 | 356 | 167 | 10 |
 | States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3075 | 22 | 338 | 449 | 2266 | 403 | 25 |
+| All | 3181 | 22 | 338 | 449 | 2372 | 454 | 26 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 915 | 6 | 112 | 196 | 601 |
-| 2025 | 1590 | 8 | 190 | 208 | 1184 |
-| 2026 | 570 | 8 | 36 | 45 | 481 |
+| 2024 | 945 | 6 | 112 | 196 | 631 |
+| 2025 | 1636 | 8 | 190 | 208 | 1230 |
+| 2026 | 600 | 8 | 36 | 45 | 511 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 430 | 0 | 138 | 42 | 250 | 116 | 9 |
+| Federal | 536 | 0 | 138 | 42 | 356 | 167 | 10 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 
-## 1. Implemented entries with no case (25)
+## 1. Implemented entries with no case (26)
 
 `--strict-cases` fails on this list.
 
@@ -127,6 +127,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
+| `FED.f3903.military_moving` | Form 3903 moving expenses (Armed Forces PCS only) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
 | `CA.reciprocity` | No reciprocal agreements; reverse-credit arrangement with AZ, OR, VA, GU |
 | `FL.filing_status_requirements` | Florida has no individual income tax return for wages |
@@ -144,13 +145,23 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (252)
+## 2. Implemented entries whose only cases are hand calculations (301)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
 | Entry | Rule | Cases |
 | --- | --- | --- |
+| `FED.f1040.nra_spouse_election` | Form 1040 line nra_spouse_election: Election to treat a nonresident or dual-status alien spouse as a U.S. resident | `FED.2024.nonresident_spouse_election_joint_eic`, `FED.2024.nonresident_spouse_no_election_joint`, `FED.2025.nonresident_spouse_election_joint_eic`, `FED.2025.nonresident_spouse_no_election_joint`, `FED.2026.nonresident_spouse_election_joint_eic`, `FED.2026.nonresident_spouse_no_election_joint` |
+| `FED.f1040.digital_assets` | Form 1040 line digital_assets: Digital assets question (received, sold, exchanged or disposed of a digital asset) | `FED.2024.digital_assets_answered_no_with_sale`, `FED.2025.digital_assets_answered_yes_line_8v`, `FED.2026.digital_assets_unanswered_with_1099_da` |
+| `FED.f1040.mfs_hoh_lived_apart` | Form 1040 line mfs_hoh_lived_apart: Check if MFS or HOH and lived apart from spouse for the last 6 months / legally separated | `FED.2024.mfs_lived_apart_last_6_months_eic`, `FED.2025.mfs_lived_apart_last_6_months_eic`, `FED.2026.mfs_lived_apart_last_6_months_eic` |
+| `FED.f1040.main_home_us` | Form 1040 line main_home_us: Check if your main home (and your spouse's) was in the U.S. for more than half of 2025 | `FED.2024.main_home_us_childless_eic`, `FED.2024.main_home_abroad_childless_eic`, `FED.2025.main_home_us_childless_eic`, `FED.2026.main_home_us_childless_eic`, `FED.2026.main_home_abroad_childless_eic` |
 | `FED.f1040.1a` | Form 1040 line 1a: Total amount from Form(s) W-2, box 1 | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
+| `FED.f1040.1b` | Form 1040 line 1b: Household employee wages not reported on Form(s) W-2 | `FED.2024.lines_1b_1h_household_and_strike`, `FED.2025.lines_1b_1h_household_and_strike`, `FED.2026.lines_1b_1h_household_and_strike` |
+| `FED.f1040.1c` | Form 1040 line 1c: Tip income not reported on line 1a | `FED.2024.line_1c_allocated_tips_w2_box_8`, `FED.2025.line_1c_allocated_tips_w2_box_8`, `FED.2026.line_1c_allocated_tips_w2_box_8`, `FED.2025.line_1c_records_show_less_than_box_8`, `FED.2025.line_1c_spouse_allocated_tips_joint` |
+| `FED.f1040.1d` | Form 1040 line 1d: Medicaid waiver payments not reported on Form(s) W-2 | `FED.2024.medicaid_waiver_1099_line_1d`, `FED.2025.medicaid_waiver_1099_line_1d`, `FED.2026.medicaid_waiver_1099_line_1d` |
+| `FED.f1040.1f` | Form 1040 line 1f: Employer-provided adoption benefits from Form 8839, line 31 | `FED.2025.form8839_benefits_phaseout_line_1f`, `FED.2024.form8839_benefits_no_child_entered`, `FED.2026.form8839_benefits_over_limit_and_credit` |
+| `FED.f1040.1g` | Form 1040 line 1g: Wages from Form 8919, line 6 | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se` |
+| `FED.f1040.1i` | Form 1040 line 1i: Nontaxable combat pay election | `FED.2024.line_1i_combat_pay_elected`, `FED.2025.line_1i_combat_pay_elected`, `FED.2026.line_1i_combat_pay_elected`, `FED.2025.line_1i_combat_pay_not_elected` |
 | `FED.f1040.2a` | Form 1040 line 2a: Tax-exempt interest | `FED.2025.int_schedule_b_part1_adjustments`, `FED.2025.div_boxes_schedule_b_part2` |
 | `FED.f1040.2b` | Form 1040 line 2b: Taxable interest | `FED.2025.int_schedule_b_part1_adjustments` |
 | `FED.f1040.3a` | Form 1040 line 3a: Qualified dividends | `FED.2025.div_boxes_schedule_b_part2`, `FED.2024.div_legacy_amount_and_qualified` |
@@ -160,6 +171,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.8` | Form 1040 line 8: Additional income from Schedule 1, line 10 | `FED.2025.schc_loss_spouse_business` |
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.12b` | Form 1040 line 12b: Spouse itemizes on a separate return | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
+| `FED.f1040.12c` | Form 1040 line 12c: You were a dual-status alien | `FED.2024.dual_status_alien_no_standard_deduction`, `FED.2024.dual_status_alien_joint_with_election`, `FED.2025.dual_status_alien_no_standard_deduction`, `FED.2025.dual_status_alien_joint_with_election`, `FED.2026.dual_status_alien_no_standard_deduction`, `FED.2026.dual_status_alien_joint_with_election` |
 | `FED.f1040.14` | Form 1040 line 14: Add lines 12e, 13a and 13b | `FED.2026.line12f_qss_1000_limit`, `FED.2026.form1040_lines_13a_13b_swapped` |
 | `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.19` | Form 1040 line 19: Child tax credit or credit for other dependents (Schedule 8812) | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2026.qss_230k_one_child_ctc_phaseout`, `FED.2025.dependents_list_ctc_odc`, `FED.2025.itin_filer_child_odc_not_ctc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children`, `FED.2025.credit_limit_worksheet_a_child_care`, `FED.2025.ctc_phaseout_magi_form2555`, `FED.2024.credit_limit_worksheet_b_adoption` |
@@ -168,12 +180,50 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.25b` | Form 1040 line 25b: Federal income tax withheld from Form(s) 1099 | `FED.2026.b_box4_withholding` |
-| `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
+| `FED.f1040.25c` | Form 1040 line 25c: Federal income tax withheld from other forms | `FED.2024.line_25c_other_forms_withholding`, `FED.2025.line_25c_other_forms_withholding`, `FED.2026.line_25c_other_forms_withholding` |
+| `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding`, `FED.2024.line_25c_other_forms_withholding`, `FED.2025.line_25c_other_forms_withholding`, `FED.2026.line_25c_other_forms_withholding` |
+| `FED.f1040.27c` | Form 1040 line 27c: Do not want to claim the EIC checkbox | `FED.2025.decline_eic_line_27c`, `FED.2026.decline_eic_line_27c` |
 | `FED.f1040.29` | Form 1040 line 29: American opportunity credit from Form 8863, line 8 | `FED.2025.single_aotc_one_student` |
+| `FED.f1040.30` | Form 1040 line 30: Refundable adoption credit from Form 8839, line 13 | `FED.2024.form8839_credit_phaseout_special_needs`, `FED.2025.form8839_credit_two_children_phaseout`, `FED.2026.form8839_benefits_over_limit_and_credit` |
 | `FED.f1040.33` | Form 1040 line 33: Total payments | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
+| `FED.f1040.36` | Form 1040 line 36: Amount of line 34 you want applied to next year's estimated tax | `FED.2024.line_36_applied_to_next_year_estimated_tax`, `FED.2025.line_36_applied_to_next_year_estimated_tax`, `FED.2026.line_36_applied_to_next_year_estimated_tax`, `FED.2025.line_36_limited_to_overpayment` |
+| `FED.sch1.1099k_error` | Schedule 1 line 1099k_error: Form 1099-K amounts included in error or for personal items sold at a loss | `FED.2024.sch1_1099k_personal_items_loss_and_gain`, `FED.2025.sch1_1099k_personal_items_loss_and_gain`, `FED.2026.sch1_1099k_personal_items_loss_and_gain`, `FED.2025.sch1_1099k_error_part_of_business_form` |
+| `FED.sch1.2a` | Schedule 1 line 2a: Alimony received | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
+| `FED.sch1.2b` | Schedule 1 line 2b: Date of original divorce or separation agreement | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
 | `FED.sch1.7` | Schedule 1 line 7: Unemployment compensation | `FED.2025.g_state_refund_partly_taxable`, `FED.2024.g_legacy_amount_is_box1` |
+| `FED.sch1.8g` | Schedule 1 line 8g: Alaska Permanent Fund dividends | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8h` | Schedule 1 line 8h: Jury duty pay | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8i` | Schedule 1 line 8i: Prizes and awards | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8j` | Schedule 1 line 8j: Activity not engaged in for profit income | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8k` | Schedule 1 line 8k: Stock options | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8l` | Schedule 1 line 8l: Income from rental of personal property (for profit, not a business) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8m` | Schedule 1 line 8m: Olympic and Paralympic medals and USOC prize money | `FED.2024.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_excluded`, `FED.2026.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_taxable_mfs` |
+| `FED.sch1.8r` | Schedule 1 line 8r: Scholarship and fellowship grants not reported on Form W-2 | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2024.dependent_std_deduction_scholarship_8r`, `FED.2025.dependent_std_deduction_scholarship_8r`, `FED.2026.dependent_std_deduction_scholarship_8r`, `FED.2025.sch1_8r_degree_candidate` |
+| `FED.sch1.8s` | Schedule 1 line 8s: Nontaxable amount of Medicaid waiver payments included on line 1a or 1d | `FED.2024.medicaid_waiver_in_w2_box1_elected`, `FED.2025.medicaid_waiver_in_w2_box1_elected`, `FED.2026.medicaid_waiver_in_w2_box1_elected`, `FED.2025.medicaid_waiver_in_w2_box1_not_elected`, `FED.2024.medicaid_waiver_1099_line_1d`, `FED.2025.medicaid_waiver_1099_line_1d`, `FED.2026.medicaid_waiver_1099_line_1d` |
+| `FED.sch1.8t` | Schedule 1 line 8t: Pension or annuity from a nonqualified deferred compensation plan or nongovernmental 457 plan | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2025.sch1_8t_pension_moved_from_w2_box1` |
+| `FED.sch1.8u` | Schedule 1 line 8u: Wages earned while incarcerated | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8v` | Schedule 1 line 8v: Digital assets received as ordinary income not reported elsewhere | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8z` | Schedule 1 line 8z: Other income (list type and amount) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.9` | Schedule 1 line 9: Total other income (add lines 8a through 8z) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
+| `FED.sch1.11` | Schedule 1 line 11: Educator expenses | `FED.2024.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_limit_each_spouse`, `FED.2026.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_single_ignores_spouse` |
+| `FED.sch1.14` | Schedule 1 line 14: Moving expenses for members of the Armed Forces (Form 3903) | `FED.2024.form3903_moving_deduction`, `FED.2025.form3903_reimbursement_over_expenses`, `FED.2025.form3903_not_certified`, `FED.2026.form3903_two_mileage_rates` |
 | `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings | `FED.2025.int_schedule_b_part1_adjustments` |
+| `FED.sch1.19a` | Schedule 1 line 19a: Alimony paid | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
+| `FED.sch1.19b` | Schedule 1 line 19b: Recipient's SSN | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
+| `FED.sch1.19c` | Schedule 1 line 19c: Date of original divorce or separation agreement | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
+| `FED.sch1.23` | Schedule 1 line 23: Archer MSA deduction | `FED.2024.form8853_archer_msa_self_only`, `FED.2025.form8853_archer_msa_family_part_year`, `FED.2025.form8853_employer_contribution_no_deduction`, `FED.2026.form8853_archer_msa_self_employed` |
+| `FED.sch1.24a` | Schedule 1 line 24a: Jury duty pay (given to employer) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24b` | Schedule 1 line 24b: Expenses related to rental of personal property (line 8l) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24c` | Schedule 1 line 24c: Nontaxable value of Olympic and Paralympic medals and USOC prize money | `FED.2024.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_excluded`, `FED.2026.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_taxable_mfs` |
+| `FED.sch1.24e` | Schedule 1 line 24e: Repayment of supplemental unemployment benefits (Trade Act of 1974) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24f` | Schedule 1 line 24f: Contributions to section 501(c)(18)(D) pension plans | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24g` | Schedule 1 line 24g: Contributions by certain chaplains to section 403(b) plans | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24h` | Schedule 1 line 24h: Attorney fees and court costs for unlawful discrimination claims | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24i` | Schedule 1 line 24i: Attorney fees and court costs for an IRS whistleblower award | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24k` | Schedule 1 line 24k: Excess deductions of section 67(e) expenses from Schedule K-1 (Form 1041) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.24z` | Schedule 1 line 24z: Other adjustments (list type and amount) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.25` | Schedule 1 line 25: Total other adjustments (add lines 24a through 24z) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2024.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_excluded`, `FED.2026.sch1_olympic_medals_excluded` |
 | `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b | `FED.2025.tips_phaseout_whole_thousands` |
 | `FED.sch1a.8` | Schedule 1-A line 8: Amount from line 3 (MAGI) | `FED.2025.tips_phaseout_whole_thousands` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.tips_phaseout_whole_thousands` |

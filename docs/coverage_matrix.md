@@ -12,28 +12,28 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 116 | 110 | 46 | 162 | 8 | 101 | 430 |
+| Federal | 442 | 0 | 167 | 117 | 23 | 127 | 8 | 96 | 536 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2487 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1725 | 0 | 403 | 774 | 115 | 236 | 197 | 346 | 3075 |
+| All | 1725 | 0 | 454 | 781 | 92 | 201 | 197 | 341 | 3181 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 6 of 27 | 915 |
-| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 6 of 27 | 1590 |
-| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 1 of 27 | 570 |
+| 2024 | 46 | 218 | 0 of 43 | 0 of 43 | 6 of 27 | 945 |
+| 2025 | 46 | 218 | 0 of 43 | 0 of 43 | 6 of 27 | 1636 |
+| 2026 | 48 | 219 | 0 of 43 | 0 of 43 | 1 of 27 | 600 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 35 | 23 | 0 | 17 | 3 | 9 | 31 | 203 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 9 | 9 | 23 | 21 | 1 | 2 | 51 | 76 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 51 | 20 | 0 | 4 | 3 | 8 | 16 | 269 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 43 | 15 | 2 | 2 | 1 | 2 | 17 | 123 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 42 | 3 | 0 | 3 | 0 | 1 | 5 | 38 |
-| Schedule 2 (Additional Taxes) | 45 | 0 | 1 | 11 | 1 | 31 | 1 | 2 | 41 | 13 |
-| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 3 | 7 | 6 | 16 | 1 | 1 | 28 | 20 |
+| Schedule 2 (Additional Taxes) | 45 | 0 | 1 | 12 | 1 | 30 | 1 | 2 | 41 | 16 |
+| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 3 | 7 | 6 | 16 | 1 | 1 | 28 | 22 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 3 | 5 | 1 | 0 | 0 | 3 | 3 | 46 |
 | Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
 | Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 8 |
@@ -74,7 +74,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8839 (Qualified Adoption Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5695 (Residential Energy Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | Form 8936 (Clean Vehicle Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
-| Form 8853 (Archer MSAs and Long-Term Care Insurance Contracts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8853 (Archer MSAs and Long-Term Care Insurance Contracts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8801 (Credit for Prior Year Minimum Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 3800 (General Business Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8396 (Mortgage Interest Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -86,15 +86,15 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 1040-NR (Nonresident Alien Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8938 and FBAR (Foreign Financial Assets) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8958 (Community Property Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 3903 (Moving Expenses) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 3903 (Moving Expenses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 4137 (Tax on Unreported Tip Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
-| Form 8919 (Uncollected Social Security and Medicare Tax on Wages) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8919 (Uncollected Social Security and Medicare Tax on Wages) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8862 (Claiming Credits After Disallowance) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8915-F (Qualified Disaster Retirement Plan Distributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 6252 (Installment Sale Income) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8824 (Like-Kind Exchanges) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 7206 (Self-Employed Health Insurance Deduction) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 7206 (Self-Employed Health Insurance Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8379 (Injured Spouse Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 1310 (Refund Due a Deceased Taxpayer) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 9465 (Installment Agreement Request) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
