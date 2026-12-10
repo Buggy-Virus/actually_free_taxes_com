@@ -2920,6 +2920,153 @@
         "stateReturnsCalc.CO.totalTax": 1369,
         "stateReturnsCalc.CO.refund": 131
       }
+    },
+    {
+      "jurisdiction": "CO",
+      "id": "CO.2025.famli_two_employers_over_one_maximum",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/documents/2025A/bills/2025a_144_rev.pdf",
+      "rounding": "cent",
+      "sourceNote": "0.9% premium, employee at most half: 0.45% to $176,100 (maximum 792.45). Wages 100,000 and 90,000: 450.00 + 405.00 = 855.00, 62.55 over one employer's maximum; FAMLI guidance read does not provide a refund, so nothing is claimed. Schedule A line 5a: 855.00.",
+      "covers": [
+        "CO.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "CO",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "CO FAMLI",
+                "amount": 450
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CO",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 90000,
+            "box14Items": [
+              {
+                "label": "FAMLI",
+                "amount": 405
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CO",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.co_paid_family_medical_leave-taxpayer.total": 855,
+        "payrollContributions.people.co_paid_family_medical_leave-taxpayer.excessAcrossEmployers": 0,
+        "itemizedCalc.scheduleALines.5a": 855
+      }
+    },
+    {
+      "jurisdiction": "CO",
+      "id": "CO.2026.famli_single_employer_over_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/documents/2025A/bills/2025a_144_rev.pdf",
+      "rounding": "cent",
+      "sourceNote": "0.88% for 2026, employee at most 0.44% to $184,500 (maximum 811.80). One employer withheld 0.44% of 200,000 = 880.00: 68.20 over, the employer's to refund.",
+      "covers": [
+        "CO.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "CO",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "CO FAMLI",
+                "amount": 880
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CO",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.co_paid_family_medical_leave-taxpayer.overWithheldBySingleEmployers": 68.2
+      }
+    },
+    {
+      "jurisdiction": "CO",
+      "id": "CO.2024.famli_under_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://famli.colorado.gov/employers",
+      "rounding": "cent",
+      "sourceNote": "0.45% of 50,000 = 225.00, under the 2024 maximum of 758.70.",
+      "covers": [
+        "CO.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "CO",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "CO FAMLI",
+                "amount": 225
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.co_paid_family_medical_leave-taxpayer.total": 225,
+        "payrollContributions.people.co_paid_family_medical_leave-taxpayer.overWithheldBySingleEmployers": 0
+      }
     }
   ]
 }

@@ -399,10 +399,25 @@
       "id": "CO.payroll_contributions",
       "category": "payroll_contributions",
       "title": "FAMLI employee premiums",
-      "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "not_applicable",
-      "notes": "The employee FAMLI premium is administered by the FAMLI Division, is not deductible on DR 0104 and has no excess-withholding credit on the income tax return. CO has no employee SDI or unemployment contribution.",
-      "verified": null
+      "authority": "https://famli.colorado.gov/employers",
+      "status": "implemented",
+      "notes": "Recognised from labels (CO FAMLI, FAMLI; PFML on a W-2 with a CO line) or picked on the W-2 screen. Counted as state income tax on Schedule A line 5a: Rev. Rul. 2025-4 from 2025; for 2024, the line 5a instructions' \"state family leave programs\" (an interpretation for the owner to confirm).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://famli.colorado.gov/employers",
+        "finding": "SB 25-144 (C.R.S. 8-13.3-507(3)): premium 0.9% of wages through 2025, 0.88% for 2026. FAMLI employers page: employees 'never required to pay more than 50% of the total premium'; premiums 'on wages up to the Federal Social Security Wage Cap'. Employee maximum 0.45% / 0.45% / 0.44% of $168,600 / $176,100 / $184,500 = 758.70 / 792.45 / 811.80. The state return's instructions were not re-read in this pass; the earlier registry note said the return has no line for it."
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.famli_two_employers_over_one_maximum",
+      "form": "W-2 box 14 (CO FAMLI); no line on Form DR 0104",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'co_paid_family_medical_leave',",
+      "gap": "The previous status was not_applicable: corrected, the contribution exists and is deductible federally from 2025. The FAMLI pages read do not say whether an employee who pays the maximum to two employers is refunded: the amount is shown, not claimed. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "CO.local_income_taxes",

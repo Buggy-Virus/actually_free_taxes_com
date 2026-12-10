@@ -503,8 +503,35 @@ const WA_CARES: PayrollContributionDefinition = {
   },
 };
 
+const CO_FAMLI_EMPLOYERS = 'https://famli.colorado.gov/employers';
+const CO_SB25_144 = 'https://content.leg.colorado.gov/sites/default/files/documents/2025A/bills/2025a_144_rev.pdf';
+
+/**
+ * Colorado Family and Medical Leave Insurance (FAMLI), read 2026-12-10: SB 25-144 amending C.R.S. 8-13.3-507(3): "From
+ * January 1, 2023, through December 31, 2025, the premium amount is nine-tenths of one percent of wages per employee"
+ * and 0.88 percent for 2026; the FAMLI employers page: "employees are never required to pay more than 50% of the total
+ * premium" and "Premiums are paid on wages up to the Federal Social Security Wage Cap". So the employee's most is
+ * 0.45% (2024, 2025) and 0.44% (2026) of wages up to the Social Security wage base (IRS Publication 15).
+ */
+const CO_FAMLI: PayrollContributionDefinition = {
+  id: 'co_paid_family_medical_leave',
+  state: 'CO',
+  name: 'Colorado Family and Medical Leave Insurance (FAMLI) employee premium',
+  shortName: 'CO FAMLI',
+  labelWithState: /^(CO|COLO|COLORADO)(FAMLI|PFML|PFL|FML|FAMLIEE|PAIDLEAVE)$|^FAMLI(CO|EE)?$/,
+  labelWithoutState: /^(PFML)$/,
+  years: {
+    2024: { employeeRate: 0.0045, wageBasePerEmployer: 168600, maxPerEmployer: 758.70, sources: [CO_SB25_144, CO_FAMLI_EMPLOYERS, IRS_PUBLICATION_15_2024] },
+    2025: { employeeRate: 0.0045, wageBasePerEmployer: 176100, maxPerEmployer: 792.45, sources: [CO_SB25_144, CO_FAMLI_EMPLOYERS, IRS_PUBLICATION_15_2025] },
+    2026: { employeeRate: 0.0044, wageBasePerEmployer: 184500, maxPerEmployer: 811.80, sources: [CO_SB25_144, CO_FAMLI_EMPLOYERS, IRS_PUBLICATION_15_2026] },
+  },
+  excessAcrossEmployers: 'refund_not_published',
+  excessRecovery: `Colorado's FAMLI Division applies the Social Security wage cap to each employer's premiums. ${ASK_THE_PROGRAM}`,
+  federal: PFML_FEDERAL,
+};
+
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
+export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, CO_FAMLI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
