@@ -52,15 +52,18 @@ export interface WageLineTotals {
   by: Record<PersonRole, number>;
   /** Line 1b for each person: wages for services (IRA compensation). */
   householdWagesBy: Record<PersonRole, number>;
+  /** Line 1h items of the kind "excess elective deferrals" for each person, or null when none was typed. */
+  typedExcessDeferralsBy: Record<PersonRole, number | null>;
 }
 
 export function wageLineTotals(items: WageLineItem[] | undefined, joint: boolean): WageLineTotals {
-  const out: WageLineTotals = { line1b: 0, line1h: 0, by: { taxpayer: 0, spouse: 0 }, householdWagesBy: { taxpayer: 0, spouse: 0 } };
+  const out: WageLineTotals = { line1b: 0, line1h: 0, by: { taxpayer: 0, spouse: 0 }, householdWagesBy: { taxpayer: 0, spouse: 0 }, typedExcessDeferralsBy: { taxpayer: null, spouse: null } };
   (items || []).forEach(item => {
     if (!joint && item.owner === 'spouse') return;
     const who: PersonRole = joint && item.owner === 'spouse' ? 'spouse' : 'taxpayer';
     const amount = positive(item.amount);
     if (item.line === '1b') { out.line1b += amount; out.householdWagesBy[who] += amount; } else out.line1h += amount;
+    if (item.line === '1h' && item.otherEarnedIncomeKind === 'excess_elective_deferrals') out.typedExcessDeferralsBy[who] = r2((out.typedExcessDeferralsBy[who] ?? 0) + amount);
     out.by[who] += amount;
   });
   out.line1b = r2(out.line1b);

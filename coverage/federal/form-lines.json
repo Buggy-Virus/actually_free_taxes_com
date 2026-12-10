@@ -248,16 +248,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Line 1h items are entered with their kind (strike or lockout benefits, excess elective deferrals, disability pension before minimum retirement age, corrective distributions). The excess elective deferral is typed, not figured from W-2 box 12 against the $23,000 / $23,500 / $24,500 limit and the catch-up and SIMPLE limits, and a 1099-R entered as a source is not moved to line 1h.",
+      "gap": "Line 1h items are entered with their kind, and the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limit, the only-SIMPLE and higher SIMPLE limits, the 403(b) 15-year increase and the catch-up limits at 50 and at 60-63; the Roth part is left out (Treas. Reg. 1.402(g)-1(a)). Missing: a Form 1099-R entered as a source with code 8 (corrective distribution of an excess deferral, its income or excess contributions) or codes B and 8 still goes on line 5b instead of line 1h, and code P is not taken out of this year (Pub. 525, Excess Deferrals); a note warns when a code 8 form may repeat the excess figured from box 12. Section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only.",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 1h, the items that must be included and the elective deferral limits ($23,000 2024, $23,500 2025, $24,500 2026)."
+        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and the 2026 draft (irs-dft/i1040gi--dft.pdf): limits $23,000 / $23,500 / $24,500; only SIMPLE plans $16,000 / $16,500 / $17,000, higher SIMPLE $17,600 / $17,600 / $18,100; 403(b) 15-year rule $26,000 / $26,500 / $27,500; catch-up $7,500 / $7,500 / $8,000 (SIMPLE $3,500 / $3,500 / $4,000), at 60-63 $11,250 (SIMPLE $5,250) from 2025, $3,850 for certain SIMPLE plans; Roth excess left out. Pub. 525 (2024, 2025) Elective Deferrals and Excess Deferrals. Treas. Reg. 1.402(g)-1(a) and (e)(2)(i) (https://www.ecfr.gov/current/title-26/section-1.402(g)-1): Roth contributions are excess deferrals only to the extent they exceed the limit by themselves or are identified and distributed."
       },
-      "engineFile": "src/schedule1-other-lines.ts",
-      "engineAnchor": "out.line1h = r2(out.line1h);",
+      "engineFile": "src/excess-elective-deferrals.ts",
+      "engineAnchor": "const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.lines_1b_1h_household_and_strike"
+      "testAnchor": "FED.2024.line1h_excess_deferral_401k"
     },
     {
       "id": "FED.f1040.1i",
@@ -287,13 +287,13 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);",
-      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h. Open only through line 1h: the excess elective deferral is typed, not figured from W-2 box 12 (FED.f1040.1h).",
+      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h (excess deferrals from W-2 box 12). Open only through line 1h: a Form 1099-R corrective distribution (code 8) entered as a source goes on line 5b instead of line 1h (FED.f1040.1h).",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: lines 1a-1i and 1z."
       },
-      "testAnchor": "FED.2025.form8839_benefits_phaseout_line_1f",
+      "testAnchor": "FED.2024.line1h_excess_deferral_401k",
       "testFile": "coverage/cases/federal.json"
     },
     {

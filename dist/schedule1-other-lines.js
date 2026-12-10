@@ -23,7 +23,7 @@ export function scheduleOneOtherIncome(items, joint) {
     return { byLine, total, dependentWorksheetEarnedBy, movedFromW2Box1: r2(movedFromW2Box1) };
 }
 export function wageLineTotals(items, joint) {
-    const out = { line1b: 0, line1h: 0, by: { taxpayer: 0, spouse: 0 }, householdWagesBy: { taxpayer: 0, spouse: 0 } };
+    const out = { line1b: 0, line1h: 0, by: { taxpayer: 0, spouse: 0 }, householdWagesBy: { taxpayer: 0, spouse: 0 }, typedExcessDeferralsBy: { taxpayer: null, spouse: null } };
     (items || []).forEach(item => {
         if (!joint && item.owner === 'spouse')
             return;
@@ -35,6 +35,8 @@ export function wageLineTotals(items, joint) {
         }
         else
             out.line1h += amount;
+        if (item.line === '1h' && item.otherEarnedIncomeKind === 'excess_elective_deferrals')
+            out.typedExcessDeferralsBy[who] = r2((out.typedExcessDeferralsBy[who] ?? 0) + amount);
         out.by[who] += amount;
     });
     out.line1b = r2(out.line1b);

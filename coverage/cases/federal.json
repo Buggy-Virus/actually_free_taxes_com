@@ -20804,6 +20804,289 @@
         "schedule1AdjustmentLines.23": 2788,
         "agiCalc.result": 0
       }
+    },
+    {
+      "id": "FED.2024.line1h_excess_deferral_401k",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, line 1h (read 2026-12-10): \"If the total amount you ... deferred for 2024 under all plans was more than $23,000 (excluding catch-up contributions ...), include the excess on line 1h.\" Age 40 at the end of 2024 (no catch-up). W-2 box 1 60,000, box 12 code D 25,000: excess 25,000 - 23,000 = 2,000 on line 1h; line 1z 62,000; AGI 62,000. Pub. 525 (2024) (https://www.irs.gov/pub/irs-prior/p525--2024.pdf): include the excess in income for the year of the deferral on line 1h.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 0,
+            "box3": 60000,
+            "box5": 60000,
+            "box13Retirement": true,
+            "box12aCode": "D",
+            "box12aAmount": 25000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.limit": 23000,
+        "excessElectiveDeferrals.0.excess": 2000,
+        "incomeLines.1h": 2000,
+        "incomeLines.1z": 62000,
+        "agiCalc.result": 62000
+      }
+    },
+    {
+      "id": "FED.2024.line1h_roth_only_excess",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, line 1h (read 2026-12-10): \"Although designated Roth contributions are subject to this limit, don't include the excess attributable to such contributions on line 1h. They are already included as income in box 1 of your Form W-2.\" Age 30. W-2 box 1 60,000, box 12 code AA (designated Roth 401(k)) 25,000: excess 2,000, all Roth (Treas. Reg. 1.402(g)-1(a), https://www.ecfr.gov/current/title-26/section-1.402(g)-1: Roth contributions are excess to the extent they exceed the limit by themselves, 25,000 - 23,000 = 2,000). Line 1h 0; AGI 60,000.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1994-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 0,
+            "box3": 60000,
+            "box5": 60000,
+            "box13Retirement": true,
+            "box12aCode": "AA",
+            "box12aAmount": 25000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.excess": 2000,
+        "excessElectiveDeferrals.0.excessInBox1": 2000,
+        "incomeLines.1h": 0,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2025.line1h_pretax_deferrals_first",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ecfr.gov/current/title-26/section-1.402(g)-1",
+      "sourceNote": "Treas. Reg. 1.402(g)-1(a) (eCFR, read 2026-12-10): \"A designated Roth contribution is treated as an excess deferral only to the extent that the total amount of designated Roth contributions for an individual exceeds the applicable limit ... or the designated Roth contributions are identified as excess deferrals and the individual receives a distribution\". 2025 Form 1040 instructions line 1h (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf): limit $23,500, catch-up up to $7,500 at 50 or older. Age 52. W-2 box 1 70,000; code D 18,000 and code AA 15,000 = 33,000; allowed 23,500 + 7,500 = 31,000; excess 2,000. Roth 15,000 is not over 31,000 by itself, so the excess is pre-tax: line 1h 2,000; AGI 72,000.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1973-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "box2": 0,
+            "box3": 70000,
+            "box5": 70000,
+            "box13Retirement": true,
+            "box12aCode": "D",
+            "box12aAmount": 18000,
+            "box12bCode": "AA",
+            "box12bAmount": 15000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.catchUpLimit": 7500,
+        "excessElectiveDeferrals.0.excess": 2000,
+        "excessElectiveDeferrals.0.excessInBox1": 0,
+        "incomeLines.1h": 2000,
+        "agiCalc.result": 72000
+      }
+    },
+    {
+      "id": "FED.2025.line1h_roth_identified_and_paid_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ecfr.gov/current/title-26/section-1.402(g)-1",
+      "sourceNote": "Treas. Reg. 1.402(g)-1(a) and (e)(2)(i) (eCFR, read 2026-12-10): the notice to the plan \"must also identify the extent, if any, to which the excess deferrals are comprised of designated Roth contributions\"; identified Roth contributions that are distributed are excess deferrals, and they are already in income. Same facts as FED.2025.line1h_pretax_deferrals_first (excess 2,000), but 1,500 was identified as Roth and paid back: line 1h 2,000 - 1,500 = 500; AGI 70,500.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1973-06-01",
+          "electiveDeferralFacts": {
+            "rothExcessDistributed": 1500
+          }
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "box2": 0,
+            "box3": 70000,
+            "box5": 70000,
+            "box13Retirement": true,
+            "box12aCode": "D",
+            "box12aAmount": 18000,
+            "box12bCode": "AA",
+            "box12bAmount": 15000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.excessInBox1": 1500,
+        "incomeLines.1h": 500,
+        "agiCalc.result": 70500
+      }
+    },
+    {
+      "id": "FED.2025.line1h_catch_up_age_60_to_63",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, line 1h (read 2026-12-10): \"If you were age 60 to 63 at the end of 2025, your employer may have allowed a catch-up contribution of up to $11,250\". Age 61. W-2 box 1 50,000, code D 36,000; allowed 23,500 + 11,250 = 34,750; excess 1,250 on line 1h; AGI 51,250.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1964-02-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "box2": 0,
+            "box3": 50000,
+            "box5": 50000,
+            "box13Retirement": true,
+            "box12aCode": "D",
+            "box12aAmount": 36000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.catchUpLimit": 11250,
+        "incomeLines.1h": 1250,
+        "agiCalc.result": 51250
+      }
+    },
+    {
+      "id": "FED.2026.line1h_only_simple_plans",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 1h (read 2026-12-10): \"This limit is generally (a) $17,000 if you have only SIMPLE plans\". Age 45. W-2 box 1 40,000, code S 18,000: excess 1,000 on line 1h; AGI 41,000.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1981-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box3": 40000,
+            "box5": 40000,
+            "box13Retirement": true,
+            "box12aCode": "S",
+            "box12aAmount": 18000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.limit": 17000,
+        "incomeLines.1h": 1000,
+        "agiCalc.result": 41000
+      }
+    },
+    {
+      "id": "FED.2026.line1h_simple_higher_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 1h (read 2026-12-10): \"A higher limit of $18,100 may apply to participants in certain SIMPLE plans.\" Same W-2 as FED.2026.line1h_only_simple_plans (code S 18,000), with the plan allowing the higher limit: no excess; line 1h 0; AGI 40,000.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1981-01-01",
+          "electiveDeferralFacts": {
+            "simpleHigherLimit": true
+          }
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box3": 40000,
+            "box5": 40000,
+            "box13Retirement": true,
+            "box12aCode": "S",
+            "box12aAmount": 18000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.limit": 18100,
+        "incomeLines.1h": 0,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2026.line1h_403b_fifteen_year_rule",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 1h (read 2026-12-10): \"$27,500 for section 403(b) plans if you qualify for the 15-year rule in Pub. 571\"; Pub. 525 (2025) (https://www.irs.gov/pub/irs-pdf/p525.pdf): the increase is at most $3,000. Age 45. W-2 box 1 50,000, code E 28,000; the 15-year increase typed as 5,000 is held to 3,000: limit 27,500; excess 500 on line 1h; AGI 50,500.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1981-01-01",
+          "electiveDeferralFacts": {
+            "section403bFifteenYearIncrease": 5000
+          }
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "box2": 0,
+            "box3": 50000,
+            "box5": 50000,
+            "box13Retirement": true,
+            "box12aCode": "E",
+            "box12aAmount": 28000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.limit": 27500,
+        "incomeLines.1h": 500,
+        "agiCalc.result": 50500
+      }
     }
   ]
 }

@@ -69,6 +69,7 @@ import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, ArcherMsaPartI } from './form8853.js';
 import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
+import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
@@ -1390,6 +1391,28 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // amount (src/schedule1-other-lines.ts). Lines 1b, 1d and 1h are wages on line 1z.
   const scheduleOneItems = scheduleOneOtherIncome(state.otherIncome?.otherIncomeItems, isJointReturn);
   const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
+  // Form 1040 line 1h: each person's excess elective deferral from W-2 box 12 (src/excess-elective-deferrals.ts). A
+  // typed line 1h item of that kind replaces the figured amount for its person (it is already in wageLines).
+  const excessDeferrals = excessElectiveDeferrals(year, (isJointReturn ? ['taxpayer', 'spouse'] as PersonRole[] : ['taxpayer'] as PersonRole[]).map(who => {
+    const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
+    return {
+      who,
+      age: ageAtEndOfYear(info.dateOfBirth, year),
+      box12: w2List.filter(w => ownerOf(w) === who).flatMap(w => w2Box12Entries(w)),
+      facts: info.electiveDeferralFacts,
+      typedExcess: wageLines.typedExcessDeferralsBy[who],
+    };
+  }));
+  excessDeferrals.results.forEach(r => {
+    if (wageLines.typedExcessDeferralsBy[r.who] !== null) return;
+    wageLines.line1h = r2(wageLines.line1h + r.figuredLine1h);
+    wageLines.by[r.who] = r2(wageLines.by[r.who] + r.figuredLine1h);
+    // Pub. 525: a Form 1099-R with code 8 can pay back this year's excess deferral, which is already on line 1h here.
+    if (r.figuredLine1h > 0 && retirementDistributions.some(d => d.owner === r.who && d.line === 'pension' && d.codes.includes('8') && !d.codes.includes('B'))) {
+      scheduleOneNotes.push(`Form 1040 line 1h: ${r.who === 'spouse' ? 'Spouse' : 'Taxpayer'}'s Form 1099-R with code 8 may pay back this year's excess deferral, which line 1h already includes from W-2 box 12. Leave that part out of the Form 1099-R entry; only the income earned on it is added.`);
+    }
+  });
+  scheduleOneNotes.push(...excessDeferrals.notes);
   const medicaidWaiver = medicaidWaiverLines(isJointReturn
     ? [{ who: 'taxpayer', info: state.taxpayer }, { who: 'spouse', info: state.spouse }]
     : [{ who: 'taxpayer', info: state.taxpayer }]);
@@ -3311,6 +3334,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
     form8839,
     form3903,
+    excessElectiveDeferrals: excessDeferrals.results,
     form8853PartI,
     withholdingLines,
     form1099KNotIncomeTotal,

@@ -81,6 +81,36 @@ export interface FilerInfo {
   saversOtherYearDistributionsSeparate?: number;
   /** Medicaid waiver payments received by this person (Form 1040 line 1d, Schedule 1 line 8s). WP-F7. */
   medicaidWaiverPayments?: MedicaidWaiverPayments;
+  /** Facts for the excess elective deferral on Form 1040 line 1h that W-2 box 12 does not show. WP-F7. */
+  electiveDeferralFacts?: ElectiveDeferralFacts;
+}
+
+/** Facts for Form 1040 line 1h, excess elective deferrals, beyond W-2 box 12 (WP-F7). */
+export interface ElectiveDeferralFacts {
+  /** The person's SIMPLE plan allows the higher SIMPLE limit ($17,600 in 2024 and 2025, $18,100 in 2026). */
+  simpleHigherLimit?: boolean;
+  /** The 403(b) 15-year rule increase to the limit (Pub. 571), at most $3,000. */
+  section403bFifteenYearIncrease?: number;
+  /** The part of the excess deferral the person identified to the plan as designated Roth contributions and received
+   * back as a corrective distribution (Treas. Reg. 1.402(g)-1(a)). It is in W-2 box 1 already. */
+  rothExcessDistributed?: number;
+}
+
+/** Form 1040 line 1h: one person's excess elective deferral figured from W-2 box 12 (WP-F7). */
+export interface ExcessDeferralSummary {
+  who: PersonRole;
+  pretaxDeferrals: number;
+  deferralsInBox1: number;
+  totalDeferrals: number;
+  onlySimplePlans: boolean;
+  limit: number;
+  catchUpLimit: number;
+  excess: number;
+  excessInBox1: number;
+  figuredLine1h: number;
+  line1h: number;
+  section457Deferrals: number;
+  section457Over: number;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -1954,6 +1984,8 @@ export interface TaxCalculationSummary {
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
   /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
   form3903?: Record<string, number>;
+  /** Form 1040 line 1h: each person's excess elective deferral from W-2 box 12. */
+  excessElectiveDeferrals?: ExcessDeferralSummary[];
   /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */
   form8839?: import('./form8839.js').Form8839Result;
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */

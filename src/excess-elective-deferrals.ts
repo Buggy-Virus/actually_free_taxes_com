@@ -1,0 +1,115 @@
+/**
+ * Form 1040 line 1h: excess elective deferrals figured from W-2 box 12 (WP-F7).
+ *
+ * Sources (read 2026-12-10):
+ * - Instructions for Form 1040, line 1h, for 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and the
+ *   2026 draft (irs-dft/i1040gi--dft.pdf): the limit is $23,000 / $23,500 / $24,500 "excluding catch-up
+ *   contributions"; "generally, $16,000 [$16,500 / $17,000] if you have only SIMPLE plans"; "$26,000 [$26,500 /
+ *   $27,500] for section 403(b) plans if you qualify for the 15-year rule"; a higher SIMPLE limit of $17,600 / $17,600
+ *   / $18,100 "may apply to participants in certain SIMPLE plans"; catch-up contributions at 50 of $7,500 / $7,500 /
+ *   $8,000 ($3,500 / $3,500 / $4,000 for SIMPLE plans), $11,250 ($5,250 SIMPLE) at 60 to 63 from 2025, and $3,850 for
+ *   certain participants in certain SIMPLE plans; "Although designated Roth contributions are subject to this limit,
+ *   don't include the excess attributable to such contributions on line 1h. They are already included as income in
+ *   box 1 of your Form W-2."
+ * - Pub. 525 for 2024 (irs-prior/p525--2024.pdf) and 2025 (irs-pdf/p525.pdf), Elective Deferrals: the plans that make
+ *   elective deferrals; SIMPLE and 501(c)(18) deferrals "count toward the overall limit"; section 457 plans have
+ *   their own limit; "You must include the excess deferral in your income for the year of the deferral ... on line
+ *   1h"; section 501(c)(18)(D) contributions (code H) are not taken out of box 1 and are deducted on Schedule 1 line
+ *   24f; designated Roth contributions (codes AA, BB, EE) are included in box 1.
+ * - Treas. Reg. 1.402(g)-1(a) (eCFR, current): excess deferrals are included in gross income "except to the extent the
+ *   excess deferrals are comprised of designated Roth contributions", and "A designated Roth contribution is treated as
+ *   an excess deferral only to the extent that the total amount of designated Roth contributions for an individual
+ *   exceeds the applicable limit for the taxable year or the designated Roth contributions are identified as excess
+ *   deferrals and the individual receives a distribution of the excess deferrals". 1.402(g)-1(e)(2)(i): the notice
+ *   to the plan "must also identify the extent, if any, to which the excess deferrals are comprised of designated
+ *   Roth contributions".
+ *
+ * So, for each person: the deferrals under codes D, E, F and S (left out of box 1) and AA, BB and H (in box 1) are
+ * added and compared with the limit plus the catch-up limit at 50 or older. The excess is pre-tax money first; the
+ * part in box 1 already is the Roth and code H amount over the limit by itself, or more when the person identified
+ * Roth contributions as the excess and was paid them back. Line 1h gets the excess less the part in box 1. Code G and
+ * EE (section 457(b) plans) have their own limit and are only checked, with a note.
+ */
+import { ElectiveDeferralFacts, ExcessDeferralSummary, PersonRole, TaxYear } from './types.js';
+import { SE_RETIREMENT_LIMITS } from './adjustments.js';
+
+const r2 = (x: number) => Math.round(x * 100) / 100;
+const positive = (v: unknown) => Math.max(0, Number(v) || 0);
+
+/** Box 12 codes for deferrals left out of box 1: 401(k), 403(b), SARSEP and SIMPLE. */
+export const PRETAX_DEFERRAL_CODES = ['D', 'E', 'F', 'S'];
+/** Box 12 codes for deferrals already in box 1: designated Roth 401(k) and 403(b), and 501(c)(18)(D) plans. */
+export const IN_BOX_1_DEFERRAL_CODES = ['AA', 'BB', 'H'];
+/** Box 12 codes for section 457(b) plans, which have their own limit. */
+export const SECTION_457_DEFERRAL_CODES = ['G', 'EE'];
+/** The 403(b) 15-year rule raises the limit by at most $3,000 (Pub. 525, Limit for tax-sheltered annuities). */
+export const SECTION_403B_FIFTEEN_YEAR_MAXIMUM = 3000;
+
+export interface ExcessDeferralPerson {
+  who: PersonRole;
+  /** Age at the end of the year, or null when there is no date of birth. */
+  age: number | null;
+  /** The person's W-2 box 12 entries. */
+  box12: { code: string; amount: number }[];
+  facts?: ElectiveDeferralFacts;
+  /** A line 1h item of the kind "excess elective deferrals" was typed for this person: it is used instead. */
+  typedExcess: number | null;
+}
+
+/** excessInBox1 is the part of the excess already in W-2 box 1 (designated Roth and code H); line1h is the typed
+ * item when there is one, otherwise figuredLine1h. */
+export type ExcessDeferralResult = ExcessDeferralSummary;
+
+export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPerson[]): { results: ExcessDeferralResult[]; notes: string[] } {
+  const L = SE_RETIREMENT_LIMITS[year];
+  const notes: string[] = [];
+  const results = people.map(p => {
+    const sum = (codes: string[]) => r2(p.box12.filter(e => codes.includes(e.code)).reduce((t, e) => t + e.amount, 0));
+    const pretaxDeferrals = sum(PRETAX_DEFERRAL_CODES);
+    const deferralsInBox1 = sum(IN_BOX_1_DEFERRAL_CODES);
+    const totalDeferrals = r2(pretaxDeferrals + deferralsInBox1);
+    const simpleDeferrals = sum(['S']);
+    const onlySimplePlans = totalDeferrals > 0 && simpleDeferrals === totalDeferrals;
+    const higherSimple = !!p.facts?.simpleHigherLimit;
+    const has403b = sum(['E', 'BB']) > 0;
+    const limit = onlySimplePlans
+      ? (higherSimple ? L.simpleHigher : L.simple)
+      : L.electiveDeferral + (has403b ? Math.min(SECTION_403B_FIFTEEN_YEAR_MAXIMUM, positive(p.facts?.section403bFifteenYearIncrease)) : 0);
+    const age = p.age;
+    const in60to63 = age !== null && age >= 60 && age <= 63;
+    let catchUpLimit = 0;
+    if (age !== null && age >= 50) {
+      catchUpLimit = onlySimplePlans
+        ? (in60to63 && L.simpleCatchUp60to63 !== null ? L.simpleCatchUp60to63 : (higherSimple ? L.simpleCatchUpHigher : L.simpleCatchUp))
+        : (in60to63 && L.catchUp60to63 !== null ? L.catchUp60to63 : L.catchUp);
+    }
+    const allowed = limit + catchUpLimit;
+    const excess = r2(Math.max(0, totalDeferrals - allowed));
+    const inBox1ByRule = Math.max(0, deferralsInBox1 - allowed);
+    const identified = positive(p.facts?.rothExcessDistributed);
+    const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));
+    const figuredLine1h = r2(excess - excessInBox1);
+    const line1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredLine1h;
+    const section457Deferrals = sum(SECTION_457_DEFERRAL_CODES);
+    const section457Allowed = L.electiveDeferral + (age !== null && age >= 50 ? (in60to63 && L.catchUp60to63 !== null ? L.catchUp60to63 : L.catchUp) : 0);
+    const section457Over = r2(Math.max(0, section457Deferrals - section457Allowed));
+    const whose = p.who === 'spouse' ? 'Spouse' : 'Taxpayer';
+    if (excess > 0 && age === null) {
+      notes.push(`Form 1040 line 1h: ${whose}'s elective deferrals are over the limit without catch-up contributions; enter a date of birth so catch-up contributions at 50 or older are allowed for.`);
+    }
+    if (excess > 0 && pretaxDeferrals > 0 && deferralsInBox1 > 0 && identified === 0) {
+      notes.push(`Form 1040 line 1h: ${whose}'s excess deferral is counted as pre-tax deferrals first. If you told the plan that designated Roth contributions were the excess and they were paid back to you, enter that amount (Treas. Reg. 1.402(g)-1(a)).`);
+    }
+    if (p.typedExcess !== null && Math.abs(p.typedExcess - figuredLine1h) >= 1) {
+      notes.push(`Form 1040 line 1h: ${whose}'s typed excess elective deferral (${p.typedExcess}) is used; from W-2 box 12 it would be ${figuredLine1h}.`);
+    }
+    if (section457Over > 0) {
+      notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${section457Over} over the yearly limit. A plan may allow a higher limit in the 3 years before normal retirement age; if not, ask the plan administrator and enter any excess as a line 1h item.`);
+    }
+    return {
+      who: p.who, pretaxDeferrals, deferralsInBox1, totalDeferrals, onlySimplePlans, limit, catchUpLimit, excess, excessInBox1,
+      figuredLine1h, line1h, section457Deferrals, section457Over,
+    };
+  });
+  return { results, notes };
+}
