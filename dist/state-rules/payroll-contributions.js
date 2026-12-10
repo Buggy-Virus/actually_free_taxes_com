@@ -167,8 +167,76 @@ const RI_TDI = {
     minimumClaim: 1,
     federal: { treatment: 'state_income_tax', sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025], reason: 'Schedule A instructions, line 5a: mandatory contributions to the Rhode Island Temporary Disability Benefit Fund.' },
 };
+const NY_PFL_RATES_2024 = 'https://www.wcb.ny.gov/content/main/PressRe/pfl-enhancements-2024.jsp';
+const NY_PFL_NOTICE_2025 = 'https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-pay-deduction-notice-2025.pdf';
+const NY_PFL_NOTICE_2026 = 'https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-pay-deduction-notice-2026.pdf';
+const NY_PFL_PART_TIME_FACT_SHEET = 'https://docs.paidfamilyleave.ny.gov/content/main/forms/PFLDocs/PFL-PartTime-Employees-Fact-Sheet.pdf';
+const NY_TAX_NOTICE_N_17_12 = 'https://www.tax.ny.gov/pdf/notices/n17_12.pdf';
+const NY_DISABILITY_BENEFITS_EMPLOYEE = 'https://www.wcb.ny.gov/content/main/DisabilityBenefits/employee-disability-benefits.jsp';
+const NY_IT201_INSTRUCTIONS_2025 = 'https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf';
+const NY_NO_RETURN_LINE = 'The New York return (Form IT-201 or IT-203) has no line for it: the IT-201 instructions for 2024 and 2025 do not mention it.';
+/**
+ * New York Paid Family Leave, read 2026-12-10 on the Workers' Compensation Board: the 2024 press release ("the employee
+ * contribution rate has decreased to 0.373% of an employee's gross wages each pay period, capped at an annual maximum
+ * of $333.25"); the employee payroll deduction notices for 2025 ("0.388% of an employee's wages each pay period and is
+ * capped at an annual maximum of $354.53") and 2026 (0.432%, $411.91). The cap is the rate times 52 weeks of the State
+ * Average Weekly Wage ($1,757.19 in 2025, $1,833.63 in 2026); the 2024 average weekly wage is not on a page read, so the
+ * wage base is left out and only the published maximum is used. The part-time employees fact sheet: "If you are paying
+ * into Paid Family Leave for more than one employer, you are entitled to take leave from each" and "Your average weekly
+ * wage ... is calculated individually for each employer": each employer's coverage, and its cap, stands alone. Tax
+ * Department notice N-17-12: "Premiums will be deducted from employees' after-tax wages"; employers report them in
+ * W-2 box 14; benefits are taxable non-wage income.
+ */
+const NY_PFL = {
+    id: 'ny_paid_family_leave',
+    state: 'NY',
+    name: 'New York Paid Family Leave (PFL)',
+    shortName: 'NY PFL',
+    labelWithState: /^(NY|NYS|NEWYORK)(PFL|PFLI|PFML|FLI|PAIDFAMILYLEAVE|FAMILYLEAVE)$|^PFLNY$/,
+    labelWithoutState: /^(PFL|PFLI|PAIDFAMILYLEAVE)$/,
+    years: {
+        2024: { employeeRate: 0.00373, wageBasePerEmployer: null, maxPerEmployer: 333.25, sources: [NY_PFL_RATES_2024, NY_PFL_PART_TIME_FACT_SHEET] },
+        2025: { employeeRate: 0.00388, wageBasePerEmployer: null, maxPerEmployer: 354.53, sources: [NY_PFL_NOTICE_2025, NY_PFL_PART_TIME_FACT_SHEET, NY_TAX_NOTICE_N_17_12, NY_IT201_INSTRUCTIONS_2025] },
+        2026: { employeeRate: 0.00432, wageBasePerEmployer: null, maxPerEmployer: 411.91, sources: [NY_PFL_NOTICE_2026, NY_PFL_PART_TIME_FACT_SHEET, NY_TAX_NOTICE_N_17_12] },
+    },
+    excessAcrossEmployers: 'each_employer_separately',
+    excessRecovery: `New York Paid Family Leave is insured by each employer, and you are covered (and may take leave) with each one, so each employer withholds up to its own annual maximum and nothing is refunded for paying more than one. ${NY_NO_RETURN_LINE}`,
+    federal: {
+        treatment: 'state_income_tax',
+        sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025, IRS_REV_RUL_2025_4],
+        reason: 'Schedule A instructions, line 5a: mandatory contributions to state family leave programs; Rev. Rul. 2025-4: employee contributions to a state paid family leave program are state income tax.',
+    },
+};
+/**
+ * New York disability benefits (DBL), read 2026-12-10 on the Workers' Compensation Board's employee disability benefits
+ * page: "Your contribution is calculated at the rate of one half of one percent of your wages, but no more than 60 cents
+ * a week (WCL §209). If you have more than one job at the same time, with combined wages of more than $120 per week, you
+ * may request each of your employers to adjust your contributions in proportion to the earnings of each employment. The
+ * combined contributions may not exceed 60 cents per week." The adjustment is asked of the employers; there is no
+ * refund form and no line on the return. The statute has not changed, so the same figures hold for 2024 to 2026.
+ */
+const NY_DBL = {
+    id: 'ny_disability_benefits',
+    state: 'NY',
+    name: 'New York disability benefits (DBL) employee contribution',
+    shortName: 'NY DBL',
+    labelWithState: /^(NY|NYS|NEWYORK)(SDI|DBL|DI|DIS|DISAB|DISABILITY|NYDBL)$|^(SDI|DBL)NY$/,
+    labelWithoutState: /^(DBL|SDI|DI)$/,
+    years: {
+        2024: { employeeRate: 0.005, wageBasePerEmployer: null, maxPerEmployer: null, maxPerWeek: 0.60, sources: [NY_DISABILITY_BENEFITS_EMPLOYEE] },
+        2025: { employeeRate: 0.005, wageBasePerEmployer: null, maxPerEmployer: null, maxPerWeek: 0.60, sources: [NY_DISABILITY_BENEFITS_EMPLOYEE, NY_IT201_INSTRUCTIONS_2025] },
+        2026: { employeeRate: 0.005, wageBasePerEmployer: null, maxPerEmployer: null, maxPerWeek: 0.60, sources: [NY_DISABILITY_BENEFITS_EMPLOYEE] },
+    },
+    excessAcrossEmployers: 'each_employer_separately',
+    excessRecovery: `With two jobs at the same time, the combined contributions may not exceed 60 cents a week, but this is put right by asking each employer to adjust its deduction in proportion to the earnings from each job (as soon as the second job starts), not by a refund. ${NY_NO_RETURN_LINE}`,
+    federal: {
+        treatment: 'state_income_tax',
+        sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025],
+        reason: 'Schedule A instructions, line 5a: mandatory contributions to the New York Nonoccupational Disability Benefit Fund.',
+    },
+};
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, NJ_UI, NJ_DI, NJ_FLI, RI_TDI];
+export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, RI_TDI];
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
 // ---------------------------------------------------------------------------------------------------------------
@@ -324,7 +392,8 @@ export function computePayrollContributions(year, w2s, residentState, definition
             notes.push(`${whose} ${def.shortName}: the app has no ${def.name} figures for ${year}, so the amount withheld (${money(total)}) is not checked against a maximum.`);
         }
         else {
-            const base = rules.wageBasePerEmployer === null ? 'on all wages' : `on wages up to ${money(rules.wageBasePerEmployer)} per employer`;
+            const base = rules.wageBasePerEmployer !== null ? `on wages up to ${money(rules.wageBasePerEmployer)} per employer`
+                : rules.maxPerEmployer !== null ? 'of wages' : 'on all wages';
             const limit = maximum === null ? 'no yearly maximum'
                 : rules.maxPerEmployer !== null ? `a yearly maximum of ${money(maximum)} per employer`
                     : `a weekly maximum of ${money(rules.maxPerWeek || 0)} per employer`;
