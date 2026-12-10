@@ -2523,6 +2523,154 @@
         "stateReturnsCalc.CA.creditForOtherStates": 0
       },
       "jurisdiction": "OR"
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.paid_leave_two_employers_each_at_maximum",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://paidleave.oregon.gov/employers/contributions-calculator.html",
+      "rounding": "cent",
+      "sourceNote": "Paid Leave Oregon contributions page: employees pay 60% of the 1% rate on wages up to $176,100 for 2025 (maximum 0.6% x 176,100 = 1,056.60), and 'If you have more than one employer, you must reach your maximum wage for each employer': two employers each withheld 1,056.60, nothing is refunded, no OR-40 line. Schedule A line 5a: 9,000 + 4,000 OR withheld + 2,113.20 = 15,113.20.",
+      "covers": [
+        "OR.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "OR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 180000,
+            "box14Items": [
+              {
+                "label": "OR PFML",
+                "amount": 1056.6
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "OR",
+                "stateWages": 180000,
+                "stateTaxWithheld": 9000
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 180000,
+            "box14Items": [
+              {
+                "label": "Paid Leave Oregon",
+                "amount": 1056.6
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "OR",
+                "stateWages": 180000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.or_paid_leave-taxpayer.total": 2113.2,
+        "payrollContributions.people.or_paid_leave-taxpayer.excessAcrossEmployers": 0,
+        "itemizedCalc.scheduleALines.5a": 15113.2
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.paid_leave_single_employer_over_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://paidleave.oregon.gov/employers/contributions-calculator.html",
+      "rounding": "cent",
+      "sourceNote": "Paid Leave Oregon: the maximum wage 'is set at the Social Security wage index'; IRS Publication 15 (2024): the 2024 social security wage base is $168,600, so the 2024 maximum is 0.6% x 168,600 = 1,011.60. One employer withheld 0.6% of 200,000 = 1,200.00: 188.40 over, the employer's to refund.",
+      "covers": [
+        "OR.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "OR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "OR PL",
+                "amount": 1200
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "OR",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.or_paid_leave-taxpayer.overWithheldBySingleEmployers": 188.4,
+        "payrollContributions.people.or_paid_leave-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.paid_leave_under_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://paidleave.oregon.gov/employers/contributions-calculator.html",
+      "rounding": "cent",
+      "sourceNote": "2026: 0.6% of wages up to $184,500 (maximum 1,107.00). Wages 50,000: 300.00, under the maximum.",
+      "covers": [
+        "OR.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "OR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "OR PFML",
+                "amount": 300
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "OR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.or_paid_leave-taxpayer.total": 300,
+        "payrollContributions.people.or_paid_leave-taxpayer.overWithheldBySingleEmployers": 0
+      }
     }
   ]
 }

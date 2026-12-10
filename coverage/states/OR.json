@@ -461,12 +461,26 @@
     {
       "id": "OR.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "Paid Leave Oregon contributions and statewide transit tax",
-      "form": "W-2 Box 14",
-      "authority": "https://www.oregon.gov/dor",
-      "status": "not_modeled",
-      "gap": "Employee Paid Leave Oregon contributions (60% of 1%) and the 0.1% statewide transit tax withheld from wages are not captured; Paid Leave benefits are taxable and not prompted. Neither has an excess-contribution credit on the OR-40.",
-      "verified": null
+      "title": "Paid Leave Oregon employee contributions",
+      "form": "W-2 box 14 (OR PFML, Paid Leave Oregon); no line on Form OR-40",
+      "authority": "https://paidleave.oregon.gov/employers/contributions-calculator.html",
+      "status": "implemented",
+      "gap": "Paid Leave Oregon benefits received are not an input (taxable; reported on a 1099; WP-F7). The 2024 maximum wage comes from the federal Social Security wage base because the Paid Leave Oregon pages read show only 2025 and 2026; counting 2024 contributions as state income tax rests on the 2024 Schedule A instructions' 'state family leave programs': owner to confirm.",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://paidleave.oregon.gov/employers/contributions-calculator.html",
+        "finding": "Employees pay 60% of the 1% total rate (0.6%) on wages up to the Social Security wage index: $176,100 (2025) and $184,500 (2026) on the contributions page; 2024 $168,600 from IRS Publication 15 (2024). 'If you have more than one employer, you must reach your maximum wage for each employer': no excess across employers. The OR-40 instructions (2024, 2025) have no line for it. The statewide transit tax is box 19 local withholding, handled by the local module."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "engineAnchor": "id: 'or_paid_leave',",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.paid_leave_two_employers_each_at_maximum",
+      "notes": "Recognised from labels (OR PFML, OR PL, Paid Leave Oregon; PFML or PLO on a W-2 with an OR line) or picked on the W-2 screen. Notes on the OR return give the amount and any single employer's overwithholding. Counted as state income tax on Schedule A line 5a (Rev. Rul. 2025-4 from 2025; 'state family leave programs' in the 2024 instructions)."
     },
     {
       "id": "OR.local_income_taxes",

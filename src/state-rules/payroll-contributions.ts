@@ -334,8 +334,43 @@ const NY_DBL: PayrollContributionDefinition = {
   },
 };
 
+const OR_PAID_LEAVE_CONTRIBUTIONS = 'https://paidleave.oregon.gov/employers/contributions-calculator.html';
+const OR_PAID_LEAVE_EMPLOYERS = 'https://paidleave.oregon.gov/employers-overview/';
+const IRS_PUBLICATION_15_2024 = 'https://www.irs.gov/pub/irs-prior/p15--2024.pdf';
+const OR_40_INSTRUCTIONS_2025 = 'https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf';
+
+/**
+ * Paid Leave Oregon, read 2026-12-10 on paidleave.oregon.gov: the employers overview ("The total contribution rate for
+ * 2026 is 1% of gross wages up to $184,500 ... employees pay 60% of the 1% contribution rate") and the contributions
+ * calculator ("The annual maximum employee wage for contributions is set at the Social Security wage index ... For 2025,
+ * it is $176,100 and for 2026 it is $184,500. ... If you have more than one employer, you must reach your maximum wage
+ * for each employer before they stop taking out contributions"). The 2024 maximum wage is not on those pages; it is the
+ * 2024 Social Security wage base, $168,600, from IRS Publication 15 (2024). The OR-40 instructions (2024, 2025) have no
+ * line for Paid Leave contributions. The statewide transit tax is not here: it is box 19 local withholding.
+ */
+const OR_PAID_LEAVE: PayrollContributionDefinition = {
+  id: 'or_paid_leave',
+  state: 'OR',
+  name: 'Paid Leave Oregon employee contribution',
+  shortName: 'OR Paid Leave',
+  labelWithState: /^(OR|OREGON)(PL|PLO|PFML|PFL|FLI|PAIDLEAVE|PAIDLEAVEOREGON|PAIDLEAVEOR)$|^PAIDLEAVEOREGON$|^(PLO|PFML|PL)OR$/,
+  labelWithoutState: /^(PLO|PFML|PAIDLEAVE)$/,
+  years: {
+    2024: { employeeRate: 0.006, wageBasePerEmployer: 168600, maxPerEmployer: 1011.60, sources: [OR_PAID_LEAVE_CONTRIBUTIONS, IRS_PUBLICATION_15_2024] },
+    2025: { employeeRate: 0.006, wageBasePerEmployer: 176100, maxPerEmployer: 1056.60, sources: [OR_PAID_LEAVE_CONTRIBUTIONS, OR_40_INSTRUCTIONS_2025] },
+    2026: { employeeRate: 0.006, wageBasePerEmployer: 184500, maxPerEmployer: 1107.00, sources: [OR_PAID_LEAVE_CONTRIBUTIONS, OR_PAID_LEAVE_EMPLOYERS] },
+  },
+  excessAcrossEmployers: 'each_employer_separately',
+  excessRecovery: 'Paid Leave Oregon applies the maximum wage to each employer you work for: with more than one employer, each withholds until your wages with it reach the maximum, so nothing is refunded for paying more than one. The OR-40 has no line for it.',
+  federal: {
+    treatment: 'state_income_tax',
+    sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025, IRS_REV_RUL_2025_4],
+    reason: 'Schedule A instructions, line 5a: mandatory contributions to state family leave programs; Rev. Rul. 2025-4: employee contributions to a state paid family and medical leave program are state income tax.',
+  },
+};
+
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, RI_TDI];
+export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, RI_TDI];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
