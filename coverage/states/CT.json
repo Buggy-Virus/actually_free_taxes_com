@@ -392,10 +392,25 @@
       "id": "CT.payroll_contributions",
       "category": "payroll_contributions",
       "title": "CT Paid Leave employee contribution",
-      "authority": "https://portal.ct.gov/drs",
-      "status": "not_applicable",
-      "notes": "The 0.5% CT Paid Leave employee contribution is administered by the CT Paid Leave Authority (ctpaidleave.org); it is not deductible on CT-1040 and there is no excess-contribution credit on the income tax return. CT has no employee SDI or unemployment contribution.",
-      "verified": null
+      "authority": "https://www.ctpaidleave.org/how-ct-paid-leave-works/contributions",
+      "status": "implemented",
+      "notes": "Recognised from labels (CT PL, CT PFML, CTPL; PFML or FMLI on a W-2 with a CT line) or picked on the W-2 screen. The excess across employers is shown with how to claim it from the Authority. Counted as state income tax on Schedule A line 5a: Rev. Rul. 2025-4 from 2025; for 2024, the line 5a instructions' \"state family leave programs\" (an interpretation for the owner to confirm).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.ctpaidleave.org/how-ct-paid-leave-works/contributions",
+        "finding": "0.5% of wages up to the Social Security wage base (Guide for Workers, October 2024; Contributions page). Two employers: each withholds up to the base, and 'the employee may apply to the CT Paid Leave Authority for a refund of the overpayment' through the Contact Us form ('Employee Overpayment Reimbursement'), with proof of year-end earnings. Maxima 843.00 / 880.50 / 922.50 on bases $168,600 / $176,100 / $184,500 (IRS Publication 15). The state return's instructions were not re-read in this pass; the earlier registry note said the return has no line for it."
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/CT.json",
+      "testAnchor": "CT.2025.paid_leave_two_employers_authority_refund",
+      "form": "W-2 box 14 (CT PL, CT PFML); refund from the CT Paid Leave Authority, not on Form CT-1040",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'ct_paid_leave',",
+      "gap": "The previous status was not_applicable: corrected, the contribution exists, two employers can over-collect and the Authority refunds it. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "CT.local_income_taxes",

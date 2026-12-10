@@ -503,6 +503,35 @@ const WA_CARES: PayrollContributionDefinition = {
   },
 };
 
+const CT_CONTRIBUTIONS = 'https://www.ctpaidleave.org/how-ct-paid-leave-works/contributions';
+const CT_WORKER_GUIDE = 'https://www.ctpaidleave.org/-/media/ctpl/english-pdfs-and-docs/employee-resource-pdfs/ctpl-employee-fact-sheet-english-rev-0523.pdf';
+
+/**
+ * Connecticut Paid Leave, read 2026-12-10 on the CT Paid Leave Authority: the Guide for Workers (updated October 2024):
+ * "Employees have contributions of 1/2 of 1% (0.5%) of their wages deducted", "up to the defined Social Security wage
+ * base"; the Contributions page: "Employers deduct 0.5% from an employee's pay"; "If an employee works for more than one
+ * employer, each employer will be required to continue remitting the contributions until the employee reaches the
+ * Social Security contribution limit with that employer. If this process results in an overpayment of contributions,
+ * the employee may apply to the CT Paid Leave Authority for a refund of the overpayment", by the Contact Us form
+ * ("Employee Overpayment Reimbursement"), with proof of year-end earnings, not for the current year.
+ */
+const CT_PAID_LEAVE: PayrollContributionDefinition = {
+  id: 'ct_paid_leave',
+  state: 'CT',
+  name: 'Connecticut Paid Leave employee contribution',
+  shortName: 'CT Paid Leave',
+  labelWithState: /^(CT|CONN|CONNECTICUT)(PL|PFL|PFML|FMLI|PFMLI|PAIDLEAVE|CTPL)$|^CTPL$|^(PFML|PL)CT$/,
+  labelWithoutState: /^(PFML|FMLI|PFMLI)$/,
+  years: {
+    2024: { employeeRate: 0.005, wageBasePerEmployer: 168600, maxPerEmployer: 843.00, sources: [CT_WORKER_GUIDE, IRS_PUBLICATION_15_2024] },
+    2025: { employeeRate: 0.005, wageBasePerEmployer: 176100, maxPerEmployer: 880.50, sources: [CT_CONTRIBUTIONS, CT_WORKER_GUIDE, IRS_PUBLICATION_15_2025] },
+    2026: { employeeRate: 0.005, wageBasePerEmployer: 184500, maxPerEmployer: 922.50, sources: [CT_CONTRIBUTIONS, IRS_PUBLICATION_15_2026] },
+  },
+  excessAcrossEmployers: 'claim_with_state_agency',
+  excessRecovery: 'The CT Paid Leave Authority refunds the overpayment, not the CT-1040: apply after the year ends through the Authority\'s Contact Us form, choosing "Employee Overpayment Reimbursement", with proof of your year-end earnings (your W-2s).',
+  federal: PFML_FEDERAL,
+};
+
 const CO_FAMLI_EMPLOYERS = 'https://famli.colorado.gov/employers';
 const CO_SB25_144 = 'https://content.leg.colorado.gov/sites/default/files/documents/2025A/bills/2025a_144_rev.pdf';
 
@@ -555,7 +584,7 @@ const MN_PAID_LEAVE: PayrollContributionDefinition = {
 };
 
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, CO_FAMLI, HI_TDI, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
+export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, CO_FAMLI, CT_PAID_LEAVE, HI_TDI, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
