@@ -268,8 +268,39 @@ const OR_PAID_LEAVE = {
         reason: 'Schedule A instructions, line 5a: mandatory contributions to state family leave programs; Rev. Rul. 2025-4: employee contributions to a state paid family and medical leave program are state income tax.',
     },
 };
+const HI_TDI_ABOUT = 'https://labor.hawaii.gov/dcd/home/about-tdi/';
+const HI_TDI_2026 = 'https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf';
+const HI_N11_INSTRUCTIONS_2025 = 'https://files.hawaii.gov/tax/forms/2025/n11ins.pdf';
+/**
+ * Hawaii Temporary Disability Insurance, read 2026-12-10 on the Disability Compensation Division's "About TDI" page:
+ * the employer may share the cost of its TDI plan with employees, but "the employee's contribution cannot exceed 0.5%
+ * of the employee's weekly wages, nor the maximum weekly deduction"; and the 2026 notice (December 10, 2025): maximum
+ * weekly wage base $1,500.21, "Maximum Weekly Deduction ... 7.50". The limit belongs to each employer's own plan, so
+ * nothing is pooled across employers. The 2024 and 2025 notices (newWBA.pdf and 2025-Max-Weekly-Wage-Base-Rev-2025.03.pdf
+ * on labor.hawaii.gov) could not be fetched, so those years have no figures here and the amount is shown unchecked.
+ * The N-11 instructions (2025) have no line for TDI. Not on the IRS Schedule A list: contributions go toward the
+ * employer's insurance premium, not a state fund.
+ */
+const HI_TDI = {
+    id: 'hi_temporary_disability_insurance',
+    state: 'HI',
+    name: 'Hawaii Temporary Disability Insurance (TDI) employee contribution',
+    shortName: 'HI TDI',
+    labelWithState: /^(HI|HAWAII)(TDI|SDI|DI|DISABILITY)$|^TDIHI$/,
+    labelWithoutState: /^(TDI|SDI)$/,
+    years: {
+        2026: { employeeRate: 0.005, wageBasePerEmployer: null, maxPerEmployer: null, maxPerWeek: 7.50, sources: [HI_TDI_2026, HI_TDI_ABOUT, HI_N11_INSTRUCTIONS_2025] },
+    },
+    excessAcrossEmployers: 'each_employer_separately',
+    excessRecovery: 'Hawaii TDI is each employer\'s own insurance plan: each may deduct up to 0.5% of the weekly wages it pays, up to the weekly maximum, and nothing is refunded for paying into more than one. The N-11 has no line for it; ask the employer about an amount over its limit.',
+    federal: {
+        treatment: 'not_state_income_tax',
+        sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025],
+        reason: 'the Schedule A line 5a list of state disability and unemployment funds does not include Hawaii, whose TDI is paid toward the employer\'s private insurance plan, not a state fund.',
+    },
+};
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, RI_TDI];
+export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, RI_TDI];
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
 // ---------------------------------------------------------------------------------------------------------------

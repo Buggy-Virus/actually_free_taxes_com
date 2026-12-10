@@ -394,11 +394,25 @@
       "id": "HI.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Temporary disability insurance (TDI) employee contribution",
-      "form": "None on Form N-11",
+      "form": "W-2 box 14 (HI TDI); no line on Form N-11",
       "authority": "https://labor.hawaii.gov/dcd/home/about-tdi/",
-      "status": "not_modeled",
-      "gap": "Employees may be charged up to 0.5% of weekly wages for TDI, capped at a weekly maximum set each year. The engine does not track TDI. It has no effect on the N-11 (not deductible and no excess-contribution credit on the return), so the impact is limited to pay-stub reconciliation.",
-      "verified": null
+      "status": "partial",
+      "gap": "The 2024 and 2025 DCD notices (https://labor.hawaii.gov/dcd/files/2019/11/newWBA.pdf and https://labor.hawaii.gov/dcd/files/2023/05/2025-Max-Weekly-Wage-Base-Rev-2025.03.pdf) could not be fetched (the site answered with a bot check, then 429 and 404): the owner must save them by hand; until then 2024 and 2025 amounts are shown without a limit check. TDI benefits received are not an input (WP-F7). Treating TDI as not deductible on Schedule A (it is not on the line 5a list and is paid toward a private plan's premium) is an interpretation for the owner to confirm.",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf",
+        "finding": "2026 maximum weekly wage base $1,500.21, maximum weekly deduction $7.50 (DCD notice of December 10, 2025). About TDI: the employee's share cannot exceed 0.5% of weekly wages nor the maximum weekly deduction; each employer's plan is its own. The 2025 N-11 instructions have no TDI line: no credit on the return."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "engineAnchor": "id: 'hi_temporary_disability_insurance',",
+      "testFile": "coverage/cases/states/HI.json",
+      "testAnchor": "HI.2026.tdi_one_employer_not_deductible",
+      "notes": "Recognised from labels (HI TDI; TDI or SDI on a W-2 with only an HI line) or picked on the W-2 screen. Shown in the HI return's notes; not added to Schedule A line 5a."
     },
     {
       "id": "HI.local_income_taxes",
