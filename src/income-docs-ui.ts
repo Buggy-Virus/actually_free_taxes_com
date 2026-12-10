@@ -603,6 +603,20 @@ export const OTHER_ADJUSTMENT_FIELDS: DocListField[] = [
 ];
 
 /** Schedule 1 lines 2a-2b (received) or 19a-19c (paid), one row per divorce or separation agreement (WP-F7). */
+/** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
+export const ADOPTION_CHILD_FIELDS: DocListField[] = [
+  { key: 'name', label: 'Child\'s name', kind: 'text' },
+  { key: 'birthYear', label: 'Year of birth', kind: 'number' },
+  { key: 'specialNeeds', label: 'U.S. child with special needs (column d)', kind: 'check', title: 'A state determined the child can\'t or shouldn\'t be returned to the parents\' home and probably won\'t be adopted without assistance.' },
+  { key: 'foreignChild', label: 'Foreign child (column e)', kind: 'check', title: 'Not a citizen or resident of the United States or its territories when the adoption effort began.' },
+  { key: 'adoptionFinalYear', label: 'Year the adoption became final (blank if not final)', kind: 'number' },
+  { key: 'qualifiedExpenses', label: 'Line 5: qualified adoption expenses (see the Form 8839 instructions for which years)', kind: 'money' },
+  { key: 'priorYearCreditAmounts', label: 'Line 3: lines 3 and 6 of the last Form 8839 filed for this child', kind: 'money' },
+  { key: 'employerBenefits', label: 'Line 22: employer adoption benefits this year (W-2 box 12 code T)', kind: 'money', title: 'With one child, leave blank to use the W-2 box 12 code T total.' },
+  { key: 'priorYearBenefits', label: 'Line 20: lines 20 and 24 of the last Form 8839 filed for this child', kind: 'money' },
+  { key: 'employerHasQualifiedProgram', label: 'Employer has a written qualified adoption assistance program', kind: 'check' },
+  { key: 'limitShare', label: 'Lines 2 and 19: your share of the maximum, if someone other than your spouse also adopted this child (blank: all)', kind: 'money' },
+];
 export const ALIMONY_FIELDS: DocListField[] = [
   { key: 'amount', label: 'Alimony for the year', kind: 'money' },
   { key: 'agreementDate', label: 'Date of the original divorce or separation agreement', kind: 'date', title: 'Alimony counts only under an agreement entered into on or before December 31, 2018.' },

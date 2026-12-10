@@ -210,14 +210,16 @@
       "form": "f1040",
       "line": "1f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input for employer adoption benefits or the Form 8839 Part III exclusion.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1f: \"Employer-provided adoption benefits from Form 8839, line 31\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+        "finding": "Form 8839 Part III (2024, 2025, 2026 forms and instructions): lines 19-31 for each child, the line 25 MAGI worksheet (line 1z with every benefit, other income, less Schedule 1 lines 11-20, 23 and 25, plus the Form 2555 exclusions), the phase-out over $252,150 / $259,190 / $265,080 by $40,000, and line 31 on Form 1040 line 1f. The special needs rule (line 21 when the employer has a qualified program) and foreign children (no exclusion until final) are applied. The Exclusion of Prior Year Benefits Worksheet for a foreign adoption final this year is not built (benefits from earlier years are not entered)."
+      },
+      "engineAnchor": "'1f': line1fAdoptionBenefits,",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8839_benefits_phaseout_line_1f"
     },
     {
       "id": "FED.f1040.1g",
@@ -1214,16 +1216,17 @@
       "form": "f1040",
       "line": "30",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const adoptionCreditRefundable = Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;",
-      "testAnchor": "2025 refundable adoption credit is $5,000",
-      "gap": "Refundable portion $0 (2024), $5,000 (2025) and $5,120 (2026) is right, but the adoption credit has no MAGI phase-out ($259,190-$299,190 for 2025, $265,080-$305,080 for 2026) and the cap is applied to the total, not per child.",
+      "engineAnchor": "refundableCredit = II['13'];",
+      "testAnchor": "FED.2025.form8839_credit_two_children_phaseout",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
-        "finding": "Rev. Proc. 2025-32 sec. 4.04: 2026 refundable amount $5,120, maximum $17,670, phase-out from MAGI $265,080 to $305,080; engine has no phase-out."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+        "finding": "Form 8839 Part II (2025 and 2026): lines 2-11b for each child, the maximum per child, the phase-out over $259,190 / $265,080 by $40,000, and line 11b up to $5,000 / $5,120 per child; line 13 to Form 1040 line 30. 2024 has no refundable part (line 30 is 0)."
+      },
+      "engineFile": "src/form8839.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.31",
@@ -4359,12 +4362,12 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const adoptionCreditRaw = Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;",
-      "gap": "Maximum $16,810 / $17,280 / $17,670 is right, but it is applied to the return instead of per child, there is no MAGI phase-out, no carryforward of the unused nonrefundable part, and no special-needs deemed-expense rule.",
+      "engineAnchor": "schedule3['6c'] = takeCredit(adoptionCreditRaw);",
+      "gap": "Built per child with the phase-out, the special needs rule and the Credit Limit Worksheet. The carryforward from earlier years is one typed amount, and the unused credit carried forward is figured as one amount; the year-by-year carryforward worksheet (five-year expiry) is not kept. The single typed amount (older entry) is still capped once per return.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
-        "finding": "Rev. Proc. 2024-40 sec. 4.04: 2025 maximum $17,280, phase-out from MAGI $259,190 to $299,190; engine has the cap but no phase-out."
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+        "finding": "Form 8839 lines 14-18 (2025, 2026; 2024 lines 12-16), the Credit Limit Worksheet and the Nonrefundable Adoption Credit Carryforward Worksheet."
       }
     },
     {

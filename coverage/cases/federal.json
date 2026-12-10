@@ -20187,6 +20187,210 @@
         "withholdingLines.line25d": 4600,
         "agiCalc.result": 45500
       }
+    },
+    {
+      "id": "FED.2024.form8839_credit_phaseout_special_needs",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8839--2024.pdf",
+      "sourceNote": "2024 Form 8839 and instructions (https://www.irs.gov/pub/irs-prior/i8839--2024.pdf, read 2026-12-10). Married filing jointly, wages 272,150 (AGI and line 7). Line 8: 272,150 - 252,150 = 20,000; line 9: 20,000 / 40,000 = 0.500. One U.S. child with special needs, adoption final in 2024, no expenses: line 5 is $16,810 (\"enter $16,810 ... even if you didn't have any qualified adoption expenses\"); line 6 16,810; line 10 8,405; line 11 8,405; line 12 8,405; line 13 carryforward 1,000; line 14 9,405. The tax on line 18 is far more, so line 16 (Schedule 3 line 6c) is 9,405. No refundable part in 2024.",
+      "covers": [
+        "FED.f1040.30",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 272150,
+            "box2": 0,
+            "box5": 272150,
+            "box6": 0
+          }
+        ],
+        "dependents": {
+          "adoptionCreditCarryforward": 1000,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "specialNeeds": true,
+              "adoptionFinalYear": 2024
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 16810,
+        "form8839.partII.12": 8405,
+        "form8839.partII.14": 9405,
+        "form8839.partII.16": 9405,
+        "creditsCalc.schedule3.6c": 9405,
+        "creditsCalc.adoptionCreditRefundable": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8839_credit_two_children_phaseout",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8839--2025.pdf",
+      "sourceNote": "2025 Form 8839 and instructions (https://www.irs.gov/pub/irs-prior/i8839--2025.pdf, read 2026-12-10). Married filing jointly, wages 279,190. Line 8: 279,190 - 259,190 = 20,000; line 9 0.500. Child 1: expenses 20,000, adoption final 2025: line 6 = 17,280 (line 2 limit), line 10 8,640, line 11a 8,640, line 11b 5,000. Child 2: U.S. child with special needs final in 2025, expenses 3,000: line 5 = 17,280, line 6 17,280, line 11a 8,640, line 11b 5,000. Line 11c 10,000; line 12 17,280; line 13 (Form 1040 line 30) 10,000; line 14 7,280; line 16 7,280; line 18 (Schedule 3 line 6c) 7,280 (the tax is more).",
+      "covers": [
+        "FED.f1040.30",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 279190,
+            "box2": 0,
+            "box5": 279190,
+            "box6": 0
+          }
+        ],
+        "dependents": {
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "qualifiedExpenses": 20000,
+              "adoptionFinalYear": 2025
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "specialNeeds": true,
+              "qualifiedExpenses": 3000,
+              "adoptionFinalYear": 2025
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.11b": 5000,
+        "form8839.children.1.partII.5": 17280,
+        "form8839.partII.11c": 10000,
+        "form8839.partII.13": 10000,
+        "form8839.partII.14": 7280,
+        "form8839.partII.18": 7280,
+        "creditsCalc.adoptionCreditRefundable": 10000,
+        "creditsCalc.schedule3.6c": 7280
+      }
+    },
+    {
+      "id": "FED.2025.form8839_benefits_phaseout_line_1f",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8839--2025.pdf",
+      "sourceNote": "2025 Form 8839 Part III and the line 25 MAGI worksheet (https://www.irs.gov/pub/irs-prior/i8839--2025.pdf, read 2026-12-10). Single, W-2 box 1 270,000, box 12 code T 10,000, one child adopted (final 2025). Line 19 17,280; line 21 17,280; line 22 10,000; line 24 10,000. Line 25: line 1z if all of line 23 were excluded (270,000) + line 23 (10,000) = 280,000. Line 26: 280,000 - 259,190 = 20,810; line 27: 20,810 / 40,000 = 0.52025, rounded to three places 0.520. Line 28: 5,200; line 29 4,800; line 30 4,800; line 31: 10,000 - 4,800 = 5,200 (Form 1040 line 1f). AGI 275,200.",
+      "covers": [
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 270000,
+            "box2": 0,
+            "box5": 270000,
+            "box6": 0,
+            "box12aCode": "T",
+            "box12aAmount": 10000
+          }
+        ],
+        "dependents": {
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "adoptionFinalYear": 2025
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.25": 280000,
+        "form8839.partIII.30": 4800,
+        "form8839.partIII.31": 5200,
+        "incomeLines.1f": 5200,
+        "agiCalc.result": 275200
+      }
+    },
+    {
+      "id": "FED.2024.form8839_benefits_no_child_entered",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8839--2024.pdf",
+      "sourceNote": "2024 Form 8839 Part III (https://www.irs.gov/pub/irs-prior/i8839--2024.pdf, read 2026-12-10): line 31 is line 23 less line 30; with no eligible child entered nothing is excluded, so all of the W-2 box 12 code T benefits (3,000) go on Form 1040 line 1f. Single, W-2 box 1 40,000: AGI 43,000.",
+      "covers": [
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box5": 40000,
+            "box6": 0,
+            "box12aCode": "T",
+            "box12aAmount": 3000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1f": 3000,
+        "agiCalc.result": 43000
+      }
+    },
+    {
+      "id": "FED.2026.form8839_benefits_over_limit_and_credit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8839.pdf",
+      "sourceNote": "2026 Form 8839 and instructions (https://www.irs.gov/pub/irs-pdf/i8839.pdf, read 2026-12-10). Single, W-2 box 1 60,000, box 12 code T 20,000, one child adopted (final 2026). Part III: line 19 17,670; line 22 20,000; line 24 17,670; line 25 80,000 (under 265,080, so line 28 is 0); line 30 17,670; line 31 2,330 (Form 1040 line 1f); AGI 62,330. Part II: qualified expenses not reimbursed 5,000; line 6 5,000; line 7 62,330 (no phase-out); line 11a 5,000; line 11b 5,000 (under $5,120); line 13 (Form 1040 line 30) 5,000; line 14 0.",
+      "covers": [
+        "FED.f1040.1f",
+        "FED.f1040.30"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 0,
+            "box5": 60000,
+            "box6": 0,
+            "box12aCode": "T",
+            "box12aAmount": 20000
+          }
+        ],
+        "dependents": {
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "adoptionFinalYear": 2026,
+              "qualifiedExpenses": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.31": 2330,
+        "incomeLines.1f": 2330,
+        "agiCalc.result": 62330,
+        "form8839.partII.13": 5000,
+        "form8839.partII.14": 0,
+        "creditsCalc.adoptionCreditRefundable": 5000,
+        "form8839.children.0.partIII.24": 17670
+      }
     }
   ]
 }

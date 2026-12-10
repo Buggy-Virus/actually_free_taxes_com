@@ -1237,10 +1237,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8839",
       "status": "partial",
-      "engineAnchor": "const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));",
+      "engineAnchor": "export function computeForm8839(input: {",
       "testAnchor": "2025 refundable adoption credit is $5,000",
-      "gap": "Max ($16,810/$17,280/$17,670) and 2025+ refundable portion ($5,000/$5,120) are applied once per return; both are per eligible child. MAGI phase-out (2025: $259,190-$299,190) not applied. No special-needs full-credit rule, no expense timing rules, no carryforward of unused nonrefundable credit, no exclusion of employer benefits (W-2 box 12 code T, Part III).",
-      "verified": null
+      "gap": "Parts II and III built per child. Missing: the year-by-year carryforward worksheet, the Exclusion of Prior Year Benefits Worksheet for foreign adoptions, and the rules for which year each expense is counted (the filer enters the line 5 amount).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+        "finding": "Form 8839 and instructions 2024, 2025 and 2026."
+      },
+      "engineFile": "src/form8839.ts"
     },
     {
       "id": "FED.f5695.residential_energy",

@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4616,6 +4616,7 @@ class TaxApp {
     ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
     ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
     ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
+    ensure('cred-adoption', (Number(this.state.dependents?.adoptionCredit) || 0) > 0 || (this.state.dependents?.adoptionChildren || []).length > 0 || (Number(this.state.dependents?.adoptionCreditCarryforward) || 0) > 0);
     ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.otherFormsWithholding) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
 
     ensure('itemized-medical', (Number(this.state.itemizedDeductions?.medicalExpenses) || 0) > 0);
@@ -4880,6 +4881,7 @@ class TaxApp {
         case 'input-s1a-car-loan': return Number(this.state.additionalDeductions?.carLoanInterest) || 0;
         case 'input-s1a-seniors': return Number(this.state.additionalDeductions?.seniorCount) || 0;
         case 'input-adoption-credit': return Number(this.state.dependents?.adoptionCredit) || 0;
+        case 'input-adoption-carryforward': return Number(this.state.dependents?.adoptionCreditCarryforward) || 0;
         case 'input-ptc-credit': return Number(this.state.dependents?.premiumTaxCredit) || 0;
         case 'input-elderly-credit': return Number(this.state.dependents?.elderlyDisabledCredit) || 0;
         case 'input-household-tax': return Number(this.state.dependents?.householdEmploymentTax) || 0;
@@ -4920,6 +4922,14 @@ class TaxApp {
       inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
         ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []) as unknown as Record<string, unknown>[], FORM_1098_FIELDS, '+ Add Form 1098')}
         <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
+    } else if (entry.key === 'cred-adoption') {
+      const rows = this.state.dependents.adoptionChildren || [];
+      const f = calculateTaxes(this.state).form8839;
+      const late = this.state.year >= 2025;
+      inputsHtml = `${rows.length ? '' : numBox(entry.inputIds[0], 'Adoption credit as one amount (older entry; capped once for the return, with no income limit; enter each child below instead)')}
+        ${renderDocList('adoptionchild', 'Adopted children (Form 8839)', rows as unknown as Record<string, unknown>[], ADOPTION_CHILD_FIELDS, '+ Add child')}
+        ${numBox('input-adoption-carryforward', `Adoption credit carried forward from earlier years (line ${late ? '15' : '13'})`)}
+        <div class="w2-extra-hint">${f ? `Credit before the tax limit ${formatCurrency(f.nonrefundableBeforeLimit)}${late ? `, refundable (Form 1040 line 30) ${formatCurrency(f.refundableCredit)}` : ''}, nonrefundable (Schedule 3 line 6c) ${formatCurrency(f.partII[late ? '18' : '16'] || 0)}, carried forward ${formatCurrency(f.partII.carryforwardToNextYear || 0)}. Taxable employer benefits (Form 1040 line 1f) ${formatCurrency(f.taxableBenefits)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}` : 'Each child is limited to the maximum, and the credit and the benefits exclusion phase out above the income limit (Form 8839 lines 7-9 and 25-27).'}</div>`;
     } else if (entry.key === 'cred-clean-energy') {
       const s3 = calculateTaxes(this.state).creditsCalc.schedule3;
       inputsHtml = `${numBox('input-residential-energy-credit', 'Form 5695 Part I residential clean energy credit (Schedule 3 line 5a)')}
@@ -5348,6 +5358,9 @@ class TaxApp {
     bindNum('input-qbi-loss-carryforward', v => this.state.otherIncome.qbiLossCarryforward = v);
     bindNum('input-reit-loss-carryforward', v => this.state.otherIncome.reitPtpLossCarryforward = v);
     bindNum('input-adoption-credit', v => this.state.dependents.adoptionCredit = v);
+    bindNum('input-adoption-carryforward', v => this.state.dependents.adoptionCreditCarryforward = v);
+    bindDocList('adoptionchild', () => (this.state.dependents.adoptionChildren ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
     bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
     bindNum('input-household-tax', v => this.state.dependents.householdEmploymentTax = v);
@@ -5461,7 +5474,7 @@ class TaxApp {
       case 's1a-overtime': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedOvertime = 0; break;
       case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
       case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
-      case 'cred-adoption': this.state.dependents.adoptionCredit = 0; break;
+      case 'cred-adoption': this.state.dependents.adoptionCredit = 0; this.state.dependents.adoptionChildren = []; this.state.dependents.adoptionCreditCarryforward = 0; break;
       case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; break;
       case 'cred-elderly-sched-r': this.state.dependents.elderlyDisabledCredit = 0; break;
       case 'sched-h-household': this.state.dependents.householdEmploymentTax = 0; break;

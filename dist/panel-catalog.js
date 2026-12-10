@@ -563,11 +563,11 @@ export const PANEL_CATALOG = [
         key: 'cred-adoption',
         section: 'credits',
         title: 'Adoption Credit',
-        officialTitle: 'Form 8839 • Schedule 3 Line 6c',
-        shortExplanation: 'Qualified adoption expenses credit up to $16,810 (2024) / $17,280 (2025) / $17,670 (2026); up to $5,000 refundable from 2025.',
+        officialTitle: 'Form 8839 • Form 1040 Lines 1f and 30 • Schedule 3 Line 6c',
+        shortExplanation: 'Adoption credit and employer adoption benefits for each child, up to $16,810 (2024) / $17,280 (2025) / $17,670 (2026); up to $5,000 ($5,120 in 2026) of the credit is refundable from 2025.',
         ratingKey: 'credits-children',
         size: 'sm',
-        inputIds: ['input-adoption-credit']
+        inputIds: ['input-adoption-credit', 'input-adoption-carryforward']
     },
     {
         key: 'cred-ptc-8962',

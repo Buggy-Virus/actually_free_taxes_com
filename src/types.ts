@@ -386,6 +386,34 @@ export type IncomeSourceType =
   | 'W-2G'
   | 'Other';
 
+/** Form 8839 Part I, one eligible child (under 18, or unable to care for themselves). WP-F7. */
+export interface AdoptionChild {
+  id: number;
+  name?: string;
+  birthYear?: number;
+  /** Column (d): a U.S. child with special needs. */
+  specialNeeds?: boolean;
+  /** Column (e): not a U.S. citizen or resident when the adoption effort began. */
+  foreignChild?: boolean;
+  /** Column (g): the year the adoption became final (empty: not final yet). */
+  adoptionFinalYear?: number;
+  /**
+   * Lines 2 and 19: the filer's share of the maximum per child when another person (other than a spouse filing jointly)
+   * also paid expenses or received benefits for the same child. Empty: the whole maximum.
+   */
+  limitShare?: number;
+  /** Line 3: the amounts on lines 3 and 6 of the last Form 8839 filed for this child. */
+  priorYearCreditAmounts?: number;
+  /** Line 5: qualified adoption expenses for this year's credit (paid in the years the instructions say). */
+  qualifiedExpenses?: number;
+  /** Line 20: the amounts on lines 20 and 24 of the last Form 8839 filed for this child. */
+  priorYearBenefits?: number;
+  /** Line 22: employer-provided adoption benefits received this year for this child (W-2 box 12 code T). */
+  employerBenefits?: number;
+  /** Line 24: the employer has a written qualified adoption assistance program (the special needs rule). */
+  employerHasQualifiedProgram?: boolean;
+}
+
 export interface IncomeSource {
   id: number;
   type: IncomeSourceType;
@@ -955,6 +983,13 @@ export interface Dependents {
   /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
   residentialCleanEnergyCredit?: number;
   adoptionCredit?: number; // Form 8839 Adoption Credit
+  /**
+   * Form 8839 Part I, one row for each eligible child (WP-F7). When present, Form 8839 Parts II and III are figured
+   * from these rows and `adoptionCredit` is not used.
+   */
+  adoptionChildren?: AdoptionChild[];
+  /** Form 8839 line 15 (2024: line 13): the adoption credit carried forward from earlier years. */
+  adoptionCreditCarryforward?: number;
   premiumTaxCredit?: number; // Form 8962 Net Premium Tax Credit (Refundable)
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
@@ -1856,6 +1891,8 @@ export interface TaxCalculationSummary {
   form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */
+  form8839?: import('./form8839.js').Form8839Result;
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
   withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
