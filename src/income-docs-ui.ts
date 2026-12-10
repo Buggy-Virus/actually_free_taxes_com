@@ -5,6 +5,7 @@
  */
 import { IncomeSource, IncomeSourceType, W2Box14Item, W2Box14Kind, W2Data } from './types.js';
 import { W2_BOX12_CODES, w2Box12Entries } from './income-docs.js';
+import { payrollContributionChoices, recognizePayrollContributionLabel, w2StatesOf } from './state-rules/payroll-contributions.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 /** HTML-escape a value for an attribute or text. */
@@ -16,10 +17,37 @@ const BOX14_KINDS: [W2Box14Kind, string][] = [
   ['rrta_tier1', 'Railroad: Tier 1 RRTA tax'],
   ['rrta_medicare', 'Railroad: Medicare tax on RRTA compensation'],
   ['rrta_additional_medicare', 'Railroad: Additional Medicare Tax withheld on RRTA compensation'],
-  ['state_benefit_fund', 'State disability or family leave contribution (e.g. CA SDI)'],
+  ['state_benefit_fund', 'State payroll contribution: disability, family leave or unemployment (e.g. CA SDI, NJ FLI)'],
   ['qualified_overtime', 'Qualified overtime compensation (2025)'],
   ['qualified_tips', 'Qualified tips (2025)'],
 ];
+
+/**
+ * WP-P1: which state payroll contribution a 'state_benefit_fund' amount is. The first choice follows the label (shown
+ * when the label is one the app recognises for the W-2's states); "Not listed" leaves the amount with no effect.
+ */
+function renderBox14ContributionChoice(w2: W2Data, it: W2Box14Item, i: number): string {
+  const fromLabel = recognizePayrollContributionLabel(it.label, w2StatesOf(w2, ''));
+  const chosen = it.payrollContribution || '';
+  const choices = payrollContributionChoices();
+  const labelName = fromLabel ? (choices.find(([id]) => id === fromLabel) || [fromLabel, fromLabel])[1] : '';
+  return `<select class="w2-input" style="max-width:320px" title="Which state contribution this is" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="payrollContribution">
+        <option value="" ${chosen ? '' : 'selected'}>${esc(fromLabel ? `From the label: ${labelName}` : 'Not listed (no effect)')}</option>
+        ${choices.map(([id, label]) => `<option value="${id}" ${chosen === id ? 'selected' : ''}>${esc(label)}</option>`).join('')}
+      </select>`;
+}
+
+/**
+ * WP-P1: when a box 14 label is one states and payroll providers print for a contribution of one of the W-2's states
+ * ("CASDI", "NJ FLI", "UI/WF/SWF"), an amount still marked "Other" becomes a state payroll contribution. Returns true
+ * when the kind changed. A label the app does not recognise stays as typed and has no effect.
+ */
+export function markRecognizedBox14Contribution(w2: W2Data, item: W2Box14Item): boolean {
+  if (item.kind && item.kind !== 'other') return false;
+  if (!recognizePayrollContributionLabel(item.label, w2StatesOf(w2, ''))) return false;
+  item.kind = 'state_benefit_fund';
+  return true;
+}
 
 /** The box 14 amounts editor and a line on what each box 12 code entered does, shown under a W-2. */
 export function renderW2Box14Items(w2: W2Data): string {
@@ -31,13 +59,14 @@ export function renderW2Box14Items(w2: W2Data): string {
       <select class="w2-input" style="max-width:320px" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="kind">
         ${BOX14_KINDS.map(([k, label]) => `<option value="${k}" ${(it.kind || 'other') === k ? 'selected' : ''}>${esc(label)}</option>`).join('')}
       </select>
+      ${it.kind === 'state_benefit_fund' ? renderBox14ContributionChoice(w2, it, i) : ''}
       <button type="button" class="btn btn-sm" data-box14-remove="${w2.id}" data-box14-index="${i}" title="Remove">✕</button>
     </div>`).join('');
   const codes = w2Box12Entries(w2).map(e => `${esc(e.code)}: ${esc(W2_BOX12_CODES[e.code] || 'code not recognized; check the W-2 instructions')}`);
   return `
     <div class="w2-extra-section" id="w2-${w2.id}-extras">
       <div class="w2-extra-title">Box 14 amounts that matter for the return</div>
-      ${rows || '<div class="w2-extra-hint">None entered. Add railroad (RRTA) amounts or state disability contributions shown in box 14.</div>'}
+      ${rows || '<div class="w2-extra-hint">None entered. Add railroad (RRTA) amounts, or state contributions shown in box 14 (disability, family leave, unemployment: CA SDI, NJ UI/WF/SWF, DI and FLI, NY PFL, RI TDI, ...).</div>'}
       <button type="button" class="btn btn-outline btn-sm" data-box14-add="${w2.id}">+ Add box 14 amount</button>
       ${codes.length ? `<div class="w2-extra-hint">Box 12: ${codes.join('; ')}.</div>` : ''}
     </div>`;
@@ -52,8 +81,16 @@ export function bindW2Box14Items(w2: W2Data, onChange: () => void, rerender: () 
       if (!item) return;
       if (field === 'amount') item.amount = Number(el.value) || 0;
       else if (field === 'kind') item.kind = el.value as W2Box14Kind;
+      else if (field === 'payrollContribution') item.payrollContribution = (el.value || undefined) as W2Box14Item['payrollContribution'];
       else item.label = el.value;
       onChange();
+      // A new kind shows or hides the contribution choice.
+      if (field === 'kind') rerender();
+    });
+    // A finished label the app recognises marks the amount as a state payroll contribution (WP-P1).
+    if (field === 'label') el.addEventListener('change', () => {
+      const item = (w2.box14Items || [])[i];
+      if (item && markRecognizedBox14Contribution(w2, item)) { rerender(); onChange(); }
     });
   });
   document.querySelectorAll<HTMLButtonElement>(`[data-box14-add="${w2.id}"]`).forEach(btn => {

@@ -1,0 +1,239 @@
+/** IRS sources for the federal treatment. */
+const IRS_SCHEDULE_A_2024 = 'https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf';
+const IRS_SCHEDULE_A_2025 = 'https://www.irs.gov/pub/irs-pdf/i1040sca.pdf';
+const IRS_REV_RUL_2025_4 = 'https://www.irs.gov/pub/irs-drop/rr-25-04.pdf';
+/** The most weekly paydays a calendar year can hold: a weekly limit times this is the yearly limit checked. */
+export const MAX_WEEKLY_PAYDAYS_IN_YEAR = 53;
+// ---------------------------------------------------------------------------------------------------------------
+// The contributions.
+// ---------------------------------------------------------------------------------------------------------------
+const EDD_RATES = 'https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/';
+const FTB_540_BOOKLET_2025 = 'https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf';
+const FTB_540_BOOKLET_2024 = 'https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf';
+/**
+ * California State Disability Insurance (SDI, with Paid Family Leave), read 2026-12-10 on the EDD "Rates and
+ * Withholding" page: "The SDI withholding rate for 2024 is 1.1 percent", 1.2 percent for 2025, 1.3 percent for 2026,
+ * and "Effective January 1, 2024, Senate Bill 951 removes the taxable wage limit and maximum withholdings for each
+ * employee subject to SDI contributions". The 2024 and 2025 Form 540 booklets ("What's New", State Disability
+ * Insurance): "the excess SDI (or VPDI) withheld line has been removed from the personal income tax return by updating
+ * the line as 'reserved for future use'". So there is no excess across employers; an amount withheld in error is the
+ * employer's to refund.
+ */
+const CA_SDI = {
+    id: 'ca_state_disability_insurance',
+    state: 'CA',
+    name: 'California State Disability Insurance (SDI), including Paid Family Leave',
+    shortName: 'CA SDI',
+    labelWithState: /^(CA|CALIF|CALIFORNIA)(SDI|VPDI|DI|PFL|SDIPFL|SDIVPDI|DISABILITY|STATEDISABILITY|STATEDISABILITYINSURANCE)$|^(SDI|VPDI)CA$|^VPDI$/,
+    labelWithoutState: /^(SDI|DI|STATEDISABILITY|STATEDISABILITYINSURANCE)$/,
+    years: {
+        2024: { employeeRate: 0.011, wageBasePerEmployer: null, maxPerEmployer: null, sources: [EDD_RATES, FTB_540_BOOKLET_2024] },
+        2025: { employeeRate: 0.012, wageBasePerEmployer: null, maxPerEmployer: null, sources: [EDD_RATES, FTB_540_BOOKLET_2025] },
+        2026: { employeeRate: 0.013, wageBasePerEmployer: null, maxPerEmployer: null, sources: [EDD_RATES] },
+    },
+    excessAcrossEmployers: 'no_maximum',
+    excessRecovery: 'California has no SDI wage limit or maximum from 2024, and Form 540 no longer has an excess SDI line ("reserved for future use"): nothing is refunded on the return. An amount withheld in error is refunded by the employer.',
+    federal: {
+        treatment: 'state_income_tax',
+        sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025],
+        reason: 'Schedule A instructions, line 5a: mandatory contributions to the California Nonoccupational Disability Benefit Fund and to the California Paid Family Leave program.',
+    },
+};
+/** Every contribution the app knows, in state order. */
+export const PAYROLL_CONTRIBUTIONS = [CA_SDI];
+// ---------------------------------------------------------------------------------------------------------------
+// Recognising box 14 and box 20 labels.
+// ---------------------------------------------------------------------------------------------------------------
+/** A label in upper case with everything but letters and digits removed ("NJ UI/WF/SWF" is "NJUIWFSWF"). */
+export function normalizedPayrollLabel(label) {
+    return String(label || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+/** The two-letter states of a W-2's state lines (boxes 15), or the resident state when the W-2 has none. */
+export function w2StatesOf(w, residentState) {
+    const states = (w.states || []).map(s => String(s.state || '').toUpperCase().trim()).filter(Boolean);
+    return states.length ? Array.from(new Set(states)) : [String(residentState || '').toUpperCase().trim()].filter(Boolean);
+}
+/**
+ * The contribution a label names: one whose label with its state matches (when several do, the one whose state is on
+ * the W-2), or else the only one whose label without a state matches and whose state is on the W-2. Null when the label
+ * names none, or could name more than one.
+ */
+export function recognizePayrollContributionLabel(label, w2States, definitions = PAYROLL_CONTRIBUTIONS) {
+    const n = normalizedPayrollLabel(label);
+    if (!n)
+        return null;
+    const withState = definitions.filter(d => d.labelWithState.test(n));
+    if (withState.length === 1)
+        return withState[0].id;
+    if (withState.length > 1) {
+        const onW2 = withState.filter(d => w2States.includes(d.state));
+        return onW2.length === 1 ? onW2[0].id : null;
+    }
+    const withoutState = definitions.filter(d => d.labelWithoutState && d.labelWithoutState.test(n) && w2States.includes(d.state));
+    return withoutState.length === 1 ? withoutState[0].id : null;
+}
+/**
+ * The contribution a box 14 amount is: the one picked for a 'state_benefit_fund' amount, or else the one its label
+ * names. An amount with no kind (saved before box 14 kinds existed, or imported) is read by its label too. Any other
+ * kind ('other', railroad, overtime, tips) is never a contribution.
+ */
+export function box14ItemPayrollContribution(item, w2States, definitions = PAYROLL_CONTRIBUTIONS) {
+    if (item.kind && item.kind !== 'state_benefit_fund')
+        return null;
+    if (item.kind === 'state_benefit_fund' && item.payrollContribution && definitions.some(d => d.id === item.payrollContribution))
+        return item.payrollContribution;
+    return recognizePayrollContributionLabel(item.label, w2States, definitions);
+}
+const cents = (n) => Math.round(n * 100) / 100;
+const money = (n) => `$${cents(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const percent = (rate) => `${Math.round(rate * 1000000) / 10000}%`;
+/** The yearly maximum one employer may withhold: the published one, or a weekly limit times 53 paydays. */
+export function yearlyMaximumPerEmployer(rules) {
+    if (!rules)
+        return null;
+    if (rules.maxPerEmployer !== null)
+        return rules.maxPerEmployer;
+    return rules.maxPerWeek !== undefined ? cents(rules.maxPerWeek * MAX_WEEKLY_PAYDAYS_IN_YEAR) : null;
+}
+/** The employer a W-2 is from: its EIN (digits only), else its name, else the W-2 itself. */
+function employerKeyOf(w, index) {
+    const ein = String(w.ein || '').replace(/\D/g, '');
+    if (ein)
+        return `ein:${ein}`;
+    const name = String(w.employer || '').trim().toLowerCase();
+    return name ? `name:${name}` : `w2:${w.id ?? index}`;
+}
+/**
+ * The contributions on the W-2s of the year, per person and contribution, with the excess across employers and the
+ * Schedule A line 5a amounts. `definitions` is the table of contributions (a test passes a made-up one).
+ */
+export function computePayrollContributions(year, w2s, residentState, definitions = PAYROLL_CONTRIBUTIONS) {
+    const byId = new Map(definitions.map(d => [d.id, d]));
+    const amounts = [];
+    const notesByState = {};
+    const note = (state, text) => { (notesByState[state] ?? (notesByState[state] = [])).push(text); };
+    let scheduleALine5aAddition = 0;
+    let scheduleALine5aRemoval = 0;
+    (w2s || []).forEach((w, w2Index) => {
+        const person = w.owner === 'spouse' ? 'spouse' : 'taxpayer';
+        const states = w2StatesOf(w, residentState);
+        const employerKey = employerKeyOf(w, w2Index);
+        const employerName = String(w.employer || '').trim() || `W-2 ${w2Index + 1}`;
+        // Box 19 amounts whose box 20 names a contribution.
+        const inBox19 = new Set();
+        (w.states || []).forEach((s, lineIndex) => {
+            const amount = Math.max(0, Number(s.localTaxWithheld) || 0);
+            if (!amount || !s.localityName)
+                return;
+            const lineState = String(s.state || residentState || '').toUpperCase().trim();
+            const id = recognizePayrollContributionLabel(s.localityName, [lineState], definitions);
+            if (!id)
+                return;
+            const def = byId.get(id);
+            inBox19.add(id);
+            amounts.push({ contribution: id, state: def.state, person, w2Index, employerKey, employerName, amount: cents(amount), reportedIn: 'box19', sourceId: `w2-${w.id ?? w2Index}-state-${s.id ?? lineIndex}-box19` });
+            if (def.federal.treatment !== 'state_income_tax') {
+                scheduleALine5aRemoval += amount;
+                note(def.state, `${employerName}: the ${money(amount)} in box 19 is ${def.shortName} (box 20 "${s.localityName}"), which is not state income tax for federal Schedule A, so it is left out of line 5a. ${def.federal.reason}`);
+            }
+        });
+        (w.box14Items || []).forEach((item, itemIndex) => {
+            const amount = Math.max(0, Number(item.amount) || 0);
+            if (!amount)
+                return;
+            const id = box14ItemPayrollContribution(item, states, definitions);
+            if (!id) {
+                if (item.kind === 'state_benefit_fund') {
+                    states.forEach(st => note(st, `${employerName}: box 14 "${item.label}" (${money(amount)}) is marked as a state contribution, but the app cannot tell which one. Pick it from the list under the W-2; until then it has no effect.`));
+                }
+                return;
+            }
+            const def = byId.get(id);
+            if (inBox19.has(id)) {
+                const box19 = amounts.filter(a => a.w2Index === w2Index && a.contribution === id && a.reportedIn === 'box19').reduce((t, a) => t + a.amount, 0);
+                note(def.state, `${employerName}: ${def.shortName} is in both box 14 (${money(amount)}) and box 19 (${money(box19)}); it is counted once, from box 19.`);
+                return;
+            }
+            amounts.push({ contribution: id, state: def.state, person, w2Index, employerKey, employerName, amount: cents(amount), reportedIn: 'box14', sourceId: `w2-${w.id ?? w2Index}-box14-${itemIndex}` });
+            if (def.federal.treatment === 'state_income_tax')
+                scheduleALine5aAddition += amount;
+        });
+    });
+    // Per person and contribution.
+    const people = [];
+    const groups = new Map();
+    amounts.forEach(a => {
+        const key = `${a.contribution}-${a.person}`;
+        if (!groups.has(key))
+            groups.set(key, []);
+        groups.get(key).push(a);
+    });
+    groups.forEach((list, id) => {
+        const def = byId.get(list[0].contribution);
+        const person = list[0].person;
+        const rules = def.years[year];
+        const maximum = yearlyMaximumPerEmployer(rules);
+        const whose = person === 'spouse' ? 'Your spouse\'s' : 'Your';
+        const employers = [];
+        list.forEach(a => {
+            let e = employers.find(x => x.employerKey === a.employerKey);
+            if (!e) {
+                e = { employerKey: a.employerKey, employerName: a.employerName, amount: 0, amountUpToMaximum: 0, overMaximum: 0, sourceIds: [] };
+                employers.push(e);
+            }
+            e.amount = cents(e.amount + a.amount);
+            e.sourceIds.push(a.sourceId);
+        });
+        employers.forEach(e => {
+            e.amountUpToMaximum = maximum === null ? e.amount : Math.min(e.amount, maximum);
+            e.overMaximum = cents(e.amount - e.amountUpToMaximum);
+        });
+        const total = cents(employers.reduce((t, e) => t + e.amount, 0));
+        const totalUpToEachEmployersMaximum = cents(employers.reduce((t, e) => t + e.amountUpToMaximum, 0));
+        const overWithheldBySingleEmployers = cents(employers.reduce((t, e) => t + e.overMaximum, 0));
+        const notes = [];
+        if (!rules) {
+            notes.push(`${whose} ${def.shortName}: the app has no ${def.name} figures for ${year}, so the amount withheld (${money(total)}) is not checked against a maximum.`);
+        }
+        else {
+            const base = rules.wageBasePerEmployer === null ? 'on all wages' : `on wages up to ${money(rules.wageBasePerEmployer)} per employer`;
+            const limit = maximum === null ? 'no yearly maximum'
+                : rules.maxPerEmployer !== null ? `a yearly maximum of ${money(maximum)} per employer`
+                    : `a weekly maximum of ${money(rules.maxPerWeek || 0)} per employer`;
+            notes.push(`${whose} ${def.shortName} withheld: ${money(total)} (${year}: ${percent(rules.employeeRate)} ${base}, ${limit}).`);
+            if (rules.carriedFrom)
+                notes.push(`${def.shortName}: the ${year} figures are not published yet; the ${rules.carriedFrom} figures are used.`);
+        }
+        employers.filter(e => e.overMaximum > 0).forEach(e => {
+            notes.push(`${e.employerName} withheld ${money(e.amount)} of ${def.shortName}, more than the ${year} maximum of ${money(maximum || 0)}. The ${money(e.overMaximum)} over the maximum was withheld in error and is refunded by that employer, not on any return: ask the employer.`);
+        });
+        let excessAcrossEmployers = 0;
+        if (maximum !== null && employers.length >= 2 && totalUpToEachEmployersMaximum > maximum) {
+            const excess = cents(totalUpToEachEmployersMaximum - maximum);
+            if (def.excessAcrossEmployers === 'each_employer_separately') {
+                notes.push(`${def.shortName}: your employers together withheld ${money(totalUpToEachEmployersMaximum)}, more than one employer's maximum of ${money(maximum)}, but the maximum applies to each employer separately, so nothing is refunded. ${def.excessRecovery}`);
+            }
+            else if (def.minimumClaim !== undefined && excess < def.minimumClaim) {
+                notes.push(`${def.shortName}: your employers together withheld ${money(excess)} over the ${year} maximum of ${money(maximum)}, less than the ${money(def.minimumClaim)} the claim needs, so nothing is claimed.`);
+            }
+            else {
+                excessAcrossEmployers = excess;
+                notes.push(`${def.shortName}: your ${employers.length} employers together withheld ${money(totalUpToEachEmployersMaximum)} (each counted up to the maximum), ${money(excess)} more than the ${year} maximum of ${money(maximum)}. ${def.excessRecovery}`);
+            }
+        }
+        notes.push(def.federal.treatment === 'state_income_tax'
+            ? `Federal: ${def.shortName} is state income tax on Schedule A line 5a if you itemize (${def.federal.reason})`
+            : `Federal: ${def.shortName} is not deductible on Schedule A (${def.federal.reason})`);
+        notes.forEach(n => note(def.state, n));
+        people.push({ id, contribution: def.id, state: def.state, person, shortName: def.shortName, total, employers, employerCount: employers.length, maximum, totalUpToEachEmployersMaximum, overWithheldBySingleEmployers, excessAcrossEmployers, notes });
+    });
+    return { year, amounts, people, scheduleALine5aAddition: cents(scheduleALine5aAddition), scheduleALine5aRemoval: cents(scheduleALine5aRemoval), notesByState };
+}
+/** The people's results for one contribution (both spouses on a joint return). */
+export function payrollContributionPeople(result, id) {
+    return (result?.people || []).filter(p => p.contribution === id);
+}
+/** The choices the W-2 screen offers for a 'state_benefit_fund' box 14 amount. */
+export function payrollContributionChoices(definitions = PAYROLL_CONTRIBUTIONS) {
+    return definitions.map(d => [d.id, `${d.state}: ${d.name}`]);
+}

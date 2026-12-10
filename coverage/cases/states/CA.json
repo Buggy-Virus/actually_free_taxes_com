@@ -3442,6 +3442,217 @@
         "stateReturnsCalc.CA.totalTax": 1434,
         "stateReturnsCalc.CA.refund": 66
       }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.sdi_one_employer_box14_schedule_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+      "sourceNote": "EDD Rates and Withholding, 2025: 'The SDI withholding rate for 2025 is 1.2 percent', no taxable wage limit from 2024. SDI = 1.2% x 100,000 = 1,200, shown in box 14 as 'CASDI' (no kind entered: recognised from the label and the W-2's CA line). No maximum, so no excess. Federal Schedule A line 5a (2025 instructions: mandatory contributions to the California Nonoccupational Disability Benefit Fund and the California Paid Family Leave program) = box 17 5,000 + SDI 1,200 = 6,200.",
+      "covers": [
+        "CA.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "11-1111111",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "CASDI",
+                "amount": 1200
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 100000,
+                "stateTaxWithheld": 5000,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.total": 1200,
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.excessAcrossEmployers": 0,
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.overWithheldBySingleEmployers": 0,
+        "itemizedCalc.scheduleALines.5a": 6200
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.sdi_two_employers_no_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+      "sourceNote": "EDD Rates and Withholding, 2024: 1.1 percent; 'Effective January 1, 2024, Senate Bill 951 removes the taxable wage limit and maximum withholdings'. 2024 Form 540 booklet, What's New: the excess SDI (or VPDI) line is 'reserved for future use'. Two employers: 1.1% x 120,000 = 1,320 and 1.1% x 80,000 = 880, total 2,200, nothing in excess (no maximum, no line on the return). Schedule A line 5a = 6,000 + 4,000 + 2,200 = 12,200.",
+      "covers": [
+        "CA.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "11-1111111",
+            "box1": 120000,
+            "box14Items": [
+              {
+                "label": "SDI",
+                "amount": 1320,
+                "kind": "state_benefit_fund",
+                "payrollContribution": "ca_state_disability_insurance"
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 120000,
+                "stateTaxWithheld": 6000,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "22-2222222",
+            "box1": 80000,
+            "box14Items": [
+              {
+                "label": "CA SDI",
+                "amount": 880,
+                "kind": "state_benefit_fund"
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 80000,
+                "stateTaxWithheld": 4000,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.total": 2200,
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.employerCount": 2,
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.excessAcrossEmployers": 0,
+        "itemizedCalc.scheduleALines.5a": 12200,
+        "stateReturnsCalc.CA.totalPayments": 10000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.sdi_box14_and_box19_counted_once",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+      "sourceNote": "EDD Rates and Withholding, 2026: 'The SDI withholding rate for 2026 is 1.3 percent'. SDI 1.3% x 90,000 = 1,170, printed both in box 14 ('SDI') and in box 19 with box 20 'CASDI'. Box 19 is already in Schedule A line 5a, so the box 14 amount is not added again: line 5a = box 17 3,000 + box 19 1,170 = 4,170.",
+      "covers": [
+        "CA.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "11-1111111",
+            "box1": 90000,
+            "box14Items": [
+              {
+                "label": "SDI",
+                "amount": 1170
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 3000,
+                "localTaxWithheld": 1170,
+                "localityName": "CASDI"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ca_state_disability_insurance-taxpayer.total": 1170,
+        "itemizedCalc.scheduleALines.5a": 4170
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.box14_not_a_contribution_no_effect",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+      "sourceNote": "A box 14 label the app does not recognise ('UNION DUES', kind Other) and an SDI amount the user marked 'Other' have no effect: Schedule A line 5a is box 17 alone, 5,000.",
+      "covers": [
+        "CA.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "11-1111111",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "UNION DUES",
+                "amount": 500,
+                "kind": "other"
+              },
+              {
+                "label": "CASDI",
+                "amount": 1200,
+                "kind": "other"
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 100000,
+                "stateTaxWithheld": 5000,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.5a": 5000
+      }
     }
   ]
 }

@@ -479,12 +479,26 @@
     {
       "id": "CA.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "State Disability Insurance (SDI/PFL) withholding and excess SDI credit",
-      "form": "Form 540, line 74 (excess SDI or VPDI)",
-      "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
-      "status": "not_modeled",
-      "gap": "Employee SDI (no wage cap since 2024; rate 1.1% for 2024, 1.2% for 2025, 1.3% for 2026, not verified here) is not tracked and the line 74 excess SDI/VPDI credit is not computed. With the cap removed, excess SDI mostly arises only from employer over-withholding or VPDI plans.",
-      "verified": null
+      "title": "State Disability Insurance (SDI, with Paid Family Leave) withheld from wages",
+      "form": "W-2 box 14 (or box 19 with box 20 CASDI); no line on Form 540 from 2024",
+      "authority": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+      "status": "implemented",
+      "gap": "Disability and Paid Family Leave benefits received are not an input: PFL benefits are taxable federally (Rev. Rul. 2025-4 holding 3 for state family leave benefits) and excluded by California; disability benefits are taxable federally only as far as Rev. Rul. 2025-4 and earlier rulings say. Needs a Form 1099-G benefit input (WP-F7). The amount is not checked against 1.x% of wages (SDI wages differ from box 16).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/",
+        "finding": "SDI withholding rate 1.1% (2024), 1.2% (2025), 1.3% (2026); 'Effective January 1, 2024, Senate Bill 951 removes the taxable wage limit and maximum withholdings for each employee subject to SDI contributions.' The 2024 and 2025 Form 540 booklets (What's New) say the excess SDI (or VPDI) line was removed and is 'reserved for future use'."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "engineAnchor": "id: 'ca_state_disability_insurance',",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2024.sdi_two_employers_no_maximum",
+      "notes": "Recognised from box 14 or box 20 labels (CASDI, CA SDI, VPDI; SDI or DI on a W-2 with a CA line) or picked on the W-2 screen. With no maximum there is no excess across employers and no credit on Form 540 or 540NR; the return carries a note with the amount withheld and says an amount withheld in error is refunded by the employer. Counted as state income tax on federal Schedule A line 5a. SDI and PFL benefits received (Form 1099-G) are not an input: see the gap."
     },
     {
       "id": "CA.local_income_taxes",
