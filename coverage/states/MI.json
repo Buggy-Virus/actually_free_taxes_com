@@ -388,7 +388,11 @@
       "title": "Employee payroll contributions",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/financing.pdf",
+        "finding": "US Department of Labor, Comparison of State Unemployment Insurance Laws (2023, the latest edition published): only Alaska, New Jersey and Pennsylvania require employee unemployment contributions (chapter 2, Employee Contributions), and temporary disability insurance programmes exist only in California, Hawaii, New Jersey, New York, Puerto Rico and Rhode Island (https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/disability.pdf). Michigan is in neither list. The paid family and medical leave states found in this pass (CA, CO, CT, DE, MA, ME, MN, NJ, NY, OR, RI, WA; DC employer-paid; MD from 2027) do not include Michigan. Michigan's own agency pages were not read one by one: owner to spot-check if wanted."
+      },
       "notes": "Michigan has no employee state disability or paid leave payroll contribution in 2024-2026."
     },
     {

@@ -483,7 +483,11 @@
       "title": "Maryland FAMLI paid leave contributions",
       "authority": "https://labor.maryland.gov/employment/famli/",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://paidleave.maryland.gov/about-the-program/",
+        "finding": "Maryland FAMLI 'Important dates: January 1, 2027: Contributions begin; January 1, 2028: Benefits become available'; employers may withhold up to half the contribution. No employee contribution in 2024-2026. Maryland has no TDI programme or employee UI contribution (US DOL Comparison of State UI Laws, 2023)."
+      },
       "notes": "Maryland FAMLI payroll contributions were delayed and do not begin until 2027, so no employee contributions exist for tax years 2024-2026; MD has no other employee payroll tax that affects Form 502. Revisit when 2027 is added."
     },
     {
