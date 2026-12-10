@@ -386,10 +386,25 @@
       "id": "DE.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Delaware Paid Leave employee contributions",
-      "authority": "https://revenue.delaware.gov",
-      "status": "not_applicable",
-      "notes": "Delaware Paid Leave contributions (collected from 2025, administered by the Department of Labor) do not appear on PIT-RES and have no excess-contribution credit on the income tax return. DE has no employee SDI or unemployment contribution.",
-      "verified": null
+      "authority": "https://laborfiles.delaware.gov/main/pfl/Notice_of_the_Start_of_Contributions.pdf",
+      "status": "implemented",
+      "notes": "Recognised from labels (DE PL, DE PFML, DPL; PFML on a W-2 with a DE line) or picked on the W-2 screen. The 0.4% maximum is used even when an employer deducts only the 0.16% parental share. Counted as state income tax on Schedule A line 5a: Rev. Rul. 2025-4 from 2025; for 2024, the line 5a instructions' \"state family leave programs\" (an interpretation for the owner to confirm).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://laborfiles.delaware.gov/main/pfl/Notice_of_the_Start_of_Contributions.pdf",
+        "finding": "Delaware DOL notice: from January 1, 2025 'Employers can require their employees to pay up to 0.4% of covered wages (or 0.16%, if the employer is only mandated to provide Parental Leave)'; covered wages are limited to the Social Security maximum. Maxima 704.40 (2025) and 738.00 (2026). Nothing in 2024. The state return's instructions were not re-read in this pass; the earlier registry note said the return has no line for it."
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/DE.json",
+      "testAnchor": "DE.2025.paid_leave_one_employer",
+      "form": "W-2 box 14 (DE PL, DPL); no line on Form PIT-RES",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'de_paid_leave',",
+      "gap": "The previous status was not_applicable: corrected for 2025 and 2026. The pages read do not say whether an employee who pays the maximum to two employers is refunded: the amount is shown, not claimed. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "DE.local_income_taxes",

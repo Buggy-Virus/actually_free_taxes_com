@@ -485,8 +485,30 @@ const MN_PAID_LEAVE = {
     excessRecovery: `Minnesota applies its wage limit to the wages each employer pays. ${ASK_THE_PROGRAM}`,
     federal: PFML_FEDERAL,
 };
+const DE_START_OF_CONTRIBUTIONS = 'https://laborfiles.delaware.gov/main/pfl/Notice_of_the_Start_of_Contributions.pdf';
+/**
+ * Delaware Paid Leave, read 2026-12-10 in the Department of Labor's "Notice that Payroll Deductions for Delaware Paid
+ * Leave are Starting": from January 1, 2025, "Employers can require their employees to pay up to 0.4% of covered wages
+ * (or 0.16%, if the employer is only mandated to provide Parental Leave). In any year, 'covered wages' are limited to the
+ * same maximum as is used for Social Security taxes." Nothing in 2024. The rate is recalculated from 2027.
+ */
+const DE_PAID_LEAVE = {
+    id: 'de_paid_leave',
+    state: 'DE',
+    name: 'Delaware Paid Leave employee contribution',
+    shortName: 'DE Paid Leave',
+    labelWithState: /^(DE|DEL|DELAWARE)(PL|PFL|PFML|DPL|PAIDLEAVE|FML)$|^DPL$|^(PFML|PL)DE$/,
+    labelWithoutState: /^(PFML|DPL)$/,
+    years: {
+        2025: { employeeRate: 0.004, wageBasePerEmployer: 176100, maxPerEmployer: 704.40, sources: [DE_START_OF_CONTRIBUTIONS, IRS_PUBLICATION_15_2025] },
+        2026: { employeeRate: 0.004, wageBasePerEmployer: 184500, maxPerEmployer: 738.00, sources: [DE_START_OF_CONTRIBUTIONS, IRS_PUBLICATION_15_2026] },
+    },
+    excessAcrossEmployers: 'refund_not_published',
+    excessRecovery: `Delaware limits covered wages to the Social Security maximum for each employer's contributions. ${ASK_THE_PROGRAM}`,
+    federal: PFML_FEDERAL,
+};
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, CO_FAMLI, CT_PAID_LEAVE, HI_TDI, ME_PFML, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
+export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, CO_FAMLI, CT_PAID_LEAVE, DE_PAID_LEAVE, HI_TDI, ME_PFML, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
 // ---------------------------------------------------------------------------------------------------------------

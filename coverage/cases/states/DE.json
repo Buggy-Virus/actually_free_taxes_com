@@ -2281,6 +2281,90 @@
         "stateReturnsCalc.DE.totalTax": 2066,
         "stateReturnsCalc.DE.amountOwed": 566
       }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.paid_leave_one_employer",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://laborfiles.delaware.gov/main/pfl/Notice_of_the_Start_of_Contributions.pdf",
+      "rounding": "cent",
+      "sourceNote": "Up to 0.4% of covered wages: 0.4% of 50,000 = 200.00. Schedule A line 5a: 200.00 (no DE withholding entered).",
+      "covers": [
+        "DE.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "DE",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "DE PL",
+                "amount": 200
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "DE",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.de_paid_leave-taxpayer.total": 200,
+        "itemizedCalc.scheduleALines.5a": 200
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.paid_leave_single_employer_over_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://laborfiles.delaware.gov/main/pfl/Notice_of_the_Start_of_Contributions.pdf",
+      "rounding": "cent",
+      "sourceNote": "0.4% to $184,500 (maximum 738.00). One employer withheld 0.4% of 200,000 = 800.00: 62.00 over, the employer's to refund.",
+      "covers": [
+        "DE.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "DE",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "DPL",
+                "amount": 800
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "DE",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.de_paid_leave-taxpayer.overWithheldBySingleEmployers": 62
+      }
     }
   ]
 }
