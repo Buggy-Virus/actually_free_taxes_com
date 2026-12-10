@@ -440,6 +440,29 @@ const CO_FAMLI = {
     excessRecovery: `Colorado's FAMLI Division applies the Social Security wage cap to each employer's premiums. ${ASK_THE_PROGRAM}`,
     federal: PFML_FEDERAL,
 };
+const ME_PFML_FAQ = 'https://www.maine.gov/paidleave/docs/2024/pfml/languages/englishfaq09122024.pdf';
+/**
+ * Maine Paid Family and Medical Leave, read 2026-12-10 in the Department of Labor's FAQ (September 2024): contributions
+ * "begin on January 1, 2025"; "For calendar years 2025-2027, the combined contribution rate is set at either 0.5 or 1
+ * percent of wages": employers with 15 or more employees pay 1 percent "and may deduct up to half", smaller employers
+ * 0.5 percent and "may deduct the entire amount" (so 0.5% at most either way); "Wages exclude amounts above the annual
+ * base limit set by the U.S. Social Security Administration". Nothing in 2024.
+ */
+const ME_PFML = {
+    id: 'me_paid_family_medical_leave',
+    state: 'ME',
+    name: 'Maine Paid Family and Medical Leave employee contribution',
+    shortName: 'ME PFML',
+    labelWithState: /^(ME|MAINE)(PFML|PFL|FML|PL|PAIDLEAVE|PFMLEE)$|^(PFML)ME$/,
+    labelWithoutState: /^(PFML)$/,
+    years: {
+        2025: { employeeRate: 0.005, wageBasePerEmployer: 176100, maxPerEmployer: 880.50, sources: [ME_PFML_FAQ, IRS_PUBLICATION_15_2025] },
+        2026: { employeeRate: 0.005, wageBasePerEmployer: 184500, maxPerEmployer: 922.50, sources: [ME_PFML_FAQ, IRS_PUBLICATION_15_2026] },
+    },
+    excessAcrossEmployers: 'refund_not_published',
+    excessRecovery: `Maine applies the Social Security wage limit to each employer's wages. ${ASK_THE_PROGRAM}`,
+    federal: PFML_FEDERAL,
+};
 const MN_HOW_PAID_LEAVE_WORKS = 'https://pl.mn.gov/individuals/how-paid-leave-works';
 const MN_SMALL_EMPLOYER_RATE = 'https://mn.gov/deed/assets/paid-leave-small-employer-premium-rate-designation-acc_tcm1045-716947.pdf';
 /**
@@ -463,7 +486,7 @@ const MN_PAID_LEAVE = {
     federal: PFML_FEDERAL,
 };
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, CO_FAMLI, CT_PAID_LEAVE, HI_TDI, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
+export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, CO_FAMLI, CT_PAID_LEAVE, HI_TDI, ME_PFML, MN_PAID_LEAVE, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
 // ---------------------------------------------------------------------------------------------------------------

@@ -2918,6 +2918,90 @@
         "stateReturnsCalc.ME.totalTax": 1641,
         "stateReturnsCalc.ME.amountOwed": 641
       }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.pfml_one_employer_schedule_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/paidleave/docs/2024/pfml/languages/englishfaq09122024.pdf",
+      "rounding": "cent",
+      "sourceNote": "Employee at most 0.5% of wages: 0.5% of 60,000 = 300.00. Schedule A line 5a: 3,000 ME withheld + 300 = 3,300.",
+      "covers": [
+        "ME.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "ME",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "ME PFML",
+                "amount": 300
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "ME",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.me_paid_family_medical_leave-taxpayer.total": 300,
+        "itemizedCalc.scheduleALines.5a": 3300
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.pfml_single_employer_over_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/paidleave/docs/2024/pfml/languages/englishfaq09122024.pdf",
+      "rounding": "cent",
+      "sourceNote": "0.5% to $184,500 (maximum 922.50). One employer withheld 0.5% of 200,000 = 1,000.00: 77.50 over, the employer's to refund.",
+      "covers": [
+        "ME.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "ME",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 200000,
+            "box14Items": [
+              {
+                "label": "ME PFML",
+                "amount": 1000
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "ME",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.me_paid_family_medical_leave-taxpayer.overWithheldBySingleEmployers": 77.5
+      }
     }
   ]
 }
