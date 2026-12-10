@@ -12,24 +12,24 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 167 | 117 | 23 | 127 | 8 | 96 | 536 |
+| Federal | 442 | 0 | 167 | 117 | 23 | 127 | 8 | 96 | 544 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2487 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1725 | 0 | 454 | 781 | 92 | 201 | 197 | 341 | 3181 |
+| All | 1725 | 0 | 454 | 781 | 92 | 201 | 197 | 341 | 3189 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 46 | 218 | 0 of 43 | 0 of 43 | 6 of 27 | 945 |
-| 2025 | 46 | 218 | 0 of 43 | 0 of 43 | 6 of 27 | 1636 |
-| 2026 | 48 | 219 | 0 of 43 | 0 of 43 | 1 of 27 | 600 |
+| 2024 | 46 | 218 | 0 of 43 | 0 of 43 | 6 of 27 | 947 |
+| 2025 | 46 | 218 | 0 of 43 | 0 of 43 | 6 of 27 | 1639 |
+| 2026 | 48 | 219 | 0 of 43 | 0 of 43 | 1 of 27 | 603 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 51 | 20 | 0 | 4 | 3 | 8 | 16 | 269 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 51 | 20 | 0 | 4 | 3 | 8 | 16 | 277 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 43 | 15 | 2 | 2 | 1 | 2 | 17 | 123 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 42 | 3 | 0 | 3 | 0 | 1 | 5 | 38 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 1 | 12 | 1 | 30 | 1 | 2 | 41 | 16 |
