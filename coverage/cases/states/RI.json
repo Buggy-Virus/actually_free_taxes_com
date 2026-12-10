@@ -2515,6 +2515,176 @@
         "stateReturnsCalc.RI.totalTax": 902,
         "stateReturnsCalc.RI.refund": 98
       }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.tdi_two_employers_tx16_refund",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dlt.ri.gov/press-releases/2025-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+      "rounding": "cent",
+      "sourceNote": "DLT 2025 rates release: TDI 1.3% on wages up to $89,200, maximum $1,159.60. Employer 1 (wages 60,000) withheld 780.00, employer 2 (wages 50,000) 650.00: 1,430.00, 270.40 over the maximum, refunded by DLT on Form TX-16 (not on the RI-1040: the 2025 RI-1040 instructions say TDI cannot be claimed as income tax withheld, so RI totalPayments stays the 3,000 withheld). Schedule A line 5a = 3,000 + 1,430 = 4,430.",
+      "covers": [
+        "RI.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "RI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "RI TDI",
+                "amount": 780
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "RI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "TDI",
+                "amount": 650
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "RI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.total": 1430,
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.totalUpToEachEmployersMaximum": 1430,
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.excessAcrossEmployers": 270.4,
+        "stateReturnsCalc.RI.totalPayments": 3000,
+        "itemizedCalc.scheduleALines.5a": 4430
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.tdi_single_employer_over_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dlt.ri.gov/press-releases/2025-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+      "rounding": "cent",
+      "sourceNote": "DLT 2025 rates release: the 2024 rate was 1.2 percent, wage base $87,000, maximum contribution $1,044. One employer withheld 1.2% of 100,000 = 1,200.00, not stopping at the wage base: 156.00 over, which that employer refunds; TX-16 is for two or more employers, so nothing is claimed.",
+      "covers": [
+        "RI.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "RI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "RI TDI",
+                "amount": 1200
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "RI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.overWithheldBySingleEmployers": 156,
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.tdi_two_employers_under_maximum",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+      "rounding": "cent",
+      "sourceNote": "DLT 2026 rates release: 1.1 percent, wage base $100,000, maximum $1,100.00. Wages 40,000 and 30,000: 440.00 + 330.00 = 770.00, under the maximum: no refund.",
+      "covers": [
+        "RI.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "RI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 40000,
+            "box14Items": [
+              {
+                "label": "RI TDI",
+                "amount": 440
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "RI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 30000,
+            "box14Items": [
+              {
+                "label": "RI TDI",
+                "amount": 330
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "RI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.total": 770,
+        "payrollContributions.people.ri_temporary_disability_insurance-taxpayer.excessAcrossEmployers": 0
+      }
     }
   ]
 }

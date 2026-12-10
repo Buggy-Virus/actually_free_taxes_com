@@ -378,11 +378,25 @@
       "id": "RI.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Temporary Disability Insurance (TDI/TCI) employee contributions and excess refund",
-      "form": "Form TX-17 (excess TDI refund)",
-      "authority": "https://tax.ri.gov/forms/individual-tax-forms/personal-income-tax-forms",
-      "status": "not_modeled",
-      "gap": "Employees pay TDI/TCI on wages up to an annual base; when two or more employers withhold more than the annual maximum the excess is refundable (Form TX-17). The engine does not track TDI or compute the excess.",
-      "verified": null
+      "form": "Form TX-16 (Department of Labor and Training), not the RI-1040",
+      "authority": "https://dlt.ri.gov/employers/employer-tax-unit/temporary-disability-refunds",
+      "status": "implemented",
+      "gap": "TDI and TCI benefits received are not an input (federal: Rev. Rul. 81-191 and Rev. Rul. 2025-4; Rhode Island follows federal AGI): needs a benefits input (WP-F7). The TX-16 refund is figured from the contributions withheld; DLT figures it from wages over the wage base, which is the same when each employer withheld at the rate. The three-year limit is noted, not checked.",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://dlt.ri.gov/press-releases/2025-tax-rates-unemployment-insurance-and-temporary-disability-insurance",
+        "finding": "TDI 1.2% to $87,000 (maximum $1,044) for 2024 and 1.3% to $89,200 (maximum $1,159.60) for 2025; the 2026 release: 1.1% to $100,000, maximum $1,100.00. The excess refund is DLT Form TX-16 (Rev. 1/26; Temporary Disability Refunds page): two or more employers, one form per year, spouses separately, W-2s attached, each employer a different FEIN, last three calendar years, no refund under $1. The 2025 RI-1040 instructions: TDI cannot be claimed as income tax withheld. The registry's earlier 'Form TX-17' is the employer's quarterly tax and wage report, not the employee claim."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "engineAnchor": "id: 'ri_temporary_disability_insurance',",
+      "testFile": "coverage/cases/states/RI.json",
+      "testAnchor": "RI.2025.tdi_two_employers_tx16_refund",
+      "notes": "Recognised from box 14 or box 20 labels (RI TDI, RI SDI, TCI; TDI or SDI on a W-2 with an RI line) or picked on the W-2 screen. Nothing changes the RI-1040; the return's notes give the amount, any single employer's overwithholding, and the TX-16 refund with its conditions. Counted as state income tax on federal Schedule A line 5a."
     },
     {
       "id": "RI.local_income_taxes",

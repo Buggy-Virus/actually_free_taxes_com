@@ -197,8 +197,73 @@ const NJ_FLI: PayrollContributionDefinition = {
   federal: { treatment: 'state_income_tax', sources: NJ_FEDERAL_SOURCES, reason: 'Schedule A instructions, line 5a: mandatory contributions to state family leave programs, such as the New Jersey Family Leave Insurance (FLI) program.' },
 };
 
+const AK_RATE_AND_WAGE_BASE = 'https://labor.alaska.gov/estax/faq/w1.htm';
+const AK_EMPLOYEE_REFUND = 'https://labor.alaska.gov/estax/forms/eerefund.pdf';
+
+/**
+ * Alaska employee unemployment insurance contribution, read 2026-12-10 on the Department of Labor and Workforce
+ * Development, Employment Security Tax, "What is the taxable wage base for this year?": employee rate 0.50%, wage base
+ * $49,700 / $51,700 / $54,200, "Employee Total" $248.50 / $258.50 / $271.00 for 2024 / 2025 / 2026. The Employee
+ * Application for Refund (Form 07-1466 (8/22)): eligible when "employed by two or more liable employers", withholdings
+ * "exceed the maximum annual employee tax", the application "is filed by December 31 of the year following the year in
+ * which the deductions were made", copies of the W-2s are provided, and "your overpayment is $5 or greater". Nothing on
+ * any return (Alaska has no individual income tax).
+ */
+const AK_UI: PayrollContributionDefinition = {
+  id: 'ak_unemployment_insurance',
+  state: 'AK',
+  name: 'Alaska employee unemployment insurance contribution',
+  shortName: 'AK UI',
+  labelWithState: /^(AK|ALASKA)(UI|SUI|ESC|ESD|UC|UNEMPLOYMENT|UITAX|ESTAX)$/,
+  labelWithoutState: /^(UI|SUI|ESC)$/,
+  years: {
+    2024: { employeeRate: 0.005, wageBasePerEmployer: 49700, maxPerEmployer: 248.50, sources: [AK_RATE_AND_WAGE_BASE] },
+    2025: { employeeRate: 0.005, wageBasePerEmployer: 51700, maxPerEmployer: 258.50, sources: [AK_RATE_AND_WAGE_BASE] },
+    2026: { employeeRate: 0.005, wageBasePerEmployer: 54200, maxPerEmployer: 271.00, sources: [AK_RATE_AND_WAGE_BASE] },
+  },
+  excessAcrossEmployers: 'claim_with_state_agency',
+  excessRecovery: 'Alaska refunds it on the Employee Application for Refund (Form 07-1466), sent to the Department of Labor and Workforce Development, Employment Security Tax, not on any return: copies of every W-2 attached, filed by December 31 of the year after the year the contributions were withheld, and only for an overpayment of $5 or more.',
+  minimumClaim: 5,
+  federal: { treatment: 'state_income_tax', sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025], reason: 'Schedule A instructions, line 5a: mandatory contributions to the Alaska state unemployment fund.' },
+};
+
+const RI_TDI_RATES_2025 = 'https://dlt.ri.gov/press-releases/2025-tax-rates-unemployment-insurance-and-temporary-disability-insurance';
+const RI_TDI_RATES_2026 = 'https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance';
+const RI_TX16 = 'https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-01/TX-16%202026.pdf';
+const RI_TDI_REFUNDS = 'https://dlt.ri.gov/employers/employer-tax-unit/temporary-disability-refunds';
+
+/**
+ * Rhode Island Temporary Disability Insurance (TDI, with Temporary Caregiver Insurance), read 2026-12-10 on the
+ * Department of Labor and Training: the 2025 rates press release ("taxable wage base ... $89,200 in 2025 ... from the
+ * 2024 taxable wage base of $87,000. The TDI contribution rate will be set at 1.3 percent for calendar year 2025 up from
+ * 1.2 percent in 2024. The maximum TDI contribution in 2025 will be $1,159.60 ... from the 2024 maximum contribution of
+ * $1,044"); the 2026 release ($100,000, 1.1 percent, maximum $1,100.00); Form TX-16 (Rev. 1/26), Claim for Refund of
+ * Temporary Disability Tax, and the "Temporary Disability Refunds" page: for an employee who "earns more than the TDI
+ * taxable wage base from two or more employers"; one form per year; "Spouses cannot combine wages"; a W-2 for each
+ * employer, "Each employer must have a different Federal Identification Number"; only the last three calendar years;
+ * no "refund of under one dollar". The 2025 RI-1040 instructions: "You can not claim Rhode Island Temporary Disability
+ * Insurance payments (RI TDI or SDI) as income tax withheld."
+ */
+const RI_TDI: PayrollContributionDefinition = {
+  id: 'ri_temporary_disability_insurance',
+  state: 'RI',
+  name: 'Rhode Island Temporary Disability Insurance (TDI) and Temporary Caregiver Insurance (TCI)',
+  shortName: 'RI TDI',
+  labelWithState: /^(RI|RHODEISLAND)(TDI|SDI|TCI|TDITCI|DI)$/,
+  labelWithoutState: /^(TDI|SDI|TCI|TDITCI)$/,
+  years: {
+    2024: { employeeRate: 0.012, wageBasePerEmployer: 87000, maxPerEmployer: 1044.00, sources: [RI_TDI_RATES_2025, RI_TX16] },
+    2025: { employeeRate: 0.013, wageBasePerEmployer: 89200, maxPerEmployer: 1159.60, sources: [RI_TDI_RATES_2025, RI_TX16] },
+    2026: { employeeRate: 0.011, wageBasePerEmployer: 100000, maxPerEmployer: 1100.00, sources: [RI_TDI_RATES_2026] },
+  },
+  excessAcrossEmployers: 'claim_with_state_agency',
+  excessRecovery: 'Rhode Island refunds it on Form TX-16, Claim for Refund of Temporary Disability Tax, sent to the Department of Labor and Training, Employer Tax Division, not on the RI-1040 (where TDI cannot be claimed as tax withheld): one form per year and per person (spouses cannot combine wages), a copy of each W-2, each employer with its own federal identification number, only for the last three calendar years, and no refund under $1.',
+  minimumClaim: 1,
+  federal: { treatment: 'state_income_tax', sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025], reason: 'Schedule A instructions, line 5a: mandatory contributions to the Rhode Island Temporary Disability Benefit Fund.' },
+};
+
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [CA_SDI, NJ_UI, NJ_DI, NJ_FLI];
+export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, NJ_UI, NJ_DI, NJ_FLI, RI_TDI];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.

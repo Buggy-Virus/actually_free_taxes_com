@@ -34,7 +34,10 @@
  * and RI Schedule III Part 2 (lines 17-28) for a part-year resident (`riOtherStateCredit`). Rhode Island has no
  * reciprocal agreement (no exception for any home state in the RI-1040NR instructions).
  *
- * Left to other packages: the individual mandate penalty worksheet (a typed amount), TDI (WP-P) and the return itself.
+ * TDI (WP-P1): src/state-rules/payroll-contributions.ts. TDI is not tax withheld on the RI-1040 ("You can not claim Rhode
+ * Island Temporary Disability Insurance payments (RI TDI or SDI) as income tax withheld"); an excess across employers is
+ * refunded by the Department of Labor and Training on Form TX-16, which the return's notes describe.
+ * Left to other packages: the individual mandate penalty worksheet (a typed amount) and the return itself.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
