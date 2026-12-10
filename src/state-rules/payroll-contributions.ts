@@ -442,8 +442,69 @@ const PA_UC: PayrollContributionDefinition = {
   federal: { treatment: 'state_income_tax', sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025], reason: 'Schedule A instructions, line 5a: mandatory contributions to the Pennsylvania state unemployment fund.' },
 };
 
+const WA_PFML_2024 = 'https://esd.wa.gov/newsroom/paid-leave-2024-premiums';
+const WA_PFML_2025 = 'https://esd.wa.gov/about-us/news-release/2024/paid-family-medical-leave-premiums-increase-2025';
+const WA_PFML_2026 = 'https://esd.wa.gov/about-us/news-release/2025/paid-family-medical-leave-premium-rate-increases-113-2026';
+const WA_EMPLOYER_ROLES = 'https://paidleave.wa.gov/employer-roles-responsibilities/';
+const WA_RCW_50A_10_030 = 'https://app.leg.wa.gov/RCW/default.aspx?cite=50A.10.030';
+const WA_RCW_50B_04_080 = 'https://app.leg.wa.gov/RCW/default.aspx?cite=50B.04.080';
+
+/**
+ * Washington Paid Family and Medical Leave, read 2026-12-10 on the Employment Security Department: the 2024 release
+ * ("The premium rate will be 0.74% ... employees will pay 71.43%"), the 2025 release (0.92%, "employees will pay
+ * 71.52%") and the 2026 release (1.13%, 71.43%); the employer page: premiums on "gross wages, not including tips, up to
+ * the 2026 Social Security cap ($184,500)"; RCW 50A.10.030(4): the wage limit "is equal to the maximum wages subject to
+ * taxation for social security". The employee rate is the published share of the total rate (0.74% x 71.43%, and so
+ * on); Social Security wage bases from IRS Publication 15. ESD's employer toolkit, which the search engine quotes on
+ * workers with two jobs, could not be fetched (it answered with an HTML page), so no rule on multiple employers is used.
+ */
+const WA_PFML: PayrollContributionDefinition = {
+  id: 'wa_paid_family_medical_leave',
+  state: 'WA',
+  name: 'Washington Paid Family and Medical Leave employee premium',
+  shortName: 'WA PFML',
+  labelWithState: /^(WA|WASH|WASHINGTON)(PFML|PFL|PML|FML|FMLI|PFMLI|PAIDLEAVE|FLI|MLI|FAMLI|PFMLEE)$|^(PFML|PFL)WA$/,
+  labelWithoutState: /^(PFML|PFMLI|FMLI)$/,
+  years: {
+    2024: { employeeRate: 0.0074 * 0.7143, wageBasePerEmployer: 168600, maxPerEmployer: 891.19, sources: [WA_PFML_2024, WA_RCW_50A_10_030, IRS_PUBLICATION_15_2024] },
+    2025: { employeeRate: 0.0092 * 0.7152, wageBasePerEmployer: 176100, maxPerEmployer: 1158.71, sources: [WA_PFML_2025, WA_RCW_50A_10_030, IRS_PUBLICATION_15_2025] },
+    2026: { employeeRate: 0.0113 * 0.7143, wageBasePerEmployer: 184500, maxPerEmployer: 1489.21, sources: [WA_PFML_2026, WA_EMPLOYER_ROLES] },
+  },
+  excessAcrossEmployers: 'refund_not_published',
+  excessRecovery: 'Washington applies the Social Security wage cap to the premiums each employer reports. If you think you paid too much across jobs, ask the Employment Security Department; Washington has no income tax return.',
+  federal: PFML_FEDERAL,
+};
+
+/**
+ * WA Cares Fund (long-term services and supports), read 2026-12-10: RCW 50B.04.080(1): "beginning July 1, 2023, the
+ * employment security department shall assess for each individual in employment with an employer a premium ... The
+ * initial premium rate is .58 percent of the individual's wages"; the Paid Leave employer page: "The WA Cares premium
+ * rate is 0.58 percent of each employee's gross wages— there is no Social Security cap. The WA Cares premium is paid
+ * by the employee." Not paid family leave, and not on the Schedule A line 5a list.
+ */
+const WA_CARES: PayrollContributionDefinition = {
+  id: 'wa_cares_long_term_care',
+  state: 'WA',
+  name: 'WA Cares Fund long-term care premium',
+  shortName: 'WA Cares',
+  labelWithState: /^(WA|WASH|WASHINGTON)(CARES|CARESFUND|LTC|LTCI|LTSS|LONGTERMCARE|WACARES)$|^WACARES(FUND)?$|^(LTC|LTSS)WA$/,
+  labelWithoutState: /^(LTC|LTSS|CARES)$/,
+  years: {
+    2024: { employeeRate: 0.0058, wageBasePerEmployer: null, maxPerEmployer: null, sources: [WA_RCW_50B_04_080] },
+    2025: { employeeRate: 0.0058, wageBasePerEmployer: null, maxPerEmployer: null, sources: [WA_RCW_50B_04_080] },
+    2026: { employeeRate: 0.0058, wageBasePerEmployer: null, maxPerEmployer: null, sources: [WA_RCW_50B_04_080, WA_EMPLOYER_ROLES] },
+  },
+  excessAcrossEmployers: 'no_maximum',
+  excessRecovery: 'The WA Cares premium is on all wages, with no Social Security cap, so having two employers does not make it too much. Washington has no income tax return.',
+  federal: {
+    treatment: 'not_state_income_tax',
+    sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025, IRS_REV_RUL_2025_4],
+    reason: 'it is a long-term care insurance premium, not a paid family or medical leave contribution (Rev. Rul. 2025-4) and not on the Schedule A line 5a list of state funds.',
+  },
+};
+
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI];
+export const PAYROLL_CONTRIBUTIONS: PayrollContributionDefinition[] = [AK_UI, CA_SDI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI, WA_PFML, WA_CARES];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.

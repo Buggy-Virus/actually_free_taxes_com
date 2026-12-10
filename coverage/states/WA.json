@@ -320,10 +320,25 @@
       "id": "WA.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Paid Family and Medical Leave and WA Cares premiums",
-      "authority": "https://paidleave.wa.gov",
-      "status": "not_applicable",
-      "notes": "Employees pay Paid Family and Medical Leave and WA Cares long-term-care premiums through payroll, but there is no individual return that reconciles or refunds them, so nothing is computed on a tax return.",
-      "verified": null
+      "authority": "https://paidleave.wa.gov/employer-roles-responsibilities/",
+      "status": "implemented",
+      "notes": "Recognised from labels (WA PFML, WA FMLI, WA Cares, WA LTC; PFML or LTC on a W-2 with a WA line) or picked on the W-2 screen. PFML is counted as state income tax on Schedule A line 5a (Rev. Rul. 2025-4; 2024 by the instructions' 'state family leave programs'); WA Cares is not (an interpretation for the owner to confirm: a long-term care premium, not on the line 5a list).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://esd.wa.gov/about-us/news-release/2025/paid-family-medical-leave-premium-rate-increases-113-2026",
+        "finding": "ESD releases: total premium 0.74% (2024), 0.92% (2025), 1.13% (2026); employees pay 71.43% / 71.52% / 71.43%, so 0.5286% / 0.6580% / 0.8072% of wages up to the Social Security cap (RCW 50A.10.030(4); $168,600 / $176,100 / $184,500, IRS Publication 15). WA Cares: RCW 50B.04.080, 0.58% of wages from July 1, 2023; the Paid Leave employer page: 'there is no Social Security cap', paid by the employee. No individual income tax return reconciles either (the capital gains return has no line for them)."
+      },
+      "engineFile": "src/state-rules/payroll-contributions.ts",
+      "testFile": "coverage/cases/states/WA.json",
+      "testAnchor": "WA.2026.pfml_and_cares_one_employer",
+      "form": "W-2 box 14 (WA PFML, WA Cares); no individual return line",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "id: 'wa_paid_family_medical_leave',",
+      "gap": "The previous status was not_applicable: corrected, the contributions exist and PFML is deductible federally. ESD's employer toolkit, which a search engine quotes as saying the cap is per employer and the total can be higher with two jobs, could not be fetched (it answers with an HTML page): the owner should save it; until then an amount over one employer's maximum is shown, never claimed. WA Cares exemptions are not asked. Benefits received are not an input (WP-F7)."
     },
     {
       "id": "WA.local_income_taxes",
