@@ -20645,6 +20645,165 @@
         "schedule1AdjustmentLines.14": 2440,
         "agiCalc.result": 37560
       }
+    },
+    {
+      "id": "FED.2024.form8853_archer_msa_self_only",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2024.pdf",
+      "sourceNote": "2024 Form 8853 instructions (read 2026-12-10), Line 3 Limitation Chart and Worksheet: self-only plan with a $3,000 deductible (from $2,800 to $4,150), eligible all 12 months: 65% x 3,000 = 1,950 a month, total 23,400 / 12 = 1,950 (line 3). Line 2 contributions 2,500; line 4 compensation (W-2) 50,000; line 5 the smallest, 1,950 (Schedule 1 line 23). AGI 48,050.",
+      "covers": [
+        "FED.sch1.23"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box2": 0,
+            "box5": 50000
+          }
+        ],
+        "adjustments": {
+          "archerMsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "contributions": 2500,
+              "coverage": "self_only",
+              "annualDeductible": 3000,
+              "eligibleMonths": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartI.0.lines.3": 1950,
+        "form8853PartI.0.lines.5": 1950,
+        "schedule1AdjustmentLines.23": 1950,
+        "agiCalc.result": 48050
+      }
+    },
+    {
+      "id": "FED.2025.form8853_archer_msa_family_part_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "2025 Form 8853 instructions (read 2026-12-10): family plan with a $6,000 deductible (from $5,700 to $8,550), eligible for 6 months: 75% x 6,000 = 4,500 for each of 6 months, 27,000 / 12 = 2,250 (line 3). Married filing jointly, contributions 2,000, wages 60,000: line 5 2,000 (Schedule 1 line 23). AGI 58,000.",
+      "covers": [
+        "FED.sch1.23"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 0,
+            "box5": 60000
+          }
+        ],
+        "adjustments": {
+          "archerMsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "contributions": 2000,
+              "coverage": "family",
+              "annualDeductible": 6000,
+              "eligibleMonths": 6
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartI.0.lines.3": 2250,
+        "schedule1AdjustmentLines.23": 2000,
+        "agiCalc.result": 58000
+      }
+    },
+    {
+      "id": "FED.2025.form8853_employer_contribution_no_deduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "2025 Form 8853 instructions (read 2026-12-10): \"If an employer made contributions to your Archer MSA, you aren't entitled to a deduction\"; line 1 is W-2 box 12 code R (500), so line 5 is 0 although 1,000 was contributed. Single, wages 40,000: AGI 40,000.",
+      "covers": [
+        "FED.sch1.23"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box2": 0,
+            "box5": 40000,
+            "box12aCode": "R",
+            "box12aAmount": 500
+          }
+        ],
+        "adjustments": {
+          "archerMsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "contributions": 1000,
+              "coverage": "self_only",
+              "annualDeductible": 3000,
+              "eligibleMonths": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartI.0.lines.1": 500,
+        "schedule1AdjustmentLines.23": 0,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2026.form8853_archer_msa_self_employed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "sourceNote": "Rev. Proc. 2025-32 section 3.28 (read 2026-12-10): for 2026 a self-only high deductible health plan has an annual deductible from $2,900 to $4,400; the 2025 Form 8853 rules are carried (no 2026 form or instructions published). Deductible 4,400, 12 months: line 3 = 65% x 4,400 = 2,860. Self-employed, 1099-NEC 3,000: Schedule SE 3,000 x 0.9235 = 2,770.50; tax 343.54 + 80.34 = 423.88; half 211.94. Line 4 (earned income from the business) 3,000 - 211.94 = 2,788.06. Contributions 3,000. Line 5 2,788.06; AGI 3,000 - 211.94 - 2,788.06 = 0.",
+      "covers": [
+        "FED.sch1.23"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 3000
+            }
+          ]
+        },
+        "adjustments": {
+          "archerMsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "contributions": 3000,
+              "coverage": "self_only",
+              "annualDeductible": 4400,
+              "eligibleMonths": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartI.0.lines.3": 2860,
+        "form8853PartI.0.lines.4": 2788,
+        "schedule1AdjustmentLines.23": 2788,
+        "agiCalc.result": 0
+      }
     }
   ]
 }

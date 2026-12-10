@@ -2311,14 +2311,17 @@
       "form": "sch1",
       "line": "23",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 23: \"Archer MSA deduction\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+        "finding": "Form 8853 Section A Part I (2024, 2025 forms and instructions): line 1 W-2 code R (no deduction when an employer contributes; with family coverage, for either spouse), line 2 contributions, line 3 the Limitation Chart and Worksheet (65% self-only, 75% family, 37.5% married filing separately, of the annual deductible within $2,800-$4,150 / $5,550-$8,350 (2024) or $2,850-$4,300 / $5,700-$8,550 (2025), for each eligible month, divided by 12), line 4 compensation, line 5 the smallest to Schedule 1 line 23; no deduction for a dependent."
+      },
+      "engineAnchor": "'23': archerMsaDeduction,",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form8853_archer_msa_self_only",
+      "notes": "2026 carries the 2025 Form 8853 rules with the Rev. Proc. 2025-32 plan deductible range ($2,900-$4,400 self-only, $5,850-$8,750 family); no 2026 Form 8853 or instructions were published when read. A month-by-month change of coverage is entered as the number of eligible months at one deductible. The 6% excess contribution tax (Form 5329) is not figured."
     },
     {
       "id": "FED.sch1.24a",

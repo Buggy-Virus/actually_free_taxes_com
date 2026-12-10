@@ -67,6 +67,7 @@ import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
+import { computeArcherMsaDeduction, ArcherMsaPartI } from './form8853.js';
 import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
@@ -1683,6 +1684,25 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     : seProfitBy[seHealthOwner] - seTaxBy[seHealthOwner] / 2 - seRetirementBy[seHealthOwner]));
   const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));
   const selfEmployedHealthInsuranceWorksheet = { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance };
+  // Schedule 1 line 23: Form 8853 Part I (src/form8853.ts). Line 4 left blank is the person's W-2 box 1 wages plus the
+  // business's net profit less half the self-employment tax.
+  const archerAccounts = (state.adjustments?.archerMsaAccounts || []).filter(a => isJointReturn || a.owner !== 'spouse');
+  let form8853PartI: ArcherMsaPartI[] | undefined;
+  let archerMsaDeduction = 0;
+  if (archerAccounts.length) {
+    const codeRBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+    w2List.forEach(w => w2Box12Entries(w).forEach(({ code, amount }) => { if (code === 'R') codeRBy[ownerOf(w)] += amount; }));
+    const compensationOf = (who: PersonRole) => personWages(who, w => w.box1) + Math.max(0, seProfitBy[who] - seTaxBy[who] / 2);
+    const archer = computeArcherMsaDeduction({
+      year, accounts: archerAccounts, marriedFilingSeparately: filingStatus === 'married_separate',
+      dependentBy: { taxpayer: !!state.taxpayer?.canBeClaimedAsDependent, spouse: !!state.spouse?.canBeClaimedAsDependent },
+      employerContributionsBy: codeRBy,
+      compensationBy: { taxpayer: compensationOf('taxpayer'), spouse: compensationOf('spouse') },
+    });
+    form8853PartI = archer.parts;
+    archerMsaDeduction = archer.deduction;
+    archer.parts.forEach(p => scheduleOneNotes.push(...p.notes));
+  }
   // Schedule 1 lines 19a-19c: the same pre-2019 rule as line 2a.
   const alimonyPaidRows = state.adjustments?.alimonyPaidAgreements;
   const alimonyPaidResult = alimonyPaidRows ? alimonyUnderAgreements(alimonyPaidRows, true) : undefined;
@@ -1705,7 +1725,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Schedule 1 lines 11-19a, 23 and 25: every adjustment except the IRA deduction (line 20) and student loan interest
   // (line 21), whose modified AGI limits are figured from total income less these. Line 24c (the Olympic medal
   // exclusion) is added below, once AGI with the medals can be figured.
-  const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
+  const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + archerMsaDeduction + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
 
   // Schedule E Rental Real Estate (Schedule 1, Line 5 & Form 8582 Passive Activity Loss Rules)
   const rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
@@ -1792,7 +1812,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const schedule1AdjustmentLines: Record<string, number> = {
     '11': r2(educatorExpenses), '13': hsaDeduction, '14': r2(militaryMoving), '15': r2(halfSelfEmploymentTaxDeduction),
     '16': seRetirement, '17': r2(seHealthInsurance), '18': earlyWithdrawalPenalty, '19a': r2(alimonyPaid),
-    '20': r2(iraDeduction), '21': r2(studentLoanInterest), '24a': r2(juryDutyPay), ...otherAdjustmentLines, '24c': olympicExclusion, '24z': 0,
+    '20': r2(iraDeduction), '21': r2(studentLoanInterest), '23': archerMsaDeduction, '24a': r2(juryDutyPay), ...otherAdjustmentLines, '24c': olympicExclusion, '24z': 0,
   };
   schedule1AdjustmentLines['25'] = r2(Object.keys(schedule1AdjustmentLines).filter(k => /^24[a-z]$/.test(k)).reduce((t, k) => t + schedule1AdjustmentLines[k], 0));
   schedule1AdjustmentLines['26'] = totalAdjustments;
@@ -3291,6 +3311,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
     form8839,
     form3903,
+    form8853PartI,
     withholdingLines,
     form1099KNotIncomeTotal,
     selfEmployedHealthInsuranceWorksheet,

@@ -490,6 +490,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'adj-archer-msa',
+        section: 'adjustments',
+        title: 'Archer MSA Contributions',
+        officialTitle: 'Form 8853 Part I • Schedule 1 Line 23',
+        shortExplanation: 'Your own contributions to an Archer medical savings account, limited by the high deductible health plan and your compensation.',
+        ratingKey: 'adj-educator',
+        size: 'sm',
+        inputIds: []
+    },
+    {
         key: 'adj-military-moving',
         section: 'adjustments',
         title: 'Military Moving Expenses',

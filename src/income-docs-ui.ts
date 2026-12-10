@@ -603,6 +603,16 @@ export const OTHER_ADJUSTMENT_FIELDS: DocListField[] = [
 ];
 
 /** Schedule 1 lines 2a-2b (received) or 19a-19c (paid), one row per divorce or separation agreement (WP-F7). */
+/** Form 8853 Part I, one Archer MSA account holder (WP-F7). */
+export const ARCHER_MSA_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Account holder', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+  { key: 'contributions', label: 'Line 2: contributions you made for the year (not rollovers)', kind: 'money' },
+  { key: 'coverage', label: 'High deductible health plan coverage', kind: 'select', options: [['self_only', 'Self-only'], ['family', 'Family']] },
+  { key: 'annualDeductible', label: 'Plan\'s annual deductible', kind: 'money' },
+  { key: 'eligibleMonths', label: 'Months covered on the first day and not enrolled in Medicare', kind: 'number' },
+  { key: 'employerContributions', label: 'Line 1: employer contributions (blank: W-2 box 12 code R)', kind: 'money' },
+  { key: 'compensation', label: 'Line 4: compensation from the employer with the plan, or earned income from your business (blank: all wages and self-employment earnings)', kind: 'money' },
+];
 /** Form 8919 lines 1-5, one firm (WP-F7). */
 export const FORM_8919_FIRM_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose wages', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },

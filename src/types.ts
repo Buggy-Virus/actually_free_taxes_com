@@ -386,6 +386,24 @@ export type IncomeSourceType =
   | 'W-2G'
   | 'Other';
 
+/** Form 8853 Part I for one account holder (WP-F7). */
+export interface ArcherMsaAccount {
+  id: number;
+  owner?: PersonRole;
+  /** Line 1: employer contributions; blank uses the person's W-2 box 12 code R. */
+  employerContributions?: number;
+  /** Line 2: contributions you made for the year (through the unextended due date), not rollovers. */
+  contributions?: number;
+  /** The high deductible health plan's coverage on the first day of the months counted. */
+  coverage?: 'self_only' | 'family';
+  /** The plan's annual deductible. */
+  annualDeductible?: number;
+  /** Line 3 worksheet: months you were an eligible individual on the first day of the month and not enrolled in Medicare. */
+  eligibleMonths?: number;
+  /** Line 4: compensation from the employer maintaining the plan (self-employed: earned income from the business); blank uses all wages and self-employment earnings. */
+  compensation?: number;
+}
+
 /** Form 3903, Moving Expenses (WP-F7). */
 export interface MovingExpenseForm {
   /** "Check here to certify": an Armed Forces member on active duty moving under a permanent change of station order (from 2026, also an intelligence community member relocated by a change in assignment). */
@@ -969,6 +987,8 @@ export interface Adjustments {
   seHealthInsuranceSCorpMedicareWages?: number;
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
+  /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
+  archerMsaAccounts?: ArcherMsaAccount[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -1930,6 +1950,8 @@ export interface TaxCalculationSummary {
   form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  /** Form 8853 Part I for each account holder (Schedule 1 line 23). */
+  form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
   /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
   form3903?: Record<string, number>;
   /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */

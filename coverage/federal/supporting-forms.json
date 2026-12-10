@@ -1283,9 +1283,15 @@
       "form": "f8853",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
-      "status": "not_modeled",
-      "gap": "No Archer MSA deduction or LTC per-diem exclusion limit; 1099-LTC payments have no input.",
-      "verified": null
+      "status": "partial",
+      "gap": "Section A Part I (the Archer MSA deduction, Schedule 1 line 23) is built. Part II distributions and the 20% tax, Section B (Medicare Advantage MSA) and Section C (long-term care per diem payments, Form 1099-LTC) are not; Schedule 1 line 8e is a typed amount.",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+        "finding": "Form 8853 Part I built for 2024-2026 (cases FED.2024.form8853_archer_msa_self_only and others)."
+      },
+      "engineAnchor": "export function computeArcherMsaDeduction(input: {",
+      "engineFile": "src/form8853.ts"
     },
     {
       "id": "FED.f8801.form",
