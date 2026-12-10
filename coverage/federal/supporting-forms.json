@@ -1457,9 +1457,14 @@
       "form": "f8919",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8919",
-      "status": "not_modeled",
-      "gap": "No input; misclassified workers can only report the income as 1099-NEC and pay full SE tax.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 8 leaves out RRTA compensation (not kept for each person).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
+        "finding": "Form 8919 2024, 2025 and 2026: one row per firm (columns a-f), line 6 for each person to Form 1040 line 1g, line 7 wage base $168,600 / $176,100 / $184,500, line 8 W-2 boxes 3 and 7 plus Form 4137 line 10, lines 10-13 (6.2% and 1.45%), line 13 to Schedule 2 line 6; line 6 to Form 8959 line 3; line 10 to Schedule SE line 8c."
+      },
+      "engineAnchor": "f['8'] = r2(seLine8aBy[who] + (form4137By[who]['10'] || 0));"
     },
     {
       "id": "FED.f8862.form",

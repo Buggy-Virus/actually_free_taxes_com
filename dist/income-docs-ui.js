@@ -576,6 +576,16 @@ export const OTHER_ADJUSTMENT_FIELDS = [
     { key: 'description', label: 'Note', kind: 'text' },
 ];
 /** Schedule 1 lines 2a-2b (received) or 19a-19c (paid), one row per divorce or separation agreement (WP-F7). */
+/** Form 8919 lines 1-5, one firm (WP-F7). */
+export const FORM_8919_FIRM_FIELDS = [
+    { key: 'owner', label: 'Whose wages', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+    { key: 'firmName', label: '(a) Name of firm', kind: 'text' },
+    { key: 'firmIdentificationNumber', label: '(b) Firm\'s EIN or SSN ("unknown" if you can\'t get it)', kind: 'text' },
+    { key: 'reasonCode', label: '(c) Reason code', kind: 'select', options: [['', 'Choose'], ['A', 'A: SS-8 determination letter says employee'], ['C', 'C: other IRS correspondence says employee'], ['G', 'G: SS-8 filed, no reply yet'], ['H', 'H: got a W-2 and a 1099 that should have been W-2 wages']] },
+    { key: 'determinationDate', label: '(d) Date of the IRS determination or correspondence (codes A and C)', kind: 'date' },
+    { key: 'received1099', label: '(e) A Form 1099-MISC or 1099-NEC was received', kind: 'check' },
+    { key: 'wages', label: '(f) Wages with no social security or Medicare tax withheld and not on a W-2', kind: 'money' },
+];
 /** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
 export const ADOPTION_CHILD_FIELDS = [
     { key: 'name', label: 'Child\'s name', kind: 'text' },

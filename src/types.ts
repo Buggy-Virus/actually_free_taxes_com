@@ -386,6 +386,24 @@ export type IncomeSourceType =
   | 'W-2G'
   | 'Other';
 
+/** Form 8919 lines 1-5, one firm (WP-F7). */
+export interface UncollectedTaxWageFirm {
+  id: number;
+  owner?: PersonRole;
+  /** Column (a). */
+  firmName?: string;
+  /** Column (b): EIN or SSN, or "unknown". */
+  firmIdentificationNumber?: string;
+  /** Column (c): A, C, G or H. */
+  reasonCode?: string;
+  /** Column (d): only for reason code A or C. */
+  determinationDate?: string;
+  /** Column (e): a Form 1099-MISC or 1099-NEC was received from the firm. */
+  received1099?: boolean;
+  /** Column (f): wages with no social security or Medicare tax withheld and not on a Form W-2. */
+  wages?: number;
+}
+
 /** Form 8839 Part I, one eligible child (under 18, or unable to care for themselves). WP-F7. */
 export interface AdoptionChild {
   id: number;
@@ -822,6 +840,8 @@ export interface OtherIncome {
   unreportedTips?: number; // Form 4137 unreported tip income
   /** The spouse's unreported tips on a joint return (the spouse's own Form 4137). */
   unreportedTipsSpouse?: number;
+  /** Form 8919 lines 1-5: wages from firms that treated the worker as an independent contractor (Form 1040 line 1g). */
+  uncollectedTaxWageFirms?: UncollectedTaxWageFirm[];
   /**
    * Form 4137 "Allocated tips": the W-2 box 8 allocated tips are included in line 1c "unless you have adequate records to
    * show that your unreported tips are less than the amount in box 8". Checked: the unreported tips entered are used as
@@ -1321,6 +1341,9 @@ export interface OtherTaxesCalculation extends CalculationResult {
   form4137By?: Record<PersonRole, Record<string, number>>;
   /** Schedule 2 line 5: line 13 of both Forms 4137. */
   unreportedTipsFicaTax?: number;
+  /** Form 8919 lines 6-13 for each person, and line 13 for both (Schedule 2 line 6). */
+  form8919By?: Record<PersonRole, Record<string, number>>;
+  uncollectedWagesFicaTax?: number;
   /** Form 8959 lines (2025 numbering: 7 wages, 13 self-employment, 17 RRTA, 18 total, 22-24 withholding). */
   form8959?: Record<string, number>;
   /** Form 8960 lines 1-17. */

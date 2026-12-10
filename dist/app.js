@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4423,6 +4423,7 @@ class TaxApp {
         ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
         ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0);
         // W-2 box 8 allocated tips belong on line 1c unless records show less (Form 4137).
+        ensure('wages-form-8919', (this.state.otherIncome?.uncollectedTaxWageFirms || []).length > 0);
         ensure('unreported-tips-4137', (Number(this.state.otherIncome?.unreportedTipsSpouse) || 0) > 0
             || (this.state.w2s || []).some(w => (Number(w.box8) || 0) > 0));
         ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
@@ -4937,6 +4938,13 @@ class TaxApp {
         <label class="household-check"><input type="checkbox" id="check-allocated-tips-records"${oi.allocatedTipsRecordsShowLess ? ' checked' : ''}> I have records showing my unreported tips are less than the W-2 box 8 allocated tips</label>
         <div class="w2-extra-hint">${box8 > 0 ? `W-2 box 8 allocated tips: ${formatCurrency(box8)}. Unless the box above is checked, line 1c includes at least that amount for each person. ` : ''}Line 1c: ${formatCurrency(r.incomeLines?.['1c'] || 0)}; Form 4137 social security and Medicare tax: ${formatCurrencyExact(r.otherTaxesCalc.unreportedTipsFicaTax || 0)}.</div>`;
         }
+        else if (entry.key === 'wages-form-8919') {
+            // Form 1040 line 1g / Form 8919: wages from firms that treated the worker as an independent contractor.
+            const r = calculateTaxes(this.state);
+            const missingCode = (this.state.otherIncome.uncollectedTaxWageFirms || []).some(f => (Number(f.wages) || 0) > 0 && !f.reasonCode);
+            inputsHtml = `${renderDocList('form8919firm', 'Firms (Form 8919 lines 1-5)', (this.state.otherIncome.uncollectedTaxWageFirms || []), FORM_8919_FIRM_FIELDS, '+ Add firm')}
+        <div class="w2-extra-hint">Line 1g: ${formatCurrency(r.incomeLines?.['1g'] || 0)}; Form 8919 social security and Medicare tax (Schedule 2 line 6): ${formatCurrencyExact(r.otherTaxesCalc.uncollectedWagesFicaTax || 0)}. If none of the reason codes applies, use code G and file Form SS-8 by the date you file the return.${missingCode ? ' Choose a reason code for each firm.' : ''}</div>`;
+        }
         else if (entry.key === 'adj-educator') {
             // Schedule 1 line 11: each eligible educator's qualified expenses, each limited to $300 ($350 from 2026).
             const adj = this.state.adjustments;
@@ -5095,6 +5103,7 @@ class TaxApp {
             return people.map(p => (p.medicaidWaiverPayments ?? (p.medicaidWaiverPayments = {})));
         }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('otheradjustment', () => { var _a; return ((_a = this.state.adjustments).otherAdjustmentItems ?? (_a.otherAdjustmentItems = [])); }, id => ({ id, line: '24b', amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('form8919firm', () => { var _a; return ((_a = this.state.otherIncome).uncollectedTaxWageFirms ?? (_a.uncollectedTaxWageFirms = [])); }, id => ({ id, owner: 'taxpayer', wages: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('alimonyreceived', () => {
             if (!this.state.otherIncome.alimonyReceivedAgreements) {
                 // The first row takes over the older single amount; its date still has to be entered.
@@ -5381,6 +5390,9 @@ class TaxApp {
                 break;
             case 'foreign-earned-income-2555':
                 this.state.otherIncome.foreignEarnedIncomeExclusion = 0;
+                break;
+            case 'wages-form-8919':
+                this.state.otherIncome.uncollectedTaxWageFirms = [];
                 break;
             case 'unreported-tips-4137':
                 this.state.otherIncome.unreportedTips = 0;

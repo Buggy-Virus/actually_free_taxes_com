@@ -228,14 +228,16 @@
       "form": "f1040",
       "line": "1g",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 8919 (uncollected social security and Medicare on wages of misclassified workers) is not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1g: \"Wages from Form 8919, line 6\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
+        "finding": "Form 8919 2024, 2025 and 2026: one row per firm (columns a-f), line 6 for each person to Form 1040 line 1g, line 7 wage base $168,600 / $176,100 / $184,500, line 8 W-2 boxes 3 and 7 plus Form 4137 line 10, lines 10-13 (6.2% and 1.45%), line 13 to Schedule 2 line 6; line 6 to Form 8959 line 3; line 10 to Schedule SE line 8c."
+      },
+      "engineAnchor": "'1g': line1gForm8919Wages,",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8919_line_1g"
     },
     {
       "id": "FED.f1040.1h",
@@ -3664,14 +3666,17 @@
       "form": "sch2",
       "line": "6",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Form 8919 is not modeled.",
+      "gap": "Form 8919 is built. Its line 8 leaves out RRTA compensation subject to the 6.2% rate (W-2 box 14 RRTA amounts are not kept for each person).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 6: \"Uncollected social security and Medicare tax on wages (Form 8919)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
+        "finding": "Form 8919 2024, 2025 and 2026: one row per firm (columns a-f), line 6 for each person to Form 1040 line 1g, line 7 wage base $168,600 / $176,100 / $184,500, line 8 W-2 boxes 3 and 7 plus Form 4137 line 10, lines 10-13 (6.2% and 1.45%), line 13 to Schedule 2 line 6; line 6 to Form 8959 line 3; line 10 to Schedule SE line 8c."
+      },
+      "engineAnchor": "const uncollectedWagesFicaTax = r2((form8919By.taxpayer['13'] || 0) + (form8919By.spouse['13'] || 0));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8919_line_1g"
     },
     {
       "id": "FED.sch2.7",
@@ -4199,7 +4204,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;",
+      "engineAnchor": "const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + uncollectedWagesFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;",
       "gap": "Line 21 adds every Part II line the engine figures: 4 (Schedule SE), 5 (Form 4137), 8 (10% tax on code 1 distributions), 9 (typed Schedule H), 11 (Form 8959), 12 (Form 8960), 13 (W-2 box 12 A, B, M, N), 17h and 17k. It is complete only when they are: open lines are their own entries, mostly with no inputs: 6 (Form 8919), 7, 8 (Form 5329), 9 (Schedule H), 14-16, 17a-17z and 18-20 (WP-F7 and WP-F8).",
       "verified": {
         "date": "2026-11-29",

@@ -1409,7 +1409,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   if (!adoptionPartIII && w2Summary.adoptionBenefits > 0) {
     scheduleOneNotes.push('Form 1040 line 1f: W-2 box 12 code T adoption benefits are taxable until the adopted child is entered on Form 8839 (Credits, adoption).');
   }
-  const wageLinesTotal = r2(wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits);
+  // Form 1040 line 1g: Form 8919 line 6, wages from each firm that treated the person as an independent contractor
+  // (column (f)), for each person.
+  const form8919Firms = state.otherIncome?.uncollectedTaxWageFirms || [];
+  const form8919WagesBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  form8919Firms.forEach(f => { form8919WagesBy[f.owner === 'spouse' && isJointReturn ? 'spouse' : 'taxpayer'] += Math.max(0, Number(f.wages) || 0); });
+  const line1gForm8919Wages = r2(form8919WagesBy.taxpayer + form8919WagesBy.spouse);
+  if (form8919Firms.some(f => f.received1099 && (Number(f.wages) || 0) > 0) && (state.otherIncome?.sources || []).some(s => s.type === '1099-NEC' || s.type === '1099-MISC')) {
+    scheduleOneNotes.push('Form 8919: wages from a firm that also sent a Form 1099-NEC or 1099-MISC go on line 1g only; leave that form\'s amount out of the 1099 entries so it is not counted twice.');
+  }
+  const wageLinesTotal = r2(wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
   nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s;
 
   // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
@@ -1467,10 +1476,28 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const form4137 = form4137By.taxpayer;
   const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));
 
+  // Form 8919 lines 6-13 (2024, 2025 and 2026 forms), one for each person with line 1g wages. Line 7 is the wage base
+  // ($168,600 / $176,100 / $184,500); line 8 is W-2 boxes 3 and 7 plus Form 4137 line 10 (RRTA compensation is not
+  // split by person and is left out); line 13 goes on Schedule 2 line 6.
+  const form8919By: Record<PersonRole, Record<string, number>> = { taxpayer: {}, spouse: {} };
+  (['taxpayer', 'spouse'] as PersonRole[]).forEach(who => {
+    const f = form8919By[who];
+    if (!(form8919WagesBy[who] > 0)) return;
+    f['6'] = r2(form8919WagesBy[who]);
+    f['7'] = rules.ssWageLimit;
+    f['8'] = r2(seLine8aBy[who] + (form4137By[who]['10'] || 0));
+    f['9'] = r2(Math.max(0, f['7'] - f['8']));
+    f['10'] = Math.min(f['6'], f['9']);
+    f['11'] = r2(f['10'] * 0.062);
+    f['12'] = r2(f['6'] * 0.0145);
+    f['13'] = r2(f['11'] + f['12']);
+  });
+  const uncollectedWagesFicaTax = r2((form8919By.taxpayer['13'] || 0) + (form8919By.spouse['13'] || 0));
+
   // Schedule SE, one for each person with self-employment income (2024, 2025 and 2026 forms; lines 1a and 2 are Schedule
   // F, Schedule C and Schedule K-1 box 14 code A, combined on line 3 with losses). Line 4a is 92.35% of line 3 when it is
   // more than zero; line 4c below $400 means no self-employment tax. Line 8d is W-2 boxes 3 and 7 plus Form 4137 line
-  // 10. Lines 1b (CRP payments), 4b (optional methods), 5a (church employee income) and 8c (Form 8919) have no inputs.
+  // 10, line 8c Form 8919 line 10. Lines 1b (CRP payments), 4b (optional methods) and 5a (church employee income) have no inputs.
   let selfEmploymentTax = 0;
   let halfSelfEmploymentTaxDeduction = 0;
   let seTaxableEarnings = 0;
@@ -1490,7 +1517,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     L['7'] = rules.ssWageLimit;
     L['8a'] = r2(seLine8aBy[who]);
     L['8b'] = form4137By[who]['10'] || 0;
-    L['8d'] = r2(L['8a'] + L['8b']);
+    L['8c'] = form8919By[who]['10'] || 0;
+    L['8d'] = r2(L['8a'] + L['8b'] + L['8c']);
     L['9'] = r2(Math.max(0, L['7'] - L['8d']));
     L['10'] = Math.round(Math.min(L['6'], L['9']) * 0.124 * 100) / 100;
     L['11'] = Math.round(L['6'] * 0.029 * 100) / 100;
@@ -1525,7 +1553,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // one of you can be treated as having earned income in that month": the months that must overlap (both counts less
   // 12) go to whichever spouse gives the larger smaller-of-the-two.
   const careActual = (who: PersonRole) => personWages(who, w => w.box1) + wageLines.by[who] + medicaidWaiver.line1dBy[who]
-    + unreportedTipsBy[who] - (who === 'taxpayer' ? foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
+    + unreportedTipsBy[who] + form8919WagesBy[who] - (who === 'taxpayer' ? foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
   const careMonthsOf = (who: PersonRole) => {
     const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
     const entered = Math.max(0, Math.min(12, Math.floor(Number(info.monthsStudentOrDisabled) || 0)));
@@ -1718,7 +1746,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
   const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded) * 100) / 100;
   const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
-    { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse });
+    { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
   const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
     : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
       : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
@@ -1796,7 +1824,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     '1d': medicaidWaiver.line1d,
     '1e': taxableDependentCareBenefits,
     '1f': line1fAdoptionBenefits,
-    '1g': 0,
+    '1g': line1gForm8919Wages,
     '1h': wageLines.line1h,
     '1i': 0, // set from the EIC combat pay election below
     '2a': r2(taxExemptInterestTotal),
@@ -2579,13 +2607,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     return sum + Math.max(0, creditable - maxAnnualSSTax);
   }, 0) * 100) / 100;
 
-  // Form 8959: 0.9% Additional Medicare Tax. Part I line 4 is W-2 box 5 plus Form 4137 line 6 (line 3, Form 8919, has no
-  // input); Part II (2026: Part IV) is Schedule SE line 6 over the threshold less line 4. Added together they are 0.9% of
+  // Form 8959: 0.9% Additional Medicare Tax. Part I line 4 is W-2 box 5 plus Form 4137 line 6 and Form 8919 line 6
+  // (line 3); Part II (2026: Part IV) is Schedule SE line 6 over the threshold less line 4. Added together they are 0.9% of
   // the combined amount over the threshold. For 2026 the wage and RRTA part goes on Schedule 2 line 17b and the
   // self-employment part on line 11 (2026 draft instructions, What's New); the total is unchanged.
   const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
   const form8959Line2 = r2((form4137By.taxpayer['6'] || 0) + (form4137By.spouse['6'] || 0));
-  const form8959Line4 = r2(totalMedWages + form8959Line2);
+  const form8959Line3 = r2((form8919By.taxpayer['6'] || 0) + (form8919By.spouse['6'] || 0));
+  const form8959Line4 = r2(totalMedWages + form8959Line2 + form8959Line3);
   const combinedMedAndSeWages = r2(form8959Line4 + seTaxableEarnings);
   const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
   // Form 8959 Part III (lines 14-17): RRTA compensation from W-2 box 14 over the same threshold, figured on its own.
@@ -2881,8 +2910,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     // (half of Form 8959 line 13) and lines 8-10 (tier 1 and Medicare RRTA tax from W-2 box 14, Form 8959 line 17).
     // Lines 12-15 (employee representatives, Form CT-2) have no inputs.
     line21: totalSSTax + totalMedTax + form8959Line7 - form8959Line22 + form8959Line13 / 2 + w2Summary.rrtaTier1Tax + w2Summary.rrtaMedicareTax + form8959Line17,
-    // Schedule 1 line 15 + Schedule 2 lines 5, 6 and 13 (line 6, Form 8919, has no input).
-    line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax + w2Summary.uncollectedTax,
+    // Schedule 1 line 15 + Schedule 2 lines 5, 6 (Form 8919) and 13.
+    line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax + uncollectedWagesFicaTax + w2Summary.uncollectedTax,
     line24: eitc + excessSSTaxCredit,
     disallowance: hh.ctcDisallowance || 'none',
   });
@@ -2971,7 +3000,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // figured) and line 17k (code K, the excise tax itself).
   // The 20% of a 1099-NEC box 3 excess parachute payment joins line 17k.
   const w2ScheduleTwoTaxes = Math.round((w2Summary.uncollectedTax + w2Summary.section409ATax + w2Summary.goldenParachuteExcise + necGoldenParachute * 0.20) * 100) / 100;
-  const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
+  const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + uncollectedWagesFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
   // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT is in Part I, on line 17).
   const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;
 
@@ -3024,6 +3053,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form4137,
     form4137By,
     unreportedTipsFicaTax,
+    form8919By,
+    uncollectedWagesFicaTax,
     form8959: { '1': r2(totalMedWages), '2': form8959Line2, '4': form8959Line4, '5': addMedThreshold, '7': form8959Line7, '13': form8959Line13, '17': form8959Line17, '18': additionalMedicareTax, '22': form8959Line22, '24': form8959Line24 },
     form8960,
     sourceFields: ['calc-agi', ...w2List.map((w, idx) => `w2-${w.id || idx}-box5`)],
@@ -5069,6 +5100,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       unreported_tips_tax: makeVar('unreported_tips_tax', 'Unreported Tips FICA (Form 4137)', unreportedTipsFica, [
         { label: 'Form 4137: 6.2% (to the wage base) + 1.45% on Unreported Tips', sign: '+', amount: unreportedTipsFica, amountFormatted: formatCurrencyExact(unreportedTipsFica), isSetUp: unreportedTipsFica > 0, targetElementId: 'input-unreported-tips', panelKey: 'unreported-tips-4137', panelSection: 'other-income' }
       ], true),
+      uncollected_wages_tax: makeVar('uncollected_wages_tax', 'Uncollected Social Security and Medicare Tax on Wages (Form 8919)', ot.uncollectedWagesFicaTax || 0, [
+        { label: 'Form 8919: 6.2% (to the wage base) + 1.45% on Line 1g Wages', sign: '+', amount: ot.uncollectedWagesFicaTax || 0, amountFormatted: formatCurrencyExact(ot.uncollectedWagesFicaTax || 0), isSetUp: (ot.uncollectedWagesFicaTax || 0) > 0, targetElementId: 'section-federal-other-income', panelKey: 'wages-form-8919', panelSection: 'other-income' }
+      ], true),
       household_tax: makeVar('household_tax', 'Household Employment Tax (Sched H)', householdTax, [
         { label: 'Schedule H Nanny / Household FICA & FUTA', sign: '+', amount: householdTax, amountFormatted: formatCurrencyExact(householdTax), isSetUp: householdTax > 0, targetElementId: 'input-household-tax', panelKey: 'sched-h-household', panelSection: 'credits' }
       ], true)
@@ -5165,6 +5199,12 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         inputNode('tips-amt', 'input-unreported-tips', 'Unreported Tips', unreportedTips, { varId: 'unreported_tips_tax' }),
         constNode('tips-fica-rate', '7.65% FICA Rate', 0.0765, 'percent')
       ], { value: unreportedTipsFica, expandIntermediate: true }));
+    }
+
+    if ((ot.uncollectedWagesFicaTax || 0) > 0) {
+      otherTaxNodes.push(opNode('line-uncollected-wages-tax', 'Form 8919 Uncollected Social Security and Medicare Tax', 'add', [
+        inputNode('uncollected-wages-tax-val', 'section-federal-other-income', 'Form 8919 Line 13', ot.uncollectedWagesFicaTax || 0, { varId: 'uncollected_wages_tax' })
+      ], { value: ot.uncollectedWagesFicaTax || 0, expandIntermediate: true }));
     }
 
     if (householdTax > 0) {

@@ -499,6 +499,16 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-unreported-tips']
   },
   {
+    key: 'wages-form-8919',
+    section: 'other-income',
+    title: 'Wages From a Firm That Treated You as a Contractor',
+    officialTitle: 'Form 8919 • Form 1040 Line 1g / Sched 2 Line 6',
+    shortExplanation: 'Pay for work as an employee where the firm withheld no social security or Medicare tax and gave no W-2; your share of those taxes on Form 8919.',
+    ratingKey: 'w2-box1',
+    size: 'sm',
+    inputIds: []
+  },
+  {
     key: 'adj-military-moving',
     section: 'adjustments',
     title: 'Military Moving Expenses',
