@@ -4422,6 +4422,9 @@ class TaxApp {
         ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
         ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
         ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0);
+        // W-2 box 8 allocated tips belong on line 1c unless records show less (Form 4137).
+        ensure('unreported-tips-4137', (Number(this.state.otherIncome?.unreportedTipsSpouse) || 0) > 0
+            || (this.state.w2s || []).some(w => (Number(w.box8) || 0) > 0));
         ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
         ensure('sch1-other-adjustments', (this.state.adjustments?.otherAdjustmentItems || []).length > 0);
         ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
@@ -4684,6 +4687,7 @@ class TaxApp {
                 case 'input-alimony-received': return Number(this.state.otherIncome?.alimonyReceived) || 0;
                 case 'input-foreign-earned-excl': return Number(this.state.otherIncome?.foreignEarnedIncomeExclusion) || 0;
                 case 'input-unreported-tips': return Number(this.state.otherIncome?.unreportedTips) || 0;
+                case 'input-unreported-tips-spouse': return Number(this.state.otherIncome?.unreportedTipsSpouse) || 0;
                 case 'input-adj-military-moving': return Number(this.state.adjustments?.militaryMoving) || 0;
                 case 'input-adj-early-withdrawal': return Number(this.state.adjustments?.earlyWithdrawalPenalty) || 0;
                 case 'input-adj-jury-duty': return Number(this.state.adjustments?.juryDutyPay) || 0;
@@ -4908,6 +4912,19 @@ class TaxApp {
           ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
         </details>`;
         }
+        else if (entry.key === 'unreported-tips-4137') {
+            // Form 1040 line 1c / Form 4137: tips not reported to the employer, at least the W-2 box 8 allocated tips.
+            const oi = this.state.otherIncome;
+            const joint = this.state.filingStatus === 'married_joint';
+            const r = calculateTaxes(this.state);
+            const box8 = (this.state.w2s || []).reduce((t, w) => t + (Number(w.box8) || 0), 0);
+            inputsHtml = `<div class="panel-multi-inputs">
+          ${numBox(entry.inputIds[0], joint ? 'Your tips not reported to your employer' : 'Tips not reported to your employer')}
+          ${joint ? numBox('input-unreported-tips-spouse', 'Your spouse\'s tips not reported to their employer') : ''}
+        </div>
+        <label class="household-check"><input type="checkbox" id="check-allocated-tips-records"${oi.allocatedTipsRecordsShowLess ? ' checked' : ''}> I have records showing my unreported tips are less than the W-2 box 8 allocated tips</label>
+        <div class="w2-extra-hint">${box8 > 0 ? `W-2 box 8 allocated tips: ${formatCurrency(box8)}. Unless the box above is checked, line 1c includes at least that amount for each person. ` : ''}Line 1c: ${formatCurrency(r.incomeLines?.['1c'] || 0)}; Form 4137 social security and Medicare tax: ${formatCurrencyExact(r.otherTaxesCalc.unreportedTipsFicaTax || 0)}.</div>`;
+        }
         else if (entry.key === 'adj-educator') {
             // Schedule 1 line 11: each eligible educator's qualified expenses, each limited to $300 ($350 from 2026).
             const adj = this.state.adjustments;
@@ -5116,6 +5133,12 @@ class TaxApp {
         bindNum('input-alimony-received', v => this.state.otherIncome.alimonyReceived = v);
         bindNum('input-foreign-earned-excl', v => this.state.otherIncome.foreignEarnedIncomeExclusion = v);
         bindNum('input-unreported-tips', v => this.state.otherIncome.unreportedTips = v);
+        bindNum('input-unreported-tips-spouse', v => this.state.otherIncome.unreportedTipsSpouse = v);
+        const tipsRecordsCheck = document.getElementById('check-allocated-tips-records');
+        tipsRecordsCheck?.addEventListener('change', () => {
+            this.state.otherIncome.allocatedTipsRecordsShowLess = tipsRecordsCheck.checked;
+            this.recalculateAndRender();
+        });
         bindNum('input-children-count', v => this.state.dependents.childrenCount = v);
         bindNum('input-other-dependents', v => this.state.dependents.otherDependentsCount = v);
         bindNum('input-age65-blind', v => this.state.dependents.age65OrBlindCount = v);
@@ -5344,6 +5367,8 @@ class TaxApp {
                 break;
             case 'unreported-tips-4137':
                 this.state.otherIncome.unreportedTips = 0;
+                this.state.otherIncome.unreportedTipsSpouse = 0;
+                this.state.otherIncome.allocatedTipsRecordsShowLess = false;
                 break;
             case 'adj-military-moving':
                 this.state.adjustments.militaryMoving = 0;

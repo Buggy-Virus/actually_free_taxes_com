@@ -1435,8 +1435,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4137",
       "status": "partial",
-      "engineAnchor": "form4137['10'] = Math.min(form4137['6'], form4137['9']);",
-      "gap": "Form 4137 lines 6-13 are figured (line 10 limited to the wage base less W-2 boxes 3 and 7), and line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. Open: the tips are one amount (line 4) with no employer rows (line 1) and no line 5 (tips under $20 in a month, not subject to the taxes), and on a joint return they are counted as the taxpayer's (WP-F7). They are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
+      "engineAnchor": "f['10'] = Math.min(f['6'], f['9']);",
+      "gap": "Form 4137 lines 4 and 6-13 are figured for each person (line 10 limited to the wage base less that person's W-2 boxes 3 and 7), with W-2 box 8 allocated tips included unless records show less (FED.f1040.1c); line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. Open: the line 1 employer rows and line 5 (tips under $20 in a month, not subject to the taxes). The tips are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",

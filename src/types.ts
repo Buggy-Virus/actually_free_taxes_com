@@ -792,6 +792,14 @@ export interface OtherIncome {
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
   unreportedTips?: number; // Form 4137 unreported tip income
+  /** The spouse's unreported tips on a joint return (the spouse's own Form 4137). */
+  unreportedTipsSpouse?: number;
+  /**
+   * Form 4137 "Allocated tips": the W-2 box 8 allocated tips are included in line 1c "unless you have adequate records to
+   * show that your unreported tips are less than the amount in box 8". Checked: the unreported tips entered are used as
+   * they are; otherwise each person's line 1c is at least that person's box 8 total.
+   */
+  allocatedTipsRecordsShowLess?: boolean;
 }
 
 /** One person's IRA contributions for the year (Schedule 1 line 20, Pub. 590-A). */
@@ -1272,6 +1280,10 @@ export interface OtherTaxesCalculation extends CalculationResult {
   scheduleSE?: Partial<Record<PersonRole, Record<string, number>>>;
   /** Form 4137 lines 6-13 (the taxpayer's unreported tips). */
   form4137?: Record<string, number>;
+  /** Form 4137 for each person (lines 4 and 6-13); `form4137` is the taxpayer's. */
+  form4137By?: Record<PersonRole, Record<string, number>>;
+  /** Schedule 2 line 5: line 13 of both Forms 4137. */
+  unreportedTipsFicaTax?: number;
   /** Form 8959 lines (2025 numbering: 7 wages, 13 self-employment, 17 RRTA, 18 total, 22-24 withholding). */
   form8959?: Record<string, number>;
   /** Form 8960 lines 1-17. */

@@ -473,8 +473,8 @@ export const PANEL_CATALOG = [
         key: 'unreported-tips-4137',
         section: 'other-income',
         title: 'Unreported Tip Income',
-        officialTitle: 'Form 4137 • Line 1a / Sched 2',
-        shortExplanation: 'Tips not reported to your employer; adds to wages and triggers 7.65% SS/Medicare tax.',
+        officialTitle: 'Form 4137 • Form 1040 Line 1c / Sched 2 Line 5',
+        shortExplanation: 'Tips not reported to your employer, including W-2 box 8 allocated tips; social security and Medicare tax on Form 4137.',
         ratingKey: 'w2-box1',
         size: 'sm',
         inputIds: ['input-unreported-tips']

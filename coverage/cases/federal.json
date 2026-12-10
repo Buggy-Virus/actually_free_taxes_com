@@ -19714,6 +19714,323 @@
         "otherTaxesCalc.selfEmploymentTax": 593,
         "agiCalc.result": 43903
       }
+    },
+    {
+      "id": "FED.2024.line_1c_allocated_tips_w2_box_8",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4137--2024.pdf",
+      "sourceNote": "Form 4137 (2024, read 2026-12-10), \"Allocated tips\": line 1c \"should include any allocated tips shown on your Form(s) W-2, box 8, unless you have adequate records to show that your unreported tips are less than the amount in box 8\"; 2024 Form 1040 instructions line 1c say the same. Single, W-2 box 1, 3 and 5 30,000, box 8 2,000, no records: line 1c 2,000; Form 4137 line 6 2,000, line 10 2,000 (wage base less 30,000 is more), line 11 124, line 12 29, line 13 153 (Schedule 2 line 5); AGI 32,000.",
+      "covers": [
+        "FED.f1040.1c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box3": 30000,
+            "box5": 30000,
+            "box8": 2000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1c": 2000,
+        "otherTaxesCalc.unreportedTipsFicaTax": 153,
+        "agiCalc.result": 32000
+      }
+    },
+    {
+      "id": "FED.2024.line_1i_combat_pay_elected",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), line 1i (\"If you elect to include your nontaxable combat pay in your earned income when figuring the EIC, enter the amount on line 1i\") and line 27a \"Combat pay, nontaxable\" (figure the credit with and without it). Head of household, one child with an SSN, W-2 box 1 5,000, box 12 code Q 10,000. With the election earned income is 15,000: EIC Table row 15,000-15,050, one child, $4,213 (more than without it, row 5,000-5,050); AGI 5,000 is below the phase-out, so line 1i = 10,000.",
+      "covers": [
+        "FED.f1040.1i"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "box12aCode": "Q",
+            "box12aAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1i": 10000,
+        "creditsCalc.eitc": 4213
+      }
+    },
+    {
+      "id": "FED.2025.line_1c_allocated_tips_w2_box_8",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
+      "sourceNote": "Form 4137 (2025, read 2026-12-10), \"Allocated tips\": line 1c \"should include any allocated tips shown on your Form(s) W-2, box 8, unless you have adequate records to show that your unreported tips are less than the amount in box 8\"; 2025 Form 1040 instructions line 1c say the same. Single, W-2 box 1, 3 and 5 30,000, box 8 2,000, no records: line 1c 2,000; Form 4137 line 6 2,000, line 10 2,000 (wage base less 30,000 is more), line 11 124, line 12 29, line 13 153 (Schedule 2 line 5); AGI 32,000.",
+      "covers": [
+        "FED.f1040.1c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box3": 30000,
+            "box5": 30000,
+            "box8": 2000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1c": 2000,
+        "otherTaxesCalc.unreportedTipsFicaTax": 153,
+        "agiCalc.result": 32000
+      }
+    },
+    {
+      "id": "FED.2025.line_1i_combat_pay_elected",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), line 1i (\"If you elect to include your nontaxable combat pay in your earned income when figuring the EIC, enter the amount on line 1i\") and line 27a \"Combat pay, nontaxable\" (figure the credit with and without it). Head of household, one child with an SSN, W-2 box 1 5,000, box 12 code Q 10,000. With the election earned income is 15,000: EIC Table row 15,000-15,050, one child, $4,328 (more than without it, row 5,000-5,050); AGI 5,000 is below the phase-out, so line 1i = 10,000.",
+      "covers": [
+        "FED.f1040.1i"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "box12aCode": "Q",
+            "box12aAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1i": 10000,
+        "creditsCalc.eitc": 4328
+      }
+    },
+    {
+      "id": "FED.2026.line_1c_allocated_tips_w2_box_8",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4137.pdf",
+      "sourceNote": "Form 4137 (2026, read 2026-12-10), \"Allocated tips\": line 1c \"should include any allocated tips shown on your Form(s) W-2, box 8, unless you have adequate records to show that your unreported tips are less than the amount in box 8\"; 2026 Form 1040 instructions (draft) line 1c say the same. Single, W-2 box 1, 3 and 5 30,000, box 8 2,000, no records: line 1c 2,000; Form 4137 line 6 2,000, line 10 2,000 (wage base less 30,000 is more), line 11 124, line 12 29, line 13 153 (Schedule 2 line 5); AGI 32,000.",
+      "covers": [
+        "FED.f1040.1c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box3": 30000,
+            "box5": 30000,
+            "box8": 2000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1c": 2000,
+        "otherTaxesCalc.unreportedTipsFicaTax": 153,
+        "agiCalc.result": 32000
+      }
+    },
+    {
+      "id": "FED.2026.line_1i_combat_pay_elected",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft) (read 2026-12-10), line 1i (\"If you elect to include your nontaxable combat pay in your earned income when figuring the EIC, enter the amount on line 1i\") and line 27a \"Combat pay, nontaxable\" (figure the credit with and without it). Head of household, one child with an SSN, W-2 box 1 5,000, box 12 code Q 10,000. With the election earned income is 15,000: EIC Table row 15,000-15,050, one child, $4,427 (more than without it, row 5,000-5,050); AGI 5,000 is below the phase-out, so line 1i = 10,000.",
+      "covers": [
+        "FED.f1040.1i"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "box12aCode": "Q",
+            "box12aAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1i": 10000,
+        "creditsCalc.eitc": 4427
+      }
+    },
+    {
+      "id": "FED.2025.line_1c_records_show_less_than_box_8",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
+      "sourceNote": "Form 4137 (2025, read 2026-12-10), \"Allocated tips\" (box 8 is included \"unless you have adequate records to show that your unreported tips are less\"). As FED.2025.line_1c_allocated_tips_w2_box_8, but records show 500 of unreported tips: line 1c 500; Form 4137 line 11 31.00, line 12 7.25, line 13 38.25; AGI 30,500.",
+      "covers": [
+        "FED.f1040.1c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box3": 30000,
+            "box5": 30000,
+            "box8": 2000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 500,
+          "allocatedTipsRecordsShowLess": true
+        }
+      },
+      "expect": {
+        "incomeLines.1c": 500,
+        "otherTaxesCalc.unreportedTipsFicaTax": 38,
+        "agiCalc.result": 30500
+      }
+    },
+    {
+      "id": "FED.2025.line_1c_spouse_allocated_tips_joint",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
+      "sourceNote": "Form 4137 (2025, read 2026-12-10): each person with unreported tips files a Form 4137 (line 8 is that person's W-2 boxes 3 and 7). Joint return: your W-2 box 1, 3 and 5 40,000; your spouse's W-2 box 1, 3 and 5 20,000 with box 8 2,000. Line 1c 2,000 (your spouse's); your spouse's Form 4137 line 13 = 124 + 29 = 153; AGI 62,000.",
+      "covers": [
+        "FED.f1040.1c"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box3": 40000,
+            "box5": 40000
+          },
+          {
+            "box1": 20000,
+            "box3": 20000,
+            "box5": 20000,
+            "box8": 2000,
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1c": 2000,
+        "otherTaxesCalc.form4137By.spouse.13": 153,
+        "otherTaxesCalc.unreportedTipsFicaTax": 153,
+        "agiCalc.result": 62000
+      }
+    },
+    {
+      "id": "FED.2025.line_1i_combat_pay_not_elected",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), line 1i and line 27a \"Combat pay, nontaxable\". Single, age 35, no child, W-2 box 1 10,000, box 12 code Q 10,000. Without the election: EIC Table row 10,000-10,050, no children, $649. With it, earned income 20,000 is not less than $19,104, so no credit. Not elected: line 1i 0, EIC 649.",
+      "covers": [
+        "FED.f1040.1i"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "box12aCode": "Q",
+            "box12aAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1i": 0,
+        "creditsCalc.eitc": 649
+      }
     }
   ]
 }

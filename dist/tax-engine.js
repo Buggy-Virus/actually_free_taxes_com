@@ -997,7 +997,22 @@ function computeReturn(state, opts) {
     const alimonyReceived = alimonyReceivedResult ? alimonyReceivedResult.amount : Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
     const feieLimit = rules.foreignEarnedIncomeExclusion;
     const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
-    const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
+    // Form 1040 line 1c / Form 4137 line 4, for each person. Form 4137 (2024, 2025 and 2026), "Allocated tips": line 1c
+    // "should include any allocated tips shown on your Form(s) W-2, box 8, unless you have adequate records to show that
+    // your unreported tips are less than the amount in box 8." Without that, each person's unreported tips are at least
+    // the box 8 total of that person's Forms W-2; with it, the amounts entered are used.
+    const allocatedTipsBy = { taxpayer: 0, spouse: 0 };
+    w2List.forEach(w => { allocatedTipsBy[isJointReturn && w.owner === 'spouse' ? 'spouse' : 'taxpayer'] += Math.max(0, Number(w.box8) || 0); });
+    const tipsRecordsShowLess = !!state.otherIncome?.allocatedTipsRecordsShowLess;
+    const typedUnreportedTipsBy = {
+        taxpayer: Math.max(0, Number(state.otherIncome?.unreportedTips) || 0),
+        spouse: isJointReturn ? Math.max(0, Number(state.otherIncome?.unreportedTipsSpouse) || 0) : 0,
+    };
+    const unreportedTipsBy = {
+        taxpayer: r2(tipsRecordsShowLess ? typedUnreportedTipsBy.taxpayer : Math.max(typedUnreportedTipsBy.taxpayer, allocatedTipsBy.taxpayer)),
+        spouse: r2(tipsRecordsShowLess ? typedUnreportedTipsBy.spouse : Math.max(typedUnreportedTipsBy.spouse, allocatedTipsBy.spouse)),
+    };
+    const unreportedTips = r2(unreportedTipsBy.taxpayer + unreportedTipsBy.spouse);
     const extraSources = state.otherIncome?.sources || [];
     let nonSsaExtraSourcesTotal = 0;
     let qualifiedDividendsTotal = 0;
@@ -1195,21 +1210,26 @@ function computeReturn(state, opts) {
         taxpayer: ssWagesBy.taxpayer + w2Summary.socialSecurityTips.taxpayer,
         spouse: ssWagesBy.spouse + w2Summary.socialSecurityTips.spouse,
     };
-    // Form 4137 (Schedule 2 line 5), lines 6-13. The one unreported-tips amount (Form 1040 line 1c, Form 4137 line 4) has no
-    // owner, so it is the taxpayer's; line 5 (tips under $20 in a month) has no input, so line 6 = line 4. Line 8 is the
-    // taxpayer's W-2 boxes 3 and 7; line 10 the smaller of line 6 or the wage base left (line 9).
-    const form4137 = {};
-    if (unreportedTips > 0) {
-        form4137['6'] = unreportedTips;
-        form4137['7'] = rules.ssWageLimit;
-        form4137['8'] = r2(seLine8aBy.taxpayer);
-        form4137['9'] = r2(Math.max(0, form4137['7'] - form4137['8']));
-        form4137['10'] = Math.min(form4137['6'], form4137['9']);
-        form4137['11'] = r2(form4137['10'] * 0.062);
-        form4137['12'] = r2(form4137['6'] * 0.0145);
-        form4137['13'] = r2(form4137['11'] + form4137['12']);
-    }
-    const unreportedTipsFicaTax = form4137['13'] || 0;
+    // Form 4137 (Schedule 2 line 5), lines 6-13, one for each person with unreported tips (line 4 above). Line 5 (tips
+    // under $20 in a month) has no input, so line 6 = line 4. Line 8 is the person's W-2 boxes 3 and 7; line 10 the
+    // smaller of line 6 or the wage base left (line 9).
+    const form4137By = { taxpayer: {}, spouse: {} };
+    ['taxpayer', 'spouse'].forEach(who => {
+        const f = form4137By[who];
+        if (!(unreportedTipsBy[who] > 0))
+            return;
+        f['4'] = unreportedTipsBy[who];
+        f['6'] = unreportedTipsBy[who];
+        f['7'] = rules.ssWageLimit;
+        f['8'] = r2(seLine8aBy[who]);
+        f['9'] = r2(Math.max(0, f['7'] - f['8']));
+        f['10'] = Math.min(f['6'], f['9']);
+        f['11'] = r2(f['10'] * 0.062);
+        f['12'] = r2(f['6'] * 0.0145);
+        f['13'] = r2(f['11'] + f['12']);
+    });
+    const form4137 = form4137By.taxpayer;
+    const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));
     // Schedule SE, one for each person with self-employment income (2024, 2025 and 2026 forms; lines 1a and 2 are Schedule
     // F, Schedule C and Schedule K-1 box 14 code A, combined on line 3 with losses). Line 4a is 92.35% of line 3 when it is
     // more than zero; line 4c below $400 means no self-employment tax. Line 8d is W-2 boxes 3 and 7 plus Form 4137 line
@@ -1234,7 +1254,7 @@ function computeReturn(state, opts) {
         L['6'] = L['4c'];
         L['7'] = rules.ssWageLimit;
         L['8a'] = r2(seLine8aBy[who]);
-        L['8b'] = who === 'taxpayer' ? (form4137['10'] || 0) : 0;
+        L['8b'] = form4137By[who]['10'] || 0;
         L['8d'] = r2(L['8a'] + L['8b']);
         L['9'] = r2(Math.max(0, L['7'] - L['8d']));
         L['10'] = Math.round(Math.min(L['6'], L['9']) * 0.124 * 100) / 100;
@@ -1269,7 +1289,7 @@ function computeReturn(state, opts) {
     // one of you can be treated as having earned income in that month": the months that must overlap (both counts less
     // 12) go to whichever spouse gives the larger smaller-of-the-two.
     const careActual = (who) => personWages(who, w => w.box1) + wageLines.by[who] + medicaidWaiver.line1dBy[who]
-        + (who === 'taxpayer' ? unreportedTips - foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
+        + unreportedTipsBy[who] - (who === 'taxpayer' ? foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
     const careMonthsOf = (who) => {
         const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
         const entered = Math.max(0, Math.min(12, Math.floor(Number(info.monthsStudentOrDisabled) || 0)));
@@ -1459,7 +1479,7 @@ function computeReturn(state, opts) {
     // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839; the engine leaves every
     // W-2 box 12 code T amount out of income, so all of it is added back.
     const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + w2Summary.adoptionBenefits) * 100) / 100;
-    const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, { taxpayer: alimonyReceived + unreportedTips + wageLines.householdWagesBy.taxpayer, spouse: wageLines.householdWagesBy.spouse });
+    const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse });
     const iraCategory = isJointReturn ? 'joint'
         : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
             : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
@@ -2315,7 +2335,8 @@ function computeReturn(state, opts) {
     // the combined amount over the threshold. For 2026 the wage and RRTA part goes on Schedule 2 line 17b and the
     // self-employment part on line 11 (2026 draft instructions, What's New); the total is unchanged.
     const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
-    const form8959Line4 = r2(totalMedWages + (form4137['6'] || 0));
+    const form8959Line2 = r2((form4137By.taxpayer['6'] || 0) + (form4137By.spouse['6'] || 0));
+    const form8959Line4 = r2(totalMedWages + form8959Line2);
     const combinedMedAndSeWages = r2(form8959Line4 + seTaxableEarnings);
     const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
     // Form 8959 Part III (lines 14-17): RRTA compensation from W-2 box 14 over the same threshold, figured on its own.
@@ -2706,7 +2727,9 @@ function computeReturn(state, opts) {
         form8959Line24,
         scheduleSE,
         form4137,
-        form8959: { '1': r2(totalMedWages), '2': form4137['6'] || 0, '4': form8959Line4, '5': addMedThreshold, '7': form8959Line7, '13': form8959Line13, '17': form8959Line17, '18': additionalMedicareTax, '22': form8959Line22, '24': form8959Line24 },
+        form4137By,
+        unreportedTipsFicaTax,
+        form8959: { '1': r2(totalMedWages), '2': form8959Line2, '4': form8959Line4, '5': addMedThreshold, '7': form8959Line7, '13': form8959Line13, '17': form8959Line17, '18': additionalMedicareTax, '22': form8959Line22, '24': form8959Line24 },
         form8960,
         sourceFields: ['calc-agi', ...w2List.map((w, idx) => `w2-${w.id || idx}-box5`)],
         generalFormula: 'Schedule 2 Other Taxes = Schedule SE (15.3%) + Form 8959 Additional Medicare (0.9% over $200k) + Form 8960 NIIT (3.8%) + Form 6251 AMT',
@@ -3684,7 +3707,8 @@ export function buildCalculationBlocks(state, summary) {
     const k1Total = sources.filter(s => s.type === 'Schedule K-1').reduce((s, x) => s + (Number(x.amount) || 0), 0);
     const ssaGross = sources.filter(s => s.type === 'SSA-1099').reduce((s, x) => s + (Number(x.amount) || 0), 0);
     const alimonyRec = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
-    const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
+    // Form 1040 line 1c as figured (with W-2 box 8 allocated tips and the spouse's amount).
+    const unreportedTips = summary.incomeLines?.['1c'] ?? Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
     const feieLimit = rules.foreignEarnedIncomeExclusion;
     const foreignEarnedExcl = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
     const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;
@@ -4564,7 +4588,7 @@ export function buildCalculationBlocks(state, summary) {
     {
         const ot = summary.otherTaxesCalc;
         // Form 4137 line 13 (6.2% of line 10, up to the wage base left, plus 1.45% of line 6).
-        const unreportedTipsFica = ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
+        const unreportedTipsFica = ot.unreportedTipsFicaTax ?? ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
         const householdTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
         const vars = {
             se_tax: makeVar('se_tax', 'Self-Employment Tax (Sched SE)', ot.selfEmploymentTax, [

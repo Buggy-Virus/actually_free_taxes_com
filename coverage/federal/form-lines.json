@@ -154,15 +154,16 @@
       "form": "f1040",
       "line": "1c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);",
-      "gap": "Form 4137 unreported tips are added to income, but W-2 box 8 allocated tips are collected and never used (instructions say line 1c should include them), and the Form 4137 social security and Medicare tax is a flat 7.65% that ignores the social security wage base.",
+      "engineAnchor": "taxpayer: r2(tipsRecordsShowLess ? typedUnreportedTipsBy.taxpayer : Math.max(typedUnreportedTipsBy.taxpayer, allocatedTipsBy.taxpayer)),",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "Instructions: tip income on line 1c \"should include any allocated tips shown in box 8\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 1c (tips not reported on line 1a, including W-2 box 8 allocated tips unless you can prove less, and noncash tips), and Form 4137 2024, 2025 and 2026 (\"Allocated tips\"). Each person's line 1c is the unreported tips entered, at least that person's box 8 total unless records show less; each person has a Form 4137 (wage base from that person's W-2 boxes 3 and 7)."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.line_1c_allocated_tips_w2_box_8"
     },
     {
       "id": "FED.f1040.1d",
@@ -261,14 +262,16 @@
       "form": "f1040",
       "line": "1i",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input; the election to count nontaxable combat pay as earned income for EIC and ACTC is not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1i: \"Nontaxable combat pay election\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 1i (enter the nontaxable combat pay you elect to include in earned income for the EIC) and line 27a \"Combat pay, nontaxable\" (figure the credit with and without it; each spouse may choose). The election is made for each spouse (W-2 box 12 code Q) when it gives the larger EIC, and the amount is shown on line 1i. Schedule 8812 line 18b and Form 2441 include combat pay without an election."
+      },
+      "engineAnchor": "incomeLines['1i'] = eicCalc.combatPayElected;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.line_1i_combat_pay_not_elected"
     },
     {
       "id": "FED.f1040.1z",
@@ -3642,8 +3645,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "form4137['10'] = Math.min(form4137['6'], form4137['9']);",
-      "gap": "Form 4137 line 13 (FED.f4137.unreported_tips): open there are line 1 employer rows, line 5 and the owner on a joint return (WP-F7).",
+      "engineAnchor": "const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));",
+      "gap": "Form 4137 line 13 for each person (FED.f4137.unreported_tips): open there are the line 1 employer rows and line 5 (tips under $20 in a month).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -3677,7 +3680,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const unreportedTipsFicaTax = form4137['13'] || 0;",
+      "engineAnchor": "const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));",
       "gap": "Only line 5 exists.",
       "verified": {
         "date": "2026-11-22",
