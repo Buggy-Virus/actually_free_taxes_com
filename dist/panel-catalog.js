@@ -430,6 +430,36 @@ export const PANEL_CATALOG = [
         inputIds: ['input-alimony-received']
     },
     {
+        key: 'sch1-other-income-lines',
+        section: 'other-income',
+        title: 'Other Income (Schedule 1 Line 8)',
+        officialTitle: 'Schedule 1 • Lines 8a-8z',
+        shortExplanation: 'Net operating loss, canceled debt, prizes, jury pay, hobby income, scholarships, ABLE and other income items, each on its own line.',
+        ratingKey: 'income-1099-misc',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'wage-lines-1b-1h',
+        section: 'other-income',
+        title: 'Wages Without a W-2 & Other Earned Income',
+        officialTitle: 'Form 1040 • Lines 1b and 1h',
+        shortExplanation: 'Household employee wages not on a W-2, strike benefits, excess elective deferrals, disability pensions before retirement age.',
+        ratingKey: 'w2-box1',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'medicaid-waiver',
+        section: 'other-income',
+        title: 'Medicaid Waiver Payments',
+        officialTitle: 'Form 1040 • Line 1d / Schedule 1 • Line 8s',
+        shortExplanation: 'Payments for caring for someone who lives in your home; the nontaxable part can count as earned income for the EIC if you choose.',
+        ratingKey: 'w2-box1',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'foreign-earned-income-2555',
         section: 'other-income',
         title: 'Foreign Earned Income Excl.',
@@ -518,6 +548,16 @@ export const PANEL_CATALOG = [
         ratingKey: 'adj-educator',
         size: 'sm',
         inputIds: ['input-adj-jury-duty']
+    },
+    {
+        key: 'sch1-other-adjustments',
+        section: 'adjustments',
+        title: 'Other Adjustments (Schedule 1 Line 24)',
+        officialTitle: 'Schedule 1 • Lines 24b-24k',
+        shortExplanation: 'Personal property rental expenses, reforestation, Trade Act repayments, 501(c)(18)(D) and chaplain 403(b) contributions, discrimination and whistleblower attorney fees, and more.',
+        ratingKey: 'adj-educator',
+        size: 'lg',
+        inputIds: []
     },
     {
         key: 'cred-adoption',

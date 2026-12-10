@@ -195,7 +195,8 @@ export function iraPersonFacts(
   seProfitBy: Record<PersonRole, number>,
   seTaxBy: Record<PersonRole, number>,
   seRetirementBy: Record<PersonRole, number>,
-  otherTaxpayerCompensation: number,
+  /** Other compensation of each person: alimony and Form 4137 tips (taxpayer), Form 1040 line 1b wages. */
+  otherCompensationBy: Record<PersonRole, number>,
 ): IraPerson[] {
   const roles: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
   const info = (who: PersonRole) => (who === 'spouse' ? state.spouse : state.taxpayer) || {};
@@ -222,7 +223,7 @@ export function iraPersonFacts(
       return sum + (Number(w.box1) || 0) - pos(w.box11) - codeZ;
     }, 0);
     const se = Math.max(0, seProfitBy[who] - seTaxBy[who] / 2 - seRetirementBy[who]);
-    const compensation = r2(Math.max(0, wages) + w2Summary.combatPay[who] + se + (who === 'taxpayer' ? otherTaxpayerCompensation : 0));
+    const compensation = r2(Math.max(0, wages) + w2Summary.combatPay[who] + se + otherCompensationBy[who]);
     return {
       age50: age50(who),
       traditional: r2(traditional[who]),

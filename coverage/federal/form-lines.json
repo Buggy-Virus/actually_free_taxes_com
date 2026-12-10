@@ -126,14 +126,17 @@
       "form": "f1040",
       "line": "1b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input for household employee wages without a W-2.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1b: \"Household employee wages not reported on Form(s) W-2\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 1b, household employee wages not reported on a W-2 (no W-2 required under $2,700 / $2,800 / $3,000); part of line 1z and earned income."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "out.line1b = r2(out.line1b);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.lines_1b_1h_household_and_strike"
     },
     {
       "id": "FED.f1040.1c",
@@ -159,14 +162,17 @@
       "form": "f1040",
       "line": "1d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input, and no election to include excludable Medicaid waiver payments in earned income for EIC/ACTC.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1d: \"Medicaid waiver payments not reported on Form(s) W-2\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 1d: taxable Medicaid waiver payments not on a W-2, payments on Form 1099-MISC/NEC without a separate business, and nontaxable payments not in W-2 box 1 when chosen as earned income."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "const d = positive(m.taxableNotReported) + positive(m.form1099Taxable) + positive(m.form1099Nontaxable) + notInBox1;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.medicaid_waiver_1099_line_1d"
     },
     {
       "id": "FED.f1040.1e",
@@ -226,14 +232,18 @@
       "form": "f1040",
       "line": "1h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "No input for other earned income (for example scholarship amounts not on a W-2, disability pensions before minimum retirement age).",
+      "gap": "Line 1h items are entered with their kind (strike or lockout benefits, excess elective deferrals, disability pension before minimum retirement age, corrective distributions). The excess elective deferral is typed, not figured from W-2 box 12 against the $23,000 / $23,500 / $24,500 limit and the catch-up and SIMPLE limits, and a 1099-R entered as a source is not moved to line 1h.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1h: \"Other earned income\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 1h, the items that must be included and the elective deferral limits ($23,000 2024, $23,500 2025, $24,500 2026)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "out.line1h = r2(out.line1h);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.lines_1b_1h_household_and_strike"
     },
     {
       "id": "FED.f1040.1i",
@@ -261,13 +271,13 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);",
-      "gap": "Lines 1a (W-2 box 1 less statutory employee wages), 1c (Form 4137 tips), 1e (Form 2441 line 26) and 1i (EIC combat pay election) are figured and line 1z adds them (incomeLines in the result). Lines with no inputs: 1b household employee wages and 1h other earned income such as strike benefits and excess elective deferrals (WP-F7), 1d Medicaid waiver payments (WP-F7), 1f employer adoption benefits from Form 8839 (WP-F8), 1g Form 8919 wages (WP-F8).",
+      "gap": "Line 1z adds lines 1a-1h: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26) and 1h. Open: line 1f, employer-provided adoption benefits from Form 8839 Part III (no exclusion figured; W-2 box 12 code T is left out of income), and line 1g, Form 8919 wages; line 1h excess deferrals are typed (FED.f1040.1h).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, lines 1a-1i and 1z."
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: lines 1a-1i and 1z."
       },
-      "testAnchor": "FED.2025.w2_box10_taxable_benefits",
+      "testAnchor": "FED.2025.lines_1b_1h_household_and_strike",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -1103,7 +1113,7 @@
       "tier": "core",
       "engineAnchor": "const eicCalc: EicResult = computeEic({",
       "testAnchor": "FED.2025.pub596_example2_grey",
-      "gap": "Steps 1 to 6 and the EIC Table (generated, matching every printed row) are implemented for 2024-2026 (src/family-credits.ts); the Pub. 596 detailed examples pass for all three years. Open, as listed in the FED.schEIC entries: royalties, Form 8814 and Form 4797 in investment income (FED.schEIC.investment_income_limit, WP-F8); Medicaid waiver payments (WP-F7), clergy and church employee income and the optional methods (WP-F8) in earned income (FED.schEIC.earned_income); the age test after a spouse's death (FED.schEIC.age_and_child_tests, WP-F7).",
+      "gap": "Steps 1 to 6 and the EIC Table (generated, matching every printed row) are implemented for 2024-2026 (src/family-credits.ts); the Pub. 596 detailed examples pass for all three years. Open, as listed in the FED.schEIC entries: royalties, Form 8814 and Form 4797 in investment income (FED.schEIC.investment_income_limit, WP-F8); clergy and church employee income and the optional methods (WP-F8) in earned income (FED.schEIC.earned_income); the age test after a spouse's death (FED.schEIC.age_and_child_tests, WP-F7). Medicaid waiver payments on Schedule 1 line 8s not chosen as earned income are subtracted (Step 5 line 2; FED.sch1.8s).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1422,15 +1432,16 @@
       "form": "sch1",
       "line": "2a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const alimonyReceived = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);",
-      "gap": "Typed amount is added in full; the engine does not check that the divorce or separation agreement predates 2019 (post-2018 alimony is not taxable).",
+      "engineAnchor": "const alimonyReceived = alimonyReceivedResult ? alimonyReceivedResult.amount",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 2a: \"Alimony received\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 2a: alimony under a divorce or separation agreement entered into on or before December 31, 2018, unless changed after 2018 to expressly provide it isn't income; not income under a later agreement."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.alimony_agreement_dates"
     },
     {
       "id": "FED.sch1.2b",
@@ -1439,14 +1450,17 @@
       "form": "sch1",
       "line": "2b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No date input, so the pre-2019 rule for line 2a cannot be applied.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 2b: \"Date of original divorce or separation agreement\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 2b, the month and year of the original agreement; with more than one, the one with the most income and a statement for the others."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "agreementMonth: largest ? String(largest.agreementDate || '').slice(0, 7) : '',",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.alimony_agreement_dates"
     },
     {
       "id": "FED.sch1.3",
@@ -1541,14 +1555,18 @@
       "form": "sch1",
       "line": "8a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "NOL deduction (80% of taxable income limit, carryforward tracking) is not modeled.",
+      "gap": "The net operating loss deduction is entered as one amount (Schedule 1 panel, line 8a) and subtracted on line 9. The amount itself is not figured: the carryforward and the limit to 80% of taxable income for losses arising after 2017 (Instructions for Form 172, not built; waits for an owner decision on Form 172).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8a: \"Net operating loss\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8a, \"Enter any deduction for an NOL from an earlier year ... (as a negative number). See the Instructions for Form 172\"."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "const signed = item.line === '8a' ? -amount : amount;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8b",
@@ -1574,15 +1592,18 @@
       "form": "sch1",
       "line": "8c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Must be typed into the generic 1099-MISC panel; no Form 982 exclusions (insolvency, qualified principal residence, bankruptcy).",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "gap": "Canceled debt is entered as the taxable amount (line 8c item). The Form 982 exclusions (insolvency, bankruptcy, qualified principal residence, qualified farm and real property business debt; Pub. 4681) are not figured: Form 982 is not built.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8c: \"Cancellation of debt\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8c, \"Canceled debt may be shown in box 2 of Form 1099-C. However, part or all of your income from cancellation of debt may be nontaxable. See Pub. 4681.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8d",
@@ -1608,15 +1629,18 @@
       "form": "sch1",
       "line": "8e",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Archer MSA / long-term care distributions would have to be computed by hand and typed into the 1099-MISC panel.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "gap": "Entered as the total of Form 8853 lines 8, 12 and 26 (line 8e item); Form 8853 (Archer MSA and long-term care) is not built and is not in WP-F8; its additional tax is not figured.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8e: \"Income from Form 8853\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8e, \"Enter the total of the amounts from Form 8853, lines 8, 12, and 26.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8f",
@@ -1625,15 +1649,18 @@
       "form": "sch1",
       "line": "8f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Taxable HSA distributions would have to be computed by hand and typed into the 1099-MISC panel; the related 20% additional tax (Schedule 2 line 17c) is not modeled.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "gap": "Entered as the total of Form 8889 lines 16 and 20 (line 8f item). Form 8889 Part II (distributions) and the 20% additional tax will feed it in WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8f: \"Income from Form 8889\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8f, \"Enter the total of the amounts from Form 8889, lines 16 and 20.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8g",
@@ -1642,15 +1669,17 @@
       "form": "sch1",
       "line": "8g",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "No dedicated input; typed into the 1099-MISC panel.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8g: \"Alaska Permanent Fund dividends\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8g Alaska Permanent Fund dividends (form line; the instructions have no conditions)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8h",
@@ -1659,15 +1688,17 @@
       "form": "sch1",
       "line": "8h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "No dedicated input; typed into the 1099-MISC panel. The amount given to an employer can be deducted on line 24a.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8h: \"Jury duty pay\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8h, \"Enter any jury duty pay and see the instructions for line 24a.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8i",
@@ -1676,15 +1707,17 @@
       "form": "sch1",
       "line": "8i",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC panel (its description names prizes and awards); no rule logic.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8i: \"Prizes and awards\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8i, \"Enter prizes and awards but see the instructions for line 8m\"."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8j",
@@ -1693,15 +1726,17 @@
       "form": "sch1",
       "line": "8j",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Hobby income typed into the 1099-MISC panel; no logic.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8j: \"Activity not engaged in for profit income\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8j, activity not engaged in for profit income, see Pub. 525."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8k",
@@ -1710,15 +1745,17 @@
       "form": "sch1",
       "line": "8k",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Nonstatutory option income not on a W-2 must be typed into the 1099-MISC panel; no ISO/ESPP logic.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8k: \"Stock options\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8k, \"Enter any income from the exercise of stock options not otherwise reported on Form 1040 or 1040-SR, line 1h.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8l",
@@ -1727,15 +1764,17 @@
       "form": "sch1",
       "line": "8l",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC panel; the matching expense deduction (line 24b) is not modeled.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8l: \"Income from rental of personal property (for profit, not a business)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8l, rental of personal property engaged in for profit but not in the business of renting; expenses on line 24b."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8m",
@@ -1744,15 +1783,16 @@
       "form": "sch1",
       "line": "8m",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC panel; the offsetting exclusion (line 24c) is not modeled.",
+      "engineAnchor": "if (agiWithMedals <= olympicLimit) olympicExclusion = olympicMedals;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8m: \"Olympic and Paralympic medals and USOC prize money\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8m: medals and USOC prize money are nontaxable if AGI including them is not more than $1,000,000 ($500,000 married filing separately); include on line 8m and subtract on line 24c."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_olympic_medals_excluded"
     },
     {
       "id": "FED.sch1.8n",
@@ -1763,13 +1803,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "passthrough",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "CFC subpart F inclusion must be computed outside the app and typed into the 1099-MISC panel.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "gap": "A typed amount (line 8n item): the sum of lines 1a-1h and 2 of Forms 5471 Schedule I. Form 5471 itself waits for an owner decision (rare controlled foreign corporation filers).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8n: \"Section 951(a) inclusion\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8n, \"Enter on line 8n the sum of any amounts reported on lines 1a through 1h and line 2 of your Forms 5471, Schedule(s) I.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8o",
@@ -1780,13 +1823,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "passthrough",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "GILTI inclusion must be computed outside the app and typed into the 1099-MISC panel.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "gap": "A typed amount (line 8o item) from Forms 8992 (2024, 2025 Part II line 5; 2026 line 3). Form 8992 waits for an owner decision (rare controlled foreign corporation filers).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8o: \"Section 951A(a) inclusion\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8o, \"Enter on line 8o from your Forms 8992 the sum of any amounts reported on Part II, line 5\" (2026 draft: line 3)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8p",
@@ -1795,14 +1841,18 @@
       "form": "sch1",
       "line": "8p",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Excess business loss limit (2026: $256,000 / $512,000 MFJ) is not modeled; business losses are not possible in the engine anyway.",
+      "gap": "Entered as Form 461 line 16 (line 8p item). Form 461 (the excess business loss limit) is not built and is not in WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8p: \"Section 461(l) excess business loss adjustment\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8p, \"Enter the amount of your excess business loss from Form 461, line 16.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8q",
@@ -1811,15 +1861,18 @@
       "form": "sch1",
       "line": "8q",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Must be computed by hand and typed into the 1099-MISC panel.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "gap": "The taxable part of ABLE account distributions is entered (line 8q item); the Pub. 907 split of a distribution between qualified disability expenses and earnings is not figured, and the additional tax is Form 5329 (WP-F8).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8q: \"Taxable distributions from an ABLE account\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8q, taxable if more than the qualified disability expenses and not rolled over; see Pub. 907."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8r",
@@ -1828,15 +1881,17 @@
       "form": "sch1",
       "line": "8r",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC panel; no Form 1098-T qualified-expense netting.",
+      "engineAnchor": "if (item.line === '8r' && item.degreeCandidate)",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8r: \"Scholarship and fellowship grants not reported on Form W-2\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8r: grants not reported on Form W-2; a degree candidate includes only the amounts used for expenses other than tuition and course-related expenses. Standard Deduction Worksheet for Dependents counts lines 8r, 8t and 8u as earned income."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_8r_degree_candidate"
     },
     {
       "id": "FED.sch1.8s",
@@ -1845,14 +1900,17 @@
       "form": "sch1",
       "line": "8s",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No subtraction for excludable Medicaid waiver payments included in W-2 wages.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8s: \"Nontaxable amount of Medicaid waiver payments included on line 1a or 1d\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 1d and Schedule 1 line 8s: nontaxable Medicaid waiver payments included on line 1a or 1d, as a negative number; nontaxable payments not on a W-2 or 1099 go on line 1d only if chosen as earned income; EIC Step 5 line 2 (and Instructions for Schedule 8812 (2025) Earned Income Worksheet line 4) subtract the line 8s amounts not chosen as earned income."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "const s = positive(m.nontaxableInW2Box1) + positive(m.form1099Nontaxable) + notInBox1;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.medicaid_waiver_in_w2_box1_elected"
     },
     {
       "id": "FED.sch1.8t",
@@ -1861,15 +1919,17 @@
       "form": "sch1",
       "line": "8t",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC or 1099-R panel; no logic.",
+      "engineAnchor": "if ((item.line === '8t' || item.line === '8u') && item.reportedInW2Box1) movedFromW2Box1 += amount;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8t: \"Pension or annuity from a nonqualified deferred compensation plan or nongovernmental 457 plan\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8t, pension or annuity from a nonqualified deferred compensation or nongovernmental 457 plan; the line 1a caution says not to include it on line 1a when it is in W-2 box 1."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_8t_pension_moved_from_w2_box1"
     },
     {
       "id": "FED.sch1.8u",
@@ -1878,15 +1938,17 @@
       "form": "sch1",
       "line": "8u",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC panel; the engine does not exclude it from EIC earned income because it is not counted there in the first place.",
+      "engineAnchor": "if ((item.line === '8t' || item.line === '8u') && item.reportedInW2Box1) movedFromW2Box1 += amount;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8u: \"Wages earned while incarcerated\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8u, wages earned while incarcerated (W-2 or 1099); the line 1a caution says not to report them on line 1a."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8v",
@@ -1895,15 +1957,17 @@
       "form": "sch1",
       "line": "8v",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Typed into the 1099-MISC panel; no digital-asset input.",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8v: \"Digital assets received as ordinary income not reported elsewhere\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8v, ordinary income from digital assets not reported elsewhere."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.8z",
@@ -1912,15 +1976,16 @@
       "form": "sch1",
       "line": "8z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Only the generic 1099-MISC panel; no type-and-amount list.",
+      "engineAnchor": "'8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 8z: \"Other income (list type and amount)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8z, \"List the type and amount of income\"; the 1099-MISC panel and Pub. 525 recoveries also go here."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.9",
@@ -1929,15 +1994,16 @@
       "form": "sch1",
       "line": "9",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "let nonSsaExtraSourcesTotal = 0;",
-      "gap": "No line 9 subtotal; line 8 items merge into the generic income pool, and the negative items (8a, 8p, 8s) cannot be entered.",
+      "engineAnchor": "schedule1Lines['9'] = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k))",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 9: \"Total other income (add lines 8a through 8z)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 9, \"Total other income. Add lines 8a through 8z.\""
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.10",
@@ -2107,15 +2173,16 @@
       "form": "sch1",
       "line": "19a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const alimonyPaid = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);",
-      "gap": "Typed amount is deducted; no check that the agreement predates 2019.",
+      "engineAnchor": "const alimonyPaid = alimonyPaidResult ? alimonyPaidResult.amount",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 19a: \"Alimony paid\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 19a: no deduction under an agreement entered into after December 31, 2018, or changed after 2018 to say alimony isn't income to the recipient."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.alimony_agreement_dates"
     },
     {
       "id": "FED.sch1.19b",
@@ -2124,14 +2191,17 @@
       "form": "sch1",
       "line": "19b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not collected (required for the deduction).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 19b: \"Recipient's SSN\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 19b, the recipient's SSN (stored per agreement; a note asks for it when missing)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "if (paid && !String(row.recipientSsn || '').trim())",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.alimony_agreement_dates"
     },
     {
       "id": "FED.sch1.19c",
@@ -2140,14 +2210,17 @@
       "form": "sch1",
       "line": "19c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not collected, so the pre-2019 requirement cannot be applied.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 19c: \"Date of original divorce or separation agreement\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 19c, the month and year of the original agreement."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "agreementMonth: largest ? String(largest.agreementDate || '').slice(0, 7) : '',",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.alimony_agreement_dates"
     },
     {
       "id": "FED.sch1.20",
@@ -2226,15 +2299,16 @@
       "form": "sch1",
       "line": "24a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const juryDutyPay = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);",
-      "gap": "Typed amount is deducted; not limited to jury pay reported as income.",
+      "engineAnchor": "const juryDutyPay = state.otherIncome?.otherIncomeItems ? Math.min(juryDutyPayTyped, scheduleOneItems.byLine['8h'] || 0) : juryDutyPayTyped;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24a: \"Jury duty pay (given to employer)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24a, jury duty pay given to the employer; with the line 8 items entered it is limited to the jury pay on line 8h."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24b",
@@ -2243,14 +2317,17 @@
       "form": "sch1",
       "line": "24b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24b: \"Expenses related to rental of personal property (line 8l)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24b, deductible expenses related to the line 8l rental income."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24c",
@@ -2259,14 +2336,16 @@
       "form": "sch1",
       "line": "24c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24c: \"Nontaxable value of Olympic and Paralympic medals and USOC prize money\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24c, the nontaxable amount of line 8m (AGI with it not more than $1,000,000 / $500,000 MFS)."
+      },
+      "engineAnchor": "if (agiWithMedals <= olympicLimit) olympicExclusion = olympicMedals;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_olympic_medals_excluded"
     },
     {
       "id": "FED.sch1.24d",
@@ -2275,14 +2354,18 @@
       "form": "sch1",
       "line": "24d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "Entered as one amount (line 24d item). Reforestation amortization is figured on Form 4562 Part VI (2026: Form 4562-B), which WP-F8 builds.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24d: \"Reforestation amortization and expenses\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24d, \"Enter reforestation amortization and expenses (see the Instructions for Form 4562)\" (2026 draft: Form 4562-B)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24e",
@@ -2291,14 +2374,17 @@
       "form": "sch1",
       "line": "24e",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24e: \"Repayment of supplemental unemployment benefits (Trade Act of 1974)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24e, repayment of supplemental unemployment benefits under the Trade Act of 1974 (Pub. 525)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24f",
@@ -2307,14 +2393,17 @@
       "form": "sch1",
       "line": "24f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24f: \"Contributions to section 501(c)(18)(D) pension plans\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24f, contributions to section 501(c)(18)(D) pension plans (Pub. 525)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24g",
@@ -2323,14 +2412,17 @@
       "form": "sch1",
       "line": "24g",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24g: \"Contributions by certain chaplains to section 403(b) plans\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24g, contributions by certain chaplains to section 403(b) plans (Pub. 517)."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24h",
@@ -2339,14 +2431,17 @@
       "form": "sch1",
       "line": "24h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24h: \"Attorney fees and court costs for unlawful discrimination claims\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24h, attorney fees and court costs for unlawful discrimination claims \"but only to the extent of gross income from such actions\"."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "if (item.line === '24h' || item.line === '24i') amount = Math.min(amount, positive(item.relatedIncomeIncluded));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24i",
@@ -2355,14 +2450,17 @@
       "form": "sch1",
       "line": "24i",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24i: \"Attorney fees and court costs for an IRS whistleblower award\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24i, attorney fees and court costs for an IRS whistleblower award \"up to the amount of the award includible in your gross income\"."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "if (item.line === '24h' || item.line === '24i') amount = Math.min(amount, positive(item.relatedIncomeIncluded));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24j",
@@ -2371,14 +2469,18 @@
       "form": "sch1",
       "line": "24j",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Foreign housing deduction is not modeled.",
+      "gap": "Entered as the Form 2555 housing deduction (line 24j item). Form 2555 waits for an owner decision.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24j: \"Housing deduction from Form 2555\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24j, \"Enter the housing deduction from Form 2555.\""
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24k",
@@ -2387,14 +2489,17 @@
       "form": "sch1",
       "line": "24k",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24k: \"Excess deductions of section 67(e) expenses from Schedule K-1 (Form 1041)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24k, excess deductions of section 67(e) expenses from Schedule K-1 (Form 1041), box 11, code A."
+      },
+      "engineFile": "src/schedule1-other-lines.ts",
+      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.24z",
@@ -2403,14 +2508,16 @@
       "form": "sch1",
       "line": "24z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No generic other-adjustment input.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 24z: \"Other adjustments (list type and amount)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24z, \"Leave line 24z blank\" in all three years: the app always shows it as zero."
+      },
+      "engineAnchor": "'24z': 0,",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.25",
@@ -2419,15 +2526,16 @@
       "form": "sch1",
       "line": "25",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const adjustmentsBeforeIra = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay + halfSelfEmploymentTaxDeduction) * 100) / 100;",
-      "gap": "Only line 24a exists; no subtotal.",
+      "engineAnchor": "schedule1AdjustmentLines['25'] = r2(Object.keys(schedule1AdjustmentLines).filter(k => /^24[a-z]$/.test(k))",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 25: \"Total other adjustments (add lines 24a through 24z)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 25, \"Total other adjustments. Add lines 24a through 24z.\""
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
     },
     {
       "id": "FED.sch1.26",

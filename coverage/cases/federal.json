@@ -16075,6 +16075,1674 @@
         "creditsCalc.totalRefundableCredits": 0
       },
       "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.sch1_line8_and_line24_items",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Schedule 1 lines 8a-8z and 24a-24z, with Schedule 1 (Form 1040) 2024. Single, W-2 box 1 50,000. Line 8a NOL 3,000 is entered in parentheses (negative); lines 8c 2,000, 8e 100, 8f 200, 8g 1,000, 8h 300, 8i 400, 8j 500, 8k 600, 8l 700, 8n 800, 8o 900, 8p 1,000, 8q 1,100, 8r 1,200, 8t 1,300, 8u 1,400, 8v 1,500, 8z 1,600 (sum 16,600). Line 9 = 16,600 - 3,000 = 13,600 = line 10 = Form 1040 line 8; line 9 total income = 50,000 + 13,600 = 63,600. Line 24a: jury pay given to the employer 500, limited to the 300 of jury pay on line 8h. 24b 250, 24d 100, 24e 110, 24f 120, 24g 130; 24h 5,000 of attorney fees but only to the extent of the 2,000 of gross income from the action; 24i 400 (award included 1,000); 24j 140; 24k 150; 24z left blank. Line 25 = 300+250+100+110+120+130+2,000+400+140+150 = 3,700 = line 26. AGI = 63,600 - 3,700 = 59,900.",
+      "covers": [
+        "FED.sch1.8a",
+        "FED.sch1.8c",
+        "FED.sch1.8e",
+        "FED.sch1.8f",
+        "FED.sch1.8g",
+        "FED.sch1.8h",
+        "FED.sch1.8i",
+        "FED.sch1.8j",
+        "FED.sch1.8k",
+        "FED.sch1.8l",
+        "FED.sch1.8n",
+        "FED.sch1.8o",
+        "FED.sch1.8p",
+        "FED.sch1.8q",
+        "FED.sch1.8r",
+        "FED.sch1.8t",
+        "FED.sch1.8u",
+        "FED.sch1.8v",
+        "FED.sch1.8z",
+        "FED.sch1.9",
+        "FED.sch1.24a",
+        "FED.sch1.24b",
+        "FED.sch1.24d",
+        "FED.sch1.24e",
+        "FED.sch1.24f",
+        "FED.sch1.24g",
+        "FED.sch1.24h",
+        "FED.sch1.24i",
+        "FED.sch1.24j",
+        "FED.sch1.24k",
+        "FED.sch1.24z",
+        "FED.sch1.25"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 3000
+            },
+            {
+              "id": 2,
+              "line": "8c",
+              "amount": 2000
+            },
+            {
+              "id": 3,
+              "line": "8e",
+              "amount": 100
+            },
+            {
+              "id": 4,
+              "line": "8f",
+              "amount": 200
+            },
+            {
+              "id": 5,
+              "line": "8g",
+              "amount": 1000
+            },
+            {
+              "id": 6,
+              "line": "8h",
+              "amount": 300
+            },
+            {
+              "id": 7,
+              "line": "8i",
+              "amount": 400
+            },
+            {
+              "id": 8,
+              "line": "8j",
+              "amount": 500
+            },
+            {
+              "id": 9,
+              "line": "8k",
+              "amount": 600
+            },
+            {
+              "id": 10,
+              "line": "8l",
+              "amount": 700
+            },
+            {
+              "id": 11,
+              "line": "8n",
+              "amount": 800
+            },
+            {
+              "id": 12,
+              "line": "8o",
+              "amount": 900
+            },
+            {
+              "id": 13,
+              "line": "8p",
+              "amount": 1000
+            },
+            {
+              "id": 14,
+              "line": "8q",
+              "amount": 1100
+            },
+            {
+              "id": 15,
+              "line": "8r",
+              "amount": 1200
+            },
+            {
+              "id": 16,
+              "line": "8t",
+              "amount": 1300
+            },
+            {
+              "id": 17,
+              "line": "8u",
+              "amount": 1400
+            },
+            {
+              "id": 18,
+              "line": "8v",
+              "amount": 1500
+            },
+            {
+              "id": 19,
+              "line": "8z",
+              "amount": 1600,
+              "description": "Prize from a raffle at work"
+            }
+          ]
+        },
+        "adjustments": {
+          "juryDutyPay": 500,
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24b",
+              "amount": 250
+            },
+            {
+              "id": 2,
+              "line": "24d",
+              "amount": 100
+            },
+            {
+              "id": 3,
+              "line": "24e",
+              "amount": 110
+            },
+            {
+              "id": 4,
+              "line": "24f",
+              "amount": 120
+            },
+            {
+              "id": 5,
+              "line": "24g",
+              "amount": 130
+            },
+            {
+              "id": 6,
+              "line": "24h",
+              "amount": 5000,
+              "relatedIncomeIncluded": 2000
+            },
+            {
+              "id": 7,
+              "line": "24i",
+              "amount": 400,
+              "relatedIncomeIncluded": 1000
+            },
+            {
+              "id": 8,
+              "line": "24j",
+              "amount": 140
+            },
+            {
+              "id": 9,
+              "line": "24k",
+              "amount": 150
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -3000,
+        "schedule1Lines.8c": 2000,
+        "schedule1Lines.8e": 100,
+        "schedule1Lines.8f": 200,
+        "schedule1Lines.8g": 1000,
+        "schedule1Lines.8h": 300,
+        "schedule1Lines.8i": 400,
+        "schedule1Lines.8j": 500,
+        "schedule1Lines.8k": 600,
+        "schedule1Lines.8l": 700,
+        "schedule1Lines.8n": 800,
+        "schedule1Lines.8o": 900,
+        "schedule1Lines.8p": 1000,
+        "schedule1Lines.8q": 1100,
+        "schedule1Lines.8r": 1200,
+        "schedule1Lines.8t": 1300,
+        "schedule1Lines.8u": 1400,
+        "schedule1Lines.8v": 1500,
+        "schedule1Lines.8z": 1600,
+        "schedule1Lines.9": 13600,
+        "schedule1Lines.10": 13600,
+        "incomeLines.8": 13600,
+        "incomeLines.9": 63600,
+        "schedule1AdjustmentLines.24a": 300,
+        "schedule1AdjustmentLines.24b": 250,
+        "schedule1AdjustmentLines.24d": 100,
+        "schedule1AdjustmentLines.24e": 110,
+        "schedule1AdjustmentLines.24f": 120,
+        "schedule1AdjustmentLines.24g": 130,
+        "schedule1AdjustmentLines.24h": 2000,
+        "schedule1AdjustmentLines.24i": 400,
+        "schedule1AdjustmentLines.24j": 140,
+        "schedule1AdjustmentLines.24k": 150,
+        "schedule1AdjustmentLines.24z": 0,
+        "schedule1AdjustmentLines.25": 3700,
+        "schedule1AdjustmentLines.26": 3700,
+        "agiCalc.result": 59900
+      }
+    },
+    {
+      "id": "FED.2025.sch1_line8_and_line24_items",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 lines 8a-8z and 24a-24z, with Schedule 1 (Form 1040) 2025. Single, W-2 box 1 50,000. Line 8a NOL 3,000 is entered in parentheses (negative); lines 8c 2,000, 8e 100, 8f 200, 8g 1,000, 8h 300, 8i 400, 8j 500, 8k 600, 8l 700, 8n 800, 8o 900, 8p 1,000, 8q 1,100, 8r 1,200, 8t 1,300, 8u 1,400, 8v 1,500, 8z 1,600 (sum 16,600). Line 9 = 16,600 - 3,000 = 13,600 = line 10 = Form 1040 line 8; line 9 total income = 50,000 + 13,600 = 63,600. Line 24a: jury pay given to the employer 500, limited to the 300 of jury pay on line 8h. 24b 250, 24d 100, 24e 110, 24f 120, 24g 130; 24h 5,000 of attorney fees but only to the extent of the 2,000 of gross income from the action; 24i 400 (award included 1,000); 24j 140; 24k 150; 24z left blank. Line 25 = 300+250+100+110+120+130+2,000+400+140+150 = 3,700 = line 26. AGI = 63,600 - 3,700 = 59,900.",
+      "covers": [
+        "FED.sch1.8a",
+        "FED.sch1.8c",
+        "FED.sch1.8e",
+        "FED.sch1.8f",
+        "FED.sch1.8g",
+        "FED.sch1.8h",
+        "FED.sch1.8i",
+        "FED.sch1.8j",
+        "FED.sch1.8k",
+        "FED.sch1.8l",
+        "FED.sch1.8n",
+        "FED.sch1.8o",
+        "FED.sch1.8p",
+        "FED.sch1.8q",
+        "FED.sch1.8r",
+        "FED.sch1.8t",
+        "FED.sch1.8u",
+        "FED.sch1.8v",
+        "FED.sch1.8z",
+        "FED.sch1.9",
+        "FED.sch1.24a",
+        "FED.sch1.24b",
+        "FED.sch1.24d",
+        "FED.sch1.24e",
+        "FED.sch1.24f",
+        "FED.sch1.24g",
+        "FED.sch1.24h",
+        "FED.sch1.24i",
+        "FED.sch1.24j",
+        "FED.sch1.24k",
+        "FED.sch1.24z",
+        "FED.sch1.25"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 3000
+            },
+            {
+              "id": 2,
+              "line": "8c",
+              "amount": 2000
+            },
+            {
+              "id": 3,
+              "line": "8e",
+              "amount": 100
+            },
+            {
+              "id": 4,
+              "line": "8f",
+              "amount": 200
+            },
+            {
+              "id": 5,
+              "line": "8g",
+              "amount": 1000
+            },
+            {
+              "id": 6,
+              "line": "8h",
+              "amount": 300
+            },
+            {
+              "id": 7,
+              "line": "8i",
+              "amount": 400
+            },
+            {
+              "id": 8,
+              "line": "8j",
+              "amount": 500
+            },
+            {
+              "id": 9,
+              "line": "8k",
+              "amount": 600
+            },
+            {
+              "id": 10,
+              "line": "8l",
+              "amount": 700
+            },
+            {
+              "id": 11,
+              "line": "8n",
+              "amount": 800
+            },
+            {
+              "id": 12,
+              "line": "8o",
+              "amount": 900
+            },
+            {
+              "id": 13,
+              "line": "8p",
+              "amount": 1000
+            },
+            {
+              "id": 14,
+              "line": "8q",
+              "amount": 1100
+            },
+            {
+              "id": 15,
+              "line": "8r",
+              "amount": 1200
+            },
+            {
+              "id": 16,
+              "line": "8t",
+              "amount": 1300
+            },
+            {
+              "id": 17,
+              "line": "8u",
+              "amount": 1400
+            },
+            {
+              "id": 18,
+              "line": "8v",
+              "amount": 1500
+            },
+            {
+              "id": 19,
+              "line": "8z",
+              "amount": 1600,
+              "description": "Prize from a raffle at work"
+            }
+          ]
+        },
+        "adjustments": {
+          "juryDutyPay": 500,
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24b",
+              "amount": 250
+            },
+            {
+              "id": 2,
+              "line": "24d",
+              "amount": 100
+            },
+            {
+              "id": 3,
+              "line": "24e",
+              "amount": 110
+            },
+            {
+              "id": 4,
+              "line": "24f",
+              "amount": 120
+            },
+            {
+              "id": 5,
+              "line": "24g",
+              "amount": 130
+            },
+            {
+              "id": 6,
+              "line": "24h",
+              "amount": 5000,
+              "relatedIncomeIncluded": 2000
+            },
+            {
+              "id": 7,
+              "line": "24i",
+              "amount": 400,
+              "relatedIncomeIncluded": 1000
+            },
+            {
+              "id": 8,
+              "line": "24j",
+              "amount": 140
+            },
+            {
+              "id": 9,
+              "line": "24k",
+              "amount": 150
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -3000,
+        "schedule1Lines.8c": 2000,
+        "schedule1Lines.8e": 100,
+        "schedule1Lines.8f": 200,
+        "schedule1Lines.8g": 1000,
+        "schedule1Lines.8h": 300,
+        "schedule1Lines.8i": 400,
+        "schedule1Lines.8j": 500,
+        "schedule1Lines.8k": 600,
+        "schedule1Lines.8l": 700,
+        "schedule1Lines.8n": 800,
+        "schedule1Lines.8o": 900,
+        "schedule1Lines.8p": 1000,
+        "schedule1Lines.8q": 1100,
+        "schedule1Lines.8r": 1200,
+        "schedule1Lines.8t": 1300,
+        "schedule1Lines.8u": 1400,
+        "schedule1Lines.8v": 1500,
+        "schedule1Lines.8z": 1600,
+        "schedule1Lines.9": 13600,
+        "schedule1Lines.10": 13600,
+        "incomeLines.8": 13600,
+        "incomeLines.9": 63600,
+        "schedule1AdjustmentLines.24a": 300,
+        "schedule1AdjustmentLines.24b": 250,
+        "schedule1AdjustmentLines.24d": 100,
+        "schedule1AdjustmentLines.24e": 110,
+        "schedule1AdjustmentLines.24f": 120,
+        "schedule1AdjustmentLines.24g": 130,
+        "schedule1AdjustmentLines.24h": 2000,
+        "schedule1AdjustmentLines.24i": 400,
+        "schedule1AdjustmentLines.24j": 140,
+        "schedule1AdjustmentLines.24k": 150,
+        "schedule1AdjustmentLines.24z": 0,
+        "schedule1AdjustmentLines.25": 3700,
+        "schedule1AdjustmentLines.26": 3700,
+        "agiCalc.result": 59900
+      }
+    },
+    {
+      "id": "FED.2026.sch1_line8_and_line24_items",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), Schedule 1 lines 8a-8z and 24a-24z, with Schedule 1 (Form 1040) 2026. Single, W-2 box 1 50,000. Line 8a NOL 3,000 is entered in parentheses (negative); lines 8c 2,000, 8e 100, 8f 200, 8g 1,000, 8h 300, 8i 400, 8j 500, 8k 600, 8l 700, 8n 800, 8o 900, 8p 1,000, 8q 1,100, 8r 1,200, 8t 1,300, 8u 1,400, 8v 1,500, 8z 1,600 (sum 16,600). Line 9 = 16,600 - 3,000 = 13,600 = line 10 = Form 1040 line 8; line 9 total income = 50,000 + 13,600 = 63,600. Line 24a: jury pay given to the employer 500, limited to the 300 of jury pay on line 8h. 24b 250, 24d 100, 24e 110, 24f 120, 24g 130; 24h 5,000 of attorney fees but only to the extent of the 2,000 of gross income from the action; 24i 400 (award included 1,000); 24j 140; 24k 150; 24z left blank. Line 25 = 300+250+100+110+120+130+2,000+400+140+150 = 3,700 = line 26. AGI = 63,600 - 3,700 = 59,900.",
+      "covers": [
+        "FED.sch1.8a",
+        "FED.sch1.8c",
+        "FED.sch1.8e",
+        "FED.sch1.8f",
+        "FED.sch1.8g",
+        "FED.sch1.8h",
+        "FED.sch1.8i",
+        "FED.sch1.8j",
+        "FED.sch1.8k",
+        "FED.sch1.8l",
+        "FED.sch1.8n",
+        "FED.sch1.8o",
+        "FED.sch1.8p",
+        "FED.sch1.8q",
+        "FED.sch1.8r",
+        "FED.sch1.8t",
+        "FED.sch1.8u",
+        "FED.sch1.8v",
+        "FED.sch1.8z",
+        "FED.sch1.9",
+        "FED.sch1.24a",
+        "FED.sch1.24b",
+        "FED.sch1.24d",
+        "FED.sch1.24e",
+        "FED.sch1.24f",
+        "FED.sch1.24g",
+        "FED.sch1.24h",
+        "FED.sch1.24i",
+        "FED.sch1.24j",
+        "FED.sch1.24k",
+        "FED.sch1.24z",
+        "FED.sch1.25"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 3000
+            },
+            {
+              "id": 2,
+              "line": "8c",
+              "amount": 2000
+            },
+            {
+              "id": 3,
+              "line": "8e",
+              "amount": 100
+            },
+            {
+              "id": 4,
+              "line": "8f",
+              "amount": 200
+            },
+            {
+              "id": 5,
+              "line": "8g",
+              "amount": 1000
+            },
+            {
+              "id": 6,
+              "line": "8h",
+              "amount": 300
+            },
+            {
+              "id": 7,
+              "line": "8i",
+              "amount": 400
+            },
+            {
+              "id": 8,
+              "line": "8j",
+              "amount": 500
+            },
+            {
+              "id": 9,
+              "line": "8k",
+              "amount": 600
+            },
+            {
+              "id": 10,
+              "line": "8l",
+              "amount": 700
+            },
+            {
+              "id": 11,
+              "line": "8n",
+              "amount": 800
+            },
+            {
+              "id": 12,
+              "line": "8o",
+              "amount": 900
+            },
+            {
+              "id": 13,
+              "line": "8p",
+              "amount": 1000
+            },
+            {
+              "id": 14,
+              "line": "8q",
+              "amount": 1100
+            },
+            {
+              "id": 15,
+              "line": "8r",
+              "amount": 1200
+            },
+            {
+              "id": 16,
+              "line": "8t",
+              "amount": 1300
+            },
+            {
+              "id": 17,
+              "line": "8u",
+              "amount": 1400
+            },
+            {
+              "id": 18,
+              "line": "8v",
+              "amount": 1500
+            },
+            {
+              "id": 19,
+              "line": "8z",
+              "amount": 1600,
+              "description": "Prize from a raffle at work"
+            }
+          ]
+        },
+        "adjustments": {
+          "juryDutyPay": 500,
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24b",
+              "amount": 250
+            },
+            {
+              "id": 2,
+              "line": "24d",
+              "amount": 100
+            },
+            {
+              "id": 3,
+              "line": "24e",
+              "amount": 110
+            },
+            {
+              "id": 4,
+              "line": "24f",
+              "amount": 120
+            },
+            {
+              "id": 5,
+              "line": "24g",
+              "amount": 130
+            },
+            {
+              "id": 6,
+              "line": "24h",
+              "amount": 5000,
+              "relatedIncomeIncluded": 2000
+            },
+            {
+              "id": 7,
+              "line": "24i",
+              "amount": 400,
+              "relatedIncomeIncluded": 1000
+            },
+            {
+              "id": 8,
+              "line": "24j",
+              "amount": 140
+            },
+            {
+              "id": 9,
+              "line": "24k",
+              "amount": 150
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -3000,
+        "schedule1Lines.8c": 2000,
+        "schedule1Lines.8e": 100,
+        "schedule1Lines.8f": 200,
+        "schedule1Lines.8g": 1000,
+        "schedule1Lines.8h": 300,
+        "schedule1Lines.8i": 400,
+        "schedule1Lines.8j": 500,
+        "schedule1Lines.8k": 600,
+        "schedule1Lines.8l": 700,
+        "schedule1Lines.8n": 800,
+        "schedule1Lines.8o": 900,
+        "schedule1Lines.8p": 1000,
+        "schedule1Lines.8q": 1100,
+        "schedule1Lines.8r": 1200,
+        "schedule1Lines.8t": 1300,
+        "schedule1Lines.8u": 1400,
+        "schedule1Lines.8v": 1500,
+        "schedule1Lines.8z": 1600,
+        "schedule1Lines.9": 13600,
+        "schedule1Lines.10": 13600,
+        "incomeLines.8": 13600,
+        "incomeLines.9": 63600,
+        "schedule1AdjustmentLines.24a": 300,
+        "schedule1AdjustmentLines.24b": 250,
+        "schedule1AdjustmentLines.24d": 100,
+        "schedule1AdjustmentLines.24e": 110,
+        "schedule1AdjustmentLines.24f": 120,
+        "schedule1AdjustmentLines.24g": 130,
+        "schedule1AdjustmentLines.24h": 2000,
+        "schedule1AdjustmentLines.24i": 400,
+        "schedule1AdjustmentLines.24j": 140,
+        "schedule1AdjustmentLines.24k": 150,
+        "schedule1AdjustmentLines.24z": 0,
+        "schedule1AdjustmentLines.25": 3700,
+        "schedule1AdjustmentLines.26": 3700,
+        "agiCalc.result": 59900
+      }
+    },
+    {
+      "id": "FED.2024.sch1_olympic_medals_excluded",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Schedule 1 line 8m: \"If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are nontaxable and you should include the amount in box 3 of Form 1099-MISC on line 8m, then subtract it by including it on line 24c.\" Married filing jointly, W-2 box 1 100,000, 1099-MISC box 3 USOC prize money 50,000 on line 8m. AGI with it 150,000, not more than 1,000,000, so line 24c = 50,000; line 25 = 50,000; AGI = 150,000 - 50,000 = 100,000.",
+      "covers": [
+        "FED.sch1.8m",
+        "FED.sch1.24c",
+        "FED.sch1.25"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8m",
+              "amount": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8m": 50000,
+        "schedule1Lines.9": 50000,
+        "schedule1AdjustmentLines.24c": 50000,
+        "schedule1AdjustmentLines.25": 50000,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2025.sch1_olympic_medals_excluded",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 line 8m: \"If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are nontaxable and you should include the amount in box 3 of Form 1099-MISC on line 8m, then subtract it by including it on line 24c.\" Married filing jointly, W-2 box 1 100,000, 1099-MISC box 3 USOC prize money 50,000 on line 8m. AGI with it 150,000, not more than 1,000,000, so line 24c = 50,000; line 25 = 50,000; AGI = 150,000 - 50,000 = 100,000.",
+      "covers": [
+        "FED.sch1.8m",
+        "FED.sch1.24c",
+        "FED.sch1.25"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8m",
+              "amount": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8m": 50000,
+        "schedule1Lines.9": 50000,
+        "schedule1AdjustmentLines.24c": 50000,
+        "schedule1AdjustmentLines.25": 50000,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2026.sch1_olympic_medals_excluded",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), Schedule 1 line 8m: \"If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are nontaxable and you should include the amount in box 3 of Form 1099-MISC on line 8m, then subtract it by including it on line 24c.\" Married filing jointly, W-2 box 1 100,000, 1099-MISC box 3 USOC prize money 50,000 on line 8m. AGI with it 150,000, not more than 1,000,000, so line 24c = 50,000; line 25 = 50,000; AGI = 150,000 - 50,000 = 100,000.",
+      "covers": [
+        "FED.sch1.8m",
+        "FED.sch1.24c",
+        "FED.sch1.25"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8m",
+              "amount": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8m": 50000,
+        "schedule1Lines.9": 50000,
+        "schedule1AdjustmentLines.24c": 50000,
+        "schedule1AdjustmentLines.25": 50000,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2025.sch1_olympic_medals_taxable_mfs",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 line 8m: nontaxable only if AGI including the medals and prize money is not more than $500,000 when married filing separately. Married filing separately, W-2 box 1 480,000 (box 3 176,100), prize money 30,000 on line 8m: AGI with it 510,000, more than 500,000, so line 24c is 0 and AGI stays 510,000.",
+      "covers": [
+        "FED.sch1.8m",
+        "FED.sch1.24c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 480000,
+            "box3": 176100
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8m",
+              "amount": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8m": 30000,
+        "schedule1AdjustmentLines.24c": 0,
+        "agiCalc.result": 510000
+      }
+    },
+    {
+      "id": "FED.2024.medicaid_waiver_in_w2_box1_elected",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), line 1d, Schedule 1 line 8s and EIC Step 5 worksheet lines 1-3. Single, one qualifying child (born 2020, SSN, lived with the filer all year). W-2 box 1 20,000, all of it nontaxable Medicaid waiver payments: line 1a 20,000, line 8s (20,000), AGI 0. The filer chooses to include the payments in earned income, so EIC Step 5 line 2 is -0- and earned income is 20,000. EIC Table row 20,000-20,050, one child, single: 4213; AGI 0 is under the phase-out amount, so the credit is the earned income amount.",
+      "covers": [
+        "FED.sch1.8s",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-15",
+          "medicaidWaiverPayments": {
+            "nontaxableInW2Box1": 20000,
+            "includeNontaxableInEarnedIncome": true
+          }
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1a": 20000,
+        "schedule1Lines.8s": -20000,
+        "agiCalc.result": 0,
+        "creditsCalc.eic.earnedIncome": 20000,
+        "creditsCalc.eitc": 4213
+      }
+    },
+    {
+      "id": "FED.2025.medicaid_waiver_in_w2_box1_elected",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), line 1d, Schedule 1 line 8s and EIC Step 5 worksheet lines 1-3. Single, one qualifying child (born 2020, SSN, lived with the filer all year). W-2 box 1 20,000, all of it nontaxable Medicaid waiver payments: line 1a 20,000, line 8s (20,000), AGI 0. The filer chooses to include the payments in earned income, so EIC Step 5 line 2 is -0- and earned income is 20,000. EIC Table row 20,000-20,050, one child, single: 4328; AGI 0 is under the phase-out amount, so the credit is the earned income amount.",
+      "covers": [
+        "FED.sch1.8s",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-15",
+          "medicaidWaiverPayments": {
+            "nontaxableInW2Box1": 20000,
+            "includeNontaxableInEarnedIncome": true
+          }
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1a": 20000,
+        "schedule1Lines.8s": -20000,
+        "agiCalc.result": 0,
+        "creditsCalc.eic.earnedIncome": 20000,
+        "creditsCalc.eitc": 4328
+      }
+    },
+    {
+      "id": "FED.2026.medicaid_waiver_in_w2_box1_elected",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), line 1d, Schedule 1 line 8s and EIC Step 5 worksheet lines 1-3. Single, one qualifying child (born 2020, SSN, lived with the filer all year). W-2 box 1 20,000, all of it nontaxable Medicaid waiver payments: line 1a 20,000, line 8s (20,000), AGI 0. The filer chooses to include the payments in earned income, so EIC Step 5 line 2 is -0- and earned income is 20,000. EIC Table row 20,000-20,050, one child, single: 4427; AGI 0 is under the phase-out amount, so the credit is the earned income amount.",
+      "covers": [
+        "FED.sch1.8s",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-15",
+          "medicaidWaiverPayments": {
+            "nontaxableInW2Box1": 20000,
+            "includeNontaxableInEarnedIncome": true
+          }
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1a": 20000,
+        "schedule1Lines.8s": -20000,
+        "agiCalc.result": 0,
+        "creditsCalc.eic.earnedIncome": 20000,
+        "creditsCalc.eitc": 4427
+      }
+    },
+    {
+      "id": "FED.2025.medicaid_waiver_in_w2_box1_not_elected",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), EIC Step 5 worksheet: line 1 (line 1z) 20,000, line 2 the 20,000 of Medicaid waiver payments excluded on Schedule 1 line 8s that the filer does not choose to include, line 3 = 0, so there is no EIC. Instructions for Schedule 8812 (2025, read 2026-12-10), Earned Income Worksheet line 4 subtracts the same amount, so earned income is 0 and there is no additional child tax credit (line 19 is 0).",
+      "covers": [
+        "FED.sch1.8s",
+        "FED.f1040.27a",
+        "FED.f1040.28"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-15",
+          "medicaidWaiverPayments": {
+            "nontaxableInW2Box1": 20000
+          }
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8s": -20000,
+        "agiCalc.result": 0,
+        "creditsCalc.eitc": 0,
+        "creditsCalc.additionalChildTaxCredit": 0
+      }
+    },
+    {
+      "id": "FED.2025.medicaid_waiver_elected_actc",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Instructions for Schedule 8812 (2025, read 2026-12-10): ACTC up to $1,700 per child; Earned Income Worksheet line 1a 20,000 (Form 1040 line 1z), line 4 -0- because the filer chooses to include the Medicaid waiver payments, earned income 20,000; line 19 = 20,000 - 2,500 = 17,500; line 20 = 15% = 2,625. Tax is 0 (AGI 0), so line 16a = 2,200, line 16b = 1,700, line 17 = 1,700 and line 27 = smaller of 1,700 and 2,625 = 1,700.",
+      "covers": [
+        "FED.f1040.28"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-15",
+          "medicaidWaiverPayments": {
+            "nontaxableInW2Box1": 20000,
+            "includeNontaxableInEarnedIncome": true
+          }
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.additionalChildTaxCredit": 1700
+      }
+    },
+    {
+      "id": "FED.2024.medicaid_waiver_1099_line_1d",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), line 1d: \"If you do not have a separate trade or business of providing these services, enter on Form 1040, line 1d, your Medicaid waiver payments reported on Form 1099-MISC or Form 1099-NEC. Also, enter your nontaxable Medicaid waiver payments on Schedule 1, line 8s.\" Single, no other income: 1099-NEC payments 18,000, of which 15,000 nontaxable and 3,000 taxable. Line 1d = 18,000; line 1z = 18,000; line 8s = (15,000); AGI = 3,000. Payments not reported on any form that are nontaxable (2,000) go on lines 1d and 8s only if chosen as earned income; they are not.",
+      "covers": [
+        "FED.f1040.1d",
+        "FED.sch1.8s",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "taxpayer": {
+          "medicaidWaiverPayments": {
+            "form1099Taxable": 3000,
+            "form1099Nontaxable": 15000,
+            "nontaxableNotInBox1": 2000
+          }
+        }
+      },
+      "expect": {
+        "incomeLines.1d": 18000,
+        "incomeLines.1z": 18000,
+        "schedule1Lines.8s": -15000,
+        "agiCalc.result": 3000
+      }
+    },
+    {
+      "id": "FED.2025.medicaid_waiver_1099_line_1d",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), line 1d: \"If you do not have a separate trade or business of providing these services, enter on Form 1040, line 1d, your Medicaid waiver payments reported on Form 1099-MISC or Form 1099-NEC. Also, enter your nontaxable Medicaid waiver payments on Schedule 1, line 8s.\" Single, no other income: 1099-NEC payments 18,000, of which 15,000 nontaxable and 3,000 taxable. Line 1d = 18,000; line 1z = 18,000; line 8s = (15,000); AGI = 3,000. Payments not reported on any form that are nontaxable (2,000) go on lines 1d and 8s only if chosen as earned income; they are not.",
+      "covers": [
+        "FED.f1040.1d",
+        "FED.sch1.8s",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "taxpayer": {
+          "medicaidWaiverPayments": {
+            "form1099Taxable": 3000,
+            "form1099Nontaxable": 15000,
+            "nontaxableNotInBox1": 2000
+          }
+        }
+      },
+      "expect": {
+        "incomeLines.1d": 18000,
+        "incomeLines.1z": 18000,
+        "schedule1Lines.8s": -15000,
+        "agiCalc.result": 3000
+      }
+    },
+    {
+      "id": "FED.2026.medicaid_waiver_1099_line_1d",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), line 1d: \"If you do not have a separate trade or business of providing these services, enter on Form 1040, line 1d, your Medicaid waiver payments reported on Form 1099-MISC or Form 1099-NEC. Also, enter your nontaxable Medicaid waiver payments on Schedule 1, line 8s.\" Single, no other income: 1099-NEC payments 18,000, of which 15,000 nontaxable and 3,000 taxable. Line 1d = 18,000; line 1z = 18,000; line 8s = (15,000); AGI = 3,000. Payments not reported on any form that are nontaxable (2,000) go on lines 1d and 8s only if chosen as earned income; they are not.",
+      "covers": [
+        "FED.f1040.1d",
+        "FED.sch1.8s",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "taxpayer": {
+          "medicaidWaiverPayments": {
+            "form1099Taxable": 3000,
+            "form1099Nontaxable": 15000,
+            "nontaxableNotInBox1": 2000
+          }
+        }
+      },
+      "expect": {
+        "incomeLines.1d": 18000,
+        "incomeLines.1z": 18000,
+        "schedule1Lines.8s": -15000,
+        "agiCalc.result": 3000
+      }
+    },
+    {
+      "id": "FED.2024.lines_1b_1h_household_and_strike",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), lines 1b (household employee wages not reported on Form W-2) and 1h (other earned income, including strike or lockout benefits). Single, W-2 box 1 30,000, household employee wages without a W-2 2,000, strike benefits 1,500. Line 1z = 30,000 + 2,000 + 1,500 = 33,500 = AGI.",
+      "covers": [
+        "FED.f1040.1b",
+        "FED.f1040.1h",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1b",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "1h",
+              "otherEarnedIncomeKind": "strike_benefits",
+              "amount": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1b": 2000,
+        "incomeLines.1h": 1500,
+        "incomeLines.1z": 33500,
+        "agiCalc.result": 33500
+      }
+    },
+    {
+      "id": "FED.2024.dependent_std_deduction_scholarship_8r",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Standard Deduction Worksheet for Dependents: earned income includes Schedule 1 lines 8r, 8t and 8u. Single, can be claimed as a dependent, W-2 box 1 1,000 and a taxable scholarship not on a W-2 of 2,000 (line 8r). Earned income 3,000; line 2 = 3,000 + 450 = 3,450 (more than the 1,300 minimum); standard deduction 3,450; AGI 3,000.",
+      "covers": [
+        "FED.sch1.8r"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 1000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8r",
+              "amount": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 3000,
+        "itemizedCalc.standardDeduction": 3450
+      }
+    },
+    {
+      "id": "FED.2025.lines_1b_1h_household_and_strike",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), lines 1b (household employee wages not reported on Form W-2) and 1h (other earned income, including strike or lockout benefits). Single, W-2 box 1 30,000, household employee wages without a W-2 2,000, strike benefits 1,500. Line 1z = 30,000 + 2,000 + 1,500 = 33,500 = AGI.",
+      "covers": [
+        "FED.f1040.1b",
+        "FED.f1040.1h",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1b",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "1h",
+              "otherEarnedIncomeKind": "strike_benefits",
+              "amount": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1b": 2000,
+        "incomeLines.1h": 1500,
+        "incomeLines.1z": 33500,
+        "agiCalc.result": 33500
+      }
+    },
+    {
+      "id": "FED.2025.dependent_std_deduction_scholarship_8r",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Standard Deduction Worksheet for Dependents: earned income includes Schedule 1 lines 8r, 8t and 8u. Single, can be claimed as a dependent, W-2 box 1 1,000 and a taxable scholarship not on a W-2 of 2,000 (line 8r). Earned income 3,000; line 2 = 3,000 + 450 = 3,450 (more than the 1,350 minimum); standard deduction 3,450; AGI 3,000.",
+      "covers": [
+        "FED.sch1.8r"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 1000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8r",
+              "amount": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 3000,
+        "itemizedCalc.standardDeduction": 3450
+      }
+    },
+    {
+      "id": "FED.2026.lines_1b_1h_household_and_strike",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), lines 1b (household employee wages not reported on Form W-2) and 1h (other earned income, including strike or lockout benefits). Single, W-2 box 1 30,000, household employee wages without a W-2 2,000, strike benefits 1,500. Line 1z = 30,000 + 2,000 + 1,500 = 33,500 = AGI.",
+      "covers": [
+        "FED.f1040.1b",
+        "FED.f1040.1h",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1b",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "1h",
+              "otherEarnedIncomeKind": "strike_benefits",
+              "amount": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1b": 2000,
+        "incomeLines.1h": 1500,
+        "incomeLines.1z": 33500,
+        "agiCalc.result": 33500
+      }
+    },
+    {
+      "id": "FED.2026.dependent_std_deduction_scholarship_8r",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), Standard Deduction Worksheet for Dependents: earned income includes Schedule 1 lines 8r, 8t and 8u. Single, can be claimed as a dependent, W-2 box 1 1,000 and a taxable scholarship not on a W-2 of 2,000 (line 8r). Earned income 3,000; line 2 = 3,000 + 450 = 3,450 (more than the 1,350 minimum); standard deduction 3,450; AGI 3,000.",
+      "covers": [
+        "FED.sch1.8r"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 1000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8r",
+              "amount": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 3000,
+        "itemizedCalc.standardDeduction": 3450
+      }
+    },
+    {
+      "id": "FED.2024.alimony_agreement_dates",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Schedule 1 lines 2a-2b and 19a-19c: alimony counts only under an agreement entered into on or before December 31, 2018 that wasn't changed after 2018 to say expressly it isn't income. Single, W-2 box 1 40,000. Received: 12,000 under a June 2017 agreement (counted) and 6,000 under a March 2019 agreement (not income): line 2a = 12,000, line 2b = 2017-06. Paid: 5,000 under a January 2015 agreement (deducted, line 19c 2015-01) and 3,000 under a December 2018 agreement changed to exclude alimony from income (not deductible): line 19a = 5,000. Total income 52,000; AGI 47,000.",
+      "covers": [
+        "FED.sch1.2a",
+        "FED.sch1.2b",
+        "FED.sch1.19a",
+        "FED.sch1.19b",
+        "FED.sch1.19c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2017-06-15"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2019-03-01"
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 5000,
+              "agreementDate": "2015-01-20",
+              "recipientSsn": "123-45-6789"
+            },
+            {
+              "id": 2,
+              "amount": 3000,
+              "agreementDate": "2018-12-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.2a": 12000,
+        "alimonyDetails.receivedAgreementMonth": "2017-06",
+        "schedule1AdjustmentLines.19a": 5000,
+        "alimonyDetails.paidAgreementMonth": "2015-01",
+        "alimonyDetails.paidRecipientSsn": "123-45-6789",
+        "incomeLines.9": 52000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "FED.2025.alimony_agreement_dates",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 lines 2a-2b and 19a-19c: alimony counts only under an agreement entered into on or before December 31, 2018 that wasn't changed after 2018 to say expressly it isn't income. Single, W-2 box 1 40,000. Received: 12,000 under a June 2017 agreement (counted) and 6,000 under a March 2019 agreement (not income): line 2a = 12,000, line 2b = 2017-06. Paid: 5,000 under a January 2015 agreement (deducted, line 19c 2015-01) and 3,000 under a December 2018 agreement changed to exclude alimony from income (not deductible): line 19a = 5,000. Total income 52,000; AGI 47,000.",
+      "covers": [
+        "FED.sch1.2a",
+        "FED.sch1.2b",
+        "FED.sch1.19a",
+        "FED.sch1.19b",
+        "FED.sch1.19c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2017-06-15"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2019-03-01"
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 5000,
+              "agreementDate": "2015-01-20",
+              "recipientSsn": "123-45-6789"
+            },
+            {
+              "id": 2,
+              "amount": 3000,
+              "agreementDate": "2018-12-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.2a": 12000,
+        "alimonyDetails.receivedAgreementMonth": "2017-06",
+        "schedule1AdjustmentLines.19a": 5000,
+        "alimonyDetails.paidAgreementMonth": "2015-01",
+        "alimonyDetails.paidRecipientSsn": "123-45-6789",
+        "incomeLines.9": 52000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "FED.2026.alimony_agreement_dates",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions (read 2026-12-10), Schedule 1 lines 2a-2b and 19a-19c: alimony counts only under an agreement entered into on or before December 31, 2018 that wasn't changed after 2018 to say expressly it isn't income. Single, W-2 box 1 40,000. Received: 12,000 under a June 2017 agreement (counted) and 6,000 under a March 2019 agreement (not income): line 2a = 12,000, line 2b = 2017-06. Paid: 5,000 under a January 2015 agreement (deducted, line 19c 2015-01) and 3,000 under a December 2018 agreement changed to exclude alimony from income (not deductible): line 19a = 5,000. Total income 52,000; AGI 47,000.",
+      "covers": [
+        "FED.sch1.2a",
+        "FED.sch1.2b",
+        "FED.sch1.19a",
+        "FED.sch1.19b",
+        "FED.sch1.19c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2017-06-15"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2019-03-01"
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 5000,
+              "agreementDate": "2015-01-20",
+              "recipientSsn": "123-45-6789"
+            },
+            {
+              "id": 2,
+              "amount": 3000,
+              "agreementDate": "2018-12-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.2a": 12000,
+        "alimonyDetails.receivedAgreementMonth": "2017-06",
+        "schedule1AdjustmentLines.19a": 5000,
+        "alimonyDetails.paidAgreementMonth": "2015-01",
+        "alimonyDetails.paidRecipientSsn": "123-45-6789",
+        "incomeLines.9": 52000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "FED.2025.sch1_8t_pension_moved_from_w2_box1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), line 1a caution: a pension or annuity from a nonqualified deferred compensation plan or nongovernmental section 457 plan reported in W-2 box 1 is not included on line 1a; it is reported on Schedule 1 line 8t. Single, W-2 box 1 60,000 of which 10,000 is such a pension (box 11). Line 1a = 50,000; line 8t = 10,000; total income and AGI 60,000.",
+      "covers": [
+        "FED.sch1.8t"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8t",
+              "amount": 10000,
+              "reportedInW2Box1": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1a": 50000,
+        "incomeLines.1z": 50000,
+        "schedule1Lines.8t": 10000,
+        "incomeLines.9": 60000,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2025.sch1_8r_degree_candidate",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 line 8r: \"if you were a degree candidate, include on line 8r only the amounts you used for expenses other than tuition and course-related expenses.\" Single, W-2 box 1 20,000, a 12,000 grant not on a W-2 of which 9,000 paid tuition and course-related expenses: line 8r = 3,000; AGI 23,000.",
+      "covers": [
+        "FED.sch1.8r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8r",
+              "amount": 12000,
+              "degreeCandidate": true,
+              "usedForTuitionAndCourseExpenses": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8r": 3000,
+        "agiCalc.result": 23000
+      }
     }
   ]
 }

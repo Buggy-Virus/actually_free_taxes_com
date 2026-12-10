@@ -522,3 +522,64 @@ export const VEHICLE_LOAN_FIELDS = [
     { key: 'finalAssemblyInUS', label: 'Final assembly in the United States (vehicle label or VIN plant)', kind: 'check' },
     { key: 'personalUse', label: 'I expected personal use more than 50% of the time', kind: 'check' },
 ];
+/** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
+export const OTHER_INCOME_LINE_FIELDS = [
+    { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
+            ['8a', '8a Net operating loss deduction from an earlier year (subtracted)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
+            ['8e', '8e Income from Form 8853 (lines 8, 12 and 26)'], ['8f', '8f Income from Form 8889 (lines 16 and 20)'],
+            ['8g', '8g Alaska Permanent Fund dividends'], ['8h', '8h Jury duty pay'], ['8i', '8i Prizes and awards'],
+            ['8j', '8j Activity not engaged in for profit (hobby) income'], ['8k', '8k Stock options not on line 1a or 1h'],
+            ['8l', '8l Rental of personal property for profit, not a business'], ['8m', '8m Olympic and Paralympic medals and USOC prize money'],
+            ['8n', '8n Section 951(a) inclusion (Forms 5471 Schedule I)'], ['8o', '8o Section 951A(a) inclusion (Forms 8992)'],
+            ['8p', '8p Excess business loss adjustment (Form 461 line 16)'], ['8q', '8q Taxable ABLE account distributions'],
+            ['8r', '8r Scholarship and fellowship grants not on a W-2'], ['8t', '8t Pension or annuity from a nonqualified deferred compensation or nongovernmental 457 plan'],
+            ['8u', '8u Wages earned while incarcerated'], ['8v', '8v Digital assets received as ordinary income not reported elsewhere'],
+            ['8z', '8z Other income (give the type)']
+        ] },
+    { key: 'amount', label: 'Amount (enter a positive number)', kind: 'money', title: 'Line 8a is entered as a positive number and subtracted.' },
+    { key: 'description', label: 'Type of income (line 8z) or note', kind: 'text' },
+    { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
+    { key: 'reportedInW2Box1', label: 'Lines 8t, 8u: also in box 1 of a W-2 entered here (taken off line 1a)', kind: 'check' },
+    { key: 'degreeCandidate', label: 'Line 8r: a degree candidate', kind: 'check' },
+    { key: 'usedForTuitionAndCourseExpenses', label: 'Line 8r: part used for tuition and course-related expenses (degree candidate)', kind: 'money', title: 'Only amounts used for other expenses, such as room, board and travel, are taxable for a degree candidate.' },
+];
+/** Form 1040 lines 1b and 1h, one row per item (WP-F7). */
+export const WAGE_LINE_FIELDS = [
+    { key: 'line', label: 'Form 1040 line', kind: 'select', options: [['1b', '1b Household employee wages not reported on a W-2'], ['1h', '1h Other earned income']] },
+    { key: 'otherEarnedIncomeKind', label: 'Line 1h: kind', kind: 'select', options: [['strike_benefits', 'Strike or lockout benefits'], ['excess_elective_deferrals', 'Excess elective deferrals (over the yearly limit)'], ['disability_pension', 'Disability pension before minimum retirement age (Form 1099-R)'], ['corrective_distribution', 'Corrective distribution of excess deferrals or contributions (Form 1099-R, not an IRA)']] },
+    { key: 'amount', label: 'Amount', kind: 'money' },
+    { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
+    { key: 'description', label: 'Note', kind: 'text' },
+];
+/** One person's Medicaid waiver payments (Form 1040 line 1d, Schedule 1 line 8s) (WP-F7). */
+export const MEDICAID_WAIVER_FIELDS = [
+    { key: 'nontaxableInW2Box1', label: 'Nontaxable payments included in W-2 box 1', kind: 'money', title: 'They stay on line 1a and are subtracted on Schedule 1 line 8s.' },
+    { key: 'form1099Taxable', label: 'Taxable payments on Form 1099-MISC or 1099-NEC (no separate business)', kind: 'money', title: 'Do not also enter the form as a 1099 income source.' },
+    { key: 'form1099Nontaxable', label: 'Nontaxable payments on Form 1099-MISC or 1099-NEC', kind: 'money' },
+    { key: 'taxableNotReported', label: 'Taxable payments not reported on any form', kind: 'money' },
+    { key: 'nontaxableNotInBox1', label: 'Nontaxable payments not in W-2 box 1 and not on a 1099 (for example W-2 box 12 code II)', kind: 'money' },
+    { key: 'includeNontaxableInEarnedIncome', label: 'Include nontaxable payments in earned income (EIC, additional child tax credit)', kind: 'check', title: 'Including them may increase or decrease the credits; spouses can choose differently.' },
+];
+/** Schedule 1 lines 24b and 24d-24k, one row per item (WP-F7). */
+export const OTHER_ADJUSTMENT_FIELDS = [
+    { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
+            ['24b', '24b Expenses of the personal property rental on line 8l'], ['24d', '24d Reforestation amortization and expenses'],
+            ['24e', '24e Repayment of Trade Act supplemental unemployment benefits'], ['24f', '24f Contributions to section 501(c)(18)(D) pension plans'],
+            ['24g', '24g Chaplain contributions to section 403(b) plans'], ['24h', '24h Attorney fees and court costs, unlawful discrimination claims'],
+            ['24i', '24i Attorney fees and court costs, IRS whistleblower award'], ['24j', '24j Housing deduction from Form 2555'],
+            ['24k', '24k Excess deductions of section 67(e) expenses (Schedule K-1 (Form 1041) box 11 code A)']
+        ] },
+    { key: 'amount', label: 'Amount', kind: 'money' },
+    { key: 'relatedIncomeIncluded', label: 'Lines 24h, 24i: income from the action, or award, included in income this year (the limit)', kind: 'money' },
+    { key: 'description', label: 'Note', kind: 'text' },
+];
+/** Schedule 1 lines 2a-2b (received) or 19a-19c (paid), one row per divorce or separation agreement (WP-F7). */
+export const ALIMONY_FIELDS = [
+    { key: 'amount', label: 'Alimony for the year', kind: 'money' },
+    { key: 'agreementDate', label: 'Date of the original divorce or separation agreement', kind: 'date', title: 'Alimony counts only under an agreement entered into on or before December 31, 2018.' },
+    { key: 'modifiedToExcludeFromIncome', label: 'Changed after 2018 to say alimony is not income to the recipient', kind: 'check' },
+];
+export const ALIMONY_PAID_FIELDS = [
+    ...ALIMONY_FIELDS,
+    { key: 'recipientSsn', label: 'Line 19b: recipient\'s SSN', kind: 'text' },
+];

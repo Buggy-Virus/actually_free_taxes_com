@@ -73,6 +73,8 @@ export interface FilerInfo {
    */
   saversOtherYearDistributionsJoint?: number;
   saversOtherYearDistributionsSeparate?: number;
+  /** Medicaid waiver payments received by this person (Form 1040 line 1d, Schedule 1 line 8s). WP-F7. */
+  medicaidWaiverPayments?: MedicaidWaiverPayments;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -643,8 +645,108 @@ export interface ScheduleCBusiness {
   notAtRisk?: boolean;
 }
 
+/**
+ * Schedule 1 lines 8a-8z entered as one amount each (WP-F7). Line 8b comes from Forms W-2G, 8d from the Form 2555
+ * exclusion and 8s from the Medicaid waiver facts on each person; the generic 1099-MISC panel still goes to line 8z.
+ */
+export type ScheduleOneOtherIncomeLine =
+  | '8a' | '8c' | '8e' | '8f' | '8g' | '8h' | '8i' | '8j' | '8k' | '8l' | '8m' | '8n' | '8o' | '8p' | '8q' | '8r'
+  | '8t' | '8u' | '8v' | '8z';
+
+/** One amount on a Schedule 1 line 8 (WP-F7). Every amount is entered as a positive number; 8a is subtracted. */
+export interface ScheduleOneOtherIncomeItem {
+  id: number;
+  line: ScheduleOneOtherIncomeLine;
+  amount: number;
+  /** Line 8z: the type of income ("List type and amount"); any line: a note for the filer. */
+  description?: string;
+  owner?: PersonRole; // whose income on a joint return (default taxpayer)
+  /**
+   * Lines 8t and 8u: the amount is also in box 1 of a Form W-2 entered on this return. It is taken off line 1a ("do not
+   * include this amount on Form 1040, line 1a"; "Do not report these wages on line 1a").
+   */
+  reportedInW2Box1?: boolean;
+  /**
+   * Line 8r: the person was a degree candidate, and the part of the grant used for tuition and course-related expenses
+   * ("if you were a degree candidate, include on line 8r only the amounts you used for expenses other than tuition and
+   * course-related expenses"). `amount` is then the whole grant not reported on a W-2.
+   */
+  degreeCandidate?: boolean;
+  usedForTuitionAndCourseExpenses?: number;
+}
+
+/** Schedule 1 lines 24b and 24d-24k entered as one amount each (WP-F7). Line 24a is Adjustments.juryDutyPay, 24c is figured. */
+export type ScheduleOneOtherAdjustmentLine = '24b' | '24d' | '24e' | '24f' | '24g' | '24h' | '24i' | '24j' | '24k';
+
+/** One amount on a Schedule 1 line 24 (WP-F7). */
+export interface ScheduleOneOtherAdjustmentItem {
+  id: number;
+  line: ScheduleOneOtherAdjustmentLine;
+  amount: number;
+  /**
+   * Line 24h: the gross income from the discrimination action included in income this year; line 24i: the part of the
+   * IRS whistleblower award included in gross income. The deduction is limited to it ("only to the extent of gross
+   * income from such actions"; "up to the amount of the award includible in your gross income").
+   */
+  relatedIncomeIncluded?: number;
+  description?: string;
+}
+
+/**
+ * Form 1040 line 1b (household employee wages not on a W-2) or line 1h (other earned income) (WP-F7). For line 1h the
+ * kind says which of the instructions' items it is.
+ */
+export interface WageLineItem {
+  id: number;
+  line: '1b' | '1h';
+  /** Line 1h only: strike or lockout benefits, excess elective deferrals, a disability pension before minimum
+   * retirement age, or a corrective distribution of excess deferrals or contributions. */
+  otherEarnedIncomeKind?: 'strike_benefits' | 'excess_elective_deferrals' | 'disability_pension' | 'corrective_distribution';
+  amount: number;
+  owner?: PersonRole; // default taxpayer; spouse items count on a joint return only
+  description?: string;
+}
+
+/**
+ * One person's Medicaid waiver payments for care of someone living in their home (Form 1040 line 1d, Schedule 1 line
+ * 8s, EIC Step 5 line 2, Schedule 8812 Earned Income Worksheet line 4) (WP-F7).
+ */
+export interface MedicaidWaiverPayments {
+  /** Nontaxable payments included in W-2 box 1 (they stay on line 1a and are subtracted on line 8s). */
+  nontaxableInW2Box1?: number;
+  /** Payments reported on Form 1099-MISC or 1099-NEC with no separate business: all go on line 1d. The taxable part. */
+  form1099Taxable?: number;
+  /** The nontaxable part of the 1099-MISC / 1099-NEC payments (line 1d and line 8s). */
+  form1099Nontaxable?: number;
+  /** Taxable payments not reported on any Form W-2 or 1099 (line 1d). */
+  taxableNotReported?: number;
+  /** Nontaxable payments not in box 1 of a W-2 and not on a 1099 (for example W-2 box 12 code II with box 1 blank):
+   * on lines 1d and 8s only when the person chooses to include nontaxable payments in earned income. */
+  nontaxableNotInBox1?: number;
+  /** The choice to include nontaxable payments in earned income for the EIC and the additional child tax credit. */
+  includeNontaxableInEarnedIncome?: boolean;
+}
+
+/** Schedule 1 lines 2a/2b and 19a-19c: alimony under one divorce or separation agreement (WP-F7). */
+export interface AlimonyAgreement {
+  id: number;
+  amount: number;
+  /** Date of the original divorce or separation agreement (YYYY-MM-DD; the form asks for month and year). */
+  agreementDate?: string;
+  /** The agreement was changed after 2018 to say expressly that alimony isn't income to the recipient. */
+  modifiedToExcludeFromIncome?: boolean;
+  /** Line 19b: the recipient's SSN or ITIN (alimony paid). */
+  recipientSsn?: string;
+}
+
 export interface OtherIncome {
   interest: number;
+  /** Schedule 1 lines 8a-8z entered as amounts (WP-F7). */
+  otherIncomeItems?: ScheduleOneOtherIncomeItem[];
+  /** Form 1040 lines 1b and 1h (WP-F7). */
+  wageLineItems?: WageLineItem[];
+  /** Schedule 1 lines 2a and 2b, one row per agreement (WP-F7). When present, alimonyReceived is ignored. */
+  alimonyReceivedAgreements?: AlimonyAgreement[];
   /** Form 8995 line 3 / 8995-A Schedule C line 2: qualified business net loss carried from last year (a positive
    * amount), and Form 8995 line 7: the qualified REIT dividend / PTP loss carryforward. WP-F6. */
   qbiLossCarryforward?: number;
@@ -762,6 +864,10 @@ export interface Adjustments {
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
   juryDutyPay?: number; // Schedule 1 Line 24a (Jury duty pay given to employer)
+  /** Schedule 1 lines 24b and 24d-24k (WP-F7). */
+  otherAdjustmentItems?: ScheduleOneOtherAdjustmentItem[];
+  /** Schedule 1 lines 19a-19c, one row per agreement (WP-F7). When present, alimonyPaid is ignored. */
+  alimonyPaidAgreements?: AlimonyAgreement[];
 }
 
 /** A student on Form 8863 Part III (WP-F6). */
@@ -1685,8 +1791,14 @@ export interface TaxCalculationSummary {
   personIncome: Record<PersonRole, PersonIncome>;
   /** Form 1040 income lines by line number ('1a' to '1z', '2a' to '9', '11'), as the form adds them. */
   incomeLines?: Record<string, number>;
-  /** Schedule 1 Part I lines by number ('1' to '10', with '8b', '8d', '8z' for the line 8 items). */
+  /** Schedule 1 Part I lines by number ('1' to '10', with '8a' to '8z' for the line 8 items that have an amount). */
   schedule1Lines?: Record<string, number>;
+  /** Schedule 1 Part II lines by number ('11' to '26', with '24a' to '24z'). WP-F7. */
+  schedule1AdjustmentLines?: Record<string, number>;
+  /** Schedule 1 lines 2b, 19b and 19c (month and year of the agreement, recipient's SSN). WP-F7. */
+  alimonyDetails?: { receivedAgreementMonth: string; paidAgreementMonth: string; paidRecipientSsn: string };
+  /** What the Schedule 1 and Form 1040 line 1 inputs need or why an amount was not counted. WP-F7. */
+  scheduleOneNotes?: string[];
   /** W-2 boxes and their effects. */
   w2Summary?: W2Summary;
   /** Form 2441 Part III, when a W-2 shows dependent care benefits in box 10. */

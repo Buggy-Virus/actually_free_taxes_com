@@ -84,7 +84,9 @@ const pos = (v) => Math.max(0, Number(v) || 0);
  * - Covered: W-2 box 13 "Retirement plan", the person's own flag, or a self-employed plan deduction on line 16.
  * - Age 50 or older at the end of the year, from the date of birth (missing: under 50).
  */
-export function iraPersonFacts(state, year, joint, w2s, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, otherTaxpayerCompensation) {
+export function iraPersonFacts(state, year, joint, w2s, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, 
+/** Other compensation of each person: alimony and Form 4137 tips (taxpayer), Form 1040 line 1b wages. */
+otherCompensationBy) {
     const roles = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
     const info = (who) => (who === 'spouse' ? state.spouse : state.taxpayer) || {};
     const age50 = (who) => (ageAtEndOfYear(info(who).dateOfBirth, year) ?? 0) >= 50;
@@ -112,7 +114,7 @@ export function iraPersonFacts(state, year, joint, w2s, ownerOf, w2Summary, sePr
             return sum + (Number(w.box1) || 0) - pos(w.box11) - codeZ;
         }, 0);
         const se = Math.max(0, seProfitBy[who] - seTaxBy[who] / 2 - seRetirementBy[who]);
-        const compensation = r2(Math.max(0, wages) + w2Summary.combatPay[who] + se + (who === 'taxpayer' ? otherTaxpayerCompensation : 0));
+        const compensation = r2(Math.max(0, wages) + w2Summary.combatPay[who] + se + otherCompensationBy[who]);
         return {
             age50: age50(who),
             traditional: r2(traditional[who]),

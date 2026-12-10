@@ -67,6 +67,7 @@ import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
+import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
@@ -1190,7 +1191,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
 
   // Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)
   const interestIncome = Number(state.otherIncome?.interest) || 0;
-  const alimonyReceived = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
+  // Schedule 1 lines 2a and 2b: with agreement rows, only alimony under an agreement entered into before 2019 and not
+  // changed to exclude it (src/schedule1-other-lines.ts); returns saved before the rows keep the one typed amount.
+  const scheduleOneNotes: string[] = [];
+  const alimonyReceivedRows = state.otherIncome?.alimonyReceivedAgreements;
+  const alimonyReceivedResult = alimonyReceivedRows ? alimonyUnderAgreements(alimonyReceivedRows, false) : undefined;
+  if (alimonyReceivedResult) scheduleOneNotes.push(...alimonyReceivedResult.notes);
+  const alimonyReceived = alimonyReceivedResult ? alimonyReceivedResult.amount : Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
   const feieLimit = rules.foreignEarnedIncomeExclusion;
   const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
   const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
@@ -1325,6 +1332,18 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
   nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
 
+  // Schedule 1 lines 8a-8z entered as amounts (8a, the net operating loss deduction, subtracted), Form 1040 lines 1b
+  // and 1h, and the Medicaid waiver payments of each person: line 1d, and the nontaxable part on line 8s as a negative
+  // amount (src/schedule1-other-lines.ts). Lines 1b, 1d and 1h are wages on line 1z.
+  const scheduleOneItems = scheduleOneOtherIncome(state.otherIncome?.otherIncomeItems, isJointReturn);
+  const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
+  const medicaidWaiver = medicaidWaiverLines(isJointReturn
+    ? [{ who: 'taxpayer', info: state.taxpayer }, { who: 'spouse', info: state.spouse }]
+    : [{ who: 'taxpayer', info: state.taxpayer }]);
+  // Lines 8t and 8u amounts that a W-2 also has in box 1 leave line 1a (they are counted once, on Schedule 1).
+  const wageLinesTotal = r2(wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1);
+  nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s;
+
   // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
   // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
   // those wages are already in the wage total, so only the difference is added.
@@ -1433,7 +1452,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // actual earnings is used. "If, in the same month, both you and your spouse were either students or disabled, only
   // one of you can be treated as having earned income in that month": the months that must overlap (both counts less
   // 12) go to whichever spouse gives the larger smaller-of-the-two.
-  const careActual = (who: PersonRole) => personWages(who, w => w.box1)
+  const careActual = (who: PersonRole) => personWages(who, w => w.box1) + wageLines.by[who] + medicaidWaiver.line1dBy[who]
     + (who === 'taxpayer' ? unreportedTips - foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
   const careMonthsOf = (who: PersonRole) => {
     const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
@@ -1470,8 +1489,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     : undefined;
   const taxableDependentCareBenefits = form2441PartIII ? form2441PartIII.taxableBenefits : 0;
   // Wages for the income totals: every W-2 box 1 (statutory employee wages included; they are on Schedule C line 1
-  // instead of line 1a) plus Form 1040 line 1e.
-  const wageIncome = Math.round((totalW2Wages + taxableDependentCareBenefits) * 100) / 100;
+  // instead of line 1a) plus Form 1040 lines 1b, 1d, 1e and 1h.
+  const wageIncome = Math.round((totalW2Wages + taxableDependentCareBenefits + wageLinesTotal) * 100) / 100;
 
   // Above-the-Line Adjustments (Schedule 1 Part II)
   // Schedule 1 line 13: Form 8889 Part I for each account holder (src/adjustments.ts). Returns saved before the
@@ -1523,15 +1542,29 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   else seRetirementBy.taxpayer = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
   const seRetirement = Math.round((seRetirementBy.taxpayer + seRetirementBy.spouse) * 100) / 100;
   const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
-  const alimonyPaid = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
+  // Schedule 1 lines 19a-19c: the same pre-2019 rule as line 2a.
+  const alimonyPaidRows = state.adjustments?.alimonyPaidAgreements;
+  const alimonyPaidResult = alimonyPaidRows ? alimonyUnderAgreements(alimonyPaidRows, true) : undefined;
+  if (alimonyPaidResult) scheduleOneNotes.push(...alimonyPaidResult.notes);
+  const alimonyPaid = alimonyPaidResult ? alimonyPaidResult.amount : Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
   const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
   // Schedule 1 line 18: the typed amount plus box 2 of every Form 1099-INT.
   const earlyWithdrawalPenalty = Math.round((Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0) + form1099EarlyWithdrawalPenalty) * 100) / 100;
-  const juryDutyPay = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
+  // Schedule 1 line 24a: jury duty pay given to the employer. With the line 8 items entered, it is limited to the jury
+  // duty pay on line 8h ("Enter any jury duty pay and see the instructions for line 24a"); returns saved before the line
+  // 8 items keep the typed amount (their jury pay was typed into the 1099-MISC panel).
+  const juryDutyPayTyped = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
+  const juryDutyPay = state.otherIncome?.otherIncomeItems ? Math.min(juryDutyPayTyped, scheduleOneItems.byLine['8h'] || 0) : juryDutyPayTyped;
+  if (juryDutyPay < juryDutyPayTyped) scheduleOneNotes.push('Schedule 1 line 24a is limited to the jury duty pay entered on line 8h.');
+  // Lines 24b and 24d-24k (24h and 24i limited to the income from the action or award). Line 24z: "Leave line 24z
+  // blank" (2024, 2025 and 2026 draft instructions).
+  const otherAdjustmentLines = scheduleOneOtherAdjustments(state.adjustments?.otherAdjustmentItems);
+  const otherAdjustmentsTyped = r2(Object.values(otherAdjustmentLines).reduce((t, v) => t + v, 0));
 
   // Schedule 1 lines 11-19a, 23 and 25: every adjustment except the IRA deduction (line 20) and student loan interest
-  // (line 21), whose modified AGI limits are figured from total income less these.
-  const adjustmentsBeforeIra = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay + halfSelfEmploymentTaxDeduction) * 100) / 100;
+  // (line 21), whose modified AGI limits are figured from total income less these. Line 24c (the Olympic medal
+  // exclusion) is added below, once AGI with the medals can be figured.
+  const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
 
   // Schedule E Rental Real Estate (Schedule 1, Line 5 & Form 8582 Passive Activity Loss Rules)
   const rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
@@ -1544,7 +1577,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
   // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
   // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
-  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIra - halfSelfEmploymentTaxDeduction));
+  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction));
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
 
@@ -1567,6 +1600,22 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
   const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: foreignEarnedExclusion, base: ssBase };
 
+  // Schedule 1 line 24c: "first figure your adjusted gross income, including the amount of your medals and prize money.
+  // If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are
+  // nontaxable" and the line 8m amount is subtracted on line 24c. AGI here is total income less the other adjustments
+  // before the IRA and student loan deductions (both are zero or fixed at that income unless an IRA deduction has no
+  // limit: then the test can only be stricter by that deduction).
+  const olympicMedals = scheduleOneItems.byLine['8m'] || 0;
+  let olympicExclusion = 0;
+  if (olympicMedals > 0) {
+    const ssForOlympicTest = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIraWithoutOlympicExclusion, lumpSums: [] }).taxable : 0;
+    const agiWithMedals = incomeBesidesBenefits + ssForOlympicTest - adjustmentsBeforeIraWithoutOlympicExclusion;
+    const olympicLimit = effectiveStatus === 'married_separate' ? OLYMPIC_EXCLUSION_AGI_LIMIT.marriedSeparate : OLYMPIC_EXCLUSION_AGI_LIMIT.other;
+    if (agiWithMedals <= olympicLimit) olympicExclusion = olympicMedals;
+    else scheduleOneNotes.push(`Olympic and Paralympic medals and USOC prize money stay taxable: AGI with them is more than ${formatCurrency(olympicLimit)}.`);
+  }
+  const adjustmentsBeforeIra = r2(adjustmentsBeforeIraWithoutOlympicExclusion + olympicExclusion);
+
   // Schedule 1 line 20, the IRA deduction (src/adjustments.ts). Modified AGI is Pub. 590-A Worksheet 1-1: AGI without
   // the IRA and student loan interest deductions, plus the Form 2555 exclusion. With social security benefits the
   // taxable benefits in it are Appendix B Worksheet 1 line 17 (the benefits worksheet figured without the IRA
@@ -1576,7 +1625,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839; the engine leaves every
   // W-2 box 12 code T amount out of income, so all of it is added back.
   const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + w2Summary.adoptionBenefits) * 100) / 100;
-  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, alimonyReceived + unreportedTips);
+  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
+    { taxpayer: alimonyReceived + unreportedTips + wageLines.householdWagesBy.taxpayer, spouse: wageLines.householdWagesBy.spouse });
   const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
     : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
       : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
@@ -1597,6 +1647,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     filingStatus === 'married_separate', !!state.taxpayer?.canBeClaimedAsDependent || (isJointReturn && !!state.spouse?.canBeClaimedAsDependent));
   const studentLoanInterest = studentLoanCalc.deduction;
   const totalAdjustments = Math.round((adjustmentsBeforeIra + iraDeduction + studentLoanInterest) * 100) / 100;
+  // Schedule 1 Part II as the form numbers it (line 12, Form 2106, and line 23, Form 8853, have no inputs).
+  const schedule1AdjustmentLines: Record<string, number> = {
+    '11': r2(educatorExpenses), '13': hsaDeduction, '14': r2(militaryMoving), '15': r2(halfSelfEmploymentTaxDeduction),
+    '16': seRetirement, '17': r2(seHealthInsurance), '18': earlyWithdrawalPenalty, '19a': r2(alimonyPaid),
+    '20': r2(iraDeduction), '21': r2(studentLoanInterest), '24a': r2(juryDutyPay), ...otherAdjustmentLines, '24c': olympicExclusion, '24z': 0,
+  };
+  schedule1AdjustmentLines['25'] = r2(Object.keys(schedule1AdjustmentLines).filter(k => /^24[a-z]$/.test(k)).reduce((t, k) => t + schedule1AdjustmentLines[k], 0));
+  schedule1AdjustmentLines['26'] = totalAdjustments;
 
   const extraSourcesTotal = Math.round((nonSsaExtraSourcesTotal + taxableSocialSecurity) * 100) / 100;
 
@@ -1630,21 +1688,24 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     '5': r2(allowableRentalNet + k1IncomeTotal),
     '6': r2(scheduleFProfit),
     '7': r2(unemployment1099G),
+    ...scheduleOneItems.byLine,
     '8b': r2(gamblingWinningsTotal),
     '8d': r2(-foreignEarnedExclusion),
-    '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z),
+    '8s': medicaidWaiver.line8s,
+    '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
   };
-  schedule1Lines['9'] = r2(schedule1Lines['8b'] + schedule1Lines['8d'] + schedule1Lines['8z']);
+  // Line 9: lines 8a through 8z.
+  schedule1Lines['9'] = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k)).reduce((t, k) => t + schedule1Lines[k], 0));
   schedule1Lines['10'] = r2(schedule1Lines['1'] + schedule1Lines['2a'] + schedule1Lines['3'] + schedule1Lines['4'] + schedule1Lines['5'] + schedule1Lines['6'] + schedule1Lines['7'] + schedule1Lines['9']);
   const incomeLines: Record<string, number> = {
-    '1a': w2Summary.line1a,
-    '1b': 0,
+    '1a': r2(w2Summary.line1a - scheduleOneItems.movedFromW2Box1),
+    '1b': wageLines.line1b,
     '1c': unreportedTips,
-    '1d': 0,
+    '1d': medicaidWaiver.line1d,
     '1e': taxableDependentCareBenefits,
     '1f': 0,
     '1g': 0,
-    '1h': 0,
+    '1h': wageLines.line1h,
     '1i': 0, // set from the EIC combat pay election below
     '2a': r2(taxExemptInterestTotal),
     '2b': r2(interestIncome + net1099InterestTotal),
@@ -1769,9 +1830,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // for Dependents: line 2 is the greater of $1,300 (2024) / $1,350 (2025, 2026) or earned income + $450; line 4a the
   // smaller of line 2 and the regular amount; line 4b adds the line 12d boxes. Earned income is "Form 1040 line 1z, and
   // Schedule 1, lines 3, 6, 8r, 8t, and 8u minus the amount, if any, on Schedule 1, line 15": here W-2 box 1, Form 4137
-  // tips, Schedule C and F profit, less half the self-employment tax. (Lines 8r, 8t and 8u have no inputs.)
+  // tips, lines 1b, 1d and 1h, Schedule C and F profit and Schedule 1 lines 8r, 8t and 8u, less half the
+  // self-employment tax.
   const claimableFiler = !!tpInfo.canBeClaimedAsDependent || (isJointReturn && !!spInfo.canBeClaimedAsDependent);
-  const dependentEarnedIncome = Math.round((wageIncome + unreportedTips + netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
+  const dependentEarnedIncome = Math.round((wageIncome + unreportedTips + netScheduleCProfit
+    + scheduleOneItems.dependentWorksheetEarnedBy.taxpayer + scheduleOneItems.dependentWorksheetEarnedBy.spouse - halfSelfEmploymentTaxDeduction) * 100) / 100;
   // Line 12b: married filing separately and the spouse itemizes. "Your standard deduction is zero, even if you were
   // born before January 2, 1961, or were blind" (2025 instructions, Exception 2).
   const spouseItemizesSeparately = effectiveStatus === 'married_separate' && !!state.household?.spouseItemizes;
@@ -2467,7 +2530,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     marriedNotJoint: filingStatus === 'married_separate' || (filingStatus === 'head_of_household' && hh.marriedAtYearEnd === true),
     params: rules.eitc,
     agi,
-    wages: line1zWages,
+    // EIC Step 5 line 3: line 1z less the line 8s Medicaid waiver payments not chosen as earned income.
+    wages: r2(line1zWages - medicaidWaiver.excludedFromEarnedIncome),
     selfEmployment: netSelfEmployment,
     selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0 || k1SeEarnings !== 0,
     combatPay: isJointReturn ? [combatPayBy.taxpayer, combatPayBy.spouse] : [combatPayBy.taxpayer],
@@ -2677,7 +2741,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     creditsBeforeCtc,
     creditLimitWorksheetB,
     files2555,
-    earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment) * 100) / 100,
+    // Earned Income Worksheet: lines 1a-2e, less line 4 (Medicaid waiver payments on line 8s not chosen as earned income).
+    earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment - medicaidWaiver.excludedFromEarnedIncome) * 100) / 100,
     nontaxableCombatPay,
     // Additional Medicare Tax and RRTA Tax Worksheet: lines 1-6 (boxes 4 and 6, Form 8959 lines 7 and 22), line 7
     // (half of Form 8959 line 13) and lines 8-10 (tier 1 and Medicare RRTA tax from W-2 box 14, Form 8959 line 17).
@@ -2994,6 +3059,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     scheduleC,
     recoveries,
     socialSecurity,
+    schedule1AdjustmentLines,
+    alimonyDetails: {
+      receivedAgreementMonth: alimonyReceivedResult?.agreementMonth || '',
+      paidAgreementMonth: alimonyPaidResult?.agreementMonth || '',
+      paidRecipientSsn: alimonyPaidResult?.recipientSsn || '',
+    },
+    scheduleOneNotes,
     schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
     retirementDistributions,
     w2Summary,
