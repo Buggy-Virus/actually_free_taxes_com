@@ -4948,6 +4948,153 @@
         "stateReturnsCalc.PA.totalTax": 307,
         "stateReturnsCalc.PA.amountOwed": 307
       }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.uc_one_employer_schedule_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding.html",
+      "rounding": "cent",
+      "sourceNote": "L&I: employee rate 0.07% of total gross wages, no limit. Wages 60,000: 42.00. Schedule A line 5a: 1,842.00 PA withheld + 42.00 = 1,884.00 (the 2025 instructions list the Pennsylvania state unemployment fund).",
+      "covers": [
+        "PA.payroll_contributions",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 60000,
+            "box14Items": [
+              {
+                "label": "PA UC",
+                "amount": 42
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1842
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.pa_unemployment_compensation-taxpayer.total": 42,
+        "itemizedCalc.scheduleALines.5a": 1884
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.uc_two_employers_no_maximum",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding.html",
+      "rounding": "cent",
+      "sourceNote": "0.07% with no wage limit: 35.00 (wages 50,000) + 28.00 (wages 40,000) = 63.00; no maximum, so no excess across employers.",
+      "covers": [
+        "PA.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 50000,
+            "box14Items": [
+              {
+                "label": "PA SUI",
+                "amount": 35
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "employer": "Employer 2",
+            "ein": "02-0000002",
+            "box1": 40000,
+            "box14Items": [
+              {
+                "label": "UC",
+                "amount": 28
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.pa_unemployment_compensation-taxpayer.total": 63,
+        "payrollContributions.people.pa_unemployment_compensation-taxpayer.excessAcrossEmployers": 0
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2026.uc_one_employer",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding.html",
+      "rounding": "cent",
+      "sourceNote": "0.07% '2023 and thereafter': wages 100,000, 70.00.",
+      "covers": [
+        "PA.payroll_contributions"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "employer": "Employer 1",
+            "ein": "01-0000001",
+            "box1": 100000,
+            "box14Items": [
+              {
+                "label": "PA UC",
+                "amount": 70
+              }
+            ],
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "payrollContributions.people.pa_unemployment_compensation-taxpayer.total": 70,
+        "payrollContributions.people.pa_unemployment_compensation-taxpayer.overWithheldBySingleEmployers": 0
+      }
     }
   ]
 }

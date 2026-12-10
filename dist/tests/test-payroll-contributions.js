@@ -104,6 +104,14 @@ assert.strictEqual(yearlyMaximumPerEmployer(TEST_DEFINITIONS[2].years[2025]), 10
     assert.strictEqual(r.people[0].total, 200);
     assert.strictEqual(r.scheduleALine5aAddition, 200);
 }
+// 6b. A refund the programme does not publish: the amount over one employer's maximum is shown, never claimed.
+{
+    const yyRefundNotPublished = { ...TEST_DEFINITIONS[1], excessAcrossEmployers: 'refund_not_published', excessRecovery: 'Ask the YY programme.' };
+    const r = computePayrollContributions(2025, [w2(1, '1', ['YY'], [{ label: 'YY FL', amount: 100 }]), w2(2, '2', ['YY'], [{ label: 'PFL', amount: 60 }])], 'YY', [yyRefundNotPublished]);
+    assert.strictEqual(r.people[0].excessAcrossEmployers, 0);
+    assert.strictEqual(r.people[0].totalUpToEachEmployersMaximum, 160);
+    assert.ok(r.people[0].notes.some(n => n.includes('$60.00 more than one employer') && n.includes('Ask the YY programme.')), r.people[0].notes.join(' | '));
+}
 // 7. Spouses are separate people: neither is over the maximum alone.
 {
     const r = computePayrollContributions(2025, [w2(1, '1', ['ZZ'], [{ label: 'ZZ DI', amount: 90 }]), w2(2, '2', ['ZZ'], [{ label: 'ZZ DI', amount: 90 }], { owner: 'spouse' })], 'ZZ', TEST_DEFINITIONS);

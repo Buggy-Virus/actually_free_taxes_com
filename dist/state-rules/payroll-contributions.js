@@ -299,8 +299,39 @@ const HI_TDI = {
         reason: 'the Schedule A line 5a list of state disability and unemployment funds does not include Hawaii, whose TDI is paid toward the employer\'s private insurance plan, not a state fund.',
     },
 };
+const IRS_PUBLICATION_15_2025 = 'https://www.irs.gov/pub/irs-prior/p15--2025.pdf';
+const IRS_PUBLICATION_15_2026 = 'https://www.irs.gov/pub/irs-pdf/p15.pdf';
+const PFML_FEDERAL = {
+    treatment: 'state_income_tax',
+    sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025, IRS_REV_RUL_2025_4],
+    reason: 'Rev. Rul. 2025-4: employee contributions to a state paid family and medical leave fund are state income tax; for 2024, the Schedule A line 5a instructions list mandatory contributions to state family leave programs.',
+};
+/** What every paid family and medical leave programme without a published multi-employer refund tells the user. */
+const ASK_THE_PROGRAM = 'If you think you paid too much across jobs, ask the program; the state income tax return has no line for it.';
+const PA_EMPLOYEE_WITHHOLDING = 'https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding.html';
+/**
+ * Pennsylvania employee unemployment compensation contribution, read 2026-12-10 on the Department of Labor and
+ * Industry's "Employee Withholding" page: "2023 and thereafter 0.07% (.0007)", withheld on "total gross wages earned in
+ * covered employment", with no wage limit. No maximum, so no excess.
+ */
+const PA_UC = {
+    id: 'pa_unemployment_compensation',
+    state: 'PA',
+    name: 'Pennsylvania employee unemployment compensation (UC) contribution',
+    shortName: 'PA UC',
+    labelWithState: /^(PA|PENN|PENNSYLVANIA)(UC|SUI|UI|UCEE|UCTAX|SUIEE|SUTA|UNEMPLOYMENT|UCEMPLOYEE)$|^(UC|SUI)PA$/,
+    labelWithoutState: /^(UC|SUI|UI)$/,
+    years: {
+        2024: { employeeRate: 0.0007, wageBasePerEmployer: null, maxPerEmployer: null, sources: [PA_EMPLOYEE_WITHHOLDING] },
+        2025: { employeeRate: 0.0007, wageBasePerEmployer: null, maxPerEmployer: null, sources: [PA_EMPLOYEE_WITHHOLDING] },
+        2026: { employeeRate: 0.0007, wageBasePerEmployer: null, maxPerEmployer: null, sources: [PA_EMPLOYEE_WITHHOLDING] },
+    },
+    excessAcrossEmployers: 'no_maximum',
+    excessRecovery: 'The Pennsylvania employee UC contribution is on all gross wages, with no maximum, so nothing is over-withheld by having two employers. An amount withheld in error is the employer\'s to refund.',
+    federal: { treatment: 'state_income_tax', sources: [IRS_SCHEDULE_A_2024, IRS_SCHEDULE_A_2025], reason: 'Schedule A instructions, line 5a: mandatory contributions to the Pennsylvania state unemployment fund.' },
+};
 /** Every contribution the app knows, in state order. */
-export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, RI_TDI];
+export const PAYROLL_CONTRIBUTIONS = [AK_UI, CA_SDI, HI_TDI, NJ_UI, NJ_DI, NJ_FLI, NY_PFL, NY_DBL, OR_PAID_LEAVE, PA_UC, RI_TDI];
 // ---------------------------------------------------------------------------------------------------------------
 // Recognising box 14 and box 20 labels.
 // ---------------------------------------------------------------------------------------------------------------
@@ -471,7 +502,10 @@ export function computePayrollContributions(year, w2s, residentState, definition
         let excessAcrossEmployers = 0;
         if (maximum !== null && employers.length >= 2 && totalUpToEachEmployersMaximum > maximum) {
             const excess = cents(totalUpToEachEmployersMaximum - maximum);
-            if (def.excessAcrossEmployers === 'each_employer_separately') {
+            if (def.excessAcrossEmployers === 'refund_not_published') {
+                notes.push(`${def.shortName}: your employers together withheld ${money(totalUpToEachEmployersMaximum)}, ${money(excess)} more than one employer's ${year} maximum of ${money(maximum)}. The program's published guidance does not say whether that is refunded, so the app claims nothing. ${def.excessRecovery}`);
+            }
+            else if (def.excessAcrossEmployers === 'each_employer_separately') {
                 notes.push(`${def.shortName}: your employers together withheld ${money(totalUpToEachEmployersMaximum)}, more than one employer's maximum of ${money(maximum)}, but the maximum applies to each employer separately, so nothing is refunded. ${def.excessRecovery}`);
             }
             else if (def.minimumClaim !== undefined && excess < def.minimumClaim) {
