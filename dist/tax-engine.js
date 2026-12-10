@@ -1315,8 +1315,16 @@ function computeReturn(state, opts) {
         }));
     });
     const hsaDeduction = Math.round(hsaForms.reduce((t, f) => t + f.deduction, 0) * 100) / 100;
+    // Schedule 1 line 11: "up to $300 [2026: $350] of qualified expenses"; on a joint return with two eligible educators
+    // the maximum is $600 [$700], but "neither spouse can deduct more than $300 [$350] of their qualified expenses". With
+    // amounts for each educator each is limited; a return with one combined amount keeps the older limit (twice the cap
+    // on a joint return).
+    const educatorByPerson = state.adjustments?.educatorExpensesByPerson;
+    const educatorLimited = (v) => Math.min(rules.educatorExpenseMax, Math.max(0, Number(v) || 0));
     const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
-    const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
+    const educatorExpenses = educatorByPerson
+        ? r2(educatorLimited(educatorByPerson.taxpayer) + (isJointReturn ? educatorLimited(educatorByPerson.spouse) : 0))
+        : Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
     // Schedule 1 line 16 (src/adjustments.ts): each self-employed plan with Pub. 560's limits, from the owner's net
     // profit and line 15 deduction. A return saved before the plan rows holds one typed amount, kept as the taxpayer's.
     const sePlanRows = state.adjustments?.seRetirementPlans;
@@ -1337,7 +1345,19 @@ function computeReturn(state, opts) {
     else
         seRetirementBy.taxpayer = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
     const seRetirement = Math.round((seRetirementBy.taxpayer + seRetirementBy.spouse) * 100) / 100;
-    const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
+    // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet (2024, 2025 and 2026 instructions): line 1
+    // the premiums paid for coverage established under the business, not counting months eligible for an employer's
+    // subsidized plan (entered); line 2 "your net profit ... from the business under which the insurance plan is
+    // established, minus any deductions on Schedule 1, lines 15 and 16" (for a more-than-2% S corporation shareholder,
+    // the Medicare wages from that corporation); line 3 the smaller. The owner's net profit is Schedule SE line 3 for
+    // that person; Form 7206 (more than one self-employment source, long-term care premiums, Form 2555) is not built.
+    const seHealthOwner = isJointReturn && state.adjustments?.seHealthInsuranceOwner === 'spouse' ? 'spouse' : 'taxpayer';
+    const seHealthLine1 = r2(Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0));
+    const seHealthSCorpWages = Math.max(0, Number(state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0);
+    const seHealthLine2 = r2(Math.max(0, seHealthSCorpWages > 0 ? seHealthSCorpWages
+        : seProfitBy[seHealthOwner] - seTaxBy[seHealthOwner] / 2 - seRetirementBy[seHealthOwner]));
+    const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));
+    const selfEmployedHealthInsuranceWorksheet = { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance };
     // Schedule 1 lines 19a-19c: the same pre-2019 rule as line 2a.
     const alimonyPaidRows = state.adjustments?.alimonyPaidAgreements;
     const alimonyPaidResult = alimonyPaidRows ? alimonyUnderAgreements(alimonyPaidRows, true) : undefined;
@@ -1724,10 +1744,10 @@ function computeReturn(state, opts) {
             return { employer: w.employer || 'Employer', owner: ownerOf(w), codes: t.codes, w2Tips: t.w2Tips, form4137Tips: t.form4137Tips, qualified: Math.max(t.w2Tips, t.form4137Tips), note: t.note };
         });
         // Deductions allocable to a business: the owner's half SE tax and line 16 by its share of the owner's
-        // self-employment profit, and (taxpayer) the line 17 self-employed health insurance deduction.
+        // self-employment profit, and (for the plan's owner) the line 17 self-employed health insurance deduction.
         const allocable = (who, profit) => {
             const share = seProfitBy[who] > 0 ? Math.max(0, profit) / seProfitBy[who] : 0;
-            return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === 'taxpayer' ? seHealthInsurance : 0)) * share;
+            return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
         };
         const tipForm = (src) => (src.type === '1099-NEC' || src.type === '1099-K') && tippedCodes(src.tippedOccupationCode).listed ? Math.max(0, Number(src.qualifiedTips) || 0) : 0;
         const business = [];
@@ -1887,7 +1907,7 @@ function computeReturn(state, opts) {
     // insurance) reduce its QBI in proportion to its share of the owner's self-employment profit.
     const qbiAllocable = (who, part) => {
         const share = seProfitBy[who] > 0 ? Math.max(0, part) / seProfitBy[who] : 0;
-        return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === 'taxpayer' ? seHealthInsurance : 0)) * share;
+        return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
     };
     const qbiBusinesses = [];
     const pooledSe = { taxpayer: seProfitBy.taxpayer, spouse: seProfitBy.spouse };
@@ -2862,6 +2882,7 @@ function computeReturn(state, opts) {
             paidRecipientSsn: alimonyPaidResult?.recipientSsn || '',
         },
         scheduleOneNotes,
+        selfEmployedHealthInsuranceWorksheet,
         overpaymentLines,
         digitalAssetsAnswer,
         form1040Notes,

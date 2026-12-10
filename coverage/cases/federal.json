@@ -19003,6 +19003,528 @@
         "form1040Notes.0": "Digital assets question: a digital asset sale or a Schedule 1 line 8v amount is entered, so answer Yes.",
         "agiCalc.result": 39500
       }
+    },
+    {
+      "id": "FED.2024.sch1_11_educator_limit_each_spouse",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Schedule 1 line 11: up to $300 of qualified expenses; on a joint return with two eligible educators the maximum is $600, \"However, neither spouse can deduct more than $300 of their qualified expenses\". Joint return, W-2 box 1 60,000; you 500 of qualified expenses, your spouse 100: line 11 = 300 + 100 = 400; AGI 59,600.",
+      "covers": [
+        "FED.sch1.11"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpensesByPerson": {
+            "taxpayer": 500,
+            "spouse": 100
+          }
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.11": 400,
+        "agiCalc.result": 59600
+      }
+    },
+    {
+      "id": "FED.2024.sch1_17_limited_to_net_profit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet: line 1 premiums for coverage established under the business, line 2 \"your net profit ... from the business under which the insurance plan is established, minus any deductions on Schedule 1, lines 15 and 16\", line 3 the smaller. Single, Schedule C net profit 20,000; Schedule SE line 4a 20,000 x 92.35% = 18,470; SE tax 18,470 x 15.3% = 2,825.91; Schedule 1 line 15 = 1,412.96 (whole dollars: 2,826 / 2 = 1,413). Premiums 24,000. Line 2 = 20,000 - 1,412.96 = 18,587.04; line 17 = 18,587; AGI 20,000 - 1,412.96 - 18,587.04 = 0.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 24000
+        }
+      },
+      "expect": {
+        "selfEmployedHealthInsuranceWorksheet.line2": 18587,
+        "schedule1AdjustmentLines.17": 18587,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2024.sch1_17_premiums_below_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet. As FED.2024.sch1_17_limited_to_net_profit with premiums of 6,000: line 3 = smaller of 6,000 and 18,587.04 = 6,000; AGI 20,000 - 1,412.96 - 6,000 = 12,587.04.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 6000
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 6000,
+        "agiCalc.result": 12587
+      }
+    },
+    {
+      "id": "FED.2025.sch1_11_educator_limit_each_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 line 11: up to $300 of qualified expenses; on a joint return with two eligible educators the maximum is $600, \"However, neither spouse can deduct more than $300 of their qualified expenses\". Joint return, W-2 box 1 60,000; you 500 of qualified expenses, your spouse 100: line 11 = 300 + 100 = 400; AGI 59,600.",
+      "covers": [
+        "FED.sch1.11"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpensesByPerson": {
+            "taxpayer": 500,
+            "spouse": 100
+          }
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.11": 400,
+        "agiCalc.result": 59600
+      }
+    },
+    {
+      "id": "FED.2025.sch1_17_limited_to_net_profit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet: line 1 premiums for coverage established under the business, line 2 \"your net profit ... from the business under which the insurance plan is established, minus any deductions on Schedule 1, lines 15 and 16\", line 3 the smaller. Single, Schedule C net profit 20,000; Schedule SE line 4a 20,000 x 92.35% = 18,470; SE tax 18,470 x 15.3% = 2,825.91; Schedule 1 line 15 = 1,412.96 (whole dollars: 2,826 / 2 = 1,413). Premiums 24,000. Line 2 = 20,000 - 1,412.96 = 18,587.04; line 17 = 18,587; AGI 20,000 - 1,412.96 - 18,587.04 = 0.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 24000
+        }
+      },
+      "expect": {
+        "selfEmployedHealthInsuranceWorksheet.line2": 18587,
+        "schedule1AdjustmentLines.17": 18587,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.sch1_17_premiums_below_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet. As FED.2025.sch1_17_limited_to_net_profit with premiums of 6,000: line 3 = smaller of 6,000 and 18,587.04 = 6,000; AGI 20,000 - 1,412.96 - 6,000 = 12,587.04.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 6000
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 6000,
+        "agiCalc.result": 12587
+      }
+    },
+    {
+      "id": "FED.2026.sch1_11_educator_limit_each_spouse",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft) (read 2026-12-10), Schedule 1 line 11: up to $350 of qualified expenses; on a joint return with two eligible educators the maximum is $700, \"However, neither spouse can deduct more than $350 of their qualified expenses\". Joint return, W-2 box 1 60,000; you 500 of qualified expenses, your spouse 100: line 11 = 350 + 100 = 450; AGI 59,550.",
+      "covers": [
+        "FED.sch1.11"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpensesByPerson": {
+            "taxpayer": 500,
+            "spouse": 100
+          }
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.11": 450,
+        "agiCalc.result": 59550
+      }
+    },
+    {
+      "id": "FED.2026.sch1_17_limited_to_net_profit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft) (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet: line 1 premiums for coverage established under the business, line 2 \"your net profit ... from the business under which the insurance plan is established, minus any deductions on Schedule 1, lines 15 and 16\", line 3 the smaller. Single, Schedule C net profit 20,000; Schedule SE line 4a 20,000 x 92.35% = 18,470; SE tax 18,470 x 15.3% = 2,825.91; Schedule 1 line 15 = 1,412.96 (whole dollars: 2,826 / 2 = 1,413). Premiums 24,000. Line 2 = 20,000 - 1,412.96 = 18,587.04; line 17 = 18,587; AGI 20,000 - 1,412.96 - 18,587.04 = 0.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 24000
+        }
+      },
+      "expect": {
+        "selfEmployedHealthInsuranceWorksheet.line2": 18587,
+        "schedule1AdjustmentLines.17": 18587,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2026.sch1_17_premiums_below_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft) (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet. As FED.2026.sch1_17_limited_to_net_profit with premiums of 6,000: line 3 = smaller of 6,000 and 18,587.04 = 6,000; AGI 20,000 - 1,412.96 - 6,000 = 12,587.04.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 6000
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 6000,
+        "agiCalc.result": 12587
+      }
+    },
+    {
+      "id": "FED.2025.sch1_11_educator_single_ignores_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 line 11: the $600 maximum is for a joint return with two eligible educators. Single, W-2 box 1 40,000, your expenses 200 (an amount for a spouse is left from an earlier entry and not used): line 11 = 200; AGI 39,800.",
+      "covers": [
+        "FED.sch1.11"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpensesByPerson": {
+            "taxpayer": 200,
+            "spouse": 300
+          }
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.11": 200,
+        "agiCalc.result": 39800
+      }
+    },
+    {
+      "id": "FED.2025.sch1_17_spouse_business_joint",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet line 2: net profit from the business under which the plan is established. Joint return, your W-2 box 1 50,000, your spouse's Schedule C (Schedule C net profit 20,000; Schedule SE line 4a 20,000 x 92.35% = 18,470; SE tax 18,470 x 15.3% = 2,825.91; Schedule 1 line 15 = 1,412.96 (whole dollars: 2,826 / 2 = 1,413)), plan under your spouse's business, premiums 24,000: line 17 = 18,587; AGI 50,000 + 20,000 - 1,412.96 - 18,587.04 = 50,000.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "owner": "spouse",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 24000,
+          "seHealthInsuranceOwner": "spouse"
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 18587,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "FED.2025.sch1_17_no_profit_under_owner",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Self-Employed Health Insurance Deduction Worksheet line 2. As FED.2025.sch1_17_spouse_business_joint but the plan is entered as established under your business, which has no net profit: line 2 = 0, line 17 = 0; AGI 50,000 + 20,000 - 1,412.96 = 68,587.04.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "owner": "spouse",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000,
+              "businessId": 1,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 24000,
+          "seHealthInsuranceOwner": "taxpayer"
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 0,
+        "agiCalc.result": 68587
+      }
+    },
+    {
+      "id": "FED.2025.sch1_17_s_corporation_shareholder",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), line 17 and its worksheet: a more-than-2% S corporation shareholder deducts premiums the corporation reports as wages; \"earned income is your Medicare wages (box 5 of Form W-2) from that corporation\". Single, W-2 box 1 and box 5 60,000 from the S corporation, premiums 9,000: line 2 = 60,000, line 17 = 9,000; AGI 51,000.",
+      "covers": [
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box5": 60000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "seHealthInsurance": 9000,
+          "seHealthInsuranceSCorpMedicareWages": 60000
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9000,
+        "agiCalc.result": 51000
+      }
     }
   ]
 }

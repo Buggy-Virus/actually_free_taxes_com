@@ -4414,9 +4414,10 @@ class TaxApp {
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
-        ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0);
+        ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
+            || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
-        ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0);
+        ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0 || (Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0) !== 0);
         ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0 || (this.state.adjustments?.alimonyPaidAgreements || []).length > 0);
         ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
         ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
@@ -4647,6 +4648,9 @@ class TaxApp {
                 case 'input-adj-ira': return Number(this.state.adjustments?.ira) || 0;
                 case 'input-adj-hsa': return Number(this.state.adjustments?.hsa) || 0;
                 case 'input-adj-educator': return Number(this.state.adjustments?.educatorExpenses) || 0;
+                case 'input-adj-educator-taxpayer': return Number(this.state.adjustments?.educatorExpensesByPerson?.taxpayer) || 0;
+                case 'input-adj-educator-spouse': return Number(this.state.adjustments?.educatorExpensesByPerson?.spouse) || 0;
+                case 'input-adj-se-health-scorp-wages': return Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0;
                 case 'input-adj-se-retirement': return Number(this.state.adjustments?.seRetirement) || 0;
                 case 'input-adj-se-health': return Number(this.state.adjustments?.seHealthInsurance) || 0;
                 case 'input-adj-alimony': return Number(this.state.adjustments?.alimonyPaid) || 0;
@@ -4904,6 +4908,33 @@ class TaxApp {
           ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
         </details>`;
         }
+        else if (entry.key === 'adj-educator') {
+            // Schedule 1 line 11: each eligible educator's qualified expenses, each limited to $300 ($350 from 2026).
+            const adj = this.state.adjustments;
+            const joint = this.state.filingStatus === 'married_joint';
+            const legacy = !adj.educatorExpensesByPerson && (Number(adj.educatorExpenses) || 0) > 0;
+            inputsHtml = `${legacy ? numBox(entry.inputIds[0], 'Educator expenses as one amount (older entry; up to twice the limit on a joint return until amounts are entered for each educator below)') : ''}
+        <div class="panel-multi-inputs">
+          ${numBox('input-adj-educator-taxpayer', 'Your qualified expenses as an eligible educator')}
+          ${joint ? numBox('input-adj-educator-spouse', 'Your spouse\'s qualified expenses as an eligible educator') : ''}
+        </div>
+        <div class="w2-extra-hint">Each educator can deduct up to ${formatCurrency(this.state.year >= 2026 ? 350 : 300)}. Reduce the expenses by tax-free savings bond interest, qualified tuition program and Coverdell distributions, and reimbursements not in W-2 box 1.</div>`;
+        }
+        else if (entry.key === 'adj-se-health') {
+            // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet.
+            const adj = this.state.adjustments;
+            const joint = this.state.filingStatus === 'married_joint';
+            const ws = calculateTaxes(this.state).selfEmployedHealthInsuranceWorksheet;
+            inputsHtml = `<div class="panel-multi-inputs">
+          ${numBox(entry.inputIds[0], 'Premiums for coverage under the business (not for months you or your spouse could join an employer\'s subsidized plan)')}
+          ${numBox('input-adj-se-health-scorp-wages', 'More-than-2% S corporation shareholder: Medicare wages (W-2 box 5) from that corporation')}
+        </div>
+        ${joint ? `<label class="panel-input-label">Plan established under the business of <select id="select-adj-se-health-owner" class="w2-input">
+          <option value="taxpayer"${adj.seHealthInsuranceOwner === 'spouse' ? '' : ' selected'}>You</option>
+          <option value="spouse"${adj.seHealthInsuranceOwner === 'spouse' ? ' selected' : ''}>Your spouse</option>
+        </select></label>` : ''}
+        ${ws && ws.line1 > 0 ? `<div class="w2-extra-hint">Worksheet: line 1 ${formatCurrencyExact(ws.line1)}; line 2 (net profit less Schedule 1 lines 15 and 16, or the S corporation wages) ${formatCurrencyExact(ws.line2)}; line 17 ${formatCurrencyExact(ws.line3)}. Use Form 7206 instead with more than one self-employment source, long-term care premiums or Form 2555.</div>` : ''}`;
+        }
         else if (entry.key === 'cred-estimated-payments') {
             // Form 1040 line 26, and line 36 (the part of the overpayment applied to next year's estimated tax).
             const r = calculateTaxes(this.state);
@@ -5057,6 +5088,22 @@ class TaxApp {
         bindNum('input-adj-educator', v => this.state.adjustments.educatorExpenses = v);
         bindNum('input-adj-se-retirement', v => this.state.adjustments.seRetirement = v);
         bindNum('input-adj-se-health', v => this.state.adjustments.seHealthInsurance = v);
+        bindNum('input-adj-se-health-scorp-wages', v => this.state.adjustments.seHealthInsuranceSCorpMedicareWages = v);
+        const seHealthOwnerSelect = document.getElementById('select-adj-se-health-owner');
+        seHealthOwnerSelect?.addEventListener('change', () => {
+            this.state.adjustments.seHealthInsuranceOwner = seHealthOwnerSelect.value === 'spouse' ? 'spouse' : 'taxpayer';
+            this.recalculateAndRender();
+        });
+        const educatorFor = (who) => (v) => {
+            const adj = this.state.adjustments;
+            // The first amount for one educator replaces the older combined amount, which then counts as the taxpayer's.
+            if (!adj.educatorExpensesByPerson)
+                adj.educatorExpensesByPerson = { taxpayer: Number(adj.educatorExpenses) || 0 };
+            adj.educatorExpenses = 0;
+            adj.educatorExpensesByPerson[who] = v;
+        };
+        bindNum('input-adj-educator-taxpayer', educatorFor('taxpayer'));
+        bindNum('input-adj-educator-spouse', educatorFor('spouse'));
         bindNum('input-adj-alimony', v => this.state.adjustments.alimonyPaid = v);
         bindNum('input-adj-military-moving', v => this.state.adjustments.militaryMoving = v);
         bindNum('input-adj-early-withdrawal', v => this.state.adjustments.earlyWithdrawalPenalty = v);
@@ -5201,12 +5248,15 @@ class TaxApp {
                 break;
             case 'adj-educator':
                 this.state.adjustments.educatorExpenses = 0;
+                delete this.state.adjustments.educatorExpensesByPerson;
                 break;
             case 'adj-se-retirement':
                 this.state.adjustments.seRetirement = 0;
                 break;
             case 'adj-se-health':
                 this.state.adjustments.seHealthInsurance = 0;
+                delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages;
+                delete this.state.adjustments.seHealthInsuranceOwner;
                 break;
             case 'adj-alimony':
                 this.state.adjustments.alimonyPaid = 0;

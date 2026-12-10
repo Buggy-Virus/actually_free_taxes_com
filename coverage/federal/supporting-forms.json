@@ -1512,10 +1512,16 @@
       "form": "f7206",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-7206",
-      "status": "passthrough",
-      "engineAnchor": "const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);",
-      "gap": "Typed amount deducted. Not limited to net SE profit minus half SE tax and SE retirement contributions, no months-eligible test (spouse employer plan), no Medicare/LTC premium age caps, no PTC interaction.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));",
+      "gap": "The Form 1040 instructions' Self-Employed Health Insurance Deduction Worksheet is used for every return (premiums limited to the owner's net profit less Schedule 1 lines 15 and 16, or S corporation Medicare wages; see FED.sch1.17). Form 7206 itself is not built: more than one self-employment source, qualified long-term care premium age limits, Form 2555, and the premium tax credit interaction (Pub. 974).",
+      "verified": {
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions (2025), Schedule 1 line 17 Exceptions: use Form 7206 instead of the worksheet with more than one source of self-employment income, Form 2555, or long-term care premiums; Pub. 974 with the premium tax credit."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_17_limited_to_net_profit"
     },
     {
       "id": "FED.f8379.form",

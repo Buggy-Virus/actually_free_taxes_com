@@ -867,6 +867,12 @@ export interface Adjustments {
   hsaAccounts?: HsaAccount[];
   educatorExpenses?: number; // Schedule 1 Line 11 (up to $300 / $600 MFJ)
   /**
+   * Schedule 1 line 11 for each eligible educator: qualified expenses after the reductions the instructions list. When
+   * present it replaces `educatorExpenses`; each person is limited to $300 ($350 from 2026), the spouse only on a joint
+   * return.
+   */
+  educatorExpensesByPerson?: Partial<Record<PersonRole, number>>;
+  /**
    * Schedule 1 line 16 as one typed amount (returns saved before WP-F5): kept as entered, the taxpayer's, when
    * `seRetirementPlans` is absent.
    */
@@ -874,6 +880,13 @@ export interface Adjustments {
   /** Self-employed plans with their contributions (WP-F5). When present, `seRetirement` is ignored. */
   seRetirementPlans?: SeRetirementPlan[];
   seHealthInsurance?: number; // Schedule 1 Line 17 (Self-employed health insurance)
+  /** Line 17 worksheet: whose business the insurance plan is established under (the spouse only on a joint return). */
+  seHealthInsuranceOwner?: PersonRole;
+  /**
+   * Line 17 worksheet line 2 for a more-than-2% S corporation shareholder: Medicare wages (W-2 box 5) from the S
+   * corporation under which the plan is established. Empty: the owner's net profit is used.
+   */
+  seHealthInsuranceSCorpMedicareWages?: number;
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -1815,6 +1828,8 @@ export interface TaxCalculationSummary {
   alimonyDetails?: { receivedAgreementMonth: string; paidAgreementMonth: string; paidRecipientSsn: string };
   /** What the Schedule 1 and Form 1040 line 1 inputs need or why an amount was not counted. WP-F7. */
   scheduleOneNotes?: string[];
+  /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
+  selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
   overpaymentLines?: { line34: number; line35a: number; line36: number };
   /** The digital assets question as answered (null: not answered), and notes when the entries say otherwise. */

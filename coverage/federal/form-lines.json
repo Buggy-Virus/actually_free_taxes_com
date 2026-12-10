@@ -2046,16 +2046,16 @@
       "form": "sch1",
       "line": "11",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;",
-      "testAnchor": "2026 educator cap is $350",
-      "gap": "$300 (2024, 2025) / $350 (2026) per educator is right, but every MFJ return gets twice the cap even when only one spouse is an eligible educator.",
+      "engineAnchor": "? r2(educatorLimited(educatorByPerson.taxpayer) + (isJointReturn ? educatorLimited(educatorByPerson.spouse) : 0))",
+      "testAnchor": "FED.2025.sch1_11_educator_limit_each_spouse",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
-        "finding": "Rev. Proc. 2025-32 sec. 4.12: 2026 educator expense limit $350; 2025 $300 (Rev. Proc. 2024-40 sec. 4.13)."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 (Schedule 1 line 11: up to $300 each, $600 on a joint return with two eligible educators, neither more than $300) and the 2026 draft ($350 / $700; early childhood educators added). Each educator's qualified expenses are entered after the reductions the instructions list. A return saved with one combined amount keeps the older limit (twice the cap on a joint return) until amounts for each educator are entered."
+      },
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1.12",
@@ -2152,15 +2152,17 @@
       "form": "sch1",
       "line": "17",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);",
-      "gap": "Typed amount is deducted with no limit to net SE profit and no check for months eligible for an employer-subsidized plan.",
+      "engineAnchor": "const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));",
+      "gap": "The Self-Employed Health Insurance Deduction Worksheet is implemented (premiums limited to the owner's net profit less Schedule 1 lines 15 and 16, or a more-than-2% S corporation shareholder's Medicare wages; the plan owner on a joint return). Not built: Form 7206, which the instructions require instead with more than one source of self-employment income, qualified long-term care premiums (age-based limits) or Form 2555, and the Pub. 974 iteration with the premium tax credit (Form 8962, WP-F8). The premiums for months eligible for an employer's subsidized plan are left out by the user.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 17: \"Self-employed health insurance deduction\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, Schedule 1 line 17 and the Self-Employed Health Insurance Deduction Worksheet (lines 1-3, the same in all three years); Exceptions: Form 7206 and Pub. 974."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_17_limited_to_net_profit"
     },
     {
       "id": "FED.sch1.18",
