@@ -4441,7 +4441,7 @@ class TaxApp {
         ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
         ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
         ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
-        ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
+        ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.otherFormsWithholding) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
         ensure('itemized-medical', (Number(this.state.itemizedDeductions?.medicalExpenses) || 0) > 0);
         ensure('itemized-real-estate', (Number(this.state.itemizedDeductions?.realEstateTax) || 0) > 0);
         ensure('itemized-mortgage', (Number(this.state.itemizedDeductions?.mortgageInterest) || 0) > 0);
@@ -4676,6 +4676,7 @@ class TaxApp {
                 case 'input-qbi-loss-carryforward': return Number(this.state.otherIncome?.qbiLossCarryforward) || 0;
                 case 'input-reit-loss-carryforward': return Number(this.state.otherIncome?.reitPtpLossCarryforward) || 0;
                 case 'input-estimated-payments': return Number(this.state.dependents?.estimatedTaxPayments) || 0;
+                case 'input-other-forms-withholding': return Number(this.state.dependents?.otherFormsWithholding) || 0;
                 case 'input-overpayment-applied': return Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0;
                 case 'input-itemized-medical': return Number(this.state.itemizedDeductions?.medicalExpenses) || 0;
                 case 'input-itemized-real-estate': return Number(this.state.itemizedDeductions?.realEstateTax) || 0;
@@ -4958,6 +4959,7 @@ class TaxApp {
             const o = r.overpaymentLines;
             inputsHtml = `<div class="panel-multi-inputs">
           ${numBox('input-estimated-payments', 'Estimated tax paid for this year, with last year\'s overpayment applied to it (line 26)')}
+          ${numBox('input-other-forms-withholding', 'Tax withheld shown on Forms 1042-S, 8805 and 8288-A (line 25c; attach the forms)')}
           ${numBox('input-overpayment-applied', 'Part of this year\'s overpayment to apply to next year\'s estimated tax (line 36)')}
         </div>
         ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
@@ -5174,6 +5176,7 @@ class TaxApp {
         bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
         bindNum('input-household-tax', v => this.state.dependents.householdEmploymentTax = v);
         bindNum('input-estimated-payments', v => this.state.dependents.estimatedTaxPayments = v);
+        bindNum('input-other-forms-withholding', v => this.state.dependents.otherFormsWithholding = v);
         bindNum('input-overpayment-applied', v => this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = v);
         bindNum('input-itemized-medical', v => getItemized().medicalExpenses = v);
         bindNum('input-itemized-real-estate', v => getItemized().realEstateTax = v);
@@ -5312,6 +5315,7 @@ class TaxApp {
             case 'cred-estimated-payments':
                 this.state.dependents.estimatedTaxPayments = 0;
                 this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = 0;
+                this.state.dependents.otherFormsWithholding = 0;
                 break;
             case 'itemized-medical':
                 if (this.state.itemizedDeductions)

@@ -1070,16 +1070,15 @@
       "form": "f1040",
       "line": "25c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const form8959Line24 = Math.round((form8959Line22 + w2Summary.rrtaAdditionalMedicareWithheld) * 100) / 100;",
-      "gap": "Form 8959 line 24 is now credited, with 1099 box 4 withholding. Open: withholding from 1042-S, 8805, 8288-A and RRB-1099 has no input (WP-F7); SSA-1099 box 6 is credited through the income-source field.",
+      "engineAnchor": "line25c: r2(line25cSourceWithheld + form8959Line24 + otherFormsWithholding),",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "Instructions line 25c: \"Include the amount shown on Form 8959, line 24\" and W-2G withholding."
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, \"Line 25c--Other Forms\": W-2G box 4, Form 8959 line 24, Schedule K-1 withholding, and tax withheld shown on Forms 1042-S, 8805 or 8288-A (attach the form). W-2G and K-1 withholding come from the income forms; the Forms 1042-S, 8805 and 8288-A withholding is entered as one amount (\"enter\" the withholding shown on the form)."
       },
-      "testAnchor": "FED.2025.w2_box6_additional_medicare_withheld",
+      "testAnchor": "FED.2025.line_25c_other_forms_withholding",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -1091,7 +1090,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
+      "engineAnchor": "line25d: r2(w2Box2Total + extra1099WithheldTotal + form8959Line24 + otherFormsWithholding),",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1269,7 +1268,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
+      "engineAnchor": "const totalWithheld = Math.round((withholdingLines.line25d + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",

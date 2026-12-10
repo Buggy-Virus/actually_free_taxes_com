@@ -959,6 +959,8 @@ export interface Dependents {
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
+  /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
+  otherFormsWithholding?: number;
   /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
   overpaymentAppliedToNextYearEstimatedTax?: number;
 }
@@ -1854,6 +1856,8 @@ export interface TaxCalculationSummary {
   form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
+  withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
   overpaymentLines?: { line34: number; line35a: number; line36: number };
   /** The digital assets question as answered (null: not answered), and notes when the entries say otherwise. */

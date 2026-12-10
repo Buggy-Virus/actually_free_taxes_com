@@ -1240,6 +1240,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   let retirement1099RTotal = 0;
   let earlyDist1099RTotal = 0;
   let extra1099WithheldTotal = 0;
+  let line25cSourceWithheld = 0;
   // Where each source goes on the return (Schedule 1 lines 3, 6, 7 and 8z).
   let scheduleFProfit = 0;
   let unemployment1099G = 0;
@@ -1293,6 +1294,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       amt = part.business;
     }
     extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);
+    // Line 25c, not 25b: "Federal income tax withheld on your Form(s) W-2G" and "Federal income tax withheld that is
+    // shown on a Schedule K-1".
+    if (s.type === 'W-2G' || s.type === 'Schedule K-1') line25cSourceWithheld += Math.max(0, Number(s.federalTaxWithheld) || 0);
     if (s.type === '1099-NEC') necGoldenParachute += Math.max(0, Number(s.goldenParachutePayments) || 0);
     const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
 
@@ -3005,7 +3009,17 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const box2Values = w2List.map(w => Number(w.box2) || 0);
   const w2Box2Total = box2Values.reduce((sum, val) => sum + val, 0);
   const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
-  const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;
+  // Form 1040 line 25c (2024, 2025 and 2026 instructions): W-2G box 4, Schedule K-1 withholding, Form 8959 line 24, and
+  // "Tax withheld that is shown on Form 1042-S, Form 8805, or Form 8288-A" (entered as one amount). Line 25b is the
+  // Forms 1099 (and SSA-1099 / RRB-1099) withholding.
+  const otherFormsWithholding = Math.max(0, Number(state.dependents?.otherFormsWithholding) || 0);
+  const withholdingLines = {
+    line25a: r2(w2Box2Total),
+    line25b: r2(extra1099WithheldTotal - line25cSourceWithheld),
+    line25c: r2(line25cSourceWithheld + form8959Line24 + otherFormsWithholding),
+    line25d: r2(w2Box2Total + extra1099WithheldTotal + form8959Line24 + otherFormsWithholding),
+  };
+  const totalWithheld = Math.round((withholdingLines.line25d + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;
   const w2WithheldFieldIds = [
     ...w2List.map((w, idx) => `w2-${w.id || idx}-box2`),
     ...(excessSSTaxCredit > 0 ? ['calc-fica-breakdown'] : []),
@@ -3015,6 +3029,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const paymentExtras: string[] = [];
   if (extra1099WithheldTotal > 0) paymentExtras.push(`${formatCurrencyExact(extra1099WithheldTotal)} (1099 WH)`);
   if (form8959Line24 > 0) paymentExtras.push(`${formatCurrencyExact(form8959Line24)} (Form 8959 Add'l Medicare WH)`);
+  if (otherFormsWithholding > 0) paymentExtras.push(`${formatCurrencyExact(otherFormsWithholding)} (1042-S / 8805 / 8288-A WH)`);
   if (estimatedTaxPayments > 0) paymentExtras.push(`${formatCurrencyExact(estimatedTaxPayments)} (1040-ES)`);
   if (totalRefundableCredits > 0) paymentExtras.push(`${formatCurrencyExact(totalRefundableCredits)} (Refundable Credits)`);
   if (excessSSTaxCredit > 0) paymentExtras.push(`${formatCurrencyExact(excessSSTaxCredit)} (Excess SS Credit)`);
@@ -3167,6 +3182,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       paidRecipientSsn: alimonyPaidResult?.recipientSsn || '',
     },
     scheduleOneNotes,
+    withholdingLines,
     form1099KNotIncomeTotal,
     selfEmployedHealthInsuranceWorksheet,
     overpaymentLines,

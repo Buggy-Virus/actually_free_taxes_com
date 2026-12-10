@@ -320,11 +320,11 @@ export const PANEL_CATALOG = [
         key: 'cred-estimated-payments',
         section: 'credits',
         title: 'Estimated Tax Payments',
-        officialTitle: 'Form 1040-ES • Line 26',
-        shortExplanation: 'Quarterly estimated federal tax payments already sent to the IRS.',
+        officialTitle: 'Form 1040-ES • Lines 25c, 26 and 36',
+        shortExplanation: 'Quarterly estimated federal tax payments already sent to the IRS, withholding on Forms 1042-S, 8805 and 8288-A, and the part of a refund applied to next year.',
         ratingKey: 'credits-estimated-payments',
         size: 'sm',
-        inputIds: ['input-estimated-payments', 'input-overpayment-applied']
+        inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
     },
     // ===================== ITEMIZED DEDUCTIONS =====================
     {
