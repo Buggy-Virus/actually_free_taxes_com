@@ -342,7 +342,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     shortExplanation: 'Quarterly estimated federal tax payments already sent to the IRS.',
     ratingKey: 'credits-estimated-payments',
     size: 'sm',
-    inputIds: ['input-estimated-payments']
+    inputIds: ['input-estimated-payments', 'input-overpayment-applied']
   },
 
   // ===================== ITEMIZED DEDUCTIONS =====================

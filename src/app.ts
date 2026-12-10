@@ -157,6 +157,9 @@ function normalizeHousehold(raw: any): HouseholdInfo | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const year = parseInt(raw.spouseDeathYear, 10);
   return {
+    // Keep the fields not checked below (the line 27c box, the digital assets answer, the AOTC disallowance and the
+    // other later additions); the checked ones override.
+    ...raw,
     paidOverHalfHomeCost: boolOrUndef(raw.paidOverHalfHomeCost),
     paidOverHalfParentHomeCost: boolOrUndef(raw.paidOverHalfParentHomeCost),
     marriedAtYearEnd: boolOrUndef(raw.marriedAtYearEnd),
@@ -2065,6 +2068,8 @@ class TaxApp {
               <td><strong>${taxData.finalResultCalc.isRefund ? 'AMOUNT OVERPAID (YOUR REFUND)' : 'AMOUNT YOU OWE TO THE IRS'}</strong></td>
               <td class="td-num" style="font-size: 1.1rem; color: ${taxData.finalResultCalc.isRefund ? '#16a34a' : '#dc2626'};">${formatCurrencyExact(taxData.finalResultCalc.result)}</td>
             </tr>
+            ${taxData.overpaymentLines && taxData.overpaymentLines.line36 > 0 ? `<tr><td>Line 35a</td><td>Refunded to you</td><td class="td-num">${formatCurrencyExact(taxData.overpaymentLines.line35a)}</td></tr>
+            <tr><td>Line 36</td><td>Applied to next year's estimated tax</td><td class="td-num">${formatCurrencyExact(taxData.overpaymentLines.line36)}</td></tr>` : ''}
           </tbody>
         </table>
       </body>
@@ -4606,7 +4611,7 @@ class TaxApp {
     ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
     ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
     ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
-    ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0);
+    ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
 
     ensure('itemized-medical', (Number(this.state.itemizedDeductions?.medicalExpenses) || 0) > 0);
     ensure('itemized-real-estate', (Number(this.state.itemizedDeductions?.realEstateTax) || 0) > 0);
@@ -4846,6 +4851,7 @@ class TaxApp {
         case 'input-qbi-loss-carryforward': return Number(this.state.otherIncome?.qbiLossCarryforward) || 0;
         case 'input-reit-loss-carryforward': return Number(this.state.otherIncome?.reitPtpLossCarryforward) || 0;
         case 'input-estimated-payments': return Number(this.state.dependents?.estimatedTaxPayments) || 0;
+        case 'input-overpayment-applied': return Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0;
         case 'input-itemized-medical': return Number(this.state.itemizedDeductions?.medicalExpenses) || 0;
         case 'input-itemized-real-estate': return Number(this.state.itemizedDeductions?.realEstateTax) || 0;
         case 'input-itemized-mortgage': return Number(this.state.itemizedDeductions?.mortgageInterest) || 0;
@@ -5058,6 +5064,15 @@ class TaxApp {
           </div>
           ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
         </details>`;
+    } else if (entry.key === 'cred-estimated-payments') {
+      // Form 1040 line 26, and line 36 (the part of the overpayment applied to next year's estimated tax).
+      const r = calculateTaxes(this.state);
+      const o = r.overpaymentLines;
+      inputsHtml = `<div class="panel-multi-inputs">
+          ${numBox('input-estimated-payments', 'Estimated tax paid for this year, with last year\'s overpayment applied to it (line 26)')}
+          ${numBox('input-overpayment-applied', 'Part of this year\'s overpayment to apply to next year\'s estimated tax (line 36)')}
+        </div>
+        ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
@@ -5268,6 +5283,7 @@ class TaxApp {
     bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
     bindNum('input-household-tax', v => this.state.dependents.householdEmploymentTax = v);
     bindNum('input-estimated-payments', v => this.state.dependents.estimatedTaxPayments = v);
+    bindNum('input-overpayment-applied', v => this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = v);
 
     bindNum('input-itemized-medical', v => getItemized().medicalExpenses = v);
     bindNum('input-itemized-real-estate', v => getItemized().realEstateTax = v);
@@ -5353,7 +5369,7 @@ class TaxApp {
       case 'cred-llc': this.state.dependents.educationExpensesLlc = 0; break;
       case 'cred-foreign-tax': this.state.dependents.foreignTaxCredit = 0; break;
       case 'cred-clean-energy': this.state.dependents.cleanEnergyCredit = 0; break;
-      case 'cred-estimated-payments': this.state.dependents.estimatedTaxPayments = 0; break;
+      case 'cred-estimated-payments': this.state.dependents.estimatedTaxPayments = 0; this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = 0; break;
       case 'itemized-medical': if (this.state.itemizedDeductions) this.state.itemizedDeductions.medicalExpenses = 0; break;
       case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; break;
       case 'itemized-mortgage': if (this.state.itemizedDeductions) { this.state.itemizedDeductions.mortgageInterest = 0; this.state.itemizedDeductions.form1098s = []; } break;

@@ -112,6 +112,10 @@ export function syncHouseholdInputs(state: TaxAppState): void {
   const setv = (id: string, v: string) => { const el = byId<HTMLInputElement | HTMLSelectElement>(id); if (el) el.value = v; };
   const setc = (id: string, v: boolean | undefined) => { const el = byId<HTMLInputElement>(id); if (el) el.checked = !!v; };
   setv('input-taxpayer-dob', t.dateOfBirth || '');
+  setv('input-taxpayer-dod', t.dateOfDeath || '');
+  setc('check-taxpayer-dual-status', t.dualStatusAlien);
+  setc('check-decline-eic', h.declineEarnedIncomeCredit);
+  setv('select-digital-assets', h.digitalAssetsAnswer || '');
   setv('select-taxpayer-idtype', t.idType || 'ssn');
   setc('check-taxpayer-claimable', t.canBeClaimedAsDependent);
   setc('check-taxpayer-blind', t.blind);
@@ -174,6 +178,10 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
     if (el) el.addEventListener(ev, () => { fn(el); onChange(); });
   };
   on('input-taxpayer-dob', 'change', el => { filer('taxpayer').dateOfBirth = el.value || undefined; });
+  on('input-taxpayer-dod', 'change', el => { filer('taxpayer').dateOfDeath = el.value || undefined; });
+  on('check-taxpayer-dual-status', 'change', el => { filer('taxpayer').dualStatusAlien = el.checked; });
+  on('check-decline-eic', 'change', el => { household().declineEarnedIncomeCredit = el.checked; });
+  on('select-digital-assets', 'change', el => { household().digitalAssetsAnswer = el.value === 'yes' || el.value === 'no' ? el.value : undefined; });
   on('select-taxpayer-idtype', 'change', el => { filer('taxpayer').idType = el.value as IdType; });
   on('check-taxpayer-claimable', 'change', el => { filer('taxpayer').canBeClaimedAsDependent = el.checked; });
   on('check-taxpayer-blind', 'change', el => { filer('taxpayer').blind = el.checked; });

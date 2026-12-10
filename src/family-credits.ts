@@ -135,6 +135,8 @@ export interface EicInput {
   /** Step 4 question 3. */
   mainHomeInUnitedStates: boolean;
   disallowance: CreditDisallowance;
+  /** Form 1040 line 27c: "Check the box on line 27c if you do not want to claim the earned income credit". */
+  declined?: boolean;
 }
 
 export interface EicResult {
@@ -177,6 +179,7 @@ export function computeEic(inp: EicInput): EicResult {
     };
   };
 
+  if (inp.declined) return zero('EIC: you chose not to claim the earned income credit (Form 1040 line 27c).');
   // Step 1
   if (!inp.filerSsnOk) return zero('EIC: you (and your spouse on a joint return) need an SSN that allows work, issued by the return due date (Step 1, question 2).');
   if (inp.files2555) return zero('EIC: you can\'t take the credit if you file Form 2555 (foreign earned income) (Step 1, question 3).');

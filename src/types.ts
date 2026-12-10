@@ -41,6 +41,12 @@ export interface FilerInfo {
   /** Was a nonresident alien for any part of the year (EIC Step 1 question 4). */
   nonresidentAlienPartOfYear?: boolean;
   /**
+   * Form 1040 line 12c (2024: "you were a dual-status alien" on the Spouse standard deduction line): the person was a
+   * dual-status alien. The standard deduction is then zero, unless the couple files jointly and chose to be taxed as
+   * U.S. residents on their combined worldwide income (then the box is not checked). Read for the taxpayer only.
+   */
+  dualStatusAlien?: boolean;
+  /**
    * Covered by a retirement plan at work or through self-employment that is not shown by a W-2 box 13 "Retirement
    * plan" check (traditional IRA deduction limit, Pub. 590-A). For a separate return, the spouse's flag is the
    * spouse's coverage.
@@ -132,6 +138,14 @@ export interface HouseholdInfo {
    * the 2-year (reckless or intentional disregard) or 10-year (fraud) period. Default 'none'.
    */
   eicDisallowance?: CreditDisallowanceStatus;
+  /** Form 1040 line 27c (2025 and later; 2024 has no box): you do not want to claim the earned income credit. */
+  declineEarnedIncomeCredit?: boolean;
+  /**
+   * The Form 1040 digital assets question: at any time during the year did you receive (as a reward, award or payment
+   * for property or services), or sell, exchange or otherwise dispose of, a digital asset or a financial interest in one.
+   * Empty: not answered yet.
+   */
+  digitalAssetsAnswer?: 'yes' | 'no';
   /** The same for the child tax credit, additional child tax credit and credit for other dependents. */
   ctcDisallowance?: CreditDisallowanceStatus;
   /** American opportunity credit disallowed in an earlier year (Form 8862). WP-F6. */
@@ -914,6 +928,8 @@ export interface Dependents {
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
+  /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
+  overpaymentAppliedToNextYearEstimatedTax?: number;
 }
 
 /**
@@ -1504,7 +1520,7 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
    * Which standard deduction rule applied: the regular amount, the Standard Deduction Worksheet for Dependents
    * (line 12a), or zero because the spouse itemizes on a separate return (line 12b).
    */
-  standardDeductionRule?: 'regular' | 'dependent' | 'spouse_itemizes';
+  standardDeductionRule?: 'regular' | 'dependent' | 'spouse_itemizes' | 'dual_status_alien';
   /** Standard deduction before the line 12d additional amounts (worksheet line 4a for a dependent). */
   basicStandardDeduction?: number;
   /** Earned income used by the Standard Deduction Worksheet for Dependents. */
@@ -1799,6 +1815,11 @@ export interface TaxCalculationSummary {
   alimonyDetails?: { receivedAgreementMonth: string; paidAgreementMonth: string; paidRecipientSsn: string };
   /** What the Schedule 1 and Form 1040 line 1 inputs need or why an amount was not counted. WP-F7. */
   scheduleOneNotes?: string[];
+  /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
+  overpaymentLines?: { line34: number; line35a: number; line36: number };
+  /** The digital assets question as answered (null: not answered), and notes when the entries say otherwise. */
+  digitalAssetsAnswer?: 'yes' | 'no' | null;
+  form1040Notes?: string[];
   /** W-2 boxes and their effects. */
   w2Summary?: W2Summary;
   /** Form 2441 Part III, when a W-2 shows dependent care benefits in box 10. */

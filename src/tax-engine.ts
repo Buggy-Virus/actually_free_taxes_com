@@ -65,7 +65,7 @@ import type { FederalResult, StateContext } from './state-rules/types.js';
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
@@ -1812,12 +1812,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // return. On a separate return the spouse's boxes can be checked only if the spouse "had no income, isn't filing a
   // return, and can't be claimed as a dependent"; head of household (and QSS, whose spouse died before the year) has
   // none. With the taxpayer's date of birth the boxes come from the birth dates and the blind checkboxes; returns
-  // without one keep the typed count, capped at 2 boxes, or 4 where the spouse's boxes are allowed.
+  // without one keep the typed count, capped at 2 boxes, or 4 where the spouse's boxes are allowed. "If you were born on
+  // January 1, [year - 64], you are considered to be age 65 at the end of [year]"; for someone who died during the year
+  // the instructions send you to Pub. 501, which gives the higher standard deduction only if the person was 65 or older
+  // at the time of death (a person reaches 65 on the day before the 65th birthday). Both are in reached65.
   const tpInfo: FilerInfo = state.taxpayer || {};
   const spInfo: FilerInfo = state.spouse || {};
   const spouseBoxesAllowed = isJointReturn
     || (effectiveStatus === 'married_separate' && !!state.household?.spouseNoIncomeNotFiling && !spInfo.canBeClaimedAsDependent);
-  const boxesFor = (p: FilerInfo) => ((ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65 ? 1 : 0) + (p.blind ? 1 : 0);
+  const boxesFor = (p: FilerInfo) => (reached65(p, year) === true ? 1 : 0) + (p.blind ? 1 : 0);
   const age65OrBlindCount = tpInfo.dateOfBirth
     ? boxesFor(tpInfo) + (spouseBoxesAllowed ? boxesFor(spInfo) : 0)
     : Math.max(0, Math.min(spouseBoxesAllowed ? 4 : 2, parseInt(String(state.dependents?.age65OrBlindCount), 10) || 0));
@@ -1838,17 +1841,25 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Line 12b: married filing separately and the spouse itemizes. "Your standard deduction is zero, even if you were
   // born before January 2, 1961, or were blind" (2025 instructions, Exception 2).
   const spouseItemizesSeparately = effectiveStatus === 'married_separate' && !!state.household?.spouseItemizes;
-  let standardDeductionRule: 'regular' | 'dependent' | 'spouse_itemizes' = 'regular';
+  // Line 12c, Exception 3: "If you checked the box on line 12c, your standard deduction is zero, even if you were born
+  // before January 2, [year - 64], or were blind." The box is not checked by a dual-status alien who files jointly with
+  // a spouse who was a U.S. citizen or resident at the end of the year and chose to be taxed on combined worldwide
+  // income (2024: the "you were a dual-status alien" box on the Spouse standard deduction line, same rule).
+  const dualStatusNoStandardDeduction = !!tpInfo.dualStatusAlien && !(isJointReturn && !!state.household?.residentElection);
+  let standardDeductionRule: 'regular' | 'dependent' | 'spouse_itemizes' | 'dual_status_alien' = 'regular';
   let basicStandardDeduction = regularBasicStandardDeduction;
   if (spouseItemizesSeparately) {
     standardDeductionRule = 'spouse_itemizes';
+    basicStandardDeduction = 0;
+  } else if (dualStatusNoStandardDeduction) {
+    standardDeductionRule = 'dual_status_alien';
     basicStandardDeduction = 0;
   } else if (claimableFiler) {
     standardDeductionRule = 'dependent';
     const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);
     basicStandardDeduction = Math.min(dependentLine2, regularBasicStandardDeduction);
   }
-  const standardDeductionBase = spouseItemizesSeparately ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
+  const standardDeductionBase = spouseItemizesSeparately || dualStatusNoStandardDeduction ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
 
   // Schedule A line 1: medical and dental expenses, with the Medicare premiums deducted from social security benefits
   // (Form SSA-1099; Pub. 915 "Medicare premiums deducted from your benefits").
@@ -2547,6 +2558,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ageTest: eicAgeTest(year, isJointReturn ? [tpInfo.dateOfBirth, spInfo.dateOfBirth] : [tpInfo.dateOfBirth]),
     mainHomeInUnitedStates: hh.mainHomeInUnitedStates !== false,
     disallowance: hh.eicDisallowance || 'none',
+    declined: !!hh.declineEarnedIncomeCredit,
   });
   const eitc = eicCalc.credit;
   incomeLines['1i'] = eicCalc.combatPayElected;
@@ -2974,6 +2986,31 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       : `Amount Owed = ${formatCurrencyExact(totalTaxLiability)} − ${formatCurrencyExact(totalWithheld)} = ${formatCurrencyExact(finalAmount)}`
   };
 
+  // Form 1040 lines 34 to 36: "Enter on line 36 the amount, if any, of the overpayment on line 34 you want applied to
+  // your [next year] estimated tax"; line 35a is the rest of line 34 ("Lines 35a, 36, and 38 must equal line 34").
+  const overpaymentLine34 = isRefund ? finalAmount : 0;
+  const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
+  const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
+  const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
+  const form1040Notes: string[] = [];
+  if (overpaymentLine36Typed > overpaymentLine36) {
+    form1040Notes.push(overpaymentLine34 > 0
+      ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
+      : 'Line 36: there is no overpayment on line 34 to apply to next year\'s estimated tax.');
+  }
+  // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
+  // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
+  // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
+  // amount on Schedule 1 line 8v (digital assets received as ordinary income), means the answer is Yes.
+  const digitalAssetsAnswer = hh.digitalAssetsAnswer === 'yes' || hh.digitalAssetsAnswer === 'no' ? hh.digitalAssetsAnswer : null;
+  const digitalAssetEntries = (state.otherIncome?.capitalSales || []).some(sale => sale.reportedOn === '1099-DA' || !!sale.digitalAsset)
+    || (schedule1Lines['8v'] || 0) !== 0;
+  if (digitalAssetEntries && digitalAssetsAnswer !== 'yes') {
+    form1040Notes.push(digitalAssetsAnswer === 'no'
+      ? 'Digital assets question: you answered No, but a digital asset sale (Form 1099-DA or marked as a digital asset) or a Schedule 1 line 8v amount is entered, so the answer should be Yes.'
+      : 'Digital assets question: a digital asset sale or a Schedule 1 line 8v amount is entered, so answer Yes.');
+  }
+
   // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
   const ficaCalc: FicaCalculation = {
     result: totalFicaWithheld,
@@ -3066,6 +3103,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       paidRecipientSsn: alimonyPaidResult?.recipientSsn || '',
     },
     scheduleOneNotes,
+    overpaymentLines,
+    digitalAssetsAnswer,
+    form1040Notes,
     schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
     retirementDistributions,
     w2Summary,
@@ -4588,9 +4628,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         {
           label: stdRule === 'dependent'
             ? `Dependent Limit (greater of ${formatCurrency(rules.dependentStandardDeduction.minimum)} or earned income + ${formatCurrency(rules.dependentStandardDeduction.earnedIncomeAddOn)})`
-            : (stdRule === 'spouse_itemizes' ? 'Spouse Itemizes on a Separate Return ($0)' : `Filing Status (${filingStatusLabel(state.filingStatus)})`),
+            : (stdRule === 'spouse_itemizes' ? 'Spouse Itemizes on a Separate Return ($0)' : stdRule === 'dual_status_alien' ? 'Dual-Status Alien, Line 12c ($0)' : `Filing Status (${filingStatusLabel(state.filingStatus)})`),
           sign: '+' as const, amount: stdBasic, amountFormatted: formatCurrency(stdBasic), isSetUp: true,
-          targetElementId: stdRule === 'regular' ? 'select-filing-status' : (stdRule === 'dependent' ? 'check-taxpayer-claimable' : 'check-spouse-itemizes')
+          targetElementId: stdRule === 'regular' ? 'select-filing-status' : (stdRule === 'dependent' ? 'check-taxpayer-claimable' : stdRule === 'dual_status_alien' ? 'check-taxpayer-dual-status' : 'check-spouse-itemizes')
         },
         { label: 'Age 65+ / Blind Extra', sign: '+' as const, amount: summary.itemizedCalc.standardDeduction - stdBasic, amountFormatted: formatCurrency(summary.itemizedCalc.standardDeduction - stdBasic), isSetUp: (summary.itemizedCalc.standardDeductionBoxes || 0) > 0, targetElementId: 'input-age65-blind', panelKey: 'cred-age-blind', panelSection: 'credits' }
       ] as CalcVariableContributor[]).map((c) => ({ ...c, targetElementId: summary.itemizedCalc.chosenMethod === 'standard' ? 'auto-fed-std-deduction' : c.targetElementId }))),
@@ -5468,6 +5508,7 @@ export function buildAutoPanels(
     amount: stdAmt,
     formulaSummary: stdRuleForPanel === 'spouse_itemizes'
       ? 'Zero: your spouse itemizes on a separate return (line 12b)'
+      : stdRuleForPanel === 'dual_status_alien' ? 'Zero: you were a dual-status alien (line 12c)'
       : `${stdRuleForPanel === 'dependent' ? 'Standard Deduction Worksheet for Dependents' : 'Base Standard'}${age65Count > 0 ? ` + ${age65Count} × Age 65+/Blind Add-on` : ''}`,
     shortExplanation: 'Automatically granted based on your filing status and tax year unless your Schedule A itemized deductions exceed it.',
     sourceIds: ['select-filing-status', 'select-tax-year'],

@@ -26,14 +26,16 @@
       "form": "f1040",
       "line": "nra_spouse_election",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input for the section 6013(g)/(h) election; joint filing with a nonresident spouse is not distinguished.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line nra_spouse_election: \"Election to treat a nonresident or dual-status alien spouse as a U.S. resident\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, \"Nonresident aliens and dual-status aliens\" / \"Election To Treat Nonresident Alien or Dual-Status Alien Spouse as a U.S. Resident\": without the choice a married couple can't file jointly if either spouse was a nonresident alien at any time in the year; the choice allows the joint return and the EIC (Step 1 question 4), the education credits and the filing status test. Pub. 519 statement not produced (printed return, WP-O2)."
+      },
+      "engineAnchor": "nonresidentAlien: nonresident && !(isJointReturn && hh.residentElection),",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.nonresident_spouse_election_joint_eic"
     },
     {
       "id": "FED.f1040.digital_assets",
@@ -42,14 +44,16 @@
       "form": "f1040",
       "line": "digital_assets",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No digital-asset question and no Form 1099-DA input. Digital-asset sales must be typed into the capital-gains totals and ordinary-income receipts into the 1099-MISC panel; nothing checks or reports the yes/no answer.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line digital_assets: \"Digital assets question (received, sold, exchanged or disposed of a digital asset)\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft (Other Information section), Digital Assets: \"Yes\" if at any time during the year you received a digital asset as a reward, award or payment for property or services, or sold, exchanged or otherwise disposed of one or a financial interest in one. The answer is stored and shown; a 1099-DA sale, a sale marked as a digital asset or a Schedule 1 line 8v amount with an answer other than Yes gives a note. 1099-DA sales use Form 8949 boxes G-L (FED.input_docs and FED.f8949)."
+      },
+      "engineAnchor": "const digitalAssetsAnswer = hh.digitalAssetsAnswer === 'yes' || hh.digitalAssetsAnswer === 'no' ? hh.digitalAssetsAnswer : null;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.digital_assets_answered_yes_line_8v"
     },
     {
       "id": "FED.f1040.dependents",
@@ -77,14 +81,16 @@
       "form": "f1040",
       "line": "mfs_hoh_lived_apart",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input. The separated-spouse rule that lets an MFS filer claim the EIC (and the Form 2441 and Schedule 8812 related rules) is not modeled; MFS always gets $0 EITC and $0 child care credit.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "Instructions: separated-spouse EIC rule requires a qualifying child and living apart for the last 6 months of 2025 or a legal separation."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2025 and the 2026 draft, line 27a Step 3 questions 3-5 and \"Special rule for separated spouses\" (check the box in the Dependents section); 2024 has the same rule (Step 3 question 4) without a box. The household panel's \"lived apart for the last 6 months\" and \"legally separated\" boxes feed the EIC, the Form 2441 treated-as-unmarried rule and the head of household test."
+      },
+      "engineAnchor": "separatedSpouseRule: !!hh.livedApartFromSpouseLast6Months || !!hh.separationAgreementApartAtYearEnd,",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.mfs_lived_apart_last_6_months_eic"
     },
     {
       "id": "FED.f1040.main_home_us",
@@ -93,14 +99,17 @@
       "form": "f1040",
       "line": "main_home_us",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input. EIC without a qualifying child requires a U.S. main home for more than half the year, and the ACTC 3+ children rule depends on it; the engine never asks.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line main_home_us: \"Check if your main home (and your spouse's) was in the U.S. for more than half of 2025\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (Step 4 question 3; no box on the 2024 form), 2025 and the 2026 draft: with no qualifying child the main home (and the spouse's on a joint return) must have been in the United States for more than half the year; 2025 and 2026 add the box to the right of the address block. The household panel box (default checked) feeds the EIC test. The Schedule 8812 instructions (2025) do not use the box."
+      },
+      "engineFile": "src/family-credits.ts",
+      "engineAnchor": "if (!inp.mainHomeInUnitedStates) return zero(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.main_home_us_childless_eic"
     },
     {
       "id": "FED.f1040.1a",
@@ -728,14 +737,16 @@
       "form": "f1040",
       "line": "12c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input; a dual-status alien gets no standard deduction.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 12c: \"You were a dual-status alien\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2025 and the 2026 draft, line 12c and Line 12e Exception 3 (standard deduction zero, even with the age or blind boxes); not checked on a joint return with the choice to be taxed on combined worldwide income. 2024: the same rule on the \"Spouse itemizes on a separate return or you were a dual-status alien\" box (Exception 3)."
+      },
+      "engineAnchor": "const dualStatusNoStandardDeduction = !!tpInfo.dualStatusAlien && !(isJointReturn && !!state.household?.residentElection);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.dual_status_alien_no_standard_deduction"
     },
     {
       "id": "FED.f1040.12d",
@@ -744,16 +755,15 @@
       "form": "f1040",
       "line": "12d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const additionalStandardDeduction = age65OrBlindCount * perBoxAddStdDed;",
-      "testAnchor": "FED.2025.pub501_std_ded_example_3_both_over_65",
+      "engineAnchor": "const boxesFor = (p: FilerInfo) => (reached65(p, year) === true ? 1 : 0) + (p.blind ? 1 : 0);",
+      "testAnchor": "FED.2025.decedent_died_before_reaching_65_no_age_box",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Boxes now follow the form: with the taxpayer's birth date they come from the birth dates (born before January 2 of year - 64) and the new blind checkboxes, spouse boxes only on a joint return or on a separate return when the spouse had no income, is not filing and cannot be claimed; without a birth date the typed count is capped at 2 (4 where spouse boxes are allowed). Still open: a taxpayer or spouse who died during the year before turning 65 gets no age box (\"Death of spouse\" / \"Death of taxpayer\" in the line 12d instructions), and there is no date-of-death input. Owned by WP-F7.",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, line 12d: boxes for born before January 2, 1961 and blind; no spouse boxes for head of household; on a separate return the spouse boxes only if the spouse had no income, is not filing and cannot be claimed as a dependent; a spouse who died before reaching 65 gets no box. 2024 (January 2, 1960) and 2026 draft (January 2, 1962) say the same. Per-box amounts as in Rev. Procs. 2023-34, 2024-40 and 2025-32."
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 12d (born before January 2, [year - 64], or blind; spouse boxes on a separate return only if the spouse had no income, isn't filing and can't be claimed) and \"Death of taxpayer\" (see Pub. 501). Pub. 501 (2024, 2025; read 2026-12-10): a person is 65 on the day before the 65th birthday, and a person who died before reaching 65 is not considered 65. 2026: the 2025 Pub. 501 rule is carried (no 2026 edition read). Taxpayer and spouse dates of death are inputs."
       }
     },
     {
@@ -765,10 +775,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const standardDeductionBase = spouseItemizesSeparately ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;",
+      "engineAnchor": "const standardDeductionBase = spouseItemizesSeparately || dualStatusNoStandardDeduction ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;",
       "testAnchor": "FED.2025.tax_table_single_59250",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Standard deduction amounts for 2024, 2025 and 2026, the dependent limit (12a), the $0 amount when the spouse itemizes on a separate return (12b) and the larger-of choice are implemented. Still open: Exception 3, a dual-status alien gets no standard deduction (FED.f1040.12c, no input), and Exception 5, the standard deduction increased by a net qualified disaster loss (Form 4684). Both owned by WP-F7. The line 12d decedent rule is in FED.f1040.12d.",
+      "gap": "Standard deduction amounts for 2024, 2025 and 2026, the dependent limit (12a), the $0 amount when the spouse itemizes on a separate return (12b), Exception 3 for a dual-status alien (12c), the line 12d boxes with the decedent rule, and the larger-of choice are implemented. Still open: Exception 5, the standard deduction increased by a net qualified disaster loss (Form 4684 line 15; Form 4684 is not built). Owned by WP-F7.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1144,14 +1154,17 @@
       "form": "f1040",
       "line": "27c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "The EIC is always applied; there is no way to decline it.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 27c: \"Do not want to claim the EIC checkbox\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2025 and the 2026 draft, line 27c: \"Check the box on line 27c if you do not want to claim the earned income credit or if you have been instructed to check the box in the instructions for line 27a.\" The 2024 form has no line 27c (only line 27); the household panel box also turns the EIC off for 2024."
+      },
+      "engineFile": "src/family-credits.ts",
+      "engineAnchor": "if (inp.declined) return zero(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.decline_eic_line_27c"
     },
     {
       "id": "FED.f1040.28",
@@ -1348,14 +1361,16 @@
       "form": "f1040",
       "line": "36",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input; the refund is always the whole overpayment.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 36: \"Amount of line 34 you want applied to next year's estimated tax\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 36: the amount, if any, of the overpayment on line 34 to apply to next year's estimated tax (\"can't be changed later\"); line 38: \"Lines 35a, 36, and 38 must equal line 34\". Line 36 is limited to line 34 and line 35a is the rest. The line 38 penalty (Form 2210, WP-F8) does not yet reduce line 35a or 36."
+      },
+      "engineAnchor": "const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.line_36_applied_to_next_year_estimated_tax"
     },
     {
       "id": "FED.f1040.37",
