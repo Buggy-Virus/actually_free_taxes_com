@@ -391,6 +391,16 @@ export interface IncomeSource {
   type: IncomeSourceType;
   payer: string;
   amount: number;
+  /**
+   * Form 1099-K: the part of box 1a that was included in error (gifts, reimbursements) or was for personal items sold at
+   * a loss. It is not income: it goes in the entry space at the top of Schedule 1 (2024 and later).
+   */
+  notIncomeAmount?: number;
+  /**
+   * Form 1099-K: the part of box 1a reported elsewhere on the return (for example a personal item sold at a gain,
+   * entered as a Form 8949 sale). It is left out of Schedule C.
+   */
+  reportedElsewhereAmount?: number;
   qualifiedDividends?: number; // 1099-DIV Box 1b
   accruedInterestPaid?: number; // 1099-INT Schedule B adjustment for accrued interest paid on bond purchase
   taxExemptInterest?: number; // 1099-INT Box 8 municipal bond tax-exempt interest (included in MAGI/SS provisional income)
@@ -1828,6 +1838,8 @@ export interface TaxCalculationSummary {
   alimonyDetails?: { receivedAgreementMonth: string; paidAgreementMonth: string; paidRecipientSsn: string };
   /** What the Schedule 1 and Form 1040 line 1 inputs need or why an amount was not counted. WP-F7. */
   scheduleOneNotes?: string[];
+  /** Forms 1099-K amounts included in error or for personal items sold at a loss: the entry space at the top of Schedule 1. */
+  form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */

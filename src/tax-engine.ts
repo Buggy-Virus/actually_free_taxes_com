@@ -1059,6 +1059,17 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   return result;
 }
 
+/**
+ * A Form 1099-K split into the part in error or for personal items sold at a loss (not income; entry space at the top
+ * of Schedule 1), and the part that is business income: box 1a less that part and the part reported elsewhere.
+ */
+function form1099KBusinessPart(s: IncomeSource): { notIncome: number; business: number } {
+  const gross = Number(s.amount) || 0;
+  const notIncome = Math.min(Math.max(0, gross), Math.max(0, Number(s.notIncomeAmount) || 0));
+  const elsewhere = Math.min(Math.max(0, gross) - notIncome, Math.max(0, Number(s.reportedElsewhereAmount) || 0));
+  return { notIncome, business: Math.round((gross - notIncome - elsewhere) * 100) / 100 };
+}
+
 function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculationSummary {
   const year = state.year || 2024;
   const filingStatus = state.filingStatus || 'single';
@@ -1253,8 +1264,19 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 1098 box 4: refunds of mortgage interest deducted in an earlier year.
   const form1098 = form1098Totals(state.itemizedDeductions?.form1098s);
   const otherRecoveryAmounts = form1098.refunds;
+  // Forms 1099-K (2024, 2025 and 2026 instructions, Schedule 1 "Form(s) 1099-K"): payments "included in error (for
+  // example, money for gifts or reimbursements) or for personal items that you sold at a loss" go in the entry space at
+  // the top of Schedule 1, not in income; "The remaining amounts ... should be reported elsewhere on your return
+  // depending on the nature of the transactions" (a personal item sold at a gain: Form 8949). Both parts are left out of
+  // Schedule C; the rest of box 1a is business income as before.
+  let form1099KNotIncomeTotal = 0;
   extraSources.forEach(s => {
     let amt = Number(s.amount) || 0;
+    if (s.type === '1099-K') {
+      const part = form1099KBusinessPart(s);
+      form1099KNotIncomeTotal = r2(form1099KNotIncomeTotal + part.notIncome);
+      amt = part.business;
+    }
     extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);
     if (s.type === '1099-NEC') necGoldenParachute += Math.max(0, Number(s.goldenParachutePayments) || 0);
     const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
@@ -3123,6 +3145,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       paidRecipientSsn: alimonyPaidResult?.recipientSsn || '',
     },
     scheduleOneNotes,
+    form1099KNotIncomeTotal,
     selfEmployedHealthInsuranceWorksheet,
     overpaymentLines,
     digitalAssetsAnswer,
@@ -3963,7 +3986,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const totalInterest = interestDirect + interest1099;
   const totalDiv = sources.filter(s => s.type === '1099-DIV').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalNecOnly = sources.filter(s => s.type === '1099-NEC').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-  const total1099K = sources.filter(s => s.type === '1099-K').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const total1099K = sources.filter(s => s.type === '1099-K').reduce((s, x) => s + form1099KBusinessPart(x).business, 0);
   const totalSchedF = sources.filter(s => s.type === 'Schedule F').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalNecGross = totalNecOnly + total1099K + totalSchedF;
   const schedCExp = Math.max(0, Number(state.otherIncome?.scheduleCExpenses) || 0);

@@ -148,6 +148,8 @@ export const SOURCE_BOX_FIELDS = {
     ],
     '1099-K': [
         { field: 'businessId', label: 'Schedule C business', kind: 'select' },
+        { field: 'notIncomeAmount', label: 'Part of box 1(a) in error or for personal items sold at a loss', kind: 'money', title: 'Gifts, reimbursements and personal items sold for less than you paid: not income. Shown in the entry space at the top of Schedule 1.' },
+        { field: 'reportedElsewhereAmount', label: 'Part of box 1(a) reported elsewhere (e.g. personal items sold at a gain)', kind: 'money', title: 'Left out of Schedule C. Enter a personal item sold at a gain as a sale on Form 8949 (capital gains panel).' },
         { field: 'qualifiedTips', label: 'Qualified tips included (2026: box 1(c); 2025: from your records)', kind: 'money', title: 'Schedule 1-A Part II.' },
         { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
     ],

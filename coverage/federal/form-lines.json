@@ -1411,14 +1411,16 @@
       "form": "sch1",
       "line": "1099k_error",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input. Every 1099-K amount is treated as business income subject to SE tax; personal-item sales at a loss or amounts reported in error can only be handled by typing a smaller number.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 1099k_error: \"Form 1099-K amounts included in error or for personal items sold at a loss\"."
-      }
+        "date": "2026-12-10",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, Schedule 1 \"Form(s) 1099-K\": amounts included in error (gifts, reimbursements) or for personal items sold at a loss go in the entry space at the top of Schedule 1 (not income); the rest of box 1(a) is reported elsewhere by the nature of the transaction (personal items sold at a gain on Form 8949). Each 1099-K now takes both parts; neither is Schedule C income or subject to SE tax."
+      },
+      "engineAnchor": "form1099KNotIncomeTotal = r2(form1099KNotIncomeTotal + part.notIncome);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.sch1_1099k_personal_items_loss_and_gain"
     },
     {
       "id": "FED.sch1.1",

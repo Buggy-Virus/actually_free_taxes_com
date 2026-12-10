@@ -19525,6 +19525,195 @@
         "schedule1AdjustmentLines.17": 9000,
         "agiCalc.result": 51000
       }
+    },
+    {
+      "id": "FED.2024.sch1_1099k_personal_items_loss_and_gain",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-12-10), Schedule 1 \"Form(s) 1099-K\", \"Example-Personal items sold at a loss and a gain\": a couch bought for $1,000 sold for $700 and a handbag bought for $800 sold for $1,200, Form 1099-K box 1(a) $1,900; \"You would enter $700 in the entry space at the top of Schedule 1 ... the remaining $400 of gain from the sale of the handbag would be reported as capital gain\" (Form 8949, long-term: held from 2022-05-01). W-2 box 1 40,000. Schedule 1 line 3 = 0, no SE tax; entry space 700; capital gain 400; AGI 40,400.",
+      "covers": [
+        "FED.sch1.1099k_error"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-K",
+              "payer": "Marketplace",
+              "amount": 1900,
+              "notIncomeAmount": 700,
+              "reportedElsewhereAmount": 1200
+            }
+          ],
+          "capitalSales": [
+            {
+              "dateAcquired": "2022-05-01",
+              "dateSold": "2024-06-01",
+              "proceeds": 1200,
+              "costBasis": 800,
+              "reportedOn": "none"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1099KNotIncomeTotal": 700,
+        "schedule1Lines.3": 0,
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "incomeLines.7": 400,
+        "agiCalc.result": 40400
+      }
+    },
+    {
+      "id": "FED.2025.sch1_1099k_personal_items_loss_and_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 \"Form(s) 1099-K\", \"Example-Personal items sold at a loss and a gain\": a couch bought for $1,000 sold for $700 and a handbag bought for $800 sold for $1,200, Form 1099-K box 1(a) $1,900; \"You would enter $700 in the entry space at the top of Schedule 1 ... the remaining $400 of gain from the sale of the handbag would be reported as capital gain\" (Form 8949, long-term: held from 2023-05-01). W-2 box 1 40,000. Schedule 1 line 3 = 0, no SE tax; entry space 700; capital gain 400; AGI 40,400.",
+      "covers": [
+        "FED.sch1.1099k_error"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-K",
+              "payer": "Marketplace",
+              "amount": 1900,
+              "notIncomeAmount": 700,
+              "reportedElsewhereAmount": 1200
+            }
+          ],
+          "capitalSales": [
+            {
+              "dateAcquired": "2023-05-01",
+              "dateSold": "2025-06-01",
+              "proceeds": 1200,
+              "costBasis": 800,
+              "reportedOn": "none"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1099KNotIncomeTotal": 700,
+        "schedule1Lines.3": 0,
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "incomeLines.7": 400,
+        "agiCalc.result": 40400
+      }
+    },
+    {
+      "id": "FED.2026.sch1_1099k_personal_items_loss_and_gain",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft) (read 2026-12-10), Schedule 1 \"Form(s) 1099-K\", \"Example-Personal items sold at a loss and a gain\": a couch bought for $1,000 sold for $700 and a handbag bought for $800 sold for $1,200, Form 1099-K box 1(a) $1,900; \"You would enter $700 in the entry space at the top of Schedule 1 ... the remaining $400 of gain from the sale of the handbag would be reported as capital gain\" (Form 8949, long-term: held from 2024-05-01). W-2 box 1 40,000. Schedule 1 line 3 = 0, no SE tax; entry space 700; capital gain 400; AGI 40,400.",
+      "covers": [
+        "FED.sch1.1099k_error"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-K",
+              "payer": "Marketplace",
+              "amount": 1900,
+              "notIncomeAmount": 700,
+              "reportedElsewhereAmount": 1200
+            }
+          ],
+          "capitalSales": [
+            {
+              "dateAcquired": "2024-05-01",
+              "dateSold": "2026-06-01",
+              "proceeds": 1200,
+              "costBasis": 800,
+              "reportedOn": "none"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1099KNotIncomeTotal": 700,
+        "schedule1Lines.3": 0,
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "incomeLines.7": 400,
+        "agiCalc.result": 40400
+      }
+    },
+    {
+      "id": "FED.2025.sch1_1099k_error_part_of_business_form",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-12-10), Schedule 1 \"Form(s) 1099-K\": if only part of box 1(a) was in error, \"only enter the amount that was in error ... in the entry space at the top of Schedule 1. The remaining amounts ... should be reported elsewhere\". Form 1099-K box 1(a) 5,000 for a business, of which 800 were reimbursements from friends: Schedule C line 1 = 4,200, net profit 4,200; Schedule SE 4,200 x 92.35% = 3,878.70 x 15.3% = 593.44; line 15 = 296.72; W-2 box 1 40,000; AGI 40,000 + 4,200 - 296.72 = 43,903.28.",
+      "covers": [
+        "FED.sch1.1099k_error"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Crafts",
+              "expenses": {}
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-K",
+              "payer": "Payment app",
+              "amount": 5000,
+              "businessId": 1,
+              "notIncomeAmount": 800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1099KNotIncomeTotal": 800,
+        "schedule1Lines.3": 4200,
+        "otherTaxesCalc.selfEmploymentTax": 593,
+        "agiCalc.result": 43903
+      }
     }
   ]
 }
