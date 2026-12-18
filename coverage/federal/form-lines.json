@@ -3680,16 +3680,15 @@
       "form": "sch2",
       "line": "5",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));",
-      "gap": "Form 4137 line 13 for each person (FED.f4137.unreported_tips): open there are the line 1 employer rows and line 5 (tips under $20 in a month).",
+      "engineAnchor": "f['10'] = Math.min(r2(Math.max(0, f['6'] - rows.medicareOnlyTips)), f['9']);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 5: \"Social security and Medicare tax on unreported tip income (Form 4137)\"."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
+        "finding": "Form 4137 2024, 2025 and 2026 (irs-prior/f4137--2024.pdf, --2025.pdf, irs-pdf/f4137.pdf created 4/30/26) and their instructions: line 1 one row per employer (columns (c) received and (d) reported), lines 2-4, line 5 tips under $20 in a calendar month not subject to social security and Medicare tax, line 6 = 4 - 5, line 10 compares line 6 less government Medicare-only tips with line 9, line 13 to Schedule 2 line 5 (2026 line 16a). Read 2026-12-18. Input: Unreported Tips panel, 'list each employer' rows (a person's rows replace the typed amount)."
       },
-      "testAnchor": "FED.2025.form8959_line2_form4137_tips",
+      "testAnchor": "FED.2025.form4137_employer_rows_line5_government_tips",
       "testFile": "coverage/cases/federal.json"
     },
     {

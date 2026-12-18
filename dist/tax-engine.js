@@ -1017,9 +1017,21 @@ function computeReturn(state, opts) {
     const allocatedTipsBy = { taxpayer: 0, spouse: 0 };
     w2List.forEach(w => { allocatedTipsBy[isJointReturn && w.owner === 'spouse' ? 'spouse' : 'taxpayer'] += Math.max(0, Number(w.box8) || 0); });
     const tipsRecordsShowLess = !!state.otherIncome?.allocatedTipsRecordsShowLess;
+    // Form 4137 line 1 rows (columns (c) and (d)), lines 2-4, and the line 5 and line 10 amounts, for each person with
+    // rows; a person without rows keeps the typed line 4 amount.
+    const tipEmployerRows = (state.otherIncome?.tipEmployers || []).filter(row => isJointReturn || row.owner !== 'spouse');
+    const tipRowOwner = (row) => (isJointReturn && row.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    const form4137RowTotals = (who) => {
+        const rows = tipEmployerRows.filter(row => tipRowOwner(row) === who);
+        const sum = (key) => r2(rows.reduce((t, row) => t + Math.max(0, Number(row[key]) || 0), 0));
+        return { hasRows: rows.length > 0, line2: sum('tipsReceived'), line3: sum('tipsReportedToEmployer'), line5: sum('tipsUnderTwentyDollarsInMonth'), medicareOnlyTips: sum('medicareOnlyGovernmentTips') };
+    };
+    const form4137RowsBy = { taxpayer: form4137RowTotals('taxpayer'), spouse: form4137RowTotals('spouse') };
     const typedUnreportedTipsBy = {
-        taxpayer: Math.max(0, Number(state.otherIncome?.unreportedTips) || 0),
-        spouse: isJointReturn ? Math.max(0, Number(state.otherIncome?.unreportedTipsSpouse) || 0) : 0,
+        taxpayer: form4137RowsBy.taxpayer.hasRows ? r2(Math.max(0, form4137RowsBy.taxpayer.line2 - form4137RowsBy.taxpayer.line3))
+            : Math.max(0, Number(state.otherIncome?.unreportedTips) || 0),
+        spouse: !isJointReturn ? 0 : form4137RowsBy.spouse.hasRows ? r2(Math.max(0, form4137RowsBy.spouse.line2 - form4137RowsBy.spouse.line3))
+            : Math.max(0, Number(state.otherIncome?.unreportedTipsSpouse) || 0),
     };
     const unreportedTipsBy = {
         taxpayer: r2(tipsRecordsShowLess ? typedUnreportedTipsBy.taxpayer : Math.max(typedUnreportedTipsBy.taxpayer, allocatedTipsBy.taxpayer)),
@@ -1329,20 +1341,28 @@ function computeReturn(state, opts) {
         taxpayer: Math.min(rules.ssWageLimit, w2Summary.rrtaCompensationBy.taxpayer),
         spouse: Math.min(rules.ssWageLimit, w2Summary.rrtaCompensationBy.spouse),
     };
-    // Form 4137 (Schedule 2 line 5), lines 6-13, one for each person with unreported tips (line 4 above). Line 5 (tips
-    // under $20 in a month) has no input, so line 6 = line 4. Line 8 is the person's W-2 boxes 3 and 7; line 10 the
-    // smaller of line 6 or the wage base left (line 9).
+    // Form 4137 (Schedule 2 line 5), lines 5-13, one for each person with unreported tips (line 4 above). Line 5 is the
+    // tips under $20 in a month ("These tips aren't subject to social security and Medicare tax"), line 6 = 4 - 5. Line 8
+    // is the person's W-2 boxes 3 and 7; line 10 the smaller of line 6 or the wage base left (line 9), where tips for
+    // government work subject only to the 1.45% Medicare tax are left out of line 6 "only for the purpose of comparing
+    // lines 6 and 9" (2024 and 2025 instructions, line 10).
     const form4137By = { taxpayer: {}, spouse: {} };
     ['taxpayer', 'spouse'].forEach(who => {
         const f = form4137By[who];
         if (!(unreportedTipsBy[who] > 0))
             return;
+        const rows = form4137RowsBy[who];
+        if (rows.hasRows) {
+            f['2'] = rows.line2;
+            f['3'] = rows.line3;
+        }
         f['4'] = unreportedTipsBy[who];
-        f['6'] = unreportedTipsBy[who];
+        f['5'] = Math.min(f['4'], rows.line5);
+        f['6'] = r2(f['4'] - f['5']);
         f['7'] = rules.ssWageLimit;
         f['8'] = r2(seLine8aBy[who] + rrtaTier1CompensationBy[who]);
         f['9'] = r2(Math.max(0, f['7'] - f['8']));
-        f['10'] = Math.min(f['6'], f['9']);
+        f['10'] = Math.min(r2(Math.max(0, f['6'] - rows.medicareOnlyTips)), f['9']);
         f['11'] = r2(f['10'] * 0.062);
         f['12'] = r2(f['6'] * 0.0145);
         f['13'] = r2(f['11'] + f['12']);

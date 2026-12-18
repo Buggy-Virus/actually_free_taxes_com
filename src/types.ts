@@ -967,6 +967,8 @@ export interface OtherIncome {
   unreportedTipsSpouse?: number;
   /** Form 8919 lines 1-5: wages from firms that treated the worker as an independent contractor (Form 1040 line 1g). */
   uncollectedTaxWageFirms?: UncollectedTaxWageFirm[];
+  /** Form 4137 line 1, one row per employer (WP-F7). When a person has rows, they replace that person's typed amount. */
+  tipEmployers?: TipEmployerRow[];
   /**
    * Form 4137 "Allocated tips": the W-2 box 8 allocated tips are included in line 1c "unless you have adequate records to
    * show that your unreported tips are less than the amount in box 8". Checked: the unreported tips entered are used as
@@ -1444,6 +1446,20 @@ export interface ScheduleECalculation extends CalculationResult {
  * Schedule 2 amounts the taxpayer takes from another form or statement (WP-F7). Keys name the amount; the comments give
  * the 2024 and 2025 line (2026 line in brackets where the 2026 form renumbers it).
  */
+/** Form 4137 line 1: one employer's tips for the year (WP-F7). */
+export interface TipEmployerRow {
+  id: number;
+  owner?: PersonRole;
+  employerName?: string; // column (a)
+  employerIdentificationNumber?: string; // column (b)
+  tipsReceived?: number; // column (c): all cash and charge tips received, allocated tips and tips under $20 included
+  tipsReportedToEmployer?: number; // column (d)
+  /** Line 5: tips not reported because they were under $20 in a calendar month with this employer. */
+  tipsUnderTwentyDollarsInMonth?: number;
+  /** Line 10: tips for government work whose pay was subject only to the 1.45% Medicare tax. */
+  medicareOnlyGovernmentTips?: number;
+}
+
 export interface ScheduleTwoOtherTaxesInput {
   newCleanVehicleCreditRepayment?: number; // 1b: Schedule A (Form 8936) Part I line 4a, Part II
   previouslyOwnedCleanVehicleCreditRepayment?: number; // 1c: Schedule A (Form 8936) Part I line 4a, Part IV

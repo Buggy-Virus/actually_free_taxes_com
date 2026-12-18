@@ -1457,15 +1457,15 @@
       "form": "f4137",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4137",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "f['10'] = Math.min(f['6'], f['9']);",
-      "gap": "Form 4137 lines 4 and 6-13 are figured for each person (line 10 limited to the wage base less that person's W-2 boxes 3 and 7), with W-2 box 8 allocated tips included unless records show less (FED.f1040.1c); line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. Open: the line 1 employer rows and line 5 (tips under $20 in a month, not subject to the taxes). The tips are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
+      "gap": "Line 4 comes from the line 1 employer rows when a person has them, otherwise from the typed amount; W-2 box 8 allocated tips are the least line 4 unless records show less. Line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. The tips are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
         "finding": "Form 4137 for 2024, 2025 and 2026 (draft): lines 1-13 (line 6 = line 4 - line 5; line 7 wage base $168,600 / $176,100 / $184,500; line 8 W-2 boxes 3 and 7; line 10 smaller of line 6 or line 9; line 11 6.2%; line 12 1.45% of line 6; line 13 to Schedule 2 line 5)."
       },
-      "testAnchor": "FED.2025.schedule_se_line_8b_form_4137",
+      "testAnchor": "FED.2025.form4137_employer_rows_line5_government_tips",
       "testFile": "coverage/cases/federal.json"
     },
     {

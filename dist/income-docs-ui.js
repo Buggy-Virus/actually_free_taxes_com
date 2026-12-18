@@ -653,6 +653,16 @@ export const FORM_8919_FIRM_FIELDS = [
     { key: 'received1099', label: '(e) A Form 1099-MISC or 1099-NEC was received', kind: 'check' },
     { key: 'wages', label: '(f) Wages with no social security or Medicare tax withheld and not on a W-2', kind: 'money' },
 ];
+/** Form 4137 line 1, one row per employer, with the line 5 and line 10 amounts (WP-F7). */
+export const TIP_EMPLOYER_FIELDS = [
+    { key: 'owner', label: 'Whose tips', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+    { key: 'employerName', label: '(a) Employer\'s name (as on the W-2)', kind: 'text' },
+    { key: 'employerIdentificationNumber', label: '(b) Employer identification number', kind: 'text' },
+    { key: 'tipsReceived', label: '(c) Total cash and charge tips you received', kind: 'money', title: 'Include tips reported late, tips not reported at all (and W-2 box 8 allocated tips unless your records show less), and tips under $20 in a month.' },
+    { key: 'tipsReportedToEmployer', label: '(d) Tips you reported to the employer', kind: 'money', title: 'Tips reported on time are in W-2 box 1. December tips reported by the January 10 deadline belong to next year\'s form.' },
+    { key: 'tipsUnderTwentyDollarsInMonth', label: 'Line 5: tips not reported because they were under $20 in a month', kind: 'money', title: 'Not subject to social security and Medicare tax. The $20 rule applies to each employer separately.' },
+    { key: 'medicareOnlyGovernmentTips', label: 'Line 10: tips for government work paid subject only to the 1.45% Medicare tax', kind: 'money' },
+];
 /** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
 export const ADOPTION_CHILD_FIELDS = [
     { key: 'name', label: 'Child\'s name', kind: 'text' },
