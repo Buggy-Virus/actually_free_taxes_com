@@ -196,7 +196,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'adj-ira',
     section: 'adjustments',
     title: 'Traditional IRA Contribution',
-    officialTitle: 'Schedule 1 • Line 20 (Form 5498)',
+    officialTitle: 'Schedule 1 • Line 20 (Form 5498) • Form 8606',
     shortExplanation: 'Tax-deductible contributions to a Traditional IRA.',
     ratingKey: 'adj-ira',
     size: 'sm',

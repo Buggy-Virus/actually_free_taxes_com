@@ -617,6 +617,15 @@ export interface IncomeSource {
    * of a governmental plan of the employer retired from (excluded up to $3,000 a person; line 5c box 2, "PSO"). */
   publicSafetyOfficerPremiums?: number;
   rothFiveYearMet?: boolean; // code T: a Roth IRA contribution or conversion was made for (tax year - 5) or earlier
+  /** Form 8606 line 8: the part of this traditional IRA distribution converted to a Roth IRA (net of any recharacterization). */
+  convertedToRoth?: number;
+  /** Form 5329 line 2 for this distribution (code 1, J or S): the exception number (01-23; 2026 also 24) and the amount it covers. */
+  earlyDistributionExceptionNumber?: string;
+  earlyDistributionExceptionAmount?: number;
+  /** Vested balance (IRA: total interest) when paid, for the exception 22, 23 and 24 limits. */
+  planBalanceAtDistribution?: number;
+  /** Exception 24 (2026): long-term care insurance premiums paid this year. */
+  longTermCarePremiums?: number;
   // Simplified Method Worksheet (Form 1040 lines 5a and 5b) for a pension with after-tax cost and no box 2a.
   costInPlan?: number; // cost (investment in the contract) at the annuity starting date, often box 9b
   annuityStartDate?: string; // YYYY-MM-DD
@@ -1037,6 +1046,118 @@ export interface HsaAccount {
   employerContributionsNextYear?: number;
   /** Line 10: qualified HSA funding distribution from an IRA. */
   fundingDistribution?: number;
+  /**
+   * Part III line 18 (WP-F8): you counted on the last-month rule for last year and stopped being an eligible individual
+   * during the testing period this year, other than because of death or disability.
+   */
+  lastMonthRuleTestingPeriodFailed?: boolean;
+  /** Part III line 18: contributions made for last year under the last-month rule. */
+  lastMonthRulePriorYearContributions?: number;
+  /** Part III line 18: months of last year you were actually eligible with self-only and with family coverage. */
+  lastMonthRulePriorYearSelfOnlyMonths?: number;
+  lastMonthRulePriorYearFamilyMonths?: number;
+  /** Part III line 19: a qualified HSA funding distribution whose testing period you failed this year (not by death or disability). */
+  fundingDistributionTestingPeriodFailed?: number;
+}
+
+/** One Form 1099-SA from an HSA (Form 8889 Part II, WP-F8). Archer MSA rows are MsaDistributionRow. */
+/**
+ * The Form 8606 amounts that come from the person's own records rather than from this year's forms (WP-F8). Line 1 is
+ * the IRA deduction worksheet's nondeductible amount, lines 7, 8 and 19 come from the Forms 1099-R, and this year's
+ * Roth IRA contributions (IRA rows) and conversions (line 16) are added to lines 22 and 24.
+ */
+export interface Form8606Facts {
+  id: number;
+  owner?: PersonRole;
+  /** Line 2: total basis in traditional IRAs from the last Form 8606 (line 14), adjusted as the Total Basis Chart says. */
+  traditionalBasisBeforeThisYear?: number;
+  /** Line 4: the part of line 1 contributed from January 1 through April 15 of next year. */
+  nondeductibleContributionsMadeNextYear?: number;
+  /** Line 6: value of all traditional IRAs on December 31, plus outstanding rollovers. */
+  traditionalIraValueAtYearEnd?: number;
+  /** Line 22 before this year's Roth IRA contributions: regular Roth IRA contributions of earlier years less earlier distributions of them. */
+  rothContributionBasisBeforeThisYear?: number;
+  /** Line 24 before this year's conversions: earlier conversions and qualified-plan rollovers to Roth IRAs, less earlier distributions of them. */
+  rothConversionBasisBeforeThisYear?: number;
+  /** Line 20: qualified first-time homebuyer expenses (only with a Roth IRA contribution made at least five years before). */
+  firstTimeHomebuyerExpenses?: number;
+  /** Earlier qualified first-time homebuyer distributions (they lower the $10,000 limit on line 20). */
+  priorFirstTimeHomebuyerDistributions?: number;
+}
+
+/**
+ * Form 5329 amounts that come from the person's own records (WP-F8), one row per spouse. Part I comes from the Forms
+ * 1099-R; Parts II to XI use these. Lines 10, 11, 15, 19, 20, 23, 36, 43, 44 and 47 are figured from the rest of the return.
+ */
+export interface Form5329Facts {
+  id: number;
+  owner?: PersonRole;
+  /** Line 1: early distributions includible in income that are not on a Form 1099-R with code 1, J or S (for example a modified endowment contract). */
+  otherEarlyDistributions?: number;
+  /** Line 1: the Roth IRA recapture amount (taxable parts of 5-year-old conversions an early distribution is allocated to). */
+  rothRecaptureAmount?: number;
+  /** Lines 5 and 6: Coverdell ESA, QTP and ABLE distributions included in income, and the part not subject to the tax. */
+  educationAbleDistributionsIncluded?: number;
+  educationAbleDistributionsExcepted?: number;
+  /** Line 9: line 16 of last year's Form 5329 (when its line 17 was more than zero). */
+  traditionalExcessFromLastYear?: number;
+  /** Line 12: earlier years' excess traditional IRA contributions returned this year. */
+  traditionalExcessReturnedFromPriorYears?: number;
+  /** This year's excess traditional IRA contributions withdrawn with their earnings by the due date (not counted on line 15). */
+  traditionalExcessWithdrawnByDueDate?: number;
+  /** Line 17: value of the traditional IRAs on December 31 (with this year's contributions made next year). */
+  traditionalIraValueAtYearEnd?: number;
+  /** Line 18: line 24 of last year's Form 5329. */
+  rothExcessFromLastYear?: number;
+  /** The amount Pub. 590-A Worksheet 2-2 takes off the Roth IRA limit for modified AGI (line 19 and 23). */
+  rothIncomeLimitReduction?: number;
+  rothExcessWithdrawnByDueDate?: number;
+  rothIraValueAtYearEnd?: number;
+  /** Part V: line 26, line 27, line 28, line 31 and the value on December 31. */
+  coverdellExcessFromLastYear?: number;
+  coverdellContributionRoomThisYear?: number;
+  coverdellDistributions?: number;
+  coverdellExcessThisYear?: number;
+  coverdellValueAtYearEnd?: number;
+  /** Part VI: line 34, line 35, line 39 and the value on December 31 (line 36 is Form 8853 line 8). */
+  archerMsaExcessFromLastYear?: number;
+  archerMsaContributionRoomThisYear?: number;
+  archerMsaExcessThisYear?: number;
+  archerMsaValueAtYearEnd?: number;
+  /** Part VII: line 42, the excess withdrawn by the due date, and the value on December 31. */
+  hsaExcessFromLastYear?: number;
+  hsaExcessWithdrawnByDueDate?: number;
+  hsaValueAtYearEnd?: number;
+  /** Part VIII: line 50 and the value on December 31. */
+  ableExcessThisYear?: number;
+  ableValueAtYearEnd?: number;
+  /** Part IX: lines 52a, 52b, 53a and 53b, and the shortfall asked to be waived for reasonable cause ("RC") next to 54a and 54b. */
+  requiredDistributionCorrectedInWindow?: number;
+  requiredDistributionOtherPlans?: number;
+  distributedCorrectedInWindow?: number;
+  distributedOtherPlans?: number;
+  shortfallWaiverRequestedCorrectedInWindow?: number;
+  shortfallWaiverRequestedOtherPlans?: number;
+  /** 2026 Part X: line 57, line 59 and the value on December 31; Part XI line 62 (Form 1099-R box 7d). */
+  trumpAccountExcessThisYear?: number;
+  trumpAccountExcessDistributed?: number;
+  trumpAccountValueAtYearEnd?: number;
+  trumpAccountExcessEarningsDistributed?: number;
+}
+
+export interface HsaDistributionRow {
+  id: number;
+  owner?: PersonRole; // the account beneficiary; spouse rows count on a joint return only
+  /** Box 3: 1 normal, 2 excess contributions, 3 disability, 4 death (other than 6), 5 prohibited transaction, 6 death after the year of death to a nonspouse beneficiary. */
+  distributionCode?: '1' | '2' | '3' | '4' | '5' | '6';
+  /** Line 14a: box 1 (for a death distribution to a beneficiary other than the spouse, the value at death, box 4). */
+  distributions?: number;
+  /** Line 14b: rolled over to another HSA, or excess contributions and their earnings withdrawn by the return's due date. */
+  rolledOverOrExcessWithdrawn?: number;
+  /** Line 15: used for qualified medical expenses (not also deducted on Schedule A). */
+  qualifiedMedicalExpenses?: number;
+  /** Taxable part paid after the account beneficiary became disabled or turned 65 when box 3 does not show it. */
+  amountMeetingException?: number;
 }
 
 /** A retirement plan of a self-employed person's business, with the contributions made for that person (WP-F5). */
@@ -1112,6 +1233,10 @@ export interface Adjustments {
   archerMsaAccounts?: ArcherMsaAccount[];
   /** Form 8853 Part II and Section B: Archer MSA and Medicare Advantage MSA distributions (WP-F7). */
   msaDistributions?: MsaDistributionRow[];
+  /** Form 8889 Part II: HSA distributions (Forms 1099-SA), one row per form (WP-F8). */
+  hsaDistributions?: HsaDistributionRow[];
+  /** Form 8606 facts, one row per spouse who files the form (WP-F8). Line 1 comes from the IRA deduction worksheet. */
+  form8606Facts?: Form8606Facts[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -1141,6 +1266,53 @@ export interface EducationStudent {
   validSsn?: boolean; // 2026 identification requirement for a dependent student (empty means yes)
 }
 
+type CalendarMonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+/** Form 1095-A Part III columns A, B and C for each month (keys end in the month number, 1 = January). */
+export type MarketplaceStatementMonthlyAmounts = {
+  [K in `enrollmentPremiumMonth${CalendarMonthNumber}` | `secondLowestCostSilverPlanPremiumMonth${CalendarMonthNumber}` | `advancePremiumTaxCreditMonth${CalendarMonthNumber}`]?: number;
+};
+
+/** Form 8962 Part IV allocation situations (Table 3). */
+export type PolicyAllocationSituation = '' | 'divorced_or_separated' | 'married_filing_separately' | 'no_advance_payments' | 'other_shared_policy';
+
+/** One Form 1095-A (WP-F8). Column B is the second lowest cost silver plan premium for your own coverage family. */
+export interface MarketplaceStatement extends MarketplaceStatementMonthlyAmounts {
+  id: number;
+  /** Line 2, Marketplace-assigned policy number. */
+  policyNumber?: string;
+  /** Line 1, Marketplace identifier state (two letters): SLCSP premiums of policies in the same state are not added. */
+  policyState?: string;
+  /** Who enrolled the people on this policy, for a marriage during the year (the spouses' column B are added before the first full month of marriage). */
+  enrolledBy?: 'taxpayer' | 'spouse';
+  /** The form has the "VOID" box checked: it is not used. */
+  isVoid?: boolean;
+  /** Form 8962 Part IV: the allocation situation for this policy ('' = not shared with another tax family). */
+  allocationSituation?: PolicyAllocationSituation;
+  /** Part IV column (c) and (d): first and last month allocated (1-12; empty = 1 and 12). */
+  allocationStartMonth?: number;
+  allocationStopMonth?: number;
+  /** Part IV columns (e)-(g): your share of the policy amounts as a decimal (0.80 for 80%); situation 2 is always 0.50. */
+  allocationShareOfPolicy?: number;
+  /** 2026: enrolled during a Marketplace special enrollment period based on expected household income, not tied to a qualifying life event (no credit for it). */
+  incomeBasedSpecialEnrollment?: boolean;
+}
+
+/** Form 8962 facts that only the taxpayer knows (WP-F8). */
+export interface PremiumTaxCreditFacts {
+  /** Line 2b (Worksheet 1-2): combined modified AGI of the dependents who must file a return (not those filing only for a refund). */
+  dependentsModifiedAgi?: number;
+  /** Line 4 table when it isn't the state of residence: moved during the year or spouses lived in different states (use the higher table). Empty = from the resident state. */
+  povertyLineTable?: '' | 'contiguous' | 'alaska' | 'hawaii';
+  /** Item A: married filing separately as a victim of domestic abuse or spousal abandonment (Exception 2, not more than 3 years in a row). */
+  domesticAbuseOrAbandonmentException?: boolean;
+  /** Line 5 below 100%: the Marketplace estimated at enrollment that household income would be at least 100% of the poverty line. */
+  marketplaceEstimatedIncomeAtLeastPovertyLine?: boolean;
+  /** 2024 and 2025, line 5 below 100%: an enrolled person is a lawfully present alien not eligible for Medicaid because of immigration status. */
+  lawfullyPresentAlienIneligibleForMedicaid?: boolean;
+  /** Date of marriage when you married during the tax year (YYYY-MM-DD). */
+  marriageDateThisYear?: string;
+}
+
 export interface Dependents {
   /**
    * The people on the Dependents section. When present (even empty) it replaces childrenCount and
@@ -1155,10 +1327,12 @@ export interface Dependents {
   priorYearCareExpenses?: PriorYearCareExpenses;
   /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
   dependentCareBenefitFacts?: DependentCareBenefitFacts;
-  /** Schedule 2 line 1a: excess advance premium tax credit repayment, Form 8962 line 29 (WP-F8 builds Form 8962). */
+  /** Schedule 2 line 1a typed as one amount (Form 8962 line 29; 2026 line 27). Used only when no Form 1095-A is entered. */
   excessAdvancePremiumTaxCreditRepayment?: number;
   /** Schedule 2 amounts that come from other forms or statements (WP-F7). */
   scheduleTwoOtherTaxes?: ScheduleTwoOtherTaxesInput;
+  /** Form 5329 facts, one row per spouse (WP-F8). Part I comes from the Forms 1099-R. */
+  form5329Facts?: Form5329Facts[];
   /** Schedule 3 credits and payments that come from other forms (WP-F7). */
   scheduleThreeOtherCredits?: ScheduleThreeOtherCreditsInput;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
@@ -1177,7 +1351,15 @@ export interface Dependents {
   adoptionChildren?: AdoptionChild[];
   /** Form 8839 line 15 (2024: line 13): the adoption credit carried forward from earlier years. */
   adoptionCreditCarryforward?: number;
-  premiumTaxCredit?: number; // Form 8962 Net Premium Tax Credit (Refundable)
+  /**
+   * Form 8962 net premium tax credit (Schedule 3 line 9) typed as one amount. Used only when no Form 1095-A is entered
+   * (`marketplaceStatements`); a return saved before WP-F8 keeps it.
+   */
+  premiumTaxCredit?: number;
+  /** Forms 1095-A, Health Insurance Marketplace Statement (WP-F8). When any is entered, Form 8962 is figured from them. */
+  marketplaceStatements?: MarketplaceStatement[];
+  /** Form 8962 facts that are not on Form 1095-A (WP-F8). */
+  premiumTaxCreditFacts?: PremiumTaxCreditFacts;
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
@@ -2165,6 +2347,14 @@ export interface TaxCalculationSummary {
   excessElectiveDeferrals?: ExcessDeferralSummary[];
   /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */
   form8839?: import('./form8839.js').Form8839Result;
+  /** Form 8962, figured from the Forms 1095-A (WP-F8). */
+  form8962?: import('./form8962.js').Form8962Result;
+  /** Form 5329 for each spouse who owes one of its taxes (WP-F8). */
+  form5329?: import('./form5329.js').Form5329Result[];
+  /** Form 8606 for each spouse who files one (WP-F8). */
+  form8606?: import('./form8606.js').Form8606Result[];
+  /** Form 8889 Parts II and III for each account holder (WP-F8). */
+  form8889PartsIIAndIII?: import('./form8889.js').Form8889PartsIIAndIII[];
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
   withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */

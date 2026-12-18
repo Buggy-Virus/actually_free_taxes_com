@@ -184,6 +184,11 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'qcdAmount', label: 'Paid directly to charity (QCD, age 70 1/2+)', kind: 'money' },
     { field: 'publicSafetyOfficerPremiums', label: 'Retired public safety officer: health or long-term care premiums paid from this distribution', kind: 'money', title: 'Only from a governmental plan of the employer you retired from as a law enforcement officer, firefighter, chaplain or rescue or ambulance crew member. Up to $3,000 a year is excluded.' },
     { field: 'rothFiveYearMet', label: 'Code T: Roth IRA funded at least 5 years before this year', kind: 'check' },
+    { field: 'earlyDistributionExceptionNumber', label: 'Form 5329 line 2: exception number for this early distribution (code 1, J or S)', kind: 'select', options: [['', 'None'], ['01', '01'], ['02', '02'], ['03', '03'], ['04', '04'], ['05', '05'], ['06', '06'], ['07', '07'], ['08', '08'], ['09', '09'], ['10', '10'], ['11', '11'], ['12', '12'], ['13', '13'], ['14', '14'], ['15', '15'], ['16', '16'], ['17', '17'], ['18', '18'], ['19', '19'], ['20', '20'], ['21', '21'], ['22', '22'], ['23', '23'], ['24', '24']], title: '01 separation from service at 55 (not IRAs), 02 equal periodic payments, 03 disability, 04 death, 05 medical expenses over 7.5% of AGI, 06 QDRO (not IRAs), 07 health insurance while unemployed (IRAs), 08 higher education (IRAs), 09 first home up to $10,000 (IRAs), 10 IRS levy, 11 reservists, 12 age 59 1/2 or older, 13 section 457 plan, 14-18 other plan rules, 19 birth or adoption up to $5,000, 20 terminal illness, 21 corrective distribution of earnings, 22 domestic abuse, 23 emergency up to $1,000, 24 (2026) long-term care.' },
+    { field: 'earlyDistributionExceptionAmount', label: 'Form 5329 line 2: amount of this distribution the exception covers', kind: 'money' },
+    { field: 'planBalanceAtDistribution', label: 'Exceptions 22, 23, 24: vested plan balance (IRA: total interest) when paid', kind: 'money' },
+    { field: 'longTermCarePremiums', label: 'Exception 24 (2026): long-term care insurance premiums paid this year', kind: 'money' },
+    { field: 'convertedToRoth', label: 'Traditional IRA: amount converted to a Roth IRA (Form 8606 line 8)', kind: 'money', title: 'The net amount moved from a traditional, SEP or SIMPLE IRA into a Roth IRA, less any part recharacterized back. Used with a Form 8606 row in the IRA panel.' },
     { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
     { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },
     { field: 'ageAtAnnuityStart', label: 'Simplified Method: age at annuity start', kind: 'number' },
@@ -487,6 +492,71 @@ export const HSA_FIELDS: DocListField[] = [
   { key: 'archerMsaContributions', label: 'Line 4 Archer MSA contributions', kind: 'money' },
   { key: 'familyLimitShare', label: 'Line 6 Your share of the family limit in dollars, if your spouse also has an HSA (blank: half on a joint return when both HSAs are entered, all of it otherwise)', kind: 'text' },
   { key: 'fundingDistribution', label: 'Line 10 Qualified HSA funding distribution from an IRA', kind: 'money' },
+  { key: 'lastMonthRuleTestingPeriodFailed', label: 'Part III: you used the last-month rule for last year and stopped being eligible this year (not because of death or disability)', kind: 'check' },
+  { key: 'lastMonthRulePriorYearContributions', label: 'Part III: contributions made for last year', kind: 'money' },
+  { key: 'lastMonthRulePriorYearSelfOnlyMonths', label: 'Part III: months of last year actually eligible with self-only coverage', kind: 'number' },
+  { key: 'lastMonthRulePriorYearFamilyMonths', label: 'Part III: months of last year actually eligible with family coverage', kind: 'number' },
+  { key: 'fundingDistributionTestingPeriodFailed', label: 'Part III line 19: qualified HSA funding distribution whose testing period you failed this year', kind: 'money' },
+];
+/** Form 1099-SA from an HSA (Form 8889 Part II), one row per form (WP-F8). */
+export const FORM_5329_FACT_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Whose Form 5329', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
+  { key: 'otherEarlyDistributions', label: 'Line 1: other early distributions in income not on a Form 1099-R with code 1, J or S', kind: 'money' },
+  { key: 'rothRecaptureAmount', label: 'Line 1: Roth IRA recapture amount (taxable conversions of the last 5 years reached by an early distribution)', kind: 'money' },
+  { key: 'educationAbleDistributionsIncluded', label: 'Line 5: Coverdell ESA, QTP or ABLE distributions included in income', kind: 'money' },
+  { key: 'educationAbleDistributionsExcepted', label: 'Line 6: part of line 5 not subject to the tax (death, disability, scholarship, academy, education credits)', kind: 'money' },
+  { key: 'traditionalExcessFromLastYear', label: 'Line 9: traditional IRA excess from last year\'s Form 5329 line 16', kind: 'money' },
+  { key: 'traditionalExcessReturnedFromPriorYears', label: 'Line 12: earlier excess traditional IRA contributions returned this year', kind: 'money' },
+  { key: 'traditionalExcessWithdrawnByDueDate', label: 'This year\'s excess traditional IRA contributions withdrawn with earnings by the due date', kind: 'money' },
+  { key: 'traditionalIraValueAtYearEnd', label: 'Line 17: value of traditional IRAs on December 31 (with contributions for this year made next year)', kind: 'money' },
+  { key: 'rothExcessFromLastYear', label: 'Line 18: Roth IRA excess from last year\'s Form 5329 line 24', kind: 'money' },
+  { key: 'rothIncomeLimitReduction', label: 'Roth IRA limit reduction for modified AGI (Pub. 590-A Worksheet 2-2)', kind: 'money' },
+  { key: 'rothExcessWithdrawnByDueDate', label: 'This year\'s excess Roth IRA contributions withdrawn with earnings by the due date', kind: 'money' },
+  { key: 'rothIraValueAtYearEnd', label: 'Line 25: value of Roth IRAs on December 31', kind: 'money' },
+  { key: 'coverdellExcessFromLastYear', label: 'Line 26: Coverdell ESA excess from last year\'s line 32', kind: 'money' },
+  { key: 'coverdellContributionRoomThisYear', label: 'Line 27: Coverdell ESA contributions below the limit this year', kind: 'money' },
+  { key: 'coverdellDistributions', label: 'Line 28: Coverdell ESA distributions this year', kind: 'money' },
+  { key: 'coverdellExcessThisYear', label: 'Line 31: Coverdell ESA excess contributions this year', kind: 'money' },
+  { key: 'coverdellValueAtYearEnd', label: 'Line 33: value of Coverdell ESAs on December 31', kind: 'money' },
+  { key: 'archerMsaExcessFromLastYear', label: 'Line 34: Archer MSA excess from last year\'s line 40', kind: 'money' },
+  { key: 'archerMsaContributionRoomThisYear', label: 'Line 35: Archer MSA contributions below the limit this year', kind: 'money' },
+  { key: 'archerMsaExcessThisYear', label: 'Line 39: Archer MSA excess contributions this year', kind: 'money' },
+  { key: 'archerMsaValueAtYearEnd', label: 'Line 41: value of Archer MSAs on December 31', kind: 'money' },
+  { key: 'hsaExcessFromLastYear', label: 'Line 42: HSA excess from last year\'s line 48', kind: 'money' },
+  { key: 'hsaExcessWithdrawnByDueDate', label: 'This year\'s excess HSA contributions withdrawn with earnings by the due date', kind: 'money' },
+  { key: 'hsaValueAtYearEnd', label: 'Line 49: value of HSAs on December 31', kind: 'money' },
+  { key: 'ableExcessThisYear', label: 'Line 50: ABLE account excess contributions this year', kind: 'money' },
+  { key: 'ableValueAtYearEnd', label: 'Line 51: value of the ABLE account on December 31', kind: 'money' },
+  { key: 'requiredDistributionCorrectedInWindow', label: 'Line 52a: required minimum distribution from plans fully corrected in the correction window', kind: 'money' },
+  { key: 'distributedCorrectedInWindow', label: 'Line 53a: amount distributed this year from those plans', kind: 'money' },
+  { key: 'shortfallWaiverRequestedCorrectedInWindow', label: 'Line 54a: shortfall you ask to have waived for reasonable cause ("RC")', kind: 'money' },
+  { key: 'requiredDistributionOtherPlans', label: 'Line 52b: required minimum distribution from all other plans', kind: 'money' },
+  { key: 'distributedOtherPlans', label: 'Line 53b: amount distributed this year from those plans', kind: 'money' },
+  { key: 'shortfallWaiverRequestedOtherPlans', label: 'Line 54b: shortfall you ask to have waived for reasonable cause ("RC")', kind: 'money' },
+  { key: 'trumpAccountExcessThisYear', label: '2026 line 57: Trump account excess contributions', kind: 'money' },
+  { key: 'trumpAccountExcessDistributed', label: '2026 line 59: excess contributions distributed (without earnings)', kind: 'money' },
+  { key: 'trumpAccountValueAtYearEnd', label: '2026 line 61: value of the Trump account on December 31', kind: 'money' },
+  { key: 'trumpAccountExcessEarningsDistributed', label: '2026 line 62: earnings on excess contributions distributed (Form 1099-R box 7d)', kind: 'money' },
+];
+
+export const FORM_8606_FACT_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
+  { key: 'traditionalBasisBeforeThisYear', label: 'Line 2: total basis in traditional IRAs (line 14 of your last Form 8606)', kind: 'money' },
+  { key: 'nondeductibleContributionsMadeNextYear', label: 'Line 4: part of this year\'s nondeductible contributions made from January 1 to April 15 of next year', kind: 'money' },
+  { key: 'traditionalIraValueAtYearEnd', label: 'Line 6: value of all your traditional, SEP and SIMPLE IRAs on December 31, plus outstanding rollovers', kind: 'money' },
+  { key: 'rothContributionBasisBeforeThisYear', label: 'Line 22: Roth IRA contributions of earlier years not yet withdrawn (this year\'s IRA rows are added)', kind: 'money' },
+  { key: 'rothConversionBasisBeforeThisYear', label: 'Line 24: earlier conversions and plan rollovers to Roth IRAs not yet withdrawn (this year\'s line 16 is added)', kind: 'money' },
+  { key: 'firstTimeHomebuyerExpenses', label: 'Line 20: qualified first-time homebuyer expenses paid from a Roth IRA funded at least 5 years before', kind: 'money' },
+  { key: 'priorFirstTimeHomebuyerDistributions', label: 'Earlier first-time homebuyer distributions (they lower the $10,000 limit)', kind: 'money' },
+];
+
+export const HSA_DISTRIBUTION_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Account beneficiary', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
+  { key: 'distributionCode', label: 'Box 3 distribution code', kind: 'select', options: [['1', '1 Normal'], ['2', '2 Excess contributions'], ['3', '3 Disability'], ['4', '4 Death'], ['5', '5 Prohibited transaction'], ['6', '6 Death, after the year of death, nonspouse beneficiary']] },
+  { key: 'distributions', label: 'Line 14a: gross distribution (box 1; for a death distribution to someone other than the spouse, the value at death, box 4)', kind: 'money' },
+  { key: 'rolledOverOrExcessWithdrawn', label: 'Line 14b: rolled over to another HSA, or excess contributions and earnings withdrawn by the due date', kind: 'money' },
+  { key: 'qualifiedMedicalExpenses', label: 'Line 15: used for qualified medical expenses (not also deducted on Schedule A)', kind: 'money' },
+  { key: 'amountMeetingException', label: 'Taxable part paid after the account beneficiary turned 65 or became disabled (when box 3 does not show it)', kind: 'money' },
 ];
 
 /** Self-employed retirement plans (Schedule 1 line 16), one row per plan. */
@@ -713,6 +783,33 @@ export const MSA_DISTRIBUTION_FIELDS: DocListField[] = [
   { key: 'hadAccountAtPriorYearEnd', label: 'Medicare Advantage MSA: had the account on December 31 of last year', kind: 'check' },
   { key: 'priorYearEndBalance', label: 'Medicare Advantage MSA: its value on December 31 of last year', kind: 'money' },
   { key: 'annualDeductible', label: 'Medicare Advantage MSA: the plan\'s annual deductible on January 1', kind: 'money' },
+];
+/** Form 1095-A, one statement (Form 8962, WP-F8): Part I lines 1-2, Part III columns A-C for each month, and Part IV. */
+const MARKETPLACE_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MARKETPLACE_STATEMENT_FIELDS: DocListField[] = [
+  { key: 'policyNumber', label: 'Line 2: policy number', kind: 'text' },
+  { key: 'policyState', label: 'Line 1: Marketplace state (two letters)', kind: 'text' },
+  { key: 'enrolledBy', label: 'Enrolled by (for a marriage this year)', kind: 'select', options: [['taxpayer', 'You or your family'], ['spouse', 'Your spouse or their family']] },
+  { key: 'isVoid', label: 'The "VOID" box is checked (this form is not used)', kind: 'check' },
+  ...MARKETPLACE_MONTH_LABELS.flatMap((name, i): DocListField[] => [
+    { key: `enrollmentPremiumMonth${i + 1}`, label: `${name}: A premium`, kind: 'money', title: `Line ${21 + i}, column A: monthly enrollment premiums (enter the premium even if column A shows 0 when you paid it by the return's due date)` },
+    { key: `secondLowestCostSilverPlanPremiumMonth${i + 1}`, label: `${name}: B SLCSP premium`, kind: 'money', title: `Line ${21 + i}, column B: second lowest cost silver plan premium for your coverage family (enter the correct amount if the form's is missing or wrong)` },
+    { key: `advancePremiumTaxCreditMonth${i + 1}`, label: `${name}: C advance payment`, kind: 'money', title: `Line ${21 + i}, column C: monthly advance payment of the premium tax credit` },
+  ]),
+  { key: 'allocationSituation', label: 'Form 8962 Part IV: policy shared with another tax family', kind: 'select', options: [['', 'Not shared'], ['divorced_or_separated', '1: divorced or legally separated this year'], ['married_filing_separately', '2: married, filing separate returns (50%)'], ['no_advance_payments', '3: no advance payments (premiums only)'], ['other_shared_policy', '4: other shared policy']] },
+  { key: 'allocationShareOfPolicy', label: 'Part IV: your share as a decimal (0.80 for 80%)', kind: 'money' },
+  { key: 'allocationStartMonth', label: 'Part IV: first month shared (1-12)', kind: 'number' },
+  { key: 'allocationStopMonth', label: 'Part IV: last month shared (1-12)', kind: 'number' },
+  { key: 'incomeBasedSpecialEnrollment', label: '2026: enrolled in an income-based special enrollment period, not tied to a qualifying life event', kind: 'check' },
+];
+/** Form 8962 facts not on Form 1095-A (WP-F8). */
+export const PREMIUM_TAX_CREDIT_FACT_FIELDS: DocListField[] = [
+  { key: 'dependentsModifiedAgi', label: 'Line 2b: modified AGI of your dependents who must file a return (Worksheet 1-2)', kind: 'signed' },
+  { key: 'povertyLineTable', label: 'Line 4 poverty line table', kind: 'select', options: [['', 'From your state of residence'], ['contiguous', '48 states and DC'], ['alaska', 'Alaska (lived there part of the year, or your spouse did)'], ['hawaii', 'Hawaii (lived there part of the year, or your spouse did)']] },
+  { key: 'domesticAbuseOrAbandonmentException', label: 'Item A: married filing separately as a victim of domestic abuse or spousal abandonment, living apart (not more than 3 years in a row)', kind: 'check' },
+  { key: 'marketplaceEstimatedIncomeAtLeastPovertyLine', label: 'The Marketplace estimated at enrollment that your household income would be at least 100% of the poverty line', kind: 'check' },
+  { key: 'lawfullyPresentAlienIneligibleForMedicaid', label: '2024-2025: an enrolled person is lawfully present but not eligible for Medicaid because of immigration status', kind: 'check' },
+  { key: 'marriageDateThisYear', label: 'Date you married, if during this tax year', kind: 'date' },
 ];
 /** Form 8919 lines 1-5, one firm (WP-F7). */
 export const FORM_8919_FIRM_FIELDS: DocListField[] = [

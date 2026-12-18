@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4589,8 +4589,8 @@ class TaxApp {
     ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
 
     ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
-    ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
-    ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
+    ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0 || (this.state.adjustments?.form8606Facts || []).length > 0);
+    ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0 || (this.state.adjustments?.hsaDistributions || []).length > 0);
     ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
     ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
     ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
@@ -4609,8 +4609,8 @@ class TaxApp {
       || (this.state.w2s || []).some(w => (Number(w.box8) || 0) > 0));
     ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
     ensure('sched3-other-credits', Object.values(this.state.dependents?.scheduleThreeOtherCredits || {}).some(v => Boolean(v)));
-    ensure('sched2-other-taxes', Object.values(this.state.dependents?.scheduleTwoOtherTaxes || {}).some(v => Boolean(v)));
-    ensure('cred-ptc-8962', (Number(this.state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0) > 0);
+    ensure('sched2-other-taxes', Object.values(this.state.dependents?.scheduleTwoOtherTaxes || {}).some(v => Boolean(v)) || (this.state.dependents?.form5329Facts || []).length > 0);
+    ensure('cred-ptc-8962', (Number(this.state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0) > 0 || (this.state.dependents?.marketplaceStatements || []).length > 0);
     ensure('sch1-other-adjustments', (this.state.adjustments?.otherAdjustmentItems || []).length > 0);
     ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
       || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
@@ -5037,19 +5037,23 @@ class TaxApp {
         <div class="w2-extra-hint">Counted on line ${received ? '2a' : '19a'}: ${formatCurrency(counted)}.${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
     } else if (entry.key === 'adj-ira') {
       const rows = this.state.adjustments.iraContributions;
-      const ira = calculateTaxes(this.state).schedule1Adjustments?.ira;
+      const iraTaxes = calculateTaxes(this.state);
+      const ira = iraTaxes.schedule1Adjustments?.ira;
       const who = ['You', 'Spouse'];
+      const form8606Summary = (iraTaxes.form8606 || []).map(f => ` Form 8606 (${f.owner === 'spouse' ? 'spouse' : 'you'}): basis carried forward (line 14) ${formatCurrencyExact(f.lines['14'] || 0)}, taxable traditional IRA distributions (line 15c) ${formatCurrencyExact(f.traditionalTaxable)}, taxable conversions (line 18) ${formatCurrencyExact(f.conversionTaxable)}, taxable Roth IRA distributions (line 25c) ${formatCurrencyExact(f.rothTaxable)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}`).join('');
       const result = ira ? ira.persons.map((p, i) => `${who[i]}: deduction ${formatCurrency(p.deduction)}${p.nondeductible > 0 ? `, ${formatCurrency(p.nondeductible)} nondeductible (Form 8606)` : ''}${p.phaseoutEnd !== null ? ` (phase-out ends at ${formatCurrency(p.phaseoutEnd)} of modified AGI ${formatCurrency(ira.modifiedAgi)})` : ''}`).join('; ') : '';
       inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Traditional IRA contributions as one amount (older entry; counted as yours, and on a joint return the part above your limit as your spouse’s, until rows are added below)')}
         ${renderDocList('ira', 'IRA contributions by person', (rows || []) as unknown as Record<string, unknown>[], IRA_FIELDS, '+ Add IRA contributions')}
-        <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel.${result ? ` ${result}.` : ''}</div>`;
+        ${renderDocList('form8606facts', 'Form 8606, Nondeductible IRAs: basis and year-end values (one row per person)', (this.state.adjustments.form8606Facts || []) as unknown as Record<string, unknown>[], FORM_8606_FACT_FIELDS, '+ Add Form 8606')}
+        <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel. Form 8606 line 1 is the nondeductible amount figured here; distributions and conversions come from your Forms 1099-R.${result ? ` ${result}.` : ''}${form8606Summary}</div>`;
     } else if (entry.key === 'adj-hsa') {
       const rows = this.state.adjustments.hsaAccounts;
       const hsa = calculateTaxes(this.state).schedule1Adjustments?.hsa;
       const result = hsa ? hsa.forms.map(f => `limit ${formatCurrencyExact(f.lines['12'])}, deduction ${formatCurrencyExact(f.deduction)}${f.excessContributions > 0 ? `, ${formatCurrencyExact(f.excessContributions)} over the limit (withdraw it by the due date or pay the 6% tax on Form 5329)` : ''}`).join('; ') : '';
       inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'HSA contributions as one amount (older entry; counted as yours with family coverage all year until an account is added below)')}
-        ${renderDocList('hsa', 'HSAs (Form 8889 Part I)', (rows || []) as unknown as Record<string, unknown>[], HSA_FIELDS, '+ Add HSA')}
-        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 amount comes from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}</div>`;
+        ${renderDocList('hsa', 'HSAs (Form 8889 Parts I and III)', (rows || []) as unknown as Record<string, unknown>[], HSA_FIELDS, '+ Add HSA')}
+        ${renderDocList('hsadistribution', 'HSA distributions (Form 1099-SA, Form 8889 Part II)', (this.state.adjustments.hsaDistributions || []) as unknown as Record<string, unknown>[], HSA_DISTRIBUTION_FIELDS, '+ Add Form 1099-SA')}
+        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 and 65 tests come from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}${(calculateTaxes(this.state).form8889PartsIIAndIII || []).map(f => ` ${f.owner === 'spouse' ? 'Spouse' : 'You'}: taxable distributions (line 16) ${formatCurrencyExact(f.lines['16'])}, additional 20% tax (line 17b) ${formatCurrencyExact(f.lines['17b'])}, testing-period income (line 20) ${formatCurrencyExact(f.lines['20'])} and 10% tax (line 21) ${formatCurrencyExact(f.lines['21'])}.`).join('')}</div>`;
     } else if (entry.key === 'adj-se-retirement') {
       const rows = this.state.adjustments.seRetirementPlans;
       const se = calculateTaxes(this.state).schedule1Adjustments?.seRetirement;
@@ -5208,14 +5212,25 @@ class TaxApp {
     } else if (entry.key === 'itemized-casualty') {
       inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty and theft loss from a federally declared disaster (Form 4684 line 18, Schedule A line 15)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss (Form 4684 line 15): added to the standard deduction, or Schedule A line 16 when itemizing')}</div>`;
     } else if (entry.key === 'cred-ptc-8962') {
-      inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit (Form 8962 line 26, Schedule 3 line 9)')}${numBox(entry.inputIds[1], 'Excess advance credit to repay (Form 8962 line 29, Schedule 2 line 1a)')}</div>`;
+      // Form 8962 (WP-F8): Forms 1095-A and the facts not on them; the two typed amounts remain for returns without a 1095-A.
+      const statements = this.state.dependents.marketplaceStatements || [];
+      const f = calculateTaxes(this.state).form8962;
+      const repayLine = this.state.year >= 2026 ? '27' : '29';
+      inputsHtml = `${statements.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit as one amount (older entry; used until a Form 1095-A is entered)')}${numBox(entry.inputIds[1], `Excess advance credit to repay as one amount (Form 8962 line ${repayLine}; older entry)`)}</div>` : ''}
+        ${renderDocList('marketplacestatement', 'Forms 1095-A (Health Insurance Marketplace Statement)', statements as unknown as Record<string, unknown>[], MARKETPLACE_STATEMENT_FIELDS, '+ Add Form 1095-A')}
+        ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [(this.state.dependents.premiumTaxCreditFacts ??= {})] as unknown as Record<string, unknown>[], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
+        ${f ? `<div class="w2-extra-hint">Form 8962: family size ${f.lines['1']}, household income ${formatCurrency(f.lines['3'])} = ${f.lines['5']}% of the poverty line (${formatCurrency(f.lines['4'])})${f.lines['7'] !== undefined ? `, applicable figure ${f.lines['7'].toFixed(4)}, contribution ${formatCurrency(f.lines['8a'])}` : ''}. Line 24 credit ${formatCurrency(f.lines['24'])}, line 25 advance payments ${formatCurrency(f.lines['25'])}: net credit ${formatCurrency(f.netPremiumTaxCredit)} (Schedule 3 line 9), repayment ${formatCurrency(f.excessAdvancePaymentRepayment)} (Schedule 2 line 1a).${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
     } else if (entry.key === 'sched3-other-credits') {
       const lines = calculateTaxes(this.state).creditsCalc.schedule3;
       inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [(this.state.dependents.scheduleThreeOtherCredits ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
         ${lines ? `<div class="w2-extra-hint">Schedule 3: line 7 ${formatCurrency(lines['7'] || 0)}, line 8 (Form 1040 line 20) ${formatCurrency(lines['8'] || 0)}, line 14 ${formatCurrency(lines['14'] || 0)}, line 15 (Form 1040 line 31) ${formatCurrency(lines['15'] || 0)}. A nonrefundable credit is limited to the tax left after the credits before it.</div>` : ''}`;
     } else if (entry.key === 'sched2-other-taxes') {
-      const lines = calculateTaxes(this.state).otherTaxesCalc.scheduleTwo;
+      const sched2Taxes = calculateTaxes(this.state);
+      const lines = sched2Taxes.otherTaxesCalc.scheduleTwo;
+      const form5329Summary = (sched2Taxes.form5329 || []).map(f => ` Form 5329 (${f.owner === 'spouse' ? 'spouse' : 'you'}): early distributions ${formatCurrencyExact(f.lines['1'] || 0)}, excepted ${formatCurrencyExact(f.lines['2'] || 0)}${f.exceptionNumber ? ` (exception ${f.exceptionNumber})` : ''}, total additional taxes ${formatCurrencyExact(f.total)}.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}`).join('');
       inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [(this.state.dependents.scheduleTwoOtherTaxes ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
+        ${renderDocList('form5329facts', 'Form 5329, Additional Taxes on Qualified Plans and Other Tax-Favored Accounts (one row per person; Part I comes from your Forms 1099-R)', (this.state.dependents.form5329Facts || []) as unknown as Record<string, unknown>[], FORM_5329_FACT_FIELDS, '+ Add Form 5329')}
+        ${form5329Summary ? `<div class="w2-extra-hint">${form5329Summary.trim()}</div>` : ''}
         ${lines ? `<div class="w2-extra-hint">Schedule 2: line 1z ${formatCurrency(lines['1z'])}, line 3 (Form 1040 line 17) ${formatCurrency(lines['3'])}, line 18 ${formatCurrency(lines['18'])}, line 21 (Form 1040 line 23) ${formatCurrency(lines['21'])}.</div>` : ''}`;
     } else if (entry.key === 'foreign-earned-income-2555') {
       // Schedule 1-A lines 2a and 2d and Schedule A SALT worksheet lines 3a and 3d (WP-F7).
@@ -5346,6 +5361,12 @@ class TaxApp {
       return this.state.adjustments.hsaAccounts as unknown as Record<string, unknown>[];
     }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form5329facts', () => (this.state.dependents.form5329Facts ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form8606facts', () => (this.state.adjustments.form8606Facts ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('hsadistribution', () => (this.state.adjustments.hsaDistributions ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, owner: 'taxpayer', distributionCode: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('seplan', () => (this.state.adjustments.seRetirementPlans ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, owner: 'taxpayer', planType: 'sep', contributionRatePercent: 25, employerContribution: 0 }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5485,6 +5506,10 @@ class TaxApp {
     bindNum('input-adoption-carryforward', v => this.state.dependents.adoptionCreditCarryforward = v);
     bindDocList('adoptionchild', () => (this.state.dependents.adoptionChildren ??= []) as unknown as Record<string, unknown>[],
       id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('marketplacestatement', () => (this.state.dependents.marketplaceStatements ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, enrolledBy: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('premiumtaxcreditfacts', () => [(this.state.dependents.premiumTaxCreditFacts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
     bindNum('input-aptc-repayment', v => this.state.dependents.excessAdvancePremiumTaxCreditRepayment = v);
     bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
@@ -5564,8 +5589,8 @@ class TaxApp {
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; break;
       case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
-      case 'adj-ira': this.state.adjustments.ira = 0; break;
-      case 'adj-hsa': this.state.adjustments.hsa = 0; break;
+      case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.form8606Facts = undefined; break;
+      case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaDistributions = undefined; break;
       case 'adj-educator': this.state.adjustments.educatorExpenses = 0; delete this.state.adjustments.educatorExpensesByPerson; break;
       case 'adj-se-retirement': this.state.adjustments.seRetirement = 0; break;
       case 'adj-se-health': this.state.adjustments.seHealthInsurance = 0; delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages; delete this.state.adjustments.seHealthInsuranceOwner; break;
@@ -5607,8 +5632,8 @@ class TaxApp {
       case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
       case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
       case 'cred-adoption': this.state.dependents.adoptionCredit = 0; this.state.dependents.adoptionChildren = []; this.state.dependents.adoptionCreditCarryforward = 0; break;
-      case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; break;
-      case 'sched2-other-taxes': this.state.dependents.scheduleTwoOtherTaxes = undefined; break;
+      case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; this.state.dependents.marketplaceStatements = undefined; this.state.dependents.premiumTaxCreditFacts = undefined; break;
+      case 'sched2-other-taxes': this.state.dependents.scheduleTwoOtherTaxes = undefined; this.state.dependents.form5329Facts = undefined; break;
       case 'sched3-other-credits': this.state.dependents.scheduleThreeOtherCredits = undefined; break;
       case 'cred-elderly-sched-r': this.state.dependents.elderlyDisabledCredit = 0; break;
       case 'sched-h-household': this.state.dependents.householdEmploymentTax = 0; break;

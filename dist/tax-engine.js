@@ -12,11 +12,15 @@ import { computePayrollContributions } from './state-rules/payroll-contributions
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction, reached65 } from './adjustments.js';
+import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction, reached65 } from './adjustments.js';
 import { computeForm8863, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, computeForm8853PartII } from './form8853.js';
 import { computeScheduleSEPerson } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
+import { computeForm5329 } from './form5329.js';
+import { computeForm8606 } from './form8606.js';
+import { computeForm8962 } from './form8962.js';
+import { computeForm8889PartsIIAndIII } from './form8889.js';
 import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -1231,6 +1235,32 @@ function computeReturn(state, opts) {
     const msaTaxableDistributions = form8853PartII ? r2(form8853PartII.lines['8'] + form8853PartII.lines['12']) : 0;
     if (form8853PartII)
         scheduleOneNotes.push(...form8853PartII.notes);
+    // Form 8889 Parts II and III for each account holder (src/form8889.ts): lines 16 and 20 go to Schedule 1 line 8f and
+    // lines 17b and 21 to Schedule 2 lines 17c and 17d. With them, the typed line 8f items and the typed 17c and 17d
+    // amounts of a return saved earlier are not used.
+    const form8889Owners = isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const form8889PartsIIAndIII = [];
+    form8889Owners.forEach(who => {
+        const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
+        const part = computeForm8889PartsIIAndIII({
+            year: year,
+            owner: who,
+            rows: (state.adjustments?.hsaDistributions || []).filter(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who),
+            account: (state.adjustments?.hsaAccounts || []).find(a => (a.owner === 'spouse' ? 'spouse' : 'taxpayer') === who),
+            sixtyFiveBeforeYear: reached65(info, year - 1) === true,
+            age55LastYear: (ageAtEndOfYear(info.dateOfBirth, year - 1) ?? 0) >= 55,
+            married: filingStatus === 'married_joint' || filingStatus === 'married_separate',
+        });
+        if (part)
+            form8889PartsIIAndIII.push(part);
+    });
+    const hsaFormIncome = r2(form8889PartsIIAndIII.reduce((t, f) => t + f.income, 0));
+    const typedLine8f = scheduleOneItems.byLine['8f'] || 0;
+    if (form8889PartsIIAndIII.length > 0 && typedLine8f !== 0) {
+        scheduleOneNotes.push(`Schedule 1 line 8f: the ${formatCurrency(typedLine8f)} typed as a line 8f item is not used; Form 8889 lines 16 and 20 give ${formatCurrency(hsaFormIncome)}.`);
+    }
+    form8889PartsIIAndIII.forEach(f => scheduleOneNotes.push(...f.notes));
+    const line8fReplacement = form8889PartsIIAndIII.length > 0 ? r2(hsaFormIncome - typedLine8f) : 0;
     const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
     // Form 1040 line 1h: each person's excess elective deferral from W-2 box 12 (src/excess-elective-deferrals.ts). A
     // typed line 1h item of that kind replaces the figured amount for its person (it is already in wageLines).
@@ -1307,7 +1337,7 @@ function computeReturn(state, opts) {
     }
     const movingReimbursementLine1h = form3903 ? form3903.reimbursementOverExpenses : 0;
     const wageLinesTotal = r2(movingReimbursementLine1h + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
-    nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions;
+    nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions + line8fReplacement;
     // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
     // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
     // those wages are already in the wage total, so only the difference is added.
@@ -1634,6 +1664,70 @@ function computeReturn(state, opts) {
     const rentalPropertyState = (state.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim();
     const hasScheduleEInput = rentalGross > 0 || rentalExpenses > 0 || rentalDepreciation > 0;
     const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;
+    const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
+    const iraCategory = isJointReturn ? 'joint'
+        : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
+            : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
+    // Form 8606 (src/form8606.ts), one for each person. Lines 7, 8 and 19 come from the person's Forms 1099-R (line 'ira'):
+    // traditional IRA distributions less rollovers, QCDs and conversions (the 1099-R "converted to a Roth IRA" amount);
+    // nonqualified Roth IRA distributions (code J, or T before the five-year point) less rollovers. Forms coded G or H
+    // (direct rollovers), R or N (recharacterizations) and 8 or P (returned contributions) keep their box 2a amounts. The
+    // first pass, before the IRA deduction, puts in income the Pub. 590-B Worksheet 1-1 taxable amount (the one modified
+    // AGI uses); the second pass, after it, gives the form's own line 15c, 18 and 25c amounts.
+    const iraRoles = isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const iraRangeCheck = computeIraDeduction(year, iraCategory, 0, iraFacts, !!state.spouse?.coveredByRetirementPlan);
+    const form8606FactsRows = state.adjustments?.form8606Facts || [];
+    const form8606Rows = (who) => retirementDistributions
+        .filter(d => d.owner === who && d.line === 'ira' && !d.codes.some(c => 'GHRN8P'.includes(c)))
+        .map(d => {
+        const source = extraSources.find(x => x.id === d.id && x.type === '1099-R');
+        const rolled = Math.min(d.gross, Math.max(0, Number(source?.rolledOver) || 0));
+        const rothIra = d.codes.includes('J') || d.codes.includes('Q') || d.codes.includes('T');
+        if (rothIra) {
+            const qualified = d.codes.includes('Q') || (d.codes.includes('T') && !!source?.rothFiveYearMet);
+            return { id: d.id, traditional: 0, converted: 0, roth: qualified ? 0 : r2(d.gross - rolled) };
+        }
+        const left = Math.max(0, d.gross - rolled - d.qcd);
+        const converted = r2(Math.min(left, Math.max(0, Number(source?.convertedToRoth) || 0)));
+        return { id: d.id, traditional: r2(left - converted), converted, roth: 0 };
+    });
+    const form8606For = (who, i, nondeductible) => computeForm8606({
+        year, owner: who,
+        facts: form8606FactsRows.find(f => ownerOf(f) === who),
+        nondeductibleContributions: nondeductible,
+        traditionalContributionsThisYear: iraFacts[i].traditional,
+        rothContributionsThisYear: iraFacts[i].roth,
+        phaseoutApplies: iraRangeCheck.persons[i].phaseoutEnd !== null,
+        qualifiedCharitableDistributions: retirementDistributions.filter(d => d.owner === who).reduce((t, d) => t + d.qcd, 0),
+        rows: form8606Rows(who),
+    });
+    // Puts each figured row's taxable amount in place of its box 2a amount and returns the change in income.
+    const applyForm8606RowTaxable = (results, pick) => {
+        let change = 0;
+        results.forEach(f => {
+            if (!f.figuresTraditional && !f.figuresRoth)
+                return;
+            form8606Rows(f.owner).forEach(row => {
+                if (row.roth > 0 ? !f.figuresRoth : !f.figuresTraditional)
+                    return;
+                const d = retirementDistributions.find(x => x.id === row.id);
+                if (!d)
+                    return;
+                const taxable = r2(pick(f)[row.id] || 0);
+                change += taxable - d.taxable;
+                d.taxable = taxable;
+                d.additionalTax = d.codes.includes('1') ? r2(taxable * 0.10) : 0;
+                d.notes = d.notes.filter(n => !n.includes('Form 8606'));
+            });
+        });
+        change = r2(change);
+        nonSsaExtraSourcesTotal += change;
+        retirement1099RTotal = r2(retirement1099RTotal + change);
+        earlyDist1099RTotal = r2(retirementDistributions.reduce((t, d) => t + (d.additionalTax > 0 ? d.taxable : 0), 0));
+        return change;
+    };
+    const form8606Preliminary = iraRoles.map((who, i) => form8606For(who, i, 0));
+    applyForm8606RowTaxable(form8606Preliminary, f => f.modifiedAgiRowTaxable);
     // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
     // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
     // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
@@ -1683,21 +1777,23 @@ function computeReturn(state, opts) {
     // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
     const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
     const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded) * 100) / 100;
-    const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
-    const iraCategory = isJointReturn ? 'joint'
-        : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
-            : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
     const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
     const iraDeduction = iraCalc.deduction;
+    // Form 8606, second pass: line 1 is the worksheet's nondeductible amount. A person files it with a Form 8606 panel
+    // row or a nondeductible contribution; the change from the first pass (Pub. 590-B step 4) goes into income here.
+    const form8606 = iraRoles.map((who, i) => form8606For(who, i, iraCalc.persons[i].nondeductible))
+        .filter(f => form8606FactsRows.some(x => ownerOf(x) === f.owner) || f.lines['1'] > 0);
+    const form8606IncomeChange = applyForm8606RowTaxable(form8606, f => f.rowTaxable);
     const socialSecurity = socialSecurityWorksheet({
         ...ssInputs,
+        otherIncome: incomeBesidesBenefits + form8606IncomeChange,
         adjustments: adjustmentsBeforeIra + iraDeduction,
         lumpSums: state.otherIncome?.socialSecurityLumpSums || [],
     });
     const taxableSocialSecurity = socialSecurity.taxable;
     // Schedule 1 line 21 (src/adjustments.ts): worksheet line 4 is Form 1040 line 9 less Schedule 1 lines 11-20, 23 and
     // 25, plus the Form 2555 exclusion (Pub. 970 Worksheet 4-1 line 5).
-    const studentLoanMagi = Math.round((incomeBesidesBenefits + taxableSocialSecurity - adjustmentsBeforeIra - iraDeduction + foreignEarnedExclusion) * 100) / 100;
+    const studentLoanMagi = Math.round((incomeBesidesBenefits + form8606IncomeChange + taxableSocialSecurity - adjustmentsBeforeIra - iraDeduction + foreignEarnedExclusion) * 100) / 100;
     const studentLoanCalc = computeStudentLoanInterest(year, Number(state.adjustments?.studentLoan) || 0, studentLoanMagi, isJointReturn, filingStatus === 'married_separate', !!state.taxpayer?.canBeClaimedAsDependent || (isJointReturn && !!state.spouse?.canBeClaimedAsDependent));
     const studentLoanInterest = studentLoanCalc.deduction;
     const totalAdjustments = Math.round((adjustmentsBeforeIra + iraDeduction + studentLoanInterest) * 100) / 100;
@@ -1742,6 +1838,7 @@ function computeReturn(state, opts) {
         '8b': r2(gamblingWinningsTotal),
         '8d': r2(-foreignEarnedExclusion),
         '8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),
+        ...(form8889PartsIIAndIII.length > 0 ? { '8f': hsaFormIncome } : {}),
         '8s': medicaidWaiver.line8s,
         '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
     };
@@ -2553,10 +2650,44 @@ function computeReturn(state, opts) {
     // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
     // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
     // Schedule A (Form 8936) Part I line 4a, Form 4255 columns (l), (n)(1) and (n)(3), and the line 1y items).
+    // Form 8962 (src/form8962.ts), figured from the Forms 1095-A when any is entered: line 26 goes to Schedule 3 line 9 and
+    // line 29 (2026: line 27) to Schedule 2 line 1a. Without a Form 1095-A, the two typed amounts are used as before.
+    // Line 2a is Worksheet 1-1: AGI, tax-exempt interest, the Form 2555 exclusion and the social security not taxed.
+    const typedNetPremiumTaxCredit = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
+    const typedExcessAdvanceRepayment = Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0);
+    const form8962 = computeForm8962({
+        year: year,
+        filingStatus,
+        statements: state.dependents?.marketplaceStatements || [],
+        facts: state.dependents?.premiumTaxCreditFacts || {},
+        filerCanBeClaimedAsDependent: !!state.taxpayer?.canBeClaimedAsDependent,
+        spouseInTaxFamily: isJointReturn && !state.spouse?.canBeClaimedAsDependent,
+        dependentsClaimed: dependentsCalc.fromList ? dependentsCalc.people.filter(p => p.dependent).length : dependentsCalc.ctcChildren + dependentsCalc.odcDependents,
+        adjustedGrossIncome: agi,
+        taxExemptInterest: taxExemptInterestTotal,
+        foreignEarnedIncomeExclusion: foreignEarnedExclusion,
+        socialSecurityNotTaxed: ssaGrossTotal - taxableSocialSecurity,
+        residentState: state.residentState || '',
+    });
+    if (form8962) {
+        if (typedNetPremiumTaxCredit > 0 && Math.abs(typedNetPremiumTaxCredit - form8962.netPremiumTaxCredit) >= 0.005) {
+            form8962.notes.push(`Form 8962: the net premium tax credit typed earlier (${formatCurrency(typedNetPremiumTaxCredit)}) is not used; the form figures ${formatCurrency(form8962.netPremiumTaxCredit)} from the Forms 1095-A.`);
+        }
+        if (typedExcessAdvanceRepayment > 0 && Math.abs(typedExcessAdvanceRepayment - form8962.excessAdvancePaymentRepayment) >= 0.005) {
+            form8962.notes.push(`Form 8962: the excess advance credit repayment typed earlier (${formatCurrency(typedExcessAdvanceRepayment)}) is not used; the form figures ${formatCurrency(form8962.excessAdvancePaymentRepayment)} from the Forms 1095-A.`);
+        }
+        if (seHealthInsurance > 0) {
+            form8962.notes.push('Form 8962: with the self-employed health insurance deduction, Pub. 974 figures the deduction and the credit together (the iterative or simplified calculation of Rev. Proc. 2014-41); that calculation is not done here, the deduction is taken as entered.');
+        }
+    }
+    const form8962TypedNotes = [];
+    if (!form8962 && (typedNetPremiumTaxCredit > 0 || typedExcessAdvanceRepayment > 0)) {
+        form8962TypedNotes.push('Form 8962: the net premium tax credit and the excess advance credit repayment are the amounts typed, not figured; enter the Forms 1095-A to figure Form 8962.');
+    }
     const scheduleTwoInput = state.dependents?.scheduleTwoOtherTaxes || {};
     const scheduleTwoAmount = (key) => r2(Math.max(0, Number(scheduleTwoInput[key]) || 0));
     const scheduleTwo = {
-        '1a': r2(Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0)),
+        '1a': r2(form8962 ? form8962.excessAdvancePaymentRepayment : typedExcessAdvanceRepayment),
         '1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),
         '1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
         '1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),
@@ -2830,7 +2961,7 @@ function computeReturn(state, opts) {
     const adoptionCreditTotal = form8839 ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
     const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
     const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
-    const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
+    const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;
     // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
     // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).
     const numChildren = dependentsCalc.ctcChildren;
@@ -2993,7 +3124,49 @@ function computeReturn(state, opts) {
     const niit = Math.round(niitBase * rules.niitRate * 100) / 100;
     form8960['17'] = niit;
     // Form 5329: 10% Early Retirement Distribution Penalty + Schedule H Household + Form 4137 Unreported Tips FICA
-    const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;
+    // Form 5329 (src/form5329.ts) for each person: Part I from the Forms 1099-R with code 1, J or S and their exceptions,
+    // Parts II-XI from the person's Form 5329 row. Without exceptions, code 1 alone gives the same 10% that may go on
+    // Schedule 2 line 8 without the form. The exception 05 room (medical expenses over 7.5% of AGI) is shared.
+    const form5329FactsRows = state.dependents?.form5329Facts || [];
+    let medicalExpenseRoomFor5329 = r2(Math.max(0, medicalRaw - agi * 0.075));
+    const hsaOwners = hsaRoles.filter(r => hsaAccounts.some(a => ownerOf(a) === r));
+    const form5329 = [];
+    iraRoles.forEach((who, i) => {
+        const sourceOf = (id) => extraSources.find(x => x.id === id && x.type === '1099-R');
+        const own = retirementDistributions.filter(d => d.owner === who && d.line !== 'none');
+        const isRoth = (d) => d.codes.includes('J') || d.codes.includes('Q') || d.codes.includes('T');
+        const f8606 = form8606.find(f => f.owner === who);
+        const limits = IRA_LIMITS[year];
+        const hsaForm = hsaOwners.includes(who) ? hsaForms[hsaOwners.indexOf(who)] : undefined;
+        const result = computeForm5329({
+            year, owner: who,
+            facts: form5329FactsRows.find(f => ownerOf(f) === who),
+            rows: own.map(d => {
+                const source = sourceOf(d.id);
+                return {
+                    id: d.id, payer: d.payer, isIra: d.line === 'ira', codes: d.codes, taxable: d.taxable,
+                    exceptionNumber: source?.earlyDistributionExceptionNumber, exceptionAmount: source?.earlyDistributionExceptionAmount,
+                    planBalance: source?.planBalanceAtDistribution, longTermCarePremiums: source?.longTermCarePremiums,
+                };
+            }),
+            rothFirstTimeHomebuyer: f8606?.lines['20'] || 0,
+            firstHomeRoom: 10000 - Math.max(0, Number(form8606FactsRows.find(f => ownerOf(f) === who)?.priorFirstTimeHomebuyerDistributions) || 0),
+            medicalExpenseRoom: medicalExpenseRoomFor5329,
+            iraContributionLimit: Math.min(limits.limit + (iraFacts[i].age50 ? limits.catchUp : 0), iraCalc.persons[i].compensationLimit),
+            traditionalContributions: iraFacts[i].traditional,
+            rothContributions: iraFacts[i].roth,
+            traditionalTaxableDistributions: r2(own.filter(d => d.line === 'ira' && !isRoth(d)).reduce((t, d) => t + d.taxable, 0)),
+            rothDistributions: r2(own.filter(d => d.line === 'ira' && isRoth(d)).reduce((t, d) => t + Math.max(0, d.gross - Math.min(d.gross, Math.max(0, Number(sourceOf(d.id)?.rolledOver) || 0))), 0)),
+            archerMsaDistributions: form8853PartII ? form8853PartII.lines['8'] : 0,
+            hsa: hsaForm ? { contributions: hsaForm.lines['2'] || 0, limit: hsaForm.lines['12'] || 0, excess: hsaForm.excessContributions } : undefined,
+            hsaTaxableDistributions: form8889PartsIIAndIII.find(f => f.owner === who)?.lines['16'] || 0,
+        });
+        if (!result)
+            return;
+        medicalExpenseRoomFor5329 = result.medicalExpenseRoomLeft;
+        form5329.push(result);
+    });
+    const earlyDistributionPenaltyTax = r2(form5329.reduce((t, f) => t + f.total, 0));
     const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
     // Schedule 2 line 13 (W-2 box 12 codes A, B, M, N), line 17h (20% of code Z; the section 409A interest is not
     // figured) and line 17k (code K, the excise tax itself).
@@ -3018,8 +3191,11 @@ function computeReturn(state, opts) {
     scheduleTwo['16'] = scheduleTwoAmount('lowIncomeHousingCreditRecapture');
     scheduleTwo['17a'] = scheduleTwoAmount('otherCreditsRecapture');
     scheduleTwo['17b'] = scheduleTwoAmount('federalMortgageSubsidyRecapture');
-    scheduleTwo['17c'] = scheduleTwoAmount('hsaDistributionAdditionalTax');
-    scheduleTwo['17d'] = scheduleTwoAmount('hsaTestingPeriodAdditionalTax');
+    scheduleTwo['17c'] = form8889PartsIIAndIII.length > 0 ? r2(form8889PartsIIAndIII.reduce((t, f) => t + f.distributionAdditionalTax, 0)) : scheduleTwoAmount('hsaDistributionAdditionalTax');
+    scheduleTwo['17d'] = form8889PartsIIAndIII.length > 0 ? r2(form8889PartsIIAndIII.reduce((t, f) => t + f.testingPeriodAdditionalTax, 0)) : scheduleTwoAmount('hsaTestingPeriodAdditionalTax');
+    if (form8889PartsIIAndIII.length > 0 && (scheduleTwoAmount('hsaDistributionAdditionalTax') !== scheduleTwo['17c'] && scheduleTwoAmount('hsaDistributionAdditionalTax') > 0 || scheduleTwoAmount('hsaTestingPeriodAdditionalTax') !== scheduleTwo['17d'] && scheduleTwoAmount('hsaTestingPeriodAdditionalTax') > 0)) {
+        scheduleOneNotes.push('Schedule 2 lines 17c and 17d: the amounts typed earlier are not used; Form 8889 lines 17b and 21 are figured from the HSA distributions and testing-period entries.');
+    }
     scheduleTwo['17e'] = form8853PartII ? form8853PartII.lines['9b'] : 0;
     scheduleTwo['17f'] = form8853PartII ? form8853PartII.lines['13b'] : 0;
     scheduleTwo['17g'] = scheduleTwoAmount('fractionalInterestContributionRecapture');
@@ -3191,7 +3367,9 @@ function computeReturn(state, opts) {
     const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
     const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
     const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
-    const form1040Notes = [];
+    const form1040Notes = [...form8962TypedNotes];
+    form5329.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse, Form 5329: ' : 'Taxpayer, Form 5329: ') : 'Form 5329: ') + n)));
+    form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
     if (overpaymentLine36Typed > overpaymentLine36) {
         form1040Notes.push(overpaymentLine34 > 0
             ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
@@ -3300,6 +3478,10 @@ function computeReturn(state, opts) {
         },
         scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
         form8839,
+        form8962: form8962 || undefined,
+        form8606: form8606.length > 0 ? form8606 : undefined,
+        form5329: form5329.some(f => f.total > 0 || f.notes.length > 0) ? form5329 : undefined,
+        form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
         form3903,
         excessElectiveDeferrals: excessDeferrals.results,
         form8853PartI,
@@ -5064,10 +5246,13 @@ export function buildCalculationBlocks(state, summary) {
             ], { value: ot.amt, expandIntermediate: true }));
         }
         if (ot.earlyDistributionPenaltyTax > 0) {
-            otherTaxNodes.push(opNode('line-early-dist-tax', 'Form 5329 Early Distribution Penalty', 'mul', [
-                inputNode('early-dist-amt', 'section-federal-other-income', 'Early 1099-R Distribution', ot.earlyDist1099RTotal ?? 0),
-                constNode('early-dist-rate', '10% Penalty Rate', 0.10, 'percent')
-            ], { value: ot.earlyDistributionPenaltyTax, expandIntermediate: true }));
+            // Only code 1 with no exception is a plain 10% of the early distributions; otherwise the Form 5329 total.
+            otherTaxNodes.push(ot.earlyDistributionPenaltyTax === Math.round((ot.earlyDist1099RTotal ?? 0) * 0.10 * 100) / 100
+                ? opNode('line-early-dist-tax', 'Form 5329 Early Distribution Penalty', 'mul', [
+                    inputNode('early-dist-amt', 'section-federal-other-income', 'Early 1099-R Distribution', ot.earlyDist1099RTotal ?? 0),
+                    constNode('early-dist-rate', '10% Penalty Rate', 0.10, 'percent')
+                ], { value: ot.earlyDistributionPenaltyTax, expandIntermediate: true })
+                : inputNode('line-early-dist-tax', 'section-federal-other-income', 'Form 5329 additional taxes', ot.earlyDistributionPenaltyTax, { exact: true }));
         }
         if (unreportedTipsFica > 0) {
             otherTaxNodes.push(opNode('line-unreported-tips-tax', 'Form 4137 Unreported Tips FICA', 'mul', [

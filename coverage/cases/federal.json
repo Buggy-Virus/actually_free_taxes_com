@@ -23601,6 +23601,1503 @@
         "dependentsCalc.hohQualifyingPerson": true,
         "dependentsCalc.ctcChildren": 1
       }
+    },
+    {
+      "id": "FED.2024.form8962_annual_repayment_limited",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2024.pdf",
+      "sourceNote": "2024 Form 8962 and instructions (read 2026-12-18). Single, family size 1, AGI 40,000 = household income (line 3). Table 1-1 (2023 poverty lines) 14,580: Worksheet 2 40,000 / 14,580 = 2.7434, line 5 = 274. Table 2: 274 -> 0.0496. Line 8a 40,000 x 0.0496 = 1,984. Full year, same premium 500 and SLCSP 600 every month: line 10 Yes, line 11 (a) 6,000, (b) 7,200, (c) 1,984, (d) 5,216, (e) 5,216, (f) 5,400 (450 a month). Line 24 5,216, 25 5,400, 27 184; Table 5 single, at least 200 but less than 300: 950; line 29 184 (Schedule 2 line 1a).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a",
+        "FED.input_docs.1095_a",
+        "FED.sch3.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 500,
+              "secondLowestCostSilverPlanPremiumMonth1": 600,
+              "advancePremiumTaxCreditMonth1": 450,
+              "enrollmentPremiumMonth2": 500,
+              "secondLowestCostSilverPlanPremiumMonth2": 600,
+              "advancePremiumTaxCreditMonth2": 450,
+              "enrollmentPremiumMonth3": 500,
+              "secondLowestCostSilverPlanPremiumMonth3": 600,
+              "advancePremiumTaxCreditMonth3": 450,
+              "enrollmentPremiumMonth4": 500,
+              "secondLowestCostSilverPlanPremiumMonth4": 600,
+              "advancePremiumTaxCreditMonth4": 450,
+              "enrollmentPremiumMonth5": 500,
+              "secondLowestCostSilverPlanPremiumMonth5": 600,
+              "advancePremiumTaxCreditMonth5": 450,
+              "enrollmentPremiumMonth6": 500,
+              "secondLowestCostSilverPlanPremiumMonth6": 600,
+              "advancePremiumTaxCreditMonth6": 450,
+              "enrollmentPremiumMonth7": 500,
+              "secondLowestCostSilverPlanPremiumMonth7": 600,
+              "advancePremiumTaxCreditMonth7": 450,
+              "enrollmentPremiumMonth8": 500,
+              "secondLowestCostSilverPlanPremiumMonth8": 600,
+              "advancePremiumTaxCreditMonth8": 450,
+              "enrollmentPremiumMonth9": 500,
+              "secondLowestCostSilverPlanPremiumMonth9": 600,
+              "advancePremiumTaxCreditMonth9": 450,
+              "enrollmentPremiumMonth10": 500,
+              "secondLowestCostSilverPlanPremiumMonth10": 600,
+              "advancePremiumTaxCreditMonth10": 450,
+              "enrollmentPremiumMonth11": 500,
+              "secondLowestCostSilverPlanPremiumMonth11": 600,
+              "advancePremiumTaxCreditMonth11": 450,
+              "enrollmentPremiumMonth12": 500,
+              "secondLowestCostSilverPlanPremiumMonth12": 600,
+              "advancePremiumTaxCreditMonth12": 450,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 1,
+        "form8962.lines.4": 14580,
+        "form8962.lines.5": 274,
+        "form8962.lines.8a": 1984,
+        "form8962.lines.11e": 5216,
+        "form8962.lines.11f": 5400,
+        "form8962.lines.27": 184,
+        "form8962.lines.28": 950,
+        "form8962.lines.29": 184,
+        "form8962.usedAnnualCalculation": true,
+        "otherTaxesCalc.scheduleTwo.1a": 184,
+        "creditsCalc.schedule3.9": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8962_part4_allocation_joe_and_alice",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
+      "sourceNote": "2025 Form 8962 instructions (read 2026-12-18), Allocation Situation 4, Example 1: Joe's household income 77,672 is 380% of the poverty line for a family of two (Joe and Chris; 77,672 / 20,440 = 3.80), applicable figure 0.0800, contribution 6,214; 80% of the policy (premiums 13,000, SLCSP 12,000, APTC 6,345) is Joe's: SLCSP 9,600, APTC 5,076. The example figures the credit for the year (9,600 - 6,214 = 3,386); the form itself uses lines 12-23 when Part IV is completed ('If you complete Part IV, check No on line 10'), so by hand: 8b = 6,214 / 12 = 518; each month SLCSP 1,000 x 0.80 = 800, premium 1,083.33 x 0.80 = 867, APTC 528.75 x 0.80 = 423; (d) 800 - 518 = 282, (e) 282; line 24 = 12 x 282 = 3,384, line 25 = 12 x 423 = 5,076, line 27 = 1,692; head of household is 'any other filing status' in Table 5, 300-399: 3,250; line 29 = 1,692.",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 77672
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Chris",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth1": 1000,
+              "advancePremiumTaxCreditMonth1": 528.75,
+              "enrollmentPremiumMonth2": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth2": 1000,
+              "advancePremiumTaxCreditMonth2": 528.75,
+              "enrollmentPremiumMonth3": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth3": 1000,
+              "advancePremiumTaxCreditMonth3": 528.75,
+              "enrollmentPremiumMonth4": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth4": 1000,
+              "advancePremiumTaxCreditMonth4": 528.75,
+              "enrollmentPremiumMonth5": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth5": 1000,
+              "advancePremiumTaxCreditMonth5": 528.75,
+              "enrollmentPremiumMonth6": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth6": 1000,
+              "advancePremiumTaxCreditMonth6": 528.75,
+              "enrollmentPremiumMonth7": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth7": 1000,
+              "advancePremiumTaxCreditMonth7": 528.75,
+              "enrollmentPremiumMonth8": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth8": 1000,
+              "advancePremiumTaxCreditMonth8": 528.75,
+              "enrollmentPremiumMonth9": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth9": 1000,
+              "advancePremiumTaxCreditMonth9": 528.75,
+              "enrollmentPremiumMonth10": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth10": 1000,
+              "advancePremiumTaxCreditMonth10": 528.75,
+              "enrollmentPremiumMonth11": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth11": 1000,
+              "advancePremiumTaxCreditMonth11": 528.75,
+              "enrollmentPremiumMonth12": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth12": 1000,
+              "advancePremiumTaxCreditMonth12": 528.75,
+              "policyState": "TX",
+              "allocationSituation": "other_shared_policy",
+              "allocationShareOfPolicy": 0.8,
+              "allocationStartMonth": 1,
+              "allocationStopMonth": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 2,
+        "form8962.lines.3": 77672,
+        "form8962.lines.5": 380,
+        "form8962.lines.8a": 6214,
+        "form8962.lines.8b": 518,
+        "form8962.months.0.secondLowestCostSilverPlanPremium": 800,
+        "form8962.months.0.premiumTaxCreditAllowed": 282,
+        "form8962.lines.24": 3384,
+        "form8962.lines.25": 5076,
+        "form8962.lines.27": 1692,
+        "form8962.lines.28": 3250,
+        "form8962.lines.29": 1692,
+        "form8962.usedAnnualCalculation": false,
+        "otherTaxesCalc.scheduleTwo.1a": 1692
+      }
+    },
+    {
+      "id": "FED.2025.form8962_alaska_family_of_four_part_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
+      "sourceNote": "2025 Form 8962 instructions (read 2026-12-18). Married filing jointly, two dependent children, Alaska: family size 4, Table 1-2 39,000. Line 2a AGI 60,000, line 2b dependents' modified AGI 5,000, line 3 65,000; 65,000 / 39,000 = 1.666, line 5 166, Table 2 0.0064; 8a 65,000 x 0.0064 = 416, 8b 416 / 12 = 34.67 -> 35. Coverage March-December (fewer than 12 months: line 10 No): premium 1,500, SLCSP 1,400, APTC 1,300 a month; (d) 1,400 - 35 = 1,365, (e) 1,365; line 24 13,650, line 25 13,000, line 26 650 (Schedule 3 line 9).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.sch3.9",
+        "FED.input_docs.1095_a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AK",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Chris",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Pat",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "premiumTaxCreditFacts": {
+            "dependentsModifiedAgi": 5000
+          },
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth3": 1500,
+              "secondLowestCostSilverPlanPremiumMonth3": 1400,
+              "advancePremiumTaxCreditMonth3": 1300,
+              "enrollmentPremiumMonth4": 1500,
+              "secondLowestCostSilverPlanPremiumMonth4": 1400,
+              "advancePremiumTaxCreditMonth4": 1300,
+              "enrollmentPremiumMonth5": 1500,
+              "secondLowestCostSilverPlanPremiumMonth5": 1400,
+              "advancePremiumTaxCreditMonth5": 1300,
+              "enrollmentPremiumMonth6": 1500,
+              "secondLowestCostSilverPlanPremiumMonth6": 1400,
+              "advancePremiumTaxCreditMonth6": 1300,
+              "enrollmentPremiumMonth7": 1500,
+              "secondLowestCostSilverPlanPremiumMonth7": 1400,
+              "advancePremiumTaxCreditMonth7": 1300,
+              "enrollmentPremiumMonth8": 1500,
+              "secondLowestCostSilverPlanPremiumMonth8": 1400,
+              "advancePremiumTaxCreditMonth8": 1300,
+              "enrollmentPremiumMonth9": 1500,
+              "secondLowestCostSilverPlanPremiumMonth9": 1400,
+              "advancePremiumTaxCreditMonth9": 1300,
+              "enrollmentPremiumMonth10": 1500,
+              "secondLowestCostSilverPlanPremiumMonth10": 1400,
+              "advancePremiumTaxCreditMonth10": 1300,
+              "enrollmentPremiumMonth11": 1500,
+              "secondLowestCostSilverPlanPremiumMonth11": 1400,
+              "advancePremiumTaxCreditMonth11": 1300,
+              "enrollmentPremiumMonth12": 1500,
+              "secondLowestCostSilverPlanPremiumMonth12": 1400,
+              "advancePremiumTaxCreditMonth12": 1300,
+              "policyState": "AK"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 4,
+        "form8962.lines.3": 65000,
+        "form8962.lines.4": 39000,
+        "form8962.lines.5": 166,
+        "form8962.lines.8b": 35,
+        "form8962.lines.24": 13650,
+        "form8962.lines.25": 13000,
+        "form8962.lines.26": 650,
+        "creditsCalc.schedule3.9": 650,
+        "otherTaxesCalc.scheduleTwo.1a": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8962_married_filing_separately_no_exception",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
+      "sourceNote": "2025 Form 8962 instructions (read 2026-12-18), Married filing separately: not an applicable taxpayer without Exception 2; complete lines 1-5, only column (f), line 24 -0-, lines 25 and 27 the advance payments, then line 28. Family size 1, household income 30,000 / 15,060 = 1.992, line 5 199. APTC 300 x 12 = 3,600 (lines 25, 27); Table 5 'any other filing status', less than 200: 750; line 29 750 (Schedule 2 line 1a).",
+      "covers": [
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 700,
+              "secondLowestCostSilverPlanPremiumMonth1": 650,
+              "advancePremiumTaxCreditMonth1": 300,
+              "enrollmentPremiumMonth2": 700,
+              "secondLowestCostSilverPlanPremiumMonth2": 650,
+              "advancePremiumTaxCreditMonth2": 300,
+              "enrollmentPremiumMonth3": 700,
+              "secondLowestCostSilverPlanPremiumMonth3": 650,
+              "advancePremiumTaxCreditMonth3": 300,
+              "enrollmentPremiumMonth4": 700,
+              "secondLowestCostSilverPlanPremiumMonth4": 650,
+              "advancePremiumTaxCreditMonth4": 300,
+              "enrollmentPremiumMonth5": 700,
+              "secondLowestCostSilverPlanPremiumMonth5": 650,
+              "advancePremiumTaxCreditMonth5": 300,
+              "enrollmentPremiumMonth6": 700,
+              "secondLowestCostSilverPlanPremiumMonth6": 650,
+              "advancePremiumTaxCreditMonth6": 300,
+              "enrollmentPremiumMonth7": 700,
+              "secondLowestCostSilverPlanPremiumMonth7": 650,
+              "advancePremiumTaxCreditMonth7": 300,
+              "enrollmentPremiumMonth8": 700,
+              "secondLowestCostSilverPlanPremiumMonth8": 650,
+              "advancePremiumTaxCreditMonth8": 300,
+              "enrollmentPremiumMonth9": 700,
+              "secondLowestCostSilverPlanPremiumMonth9": 650,
+              "advancePremiumTaxCreditMonth9": 300,
+              "enrollmentPremiumMonth10": 700,
+              "secondLowestCostSilverPlanPremiumMonth10": 650,
+              "advancePremiumTaxCreditMonth10": 300,
+              "enrollmentPremiumMonth11": 700,
+              "secondLowestCostSilverPlanPremiumMonth11": 650,
+              "advancePremiumTaxCreditMonth11": 300,
+              "enrollmentPremiumMonth12": 700,
+              "secondLowestCostSilverPlanPremiumMonth12": 650,
+              "advancePremiumTaxCreditMonth12": 300,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.5": 199,
+        "form8962.allowedCredit": false,
+        "form8962.lines.24": 0,
+        "form8962.lines.25": 3600,
+        "form8962.lines.27": 3600,
+        "form8962.lines.28": 750,
+        "form8962.lines.29": 750,
+        "otherTaxesCalc.scheduleTwo.1a": 750,
+        "creditsCalc.schedule3.9": 0
+      }
+    },
+    {
+      "id": "FED.2026.form8962_part4_allocation_joe_and_alice",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i8962--dft.pdf",
+      "sourceNote": "2026 Form 8962 instructions, draft of October 20, 2026 (read 2026-12-18), Allocation Situation 4, Example 1: household income 71,910 is 340% of the poverty line for two (Table 1-1, 2025 poverty lines, 21,150), applicable figure 0.0996, contribution 7,162 (71,910 x 0.0996); Joe's 80% share of SLCSP 12,000 is 9,600. Monthly by hand (Part IV completed): 8b = 7,162 / 12 = 597; SLCSP 800, (d) 203, (e) 203 a month, line 24 2,436; APTC 4,959 / 12 = 413.25 x 0.80 = 330.60 -> 331 a month, line 25 3,972; line 27 1,536 to Schedule 2 line 1a (no repayment limit for 2026, P.L. 119-21 section 71305; lines 28-29 reserved).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 71910
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Chris",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth1": 1000,
+              "advancePremiumTaxCreditMonth1": 413.25,
+              "enrollmentPremiumMonth2": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth2": 1000,
+              "advancePremiumTaxCreditMonth2": 413.25,
+              "enrollmentPremiumMonth3": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth3": 1000,
+              "advancePremiumTaxCreditMonth3": 413.25,
+              "enrollmentPremiumMonth4": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth4": 1000,
+              "advancePremiumTaxCreditMonth4": 413.25,
+              "enrollmentPremiumMonth5": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth5": 1000,
+              "advancePremiumTaxCreditMonth5": 413.25,
+              "enrollmentPremiumMonth6": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth6": 1000,
+              "advancePremiumTaxCreditMonth6": 413.25,
+              "enrollmentPremiumMonth7": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth7": 1000,
+              "advancePremiumTaxCreditMonth7": 413.25,
+              "enrollmentPremiumMonth8": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth8": 1000,
+              "advancePremiumTaxCreditMonth8": 413.25,
+              "enrollmentPremiumMonth9": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth9": 1000,
+              "advancePremiumTaxCreditMonth9": 413.25,
+              "enrollmentPremiumMonth10": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth10": 1000,
+              "advancePremiumTaxCreditMonth10": 413.25,
+              "enrollmentPremiumMonth11": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth11": 1000,
+              "advancePremiumTaxCreditMonth11": 413.25,
+              "enrollmentPremiumMonth12": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth12": 1000,
+              "advancePremiumTaxCreditMonth12": 413.25,
+              "policyState": "TX",
+              "allocationSituation": "other_shared_policy",
+              "allocationShareOfPolicy": 0.8
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 2,
+        "form8962.lines.4": 21150,
+        "form8962.lines.5": 340,
+        "form8962.lines.8a": 7162,
+        "form8962.lines.8b": 597,
+        "form8962.lines.24": 2436,
+        "form8962.lines.25": 3972,
+        "form8962.lines.27": 1536,
+        "otherTaxesCalc.scheduleTwo.1a": 1536
+      }
+    },
+    {
+      "id": "FED.2026.form8962_over_400_percent_repays_all",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8962--dft.pdf",
+      "sourceNote": "2026 Form 8962 (final form) and draft instructions of October 20, 2026 (read 2026-12-18): Worksheet 2, 70,000 is more than 4 x 15,650 = 62,600, line 5 401; line 6 Yes, not eligible; lines 24 -0-, 25 and 27 the advance payments 200 x 12 = 2,400, to Schedule 2 line 1a in full.",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 600,
+              "secondLowestCostSilverPlanPremiumMonth1": 550,
+              "advancePremiumTaxCreditMonth1": 200,
+              "enrollmentPremiumMonth2": 600,
+              "secondLowestCostSilverPlanPremiumMonth2": 550,
+              "advancePremiumTaxCreditMonth2": 200,
+              "enrollmentPremiumMonth3": 600,
+              "secondLowestCostSilverPlanPremiumMonth3": 550,
+              "advancePremiumTaxCreditMonth3": 200,
+              "enrollmentPremiumMonth4": 600,
+              "secondLowestCostSilverPlanPremiumMonth4": 550,
+              "advancePremiumTaxCreditMonth4": 200,
+              "enrollmentPremiumMonth5": 600,
+              "secondLowestCostSilverPlanPremiumMonth5": 550,
+              "advancePremiumTaxCreditMonth5": 200,
+              "enrollmentPremiumMonth6": 600,
+              "secondLowestCostSilverPlanPremiumMonth6": 550,
+              "advancePremiumTaxCreditMonth6": 200,
+              "enrollmentPremiumMonth7": 600,
+              "secondLowestCostSilverPlanPremiumMonth7": 550,
+              "advancePremiumTaxCreditMonth7": 200,
+              "enrollmentPremiumMonth8": 600,
+              "secondLowestCostSilverPlanPremiumMonth8": 550,
+              "advancePremiumTaxCreditMonth8": 200,
+              "enrollmentPremiumMonth9": 600,
+              "secondLowestCostSilverPlanPremiumMonth9": 550,
+              "advancePremiumTaxCreditMonth9": 200,
+              "enrollmentPremiumMonth10": 600,
+              "secondLowestCostSilverPlanPremiumMonth10": 550,
+              "advancePremiumTaxCreditMonth10": 200,
+              "enrollmentPremiumMonth11": 600,
+              "secondLowestCostSilverPlanPremiumMonth11": 550,
+              "advancePremiumTaxCreditMonth11": 200,
+              "enrollmentPremiumMonth12": 600,
+              "secondLowestCostSilverPlanPremiumMonth12": 550,
+              "advancePremiumTaxCreditMonth12": 200,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.5": 401,
+        "form8962.lines.6": 1,
+        "form8962.lines.24": 0,
+        "form8962.lines.25": 2400,
+        "form8962.lines.27": 2400,
+        "otherTaxesCalc.scheduleTwo.1a": 2400
+      }
+    },
+    {
+      "id": "FED.2026.form8962_annual_net_credit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8962--dft.pdf",
+      "sourceNote": "2026 draft Form 8962 instructions of October 20, 2026 (read 2026-12-18) and Rev. Proc. 2025-25 section 4.01: single, 30,000 / 15,650 = 1.916, line 5 191; Table 2 191 -> 0.0617; 8a 30,000 x 0.0617 = 1,851. Full year, premium 400, SLCSP 550, APTC 380: line 11 (a) 4,800, (b) 6,600, (d) 4,749, (e) 4,749, (f) 4,560; line 26 189 (Schedule 3 line 9).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.sch3.9",
+        "FED.input_docs.1095_a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 400,
+              "secondLowestCostSilverPlanPremiumMonth1": 550,
+              "advancePremiumTaxCreditMonth1": 380,
+              "enrollmentPremiumMonth2": 400,
+              "secondLowestCostSilverPlanPremiumMonth2": 550,
+              "advancePremiumTaxCreditMonth2": 380,
+              "enrollmentPremiumMonth3": 400,
+              "secondLowestCostSilverPlanPremiumMonth3": 550,
+              "advancePremiumTaxCreditMonth3": 380,
+              "enrollmentPremiumMonth4": 400,
+              "secondLowestCostSilverPlanPremiumMonth4": 550,
+              "advancePremiumTaxCreditMonth4": 380,
+              "enrollmentPremiumMonth5": 400,
+              "secondLowestCostSilverPlanPremiumMonth5": 550,
+              "advancePremiumTaxCreditMonth5": 380,
+              "enrollmentPremiumMonth6": 400,
+              "secondLowestCostSilverPlanPremiumMonth6": 550,
+              "advancePremiumTaxCreditMonth6": 380,
+              "enrollmentPremiumMonth7": 400,
+              "secondLowestCostSilverPlanPremiumMonth7": 550,
+              "advancePremiumTaxCreditMonth7": 380,
+              "enrollmentPremiumMonth8": 400,
+              "secondLowestCostSilverPlanPremiumMonth8": 550,
+              "advancePremiumTaxCreditMonth8": 380,
+              "enrollmentPremiumMonth9": 400,
+              "secondLowestCostSilverPlanPremiumMonth9": 550,
+              "advancePremiumTaxCreditMonth9": 380,
+              "enrollmentPremiumMonth10": 400,
+              "secondLowestCostSilverPlanPremiumMonth10": 550,
+              "advancePremiumTaxCreditMonth10": 380,
+              "enrollmentPremiumMonth11": 400,
+              "secondLowestCostSilverPlanPremiumMonth11": 550,
+              "advancePremiumTaxCreditMonth11": 380,
+              "enrollmentPremiumMonth12": 400,
+              "secondLowestCostSilverPlanPremiumMonth12": 550,
+              "advancePremiumTaxCreditMonth12": 380,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.5": 191,
+        "form8962.lines.6": 0,
+        "form8962.lines.8a": 1851,
+        "form8962.lines.11d": 4749,
+        "form8962.lines.11e": 4749,
+        "form8962.lines.11f": 4560,
+        "form8962.lines.26": 189,
+        "creditsCalc.schedule3.9": 189
+      }
+    },
+    {
+      "id": "FED.2025.form8889_part2_taxable_distribution_20_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2025.pdf",
+      "sourceNote": "2025 Form 8889 and instructions (read 2026-12-18), Part II: Form 1099-SA box 1 5,000 (code 1), qualified medical expenses 3,000: line 14c 5,000, line 16 2,000 (Schedule 1 line 8f); age 40, no exception: line 17b 20% x 2,000 = 400 (Schedule 2 line 17c). AGI 50,000 + 2,000 = 52,000.",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17c",
+        "FED.input_docs.1099_sa_5498_sa"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-04-04"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "distributionCode": "1",
+              "distributions": 5000,
+              "qualifiedMedicalExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.16": 2000,
+        "form8889PartsIIAndIII.0.lines.17b": 400,
+        "schedule1Lines.8f": 2000,
+        "otherTaxesCalc.scheduleTwo.17c": 400,
+        "agiCalc.result": 52000
+      }
+    },
+    {
+      "id": "FED.2024.form8889_part2_after_age_65_no_additional_tax",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2024.pdf",
+      "sourceNote": "2024 Form 8889 instructions (read 2026-12-18), Lines 17a and 17b: the additional 20% tax does not apply to distributions made after the account beneficiary turns 65. Born 1958-03-01, 65 before 2024 began: distribution 2,000 not used for medical expenses, line 16 2,000 (Schedule 1 line 8f), line 17a checked, line 17b 0.",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17c",
+        "FED.input_docs.1099_sa_5498_sa"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "distributionCode": "1",
+              "distributions": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.16": 2000,
+        "form8889PartsIIAndIII.0.lines.17a": 1,
+        "form8889PartsIIAndIII.0.lines.17b": 0,
+        "schedule1Lines.8f": 2000,
+        "otherTaxesCalc.scheduleTwo.17c": 0
+      }
+    },
+    {
+      "id": "FED.2026.form8889_part2_spouse_excess_withdrawn",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8889--dft.pdf",
+      "sourceNote": "2026 Form 8889 (final form) and draft instructions (read 2026-12-18), one Part II for each spouse with an HSA: spouse's Form 1099-SA box 1 3,000, of which 500 is an excess contribution with its earnings withdrawn by the due date (line 14b), medical expenses 1,000: line 14c 2,500, line 16 1,500, line 17b 300 (Schedule 2 line 17c, 2026 line 13c).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch2.17c",
+        "FED.input_docs.1099_sa_5498_sa"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1982-02-20"
+        },
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "distributionCode": "1",
+              "distributions": 3000,
+              "rolledOverOrExcessWithdrawn": 500,
+              "qualifiedMedicalExpenses": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.14c": 2500,
+        "form8889PartsIIAndIII.0.lines.16": 1500,
+        "form8889PartsIIAndIII.0.lines.17b": 300,
+        "otherTaxesCalc.scheduleTwo.17c": 300,
+        "schedule1Lines.8f": 1500
+      }
+    },
+    {
+      "id": "FED.2026.form8889_part3_pub969_last_month_rule_example_1",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "rounding": "cent",
+      "sourceNote": "Pub. 969 for 2025 returns (read 2026-12-18), Last-month rule, Example 1: age 53, eligible December 1, 2025 with family coverage, contributed 8,550; not eligible in June 2026. Worksheet: December 8,550, total 8,550 / 12 = 712.50; include 7,837.50 in 2026 income (Form 8889 line 18, Schedule 1 line 8f) and the 10% additional tax 783.75 (line 21, Schedule 2 line 17d, 2026 line 13d).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1972-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "familyMonths": 5,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 8550,
+              "lastMonthRulePriorYearFamilyMonths": 1,
+              "lastMonthRulePriorYearSelfOnlyMonths": 0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 7837.5,
+        "form8889PartsIIAndIII.0.lines.20": 7837.5,
+        "form8889PartsIIAndIII.0.lines.21": 783.75,
+        "schedule1Lines.8f": 7837.5,
+        "otherTaxesCalc.scheduleTwo.17d": 783.75
+      }
+    },
+    {
+      "id": "FED.2026.form8889_part3_pub969_last_month_rule_example_2",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "rounding": "cent",
+      "sourceNote": "Pub. 969 for 2025 returns (read 2026-12-18), Last-month rule, Example 2: age 39, self-only coverage January-October 2025 (4,300 a month) and family from November (8,550), contributed 8,550; not eligible in March 2026. Total 60,100 / 12 = 5,008.33; line 18 8,550 - 5,008.33 = 3,541.67; line 21 10% = 354.17.",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1986-08-08"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "familyMonths": 2,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 8550,
+              "lastMonthRulePriorYearSelfOnlyMonths": 10,
+              "lastMonthRulePriorYearFamilyMonths": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 3541.67,
+        "form8889PartsIIAndIII.0.lines.21": 354.17,
+        "otherTaxesCalc.scheduleTwo.17d": 354.17
+      }
+    },
+    {
+      "id": "FED.2024.form8889_part3_last_month_rule_and_funding_distribution",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2024.pdf",
+      "rounding": "cent",
+      "sourceNote": "2024 Form 8889 instructions (read 2026-12-18), Part III; 2023 limits from the 2023 instructions (irs-prior/i8889--2023.pdf: self-only 3,850, family 7,750). Age 40, eligible only from December 1, 2023 (family), contributed 7,750 for 2023; not eligible in 2024: refigured 7,750 / 12 = 645.83, line 18 7,104.17. A 1,000 qualified HSA funding distribution whose testing period failed: line 19 1,000. Line 20 8,104.17 (Schedule 1 line 8f), line 21 810.42 (Schedule 2 line 17d).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 45000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "selfOnlyMonths": 0,
+              "familyMonths": 0,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 7750,
+              "lastMonthRulePriorYearFamilyMonths": 1,
+              "fundingDistributionTestingPeriodFailed": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 7104.17,
+        "form8889PartsIIAndIII.0.lines.20": 8104.17,
+        "form8889PartsIIAndIII.0.lines.21": 810.42,
+        "schedule1Lines.8f": 8104.17,
+        "otherTaxesCalc.scheduleTwo.17d": 810.42
+      }
+    },
+    {
+      "id": "FED.2025.form8889_part3_last_month_rule_self_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2025.pdf",
+      "rounding": "cent",
+      "sourceNote": "2025 Form 8889 instructions (read 2026-12-18), Part III line 18 with the 2024 Line 3 limit (self-only 4,150): age 30, eligible from December 1, 2024 with self-only coverage, contributed 4,150 for 2024 under the last-month rule; not eligible in 2025: refigured 4,150 / 12 = 345.83; line 18 3,804.17 (Schedule 1 line 8f), line 21 10% = 380.42 (Schedule 2 line 17d).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1995-09-09"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "selfOnlyMonths": 0,
+              "familyMonths": 0,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 4150,
+              "lastMonthRulePriorYearSelfOnlyMonths": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 3804.17,
+        "form8889PartsIIAndIII.0.lines.21": 380.42,
+        "schedule1Lines.8f": 3804.17,
+        "otherTaxesCalc.scheduleTwo.17d": 380.42,
+        "agiCalc.result": 53804.17
+      }
+    },
+    {
+      "id": "FED.2024.form8606_worksheet_1_1_rose_green",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p590b--2024.pdf",
+      "sourceNote": "Pub. 590-B (2024) Worksheet 1-1 and the illustrated Form 8606 for Rose Green (read 2026-12-18): basis 300, a 2024 contribution of 2,000 that may be partly nondeductible, 5,000 converted to a Roth IRA, year-end value 20,000. Worksheet 1-1: line 7 0.092, line 8 460, lines 9 and 10 4,540, line 11 0. Form 8606: line 1 500 (the publication assumes it; here the IRA deduction worksheet gives it: single, covered by a plan, wages 80,320 so that modified AGI with the 4,540 is 84,860, deduction 1,500), line 3 800, line 5 800, line 13 460, line 14 340, line 16 5,000, line 17 460, line 18 4,540 (Form 1040 line 4b).",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b",
+        "FED.sch1.20"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 80320,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 2000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalBasisBeforeThisYear": 300,
+              "traditionalIraValueAtYearEnd": 20000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA trustee",
+              "grossDistribution": 5000,
+              "amount": 5000,
+              "taxableNotDetermined": true,
+              "distributionCode": "2",
+              "iraSepSimple": true,
+              "convertedToRoth": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.worksheet11.8": 460,
+        "form8606.0.worksheet11.9": 4540,
+        "form8606.0.lines.1": 500,
+        "form8606.0.lines.3": 800,
+        "form8606.0.lines.5": 800,
+        "form8606.0.lines.13": 460,
+        "form8606.0.lines.14": 340,
+        "form8606.0.lines.16": 5000,
+        "form8606.0.lines.17": 460,
+        "form8606.0.lines.18": 4540,
+        "form8606.0.lines.15c": 0,
+        "schedule1Adjustments.ira.deduction": 1500,
+        "incomeLines.4b": 4540,
+        "agiCalc.result": 83360
+      }
+    },
+    {
+      "id": "FED.2025.form8606_worksheet_1_1_rose_green",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p590b.pdf",
+      "sourceNote": "Pub. 590-B (2025) Worksheet 1-1 and the illustrated Form 8606 for Rose Green (read 2026-12-18): basis 300, a 2025 contribution of 2,000 that may be partly nondeductible, 5,000 converted to a Roth IRA, year-end value 20,000. Worksheet 1-1: line 7 0.092, line 8 460, lines 9 and 10 4,540, line 11 0. Form 8606: line 1 500 (the publication assumes it; here the IRA deduction worksheet gives it: single, covered by a plan, wages 82,320 so that modified AGI with the 4,540 is 86,860, deduction 1,500), line 3 800, line 5 800, line 13 460, line 14 340, line 16 5,000, line 17 460, line 18 4,540 (Form 1040 line 4b).",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b",
+        "FED.sch1.20"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 82320,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 2000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalBasisBeforeThisYear": 300,
+              "traditionalIraValueAtYearEnd": 20000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA trustee",
+              "grossDistribution": 5000,
+              "amount": 5000,
+              "taxableNotDetermined": true,
+              "distributionCode": "2",
+              "iraSepSimple": true,
+              "convertedToRoth": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.worksheet11.8": 460,
+        "form8606.0.worksheet11.9": 4540,
+        "form8606.0.lines.1": 500,
+        "form8606.0.lines.3": 800,
+        "form8606.0.lines.5": 800,
+        "form8606.0.lines.13": 460,
+        "form8606.0.lines.14": 340,
+        "form8606.0.lines.16": 5000,
+        "form8606.0.lines.17": 460,
+        "form8606.0.lines.18": 4540,
+        "form8606.0.lines.15c": 0,
+        "schedule1Adjustments.ira.deduction": 1500,
+        "incomeLines.4b": 4540,
+        "agiCalc.result": 85360
+      }
+    },
+    {
+      "id": "FED.2025.form8606_worksheet_1_1_step_4_mostly_deductible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p590b.pdf",
+      "sourceNote": "Pub. 590-B (2025) Worksheet 1-1 and steps 1-8 under Reporting your nontaxable distribution on Form 8606; 2025 Form 8606 lines 1-15c (read 2026-12-18). Single, age 60, covered, wages 73,000, contributed 6,000, no earlier basis, took 10,000, year-end value 50,000. Worksheet 1-1: line 3 6,000, line 6 60,000, line 7 0.100, line 8 1,000, line 9 9,000, so modified AGI is 82,000: line 3 of Worksheet 1-2 7,000, reduced limit 8,000 x 7,000 / 10,000 = 5,600 deducted, 400 nondeductible. Step 4: Form 8606 line 5 400 is less than 1,000, so lines 6-15c: line 9 60,000, line 10 0.007, line 12 70, line 14 330, line 15c 9,930 (Form 1040 line 4b). AGI 73,000 + 9,930 - 5,600 = 77,330.",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1965-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 73000,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 6000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalIraValueAtYearEnd": 50000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA trustee",
+              "grossDistribution": 10000,
+              "amount": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.worksheet11.8": 1000,
+        "form8606.0.worksheet11.9": 9000,
+        "schedule1Adjustments.ira.modifiedAgi": 82000,
+        "schedule1Adjustments.ira.deduction": 5600,
+        "form8606.0.lines.1": 400,
+        "form8606.0.lines.5": 400,
+        "form8606.0.lines.9": 60000,
+        "form8606.0.lines.12": 70,
+        "form8606.0.lines.14": 330,
+        "form8606.0.lines.15c": 9930,
+        "incomeLines.4b": 9930,
+        "agiCalc.result": 77330
+      }
+    },
+    {
+      "id": "FED.2026.form8606_basis_distribution_and_conversion",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8606.pdf",
+      "sourceNote": "2026 Form 8606 (final, created 4/21/26) lines 1-18 and the 2026 draft instructions of Sep 21, 2026 (lines 2, 6, 7, 8, 16, 17), read 2026-12-18. Single, age 62, wages 30,000, basis 10,000 from the last Form 8606, no contribution this year; 20,000 taken from one IRA and 10,000 converted from another; year-end value 80,000. Line 9 110,000, line 10 10,000 / 110,000 = 0.091, line 11 910, line 12 1,820, line 13 2,730, line 14 7,270, line 15c 18,180, line 16 10,000, line 17 910, line 18 9,090; Form 1040 line 4b 27,270.",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1964-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "adjustments": {
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalBasisBeforeThisYear": 10000,
+              "traditionalIraValueAtYearEnd": 80000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA A",
+              "grossDistribution": 20000,
+              "amount": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA B",
+              "grossDistribution": 10000,
+              "amount": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true,
+              "convertedToRoth": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.lines.9": 110000,
+        "form8606.0.lines.11": 910,
+        "form8606.0.lines.12": 1820,
+        "form8606.0.lines.14": 7270,
+        "form8606.0.lines.15c": 18180,
+        "form8606.0.lines.17": 910,
+        "form8606.0.lines.18": 9090,
+        "incomeLines.4b": 27270,
+        "agiCalc.result": 57270
+      }
+    },
+    {
+      "id": "FED.2026.form8606_line_1_only_over_the_phaseout",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8606--dft.pdf",
+      "sourceNote": "2026 draft Form 8606 instructions of Sep 21, 2026, line 1 (the IRA Deduction Worksheet's nondeductible part) and the line 3 question (no distribution or conversion: line 3 goes on line 14), read 2026-12-18; 2026 single phase-out 81,000-91,000 for a person covered by a plan. Wages 95,000, covered, contributed 7,500: no deduction, line 1 7,500, line 14 7,500.",
+      "covers": [
+        "FED.f8606.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 95000,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 7500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.ira.deduction": 0,
+        "form8606.0.lines.1": 7500,
+        "form8606.0.lines.3": 7500,
+        "form8606.0.lines.14": 7500,
+        "incomeLines.4b": 0
+      }
+    },
+    {
+      "id": "FED.2024.form8606_part3_roth_distribution",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8606--2024.pdf",
+      "sourceNote": "2024 Form 8606 Part III and its instructions, lines 19-25c (read 2026-12-18). Age 40, wages 40,000, a 2024 Roth IRA contribution of 2,000, earlier Roth contributions 4,000 and earlier conversions 6,000 not withdrawn, a code J distribution of 15,000 with 2,000 of qualified first-time homebuyer expenses. Line 20 2,000, line 21 13,000, line 22 6,000, line 23 7,000, line 24 6,000, line 25c 1,000 (Form 1040 line 4b).",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 2000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "rothContributionBasisBeforeThisYear": 4000,
+              "rothConversionBasisBeforeThisYear": 6000,
+              "firstTimeHomebuyerExpenses": 2000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Roth IRA trustee",
+              "grossDistribution": 15000,
+              "amount": 0,
+              "taxableNotDetermined": true,
+              "distributionCode": "J",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.lines.19": 15000,
+        "form8606.0.lines.20": 2000,
+        "form8606.0.lines.22": 6000,
+        "form8606.0.lines.23": 7000,
+        "form8606.0.lines.24": 6000,
+        "form8606.0.lines.25c": 1000,
+        "incomeLines.4b": 1000,
+        "agiCalc.result": 41000
+      }
+    },
+    {
+      "id": "FED.2025.form5329_first_home_cap_and_simple_25_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i5329--2025.pdf",
+      "sourceNote": "2025 Form 5329 and instructions, Part I lines 1-4, exception 09 (IRA distributions for a first home, up to $10,000) and line 4 (25% for a SIMPLE IRA distribution, code S, in the first 2 years), read 2026-12-18. Age 40: a 20,000 IRA distribution (code 1) of which 12,000 went to a first home, and 4,000 from a SIMPLE IRA (code S). Line 1 24,000, line 2 10,000 (exception 09), line 3 14,000, line 4 10,000 x 10% + 4,000 x 25% = 2,000 (Schedule 2 line 8).",
+      "covers": [
+        "FED.f5329.early_distribution",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "grossDistribution": 20000,
+              "amount": 20000,
+              "distributionCode": "1",
+              "iraSepSimple": true,
+              "earlyDistributionExceptionNumber": "09",
+              "earlyDistributionExceptionAmount": 12000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "SIMPLE",
+              "grossDistribution": 4000,
+              "amount": 4000,
+              "distributionCode": "S",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form5329.0.lines.1": 24000,
+        "form5329.0.lines.2": 10000,
+        "form5329.0.lines.3": 14000,
+        "form5329.0.lines.4": 2000,
+        "otherTaxesCalc.scheduleTwo.8": 2000
+      }
+    },
+    {
+      "id": "FED.2024.form5329_separation_at_55_excess_ira_and_missed_rmd",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i5329--2024.pdf",
+      "sourceNote": "2024 Form 5329 and instructions, read 2026-12-18: Part I exception 01 (plan distribution after separation from service in or after the year of age 55; not IRAs), Part III lines 15-17 (limit the smaller of compensation and $7,000 under 50), Part IX lines 52a-55 (10% where the shortfall was corrected in the window, 25% otherwise). A 15,000 401(k) distribution (code 1), 8,000 under exception 01: line 3 7,000, line 4 700. Traditional IRA contributions 9,000 with wages 50,000: line 15 2,000, value 30,000, line 17 120. Line 52a 2,000 / 53a 0: 54a 200; 52b 10,000 / 53b 4,000: 54b 1,500; line 55 1,700. Schedule 2 line 8 2,520.",
+      "covers": [
+        "FED.f5329.early_distribution",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 9000
+            }
+          ]
+        },
+        "dependents": {
+          "form5329Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalIraValueAtYearEnd": 30000,
+              "requiredDistributionCorrectedInWindow": 2000,
+              "distributedCorrectedInWindow": 0,
+              "requiredDistributionOtherPlans": 10000,
+              "distributedOtherPlans": 4000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "grossDistribution": 15000,
+              "amount": 15000,
+              "distributionCode": "1",
+              "earlyDistributionExceptionNumber": "01",
+              "earlyDistributionExceptionAmount": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form5329.0.lines.3": 7000,
+        "form5329.0.lines.4": 700,
+        "form5329.0.lines.15": 2000,
+        "form5329.0.lines.17": 120,
+        "form5329.0.lines.54a": 200,
+        "form5329.0.lines.54b": 1500,
+        "form5329.0.lines.55": 1700,
+        "otherTaxesCalc.scheduleTwo.8": 2520
+      }
+    },
+    {
+      "id": "FED.2026.form5329_emergency_long_term_care_and_hsa_excess",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i5329.pdf",
+      "sourceNote": "2026 Form 5329 and instructions (final), exceptions 23 and 24 and Part VII; Notice 2024-55 (emergency: $1,000 a year) and Notices 2025-67 and 2026-33 (long-term care: the lesser of premiums, 10% of the vested balance and $2,600), read 2026-12-18. IRA code 1 3,000 with 1,500 claimed as an emergency: 1,000 allowed. 401(k) code 1 5,000 with 2,000 claimed for long-term care, premiums 1,800, balance 100,000: 1,800 allowed. Line 1 8,000, line 2 2,800, line 3 5,200, line 4 520 (2026 Schedule 2 line 5). HSA self-only, contributed 5,000 over the 4,400 limit, value 3,000: line 47 600, line 49 36 (2026 Schedule 2 line 18). Total 556.",
+      "covers": [
+        "FED.f5329.early_distribution",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "self",
+              "contributions": 5000
+            }
+          ]
+        },
+        "dependents": {
+          "form5329Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "hsaValueAtYearEnd": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "grossDistribution": 3000,
+              "amount": 3000,
+              "distributionCode": "1",
+              "iraSepSimple": true,
+              "earlyDistributionExceptionNumber": "23",
+              "earlyDistributionExceptionAmount": 1500
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "grossDistribution": 5000,
+              "amount": 5000,
+              "distributionCode": "1",
+              "earlyDistributionExceptionNumber": "24",
+              "earlyDistributionExceptionAmount": 2000,
+              "planBalanceAtDistribution": 100000,
+              "longTermCarePremiums": 1800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form5329.0.lines.2": 2800,
+        "form5329.0.lines.4": 520,
+        "form5329.0.lines.47": 600,
+        "form5329.0.lines.49": 36,
+        "form5329.0.scheduleTwoLine5For2026": 520,
+        "form5329.0.scheduleTwoLine18For2026": 36,
+        "otherTaxesCalc.scheduleTwo.8": 556
+      }
     }
   ]
 }

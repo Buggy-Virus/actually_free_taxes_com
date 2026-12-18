@@ -1016,11 +1016,11 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8889",
       "status": "partial",
       "engineAnchor": "export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form8889PartI {",
-      "gap": "Part I is figured per account holder for 2024-2026 (FED.sch1.13). Open (WP-F8): Part II distributions from Form 1099-SA (taxable distributions to Schedule 1 line 8f and the 20% additional tax on Schedule 2 line 17c), Part III income and 10% tax when the testing period is failed (last-month rule or funding distribution), excess employer contributions over line 8 reported as other income, and the 6% tax on excess contributions (Form 5329 Part VII). Line 2 above line 13 is shown as an excess but not taxed.",
+      "gap": "Part I is figured per account holder for 2024-2026 (FED.sch1.13). Parts II and III (src/form8889.ts) are figured per account holder from Forms 1099-SA and the testing-period facts: lines 14a-16 to Schedule 1 line 8f, the 20% tax with the death, disability and age-65 exceptions to Schedule 2 line 17c, line 18 refigured from last year's limits and months, line 19, and the 10% tax to line 17d. Open: excess employer contributions over line 8 not included on the W-2, to be reported as other income (no input); the 6% tax on excess contributions (Form 5329 Part VII, WP-F8); line 18 uses this year's marital status and does not split last year's family limit between spouses; the separate statement Forms 8889 of a beneficiary of more than one HSA are added into one Part II.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
-        "finding": "Form 8889 and instructions 2024, 2025, 2026 (draft instructions with the OBBBA eligibility changes of Notice 2026-5: bronze and catastrophic plans and direct primary care from 2026, which change who is eligible, not the arithmetic); Rev. Procs. 2023-23, 2024-25, 2025-19; Pub. 969 2024, 2025, 2026 draft."
+        "finding": "Form 8889 and instructions 2024 (irs-prior/i8889--2024.pdf), 2025 (irs-prior/i8889--2025.pdf; irs-pdf/i8889.pdf is still the 2025 edition), the final 2026 form (irs-pdf/f8889.pdf) and the 2026 draft instructions (irs-dft/i8889--dft.pdf), 2023 instructions for the 2023 limits (3,850 / 7,750), Pub. 969 for 2025 returns (Last-month rule Examples 1 and 2) and the 2025 Form 1099-SA instructions (box 3 codes 1-6), all read 2026-12-18. Parts II and III are the same in all three years; 2026 sends lines 17b and 21 to Schedule 2 lines 13c and 13d."
       },
       "engineFile": "src/adjustments.ts",
       "testAnchor": "FED.2025.hsa_pub969_medicare_age_65",
@@ -1033,10 +1033,17 @@
       "form": "f8962",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
-      "status": "passthrough",
-      "engineAnchor": "const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);",
-      "gap": "User types a net refundable PTC. No 1095-A inputs, household income/FPL percentage, applicable figure, SLCSP, monthly allocation or shared policy allocation. 2026: enhanced ARPA/IRA subsidies expired after 2025, so the 400% FPL limit returns.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm8962(input: Form8962Input): Form8962Result | null {",
+      "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); the self-employed health insurance deduction figured together with the credit (Pub. 974 iterative or Rev. Proc. 2014-41 simplified method; the deduction is taken as entered and a note says so); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup).",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
+        "finding": "Form 8962 and instructions 2024 (irs-prior/f8962--2024.pdf, i8962--2024.pdf), 2025 (irs-prior/f8962--2025.pdf, i8962--2025.pdf), the final 2026 form (irs-pdf/f8962.pdf) and the 2026 instructions as a draft of October 20, 2026 (irs-dft/i8962--dft.pdf), all read 2026-12-18; Rev. Proc. 2025-25 section 4.01 (2026 applicable percentage table); P.L. 119-21 sections 71302, 71304 and 71305 (govinfo.gov PLAW-119publ21). Tables 1-1 to 1-3 (poverty lines of the year before), Table 2 (applicable figure, every printed row matches straight lines between the band points rounded to four decimals), Table 5 (2024: 375/750, 950/1,900, 1,575/3,150; 2025: 375/750, 975/1,950, 1,625/3,250). 2026: 400% limit returns (line 6), repayment limit repealed (lines 28-29 reserved, line 27 to Schedule 2 line 1a), lawfully present alien exception below 100% ended, no credit for income-based special enrollment periods."
+      },
+      "engineFile": "src/form8962.ts",
+      "testAnchor": "FED.2025.form8962_part4_allocation_joe_and_alice",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8962.excess_aptc",
@@ -1045,9 +1052,17 @@
       "form": "f8962",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
-      "status": "not_modeled",
-      "gap": "Net PTC input cannot be negative, so filers who received more APTC than allowed owe nothing in the engine. Repayment caps (2024/2025) and their repeal for 2026 under OBBBA are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 27-29: excess advance payments, Table 5 repayment limit by line 5 band (single or any other filing status, none at 400 or more) for 2024 and 2025, married filing separately limited separately; 2026 repays the full excess (line 27 to Schedule 2 line 1a). The excess itself depends on the credit, whose open items are listed under FED.f8962.ptc.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
+        "finding": "Form 8962 and instructions 2024 (irs-prior/f8962--2024.pdf, i8962--2024.pdf), 2025 (irs-prior/f8962--2025.pdf, i8962--2025.pdf), the final 2026 form (irs-pdf/f8962.pdf) and the 2026 instructions as a draft of October 20, 2026 (irs-dft/i8962--dft.pdf), all read 2026-12-18; Rev. Proc. 2025-25 section 4.01 (2026 applicable percentage table); P.L. 119-21 sections 71302, 71304 and 71305 (govinfo.gov PLAW-119publ21). Tables 1-1 to 1-3 (poverty lines of the year before), Table 2 (applicable figure, every printed row matches straight lines between the band points rounded to four decimals), Table 5 (2024: 375/750, 950/1,900, 1,575/3,150; 2025: 375/750, 975/1,950, 1,625/3,250). 2026: 400% limit returns (line 6), repayment limit repealed (lines 28-29 reserved, line 27 to Schedule 2 line 1a), lawfully present alien exception below 100% ended, no credit for income-based special enrollment periods."
+      },
+      "engineAnchor": "const limits = FORM_8962_REPAYMENT_LIMITS[year];",
+      "engineFile": "src/form8962.ts",
+      "testAnchor": "FED.2025.form8962_married_filing_separately_no_exception",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1116.ftc",
@@ -1092,11 +1107,16 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-5329",
       "status": "partial",
-      "engineAnchor": "if (has('1')) out.additionalTax = r2(taxable * 0.10);",
-      "testAnchor": "Form 5329 10% early withdrawal penalty on $10,000 1099-R = $1,000",
-      "gap": "10% of the taxable amount of each 1099-R with code 1 (after rollovers and QCDs). No exception codes (Part I line 2: separation after 55, SEPP, disability, medical, education, first home $10,000, birth/adoption $5,000, emergency $1,000, domestic abuse, etc.), no 25% rate for SIMPLE in first 2 years, no Roth early-distribution handling (code J).",
-      "verified": null,
-      "engineFile": "src/income-docs.ts"
+      "engineAnchor": "export function computeForm5329(input: Form5329Input): Form5329Result | null {",
+      "testAnchor": "FED.2025.form5329_first_home_cap_and_simple_25_percent",
+      "gap": "Built for each spouse: Part I from the Forms 1099-R with code 1, J (Form 8606 line 25c) or S (25%), with the Form 8606 line 20 homebuyer amount and a recapture input, and line 2 from each form's exception number and amount, checked against the year's list, the IRA-only and not-for-IRA rules and the dollar and balance limits of 05, 09, 19, 22, 23 and 24; Parts II-XI from the person's Form 5329 row, with lines 10, 11, 15, 19, 20, 23, 36, 43, 44 and 47 figured from the IRA rows, Forms 1099-R, Form 8853 and Form 8889. Open: the Roth IRA recapture amount, the Roth limit's modified AGI reduction (Pub. 590-A Worksheet 2-2) and the Coverdell, Archer MSA and ABLE limits are entered, not figured; line 10's and line 43's carry-in to the IRA deduction worksheet line 11 and Form 8889 line 13 is noted, not added; line 36 is the return's Form 8853 line 8 (both spouses together); exception 12 (age 59 1/2) is not checked against the birth date; without a Form 5329 row this year's excess contributions are only noted. The engine keeps everything on Schedule 2 line 8; the 2026 split between lines 5 and 18 is in the result for the printed form (WP-O2).",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i5329.pdf",
+        "finding": "Form 5329 for 2024 (irs-prior/f5329--2024.pdf), 2025 (irs-prior/f5329--2025.pdf) and 2026 (irs-pdf/f5329.pdf) and the instructions for 2024 (irs-prior/i5329--2024.pdf), 2025 (irs-prior/i5329--2025.pdf) and 2026 (irs-pdf/i5329.pdf, final), read 2026-12-18. Parts I-IX the same each year; exceptions 01-23, 2026 adds 24 (long-term care), Part X and Part XI (Trump accounts), and sends Parts I, II, XI to 2026 Schedule 2 line 5 and Parts III-X to line 18. Limits: exception 09 $10,000 lifetime, 19 $5,000 per child, 22 $10,000 / $10,300 / $10,500 or 50% of the vested balance (Notices 2024-55, 2024-80, 2025-67), 23 $1,000 a year or the balance over $1,000 (Notice 2024-55), 24 the lesser of premiums, 10% of the vested balance and $2,600 (Notices 2025-67, 2026-33); Part IX 25%, 10% when corrected in the window."
+      },
+      "engineFile": "src/form5329.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8606.form",
@@ -1105,9 +1125,17 @@
       "form": "f8606",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8606",
-      "status": "not_modeled",
-      "gap": "No IRA basis tracking. 1099-R amounts are taxed in full, so nondeductible contributions, backdoor Roth conversions and nonqualified Roth distributions are mis-taxed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built for each spouse: Part I (line 1 from the IRA deduction worksheet, lines 2, 4 and 6 entered, lines 7 and 8 from the Forms 1099-R and their converted amount), Pub. 590-B Worksheet 1-1 when a contribution may not be fully deductible and there is a distribution or conversion (its taxable amount in modified AGI, then step 4 or steps 6-8), Part II, and Part III (line 19 from codes J and T, line 22 adds this year's Roth contributions, line 24 this year's line 16). Open: lines 15b and 25b need Form 8915-F (qualified disaster distributions, not in this package) and stay 0; the Line 15c and 25c Worksheets for repaid distributions; the Basis in Regular Roth IRA Contributions Worksheet and the line 24 chart (the bases are entered); separate forms for IRAs inherited from each decedent; Worksheet 1-1 in a year with a QCD (lines 6-15c are used, with a note); one-time HSA funding distributions have no 1099-R input and stay in line 7; Form 8582 modified AGI uses the Worksheet 1-1 taxable amount.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/f8606.pdf",
+        "finding": "Form 8606 for 2024 (irs-prior/f8606--2024.pdf), 2025 (irs-prior/f8606--2025.pdf) and the final 2026 form (irs-pdf/f8606.pdf, created 4/21/26): the same lines 1-25c. Instructions for 2024 (irs-prior/i8606--2024.pdf), 2025 (irs-prior/i8606--2025.pdf) and the 2026 draft of Sep 21, 2026 (irs-dft/i8606--dft.pdf; irs-pdf/i8606.pdf is a placeholder). Pub. 590-B for 2024 (irs-prior/p590b--2024.pdf) and 2025 (irs-pdf/p590b.pdf): Worksheet 1-1, steps 1-8 and the Rose Green example. All read 2026-12-18."
+      },
+      "engineFile": "src/form8606.ts",
+      "engineAnchor": "export function computeForm8606(input: Form8606Input): Form8606Result {",
+      "testAnchor": "FED.2025.form8606_worksheet_1_1_rose_green",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f4562.depreciation",
@@ -1830,7 +1858,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
       "status": "partial",
       "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {",
-      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Open: Form 8606 (IRA basis, Roth conversions, codes J and T before five years) (WP-F8); Form 5329 exceptions and the 25% SIMPLE rate for code S (WP-F8); Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
+      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Form 8606 (FED.f8606.form) replaces box 2a for traditional IRA distributions, the amount converted to a Roth IRA (an input on the form row) and codes J and T before five years when the person's Form 8606 row is entered. Form 5329 (FED.f5329.early_distribution) takes codes 1, J and S with the exception number and amount entered on each form (25% for code S). Open: Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1894,9 +1922,16 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-sa",
-      "status": "not_modeled",
-      "gap": "No inputs; HSA distributions are never tested for qualified medical use.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Form 1099-SA: HSA rows (box 1, box 3 code, box 4 for a death distribution) feed Form 8889 Part II, Archer MSA and Medicare Advantage MSA rows feed Form 8853 Part II and Section B. Form 5498-SA is information only: its contributions are entered as Form 8889 line 2 and Form 8853 line 2 on the account rows.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1099sa.pdf",
+        "finding": "Instructions for Forms 1099-SA and 5498-SA (read 2026-12-18): box 1 gross distribution, box 3 distribution codes (1 normal, 2 excess contributions, 3 disability, 4 death other than code 6, 5 prohibited transaction, 6 death distribution after the year of death to a nonspouse beneficiary), box 4 the value at death; Form 8889 instructions 2024-2026 lines 14a-15."
+      },
+      "engineAnchor": "rows: (state.adjustments?.hsaDistributions || []).filter(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who),",
+      "testAnchor": "FED.2025.form8889_part2_taxable_distribution_20_percent",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_q",
@@ -2001,9 +2036,16 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1095-a",
-      "status": "not_modeled",
-      "gap": "No inputs for monthly premiums, SLCSP or APTC (see FED.f8962).",
-      "verified": null
+      "status": "implemented",
+      "gap": "Form 1095-A inputs in the Premium Tax Credit panel: line 1 state, line 2 policy number, the VOID box, Part III columns A, B and C for each month (line 33 is their total), who enrolled the people on it, and the Form 8962 Part IV allocation for the policy.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
+        "finding": "Form 8962 instructions 2024, 2025 and 2026 draft (read 2026-12-18): Form 1095-A Part III lines 21-32 columns A (enrollment premiums), B (applicable SLCSP premium) and C (advance payment), line 33 totals, line 2 policy number, the VOID and CORRECTED boxes."
+      },
+      "engineAnchor": "statements: state.dependents?.marketplaceStatements || [],",
+      "testAnchor": "FED.2025.form8962_alaska_family_of_four_part_year",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1095_b_c",
