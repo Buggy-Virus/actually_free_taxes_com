@@ -351,14 +351,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "implemented",
-      "engineAnchor": "if (L['4c'] < 400) return;",
+      "engineAnchor": "if (L['4c'] < 400) {",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
-        "finding": "Schedule SE line 4c (2024, 2025, 2026 draft): \"Combine lines 4a and 4b. If less than $400, stop; you don't owe self-employment tax.\" The church employee exception has no input (FED.schSE.other_se_income)."
+        "finding": "Schedule SE line 4c (2024, 2025, 2026): \"Combine lines 4a and 4b. If less than $400, stop; you don't owe self-employment tax. Exception: If less than $400 and you had church employee income, enter -0- and continue\" (church employee income is an input since WP-F7)."
       },
       "testAnchor": "FED.2025.schedule_se_under_400_after_9235",
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "engineFile": "src/schedule-se.ts"
     },
     {
       "id": "FED.schSE.tax_computation",
@@ -367,16 +368,16 @@
       "form": "schSE",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
-      "status": "partial",
-      "engineAnchor": "L['10'] = Math.round(Math.min(L['6'], L['9']) * 0.124 * 100) / 100;",
-      "testAnchor": "FED.2025.schedule_se_line_8b_form_4137",
+      "status": "implemented",
+      "engineAnchor": "L['10'] = r2(Math.min(L['6'], L['9']) * 0.124);",
+      "testAnchor": "FED.2025.schedule_se_line_8a_rrta_compensation",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Rates and wage bases ($168,600 / $176,100 / $184,500) are right, each spouse's Schedule SE uses that spouse's own SE income and W-2 wages, line 8a is W-2 boxes 3 and 7 and line 8b is Form 4137 line 10 (the taxpayer's; the one unreported-tips amount has no owner). Open: line 8c (Form 8919 wages, no input) and tier 1 RRTA compensation in line 8a (WP-F8).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
-        "finding": "Schedule SE 2024, 2025, 2026 draft lines 7-12 as printed (wage base on line 7 each year)."
-      }
+        "finding": "Schedule SE 2024, 2025, 2026 lines 7-12 as printed (wage base $168,600 / $176,100 / $184,500 on line 7); line 8a W-2 boxes 3 and 7 and railroad retirement (tier 1) compensation (W-2 box 14 RRTA compensation for that person, at most the wage base), 8b Form 4137 line 10, 8c Form 8919 line 10."
+      },
+      "engineFile": "src/schedule-se.ts"
     },
     {
       "id": "FED.schSE.other_se_income",
@@ -385,9 +386,17 @@
       "form": "schSE",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
-      "status": "not_modeled",
-      "gap": "Only 1099-NEC/1099-K/Schedule F profit is SE income. Partnership SE earnings, church employee income ($108.28 threshold), optional methods, CRP payments, clergy/Form 4361 exemption are not handled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (src/schedule-se.ts, WP-F7): K-1 box 14 code A, church employee income, CRP payments (line 1b), ministers' pay on line 2, Form 4361 and Form 4029, notary / foreign agreement / community income exemptions per business, and both optional methods. Open: a farm partnership's K-1 box 14 code A is treated as nonfarm (line 2), which only matters for the Part II tests; gross farm income is typed until Schedule F is built (WP-F8); Chapter 11 bankruptcy income has no input; with an optional method, the EIC, additional child tax credit and Form 2441 earned income still use the net profit instead of Schedule SE line 4b (FED.schEIC.earned_income).",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+        "finding": "Instructions for Schedule SE 2024, 2025 and 2026: Employees of Churches ($108.28), Ministers, Members of Certain Religious Sects, Community Income, Income and Losses Not Included (notary, CRP), Part II optional methods; Form 1040 instructions (2025) Self-Employed Health Insurance Deduction Worksheet footnote: with an optional method enter Schedule SE line 4b."
+      },
+      "engineAnchor": "export function computeScheduleSEPerson(inp: ScheduleSEPersonInput): ScheduleSEPersonResult {",
+      "engineFile": "src/schedule-se.ts",
+      "testAnchor": "FED.2024.schedule_se_church_employee_income_and_crp",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schSE.half_se_deduction",
@@ -614,7 +623,7 @@
       "engineAnchor": "const deemedPerMonth = careQualifying >= 2 ? 500 : 250;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub503_spouse_unable_to_care_11_months",
-      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person ($250 / $500 a month; months entered, or all 12 for a spouse unable to care for themselves; the months both spouses must share go to one) are implemented. Open: without monthly earnings the deemed months use the larger of the deemed total or the year's actual earnings, which is low for someone who earned less than $250 / $500 in some deemed months and also worked in other months; expenses for a child who turned 13 must be limited by the user to the months before the birthday (WP-F7).",
+      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Open: expenses for a child who turned 13 must be limited by the user to the months before the birthday.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
@@ -762,10 +771,10 @@
       "form": "f8959",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8959",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "const combinedMedAndSeWages = r2(form8959Line4 + seTaxableEarnings);",
-      "testAnchor": "FED.2025.form8959_line2_form4137_tips",
-      "gap": "Parts I-III are equivalent to the form (lines in otherTaxesCalc.form8959): line 1 W-2 box 5, line 2 Form 4137 line 6, the self-employment part from Schedule SE line 6, RRTA compensation from W-2 box 14 on its own threshold. Open: line 3 (Form 8919 wages) has no input (WP-F8). For 2026 the wage and RRTA part is reported on Schedule 2 line 17b and the self-employment part on line 11 (2026 draft Form 8959); the total is the same, and the line split is printed in WP-O2.",
+      "testAnchor": "FED.2025.form8959_line3_form8919_wages",
+      "gap": "For 2026 the wage and RRTA part is reported on Schedule 2 line 17b and the self-employment part on line 11 (2026 Form 8959); the total is the same, and the line split is printed in WP-O2.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-dft/i8959--dft.pdf",
@@ -1448,15 +1457,15 @@
       "form": "f4137",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4137",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "f['10'] = Math.min(f['6'], f['9']);",
-      "gap": "Form 4137 lines 4 and 6-13 are figured for each person (line 10 limited to the wage base less that person's W-2 boxes 3 and 7), with W-2 box 8 allocated tips included unless records show less (FED.f1040.1c); line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. Open: the line 1 employer rows and line 5 (tips under $20 in a month, not subject to the taxes). The tips are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
+      "gap": "Line 4 comes from the line 1 employer rows when a person has them, otherwise from the typed amount; W-2 box 8 allocated tips are the least line 4 unless records show less. Line 6 goes to Form 8959 line 2 and line 10 to Schedule SE line 8b. The tips are not Schedule 1-A qualified tips unless entered on the W-2 (FED.sch1a.5).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
         "finding": "Form 4137 for 2024, 2025 and 2026 (draft): lines 1-13 (line 6 = line 4 - line 5; line 7 wage base $168,600 / $176,100 / $184,500; line 8 W-2 boxes 3 and 7; line 10 smaller of line 6 or line 9; line 11 6.2%; line 12 1.45% of line 6; line 13 to Schedule 2 line 5)."
       },
-      "testAnchor": "FED.2025.schedule_se_line_8b_form_4137",
+      "testAnchor": "FED.2025.form4137_employer_rows_line5_government_tips",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -1466,14 +1475,15 @@
       "form": "f8919",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8919",
-      "status": "partial",
-      "gap": "Line 8 leaves out RRTA compensation (not kept for each person).",
+      "status": "implemented",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
-        "finding": "Form 8919 2024, 2025 and 2026: one row per firm (columns a-f), line 6 for each person to Form 1040 line 1g, line 7 wage base $168,600 / $176,100 / $184,500, line 8 W-2 boxes 3 and 7 plus Form 4137 line 10, lines 10-13 (6.2% and 1.45%), line 13 to Schedule 2 line 6; line 6 to Form 8959 line 3; line 10 to Schedule SE line 8c."
+        "finding": "Form 8919 (2025) line 8: \"Total social security wages and social security tips (total of boxes 3 and 7 on Form(s) W-2), railroad retirement (RRTA) compensation (subject to the 6.2% rate), and ...\"; instructions: \"For railroad retirement (RRTA) compensation, don't include an amount greater than $176,100\"."
       },
-      "engineAnchor": "f['8'] = r2(seLine8aBy[who] + (form4137By[who]['10'] || 0));"
+      "engineAnchor": "f['8'] = r2(seLine8aBy[who] + rrtaTier1CompensationBy[who] + (form4137By[who]['10'] || 0));",
+      "testAnchor": "FED.2025.form8919_line8_rrta_compensation",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8862.form",
@@ -1610,12 +1620,11 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "partial",
-      "gap": "Form 2441 Part III lines 12-31 are implemented for 2024-2026 ($5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026): taxable benefits go to Form 1040 line 1e and line 31 replaces the expense limit on line 3. Lines 18-19 use the same earned income as lines 4-5 (without the benefits), including deemed income; a separate filer not treated as unmarried enters the spouse's earned income (household panel) and gets the halved line 21. Open: lines 13 and 14 (grace-period carryover, forfeited amounts) and line 22 (benefits from your own sole proprietorship or partnership) have no inputs (WP-F7).",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/f2441.pdf",
-        "finding": "Form 2441 Part III as printed for 2024, 2025 and the 2026 draft (line 21: $5,000 / $2,500, and $7,500 / $3,750 for 2026); 2025 and 2026 draft instructions for lines 13-21 and earned income; Pub. 503 (2024, 2025, 2026 draft) Reduced Dollar Limit Examples 1 and 2, which the cases reproduce."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Form 2441 Part III lines 12-31 (2024, 2025, 2026): lines 13, 14 and 22 and the plan maximum on line 21 have inputs since WP-F7; $5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026."
       },
       "engineAnchor": "export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartIII {",
       "engineFile": "src/income-docs.ts",
@@ -1679,7 +1688,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/iw2w3",
       "status": "partial",
-      "engineAnchor": "if (item.kind === 'rrta_compensation') s.rrtaCompensation += amt;",
+      "engineAnchor": "if (item.kind === 'rrta_compensation') { s.rrtaCompensation += amt; s.rrtaCompensationBy[who] += amt; }",
       "gap": "Box 14 amounts are now entered with what each is: railroad RRTA compensation (Form 8959 Part III), tier 1 and Medicare RRTA tax (Schedule 8812 line 21 worksheet lines 8-9) and Additional Medicare Tax withheld on RRTA compensation (Form 8959 line 23, Form 1040 line 25c) are used; the 2025 qualified overtime and qualified tips some employers show in box 14 feed Schedule 1-A lines 14a and 4a (FED.2025.overtime_box14_and_phaseout); the 2026 box 14b tipped occupation codes are entered with the W-2. Boxes 17 and 19 feed the SALT deduction. Open: state disability and family leave fund contributions in box 14 for Schedule A line 5a (WP-P1); excess tier 1 / tier 2 RRTA withholding (Schedule 3 line 11, Form 843) (WP-F7); state boxes 15-17 for the state returns (WP-S0) and local boxes 18-20 (WP-L1).",
       "verified": {
         "date": "2026-11-29",
@@ -1820,7 +1829,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
       "status": "partial",
-      "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number): RetirementDistribution {",
+      "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {",
       "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Open: Form 8606 (IRA basis, Roth conversions, codes J and T before five years) (WP-F8); Form 5329 exceptions and the 25% SIMPLE rate for code S (WP-F8); Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
       "verified": {
         "date": "2026-11-29",
@@ -2077,11 +2086,11 @@
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_hoh_nonresident_alien_spouse",
-      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; a joint return with a spouse who was a nonresident alien during the year only with the choice to be treated as residents; HOH Tests 1 and 2 with the person exclusions (a dependent only by living with you all year, or only by a multiple support agreement), the married-persons-who-live-apart rule and a nonresident alien spouse (considered unmarried without the choice); QSS spouse death year, entitlement to a joint return for the year of death, remarriage, home cost and a child or stepchild who lived there all year; the cost of keeping up a home from Pub. 501 Worksheet 1 when the total and the amount paid are entered (WP-F6b). It does not change the status or the tax. Remaining: the kidnapped-child exception for HOH and QSS is not modeled, and births, deaths, adoptions and temporary absences rely on the months entered for each person.",
+      "gap": "Kidnapped child (IRC 152(f)(6)(A), (B) and (D)) is implemented from a per-child checkbox: the residency test counts as met for the dependency, CTC, EIC, HOH Test 2 and QSS (the all-year test), not Form 2441 or the married-persons-who-live-apart rule, through the year the child would reach 18. Remaining: 152(f)(6)(C), a kidnapped child who was a qualifying relative before the kidnapping stays one (the support and gross income tests are still applied as entered); births, deaths, adoptions and temporary absences rely on the months entered for each person.",
       "verified": {
-        "date": "2026-12-01",
-        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
-        "finding": "Pub. 501 (2025): Married Filing Jointly (Nonresident alien or dual-status alien, choice to be treated as residents), Head of Household (Considered Unmarried tests 1-5; Nonresident alien spouse; Choice to treat spouse as resident; Keeping Up a Home and Worksheet 1, 'If the total amount you paid is more than the amount others paid'; Table 4 and footnotes 1-6), Qualifying Surviving Spouse eligibility rules 1-5 (1: entitled to file a joint return for the year of death). The 2025 Form 1040 instructions, Filing Status, were read 2026-11-24."
+        "date": "2026-12-18",
+        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
       }
     },
     {
@@ -2093,7 +2102,7 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
       "engineFile": "src/household.ts",
-      "engineAnchor": "const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;",
+      "engineAnchor": "const dependencyQc = baseQc && supportQc && (residencyTestMet || received) && !given && !tieLost;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_lower_agi",
       "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",

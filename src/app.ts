@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -189,6 +189,7 @@ function normalizeDependentList(raw: any[]): DependentPerson[] {
     livedInUnitedStates: boolOrUndef(p.livedInUnitedStates),
     fullTimeStudent: boolOrUndef(p.fullTimeStudent),
     permanentlyDisabled: boolOrUndef(p.permanentlyDisabled),
+    presumedKidnappedChild: boolOrUndef(p.presumedKidnappedChild),
     incapableOfSelfCare: boolOrUndef(p.incapableOfSelfCare),
     idType: ID_TYPE_VALUES.includes(p.idType) ? p.idType : undefined,
     citizenship: ['us', 'canada_mexico_resident', 'other'].includes(p.citizenship) ? p.citizenship : undefined,
@@ -1159,6 +1160,8 @@ class TaxApp {
         gamblingLosses: Number(parsed.itemizedDeductions?.gamblingLosses) || 0
       },
       additionalDeductions: {
+        // Keep the later additions (vehicle loans, WP-F5) as saved; the amounts below are checked.
+        ...(parsed.additionalDeductions && typeof parsed.additionalDeductions === 'object' ? parsed.additionalDeductions : {}),
         qualifiedTips: Number(parsed.additionalDeductions?.qualifiedTips) || 0,
         qualifiedOvertime: Number(parsed.additionalDeductions?.qualifiedOvertime) || 0,
         carLoanInterest: Number(parsed.additionalDeductions?.carLoanInterest) || 0,
@@ -4588,7 +4591,7 @@ class TaxApp {
     ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
     ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
     ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
-    ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0);
+    ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
     ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
     ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
       || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
@@ -4602,8 +4605,12 @@ class TaxApp {
     // W-2 box 8 allocated tips belong on line 1c unless records show less (Form 4137).
     ensure('wages-form-8919', (this.state.otherIncome?.uncollectedTaxWageFirms || []).length > 0);
     ensure('unreported-tips-4137', (Number(this.state.otherIncome?.unreportedTipsSpouse) || 0) > 0
+      || (this.state.otherIncome?.tipEmployers || []).length > 0
       || (this.state.w2s || []).some(w => (Number(w.box8) || 0) > 0));
     ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
+    ensure('sched3-other-credits', Object.values(this.state.dependents?.scheduleThreeOtherCredits || {}).some(v => Boolean(v)));
+    ensure('sched2-other-taxes', Object.values(this.state.dependents?.scheduleTwoOtherTaxes || {}).some(v => Boolean(v)));
+    ensure('cred-ptc-8962', (Number(this.state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0) > 0);
     ensure('sch1-other-adjustments', (this.state.adjustments?.otherAdjustmentItems || []).length > 0);
     ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
       || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
@@ -4873,8 +4880,11 @@ class TaxApp {
         case 'input-itemized-gambling-losses': return Number(this.state.itemizedDeductions?.gamblingLosses) || 0;
         case 'input-itemized-investment-interest': return Number(this.state.itemizedDeductions?.investmentInterest) || 0;
         case 'input-itemized-casualty': return Number(this.state.itemizedDeductions?.casualtyLoss) || 0;
+        case 'input-net-disaster-loss': return Number(this.state.itemizedDeductions?.netQualifiedDisasterLoss) || 0;
         case 'input-alimony-received': return Number(this.state.otherIncome?.alimonyReceived) || 0;
         case 'input-foreign-earned-excl': return Number(this.state.otherIncome?.foreignEarnedIncomeExclusion) || 0;
+        case 'input-puerto-rico-excluded': return Number(this.state.otherIncome?.puertoRicoExcludedIncome) || 0;
+        case 'input-form4563-exclusion': return Number(this.state.otherIncome?.americanSamoaExclusionForm4563) || 0;
         case 'input-unreported-tips': return Number(this.state.otherIncome?.unreportedTips) || 0;
         case 'input-unreported-tips-spouse': return Number(this.state.otherIncome?.unreportedTipsSpouse) || 0;
         case 'input-adj-military-moving': return Number(this.state.adjustments?.militaryMoving) || 0;
@@ -4891,6 +4901,7 @@ class TaxApp {
         case 'input-adoption-credit': return Number(this.state.dependents?.adoptionCredit) || 0;
         case 'input-adoption-carryforward': return Number(this.state.dependents?.adoptionCreditCarryforward) || 0;
         case 'input-ptc-credit': return Number(this.state.dependents?.premiumTaxCredit) || 0;
+        case 'input-aptc-repayment': return Number(this.state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0;
         case 'input-elderly-credit': return Number(this.state.dependents?.elderlyDisabledCredit) || 0;
         case 'input-household-tax': return Number(this.state.dependents?.householdEmploymentTax) || 0;
         default: return 0;
@@ -4922,6 +4933,16 @@ class TaxApp {
       inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []) as unknown as Record<string, unknown>[], [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>
+        ${(() => {
+          const joint = this.state.filingStatus === 'married_joint';
+          const people = [(this.state.taxpayer ??= {})];
+          if (joint) people.push((this.state.spouse ??= {}));
+          const rows = people.map(p => (p.selfEmploymentTaxFacts ??= {}));
+          const se = calculateTaxes(this.state).otherTaxesCalc?.scheduleSEBy || {};
+          const shown = (['taxpayer', 'spouse'] as const).filter(w => se[w]).map(w => `${w === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(se[w]!.lines['3'] || 0)}, line 4c ${formatCurrency(se[w]!.lines['4c'] || 0)}, tax ${formatCurrency(se[w]!.tax)}${se[w]!.notes.length ? ' ' + se[w]!.notes.map(escapeHtml).join(' ') : ''}`).join('; ');
+          return `${renderDocList('selfemploymentfacts', joint ? 'Schedule SE facts: you (first row) and your spouse (second row)' : 'Schedule SE facts', rows as unknown as Record<string, unknown>[], SELF_EMPLOYMENT_TAX_FACT_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">The optional methods can raise net earnings for social security credit and some credits, and can also raise the self-employment tax.${shown ? ' ' + shown + '.' : ''}</div>`;
+        })()}
         <div class="panel-multi-inputs">${numBox('input-qbi-loss-carryforward', 'Qualified business loss carried from last year (Form 8995 line 3)')}${numBox('input-reit-loss-carryforward', 'REIT / PTP loss carried from last year (line 7)')}</div>
         ${(() => { const q = calculateTaxes(this.state).qbi; return q ? `<div class="w2-extra-hint">QBI deduction ${formatCurrency(q.deduction)} (Form ${q.form})${q.qbiLossCarryforward ? `; ${formatCurrency(q.qbiLossCarryforward)} of qualified business loss carries to next year` : ''}.${q.notes.length ? ' ' + q.notes.map(escapeHtml).join(' ') : ''}</div>` : ''; })()}`;
     } else if (entry.key === 'itemized-mortgage') {
@@ -5100,7 +5121,13 @@ class TaxApp {
             ${numBox('input-care-prior-agi', `${py} adjusted gross income (line 11)`)}
           </div>
           ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
-        </details>`;
+        </details>
+        ${(() => {
+          const facts = (this.state.dependents.dependentCareBenefitFacts ??= {});
+          const p3 = calculateTaxes(this.state).form2441PartIII;
+          return `${renderDocList('carebenefitfacts', 'Dependent care benefits beyond W-2 box 10 (Form 2441 Part III)', [facts] as unknown as Record<string, unknown>[], DEPENDENT_CARE_BENEFIT_FACT_FIELDS, '', undefined, true)}
+          ${p3 ? `<div class="w2-extra-hint">Part III: line 15 ${formatCurrency(p3.lines['15'])}, excluded (line 25) ${formatCurrency(p3.lines['25'])}, deductible (line 24) ${formatCurrency(p3.lines['24'])}, taxable on Form 1040 line 1e (line 26) ${formatCurrency(p3.lines['26'])}.</div>` : ''}`;
+        })()}`;
     } else if (entry.key === 'unreported-tips-4137') {
       // Form 1040 line 1c / Form 4137: tips not reported to the employer, at least the W-2 box 8 allocated tips.
       const oi = this.state.otherIncome;
@@ -5111,6 +5138,7 @@ class TaxApp {
           ${numBox(entry.inputIds[0], joint ? 'Your tips not reported to your employer' : 'Tips not reported to your employer')}
           ${joint ? numBox('input-unreported-tips-spouse', 'Your spouse\'s tips not reported to their employer') : ''}
         </div>
+        ${renderDocList('tipemployer', 'Or list each employer (Form 4137 line 1; rows replace the amount above for that person)', (oi.tipEmployers || []) as unknown as Record<string, unknown>[], TIP_EMPLOYER_FIELDS, '+ Add employer')}
         <label class="household-check"><input type="checkbox" id="check-allocated-tips-records"${oi.allocatedTipsRecordsShowLess ? ' checked' : ''}> I have records showing my unreported tips are less than the W-2 box 8 allocated tips</label>
         <div class="w2-extra-hint">${box8 > 0 ? `W-2 box 8 allocated tips: ${formatCurrency(box8)}. Unless the box above is checked, line 1c includes at least that amount for each person. ` : ''}Line 1c: ${formatCurrency(r.incomeLines?.['1c'] || 0)}; Form 4137 social security and Medicare tax: ${formatCurrencyExact(r.otherTaxesCalc.unreportedTipsFicaTax || 0)}.</div>`;
     } else if (entry.key === 'wages-form-8919') {
@@ -5124,6 +5152,8 @@ class TaxApp {
       const r = calculateTaxes(this.state);
       const parts = r.form8853PartI || [];
       inputsHtml = `${renderDocList('archermsa', 'Archer MSAs (Form 8853 Part I)', (this.state.adjustments.archerMsaAccounts || []) as unknown as Record<string, unknown>[], ARCHER_MSA_FIELDS, '+ Add account')}
+        ${renderDocList('msadistribution', 'Distributions (Form 8853 Part II and Section B)', (this.state.adjustments.msaDistributions || []) as unknown as Record<string, unknown>[], MSA_DISTRIBUTION_FIELDS, '+ Add distributions')}
+        ${r.form8853PartII ? `<div class="w2-extra-hint">Taxable (Schedule 1 line 8e): line 8 ${formatCurrency(r.form8853PartII['8'])}, line 12 ${formatCurrency(r.form8853PartII['12'])}; additional tax: line 9b ${formatCurrency(r.form8853PartII['9b'])} (Schedule 2 line 17e), line 13b ${formatCurrency(r.form8853PartII['13b'])} (line 17f).</div>` : ''}
         <div class="w2-extra-hint">Schedule 1 line 23: ${formatCurrency(r.schedule1AdjustmentLines?.['23'] || 0)}.${parts.map(p => ` ${p.owner === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(p.lines['3'] || 0)}, line 4 ${formatCurrency(p.lines['4'] || 0)}, line 5 ${formatCurrency(p.lines['5'] || 0)}.`).join('')}${parts.flatMap(p => p.notes).map(n => ' ' + escapeHtml(n)).join('')}</div>`;
     } else if (entry.key === 'adj-military-moving') {
       // Schedule 1 line 14 / Form 3903.
@@ -5175,6 +5205,23 @@ class TaxApp {
           ${numBox('input-overpayment-applied', 'Part of this year\'s overpayment to apply to next year\'s estimated tax (line 36)')}
         </div>
         ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+    } else if (entry.key === 'itemized-casualty') {
+      inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty and theft loss from a federally declared disaster (Form 4684 line 18, Schedule A line 15)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss (Form 4684 line 15): added to the standard deduction, or Schedule A line 16 when itemizing')}</div>`;
+    } else if (entry.key === 'cred-ptc-8962') {
+      inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit (Form 8962 line 26, Schedule 3 line 9)')}${numBox(entry.inputIds[1], 'Excess advance credit to repay (Form 8962 line 29, Schedule 2 line 1a)')}</div>`;
+    } else if (entry.key === 'sched3-other-credits') {
+      const lines = calculateTaxes(this.state).creditsCalc.schedule3;
+      inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [(this.state.dependents.scheduleThreeOtherCredits ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
+        ${lines ? `<div class="w2-extra-hint">Schedule 3: line 7 ${formatCurrency(lines['7'] || 0)}, line 8 (Form 1040 line 20) ${formatCurrency(lines['8'] || 0)}, line 14 ${formatCurrency(lines['14'] || 0)}, line 15 (Form 1040 line 31) ${formatCurrency(lines['15'] || 0)}. A nonrefundable credit is limited to the tax left after the credits before it.</div>` : ''}`;
+    } else if (entry.key === 'sched2-other-taxes') {
+      const lines = calculateTaxes(this.state).otherTaxesCalc.scheduleTwo;
+      inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [(this.state.dependents.scheduleTwoOtherTaxes ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
+        ${lines ? `<div class="w2-extra-hint">Schedule 2: line 1z ${formatCurrency(lines['1z'])}, line 3 (Form 1040 line 17) ${formatCurrency(lines['3'])}, line 18 ${formatCurrency(lines['18'])}, line 21 (Form 1040 line 23) ${formatCurrency(lines['21'])}.</div>` : ''}`;
+    } else if (entry.key === 'foreign-earned-income-2555') {
+      // Schedule 1-A lines 2a and 2d and Schedule A SALT worksheet lines 3a and 3d (WP-F7).
+      inputsHtml = `${numBox(entry.inputIds[0])}
+        <div class="panel-multi-inputs">${numBox('input-puerto-rico-excluded', 'Income from sources within Puerto Rico that you excluded (bona fide resident)')}${numBox('input-form4563-exclusion', 'American Samoa possession exclusion (Form 4563 line 15)')}</div>
+        <div class="w2-extra-hint">These excluded amounts are added back to AGI for the Schedule 1-A deductions and the state and local tax limit (MAGI ${formatCurrency(calculateTaxes(this.state).additionalDeductionsCalc?.magi || 0)}).</div>`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
@@ -5228,6 +5275,17 @@ class TaxApp {
     bindNum('input-cap-1250', v => getCap().unrecaptured1250Gain = v);
     bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
     bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
+    bindDocList('schedulethreeothercredits', () => [(this.state.dependents.scheduleThreeOtherCredits ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('scheduletwoothertaxes', () => [(this.state.dependents.scheduleTwoOtherTaxes ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('carebenefitfacts', () => [(this.state.dependents.dependentCareBenefitFacts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('selfemploymentfacts', () => {
+      const people = [(this.state.taxpayer ??= {})];
+      if (this.state.filingStatus === 'married_joint') people.push((this.state.spouse ??= {}));
+      return people.map(p => (p.selfEmploymentTaxFacts ??= {})) as unknown as Record<string, unknown>[];
+    }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('business', () => (this.state.otherIncome.scheduleCBusinesses ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, name: `Business ${id}`, expenses: {} }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5319,8 +5377,12 @@ class TaxApp {
     }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('otheradjustment', () => (this.state.adjustments.otherAdjustmentItems ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, line: '24b', amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('msadistribution', () => (this.state.adjustments.msaDistributions ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, owner: 'taxpayer', accountType: 'archer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('archermsa', () => (this.state.adjustments.archerMsaAccounts ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, owner: 'taxpayer', coverage: 'self_only', eligibleMonths: 12 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('tipemployer', () => (this.state.otherIncome.tipEmployers ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('form8919firm', () => (this.state.otherIncome.uncollectedTaxWageFirms ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, owner: 'taxpayer', wages: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('alimonyreceived', () => {
@@ -5381,6 +5443,8 @@ class TaxApp {
 
     bindNum('input-alimony-received', v => this.state.otherIncome.alimonyReceived = v);
     bindNum('input-foreign-earned-excl', v => this.state.otherIncome.foreignEarnedIncomeExclusion = v);
+    bindNum('input-puerto-rico-excluded', v => this.state.otherIncome.puertoRicoExcludedIncome = v);
+    bindNum('input-form4563-exclusion', v => this.state.otherIncome.americanSamoaExclusionForm4563 = v);
     bindNum('input-unreported-tips', v => this.state.otherIncome.unreportedTips = v);
     bindNum('input-unreported-tips-spouse', v => this.state.otherIncome.unreportedTipsSpouse = v);
     const tipsRecordsCheck = document.getElementById('check-allocated-tips-records') as HTMLInputElement | null;
@@ -5422,6 +5486,7 @@ class TaxApp {
     bindDocList('adoptionchild', () => (this.state.dependents.adoptionChildren ??= []) as unknown as Record<string, unknown>[],
       id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
+    bindNum('input-aptc-repayment', v => this.state.dependents.excessAdvancePremiumTaxCreditRepayment = v);
     bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
     bindNum('input-household-tax', v => this.state.dependents.householdEmploymentTax = v);
     bindNum('input-estimated-payments', v => this.state.dependents.estimatedTaxPayments = v);
@@ -5435,6 +5500,7 @@ class TaxApp {
     bindNum('input-itemized-gambling-losses', v => getItemized().gamblingLosses = v);
     bindNum('input-itemized-investment-interest', v => getItemized().investmentInterest = v);
     bindNum('input-itemized-casualty', v => getItemized().casualtyLoss = v);
+    bindNum('input-net-disaster-loss', v => getItemized().netQualifiedDisasterLoss = v);
 
     // Dynamic 1099 sources
     document.querySelectorAll<HTMLInputElement>('[data-src-id]').forEach(el => {
@@ -5519,7 +5585,7 @@ class TaxApp {
       case 'itemized-charity': if (this.state.itemizedDeductions) this.state.itemizedDeductions.charity = 0; break;
       case 'itemized-gambling-losses': if (this.state.itemizedDeductions) this.state.itemizedDeductions.gamblingLosses = 0; break;
       case 'itemized-investment-interest': if (this.state.itemizedDeductions) this.state.itemizedDeductions.investmentInterest = 0; break;
-      case 'itemized-casualty': if (this.state.itemizedDeductions) this.state.itemizedDeductions.casualtyLoss = 0; break;
+      case 'itemized-casualty': if (this.state.itemizedDeductions) { this.state.itemizedDeductions.casualtyLoss = 0; this.state.itemizedDeductions.netQualifiedDisasterLoss = undefined; } break;
       case 'alimony-received': this.state.otherIncome.alimonyReceived = 0; this.state.otherIncome.alimonyReceivedAgreements = undefined; break;
       case 'sch1-other-income-lines': this.state.otherIncome.otherIncomeItems = undefined; break;
       case 'wage-lines-1b-1h':
@@ -5529,10 +5595,10 @@ class TaxApp {
         break;
       case 'medicaid-waiver': if (this.state.taxpayer) this.state.taxpayer.medicaidWaiverPayments = undefined; if (this.state.spouse) this.state.spouse.medicaidWaiverPayments = undefined; break;
       case 'sch1-other-adjustments': this.state.adjustments.otherAdjustmentItems = undefined; break;
-      case 'foreign-earned-income-2555': this.state.otherIncome.foreignEarnedIncomeExclusion = 0; break;
+      case 'foreign-earned-income-2555': this.state.otherIncome.foreignEarnedIncomeExclusion = 0; this.state.otherIncome.puertoRicoExcludedIncome = undefined; this.state.otherIncome.americanSamoaExclusionForm4563 = undefined; break;
       case 'wages-form-8919': this.state.otherIncome.uncollectedTaxWageFirms = []; break;
-      case 'unreported-tips-4137': this.state.otherIncome.unreportedTips = 0; this.state.otherIncome.unreportedTipsSpouse = 0; this.state.otherIncome.allocatedTipsRecordsShowLess = false; break;
-      case 'adj-archer-msa': this.state.adjustments.archerMsaAccounts = []; break;
+      case 'unreported-tips-4137': this.state.otherIncome.unreportedTips = 0; this.state.otherIncome.unreportedTipsSpouse = 0; this.state.otherIncome.tipEmployers = undefined; this.state.otherIncome.allocatedTipsRecordsShowLess = false; break;
+      case 'adj-archer-msa': this.state.adjustments.archerMsaAccounts = []; this.state.adjustments.msaDistributions = undefined; break;
       case 'adj-military-moving': this.state.adjustments.militaryMoving = 0; this.state.adjustments.movingExpenseForm = undefined; break;
       case 'adj-early-withdrawal-penalty': this.state.adjustments.earlyWithdrawalPenalty = 0; break;
       case 'adj-jury-duty': this.state.adjustments.juryDutyPay = 0; break;
@@ -5541,7 +5607,9 @@ class TaxApp {
       case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
       case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
       case 'cred-adoption': this.state.dependents.adoptionCredit = 0; this.state.dependents.adoptionChildren = []; this.state.dependents.adoptionCreditCarryforward = 0; break;
-      case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; break;
+      case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; break;
+      case 'sched2-other-taxes': this.state.dependents.scheduleTwoOtherTaxes = undefined; break;
+      case 'sched3-other-credits': this.state.dependents.scheduleThreeOtherCredits = undefined; break;
       case 'cred-elderly-sched-r': this.state.dependents.elderlyDisabledCredit = 0; break;
       case 'sched-h-household': this.state.dependents.householdEmploymentTax = 0; break;
     }

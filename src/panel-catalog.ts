@@ -410,11 +410,11 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'itemized-casualty',
     section: 'itemized',
     title: 'Disaster Casualty Losses',
-    officialTitle: 'Form 4684 • Schedule A Line 15',
-    shortExplanation: 'Losses from a federally declared disaster (excess of $100 / 10% AGI floor).',
+    officialTitle: 'Form 4684 • Schedule A Lines 15 and 16 • Form 1040 Line 12e',
+    shortExplanation: 'Losses from a federally declared disaster (excess of $100 / 10% AGI floor); a net qualified disaster loss also raises the standard deduction.',
     ratingKey: 'itemized-charity',
     size: 'sm',
-    inputIds: ['input-itemized-casualty']
+    inputIds: ['input-itemized-casualty', 'input-net-disaster-loss']
   },
   {
     key: '1099-k',
@@ -612,11 +612,11 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'cred-ptc-8962',
     section: 'credits',
     title: 'Premium Tax Credit (ACA)',
-    officialTitle: 'Form 8962 • Schedule 3 Line 9',
+    officialTitle: 'Form 8962 • Schedule 3 Line 9 • Schedule 2 Line 1a',
     shortExplanation: 'Refundable net Health Insurance Marketplace credit from Form 1095-A.',
     ratingKey: 'credits-clean-energy',
     size: 'sm',
-    inputIds: ['input-ptc-credit']
+    inputIds: ['input-ptc-credit', 'input-aptc-repayment']
   },
   {
     key: 'cred-elderly-sched-r',
@@ -637,6 +637,26 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     ratingKey: 'credits-child-care',
     size: 'sm',
     inputIds: ['input-household-tax']
+  },
+  {
+    key: 'sched3-other-credits',
+    section: 'credits',
+    title: 'Other Credits and Payments',
+    officialTitle: 'Schedule 3 Lines 6a-6z, 10, 12 and 13a-13z',
+    shortExplanation: 'Business, prior-year minimum tax, mortgage interest and other credits from their forms, extension payments, fuel tax credit and other refundable credits.',
+    ratingKey: 'credits-clean-energy',
+    size: 'lg',
+    inputIds: []
+  },
+  {
+    key: 'sched2-other-taxes',
+    section: 'credits',
+    title: 'Other Taxes and Recaptures',
+    officialTitle: 'Schedule 2 Lines 1b-1y, 10, 14-17z and 19',
+    shortExplanation: 'Credit repayments and recaptures, installment-sale interest, HSA additional taxes and other taxes you take from another form.',
+    ratingKey: 'credits-clean-energy',
+    size: 'lg',
+    inputIds: []
   }
 ];
 

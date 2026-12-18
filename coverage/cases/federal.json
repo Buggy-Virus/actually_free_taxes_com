@@ -1901,7 +1901,7 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 59250,
-        "taxBeforeCreditsCalc.result": 6710.0,
+        "taxBeforeCreditsCalc.result": 6710,
         "taxBeforeCreditsCalc.method": "qdcg_worksheet",
         "taxBeforeCreditsCalc.ordinaryTaxableIncome": 44250
       }
@@ -1981,7 +1981,7 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 170800,
-        "taxBeforeCreditsCalc.result": 26282.0,
+        "taxBeforeCreditsCalc.result": 26282,
         "taxBeforeCreditsCalc.method": "qdcg_worksheet",
         "taxBeforeCreditsCalc.ordinaryTaxableIncome": 150800
       }
@@ -2068,7 +2068,7 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 20850,
-        "taxBeforeCreditsCalc.result": 588.0,
+        "taxBeforeCreditsCalc.result": 588,
         "taxBeforeCreditsCalc.method": "qdcg_worksheet",
         "taxBeforeCreditsCalc.ordinaryTaxableIncome": 5850
       }
@@ -2145,10 +2145,10 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 65400,
-        "taxBeforeCreditsCalc.result": 9447.0,
+        "taxBeforeCreditsCalc.result": 9447,
         "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
         "taxBeforeCreditsCalc.collectiblesTax": 0,
-        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0.0
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0
       }
     },
     {
@@ -2191,10 +2191,10 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 323500,
-        "taxBeforeCreditsCalc.result": 61084.0,
+        "taxBeforeCreditsCalc.result": 61084,
         "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
-        "taxBeforeCreditsCalc.collectiblesTax": 0.0,
-        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0.0
+        "taxBeforeCreditsCalc.collectiblesTax": 0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0
       }
     },
     {
@@ -2232,8 +2232,8 @@
         "taxableIncomeCalc.result": 285400,
         "taxBeforeCreditsCalc.result": 63264.5,
         "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
-        "taxBeforeCreditsCalc.collectiblesTax": 4200.0,
-        "taxBeforeCreditsCalc.unrecaptured1250Tax": 6250.0
+        "taxBeforeCreditsCalc.collectiblesTax": 4200,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 6250
       }
     },
     {
@@ -2276,10 +2276,10 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 277250,
-        "taxBeforeCreditsCalc.result": 60773.0,
+        "taxBeforeCreditsCalc.result": 60773,
         "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
-        "taxBeforeCreditsCalc.collectiblesTax": 2800.0,
-        "taxBeforeCreditsCalc.unrecaptured1250Tax": 2500.0
+        "taxBeforeCreditsCalc.collectiblesTax": 2800,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 2500
       }
     },
     {
@@ -2322,10 +2322,10 @@
       },
       "expect": {
         "taxableIncomeCalc.result": 127850,
-        "taxBeforeCreditsCalc.result": 21291.0,
+        "taxBeforeCreditsCalc.result": 21291,
         "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
         "taxBeforeCreditsCalc.collectiblesTax": 0,
-        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0.0
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0
       }
     },
     {
@@ -5034,7 +5034,8 @@
       "source": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
       "sourceNote": "Pub. 503 (2024), Reduced Dollar Limit, Example 1: George earns $24,000, pays $2,900 of work-related expenses for his 4-year-old, and his employer pays another $1,000 directly under a dependent care benefit plan (W-2 box 10), which is excluded from income. \"George figures his credit on only $2,000\" ($3,000 - $1,000). Form 2441 Part III: line 12 = 1,000, line 16 = 3,900 (expenses incurred), line 25 = 1,000, line 26 = 0, line 29 = 2,000, line 30 = 2,900, line 31 = 2,000.",
       "covers": [
-        "FED.input_docs.w2_box10"
+        "FED.input_docs.w2_box10",
+        "FED.f1040.1e"
       ],
       "input": {
         "filingStatus": "head_of_household",
@@ -20401,7 +20402,8 @@
       "sourceNote": "2024 Form 8919 (read 2026-12-10). Single, W-2 boxes 1, 3 and 5 160,000; Form 8919 column (f) wages 20,000 (line 6, Form 1040 line 1g). Line 7 $168,600; line 8 160,000; line 9 8,600; line 10 8,600; line 11 8,600 x 0.062 = 533.20; line 12 20,000 x 0.0145 = 290; line 13 823.20 (Schedule 2 line 6). AGI 180,000.",
       "covers": [
         "FED.f1040.1g",
-        "FED.sch2.6"
+        "FED.sch2.6",
+        "FED.f8919.form"
       ],
       "input": {
         "filingStatus": "single",
@@ -20443,7 +20445,8 @@
       "sourceNote": "2025 Form 8919 (read 2026-12-10). Single, no W-2; Form 8919 wages 30,000 (line 6, Form 1040 line 1g). Line 7 $176,100; line 8 0; line 10 30,000; line 11 1,860; line 12 435; line 13 2,295 (Schedule 2 line 6). AGI 30,000.",
       "covers": [
         "FED.f1040.1g",
-        "FED.sch2.6"
+        "FED.sch2.6",
+        "FED.f8919.form"
       ],
       "input": {
         "filingStatus": "single",
@@ -20475,7 +20478,8 @@
       "sourceNote": "2026 Form 8919 (read 2026-12-10) and 2026 Schedule SE. Single, Form 8919 wages 180,000; 1099-NEC 20,000 (Schedule C net profit 20,000). Form 8919: line 7 $184,500; line 10 180,000; line 11 11,160; line 12 2,610; line 13 13,770. Schedule SE: line 4a 18,470; line 8c (Form 8919 line 10) 180,000; line 8d 180,000; line 9 4,500; line 10 4,500 x 0.124 = 558; line 11 18,470 x 0.029 = 535.63; line 12 1,093.63. Form 8959 line 3 180,000 plus 18,470 is under $200,000, so no Additional Medicare Tax.",
       "covers": [
         "FED.f1040.1g",
-        "FED.sch2.6"
+        "FED.sch2.6",
+        "FED.f8919.form"
       ],
       "input": {
         "filingStatus": "single",
@@ -21086,6 +21090,2516 @@
         "excessElectiveDeferrals.0.limit": 27500,
         "incomeLines.1h": 500,
         "agiCalc.result": 50500
+      }
+    },
+    {
+      "id": "FED.2025.schedule_se_nonfarm_optional_method",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+      "sourceNote": "2025 Schedule SE and instructions (https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf, read 2026-12-18), Part II nonfarm optional method. Schedule C: line 7 gross income 9,000, expenses 4,000, line 31 5,000. Net nonfarm profits 5,000 are under $7,840 and under 72.189% of 9,000 (6,497.01); regularly self-employed, never used before. Line 14 7,240; line 15 0; line 16 7,240; line 17 = smaller of 2/3 x 9,000 = 6,000 or 7,240 = 6,000. Line 2 is skipped: line 3 0, line 4a 0, line 4b 6,000, line 4c 6,000, line 6 6,000; line 10 = 6,000 x 12.4% = 744; line 11 = 6,000 x 2.9% = 174; line 12 918; line 13 459.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 9000,
+              "expenses": {
+                "otherExpenses": 4000
+              }
+            }
+          ]
+        },
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "useNonfarmOptionalMethod": true,
+            "regularlySelfEmployedInPriorYears": true
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.17": 6000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 0,
+        "otherTaxesCalc.scheduleSE.taxpayer.4c": 6000,
+        "otherTaxesCalc.selfEmploymentTax": 918,
+        "schedule1AdjustmentLines.15": 459
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.schedule_se_church_employee_income_and_crp",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2024.pdf",
+      "sourceNote": "2024 Schedule SE and instructions (https://www.irs.gov/pub/irs-prior/i1040sse--2024.pdf, read 2026-12-18). Church employee W-2: box 1 10,000, boxes 3 and 5 0. Schedule F profit 3,000 including 1,000 of Conservation Reserve Program payments received while getting social security benefits. Line 1a 3,000; line 1b (1,000); line 3 2,000; line 4a = 2,000 x 92.35% = 1,847; line 4c 1,847; line 5a 10,000; line 5b 9,235; line 6 11,082; line 7 168,600; line 8a 0; line 9 168,600; line 10 = 11,082 x 12.4% = 1,374.17; line 11 = 11,082 x 2.9% = 321.38; line 12 1,695.55.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 10000,
+            "box3": 0,
+            "box5": 0
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 3000
+            }
+          ]
+        },
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "churchEmployeeIncome": 10000,
+            "conservationReservePaymentsWithSocialSecurity": 1000
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.1b": -1000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 1847,
+        "otherTaxesCalc.scheduleSE.taxpayer.5b": 9235,
+        "otherTaxesCalc.scheduleSE.taxpayer.6": 11082,
+        "otherTaxesCalc.selfEmploymentTax": 1695.55
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.schedule_se_notary_fees_exempt",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
+      "sourceNote": "2026 Schedule SE (created 4/27/26) and 2026 instructions (https://www.irs.gov/pub/irs-pdf/i1040sse.pdf, read 2026-12-18): fees for services as a notary public are not net earnings from self-employment; with other earnings of $400 or more, enter \"Exempt--Notary\" and the notary net profit to the left of line 3 (taken off). Notary business net profit 2,000; other business 40,000. Line 2 40,000; line 3 40,000; line 4a 36,940; line 6 36,940; line 7 184,500; line 10 = 36,940 x 12.4% = 4,580.56; line 11 = 36,940 x 2.9% = 1,071.26; line 12 5,651.82. Both profits stay on Schedule 1 line 3 (42,000).",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Notary",
+              "otherReceipts": 2000,
+              "selfEmploymentTaxExemption": "notary_public"
+            },
+            {
+              "id": 2,
+              "name": "Consulting",
+              "otherReceipts": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 40000,
+        "otherTaxesCalc.selfEmploymentTax": 5651.82,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.scheduleTwoBoxes.otherExemptions.0": "EN"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.schedule_se_farm_optional_method",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
+      "sourceNote": "2026 Schedule SE (created 4/27/26) Part II farm optional method: gross farm income 9,000 is not more than $11,340. Line 14 7,560; line 15 = smaller of 2/3 x 9,000 = 6,000 or 7,560 = 6,000. Lines 1a and 1b are skipped (Schedule F profit 1,000): line 3 0; line 4b 6,000; line 4c 6,000; line 6 6,000; line 10 744; line 11 174; line 12 918.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 1000
+            }
+          ]
+        },
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "useFarmOptionalMethod": true,
+            "grossFarmIncome": 9000
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.15": 6000,
+        "otherTaxesCalc.scheduleSE.taxpayer.16": 1560,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 0,
+        "otherTaxesCalc.selfEmploymentTax": 918
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_minister_pay",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Schedule SE instructions (read 2026-12-18), Ministers: \"If you must pay SE tax, include this income on Schedule SE, line 2\". Ministerial pay and housing allowance 60,000, no Form 4361. Line 2 60,000; line 4a 55,410; line 6 55,410; line 10 = 55,410 x 12.4% = 6,870.84; line 11 = 55,410 x 2.9% = 1,606.89; line 12 8,477.73.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 60000
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 60000,
+        "otherTaxesCalc.selfEmploymentTax": 8477.73
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_form_4361_minister",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Schedule SE instructions (read 2026-12-18): with Form 4361 approved the ministerial earnings are exempt, and with no other income subject to SE tax box 1 on Schedule 2 line 4 is checked. Ministerial pay 60,000: no self-employment tax.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 60000,
+            "form4361Approved": true
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.scheduleTwoBoxes.form4361": true
+      }
+    },
+    {
+      "id": "FED.2024.schedule_se_form_4029",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2024.pdf",
+      "sourceNote": "2024 Schedule SE instructions (read 2026-12-18), Members of Certain Religious Sects: with Form 4029 approved \"you are exempt from SE tax\"; don't file Schedule SE, check box 2 on Schedule 2 line 4. Form 1099-NEC 20,000: no self-employment tax and no Schedule 1 line 15 deduction.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000
+            }
+          ]
+        },
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "form4029Approved": true
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "schedule1AdjustmentLines.15": 0,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.scheduleTwoBoxes.form4029": true
+      }
+    },
+    {
+      "id": "FED.2025.schedule_se_line_8a_rrta_compensation",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+      "sourceNote": "2025 Schedule SE line 8a: \"Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2) and railroad retirement (tier 1) compensation\". Railroad W-2: box 1 150,000, boxes 3 and 5 0, box 14 RRTA compensation 150,000. Form 1099-NEC 40,000: line 3 40,000; line 4a 36,940; line 6 36,940; line 7 176,100; line 8a 150,000; line 9 26,100; line 10 = 26,100 x 12.4% = 3,236.40; line 11 = 36,940 x 2.9% = 1,071.26; line 12 4,307.66.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.tax_computation"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 150000,
+            "box3": 0,
+            "box5": 0,
+            "box14Items": [
+              {
+                "label": "RRTA comp",
+                "amount": 150000,
+                "kind": "rrta_compensation"
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.8a": 150000,
+        "otherTaxesCalc.scheduleSE.taxpayer.9": 26100,
+        "otherTaxesCalc.selfEmploymentTax": 4307.66
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8919_line8_rrta_compensation",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
+      "sourceNote": "2025 Form 8919 (read 2026-12-18) line 8 adds \"railroad retirement (RRTA) compensation (subject to the 6.2% rate)\", at most $176,100. Railroad W-2 box 1 170,000, boxes 3 and 5 0, box 14 RRTA compensation 170,000; Form 8919 wages 10,000 (reason code H). Line 6 10,000; line 7 176,100; line 8 170,000; line 9 6,100; line 10 6,100; line 11 = 6,100 x 6.2% = 378.20; line 12 = 10,000 x 1.45% = 145; line 13 523.20 (Schedule 2 line 6).",
+      "covers": [
+        "FED.sch2.6",
+        "FED.f8919.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 170000,
+            "box3": 0,
+            "box5": 0,
+            "box14Items": [
+              {
+                "label": "RRTA comp",
+                "amount": 170000,
+                "kind": "rrta_compensation"
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "firmIdentificationNumber": "12-3456789",
+              "reasonCode": "H",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8919By.taxpayer.8": 170000,
+        "otherTaxesCalc.form8919By.taxpayer.13": 523.2,
+        "otherTaxesCalc.uncollectedWagesFicaTax": 523.2
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form2441_part3_grace_period_forfeit_plan_max",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "2025 Form 2441 Part III and instructions (read 2026-12-18), lines 13, 14 and 21. W-2 box 1 60,000, box 10 5,000; 500 carried forward from 2024 and used in the 2025 grace period (line 13); 300 forfeited (line 14); the plan allows at most 4,000 (line 21: \"Don't enter more than the maximum amount allowed under your dependent care plan\"). Qualified expenses incurred 3,000 for one child. Line 12 5,000; line 15 = 5,000 + 500 - 300 = 5,200; line 16 3,000; line 17 3,000; lines 18 and 19 60,000; line 20 3,000; line 21 4,000; line 22 0; line 23 5,200; line 24 0; line 25 3,000; line 26 2,200 (Form 1040 line 1e); line 27 3,000; line 28 3,000; line 29 0, so no credit.",
+      "covers": [
+        "FED.f1040.1e",
+        "FED.input_docs.w2_box10",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box10": 5000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "dependentCareBenefitFacts": {
+            "gracePeriodBenefitsUsed": 500,
+            "forfeitedOrCarriedForward": 300,
+            "planMaximumExclusion": 4000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.lines.15": 5200,
+        "form2441PartIII.lines.21": 4000,
+        "form2441PartIII.lines.25": 3000,
+        "form2441PartIII.lines.26": 2200,
+        "incomeLines.1e": 2200,
+        "creditsCalc.schedule3.2": 0
+      }
+    },
+    {
+      "id": "FED.2026.form2441_part3_own_business_benefits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2026 Form 2441 (https://www.irs.gov/pub/irs-pdf/f2441.pdf) and instructions (read 2026-12-18), lines 12 and 22: a sole proprietor received 2,000 under the business's own dependent care assistance program (\"include amounts you received ... from your sole proprietorship\"). Schedule C profit 50,000; one child; expenses incurred 8,000. Line 12 2,000; line 15 2,000; line 16 8,000; line 17 2,000; line 18 more than 2,000; line 20 2,000; line 21 7,500; line 22 2,000; line 23 0; line 24 2,000 (deductible on Schedule C line 14); line 25 0; line 26 0; line 27 3,000; line 28 2,000; line 29 1,000; line 30 = 8,000 - 2,000 = 6,000; line 31 1,000 (Form 2441 line 3).",
+      "covers": [
+        "FED.f1040.1e",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000
+            }
+          ]
+        },
+        "dependents": {
+          "childCareExpenses": 8000,
+          "dependentCareBenefitFacts": {
+            "ownBusinessBenefits": 2000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.lines.12": 2000,
+        "form2441PartIII.lines.22": 2000,
+        "form2441PartIII.lines.24": 2000,
+        "form2441PartIII.lines.26": 0,
+        "form2441PartIII.line31": 1000,
+        "incomeLines.1e": 0
+      }
+    },
+    {
+      "id": "FED.2024.form2441_student_spouse_month_by_month",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2024.pdf",
+      "sourceNote": "2024 Form 2441 instructions (read 2026-12-18), Your spouse's earned income: \"If your spouse also worked during that month, use the higher of $250 (or $500) or their actual earned income for that month\". One child. Spouse a full-time student January to May, earning 0, 0, 0, 400 and 100 in those months and 2,000 in the year (W-2). Line 5 = 2,000 + (250 + 250 + 250 + 0 + 150) = 2,900. Taxpayer W-2 40,000. Line 3 3,000; line 6 = smallest of 3,000, 40,000, 2,900 = 2,900; AGI 42,000: line 8 0.21; line 9a = 2,900 x 0.21 = 609 (Schedule 3 line 2; tax on 12,800 of taxable income is 1,283).",
+      "covers": [
+        "FED.sch3.2",
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000
+          },
+          {
+            "box1": 2000,
+            "owner": "spouse"
+          }
+        ],
+        "spouse": {
+          "studentOrDisabledCalendarMonths": "1-5",
+          "earningsInStudentOrDisabledMonths": "0, 0, 0, 400, 100"
+        },
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.4": 40000,
+        "creditsCalc.form2441.5": 2900,
+        "creditsCalc.form2441.6": 2900,
+        "creditsCalc.schedule3.2": 609
+      }
+    },
+    {
+      "id": "FED.2025.form2441_both_students_shared_months",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "2025 Form 2441 instructions (read 2026-12-18): \"If, in the same month, both you and your spouse were either students or disabled, only one of you can be treated as having earned income in that month\"; $500 a month with two qualifying persons. Taxpayer a student January to June with no earnings then (W-2 3,000 earned later); spouse a student April to September with no earnings then (W-2 2,500 earned in other months). April to June are shared. Giving one shared month to the taxpayer and two to the spouse: line 4 = 3,000 + 4 x 500 = 5,000; line 5 = 2,500 + 5 x 500 = 5,000 (giving none or two to the taxpayer leaves the smaller at 4,500). Line 3 6,000; line 6 5,000.",
+      "covers": [
+        "FED.sch3.2",
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 3000
+          },
+          {
+            "box1": 2500,
+            "owner": "spouse"
+          }
+        ],
+        "taxpayer": {
+          "studentOrDisabledCalendarMonths": "1-6",
+          "earningsInStudentOrDisabledMonths": "0,0,0,0,0,0"
+        },
+        "spouse": {
+          "studentOrDisabledCalendarMonths": "4-9",
+          "earningsInStudentOrDisabledMonths": "0,0,0,0,0,0"
+        },
+        "dependents": {
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child A",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child B",
+              "dateOfBirth": "2022-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 6000,
+        "creditsCalc.form2441.4": 5000,
+        "creditsCalc.form2441.5": 5000,
+        "creditsCalc.form2441.6": 5000
+      }
+    },
+    {
+      "id": "FED.2025.schedule_1a_magi_puerto_rico_income_senior",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
+      "sourceNote": "2025 Schedule 1-A (read 2026-12-18): line 1 = Form 1040 line 11b; line 2a 'Enter any income from Puerto Rico that you excluded'; line 2e adds 2a-2d; line 3 adds lines 1 and 2e. 2025 Form 1040 instructions, Schedule 1-A Part I (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): complete lines 2a-2e if you have excluded income from Puerto Rico. Single, born 1955-03-01 with an SSN, wages 70,000 (AGI), excluded Puerto Rico income 8,000. Line 2a = 8,000, line 2e = 8,000, line 3 = 78,000. Part V: line 31 = 78,000; line 32 = $75,000; line 33 = 3,000; line 34 = 6% x 3,000 = 180; line 35 = 6,000 - 180 = 5,820.",
+      "covers": [
+        "FED.sch1a.2a",
+        "FED.sch1a.2e",
+        "FED.sch1a.3"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "puertoRicoExcludedIncome": 8000
+        },
+        "additionalDeductions": {
+          "seniorCount": 1
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.partI.1": 70000,
+        "additionalDeductionsCalc.partI.2a": 8000,
+        "additionalDeductionsCalc.partI.2e": 8000,
+        "additionalDeductionsCalc.partI.3": 78000,
+        "additionalDeductionsCalc.seniorDeduction": 5820
+      }
+    },
+    {
+      "id": "FED.2025.salt_worksheet_magi_puerto_rico_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 Schedule A instructions, State and Local Tax Deduction Worksheet (read 2026-12-18): line 1 $40,000; line 2 Form 1040 line 11b; line 3a 'Enter any income from Puerto Rico that you excluded'; line 4 = 2 + 3e; line 5 $500,000; line 6 = 4 - 5; line 7 = 30% of line 6; line 8 = 1 - 7; line 9 larger of line 8 or $10,000; line 10 smaller of line 9 or Schedule A line 5d. Single, wages 495,000, excluded Puerto Rico income 15,000, state income tax paid 45,000 (line 5d). Line 4 = 510,000; line 6 = 10,000; line 7 = 3,000; line 8 = 37,000; line 9 = 37,000; line 10 = 37,000.",
+      "covers": [
+        "FED.sch1a.2a",
+        "FED.sch1a.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 495000,
+            "box3": 176100
+          }
+        ],
+        "otherIncome": {
+          "puertoRicoExcludedIncome": 15000
+        },
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 45000
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.magi": 510000,
+        "itemizedCalc.saltWorksheet.lines.8": 37000,
+        "itemizedCalc.allowableSalt": 37000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_1a_magi_form_4563_senior",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2026 Schedule 1-A (read 2026-12-18): line 2d 'Enter the amount from Form 4563, line 15'; line 2e adds 2a-2d; line 3 adds lines 1 and 2e; Part V line 37 = line 3, line 38 $75,000, line 39 = 37 - 38, line 40 = 6% of line 39, line 41 = $6,000 - line 40. 2026 Form 1040 instructions draft (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18), Schedule 1-A Part I: complete lines 2a-2e if you are filing Form 4563. Single, born 1950-07-04 with an SSN, wages 72,000 (AGI), Form 4563 line 15 = 10,000. Line 2d = 10,000, line 2e = 10,000, line 3 = 82,000; line 39 = 7,000; line 40 = 420; line 41 = 5,580.",
+      "covers": [
+        "FED.sch1a.2d",
+        "FED.sch1a.2e",
+        "FED.sch1a.3"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1950-07-04",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 72000
+          }
+        ],
+        "otherIncome": {
+          "americanSamoaExclusionForm4563": 10000
+        },
+        "additionalDeductions": {
+          "seniorCount": 1
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.partI.2d": 10000,
+        "additionalDeductionsCalc.partI.2e": 10000,
+        "additionalDeductionsCalc.partI.3": 82000,
+        "additionalDeductionsCalc.seniorDeduction": 5580
+      }
+    },
+    {
+      "id": "FED.2024.schedule_2_part_1_additions_to_tax",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf",
+      "sourceNote": "2024 Schedule 2 Part I (https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf, read 2026-12-18): line 1a excess advance premium tax credit repayment (Form 8962), 1b and 1c clean vehicle credit repayments (Schedule A (Form 8936)), 1d-1f Form 4255 amounts, 1y other additions, line 1z 'Add lines 1a through 1y', line 3 'Add lines 1z and 2. Enter here and on Form 1040 ... line 17'. Instructions: https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf (read 2026-12-18). Single, wages 60,000 (no AMT, line 2 = 0). Entered: line 1a 1,200, line 1c 4,000, line 1e 200, line 1y 50. Line 1z = 5,450; line 3 = Form 1040 line 17 = 5,450.",
+      "covers": [
+        "FED.sch2.1a",
+        "FED.sch2.1b",
+        "FED.sch2.1c",
+        "FED.sch2.1d",
+        "FED.sch2.1e",
+        "FED.sch2.1f",
+        "FED.sch2.1y",
+        "FED.sch2.1z",
+        "FED.sch2.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 1200,
+          "scheduleTwoOtherTaxes": {
+            "previouslyOwnedCleanVehicleCreditRepayment": 4000,
+            "excessiveElectivePaymentsForm4255": 200,
+            "otherAdditionsToTax": 50
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1a": 1200,
+        "otherTaxesCalc.scheduleTwo.1c": 4000,
+        "otherTaxesCalc.scheduleTwo.1e": 200,
+        "otherTaxesCalc.scheduleTwo.1y": 50,
+        "otherTaxesCalc.scheduleTwo.1z": 5450,
+        "otherTaxesCalc.scheduleTwo.2": 0,
+        "otherTaxesCalc.scheduleTwo.3": 5450,
+        "taxLines.line17": 5450
+      }
+    },
+    {
+      "id": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
+      "sourceNote": "2025 Schedule 2 Part I (https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf, read 2026-12-18): line 1a excess advance premium tax credit repayment (Form 8962), 1b and 1c clean vehicle credit repayments (Schedule A (Form 8936)), 1d-1f Form 4255 amounts, 1y other additions, line 1z 'Add lines 1a through 1y', line 3 'Add lines 1z and 2. Enter here and on Form 1040 ... line 17'. Instructions: https://www.irs.gov/pub/irs-pdf/i1040gi.pdf (read 2026-12-18). Single, wages 60,000 (no AMT, line 2 = 0). Entered: line 1a 800, line 1b 7,500, line 1d 300, line 1f 100. Line 1z = 8,700; line 3 = Form 1040 line 17 = 8,700.",
+      "covers": [
+        "FED.sch2.1a",
+        "FED.sch2.1b",
+        "FED.sch2.1c",
+        "FED.sch2.1d",
+        "FED.sch2.1e",
+        "FED.sch2.1f",
+        "FED.sch2.1y",
+        "FED.sch2.1z",
+        "FED.sch2.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 800,
+          "scheduleTwoOtherTaxes": {
+            "newCleanVehicleCreditRepayment": 7500,
+            "netElectivePaymentRecaptureForm4255": 300,
+            "twentyPercentExcessivePaymentForm4255": 100
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1a": 800,
+        "otherTaxesCalc.scheduleTwo.1b": 7500,
+        "otherTaxesCalc.scheduleTwo.1d": 300,
+        "otherTaxesCalc.scheduleTwo.1f": 100,
+        "otherTaxesCalc.scheduleTwo.1z": 8700,
+        "otherTaxesCalc.scheduleTwo.2": 0,
+        "otherTaxesCalc.scheduleTwo.3": 8700,
+        "taxLines.line17": 8700
+      }
+    },
+    {
+      "id": "FED.2026.schedule_2_part_1_additions_to_tax",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "sourceNote": "2026 Schedule 2 Part I (https://www.irs.gov/pub/irs-pdf/f1040s2.pdf, read 2026-12-18): line 1a excess advance premium tax credit repayment (Form 8962), 1b and 1c clean vehicle credit repayments (Schedule A (Form 8936)), 1d-1f Form 4255 amounts, 1y other additions, line 1z 'Add lines 1a through 1y', line 3 'Add lines 1z and 2. Enter here and on Form 1040 ... line 17'. Instructions: https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (read 2026-12-18). Single, wages 60,000 (no AMT, line 2 = 0). Entered: line 1a 600, line 1b 1,000, line 1c 2,000, line 1d 30, line 1e 20, line 1f 10, line 1y 5. Line 1z = 3,665; line 3 = Form 1040 line 17 = 3,665.",
+      "covers": [
+        "FED.sch2.1a",
+        "FED.sch2.1b",
+        "FED.sch2.1c",
+        "FED.sch2.1d",
+        "FED.sch2.1e",
+        "FED.sch2.1f",
+        "FED.sch2.1y",
+        "FED.sch2.1z",
+        "FED.sch2.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 600,
+          "scheduleTwoOtherTaxes": {
+            "newCleanVehicleCreditRepayment": 1000,
+            "previouslyOwnedCleanVehicleCreditRepayment": 2000,
+            "netElectivePaymentRecaptureForm4255": 30,
+            "excessiveElectivePaymentsForm4255": 20,
+            "twentyPercentExcessivePaymentForm4255": 10,
+            "otherAdditionsToTax": 5
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1a": 600,
+        "otherTaxesCalc.scheduleTwo.1b": 1000,
+        "otherTaxesCalc.scheduleTwo.1c": 2000,
+        "otherTaxesCalc.scheduleTwo.1d": 30,
+        "otherTaxesCalc.scheduleTwo.1e": 20,
+        "otherTaxesCalc.scheduleTwo.1f": 10,
+        "otherTaxesCalc.scheduleTwo.1y": 5,
+        "otherTaxesCalc.scheduleTwo.1z": 3665,
+        "otherTaxesCalc.scheduleTwo.2": 0,
+        "otherTaxesCalc.scheduleTwo.3": 3665,
+        "taxLines.line17": 3665
+      }
+    },
+    {
+      "id": "FED.2024.schedule_2_part_2_amounts_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf",
+      "sourceNote": "2024 Schedule 2 Part II (https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf), both read 2026-12-18. Single, wages 60,000, one Form 1099-MISC of 15,000 with box 15 nonqualified deferred compensation 5,000 and box 14 excess golden parachute payment 10,000. Line 17h: 'The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' and the income 'should be shown ... in box 15 of Form 1099-MISC' (https://www.irs.gov/pub/irs-prior/f1099msc--2024.pdf box 15, read 2026-12-18): 20% x 5,000 + 25 interest = 1,025. Line 10 first-time homebuyer credit repayment (Form 5405) 500. Line 17k: 'If you received a Form 1099-MISC, the tax is 20% of the EPP shown in box 14' (2024 instructions): 20% x 10,000 = 2,000. Typed: 14 = 100, 15 = 200, 16 = 300, 17a = 10, 17b = 20, 17c = 100, 17d = 110, 17g = 30, 17i = 40, 17j = 50, 17l = 60, 17m = 70, 17n = 80, 17z = 90, 19 = 400. Line 18 = 3,685. Line 21 'Add lines 4, 7 through 16, 18, and 19' (no SE tax, no other line) = 5,185 = Form 1040 line 23.",
+      "covers": [
+        "FED.sch2.10",
+        "FED.sch2.14",
+        "FED.sch2.15",
+        "FED.sch2.16",
+        "FED.sch2.17a",
+        "FED.sch2.17b",
+        "FED.sch2.17c",
+        "FED.sch2.17d",
+        "FED.sch2.17g",
+        "FED.sch2.17h",
+        "FED.sch2.17i",
+        "FED.sch2.17j",
+        "FED.sch2.17k",
+        "FED.sch2.17l",
+        "FED.sch2.17m",
+        "FED.sch2.17n",
+        "FED.sch2.17z",
+        "FED.sch2.18",
+        "FED.sch2.19",
+        "FED.sch2.21"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Former employer",
+              "amount": 15000,
+              "nonqualifiedDeferredCompensation": 5000,
+              "goldenParachutePayments": 10000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "firstTimeHomebuyerCreditRepayment": 500,
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 200,
+            "lowIncomeHousingCreditRecapture": 300,
+            "electivePaymentRecaptureForm4255Line1d": 400,
+            "otherCreditsRecapture": 10,
+            "federalMortgageSubsidyRecapture": 20,
+            "hsaDistributionAdditionalTax": 100,
+            "hsaTestingPeriodAdditionalTax": 110,
+            "fractionalInterestContributionRecapture": 30,
+            "section409AInterest": 25,
+            "section457ADeferredCompensationTax": 40,
+            "excessBenefitsTaxSection72m5": 50,
+            "trustAccumulationDistributionTax": 60,
+            "expatriatedCorporationInsiderStockTax": 70,
+            "lookBackInterest": 80,
+            "anyOtherTaxes": 90,
+            "anyOtherTaxesDescription": "NPWA"
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.10": 500,
+        "otherTaxesCalc.scheduleTwo.14": 100,
+        "otherTaxesCalc.scheduleTwo.15": 200,
+        "otherTaxesCalc.scheduleTwo.16": 300,
+        "otherTaxesCalc.scheduleTwo.17a": 10,
+        "otherTaxesCalc.scheduleTwo.17b": 20,
+        "otherTaxesCalc.scheduleTwo.17c": 100,
+        "otherTaxesCalc.scheduleTwo.17d": 110,
+        "otherTaxesCalc.scheduleTwo.17g": 30,
+        "otherTaxesCalc.scheduleTwo.17h": 1025,
+        "otherTaxesCalc.scheduleTwo.17i": 40,
+        "otherTaxesCalc.scheduleTwo.17j": 50,
+        "otherTaxesCalc.scheduleTwo.17k": 2000,
+        "otherTaxesCalc.scheduleTwo.17l": 60,
+        "otherTaxesCalc.scheduleTwo.17m": 70,
+        "otherTaxesCalc.scheduleTwo.17n": 80,
+        "otherTaxesCalc.scheduleTwo.17z": 90,
+        "otherTaxesCalc.scheduleTwo.18": 3685,
+        "otherTaxesCalc.scheduleTwo.19": 400,
+        "otherTaxesCalc.scheduleTwo.21": 5185,
+        "taxLines.line23": 5185
+      }
+    },
+    {
+      "id": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
+      "sourceNote": "2025 Schedule 2 Part II (https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf), both read 2026-12-18. Single, wages 60,000, one Form 1099-MISC of 15,000 with box 15 nonqualified deferred compensation 5,000 and box 14 excess golden parachute payment 10,000. Line 17h: 'The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' and the income 'should be shown ... in box 15 of Form 1099-MISC' (https://www.irs.gov/pub/irs-prior/f1099msc--2024.pdf box 15, read 2026-12-18): 20% x 5,000 + 25 interest = 1,025. Line 10 is 'Reserved for future use' on the 2025 form, so the 500 typed for the 2024-only homebuyer repayment is ignored. Form 1099-MISC box 14 is 'Reserved for future use' on the 2025 form (https://www.irs.gov/pub/irs-prior/f1099msc--2025.pdf, read 2026-12-18), so the 10,000 there gives no line 17k tax. Typed: 14 = 100, 15 = 200, 16 = 300, 17a = 10, 17b = 20, 17c = 100, 17d = 110, 17g = 30, 17i = 40, 17j = 50, 17l = 60, 17m = 70, 17n = 80, 17z = 90, 19 = 400. Line 18 = 1,685. Line 21 'Add lines 4, 7 through 16, 18, and 19' (no SE tax, no other line) = 2,685 = Form 1040 line 23.",
+      "covers": [
+        "FED.sch2.10",
+        "FED.sch2.14",
+        "FED.sch2.15",
+        "FED.sch2.16",
+        "FED.sch2.17a",
+        "FED.sch2.17b",
+        "FED.sch2.17c",
+        "FED.sch2.17d",
+        "FED.sch2.17g",
+        "FED.sch2.17h",
+        "FED.sch2.17i",
+        "FED.sch2.17j",
+        "FED.sch2.17k",
+        "FED.sch2.17l",
+        "FED.sch2.17m",
+        "FED.sch2.17n",
+        "FED.sch2.17z",
+        "FED.sch2.18",
+        "FED.sch2.19",
+        "FED.sch2.21"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Former employer",
+              "amount": 15000,
+              "nonqualifiedDeferredCompensation": 5000,
+              "goldenParachutePayments": 10000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "firstTimeHomebuyerCreditRepayment": 500,
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 200,
+            "lowIncomeHousingCreditRecapture": 300,
+            "electivePaymentRecaptureForm4255Line1d": 400,
+            "otherCreditsRecapture": 10,
+            "federalMortgageSubsidyRecapture": 20,
+            "hsaDistributionAdditionalTax": 100,
+            "hsaTestingPeriodAdditionalTax": 110,
+            "fractionalInterestContributionRecapture": 30,
+            "section409AInterest": 25,
+            "section457ADeferredCompensationTax": 40,
+            "excessBenefitsTaxSection72m5": 50,
+            "trustAccumulationDistributionTax": 60,
+            "expatriatedCorporationInsiderStockTax": 70,
+            "lookBackInterest": 80,
+            "anyOtherTaxes": 90,
+            "anyOtherTaxesDescription": "NPWA"
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.10": 0,
+        "otherTaxesCalc.scheduleTwo.14": 100,
+        "otherTaxesCalc.scheduleTwo.15": 200,
+        "otherTaxesCalc.scheduleTwo.16": 300,
+        "otherTaxesCalc.scheduleTwo.17a": 10,
+        "otherTaxesCalc.scheduleTwo.17b": 20,
+        "otherTaxesCalc.scheduleTwo.17c": 100,
+        "otherTaxesCalc.scheduleTwo.17d": 110,
+        "otherTaxesCalc.scheduleTwo.17g": 30,
+        "otherTaxesCalc.scheduleTwo.17h": 1025,
+        "otherTaxesCalc.scheduleTwo.17i": 40,
+        "otherTaxesCalc.scheduleTwo.17j": 50,
+        "otherTaxesCalc.scheduleTwo.17k": 0,
+        "otherTaxesCalc.scheduleTwo.17l": 60,
+        "otherTaxesCalc.scheduleTwo.17m": 70,
+        "otherTaxesCalc.scheduleTwo.17n": 80,
+        "otherTaxesCalc.scheduleTwo.17z": 90,
+        "otherTaxesCalc.scheduleTwo.18": 1685,
+        "otherTaxesCalc.scheduleTwo.19": 400,
+        "otherTaxesCalc.scheduleTwo.21": 2685,
+        "taxLines.line23": 2685
+      }
+    },
+    {
+      "id": "FED.2026.schedule_2_part_2_amounts_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "sourceNote": "2026 Schedule 2 Part II (https://www.irs.gov/pub/irs-pdf/f1040s2.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), both read 2026-12-18. Single, wages 60,000, one Form 1099-MISC of 15,000 with box 15 nonqualified deferred compensation 5,000 and box 14 excess golden parachute payment 10,000. Line 17h: 'The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' and the income 'should be shown ... in box 15 of Form 1099-MISC' (https://www.irs.gov/pub/irs-prior/f1099msc--2024.pdf box 15, read 2026-12-18): 20% x 5,000 + 25 interest = 1,025. The 2026 form renumbers Part II (lines 7, 8, 9, 10 for 14, 15, 16, 19; 13a-13z for 17a-17z; line 14 total of 13a-13z); the amounts and the line 21 total are the same, and the result keeps the 2025 numbers. No line 10 homebuyer repayment, and 2026 Form 1099-MISC box 14 is overtime compensation (https://www.irs.gov/pub/irs-pdf/f1099msc.pdf, read 2026-12-18), so no line 13k tax from it. Typed: 14 = 100, 15 = 200, 16 = 300, 17a = 10, 17b = 20, 17c = 100, 17d = 110, 17g = 30, 17i = 40, 17j = 50, 17l = 60, 17m = 70, 17n = 80, 17z = 90, 19 = 400. Line 18 = 1,685. Line 21 'Add lines 4, 7 through 16, 18, and 19' (no SE tax, no other line) = 2,685 = Form 1040 line 23.",
+      "covers": [
+        "FED.sch2.10",
+        "FED.sch2.14",
+        "FED.sch2.15",
+        "FED.sch2.16",
+        "FED.sch2.17a",
+        "FED.sch2.17b",
+        "FED.sch2.17c",
+        "FED.sch2.17d",
+        "FED.sch2.17g",
+        "FED.sch2.17h",
+        "FED.sch2.17i",
+        "FED.sch2.17j",
+        "FED.sch2.17k",
+        "FED.sch2.17l",
+        "FED.sch2.17m",
+        "FED.sch2.17n",
+        "FED.sch2.17z",
+        "FED.sch2.18",
+        "FED.sch2.19",
+        "FED.sch2.21"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Former employer",
+              "amount": 15000,
+              "nonqualifiedDeferredCompensation": 5000,
+              "goldenParachutePayments": 10000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "firstTimeHomebuyerCreditRepayment": 500,
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 200,
+            "lowIncomeHousingCreditRecapture": 300,
+            "electivePaymentRecaptureForm4255Line1d": 400,
+            "otherCreditsRecapture": 10,
+            "federalMortgageSubsidyRecapture": 20,
+            "hsaDistributionAdditionalTax": 100,
+            "hsaTestingPeriodAdditionalTax": 110,
+            "fractionalInterestContributionRecapture": 30,
+            "section409AInterest": 25,
+            "section457ADeferredCompensationTax": 40,
+            "excessBenefitsTaxSection72m5": 50,
+            "trustAccumulationDistributionTax": 60,
+            "expatriatedCorporationInsiderStockTax": 70,
+            "lookBackInterest": 80,
+            "anyOtherTaxes": 90,
+            "anyOtherTaxesDescription": "NPWA"
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.10": 0,
+        "otherTaxesCalc.scheduleTwo.14": 100,
+        "otherTaxesCalc.scheduleTwo.15": 200,
+        "otherTaxesCalc.scheduleTwo.16": 300,
+        "otherTaxesCalc.scheduleTwo.17a": 10,
+        "otherTaxesCalc.scheduleTwo.17b": 20,
+        "otherTaxesCalc.scheduleTwo.17c": 100,
+        "otherTaxesCalc.scheduleTwo.17d": 110,
+        "otherTaxesCalc.scheduleTwo.17g": 30,
+        "otherTaxesCalc.scheduleTwo.17h": 1025,
+        "otherTaxesCalc.scheduleTwo.17i": 40,
+        "otherTaxesCalc.scheduleTwo.17j": 50,
+        "otherTaxesCalc.scheduleTwo.17k": 0,
+        "otherTaxesCalc.scheduleTwo.17l": 60,
+        "otherTaxesCalc.scheduleTwo.17m": 70,
+        "otherTaxesCalc.scheduleTwo.17n": 80,
+        "otherTaxesCalc.scheduleTwo.17z": 90,
+        "otherTaxesCalc.scheduleTwo.18": 1685,
+        "otherTaxesCalc.scheduleTwo.19": 400,
+        "otherTaxesCalc.scheduleTwo.21": 2685,
+        "taxLines.line23": 2685
+      }
+    },
+    {
+      "id": "FED.2024.schedule_2_line_7_tips_and_form_8919",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf",
+      "sourceNote": "2024 Schedule 2 (read 2026-12-18): line 5 Form 4137, line 6 Form 8919, line 7 'Total additional social security and Medicare tax. Add lines 5 and 6' (2026: lines 16a, 16b, 16c). Forms 4137 and 8919 (read 2026-12-18): 6.2% social security and 1.45% Medicare. Single, W-2 wages 40,000, unreported tips 1,000: Form 4137 line 13 = 62 + 14.50 = 76.50. Form 8919 wages 10,000 (reason G): line 13 = 620 + 145 = 765. Line 7 = 841.50.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.sch2.6",
+        "FED.sch2.7"
+      ],
+      "rounding": "cent",
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 1000,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.5": 76.5,
+        "otherTaxesCalc.scheduleTwo.6": 765,
+        "otherTaxesCalc.scheduleTwo.7": 841.5
+      }
+    },
+    {
+      "id": "FED.2025.schedule_2_line_7_tips_and_form_8919",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
+      "sourceNote": "2025 Schedule 2 (read 2026-12-18): line 5 Form 4137, line 6 Form 8919, line 7 'Total additional social security and Medicare tax. Add lines 5 and 6' (2026: lines 16a, 16b, 16c). Forms 4137 and 8919 (read 2026-12-18): 6.2% social security and 1.45% Medicare. Single, W-2 wages 40,000, unreported tips 1,000: Form 4137 line 13 = 62 + 14.50 = 76.50. Form 8919 wages 10,000 (reason G): line 13 = 620 + 145 = 765. Line 7 = 841.50.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.sch2.6",
+        "FED.sch2.7"
+      ],
+      "rounding": "cent",
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 1000,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.5": 76.5,
+        "otherTaxesCalc.scheduleTwo.6": 765,
+        "otherTaxesCalc.scheduleTwo.7": 841.5
+      }
+    },
+    {
+      "id": "FED.2026.schedule_2_line_7_tips_and_form_8919",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "sourceNote": "2026 Schedule 2 (read 2026-12-18): line 5 Form 4137, line 6 Form 8919, line 7 'Total additional social security and Medicare tax. Add lines 5 and 6' (2026: lines 16a, 16b, 16c). Forms 4137 and 8919 (read 2026-12-18): 6.2% social security and 1.45% Medicare. Single, W-2 wages 40,000, unreported tips 1,000: Form 4137 line 13 = 62 + 14.50 = 76.50. Form 8919 wages 10,000 (reason G): line 13 = 620 + 145 = 765. Line 7 = 841.50.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.sch2.6",
+        "FED.sch2.7"
+      ],
+      "rounding": "cent",
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 1000,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.5": 76.5,
+        "otherTaxesCalc.scheduleTwo.6": 765,
+        "otherTaxesCalc.scheduleTwo.7": 841.5
+      }
+    },
+    {
+      "id": "FED.2024.form8959_line3_form8919_wages",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8959--2024.pdf",
+      "sourceNote": "2024 Form 8959 (https://www.irs.gov/pub/irs-prior/f8959--2024.pdf, read 2026-12-18): line 1 W-2 box 5, line 3 'Wages from Form 8919, line 6', line 4 adds lines 1-3, line 5 $200,000 single, line 6 = 4 - 5, line 7 = 0.9% of line 6. Single, W-2 box 1 and box 5 195,000 (box 3 100,000), Form 8919 wages 10,000 (reason G). Line 4 = 205,000; line 6 = 5,000; line 7 = 45 = line 18 = Schedule 2 line 11.",
+      "covers": [
+        "FED.sch2.11",
+        "FED.f8959.tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 195000,
+            "box3": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 205000,
+        "otherTaxesCalc.additionalMedicareTax": 45,
+        "otherTaxesCalc.scheduleTwo.11": 45
+      }
+    },
+    {
+      "id": "FED.2025.form8959_line3_form8919_wages",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8959--2025.pdf",
+      "sourceNote": "2025 Form 8959 (https://www.irs.gov/pub/irs-prior/f8959--2025.pdf, read 2026-12-18): line 1 W-2 box 5, line 3 'Wages from Form 8919, line 6', line 4 adds lines 1-3, line 5 $200,000 single, line 6 = 4 - 5, line 7 = 0.9% of line 6. Single, W-2 box 1 and box 5 195,000 (box 3 100,000), Form 8919 wages 10,000 (reason G). Line 4 = 205,000; line 6 = 5,000; line 7 = 45 = line 18 = Schedule 2 line 11.",
+      "covers": [
+        "FED.sch2.11",
+        "FED.f8959.tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 195000,
+            "box3": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 205000,
+        "otherTaxesCalc.additionalMedicareTax": 45,
+        "otherTaxesCalc.scheduleTwo.11": 45
+      }
+    },
+    {
+      "id": "FED.2026.form8959_line3_form8919_wages",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+      "sourceNote": "2026 Form 8959 (https://www.irs.gov/pub/irs-pdf/f8959.pdf, read 2026-12-18): line 1 W-2 box 5, line 3 'Wages from Form 8919, line 6', line 4 adds lines 1-3, line 5 $200,000 single, line 6 = 4 - 5, line 7 = 0.9% of line 6. Single, W-2 box 1 and box 5 195,000 (box 3 100,000), Form 8919 wages 10,000 (reason G). Line 4 = 205,000; line 6 = 5,000; line 7 = 45 = line 18 = Schedule 2 line 11 (2026: wage part reported on line 17b; same total).",
+      "covers": [
+        "FED.sch2.11",
+        "FED.f8959.tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 195000,
+            "box3": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 205000,
+        "otherTaxesCalc.additionalMedicareTax": 45,
+        "otherTaxesCalc.scheduleTwo.11": 45
+      }
+    },
+    {
+      "id": "FED.2024.form4137_employer_rows_line5_government_tips",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4137--2024.pdf",
+      "rounding": "cent",
+      "sourceNote": "2024 Form 4137 and its instructions (https://www.irs.gov/pub/irs-prior/f4137--2024.pdf, read 2026-12-18): line 1 one row per employer, line 2 total of column (c), line 3 total of column (d), line 4 = 2 - 3 (Form 1040 line 1c), line 5 tips under $20 in a calendar month ('These tips aren't subject to social security and Medicare tax'), line 6 = 4 - 5, line 9 = wage base less line 8, line 10 smaller of 6 or 9 where government tips subject only to the 1.45% Medicare tax are subtracted 'only for the purpose of comparing lines 6 and 9', line 11 = 6.2% of line 10, line 12 = 1.45% of line 6, line 13 = 11 + 12 to Schedule 2 line 5 (2026: 16a). Single, W-2 wages 50,000 (box 3 50,000). Employer A: (c) 8,000, (d) 5,000, 300 under $20 in a month. Employer B (government, Medicare only): (c) 2,000, (d) 0, 2,000 Medicare-only tips. Line 2 = 10,000; 3 = 5,000; 4 = 5,000; 5 = 300; 6 = 4,700; 9 far above 2,700; 10 = min(4,700 - 2,000, line 9) = 2,700; 11 = 167.40; 12 = 68.15; 13 = 235.55.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.f4137.unreported_tips"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "tipEmployers": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "employerName": "A",
+              "tipsReceived": 8000,
+              "tipsReportedToEmployer": 5000,
+              "tipsUnderTwentyDollarsInMonth": 300
+            },
+            {
+              "id": 2,
+              "owner": "taxpayer",
+              "employerName": "B",
+              "tipsReceived": 2000,
+              "tipsReportedToEmployer": 0,
+              "medicareOnlyGovernmentTips": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form4137.2": 10000,
+        "otherTaxesCalc.form4137.3": 5000,
+        "otherTaxesCalc.form4137.4": 5000,
+        "otherTaxesCalc.form4137.5": 300,
+        "otherTaxesCalc.form4137.6": 4700,
+        "otherTaxesCalc.form4137.10": 2700,
+        "otherTaxesCalc.form4137.11": 167.4,
+        "otherTaxesCalc.form4137.12": 68.15,
+        "otherTaxesCalc.form4137.13": 235.55,
+        "otherTaxesCalc.scheduleTwo.5": 235.55,
+        "incomeLines.1c": 5000
+      }
+    },
+    {
+      "id": "FED.2025.form4137_employer_rows_line5_government_tips",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4137--2025.pdf",
+      "rounding": "cent",
+      "sourceNote": "2025 Form 4137 and its instructions (https://www.irs.gov/pub/irs-prior/f4137--2025.pdf, read 2026-12-18): line 1 one row per employer, line 2 total of column (c), line 3 total of column (d), line 4 = 2 - 3 (Form 1040 line 1c), line 5 tips under $20 in a calendar month ('These tips aren't subject to social security and Medicare tax'), line 6 = 4 - 5, line 9 = wage base less line 8, line 10 smaller of 6 or 9 where government tips subject only to the 1.45% Medicare tax are subtracted 'only for the purpose of comparing lines 6 and 9', line 11 = 6.2% of line 10, line 12 = 1.45% of line 6, line 13 = 11 + 12 to Schedule 2 line 5 (2026: 16a). Single, W-2 wages 50,000 (box 3 50,000). Employer A: (c) 8,000, (d) 5,000, 300 under $20 in a month. Employer B (government, Medicare only): (c) 2,000, (d) 0, 2,000 Medicare-only tips. Line 2 = 10,000; 3 = 5,000; 4 = 5,000; 5 = 300; 6 = 4,700; 9 far above 2,700; 10 = min(4,700 - 2,000, line 9) = 2,700; 11 = 167.40; 12 = 68.15; 13 = 235.55.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.f4137.unreported_tips"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "tipEmployers": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "employerName": "A",
+              "tipsReceived": 8000,
+              "tipsReportedToEmployer": 5000,
+              "tipsUnderTwentyDollarsInMonth": 300
+            },
+            {
+              "id": 2,
+              "owner": "taxpayer",
+              "employerName": "B",
+              "tipsReceived": 2000,
+              "tipsReportedToEmployer": 0,
+              "medicareOnlyGovernmentTips": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form4137.2": 10000,
+        "otherTaxesCalc.form4137.3": 5000,
+        "otherTaxesCalc.form4137.4": 5000,
+        "otherTaxesCalc.form4137.5": 300,
+        "otherTaxesCalc.form4137.6": 4700,
+        "otherTaxesCalc.form4137.10": 2700,
+        "otherTaxesCalc.form4137.11": 167.4,
+        "otherTaxesCalc.form4137.12": 68.15,
+        "otherTaxesCalc.form4137.13": 235.55,
+        "otherTaxesCalc.scheduleTwo.5": 235.55,
+        "incomeLines.1c": 5000
+      }
+    },
+    {
+      "id": "FED.2026.form4137_employer_rows_line5_government_tips",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4137.pdf",
+      "rounding": "cent",
+      "sourceNote": "2026 Form 4137 and its instructions (https://www.irs.gov/pub/irs-pdf/f4137.pdf, read 2026-12-18): line 1 one row per employer, line 2 total of column (c), line 3 total of column (d), line 4 = 2 - 3 (Form 1040 line 1c), line 5 tips under $20 in a calendar month ('These tips aren't subject to social security and Medicare tax'), line 6 = 4 - 5, line 9 = wage base less line 8, line 10 smaller of 6 or 9 where government tips subject only to the 1.45% Medicare tax are subtracted 'only for the purpose of comparing lines 6 and 9', line 11 = 6.2% of line 10, line 12 = 1.45% of line 6, line 13 = 11 + 12 to Schedule 2 line 5 (2026: 16a). Single, W-2 wages 50,000 (box 3 50,000). Employer A: (c) 8,000, (d) 5,000, 300 under $20 in a month. Employer B (government, Medicare only): (c) 2,000, (d) 0, 2,000 Medicare-only tips. Line 2 = 10,000; 3 = 5,000; 4 = 5,000; 5 = 300; 6 = 4,700; 9 far above 2,700; 10 = min(4,700 - 2,000, line 9) = 2,700; 11 = 167.40; 12 = 68.15; 13 = 235.55.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.f4137.unreported_tips"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "tipEmployers": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "employerName": "A",
+              "tipsReceived": 8000,
+              "tipsReportedToEmployer": 5000,
+              "tipsUnderTwentyDollarsInMonth": 300
+            },
+            {
+              "id": 2,
+              "owner": "taxpayer",
+              "employerName": "B",
+              "tipsReceived": 2000,
+              "tipsReportedToEmployer": 0,
+              "medicareOnlyGovernmentTips": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form4137.2": 10000,
+        "otherTaxesCalc.form4137.3": 5000,
+        "otherTaxesCalc.form4137.4": 5000,
+        "otherTaxesCalc.form4137.5": 300,
+        "otherTaxesCalc.form4137.6": 4700,
+        "otherTaxesCalc.form4137.10": 2700,
+        "otherTaxesCalc.form4137.11": 167.4,
+        "otherTaxesCalc.form4137.12": 68.15,
+        "otherTaxesCalc.form4137.13": 235.55,
+        "otherTaxesCalc.scheduleTwo.5": 235.55,
+        "incomeLines.1c": 5000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_line_6_credits_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf",
+      "sourceNote": "2024 Schedule 3 (https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf), read 2026-12-18; 2024 Schedule 8812 instructions Credit Limit Worksheet B lists Schedule 3 lines 5a, 6c, 6g and 6h (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf, read 2026-12-18), so 6g is taken before the child tax credit and the other line 6 credits after it. Single, wages 16,600 less the 14,600 standard deduction = 2,000 taxable: Tax Table row 2,000-2,025 = 201. Line 6g (Form 8396) 50, line 6a (Form 3800) 100, line 6b (Form 8801) 40 (tax left 11), line 6z (2024: 'Use line 6z to report any nonrefundable credits not reported elsewhere') 20, limited to the 11 left. Line 7 adds 6a-6z = 201; line 8 = 201; Form 1040 line 22 = 201 - 201 = 0.",
+      "covers": [
+        "FED.sch3.6a",
+        "FED.sch3.6b",
+        "FED.sch3.6g",
+        "FED.sch3.6z",
+        "FED.sch3.7"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 16600
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "mortgageInterestCreditForm8396": 50,
+            "generalBusinessCreditForm3800": 100,
+            "priorYearMinimumTaxCreditForm8801": 40,
+            "otherNonrefundableCredits": 20
+          }
+        }
+      },
+      "expect": {
+        "taxLines.line16": 201,
+        "creditsCalc.schedule3.6g": 50,
+        "creditsCalc.schedule3.6a": 100,
+        "creditsCalc.schedule3.6b": 40,
+        "creditsCalc.schedule3.7": 201,
+        "creditsCalc.schedule3.8": 201,
+        "taxLines.line22": 0,
+        "creditsCalc.schedule3.6z": 11
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_lines_6h_6i_6j",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf",
+      "sourceNote": "2024 Schedule 3 and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18): line 6h District of Columbia first-time homebuyer credit (carryforward only, Form 8859), 6i qualified electric vehicle credit (passive carryforward only, Form 8834), 6j alternative fuel vehicle refueling property credit (Form 8911). Single, taxable income 2,000, tax 201 (Tax Table). 6h 60, 6i 25, 6j 15: all fit; line 7 = 100, line 8 = 100, Form 1040 line 22 = 101.",
+      "covers": [
+        "FED.sch3.6h",
+        "FED.sch3.6i",
+        "FED.sch3.6j",
+        "FED.sch3.7",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 16600
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "districtOfColumbiaHomebuyerCreditForm8859": 60,
+            "qualifiedElectricVehicleCreditForm8834": 25,
+            "alternativeFuelRefuelingPropertyCreditForm8911": 15
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6h": 60,
+        "creditsCalc.schedule3.6i": 25,
+        "creditsCalc.schedule3.6j": 15,
+        "creditsCalc.schedule3.7": 100,
+        "creditsCalc.schedule3.8": 100,
+        "taxLines.line22": 101
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_part_2_payments_and_refundable_credits",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf",
+      "sourceNote": "2024 Schedule 3 Part II (https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf), read 2026-12-18: line 10 amount paid with an extension request (Form 4868 or 2350, not the card fee), line 12 Form 4136, line 13a Form 2439, line 13b section 1341 credit (Pub. 525), line 13c Form 3800 Part III line 6 column (j), line 13z other refundable credits, line 14 adds 13a-13z, line 15 adds lines 9-12 and 14 (to Form 1040 line 31). Single, wages 60,000, no premium tax credit and one employer. Line 10 = 500, 12 = 120, 13a = 300, 13b = 400, 13c = 50, 13z = 70: line 14 = 820, line 15 = 1,440. No EIC (single, no children, earned income 60,000), so the refundable credits are 1,440.",
+      "covers": [
+        "FED.sch3.10",
+        "FED.sch3.12",
+        "FED.sch3.13a",
+        "FED.sch3.13b",
+        "FED.sch3.13c",
+        "FED.sch3.13z",
+        "FED.sch3.14",
+        "FED.sch3.15"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500,
+            "fuelTaxCreditForm4136": 120,
+            "undistributedCapitalGainsTaxForm2439": 300,
+            "claimOfRightCreditSection1341": 400,
+            "netElectivePaymentForm3800": 50,
+            "otherRefundableCredits": 70,
+            "otherRefundableCreditsDescription": "960(c)"
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.10": 500,
+        "creditsCalc.schedule3.12": 120,
+        "creditsCalc.schedule3.13a": 300,
+        "creditsCalc.schedule3.13b": 400,
+        "creditsCalc.schedule3.13c": 50,
+        "creditsCalc.schedule3.13z": 70,
+        "creditsCalc.schedule3.14": 820,
+        "creditsCalc.schedule3.15": 1440,
+        "creditsCalc.totalRefundableCredits": 1440
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_line_11_tier_1_rrta_and_social_security",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "rounding": "cent",
+      "sourceNote": "2024 Form 1040 instructions, Schedule 3 line 11 (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18): with more than one employer 'You can take a credit on this line for the amount withheld in excess of $10,453.20. But if any one employer withheld more than $10,453.20, you can't claim the excess'; the line covers social security and tier 1 RRTA tax. Single: a railroad employer withheld 6,200 tier 1 RRTA tax (W-2 box 14) and another employer 6,200 social security tax (box 4). Total 12,400; neither employer over the limit; line 11 = 12,400 - 10,453.20 = 1,946.80.",
+      "covers": [
+        "FED.sch3.11"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 0,
+            "box4": 0,
+            "ein": "11-1111111",
+            "box14Items": [
+              {
+                "label": "Tier 1 tax",
+                "amount": 6200,
+                "kind": "rrta_tier1"
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "ein": "22-2222222"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule3.11": 1946.8,
+        "ficaCalc.excessSSTaxCredit": 1946.8
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf",
+      "sourceNote": "2025 Schedule 3 (https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf), read 2026-12-18; 2025 Schedule 8812 instructions Credit Limit Worksheet B lists Schedule 3 lines 5a, 6c, 6g and 6h (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf, read 2026-12-18), so 6g is taken before the child tax credit and the other line 6 credits after it. Single, wages 17,750 less the 15,750 standard deduction = 2,000 taxable: Tax Table row 2,000-2,025 = 201. Line 6g (Form 8396) 50, line 6a (Form 3800) 100, line 6b (Form 8801) 40 (tax left 11), line 6z typed 20 but the 2025 instructions say 'Leave line 6z blank', so 0. Line 7 adds 6a-6z = 190; line 8 = 190; Form 1040 line 22 = 201 - 190 = 11.",
+      "covers": [
+        "FED.sch3.6a",
+        "FED.sch3.6b",
+        "FED.sch3.6g",
+        "FED.sch3.6z",
+        "FED.sch3.7"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 17750
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "mortgageInterestCreditForm8396": 50,
+            "generalBusinessCreditForm3800": 100,
+            "priorYearMinimumTaxCreditForm8801": 40,
+            "otherNonrefundableCredits": 20
+          }
+        }
+      },
+      "expect": {
+        "taxLines.line16": 201,
+        "creditsCalc.schedule3.6g": 50,
+        "creditsCalc.schedule3.6a": 100,
+        "creditsCalc.schedule3.6b": 40,
+        "creditsCalc.schedule3.7": 190,
+        "creditsCalc.schedule3.8": 190,
+        "taxLines.line22": 11,
+        "creditsCalc.schedule3.6z": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_lines_6h_6i_6j",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf",
+      "sourceNote": "2025 Schedule 3 and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): line 6h District of Columbia first-time homebuyer credit (carryforward only, Form 8859), 6i qualified electric vehicle credit (passive carryforward only, Form 8834), 6j alternative fuel vehicle refueling property credit (Form 8911). Single, taxable income 2,000, tax 201 (Tax Table). 6h 60, 6i 25, 6j 15: all fit; line 7 = 100, line 8 = 100, Form 1040 line 22 = 101.",
+      "covers": [
+        "FED.sch3.6h",
+        "FED.sch3.6i",
+        "FED.sch3.6j",
+        "FED.sch3.7",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 17750
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "districtOfColumbiaHomebuyerCreditForm8859": 60,
+            "qualifiedElectricVehicleCreditForm8834": 25,
+            "alternativeFuelRefuelingPropertyCreditForm8911": 15
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6h": 60,
+        "creditsCalc.schedule3.6i": 25,
+        "creditsCalc.schedule3.6j": 15,
+        "creditsCalc.schedule3.7": 100,
+        "creditsCalc.schedule3.8": 100,
+        "taxLines.line22": 101
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf",
+      "sourceNote": "2025 Schedule 3 Part II (https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf), read 2026-12-18: line 10 amount paid with an extension request (Form 4868 or 2350, not the card fee), line 12 Form 4136, line 13a Form 2439, line 13b section 1341 credit (Pub. 525), line 13c Form 3800 Part III line 6 column (j), line 13z other refundable credits, line 14 adds 13a-13z, line 15 adds lines 9-12 and 14 (to Form 1040 line 31). Single, wages 60,000, no premium tax credit and one employer. Line 10 = 500, 12 = 120, 13a = 300, 13b = 400, 13c = 50, 13z = 70: line 14 = 820, line 15 = 1,440. No EIC (single, no children, earned income 60,000), so the refundable credits are 1,440.",
+      "covers": [
+        "FED.sch3.10",
+        "FED.sch3.12",
+        "FED.sch3.13a",
+        "FED.sch3.13b",
+        "FED.sch3.13c",
+        "FED.sch3.13z",
+        "FED.sch3.14",
+        "FED.sch3.15"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500,
+            "fuelTaxCreditForm4136": 120,
+            "undistributedCapitalGainsTaxForm2439": 300,
+            "claimOfRightCreditSection1341": 400,
+            "netElectivePaymentForm3800": 50,
+            "otherRefundableCredits": 70,
+            "otherRefundableCreditsDescription": "960(c)"
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.10": 500,
+        "creditsCalc.schedule3.12": 120,
+        "creditsCalc.schedule3.13a": 300,
+        "creditsCalc.schedule3.13b": 400,
+        "creditsCalc.schedule3.13c": 50,
+        "creditsCalc.schedule3.13z": 70,
+        "creditsCalc.schedule3.14": 820,
+        "creditsCalc.schedule3.15": 1440,
+        "creditsCalc.totalRefundableCredits": 1440
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_line_11_tier_1_rrta_and_social_security",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "rounding": "cent",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 11 (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): with more than one employer 'You can take a credit on this line for the amount withheld in excess of $10,918.20. But if any one employer withheld more than $10,918.20, you can't claim the excess'; the line covers social security and tier 1 RRTA tax. Single: a railroad employer withheld 6,200 tier 1 RRTA tax (W-2 box 14) and another employer 6,200 social security tax (box 4). Total 12,400; neither employer over the limit; line 11 = 12,400 - 10,918.20 = 1,481.80.",
+      "covers": [
+        "FED.sch3.11"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 0,
+            "box4": 0,
+            "ein": "11-1111111",
+            "box14Items": [
+              {
+                "label": "Tier 1 tax",
+                "amount": 6200,
+                "kind": "rrta_tier1"
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "ein": "22-2222222"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule3.11": 1481.8,
+        "ficaCalc.excessSSTaxCredit": 1481.8
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_line_6_credits_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "sourceNote": "2026 Schedule 3 (https://www.irs.gov/pub/irs-pdf/f1040s3.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), read 2026-12-18; 2026 Schedule 8812 instructions Credit Limit Worksheet B lists Schedule 3 lines 5a, 6c, 6g and 6h (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf, read 2026-12-18), so 6g is taken before the child tax credit and the other line 6 credits after it. Single, wages 18,100 less the 16,100 standard deduction = 2,000 taxable: Tax Table row 2,000-2,025 = 201. Line 6g (Form 8396) 50, line 6a (Form 3800) 100, line 6b (Form 8801) 40 (tax left 11), line 6k (Form 8912) 20, limited to the 11 left. Line 7 adds 6a-6z = 201; line 8 = 201; Form 1040 line 22 = 201 - 201 = 0.",
+      "covers": [
+        "FED.sch3.6a",
+        "FED.sch3.6b",
+        "FED.sch3.6g",
+        "FED.sch3.6k",
+        "FED.sch3.7"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 18100
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "mortgageInterestCreditForm8396": 50,
+            "generalBusinessCreditForm3800": 100,
+            "priorYearMinimumTaxCreditForm8801": 40,
+            "taxCreditBondsCreditForm8912": 20
+          }
+        }
+      },
+      "expect": {
+        "taxLines.line16": 201,
+        "creditsCalc.schedule3.6g": 50,
+        "creditsCalc.schedule3.6a": 100,
+        "creditsCalc.schedule3.6b": 40,
+        "creditsCalc.schedule3.7": 201,
+        "creditsCalc.schedule3.8": 201,
+        "taxLines.line22": 0,
+        "creditsCalc.schedule3.6k": 11
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_lines_6h_6i_6j",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "sourceNote": "2026 Schedule 3 and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18): line 6h District of Columbia first-time homebuyer credit (carryforward only, Form 8859), 6i qualified electric vehicle credit (passive carryforward only, Form 8834), 6j alternative fuel vehicle refueling property credit (Form 8911). Single, taxable income 2,000, tax 201 (Tax Table). 6h 60, 6i 25, 6j 15: all fit; line 7 = 100, line 8 = 100, Form 1040 line 22 = 101.",
+      "covers": [
+        "FED.sch3.6h",
+        "FED.sch3.6i",
+        "FED.sch3.6j",
+        "FED.sch3.7",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 18100
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "districtOfColumbiaHomebuyerCreditForm8859": 60,
+            "qualifiedElectricVehicleCreditForm8834": 25,
+            "alternativeFuelRefuelingPropertyCreditForm8911": 15
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6h": 60,
+        "creditsCalc.schedule3.6i": 25,
+        "creditsCalc.schedule3.6j": 15,
+        "creditsCalc.schedule3.7": 100,
+        "creditsCalc.schedule3.8": 100,
+        "taxLines.line22": 101
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_part_2_payments_and_refundable_credits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "sourceNote": "2026 Schedule 3 Part II (https://www.irs.gov/pub/irs-pdf/f1040s3.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), read 2026-12-18: line 10 amount paid with an extension request (Form 4868 or 2350, not the card fee), line 12 Form 4136, line 13a Form 2439, line 13b section 1341 credit (Pub. 525), line 13c Form 3800 Part III line 6 column (j), line 13z other refundable credits, line 14 adds 13a-13z, line 15 adds lines 9-12 and 14 (to Form 1040 line 31). Single, wages 60,000, no premium tax credit and one employer. Line 10 = 500, 12 = 120, 13a = 300, 13b = 400, 13c = 50, 13z = 70: line 14 = 820, line 15 = 1,440. No EIC (single, no children, earned income 60,000), so the refundable credits are 1,440.",
+      "covers": [
+        "FED.sch3.10",
+        "FED.sch3.12",
+        "FED.sch3.13a",
+        "FED.sch3.13b",
+        "FED.sch3.13c",
+        "FED.sch3.13z",
+        "FED.sch3.14",
+        "FED.sch3.15"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500,
+            "fuelTaxCreditForm4136": 120,
+            "undistributedCapitalGainsTaxForm2439": 300,
+            "claimOfRightCreditSection1341": 400,
+            "netElectivePaymentForm3800": 50,
+            "otherRefundableCredits": 70,
+            "otherRefundableCreditsDescription": "960(c)"
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.10": 500,
+        "creditsCalc.schedule3.12": 120,
+        "creditsCalc.schedule3.13a": 300,
+        "creditsCalc.schedule3.13b": 400,
+        "creditsCalc.schedule3.13c": 50,
+        "creditsCalc.schedule3.13z": 70,
+        "creditsCalc.schedule3.14": 820,
+        "creditsCalc.schedule3.15": 1440,
+        "creditsCalc.totalRefundableCredits": 1440
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_line_11_tier_1_rrta_and_social_security",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "rounding": "cent",
+      "sourceNote": "2026 Form 1040 instructions, Schedule 3 line 11 (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18): with more than one employer 'You can take a credit on this line for the amount withheld in excess of $11,439.00. But if any one employer withheld more than $11,439.00, you can't claim the excess'; the line covers social security and tier 1 RRTA tax. Single: a railroad employer withheld 6,200 tier 1 RRTA tax (W-2 box 14) and another employer 6,200 social security tax (box 4). Total 12,400; neither employer over the limit; line 11 = 12,400 - 11,439.00 = 961.00.",
+      "covers": [
+        "FED.sch3.11"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 0,
+            "box4": 0,
+            "ein": "11-1111111",
+            "box14Items": [
+              {
+                "label": "Tier 1 tax",
+                "amount": 6200,
+                "kind": "rrta_tier1"
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "ein": "22-2222222"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule3.11": 961,
+        "ficaCalc.excessSSTaxCredit": 961
+      }
+    },
+    {
+      "id": "FED.2025.schedule_1a_tips_1099_misc_and_schedule_f",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part II (read 2026-12-18): non-employee qualified tips count when 'included in the total amount of compensation, income, or payments reported to you on' Form 1099-NEC, 1099-MISC or 1099-K; line 5 includes business tips 'only to the extent the trade or business ... has net income'; net income limitation: net profit (Schedule C line 31, Schedule E line 28(g)-(k), Schedule F line 34) less allocable deductions, including the deductible part of self-employment tax. Single with an SSN. Form 1099-MISC 8,000 with 3,000 qualified tips (occupation 101): net 8,000 (no self-employment tax on it here), qualified 3,000. Schedule F profit 10,000 with 500 qualified tips: Schedule SE 10,000 x 92.35% = 9,235 x 15.3% = 1,412.96, half 706.48; limit 9,293.52; qualified 500. Line 5 = 3,500; MAGI 18,000 - 706.48 below $150,000, so the deduction is 3,500.",
+      "covers": [
+        "FED.sch1a.5"
+      ],
+      "input": {
+        "taxpayer": {
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Venue",
+              "amount": 8000,
+              "qualifiedTips": 3000,
+              "tippedOccupationCode": "101"
+            },
+            {
+              "id": 2,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 10000,
+              "qualifiedTips": 500,
+              "tippedOccupationCode": "101"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.tips.lines.5": 3500,
+        "additionalDeductionsCalc.tipsDeduction": 3500
+      }
+    },
+    {
+      "id": "FED.2026.schedule_1a_tips_1099_misc_box_13a_and_k1",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions draft, Schedule 1-A Part II (read 2026-12-18): non-employee qualified tips 'should be included in the amount of cash tips reported to you on Form 1099-NEC, box 1(b); Form 1099-MISC, box 13(a); and Form 1099-K, box 1(c)'; the net income limitation includes Schedule E line 28(g)-(k) for a partnership. Single with an SSN. Form 1099-MISC 6,000 with box 13(a) tips 1,500 (occupation 101): qualified 1,500. Partnership K-1 20,000 with box 14 code A 20,000 and 1,000 qualified tips: limit 20,000 less half the self-employment tax (about 1,413), so 1,000 qualifies. Business tips (2025 line 5) = 2,500; MAGI below $150,000, deduction 2,500.",
+      "covers": [
+        "FED.sch1a.5"
+      ],
+      "input": {
+        "taxpayer": {
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Venue",
+              "amount": 6000,
+              "qualifiedTips": 1500,
+              "tippedOccupationCode": "101"
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": 20000,
+              "partnershipSeEarnings": 20000,
+              "qualifiedTips": 1000,
+              "tippedOccupationCode": "101"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.tips.lines.5": 2500,
+        "additionalDeductionsCalc.tipsDeduction": 2500
+      }
+    },
+    {
+      "id": "FED.2024.line_5b_retired_public_safety_officer_premiums",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18): an eligible retired public safety officer can exclude distributions from an eligible (governmental) retirement plan used to pay accident, health or long-term care premiums, 'the smaller of the amount of the premiums paid or $3,000', only for amounts otherwise included in income; 'reduce the otherwise taxable amount ... Report your total distributions on line 5a and the taxable amount on line 5b.' Single, retired police officer: Form 1099-R gross and box 2a 20,000, code 7, 4,200 of premiums paid from it. Excluded 3,000; line 5a = 20,000, line 5b = 17,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "City Police Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 4200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 20000,
+        "incomeLines.5b": 17000
+      }
+    },
+    {
+      "id": "FED.2025.line_5b_retired_public_safety_officer_premiums",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): an eligible retired public safety officer can exclude distributions from an eligible (governmental) retirement plan used to pay accident, health or long-term care premiums, 'the smaller of the amount of the premiums paid or $3,000', only for amounts otherwise included in income; 'reduce the otherwise taxable amount ... Report your total distributions on line 5a and the taxable amount on line 5b.' Single, retired police officer: Form 1099-R gross and box 2a 20,000, code 7, 4,200 of premiums paid from it. Excluded 3,000; line 5a = 20,000, line 5b = 17,000. A second distribution of 10,000 from which 500 of premiums were paid: the $3,000 is used up, so it is fully taxable; line 5a = 30,000, line 5b = 27,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "City Police Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 4200
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "City 457(b)",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 30000,
+        "incomeLines.5b": 27000
+      }
+    },
+    {
+      "id": "FED.2026.line_5b_retired_public_safety_officer_premiums",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18): an eligible retired public safety officer can exclude distributions from an eligible (governmental) retirement plan used to pay accident, health or long-term care premiums, 'the smaller of the amount of the premiums paid or $3,000', only for amounts otherwise included in income; 'reduce the otherwise taxable amount ... Report your total distributions on line 5a and the taxable amount on line 5b.' Single, retired police officer: Form 1099-R gross and box 2a 20,000, code 7, 4,200 of premiums paid from it. Excluded 3,000; line 5a = 20,000, line 5b = 17,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "City Police Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 4200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 20000,
+        "incomeLines.5b": 17000
+      }
+    },
+    {
+      "id": "FED.2025.form8853_part2_archer_msa_both_spouses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8853--2025.pdf",
+      "sourceNote": "2025 Form 8853 Part II (https://www.irs.gov/pub/irs-prior/f8853--2025.pdf) and instructions (https://www.irs.gov/pub/irs-prior/i8853--2025.pdf), read 2026-12-18: line 6a both spouses' distributions, 7 qualified medical expenses, 8 = 6c - 7 to Schedule 1 line 8e, 9b 20% of the line 8 amount not meeting an exception (after the account holder dies, becomes disabled or turns 65; instructions Example 2: only the spouse's distributions that don't meet the exception) to Schedule 2 line 17e. Joint: taxpayer's Archer MSA distributions 5,000 with 1,000 for medical expenses; spouse (65 or older at the time) 3,000, all meeting the age exception. 6a = 8,000, 6c = 8,000, 7 = 1,000, 8 = 7,000; subject to the tax 4,000; 9b = 800.",
+      "covers": [
+        "FED.sch1.8e",
+        "FED.sch2.17e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 5000,
+              "qualifiedMedicalExpenses": 1000
+            },
+            {
+              "id": 2,
+              "owner": "spouse",
+              "accountType": "archer",
+              "distributions": 3000,
+              "amountMeetingException": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartII.6a": 8000,
+        "form8853PartII.7": 1000,
+        "form8853PartII.8": 7000,
+        "form8853PartII.9b": 800,
+        "otherTaxesCalc.scheduleTwo.17e": 800,
+        "schedule1Lines.8e": 7000,
+        "agiCalc.result": 87000
+      }
+    },
+    {
+      "id": "FED.2024.form8853_section_b_medicare_advantage_worksheet",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8853--2024.pdf",
+      "sourceNote": "2024 Form 8853 Section B (https://www.irs.gov/pub/irs-prior/f8853--2024.pdf, read 2026-12-18): line 10 distributions, 11 used for the account holder's qualified medical expenses, 12 = 10 - 11 to Schedule 1 line 8e, 13b to Schedule 2 line 17f. Instructions' Additional 50% Tax Worksheet (https://www.irs.gov/pub/irs-prior/i8853--2025.pdf, read 2026-12-18; the 2025 edition, the 2024 one not read): line 1 the line 12 amount not meeting an exception; with an account at the prior year end, line 5 = balance less 60% of the deductible, line 6 = 1 - 5, line 7 = half of line 6. Single: distributions 4,000, medical 1,000; line 12 = 3,000; balance 5,000, deductible 4,000: 60% = 2,400, line 5 = 2,600, line 6 = 400, 13b = 200.",
+      "covers": [
+        "FED.sch1.8e",
+        "FED.sch2.17f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "medicare_advantage",
+              "distributions": 4000,
+              "qualifiedMedicalExpenses": 1000,
+              "hadAccountAtPriorYearEnd": true,
+              "priorYearEndBalance": 5000,
+              "annualDeductible": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartII.10": 4000,
+        "form8853PartII.12": 3000,
+        "form8853PartII.13b": 200,
+        "otherTaxesCalc.scheduleTwo.17f": 200,
+        "schedule1Lines.8e": 3000
+      }
+    },
+    {
+      "id": "FED.2026.form8853_archer_and_medicare_advantage",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8853.pdf",
+      "sourceNote": "2026 Form 8853 (https://www.irs.gov/pub/irs-pdf/f8853.pdf, created 5/1/26, read 2026-12-18): line 8 and line 12 to Schedule 1 line 8e, 9b (20%) to Schedule 2 line 13e and 13b (50%) to line 13f; 2026 instructions not published, the 2025 worksheet is carried (https://www.irs.gov/pub/irs-prior/i8853--2025.pdf). Single: Archer MSA distribution 1,000, no medical use: line 8 = 1,000, 9b = 200. Medicare Advantage MSA distribution 2,000, none for medical expenses, no account at the end of 2025: line 12 = 2,000, 13b = one-half = 1,000. Schedule 1 line 8e = 3,000.",
+      "covers": [
+        "FED.sch1.8e",
+        "FED.sch2.17e",
+        "FED.sch2.17f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 1000
+            },
+            {
+              "id": 2,
+              "owner": "taxpayer",
+              "accountType": "medicare_advantage",
+              "distributions": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartII.8": 1000,
+        "form8853PartII.9b": 200,
+        "form8853PartII.12": 2000,
+        "form8853PartII.13b": 1000,
+        "otherTaxesCalc.scheduleTwo.17e": 200,
+        "otherTaxesCalc.scheduleTwo.17f": 1000,
+        "otherTaxesCalc.scheduleTwo.18": 1200,
+        "schedule1Lines.8e": 3000
+      }
+    },
+    {
+      "id": "FED.2024.line_12e_increased_standard_deduction_disaster_loss",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, line 12e, Exception 5--Increased standard deduction for net qualified disaster loss (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18), and Schedule A instructions 2025, line 16, Increased Standard Deduction Reporting (https://www.irs.gov/pub/irs-pdf/i1040sca.pdf, read 2026-12-18): the Form 4684 line 15 amount plus the standard deduction, combined on line 16 and entered on Form 1040 line 12e; when itemizing, the net qualified disaster loss goes on line 16 with the other deductions. Single, wages 50,000, net qualified disaster loss 6,000: standard deduction 14,600 (2024 instructions) + 6,000 = 20,600.",
+      "covers": [
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "netQualifiedDisasterLoss": 6000
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 20600,
+        "itemizedCalc.chosenMethod": "standard"
+      }
+    },
+    {
+      "id": "FED.2025.line_12e_disaster_loss_amt_line_3",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, line 12e, Exception 5--Increased standard deduction for net qualified disaster loss (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18), and Schedule A instructions 2025, line 16, Increased Standard Deduction Reporting (https://www.irs.gov/pub/irs-pdf/i1040sca.pdf, read 2026-12-18): the Form 4684 line 15 amount plus the standard deduction, combined on line 16 and entered on Form 1040 line 12e; when itemizing, the net qualified disaster loss goes on line 16 with the other deductions. Form 6251 instructions 2025 (https://www.irs.gov/pub/irs-prior/i6251--2025.pdf, read 2026-12-18), line 2a Net qualified disaster loss: 'enter zero on line 2a' and include the standard deduction before the increase on line 3. Single, wages 60,000, net qualified disaster loss 4,000: standard deduction 15,750 + 4,000 = 19,750; Form 6251 line 2a = 0, line 3 = 15,750.",
+      "covers": [
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "itemizedDeductions": {
+          "netQualifiedDisasterLoss": 4000
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 19750,
+        "itemizedCalc.chosenMethod": "standard",
+        "otherTaxesCalc.form6251.2a": 0,
+        "otherTaxesCalc.form6251.3": 15750
+      }
+    },
+    {
+      "id": "FED.2026.line_12e_disaster_loss_itemized_line_16",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 12e, Exception 5--Increased standard deduction for net qualified disaster loss (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18), and Schedule A instructions 2025, line 16, Increased Standard Deduction Reporting (https://www.irs.gov/pub/irs-pdf/i1040sca.pdf, read 2026-12-18): the Form 4684 line 15 amount plus the standard deduction, combined on line 16 and entered on Form 1040 line 12e; when itemizing, the net qualified disaster loss goes on line 16 with the other deductions. (2026 Schedule A instructions not published; the 2025 line 16 instructions are carried.) Single, wages 100,000, mortgage interest 20,000, net qualified disaster loss 3,000: standard deduction 16,100 + 3,000 = 19,100; itemized 20,000 + 3,000 on line 16 = 23,000, so itemized.",
+      "covers": [
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000,
+          "netQualifiedDisasterLoss": 3000
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 19100,
+        "itemizedCalc.chosenMethod": "itemized",
+        "itemizedCalc.totalItemized": 23000
+      }
+    },
+    {
+      "id": "FED.2024.hoh_kidnapped_child_residency",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024) (https://www.irs.gov/pub/irs-prior/p501--2024.pdf, read 2026-12-18), Head of Household, Kidnapped child, statements 1-4. IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Single parent, son born 2015 kidnapped in May 2024 after living with the parent January through April (4 months, all of the part of the year before the kidnapping); the parent paid over half the home's cost. Head of household is allowed, the son is a qualifying person and a child tax credit child.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 4,
+              "idType": "ssn",
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.hohQualifyingPerson": true,
+        "dependentsCalc.ctcChildren": 1,
+        "dependentsCalc.eicChildren": 1
+      }
+    },
+    {
+      "id": "FED.2025.qss_kidnapped_child",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025) (https://www.irs.gov/pub/irs-pdf/p501.pdf, read 2026-12-18), Qualifying Surviving Spouse, Kidnapped child, statements 1-4. IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Spouse died in 2023; daughter born 2015 kidnapped in March 2025 after living at home January and February; home cost paid. Qualifying surviving spouse is allowed though the daughter did not live there all year.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "spouseDeathYear": 2023
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2015-09-09",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 2,
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.qssQualifyingChild": true
+      }
+    },
+    {
+      "id": "FED.2026.hoh_kidnapped_child_treatment_ends_after_age_18_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+      "sourceNote": "Pub. 501 (2025) Kidnapped child ('This treatment applies for all years until the earlier of ... the year the child would have reached age 18'; 2026 edition not published, 2025 carried) and IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Son born 2007-03-03 would have reached 18 in 2025, so for 2026 the treatment has ended: with no months lived at home he is not a qualifying person and head of household is not allowed.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2007-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 0,
+              "idType": "ssn",
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false,
+        "dependentsCalc.hohQualifyingPerson": false
+      }
+    },
+    {
+      "id": "FED.2026.hoh_kidnapped_child_still_missing",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+      "sourceNote": "Pub. 501 (2025) Kidnapped child (2026 edition not published, 2025 carried) and IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Son born 2012 kidnapped in 2025 (he lived with the parent over half the part of 2025 before) and still missing all of 2026 (0 months): the treatment applies 'for all taxable years ending during the period that the child is kidnapped', so head of household is allowed and he is a child tax credit child.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2012-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 0,
+              "idType": "ssn",
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.hohQualifyingPerson": true,
+        "dependentsCalc.ctcChildren": 1
       }
     }
   ]

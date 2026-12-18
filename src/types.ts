@@ -59,6 +59,11 @@ export interface FilerInfo {
    * $250 / $500 a month). Empty: 12 for a spouse marked unable to care for themselves, otherwise 0. WP-F6.
    */
   monthsStudentOrDisabled?: number;
+  /** Form 2441: the calendar months this person was a full-time student or disabled, such as "1-5, 9" (WP-F7). When
+   * given, they replace the count above, and a month both spouses share is given to one of them. */
+  studentOrDisabledCalendarMonths?: string;
+  /** Form 2441: actual earned income in each of those months, in the same order, such as "0, 0, 300" (WP-F7). */
+  earningsInStudentOrDisabledMonths?: string;
   /**
    * Another person claims this person as a dependent on their return (Forms 8863 and 8880). Empty: taken from
    * canBeClaimedAsDependent. WP-F6.
@@ -83,7 +88,54 @@ export interface FilerInfo {
   medicaidWaiverPayments?: MedicaidWaiverPayments;
   /** Facts for the excess elective deferral on Form 1040 line 1h that W-2 box 12 does not show. WP-F7. */
   electiveDeferralFacts?: ElectiveDeferralFacts;
+  /** Schedule SE facts beyond the business and K-1 amounts (lines 1b, 5a, Part II, Form 4029). WP-F7. */
+  selfEmploymentTaxFacts?: SelfEmploymentTaxFacts;
 }
+
+/** Form 2441 Part III facts beyond W-2 box 10 (WP-F7). */
+export interface DependentCareBenefitFacts {
+  /** Line 13: benefits carried forward from last year and used during this year's grace period. */
+  gracePeriodBenefitsUsed?: number;
+  /** Line 14: benefits on line 12 forfeited, or not received and carried forward to next year. */
+  forfeitedOrCarriedForward?: number;
+  /** Lines 12 and 22: benefits from your own sole proprietorship's or partnership's plan (not on a W-2). */
+  ownBusinessBenefits?: number;
+  /** Line 21: the most your dependent care plan lets you exclude, when lower than $5,000 ($7,500 from 2026). */
+  planMaximumExclusion?: number;
+}
+
+/** One person's Schedule SE facts beyond the Schedule C, Schedule F and K-1 amounts (WP-F7). */
+export interface SelfEmploymentTaxFacts {
+  /** Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement
+   * or disability benefits (Schedule F line 4b, Schedule K-1 (Form 1065) box 20 code AQ). Subtracted. */
+  conservationReservePaymentsWithSocialSecurity?: number;
+  /** Line 5a: church employee income, wages from a church or church-controlled organization that elected exemption from
+   * employer social security and Medicare taxes (not ministers' pay). It is also in W-2 box 1. */
+  churchEmployeeIncome?: number;
+  /** Pay for services as a minister, member of a religious order (no vow of poverty) or Christian Science practitioner
+   * not on a Schedule C: W-2 pay, the rental value or allowance for a home and meals and lodging furnished, less the
+   * allowable unreimbursed business expenses (Schedule SE instructions, Ministers). Goes on line 2. */
+  ministerialEarnings?: number;
+  /** Form 4361 approved: those ministerial earnings are exempt (Schedule 2 line 4 box 1 with no other such income). */
+  form4361Approved?: boolean;
+  /** Form 4029 approved (member of a recognized religious sect): no self-employment tax; Schedule 2 line 4 box 2. */
+  form4029Approved?: boolean;
+  /** Part II farm optional method chosen, with gross farm income (Schedule F line 9; K-1 (Form 1065) box 14 code B). */
+  useFarmOptionalMethod?: boolean;
+  grossFarmIncome?: number;
+  /** Part II nonfarm optional method chosen. */
+  useNonfarmOptionalMethod?: boolean;
+  /** Net earnings from self-employment were $400 or more in 2 of the 3 years before this one. */
+  regularlySelfEmployedInPriorYears?: boolean;
+  /** Years the nonfarm optional method was used before (at most 5 in all). */
+  nonfarmOptionalMethodYearsUsedBefore?: number;
+  /** Gross nonfarm income from partnerships (Schedule K-1 (Form 1065) box 14 code C); Schedule C line 7 is added. */
+  partnershipGrossNonfarmIncome?: number;
+}
+
+/** Why a business's net profit is not net earnings from self-employment (Schedule SE and Schedule 2 line 4 box 1 or 3). */
+export type SelfEmploymentTaxExemption =
+  | 'notary_public' | 'minister_form_4361' | 'foreign_social_security_agreement' | 'community_income_of_other_spouse';
 
 /** Facts for Form 1040 line 1h, excess elective deferrals, beyond W-2 box 12 (WP-F7). */
 export interface ElectiveDeferralFacts {
@@ -217,6 +269,10 @@ export interface DependentPerson {
   livedInUnitedStates?: boolean;
   fullTimeStudent?: boolean;
   permanentlyDisabled?: boolean;
+  /** Your child, presumed by law enforcement to have been kidnapped by someone outside your family or the child's, who
+   * lived with you more than half the part of the kidnapping year before the kidnapping (in the year of the child's
+   * return, more than half the part after it), with no determination of death in an earlier year. */
+  presumedKidnappedChild?: boolean;
   /** Physically or mentally unable to care for themselves (Form 2441). */
   incapableOfSelfCare?: boolean;
   idType?: IdType; // default 'ssn'
@@ -417,6 +473,22 @@ export type IncomeSourceType =
   | 'Other';
 
 /** Form 8853 Part I for one account holder (WP-F7). */
+/** One account holder's Archer MSA or Medicare Advantage MSA distributions for the year (Form 8853 Part II, WP-F7). */
+export interface MsaDistributionRow {
+  id: number;
+  owner?: PersonRole;
+  accountType?: 'archer' | 'medicare_advantage';
+  distributions?: number; // Form 1099-SA box 1 (line 6a or 10)
+  rolledOverOrExcessWithdrawn?: number; // line 6b (Archer MSA only)
+  qualifiedMedicalExpenses?: number; // line 7 or 11
+  /** Taxable part made after the account holder died or became disabled (or, Archer MSA, turned 65). */
+  amountMeetingException?: number;
+  /** Medicare Advantage MSA, Additional 50% Tax Worksheet line 2: had the account on December 31 of the prior year. */
+  hadAccountAtPriorYearEnd?: boolean;
+  priorYearEndBalance?: number; // worksheet line 2
+  annualDeductible?: number; // worksheet line 3: the HDHP's deductible on January 1
+}
+
 export interface ArcherMsaAccount {
   id: number;
   owner?: PersonRole;
@@ -541,6 +613,9 @@ export interface IncomeSource {
   iraSepSimple?: boolean; // box 7 IRA/SEP/SIMPLE checkbox
   rolledOver?: number; // part rolled over within 60 days (Form 1040 line 4c / 5c box 1)
   qcdAmount?: number; // qualified charitable distribution paid straight to a charity (line 4c box 2)
+  /** Retired public safety officer: accident, health or long-term care insurance premiums paid from this distribution
+   * of a governmental plan of the employer retired from (excluded up to $3,000 a person; line 5c box 2, "PSO"). */
+  publicSafetyOfficerPremiums?: number;
   rothFiveYearMet?: boolean; // code T: a Roth IRA contribution or conversion was made for (tax year - 5) or earlier
   // Simplified Method Worksheet (Form 1040 lines 5a and 5b) for a pension with after-tax cost and no box 2a.
   costInPlan?: number; // cost (investment in the contract) at the annuity starting date, often box 9b
@@ -559,7 +634,10 @@ export interface IncomeSource {
   tippedOccupationCode?: string;
   /** Schedule 1-A Part III: qualified overtime included in this 1099-NEC (2026 box 1d) or 1099-MISC (2026 box 14). */
   qualifiedOvertime?: number;
-  goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on): excess golden parachute payments
+  goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on), or 1099-MISC box 14 (2024 and earlier revisions): excess golden parachute payments
+  /** Form 1099-MISC box 15: nonqualified deferred compensation that fails section 409A, included in the amount (Schedule 2
+   * line 17h; 13h from 2026). */
+  nonqualifiedDeferredCompensation?: number;
   // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
   stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
   refundTaxYear?: number; // box 3: the tax year of the refund
@@ -691,6 +769,9 @@ export interface ItemizedDeductionsInput {
   gamblingLosses?: number; // Deductible on Schedule A Line 16 up to W-2G gambling winnings
   investmentInterest?: number; // Form 4952 / Schedule A Line 9 (capped at Net Investment Income)
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
+  /** Form 4684 line 15, net qualified disaster loss: added to the standard deduction (Exception 5, line 12e) or, when
+   * itemizing, to Schedule A line 16 (WP-F7; Form 4684 itself is WP-F8). */
+  netQualifiedDisasterLoss?: number;
   /** Forms 1098 (WP-F4): boxes 1 and 6 add to line 8a, box 10 escrow taxes to line 5b, box 4 is a recovery. */
   form1098s?: Form1098[];
   /** Line 5a: state and local income taxes paid in the year besides W-2 boxes 17 and 19 (estimated payments, a balance
@@ -775,6 +856,8 @@ export interface ScheduleCBusiness {
   homeOfficeForm8829?: number;
   /** Line 32b: some investment is not at risk (Form 6198). */
   notAtRisk?: boolean;
+  /** The net profit is not subject to self-employment tax, and why (Schedule SE instructions; WP-F7). */
+  selfEmploymentTaxExemption?: SelfEmploymentTaxExemption;
 }
 
 /**
@@ -899,11 +982,19 @@ export interface OtherIncome {
   scheduleERental?: ScheduleERentalInput;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
+  /** Income from sources within Puerto Rico excluded from income (IRC 933): Schedule 1-A line 2a, Schedule A SALT
+   * worksheet line 3a (WP-F7). */
+  puertoRicoExcludedIncome?: number;
+  /** Form 4563 line 15, the American Samoa possession exclusion (IRC 931): Schedule 1-A line 2d, Schedule A SALT
+   * worksheet line 3d (WP-F7). */
+  americanSamoaExclusionForm4563?: number;
   unreportedTips?: number; // Form 4137 unreported tip income
   /** The spouse's unreported tips on a joint return (the spouse's own Form 4137). */
   unreportedTipsSpouse?: number;
   /** Form 8919 lines 1-5: wages from firms that treated the worker as an independent contractor (Form 1040 line 1g). */
   uncollectedTaxWageFirms?: UncollectedTaxWageFirm[];
+  /** Form 4137 line 1, one row per employer (WP-F7). When a person has rows, they replace that person's typed amount. */
+  tipEmployers?: TipEmployerRow[];
   /**
    * Form 4137 "Allocated tips": the W-2 box 8 allocated tips are included in line 1c "unless you have adequate records to
    * show that your unreported tips are less than the amount in box 8". Checked: the unreported tips entered are used as
@@ -1019,6 +1110,8 @@ export interface Adjustments {
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
   /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
   archerMsaAccounts?: ArcherMsaAccount[];
+  /** Form 8853 Part II and Section B: Archer MSA and Medicare Advantage MSA distributions (WP-F7). */
+  msaDistributions?: MsaDistributionRow[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -1060,6 +1153,14 @@ export interface Dependents {
   childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
   /** Form 2441 line 9b: last year's qualified care expenses paid this year (Worksheet A). WP-F6b. */
   priorYearCareExpenses?: PriorYearCareExpenses;
+  /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
+  dependentCareBenefitFacts?: DependentCareBenefitFacts;
+  /** Schedule 2 line 1a: excess advance premium tax credit repayment, Form 8962 line 29 (WP-F8 builds Form 8962). */
+  excessAdvancePremiumTaxCreditRepayment?: number;
+  /** Schedule 2 amounts that come from other forms or statements (WP-F7). */
+  scheduleTwoOtherTaxes?: ScheduleTwoOtherTaxesInput;
+  /** Schedule 3 credits and payments that come from other forms (WP-F7). */
+  scheduleThreeOtherCredits?: ScheduleThreeOtherCreditsInput;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
@@ -1371,7 +1472,73 @@ export interface ScheduleECalculation extends CalculationResult {
   propertyState: string;
 }
 
+/**
+ * Schedule 2 amounts the taxpayer takes from another form or statement (WP-F7). Keys name the amount; the comments give
+ * the 2024 and 2025 line (2026 line in brackets where the 2026 form renumbers it).
+ */
+/** Form 4137 line 1: one employer's tips for the year (WP-F7). */
+export interface TipEmployerRow {
+  id: number;
+  owner?: PersonRole;
+  employerName?: string; // column (a)
+  employerIdentificationNumber?: string; // column (b)
+  tipsReceived?: number; // column (c): all cash and charge tips received, allocated tips and tips under $20 included
+  tipsReportedToEmployer?: number; // column (d)
+  /** Line 5: tips not reported because they were under $20 in a calendar month with this employer. */
+  tipsUnderTwentyDollarsInMonth?: number;
+  /** Line 10: tips for government work whose pay was subject only to the 1.45% Medicare tax. */
+  medicareOnlyGovernmentTips?: number;
+}
+
+/** Schedule 3 amounts the taxpayer takes from another form (WP-F7); the comments give the line (2024-2026 forms). */
+export interface ScheduleThreeOtherCreditsInput {
+  generalBusinessCreditForm3800?: number; // 6a
+  priorYearMinimumTaxCreditForm8801?: number; // 6b
+  mortgageInterestCreditForm8396?: number; // 6g (Credit Limit Worksheet B)
+  districtOfColumbiaHomebuyerCreditForm8859?: number; // 6h (Credit Limit Worksheet B; carryforwards only)
+  qualifiedElectricVehicleCreditForm8834?: number; // 6i (passive carryforwards only)
+  alternativeFuelRefuelingPropertyCreditForm8911?: number; // 6j
+  taxCreditBondsCreditForm8912?: number; // 6k
+  otherNonrefundableCredits?: number; // 6z (2024 only; "Leave line 6z blank" from 2025)
+  extensionPayment?: number; // 10: paid with Form 4868 or Form 2350, or to get an automatic extension (no fee)
+  fuelTaxCreditForm4136?: number; // 12
+  undistributedCapitalGainsTaxForm2439?: number; // 13a: Form 2439 box 2
+  claimOfRightCreditSection1341?: number; // 13b: Pub. 525 method 2 credit for income repaid (not social security)
+  netElectivePaymentForm3800?: number; // 13c: Form 3800 Part III line 6 column (j)
+  otherRefundableCredits?: number; // 13z: 960(c), Form 8689, 1062NL (2026: include the line 13e Form 1062 amount)
+  otherRefundableCreditsDescription?: string;
+}
+
+export interface ScheduleTwoOtherTaxesInput {
+  newCleanVehicleCreditRepayment?: number; // 1b: Schedule A (Form 8936) Part I line 4a, Part II
+  previouslyOwnedCleanVehicleCreditRepayment?: number; // 1c: Schedule A (Form 8936) Part I line 4a, Part IV
+  netElectivePaymentRecaptureForm4255?: number; // 1d: Form 4255 line 2a column (l)
+  excessiveElectivePaymentsForm4255?: number; // 1e: Form 4255 column (n)(1)
+  twentyPercentExcessivePaymentForm4255?: number; // 1f: Form 4255 column (n)(3)
+  otherAdditionsToTax?: number; // 1y: ARPCR, EPE8933, NEPE8933, EPGEPE, 6418(g)(2)
+  firstTimeHomebuyerCreditRepayment?: number; // 2024 line 10: Form 5405 (reserved from 2025)
+  residentialLotTimeshareInstallmentInterest?: number; // 14 [7]: section 453(l)(3)
+  largeInstallmentSaleDeferredTaxInterest?: number; // 15 [8]: section 453A(c)
+  lowIncomeHousingCreditRecapture?: number; // 16 [9]: Form 8611
+  otherCreditsRecapture?: number; // 17a [13a]
+  federalMortgageSubsidyRecapture?: number; // 17b [13b]: Form 8828
+  hsaDistributionAdditionalTax?: number; // 17c [13c]: Form 8889 line 17b
+  hsaTestingPeriodAdditionalTax?: number; // 17d [13d]: Form 8889 line 21
+  fractionalInterestContributionRecapture?: number; // 17g [13g]
+  section409AInterest?: number; // 17h [13h]: the interest under section 409A(a)(1)(B)(ii)
+  section457ADeferredCompensationTax?: number; // 17i [13i]
+  excessBenefitsTaxSection72m5?: number; // 17j [13j]
+  trustAccumulationDistributionTax?: number; // 17l [13l]: Form 4970
+  expatriatedCorporationInsiderStockTax?: number; // 17m [13m]: section 4985
+  lookBackInterest?: number; // 17n [13n]: Form 8697 or 8866
+  anyOtherTaxes?: number; // 17z [13z]
+  anyOtherTaxesDescription?: string; // 17z: type of tax
+  electivePaymentRecaptureForm4255Line1d?: number; // 19 [10]: Form 4255 line 1d column (l)
+}
+
 export interface OtherTaxesCalculation extends CalculationResult {
+  /** Schedule 2 lines as numbered on the 2024 and 2025 forms (the 2026 form renumbers Part II; WP-O2 prints it). */
+  scheduleTwo?: Record<string, number>;
   selfEmploymentTax: number; // Schedule SE (15.3% on 92.35% of net Schedule C profit)
   halfSelfEmploymentTaxDeduction: number; // Schedule 1 Line 15 (50% of SE tax)
   additionalMedicareTax: number; // Form 8959 (0.9% over $200k/$250k)
@@ -1401,6 +1568,8 @@ export interface OtherTaxesCalculation extends CalculationResult {
   form8959Line24?: number;
   /** Schedule SE lines by number for each person who has one (WP-F6). */
   scheduleSE?: Partial<Record<PersonRole, Record<string, number>>>;
+  /** Schedule SE for each person with the Schedule 2 line 4 boxes (src/schedule-se.ts; WP-F7). */
+  scheduleSEBy?: Partial<Record<PersonRole, import('./schedule-se.js').ScheduleSEPersonResult>>;
   /** Form 4137 lines 6-13 (the taxpayer's unreported tips). */
   form4137?: Record<string, number>;
   /** Form 4137 for each person (lines 4 and 6-13); `form4137` is the taxpayer's. */
@@ -1697,6 +1866,8 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
 export interface AdditionalDeductionsCalculation extends CalculationResult {
   available: boolean;
   magi: number;
+  /** Schedule 1-A Part I lines 1-3 (WP-F7). */
+  partI?: Record<string, number>;
   tipsDeduction: number;
   overtimeDeduction: number;
   carLoanInterestDeduction: number;
@@ -1746,6 +1917,8 @@ export interface W2Summary {
   socialSecurityTips: Record<PersonRole, number>;
   /** Box 14 railroad amounts (Form 8959 line 14: RRTA compensation and tips). */
   rrtaCompensation: number;
+  /** Box 14 RRTA compensation for each person: Schedule SE line 8a, Form 4137 line 8 and Form 8919 line 8 (WP-F7). */
+  rrtaCompensationBy: Record<PersonRole, number>;
   rrtaTier1Tax: number;
   rrtaMedicareTax: number;
   rrtaAdditionalMedicareWithheld: number;
@@ -1847,6 +2020,8 @@ export interface RetirementDistribution {
   codes: string[];
   rolledOver: number;
   qcd: number;
+  /** Retired public safety officer premiums excluded (lines 5a-5b, "PSO"). */
+  publicSafetyOfficerExclusion?: number;
   /** Simplified Method Worksheet lines 1-11 when it was used. */
   simplifiedMethod?: Record<string, number>;
   /** Schedule 2 line 8: 10% of the taxable amount for code 1. */
@@ -1982,6 +2157,8 @@ export interface TaxCalculationSummary {
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
   /** Form 8853 Part I for each account holder (Schedule 1 line 23). */
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
+  /** Form 8853 Part II lines 6a-9b and Section B lines 10-13b (WP-F7). */
+  form8853PartII?: Record<string, number>;
   /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
   form3903?: Record<string, number>;
   /** Form 1040 line 1h: each person's excess elective deferral from W-2 box 12. */

@@ -137,6 +137,8 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'k1W2Wages', label: 'Section 199A W-2 wages', kind: 'money' },
     { field: 'k1Ubia', label: 'Section 199A UBIA of qualified property', kind: 'money' },
     { field: 'sstb', label: 'Specified service trade or business', kind: 'check' },
+    { field: 'qualifiedTips', label: 'Qualified tips you received in the partnership\'s business', kind: 'money', title: 'Schedule 1-A line 5, limited to the K-1 net income less your allocable deductions.' },
+    { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
   ],
   'SSA-1099': [
     { field: 'medicarePremiums', label: 'Medicare premiums deducted (Part B, C and D, shown in the box 3 description)', kind: 'money', title: 'Added to medical expenses on Schedule A line 1 (Pub. 915).' },
@@ -154,7 +156,15 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text', title: 'See IRS.gov/TippedOccupations (for example 802 for rideshare drivers).' },
     { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 1d; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b: only the "half" of time-and-a-half required by the FLSA.' },
   ],
+  'Schedule F': [
+    { field: 'qualifiedTips', label: 'Qualified tips received in the farm business', kind: 'money', title: 'Schedule 1-A line 5, limited to the farm\'s net profit less your allocable deductions.' },
+    { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
+  ],
   '1099-MISC': [
+    { field: 'qualifiedTips', label: 'Qualified tips included (2026: box 13(a); 2025: from your records)', kind: 'money', title: 'Schedule 1-A line 5: tips received in a trade or business, limited to its net income.' },
+    { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
+    { field: 'nonqualifiedDeferredCompensation', label: 'Box 15 Nonqualified deferred compensation (included in the amount above)', kind: 'money', title: 'Income under a plan that fails section 409A: 20% additional tax on Schedule 2 line 17h (13h from 2026).' },
+    { field: 'goldenParachutePayments', label: '2024 form: box 14 Excess golden parachute payments', kind: 'money', title: '20% excise tax on Schedule 2 line 17k. From 2025 the payment is on Form 1099-NEC box 3 instead.' },
     { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 14; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b.' },
   ],
   '1099-K': [
@@ -172,6 +182,7 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'iraSepSimple', label: 'Box 7 IRA/SEP/SIMPLE checked', kind: 'check' },
     { field: 'rolledOver', label: 'Amount you rolled over within 60 days', kind: 'money' },
     { field: 'qcdAmount', label: 'Paid directly to charity (QCD, age 70 1/2+)', kind: 'money' },
+    { field: 'publicSafetyOfficerPremiums', label: 'Retired public safety officer: health or long-term care premiums paid from this distribution', kind: 'money', title: 'Only from a governmental plan of the employer you retired from as a law enforcement officer, firefighter, chaplain or rescue or ambulance crew member. Up to $3,000 a year is excluded.' },
     { field: 'rothFiveYearMet', label: 'Code T: Roth IRA funded at least 5 years before this year', kind: 'check' },
     { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
     { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },
@@ -360,6 +371,7 @@ export const BUSINESS_FIELDS: DocListField[] = [
   { key: 'statutoryEmployee', label: 'Statutory employee (W-2 box 13)', kind: 'check' },
   { key: 'sstb', label: 'Specified service business (health, law, accounting, consulting...) for the QBI deduction', kind: 'check', title: 'Form 8995-A Schedule A: above the taxable income threshold only part, then none, of its income counts.' },
   { key: 'notMaterialParticipation', label: 'I did not materially participate (2026 minimum QBI deduction)', kind: 'check' },
+  { key: 'selfEmploymentTaxExemption', label: 'Profit not subject to self-employment tax', kind: 'select', options: [['', 'No: subject to self-employment tax'], ['notary_public', 'Fees as a notary public'], ['minister_form_4361', 'Ministerial earnings, Form 4361 approved'], ['foreign_social_security_agreement', 'Covered by a foreign country\'s social security under an agreement (keep the statement)'], ['community_income_of_other_spouse', 'Community income of a business my spouse carried on (married filing separately)']], title: 'Schedule SE instructions: these earnings are left off Schedule SE, and Schedule 2 line 4 box 1 or 3 is checked when there is no other self-employment income.' },
   { key: 'qbiW2Wages', label: 'W-2 wages the business paid (Form 8995-A line 4)', kind: 'money' },
   { key: 'qbiUbia', label: 'Unadjusted basis of qualified property (Form 8995-A line 7)', kind: 'money' },
   { key: 'otherReceipts', label: '1 Receipts not on a linked 1099', kind: 'money' },
@@ -549,6 +561,76 @@ export const VEHICLE_LOAN_FIELDS: DocListField[] = [
   { key: 'personalUse', label: 'I expected personal use more than 50% of the time', kind: 'check' },
 ];
 
+/** Form 2441 Part III facts beyond W-2 box 10 (one record; WP-F7). */
+export const DEPENDENT_CARE_BENEFIT_FACT_FIELDS: DocListField[] = [
+  { key: 'gracePeriodBenefitsUsed', label: 'Line 13: last year\'s benefits carried forward and used in this year\'s grace period', kind: 'money' },
+  { key: 'forfeitedOrCarriedForward', label: 'Line 14: benefits in W-2 box 10 you forfeited or carried forward to next year', kind: 'money', title: 'Forfeited: not received because you did not have the expense. Do not include amounts you expect to receive later.' },
+  { key: 'ownBusinessBenefits', label: 'Lines 12 and 22: benefits from your own sole proprietorship\'s or partnership\'s plan', kind: 'money', title: 'The deductible part (line 24) goes on Schedule C line 14, Schedule E or Schedule F with the business expenses.' },
+  { key: 'planMaximumExclusion', label: 'Line 21: your plan\'s own maximum, if lower than $5,000 ($7,500 from 2026; half if married filing separately)', kind: 'money' },
+];
+
+/** Schedule 3 credits and payments taken from other forms (WP-F7). */
+export const SCHEDULE_THREE_OTHER_CREDIT_FIELDS: DocListField[] = [
+  { key: 'generalBusinessCreditForm3800', label: 'Line 6a: general business credit (Form 3800)', kind: 'money', title: 'The elective payment amount from Form 3800 Part III goes on line 13c, not here.' },
+  { key: 'priorYearMinimumTaxCreditForm8801', label: 'Line 6b: credit for prior year minimum tax (Form 8801)', kind: 'money' },
+  { key: 'mortgageInterestCreditForm8396', label: 'Line 6g: mortgage interest credit (Form 8396)', kind: 'money', title: 'Only with a mortgage credit certificate from a state or local government.' },
+  { key: 'districtOfColumbiaHomebuyerCreditForm8859', label: 'Line 6h: District of Columbia first-time homebuyer credit carryforward (Form 8859)', kind: 'money' },
+  { key: 'qualifiedElectricVehicleCreditForm8834', label: 'Line 6i: qualified electric vehicle passive credit carryforward (Form 8834)', kind: 'money' },
+  { key: 'alternativeFuelRefuelingPropertyCreditForm8911', label: 'Line 6j: alternative fuel vehicle refueling property credit (Form 8911)', kind: 'money' },
+  { key: 'taxCreditBondsCreditForm8912', label: 'Line 6k: credit to holders of tax credit bonds (Form 8912)', kind: 'money' },
+  { key: 'otherNonrefundableCredits', label: '2024 only, line 6z: other nonrefundable credits', kind: 'money' },
+  { key: 'extensionPayment', label: 'Line 10: amount paid with an extension request (Form 4868 or 2350), without any card fee', kind: 'money' },
+  { key: 'fuelTaxCreditForm4136', label: 'Line 12: credit for federal tax on fuels (Form 4136)', kind: 'money' },
+  { key: 'undistributedCapitalGainsTaxForm2439', label: 'Line 13a: tax paid on undistributed capital gains (Form 2439 box 2)', kind: 'money', title: 'Enter the box 1a gain as a long-term capital gain too.' },
+  { key: 'claimOfRightCreditSection1341', label: 'Line 13b: section 1341 credit for income repaid this year (Pub. 525, over $3,000, when it gives less tax than the deduction)', kind: 'money', title: 'Social security or railroad benefits repaid are figured on the SSA-1099 panel instead.' },
+  { key: 'netElectivePaymentForm3800', label: 'Line 13c: net elective payment election amount (Form 3800 Part III line 6 column (j))', kind: 'money' },
+  { key: 'otherRefundableCredits', label: 'Line 13z: other refundable credits (960(c), Form 8689, 1062NL)', kind: 'money' },
+  { key: 'otherRefundableCreditsDescription', label: 'Line 13z: type of credit', kind: 'text' },
+];
+
+/** Schedule 2 amounts taken from other forms or statements (WP-F7). Labels give the 2024/2025 line, 2026 in brackets. */
+export const SCHEDULE_TWO_OTHER_TAX_FIELDS: DocListField[] = [
+  { key: 'newCleanVehicleCreditRepayment', label: 'Line 1b: new clean vehicle credit repaid (Schedule A (Form 8936) Part I line 4a, Part II)', kind: 'money', title: 'Only when Part II line 8a or 8d and Part I line 4a are checked "Yes".' },
+  { key: 'previouslyOwnedCleanVehicleCreditRepayment', label: 'Line 1c: previously owned clean vehicle credit repaid (Schedule A (Form 8936) Part I line 4a, Part IV)', kind: 'money' },
+  { key: 'netElectivePaymentRecaptureForm4255', label: 'Line 1d: recapture of net elective payment (Form 4255 line 2a column (l))', kind: 'money' },
+  { key: 'excessiveElectivePaymentsForm4255', label: 'Line 1e: excessive payments on gross elective payment (Form 4255 column (n)(1))', kind: 'money' },
+  { key: 'twentyPercentExcessivePaymentForm4255', label: 'Line 1f: 20% excessive payment (Form 4255 column (n)(3))', kind: 'money' },
+  { key: 'otherAdditionsToTax', label: 'Line 1y: other additions to tax (ARPCR, EPE8933, NEPE8933, EPGEPE, 6418(g)(2))', kind: 'money' },
+  { key: 'firstTimeHomebuyerCreditRepayment', label: '2024 only, line 10: first-time homebuyer credit repayment (Form 5405)', kind: 'money' },
+  { key: 'residentialLotTimeshareInstallmentInterest', label: 'Line 14 [2026: 7]: interest on tax on installment income from residential lots and timeshares (section 453(l)(3))', kind: 'money' },
+  { key: 'largeInstallmentSaleDeferredTaxInterest', label: 'Line 15 [2026: 8]: interest on deferred tax, installment sales over $150,000 (section 453A(c))', kind: 'money' },
+  { key: 'lowIncomeHousingCreditRecapture', label: 'Line 16 [2026: 9]: recapture of low-income housing credit (Form 8611)', kind: 'money' },
+  { key: 'otherCreditsRecapture', label: 'Line 17a [13a]: recapture of other credits (3468, NEPE3468, NMCR, ECCFR, 6418(g)(3))', kind: 'money' },
+  { key: 'federalMortgageSubsidyRecapture', label: 'Line 17b [13b]: recapture of federal mortgage subsidy (Form 8828)', kind: 'money' },
+  { key: 'hsaDistributionAdditionalTax', label: 'Line 17c [13c]: additional tax on HSA distributions (Form 8889 line 17b)', kind: 'money' },
+  { key: 'hsaTestingPeriodAdditionalTax', label: 'Line 17d [13d]: additional tax, HSA testing period not met (Form 8889 line 21)', kind: 'money' },
+  { key: 'fractionalInterestContributionRecapture', label: 'Line 17g [13g]: recapture of a deduction for a fractional interest in tangible personal property', kind: 'money' },
+  { key: 'section409AInterest', label: 'Line 17h [13h]: interest under section 409A(a)(1)(B)(ii) (the 20% is figured from W-2 code Z and 1099-MISC box 15)', kind: 'money' },
+  { key: 'section457ADeferredCompensationTax', label: 'Line 17i [13i]: additional tax on section 457A deferred compensation (20% plus interest)', kind: 'money' },
+  { key: 'excessBenefitsTaxSection72m5', label: 'Line 17j [13j]: section 72(m)(5) excess benefits tax', kind: 'money' },
+  { key: 'trustAccumulationDistributionTax', label: 'Line 17l [13l]: tax on accumulation distribution of trusts (Form 4970)', kind: 'money' },
+  { key: 'expatriatedCorporationInsiderStockTax', label: 'Line 17m [13m]: excise tax on insider stock compensation from an expatriated corporation', kind: 'money' },
+  { key: 'lookBackInterest', label: 'Line 17n [13n]: look-back interest (Form 8697 or 8866)', kind: 'money', title: 'Enter interest you owe. Interest due to you is a credit on Schedule 3 line 13z (6m on the 2026 form), not here.' },
+  { key: 'anyOtherTaxes', label: 'Line 17z [13z]: any other taxes (for example PWA7210, PWA8933, NPWA)', kind: 'money' },
+  { key: 'anyOtherTaxesDescription', label: 'Line 17z: type of tax', kind: 'text' },
+  { key: 'electivePaymentRecaptureForm4255Line1d', label: 'Line 19 [2026: 10]: recapture of net elective payment (Form 4255 line 1d column (l))', kind: 'money' },
+];
+
+/** One person's Schedule SE facts beyond the businesses and K-1s (WP-F7). */
+export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
+  { key: 'ministerialEarnings', label: 'Line 2: pay as a minister not on a Schedule C (W-2 pay, home or housing allowance, meals and lodging, less unreimbursed expenses)', kind: 'money', title: 'Members of religious orders without a vow of poverty and Christian Science practitioners too. Not retirement benefits or a housing allowance after retirement.' },
+  { key: 'form4361Approved', label: 'Form 4361 approved (ministerial earnings exempt)', kind: 'check' },
+  { key: 'form4029Approved', label: 'Form 4029 approved (religious sect member: no self-employment tax)', kind: 'check' },
+  { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
+  { key: 'conservationReservePaymentsWithSocialSecurity', label: 'Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement or disability benefits', kind: 'money' },
+  { key: 'useFarmOptionalMethod', label: 'Use the farm optional method (Part II)', kind: 'check' },
+  { key: 'grossFarmIncome', label: 'Gross farm income (Schedule F line 9; K-1 box 14 code B)', kind: 'money' },
+  { key: 'useNonfarmOptionalMethod', label: 'Use the nonfarm optional method (Part II)', kind: 'check' },
+  { key: 'regularlySelfEmployedInPriorYears', label: 'Net self-employment earnings were $400 or more in 2 of the 3 prior years', kind: 'check' },
+  { key: 'nonfarmOptionalMethodYearsUsedBefore', label: 'Years the nonfarm optional method was used before', kind: 'number' },
+  { key: 'partnershipGrossNonfarmIncome', label: 'Gross nonfarm partnership income (K-1 box 14 code C)', kind: 'money' },
+];
+
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
 export const OTHER_INCOME_LINE_FIELDS: DocListField[] = [
   { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
@@ -620,6 +702,18 @@ export const ARCHER_MSA_FIELDS: DocListField[] = [
   { key: 'employerContributions', label: 'Line 1: employer contributions (blank: W-2 box 12 code R)', kind: 'money' },
   { key: 'compensation', label: 'Line 4: compensation from the employer with the plan, or earned income from your business (blank: all wages and self-employment earnings)', kind: 'money' },
 ];
+/** Form 8853 Part II and Section B: one account holder's MSA distributions (WP-F7). */
+export const MSA_DISTRIBUTION_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Account holder', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+  { key: 'accountType', label: 'Account', kind: 'select', options: [['archer', 'Archer MSA (lines 6a-9b)'], ['medicare_advantage', 'Medicare Advantage MSA (lines 10-13b)']] },
+  { key: 'distributions', label: 'Distributions (Form 1099-SA box 1)', kind: 'money' },
+  { key: 'rolledOverOrExcessWithdrawn', label: 'Line 6b: rolled over to an Archer MSA or HSA, or excess contributions withdrawn by the due date', kind: 'money' },
+  { key: 'qualifiedMedicalExpenses', label: 'Line 7 / 11: used for qualified medical expenses (not also deducted on Schedule A)', kind: 'money' },
+  { key: 'amountMeetingException', label: 'Taxable part paid after the account holder died or became disabled (Archer MSA: or turned 65)', kind: 'money' },
+  { key: 'hadAccountAtPriorYearEnd', label: 'Medicare Advantage MSA: had the account on December 31 of last year', kind: 'check' },
+  { key: 'priorYearEndBalance', label: 'Medicare Advantage MSA: its value on December 31 of last year', kind: 'money' },
+  { key: 'annualDeductible', label: 'Medicare Advantage MSA: the plan\'s annual deductible on January 1', kind: 'money' },
+];
 /** Form 8919 lines 1-5, one firm (WP-F7). */
 export const FORM_8919_FIRM_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose wages', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
@@ -629,6 +723,16 @@ export const FORM_8919_FIRM_FIELDS: DocListField[] = [
   { key: 'determinationDate', label: '(d) Date of the IRS determination or correspondence (codes A and C)', kind: 'date' },
   { key: 'received1099', label: '(e) A Form 1099-MISC or 1099-NEC was received', kind: 'check' },
   { key: 'wages', label: '(f) Wages with no social security or Medicare tax withheld and not on a W-2', kind: 'money' },
+];
+/** Form 4137 line 1, one row per employer, with the line 5 and line 10 amounts (WP-F7). */
+export const TIP_EMPLOYER_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Whose tips', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+  { key: 'employerName', label: '(a) Employer\'s name (as on the W-2)', kind: 'text' },
+  { key: 'employerIdentificationNumber', label: '(b) Employer identification number', kind: 'text' },
+  { key: 'tipsReceived', label: '(c) Total cash and charge tips you received', kind: 'money', title: 'Include tips reported late, tips not reported at all (and W-2 box 8 allocated tips unless your records show less), and tips under $20 in a month.' },
+  { key: 'tipsReportedToEmployer', label: '(d) Tips you reported to the employer', kind: 'money', title: 'Tips reported on time are in W-2 box 1. December tips reported by the January 10 deadline belong to next year\'s form.' },
+  { key: 'tipsUnderTwentyDollarsInMonth', label: 'Line 5: tips not reported because they were under $20 in a month', kind: 'money', title: 'Not subject to social security and Medicare tax. The $20 rule applies to each employer separately.' },
+  { key: 'medicareOnlyGovernmentTips', label: 'Line 10: tips for government work paid subject only to the 1.45% Medicare tax', kind: 'money' },
 ];
 /** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
 export const ADOPTION_CHILD_FIELDS: DocListField[] = [

@@ -109,6 +109,7 @@ export function summarizeW2s(w2s: W2Data[], ownerOf: (w: W2Data) => PersonRole):
     retirementPlan: { taxpayer: false, spouse: false },
     socialSecurityTips: byPerson(),
     rrtaCompensation: 0,
+    rrtaCompensationBy: byPerson(),
     rrtaTier1Tax: 0,
     rrtaMedicareTax: 0,
     rrtaAdditionalMedicareWithheld: 0,
@@ -137,7 +138,7 @@ export function summarizeW2s(w2s: W2Data[], ownerOf: (w: W2Data) => PersonRole):
     });
     (w.box14Items || []).forEach(item => {
       const amt = pos(item.amount);
-      if (item.kind === 'rrta_compensation') s.rrtaCompensation += amt;
+      if (item.kind === 'rrta_compensation') { s.rrtaCompensation += amt; s.rrtaCompensationBy[who] += amt; }
       else if (item.kind === 'rrta_tier1') s.rrtaTier1Tax += amt;
       else if (item.kind === 'rrta_medicare') s.rrtaMedicareTax += amt;
       else if (item.kind === 'rrta_additional_medicare') s.rrtaAdditionalMedicareWithheld += amt;
@@ -155,6 +156,14 @@ export interface Form2441PartIIIInput {
   year: TaxYear;
   /** Box 10 of every W-2 (line 12). */
   benefits: number;
+  /** Line 12 also: benefits from your own sole proprietorship's or partnership's plan, which are line 22 (WP-F7). */
+  ownBusinessBenefits?: number;
+  /** Line 13: last year's benefits carried forward and used in the grace period this year (WP-F7). */
+  gracePeriodBenefitsUsed?: number;
+  /** Line 14: benefits on line 12 forfeited or carried forward to next year (WP-F7). */
+  forfeitedOrCarriedForward?: number;
+  /** Line 21: a lower maximum set by your dependent care plan (WP-F7). */
+  planMaximumExclusion?: number;
   /** Line 16: qualified expenses incurred in the year (the Form 2441 expense input). */
   expensesIncurred: number;
   /** Line 18 and line 19 (already chosen for the filing status). */
@@ -169,14 +178,18 @@ export interface Form2441PartIIIInput {
  * Form 2441 Part III, lines 12 to 31, as printed on the 2024 and 2025 forms and the 2026 draft (read 2026-11-29).
  * Line 21 is $5,000 ($2,500 married filing separately when the spouse's earned income goes on line 19) for 2024 and
  * 2025, and $7,500 ($3,750) from 2026 ("The maximum amount is increased to $7,500 (previously $5,000)", 2026 draft
- * instructions). Lines 13 and 14 (grace-period carryover and forfeitures) and line 22 (benefits from your own sole
- * proprietorship or partnership) have no inputs and are zero.
+ * instructions). Line 12 adds benefits from your own sole proprietorship's or partnership's plan ("If you were
+ * self-employed or a partner, include amounts you received under a dependent care assistance program from your sole
+ * proprietorship or partnership"), which are also line 22; line 13 is the grace-period amount carried forward from last
+ * year and used this year; line 14 the amounts on line 12 forfeited or carried forward; line 21 "Don't enter more than
+ * the maximum amount allowed under your dependent care plan" (2024, 2025, 2026 instructions, read 2026-12-18; WP-F7).
  */
 export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartIII {
   const L: Record<string, number> = {};
-  L['12'] = r2(inp.benefits);
-  L['13'] = 0;
-  L['14'] = 0;
+  const ownBusiness = pos(inp.ownBusinessBenefits);
+  L['12'] = r2(inp.benefits + ownBusiness);
+  L['13'] = r2(pos(inp.gracePeriodBenefitsUsed));
+  L['14'] = r2(pos(inp.forfeitedOrCarriedForward));
   L['15'] = r2(L['12'] + L['13'] - L['14']);
   L['16'] = r2(pos(inp.expensesIncurred));
   L['17'] = Math.min(L['15'], L['16']);
@@ -184,8 +197,10 @@ export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartI
   L['19'] = r2(Math.max(0, inp.earnedIncomeLine19));
   L['20'] = Math.max(0, Math.min(L['17'], L['18'], L['19']));
   const cap = inp.year >= 2026 ? 7500 : 5000;
-  L['21'] = inp.mfsSpouseLine19 ? cap / 2 : cap;
-  L['22'] = 0;
+  const statutoryMax = inp.mfsSpouseLine19 ? cap / 2 : cap;
+  const planMax = inp.planMaximumExclusion === undefined || inp.planMaximumExclusion === null || String(inp.planMaximumExclusion) === '' ? statutoryMax : pos(inp.planMaximumExclusion);
+  L['21'] = Math.min(statutoryMax, planMax);
+  L['22'] = r2(ownBusiness);
   L['23'] = r2(L['15'] - L['22']);
   L['24'] = Math.min(L['20'], L['21'], L['22']);
   L['25'] = Math.max(0, Math.min(L['20'], L['21']) - L['24']);
@@ -407,7 +422,11 @@ export function simplifiedMethod(inp: { payments: number; cost: number; startDat
  * distributions with code J or T before the five-year point; Form 4972 (code A); Form 5329 exceptions and the 25% SIMPLE
  * rate (code S); the $3,000 retired public safety officer exclusion.
  */
-export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number): RetirementDistribution {
+/** Most a retired public safety officer can exclude for insurance premiums in a year (IRC 402(l)(2); Form 1040
+ * instructions 2024-2026, lines 5a and 5b: "the smaller of the amount of the premiums paid or $3,000"). */
+export const PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT = 3000;
+
+export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {
   const notes: string[] = [];
   const legacy = s.grossDistribution === undefined;
   const box2a = pos(s.amount);
@@ -464,6 +483,15 @@ export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: Person
     if (qcd < want) notes.push(`QCD limited to the $${QCD_LIMIT[year].toLocaleString('en-US')} yearly limit and to the taxable amount.`);
     out.qcd = r2(qcd);
     taxable = r2(taxable - qcd);
+  }
+  // Lines 5a-5b, Insurance Premiums for Retired Public Safety Officers: the premiums paid from a governmental plan's
+  // distribution are excluded up to $3,000 for the person, and "only for amounts that would otherwise be included in
+  // your income".
+  if (out.line === 'pension' && pos(s.publicSafetyOfficerPremiums) > 0) {
+    const excluded = r2(Math.min(pos(s.publicSafetyOfficerPremiums), taxable, Math.max(0, publicSafetyOfficerRoom)));
+    out.publicSafetyOfficerExclusion = excluded;
+    taxable = r2(taxable - excluded);
+    notes.push(`Retired public safety officer premiums: ${excluded.toLocaleString('en-US')} excluded (line 5c box 2, "PSO"). The excluded premiums can't also be a medical expense deduction.`);
   }
   out.taxable = taxable;
   if (has('1')) out.additionalTax = r2(taxable * 0.10);
