@@ -59,6 +59,11 @@ export interface FilerInfo {
    * $250 / $500 a month). Empty: 12 for a spouse marked unable to care for themselves, otherwise 0. WP-F6.
    */
   monthsStudentOrDisabled?: number;
+  /** Form 2441: the calendar months this person was a full-time student or disabled, such as "1-5, 9" (WP-F7). When
+   * given, they replace the count above, and a month both spouses share is given to one of them. */
+  studentOrDisabledCalendarMonths?: string;
+  /** Form 2441: actual earned income in each of those months, in the same order, such as "0, 0, 300" (WP-F7). */
+  earningsInStudentOrDisabledMonths?: string;
   /**
    * Another person claims this person as a dependent on their return (Forms 8863 and 8880). Empty: taken from
    * canBeClaimedAsDependent. WP-F6.
@@ -85,6 +90,18 @@ export interface FilerInfo {
   electiveDeferralFacts?: ElectiveDeferralFacts;
   /** Schedule SE facts beyond the business and K-1 amounts (lines 1b, 5a, Part II, Form 4029). WP-F7. */
   selfEmploymentTaxFacts?: SelfEmploymentTaxFacts;
+}
+
+/** Form 2441 Part III facts beyond W-2 box 10 (WP-F7). */
+export interface DependentCareBenefitFacts {
+  /** Line 13: benefits carried forward from last year and used during this year's grace period. */
+  gracePeriodBenefitsUsed?: number;
+  /** Line 14: benefits on line 12 forfeited, or not received and carried forward to next year. */
+  forfeitedOrCarriedForward?: number;
+  /** Lines 12 and 22: benefits from your own sole proprietorship's or partnership's plan (not on a W-2). */
+  ownBusinessBenefits?: number;
+  /** Line 21: the most your dependent care plan lets you exclude, when lower than $5,000 ($7,500 from 2026). */
+  planMaximumExclusion?: number;
 }
 
 /** One person's Schedule SE facts beyond the Schedule C, Schedule F and K-1 amounts (WP-F7). */
@@ -1097,6 +1114,8 @@ export interface Dependents {
   childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
   /** Form 2441 line 9b: last year's qualified care expenses paid this year (Worksheet A). WP-F6b. */
   priorYearCareExpenses?: PriorYearCareExpenses;
+  /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
+  dependentCareBenefitFacts?: DependentCareBenefitFacts;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */

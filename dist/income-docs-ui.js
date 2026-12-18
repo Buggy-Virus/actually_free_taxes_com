@@ -525,6 +525,13 @@ export const VEHICLE_LOAN_FIELDS = [
     { key: 'finalAssemblyInUS', label: 'Final assembly in the United States (vehicle label or VIN plant)', kind: 'check' },
     { key: 'personalUse', label: 'I expected personal use more than 50% of the time', kind: 'check' },
 ];
+/** Form 2441 Part III facts beyond W-2 box 10 (one record; WP-F7). */
+export const DEPENDENT_CARE_BENEFIT_FACT_FIELDS = [
+    { key: 'gracePeriodBenefitsUsed', label: 'Line 13: last year\'s benefits carried forward and used in this year\'s grace period', kind: 'money' },
+    { key: 'forfeitedOrCarriedForward', label: 'Line 14: benefits in W-2 box 10 you forfeited or carried forward to next year', kind: 'money', title: 'Forfeited: not received because you did not have the expense. Do not include amounts you expect to receive later.' },
+    { key: 'ownBusinessBenefits', label: 'Lines 12 and 22: benefits from your own sole proprietorship\'s or partnership\'s plan', kind: 'money', title: 'The deductible part (line 24) goes on Schedule C line 14, Schedule E or Schedule F with the business expenses.' },
+    { key: 'planMaximumExclusion', label: 'Line 21: your plan\'s own maximum, if lower than $5,000 ($7,500 from 2026; half if married filing separately)', kind: 'money' },
+];
 /** One person's Schedule SE facts beyond the businesses and K-1s (WP-F7). */
 export const SELF_EMPLOYMENT_TAX_FACT_FIELDS = [
     { key: 'ministerialEarnings', label: 'Line 2: pay as a minister not on a Schedule C (W-2 pay, home or housing allowance, meals and lodging, less unreimbursed expenses)', kind: 'money', title: 'Members of religious orders without a vow of poverty and Christian Science practitioners too. Not retirement benefits or a housing allowance after retirement.' },

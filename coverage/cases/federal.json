@@ -5034,7 +5034,8 @@
       "source": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
       "sourceNote": "Pub. 503 (2024), Reduced Dollar Limit, Example 1: George earns $24,000, pays $2,900 of work-related expenses for his 4-year-old, and his employer pays another $1,000 directly under a dependent care benefit plan (W-2 box 10), which is excluded from income. \"George figures his credit on only $2,000\" ($3,000 - $1,000). Form 2441 Part III: line 12 = 1,000, line 16 = 3,900 (expenses incurred), line 25 = 1,000, line 26 = 0, line 29 = 2,000, line 30 = 2,900, line 31 = 2,000.",
       "covers": [
-        "FED.input_docs.w2_box10"
+        "FED.input_docs.w2_box10",
+        "FED.f1040.1e"
       ],
       "input": {
         "filingStatus": "head_of_household",
@@ -21426,6 +21427,209 @@
         "otherTaxesCalc.uncollectedWagesFicaTax": 523.2
       },
       "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form2441_part3_grace_period_forfeit_plan_max",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "2025 Form 2441 Part III and instructions (read 2026-12-18), lines 13, 14 and 21. W-2 box 1 60,000, box 10 5,000; 500 carried forward from 2024 and used in the 2025 grace period (line 13); 300 forfeited (line 14); the plan allows at most 4,000 (line 21: \"Don't enter more than the maximum amount allowed under your dependent care plan\"). Qualified expenses incurred 3,000 for one child. Line 12 5,000; line 15 = 5,000 + 500 - 300 = 5,200; line 16 3,000; line 17 3,000; lines 18 and 19 60,000; line 20 3,000; line 21 4,000; line 22 0; line 23 5,200; line 24 0; line 25 3,000; line 26 2,200 (Form 1040 line 1e); line 27 3,000; line 28 3,000; line 29 0, so no credit.",
+      "covers": [
+        "FED.f1040.1e",
+        "FED.input_docs.w2_box10",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box10": 5000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "dependentCareBenefitFacts": {
+            "gracePeriodBenefitsUsed": 500,
+            "forfeitedOrCarriedForward": 300,
+            "planMaximumExclusion": 4000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.lines.15": 5200,
+        "form2441PartIII.lines.21": 4000,
+        "form2441PartIII.lines.25": 3000,
+        "form2441PartIII.lines.26": 2200,
+        "incomeLines.1e": 2200,
+        "creditsCalc.schedule3.2": 0
+      }
+    },
+    {
+      "id": "FED.2026.form2441_part3_own_business_benefits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2026 Form 2441 (https://www.irs.gov/pub/irs-pdf/f2441.pdf) and instructions (read 2026-12-18), lines 12 and 22: a sole proprietor received 2,000 under the business's own dependent care assistance program (\"include amounts you received ... from your sole proprietorship\"). Schedule C profit 50,000; one child; expenses incurred 8,000. Line 12 2,000; line 15 2,000; line 16 8,000; line 17 2,000; line 18 more than 2,000; line 20 2,000; line 21 7,500; line 22 2,000; line 23 0; line 24 2,000 (deductible on Schedule C line 14); line 25 0; line 26 0; line 27 3,000; line 28 2,000; line 29 1,000; line 30 = 8,000 - 2,000 = 6,000; line 31 1,000 (Form 2441 line 3).",
+      "covers": [
+        "FED.f1040.1e",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000
+            }
+          ]
+        },
+        "dependents": {
+          "childCareExpenses": 8000,
+          "dependentCareBenefitFacts": {
+            "ownBusinessBenefits": 2000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.lines.12": 2000,
+        "form2441PartIII.lines.22": 2000,
+        "form2441PartIII.lines.24": 2000,
+        "form2441PartIII.lines.26": 0,
+        "form2441PartIII.line31": 1000,
+        "incomeLines.1e": 0
+      }
+    },
+    {
+      "id": "FED.2024.form2441_student_spouse_month_by_month",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2024.pdf",
+      "sourceNote": "2024 Form 2441 instructions (read 2026-12-18), Your spouse's earned income: \"If your spouse also worked during that month, use the higher of $250 (or $500) or their actual earned income for that month\". One child. Spouse a full-time student January to May, earning 0, 0, 0, 400 and 100 in those months and 2,000 in the year (W-2). Line 5 = 2,000 + (250 + 250 + 250 + 0 + 150) = 2,900. Taxpayer W-2 40,000. Line 3 3,000; line 6 = smallest of 3,000, 40,000, 2,900 = 2,900; AGI 42,000: line 8 0.21; line 9a = 2,900 x 0.21 = 609 (Schedule 3 line 2; tax on 12,800 of taxable income is 1,283).",
+      "covers": [
+        "FED.sch3.2",
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000
+          },
+          {
+            "box1": 2000,
+            "owner": "spouse"
+          }
+        ],
+        "spouse": {
+          "studentOrDisabledCalendarMonths": "1-5",
+          "earningsInStudentOrDisabledMonths": "0, 0, 0, 400, 100"
+        },
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.4": 40000,
+        "creditsCalc.form2441.5": 2900,
+        "creditsCalc.form2441.6": 2900,
+        "creditsCalc.schedule3.2": 609
+      }
+    },
+    {
+      "id": "FED.2025.form2441_both_students_shared_months",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "2025 Form 2441 instructions (read 2026-12-18): \"If, in the same month, both you and your spouse were either students or disabled, only one of you can be treated as having earned income in that month\"; $500 a month with two qualifying persons. Taxpayer a student January to June with no earnings then (W-2 3,000 earned later); spouse a student April to September with no earnings then (W-2 2,500 earned in other months). April to June are shared. Giving one shared month to the taxpayer and two to the spouse: line 4 = 3,000 + 4 x 500 = 5,000; line 5 = 2,500 + 5 x 500 = 5,000 (giving none or two to the taxpayer leaves the smaller at 4,500). Line 3 6,000; line 6 5,000.",
+      "covers": [
+        "FED.sch3.2",
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 3000
+          },
+          {
+            "box1": 2500,
+            "owner": "spouse"
+          }
+        ],
+        "taxpayer": {
+          "studentOrDisabledCalendarMonths": "1-6",
+          "earningsInStudentOrDisabledMonths": "0,0,0,0,0,0"
+        },
+        "spouse": {
+          "studentOrDisabledCalendarMonths": "4-9",
+          "earningsInStudentOrDisabledMonths": "0,0,0,0,0,0"
+        },
+        "dependents": {
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child A",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child B",
+              "dateOfBirth": "2022-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 6000,
+        "creditsCalc.form2441.4": 5000,
+        "creditsCalc.form2441.5": 5000,
+        "creditsCalc.form2441.6": 5000
+      }
     }
   ]
 }

@@ -69,6 +69,7 @@ import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, ArcherMsaPartI } from './form8853.js';
 import { computeScheduleSEPerson, ScheduleSEPersonResult } from './schedule-se.js';
+import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -1627,25 +1628,33 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     return entered > 0 ? entered : (info.incapableOfSelfCare ? 12 : 0);
   };
   const deemedPerMonth = careQualifying >= 2 ? 500 : 250;
-  const monthsYou = careMonthsOf('taxpayer');
-  const monthsSpouse = isJointReturn ? careMonthsOf('spouse') : 0;
-  const overlapMonths = isJointReturn ? Math.max(0, monthsYou + monthsSpouse - 12) : 0;
-  const deemedPair = (mYou: number, mSpouse: number) => Math.min(Math.max(careActual('taxpayer'), deemedPerMonth * mYou),
-    isJointReturn ? Math.max(careActual('spouse'), deemedPerMonth * mSpouse) : Infinity);
-  const careMonths: Record<PersonRole, number> = deemedPair(monthsYou - overlapMonths, monthsSpouse) > deemedPair(monthsYou, monthsSpouse - overlapMonths)
-    ? { taxpayer: monthsYou - overlapMonths, spouse: monthsSpouse }
-    : { taxpayer: monthsYou, spouse: monthsSpouse - overlapMonths };
-  const careEarned = (who: PersonRole, extra: number) => r2(Math.max(careActual(who) + extra, deemedPerMonth * careMonths[who]));
+  // src/form2441-deemed-earned-income.ts: exact month by month when the calendar months and the earnings in each are
+  // entered (WP-F7), otherwise from the count of months as before.
+  const careDeemed = figureDeemedEarnedIncome({
+    joint: isJointReturn,
+    deemedPerMonth,
+    actualBy: { taxpayer: careActual('taxpayer'), spouse: isJointReturn ? careActual('spouse') : 0 },
+    monthsBy: {
+      taxpayer: studentOrDisabledMonths(state.taxpayer, careMonthsOf('taxpayer')),
+      spouse: studentOrDisabledMonths(state.spouse, careMonthsOf('spouse')),
+    },
+  });
+  const careEarned = (who: PersonRole, extra: number) => careDeemed.earnedIncome(who, careActual(who) + extra);
   // Married filing separately: treated as unmarried for Form 2441 if you lived apart the last 6 months, your home was the
   // qualifying person's main home for over half the year and you paid over half the cost of keeping it up. Otherwise
   // line 19 is the spouse's earned income and the line 21 exclusion is halved (IRC 129(a)(2)).
   const careTreatedUnmarried = effectiveStatus === 'married_separate' && !!state.household?.livedApartFromSpouseLast6Months
     && !!paidOverHalfHomeCost(state.household) && careQualifying > 0;
   const mfsNotUnmarried = effectiveStatus === 'married_separate' && !careTreatedUnmarried;
-  const form2441PartIII = dcBenefitsTotal > 0
+  const careBenefitFacts = state.dependents?.dependentCareBenefitFacts || {};
+  const form2441PartIII = dcBenefitsTotal > 0 || (Number(careBenefitFacts.ownBusinessBenefits) || 0) > 0 || (Number(careBenefitFacts.gracePeriodBenefitsUsed) || 0) > 0
     ? computeForm2441PartIII({
         year,
         benefits: dcBenefitsTotal,
+        ownBusinessBenefits: careBenefitFacts.ownBusinessBenefits,
+        gracePeriodBenefitsUsed: careBenefitFacts.gracePeriodBenefitsUsed,
+        forfeitedOrCarriedForward: careBenefitFacts.forfeitedOrCarriedForward,
+        planMaximumExclusion: careBenefitFacts.planMaximumExclusion,
         expensesIncurred: Math.max(0, Number(state.dependents?.childCareExpenses) || 0),
         earnedIncomeYou: careEarned('taxpayer', 0),
         earnedIncomeLine19: isJointReturn ? careEarned('spouse', 0)

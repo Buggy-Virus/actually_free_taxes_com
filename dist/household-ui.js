@@ -120,6 +120,10 @@ export function syncHouseholdInputs(state) {
     setc('check-spouse-selfcare', sp.incapableOfSelfCare);
     setv('input-taxpayer-student-months', t.monthsStudentOrDisabled ? String(t.monthsStudentOrDisabled) : '');
     setv('input-spouse-student-months', sp.monthsStudentOrDisabled ? String(sp.monthsStudentOrDisabled) : '');
+    setv('input-taxpayer-student-calendar-months', t.studentOrDisabledCalendarMonths || '');
+    setv('input-taxpayer-student-month-earnings', t.earningsInStudentOrDisabledMonths || '');
+    setv('input-spouse-student-calendar-months', sp.studentOrDisabledCalendarMonths || '');
+    setv('input-spouse-student-month-earnings', sp.earningsInStudentOrDisabledMonths || '');
     setv('input-spouse-earned-income', h.spouseEarnedIncome ? String(h.spouseEarnedIncome) : '');
     setv('select-married-year-end', h.marriedAtYearEnd === undefined ? '' : (h.marriedAtYearEnd ? 'yes' : 'no'));
     setc('check-paid-half-home', h.paidOverHalfHomeCost);
@@ -187,6 +191,10 @@ export function bindHouseholdPanel(getState, onChange) {
     on('input-taxpayer-student-months', 'input', el => { const m = parseInt(el.value, 10); filer('taxpayer').monthsStudentOrDisabled = isNaN(m) ? undefined : Math.max(0, Math.min(12, m)); });
     on('input-spouse-earned-income', 'input', el => { const v = Number(el.value); household().spouseEarnedIncome = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
     on('input-spouse-student-months', 'input', el => { const m = parseInt(el.value, 10); filer('spouse').monthsStudentOrDisabled = isNaN(m) ? undefined : Math.max(0, Math.min(12, m)); });
+    on('input-taxpayer-student-calendar-months', 'input', el => { filer('taxpayer').studentOrDisabledCalendarMonths = el.value.trim() || undefined; });
+    on('input-taxpayer-student-month-earnings', 'input', el => { filer('taxpayer').earningsInStudentOrDisabledMonths = el.value.trim() || undefined; });
+    on('input-spouse-student-calendar-months', 'input', el => { filer('spouse').studentOrDisabledCalendarMonths = el.value.trim() || undefined; });
+    on('input-spouse-student-month-earnings', 'input', el => { filer('spouse').earningsInStudentOrDisabledMonths = el.value.trim() || undefined; });
     on('select-spouse-idtype', 'change', el => { filer('spouse').idType = el.value; });
     on('check-spouse-selfcare', 'change', el => { filer('spouse').incapableOfSelfCare = el.checked; });
     on('select-married-year-end', 'change', el => { household().marriedAtYearEnd = el.value === '' ? undefined : el.value === 'yes'; });

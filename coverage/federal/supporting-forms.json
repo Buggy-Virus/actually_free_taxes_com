@@ -623,7 +623,7 @@
       "engineAnchor": "const deemedPerMonth = careQualifying >= 2 ? 500 : 250;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub503_spouse_unable_to_care_11_months",
-      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person ($250 / $500 a month; months entered, or all 12 for a spouse unable to care for themselves; the months both spouses must share go to one) are implemented. Open: without monthly earnings the deemed months use the larger of the deemed total or the year's actual earnings, which is low for someone who earned less than $250 / $500 in some deemed months and also worked in other months; expenses for a child who turned 13 must be limited by the user to the months before the birthday (WP-F7).",
+      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Open: expenses for a child who turned 13 must be limited by the user to the months before the birthday.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
@@ -1620,12 +1620,11 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "partial",
-      "gap": "Form 2441 Part III lines 12-31 are implemented for 2024-2026 ($5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026): taxable benefits go to Form 1040 line 1e and line 31 replaces the expense limit on line 3. Lines 18-19 use the same earned income as lines 4-5 (without the benefits), including deemed income; a separate filer not treated as unmarried enters the spouse's earned income (household panel) and gets the halved line 21. Open: lines 13 and 14 (grace-period carryover, forfeited amounts) and line 22 (benefits from your own sole proprietorship or partnership) have no inputs (WP-F7).",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/f2441.pdf",
-        "finding": "Form 2441 Part III as printed for 2024, 2025 and the 2026 draft (line 21: $5,000 / $2,500, and $7,500 / $3,750 for 2026); 2025 and 2026 draft instructions for lines 13-21 and earned income; Pub. 503 (2024, 2025, 2026 draft) Reduced Dollar Limit Examples 1 and 2, which the cases reproduce."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Form 2441 Part III lines 12-31 (2024, 2025, 2026): lines 13, 14 and 22 and the plan maximum on line 21 have inputs since WP-F7; $5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026."
       },
       "engineAnchor": "export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartIII {",
       "engineFile": "src/income-docs.ts",

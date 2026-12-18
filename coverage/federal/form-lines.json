@@ -191,16 +191,15 @@
       "form": "f1040",
       "line": "1e",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 2441 line 26 from Part III; see FED.input_docs.w2_box10 for the Part III inputs that are still missing (lines 13, 14 and 22, WP-F7).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions line 1e: taxable dependent care benefits from Form 2441 line 26, benefits shown in W-2 box 10. Same in 2024 and the 2026 draft."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Form 2441 Part III (2024, 2025, 2026 forms and instructions): line 12 box 10 plus benefits from your own sole proprietorship or partnership, line 13 grace-period amount used, line 14 forfeited or carried forward, line 21 at most the plan's maximum, line 22 own-business benefits, line 26 to Form 1040 line 1e."
       },
       "engineAnchor": "const taxableDependentCareBenefits = form2441PartIII ? form2441PartIII.taxableBenefits : 0;",
-      "testAnchor": "FED.2025.form2441_part3_mfs_spouse_earned_income",
+      "testAnchor": "FED.2025.form2441_part3_grace_period_forfeit_plan_max",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -4243,15 +4242,14 @@
       "form": "sch3",
       "line": "2",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "form2441['11'] = Math.min(form2441['9c'], form2441['10']);",
-      "testAnchor": "FED.2025.i2441_worksheet_a_example_600_paid_late",
-      "gap": "Form 2441 Part II is figured line by line (creditsCalc.form2441): line 3 with the $3,000 / $6,000 limit or Part III line 31, lines 4-5 each spouse's earned income with nontaxable combat pay and deemed income for a student or disabled spouse, line 8 by year (2026 two-column schedule, QSS in the \"any other filing status\" column), the married-filing-separately unmarried test, line 9b from Worksheet A (last year's expenses paid this year, with last year's line 3, line 6, benefits, earned income and AGI entered; creditsCalc.form2441WorksheetA; WP-F6b), and line 10 (Form 1040 line 18 less Schedule 3 line 1). Open: deemed income without monthly earnings takes the larger of the deemed total or actual earnings (FED.f2441.expense_limits).",
+      "engineAnchor": "const careEarned = (who: PersonRole, extra: number) => careDeemed.earnedIncome(who, careActual(who) + extra);",
+      "testAnchor": "FED.2024.form2441_student_spouse_month_by_month",
       "verified": {
-        "date": "2026-12-01",
-        "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
-        "finding": "Form 2441 instructions for 2024 (i2441--2024), 2025 (i2441) and 2026 (draft i2441--dft): Line 9b and Worksheet A, lines 1-13, the same in all three (line 4 $3,000 / $6,000; line 5 last year's lines 24 and 25; line 7 the smaller of your and your spouse's earned income; line 10 'If zero or less, stop here'; line 12 decimal 0.35 up to $15,000, one point less per $2,000, 0.20 over $43,000). Pub. 503 (2025), Payments for prior-year expenses. Lines 2-11 read 2026-11-29 (WP-F6)."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Form 2441 instructions 2024 (irs-prior/i2441--2024.pdf), 2025 (irs-prior/i2441--2025.pdf) and 2026 (irs-pdf/i2441.pdf), If You or Your Spouse Was a Student or Disabled: each such month counts at least $250 ($500 with two or more qualifying persons), \"use the higher of $250 (or $500) or their actual earned income for that month\", and a month both were students or disabled counts for only one of them. With the calendar months and each month's earnings entered (src/form2441-deemed-earned-income.ts) this is figured month by month and a shared month goes to the spouse where it gives the larger line 6; a return that gives only a count of months keeps the earlier method (the larger of the deemed total or the year's earnings). Lines 2-11 and Worksheet A as read 2026-11-29 and 2026-12-01."
       },
       "testFile": "coverage/cases/federal.json"
     },

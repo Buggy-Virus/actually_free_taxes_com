@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4952,7 +4952,14 @@ class TaxApp {
             ${numBox('input-care-prior-agi', `${py} adjusted gross income (line 11)`)}
           </div>
           ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
-        </details>`;
+        </details>
+        ${(() => {
+                var _a;
+                const facts = ((_a = this.state.dependents).dependentCareBenefitFacts ?? (_a.dependentCareBenefitFacts = {}));
+                const p3 = calculateTaxes(this.state).form2441PartIII;
+                return `${renderDocList('carebenefitfacts', 'Dependent care benefits beyond W-2 box 10 (Form 2441 Part III)', [facts], DEPENDENT_CARE_BENEFIT_FACT_FIELDS, '', undefined, true)}
+          ${p3 ? `<div class="w2-extra-hint">Part III: line 15 ${formatCurrency(p3.lines['15'])}, excluded (line 25) ${formatCurrency(p3.lines['25'])}, deductible (line 24) ${formatCurrency(p3.lines['24'])}, taxable on Form 1040 line 1e (line 26) ${formatCurrency(p3.lines['26'])}.</div>` : ''}`;
+            })()}`;
         }
         else if (entry.key === 'unreported-tips-4137') {
             // Form 1040 line 1c / Form 4137: tips not reported to the employer, at least the W-2 box 8 allocated tips.
@@ -5088,6 +5095,7 @@ class TaxApp {
         bindNum('input-cap-1250', v => getCap().unrecaptured1250Gain = v);
         bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
         bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
+        bindDocList('carebenefitfacts', () => { var _a; return [((_a = this.state.dependents).dependentCareBenefitFacts ?? (_a.dependentCareBenefitFacts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('selfemploymentfacts', () => {
             var _a, _b;
             const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
