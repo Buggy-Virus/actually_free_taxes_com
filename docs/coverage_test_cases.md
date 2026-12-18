@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 544 | 0 | 138 | 42 | 364 | 167 | 10 |
+| Federal | 602 | 0 | 138 | 42 | 422 | 220 | 10 |
 | States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3189 | 22 | 338 | 449 | 2380 | 454 | 26 |
+| All | 3247 | 22 | 338 | 449 | 2438 | 507 | 26 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 947 | 6 | 112 | 196 | 633 |
-| 2025 | 1639 | 8 | 190 | 208 | 1233 |
-| 2026 | 603 | 8 | 36 | 45 | 514 |
+| 2024 | 963 | 6 | 112 | 196 | 649 |
+| 2025 | 1662 | 8 | 190 | 208 | 1256 |
+| 2026 | 622 | 8 | 36 | 45 | 533 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 544 | 0 | 138 | 42 | 364 | 167 | 10 |
+| Federal | 602 | 0 | 138 | 42 | 422 | 220 | 10 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |
@@ -145,7 +145,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (301)
+## 2. Implemented entries whose only cases are hand calculations (350)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -225,6 +225,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.24z` | Schedule 1 line 24z: Other adjustments (list type and amount) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.25` | Schedule 1 line 25: Total other adjustments (add lines 24a through 24z) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2024.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_excluded`, `FED.2026.sch1_olympic_medals_excluded` |
 | `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b | `FED.2025.tips_phaseout_whole_thousands` |
+| `FED.sch1a.2a` | Schedule 1-A line 2a: Income from Puerto Rico that you excluded | `FED.2025.schedule_1a_magi_puerto_rico_income_senior`, `FED.2025.salt_worksheet_magi_puerto_rico_income` |
+| `FED.sch1a.2d` | Schedule 1-A line 2d: Amount from Form 4563, line 15 (American Samoa exclusion) | `FED.2026.schedule_1a_magi_form_4563_senior` |
 | `FED.sch1a.8` | Schedule 1-A line 8: Amount from line 3 (MAGI) | `FED.2025.tips_phaseout_whole_thousands` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.tips_phaseout_whole_thousands` |
 | `FED.sch1a.10` | Schedule 1-A line 10: Subtract line 9 from line 8 | `FED.2025.tips_phaseout_whole_thousands` |
@@ -249,22 +251,69 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1a.33` | Schedule 1-A line 33: Subtract line 32 from line 31 | `FED.2025.senior_joint_phaseout_both` |
 | `FED.sch1a.34` | Schedule 1-A line 34: Multiply line 33 by 6% | `FED.2025.senior_joint_phaseout_both` |
 | `FED.sch1a.35` | Schedule 1-A line 35: Subtract line 34 from $6,000 | `FED.2025.senior_joint_phaseout_both`, `FED.2026.senior_born_january_1_1962` |
+| `FED.sch2.1d` | Schedule 2 line 1d: Recapture of net EPE from Form 4255 | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
+| `FED.sch2.1e` | Schedule 2 line 1e: Excessive payments on gross EPE from Form 4255 | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
+| `FED.sch2.1f` | Schedule 2 line 1f: 20% EP from Form 4255 | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
+| `FED.sch2.1y` | Schedule 2 line 1y: Other additions to tax | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
+| `FED.sch2.1z` | Schedule 2 line 1z: Add lines 1a through 1y | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
+| `FED.sch2.3` | Schedule 2 line 3: Add lines 1z and 2 (to Form 1040, line 17) | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
+| `FED.sch2.4` | Schedule 2 line 4: Self-employment tax (Schedule SE) | `FED.2025.schedule_se_under_400_after_9235`, `FED.2024.schedule_se_at_434`, `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.schedule_se_nonfarm_optional_method`, `FED.2024.schedule_se_church_employee_income_and_crp`, `FED.2026.schedule_se_notary_fees_exempt`, `FED.2026.schedule_se_farm_optional_method`, `FED.2025.schedule_se_minister_pay`, `FED.2025.schedule_se_form_4361_minister`, `FED.2024.schedule_se_form_4029`, `FED.2025.schedule_se_line_8a_rrta_compensation` |
+| `FED.sch2.5` | Schedule 2 line 5: Social security and Medicare tax on unreported tip income (Form 4137) | `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.form8959_line2_form4137_tips`, `FED.2024.schedule_2_line_7_tips_and_form_8919`, `FED.2025.schedule_2_line_7_tips_and_form_8919`, `FED.2026.schedule_2_line_7_tips_and_form_8919`, `FED.2024.form4137_employer_rows_line5_government_tips`, `FED.2025.form4137_employer_rows_line5_government_tips`, `FED.2026.form4137_employer_rows_line5_government_tips` |
+| `FED.sch2.6` | Schedule 2 line 6: Uncollected social security and Medicare tax on wages (Form 8919) | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se`, `FED.2025.form8919_line8_rrta_compensation`, `FED.2024.schedule_2_line_7_tips_and_form_8919`, `FED.2025.schedule_2_line_7_tips_and_form_8919`, `FED.2026.schedule_2_line_7_tips_and_form_8919` |
+| `FED.sch2.7` | Schedule 2 line 7: Total additional social security and Medicare tax (add lines 5 and 6) | `FED.2024.schedule_2_line_7_tips_and_form_8919`, `FED.2025.schedule_2_line_7_tips_and_form_8919`, `FED.2026.schedule_2_line_7_tips_and_form_8919` |
+| `FED.sch2.10` | Schedule 2 line 10: Reserved for future use | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.11` | Schedule 2 line 11: Additional Medicare Tax (Form 8959) | `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form8959_line3_form8919_wages`, `FED.2025.form8959_line3_form8919_wages`, `FED.2026.form8959_line3_form8919_wages` |
 | `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) | `FED.2025.w2_box12_uncollected_tax`, `FED.2025.w2_box12_legacy_single_field` |
+| `FED.sch2.14` | Schedule 2 line 14: Interest on tax due on installment income from residential lots and timeshares | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.15` | Schedule 2 line 15: Interest on deferred tax on installment sales over $150,000 | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.16` | Schedule 2 line 16: Recapture of low-income housing credit (Form 8611) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17a` | Schedule 2 line 17a: Recapture of other credits | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17b` | Schedule 2 line 17b: Recapture of federal mortgage subsidy | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17e` | Schedule 2 line 17e: Additional tax on Archer MSA distributions (Form 8853) | `FED.2025.form8853_part2_archer_msa_both_spouses`, `FED.2026.form8853_archer_and_medicare_advantage` |
+| `FED.sch2.17f` | Schedule 2 line 17f: Additional tax on Medicare Advantage MSA distributions (Form 8853) | `FED.2024.form8853_section_b_medicare_advantage_worksheet`, `FED.2026.form8853_archer_and_medicare_advantage` |
+| `FED.sch2.17g` | Schedule 2 line 17g: Recapture of a charitable contribution deduction (fractional interest) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17h` | Schedule 2 line 17h: Income from a nonqualified deferred compensation plan failing section 409A | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17i` | Schedule 2 line 17i: Compensation from a section 457A nonqualified deferred compensation plan | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17j` | Schedule 2 line 17j: Section 72(m)(5) excess benefits tax | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17k` | Schedule 2 line 17k: Golden parachute payments | `FED.2025.nec_box3_golden_parachute`, `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17l` | Schedule 2 line 17l: Tax on accumulation distribution of trusts | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17m` | Schedule 2 line 17m: Excise tax on insider stock compensation from an expatriated corporation | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17n` | Schedule 2 line 17n: Look-back interest under section 167(g) or 460(b) (Form 8697 or 8866) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.19` | Schedule 2 line 19: Recapture of net EPE from Form 4255, line 1d | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
 | `FED.sch3.4` | Schedule 3 line 4: Retirement savings contributions credit (Form 8880) | `FED.2025.schedule3_credits_in_form_order` |
-| `FED.sch3.8` | Schedule 3 line 8: Total nonrefundable credits (to Form 1040, line 20) | `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2025.schedule3_credits_in_form_order` |
+| `FED.sch3.6a` | Schedule 3 line 6a: General business credit (Form 3800) | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms`, `FED.2026.schedule_3_line_6_credits_from_other_forms` |
+| `FED.sch3.6b` | Schedule 3 line 6b: Credit for prior year minimum tax (Form 8801) | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms`, `FED.2026.schedule_3_line_6_credits_from_other_forms` |
+| `FED.sch3.6g` | Schedule 3 line 6g: Mortgage interest credit (Form 8396) | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms`, `FED.2026.schedule_3_line_6_credits_from_other_forms` |
+| `FED.sch3.6h` | Schedule 3 line 6h: District of Columbia first-time homebuyer credit (Form 8859) | `FED.2024.schedule_3_lines_6h_6i_6j`, `FED.2025.schedule_3_lines_6h_6i_6j`, `FED.2026.schedule_3_lines_6h_6i_6j` |
+| `FED.sch3.6i` | Schedule 3 line 6i: Qualified electric vehicle credit (Form 8834) | `FED.2024.schedule_3_lines_6h_6i_6j`, `FED.2025.schedule_3_lines_6h_6i_6j`, `FED.2026.schedule_3_lines_6h_6i_6j` |
+| `FED.sch3.6j` | Schedule 3 line 6j: Alternative fuel vehicle refueling property credit (Form 8911) | `FED.2024.schedule_3_lines_6h_6i_6j`, `FED.2025.schedule_3_lines_6h_6i_6j`, `FED.2026.schedule_3_lines_6h_6i_6j` |
+| `FED.sch3.6k` | Schedule 3 line 6k: Credit to holders of tax credit bonds (Form 8912) | `FED.2026.schedule_3_line_6_credits_from_other_forms` |
+| `FED.sch3.6z` | Schedule 3 line 6z: Other nonrefundable credits | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms` |
+| `FED.sch3.8` | Schedule 3 line 8: Total nonrefundable credits (to Form 1040, line 20) | `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2025.schedule3_credits_in_form_order`, `FED.2024.schedule_3_lines_6h_6i_6j`, `FED.2025.schedule_3_lines_6h_6i_6j`, `FED.2026.schedule_3_lines_6h_6i_6j` |
+| `FED.sch3.10` | Schedule 3 line 10: Amount paid with request for extension to file | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
+| `FED.sch3.11` | Schedule 3 line 11: Excess social security and tier 1 RRTA tax withheld | `FED.2024.schedule_3_line_11_tier_1_rrta_and_social_security`, `FED.2025.schedule_3_line_11_tier_1_rrta_and_social_security`, `FED.2026.schedule_3_line_11_tier_1_rrta_and_social_security` |
+| `FED.sch3.12` | Schedule 3 line 12: Credit for federal tax on fuels (Form 4136) | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
+| `FED.sch3.13a` | Schedule 3 line 13a: Form 2439 (undistributed capital gains tax) | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
+| `FED.sch3.13b` | Schedule 3 line 13b: Section 1341 credit for repayment of amounts included in income from earlier years | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
+| `FED.sch3.13c` | Schedule 3 line 13c: Net elective payment election amount (Form 3800) | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
+| `FED.sch3.13z` | Schedule 3 line 13z: Other refundable credits | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
 | `FED.schA.medical_floor` | Medical and dental expenses deductible above 7.5% of AGI (line 1-4) | `FED.2025.ssa1099_medicare_premiums_medical` |
 | `FED.schA.salt_cap` | SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS | `FED.2025.salt_worksheet_mfs_phase_down`, `FED.2026.salt_worksheet_mfs_phase_down`, `FED.2025.salt_worksheet_single_550k`, `FED.2024.salt_limit_mfs_5000` |
 | `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.schD.loss_limit` | Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21) | `FED.2026.b_mfs_loss_limit` |
 | `FED.schSE.threshold_400` | Schedule SE $400 filing threshold measured after the 92.35% factor (line 4c) | `FED.2025.schedule_se_under_400_after_9235`, `FED.2024.schedule_se_at_434` |
+| `FED.schSE.tax_computation` | SE tax: 12.4% up to the wage base less W-2 social security wages, 2.9% Medicare, on 92.35% of net earnings | `FED.2026.mfj_self_employment_tax_per_spouse`, `FED.2025.w2_box7_schedule_se_line8a`, `FED.2024.schc_loss_offsets_se_income`, `FED.2025.k1_box14a_self_employment`, `FED.2024.schedule_se_at_434`, `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.schedule_se_line_8a_rrta_compensation` |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) | `FED.2024.schedule_se_at_434` |
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
 | `FED.sch8812.credit_limit` | Credit Limit Worksheet A: CTC/ODC limited to tax after other nonrefundable credits | `FED.2025.credit_limit_worksheet_a_child_care`, `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2026.form5695_on_credit_limit_worksheet_b`, `FED.2025.form5695_part1_on_worksheet_b_part2_on_worksheet_a` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |
 | `FED.f2441.mfs` | Married filing separately: credit only if treated as unmarried (lived apart last 6 months) | `FED.2025.form2441_mfs_treated_unmarried`, `FED.2024.form2441_mfs_not_apart_no_credit` |
+| `FED.f8959.tax` | Additional Medicare Tax: 0.9% of Medicare wages, tips and SE income over the threshold | `FED.2025.qss_additional_medicare_threshold`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form8959_line3_form8919_wages`, `FED.2025.form8959_line3_form8919_wages`, `FED.2026.form8959_line3_form8919_wages` |
 | `FED.f8959.withholding_credit` | Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c) | `FED.2025.w2_box6_additional_medicare_withheld` |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | `FED.2026.form8995a_wage_limit_above_range`, `FED.2026.form8995_minimum_deduction` |
+| `FED.f4137.unreported_tips` | Form 4137 social security and Medicare tax on unreported tip income | `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form4137_employer_rows_line5_government_tips`, `FED.2025.form4137_employer_rows_line5_government_tips`, `FED.2026.form4137_employer_rows_line5_government_tips` |
+| `FED.f8919.form` | Form 8919 uncollected SS/Medicare tax on wages (misclassified workers) | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se`, `FED.2025.form8919_line8_rrta_compensation` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
 | `AL.retirement_income` | Exempt Social Security, defined benefit pensions, government and military retirement; $6,000 age-65 exclusion | `AL.2024.single_69_ira_exempt_pension_ss`, `AL.2025.mfj_spouse_65_retirement_exclusion` |
 | `AK.payroll_contributions` | Alaska employee unemployment insurance contribution | `AK.2025.ui_two_employers_refund_application`, `AK.2024.ui_single_employer_over_maximum`, `AK.2026.ui_two_employers_under_maximum`, `AK.2026.ui_excess_under_five_dollars` |

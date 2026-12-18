@@ -1293,7 +1293,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
       "status": "partial",
-      "gap": "Section A Part I (the Archer MSA deduction, Schedule 1 line 23) is built. Part II distributions and the 20% tax, Section B (Medicare Advantage MSA) and Section C (long-term care per diem payments, Form 1099-LTC) are not; Schedule 1 line 8e is a typed amount.",
+      "gap": "Section A Part I (the Archer MSA deduction, Schedule 1 line 23), Part II (distributions, line 8 to Schedule 1 line 8e and the 20% tax on line 9b to Schedule 2 line 17e) and Section B (Medicare Advantage MSA, line 12 and the 50% tax on line 13b to Schedule 2 line 17f) are built in src/form8853.ts. Open: Section C (long-term care per diem payments, Form 1099-LTC, line 26) has no computation and stays a typed Schedule 1 line 8e item.",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
