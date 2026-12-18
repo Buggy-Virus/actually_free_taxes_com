@@ -24192,6 +24192,327 @@
         "form8962.lines.26": 189,
         "creditsCalc.schedule3.9": 189
       }
+    },
+    {
+      "id": "FED.2025.form8889_part2_taxable_distribution_20_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2025.pdf",
+      "sourceNote": "2025 Form 8889 and instructions (read 2026-12-18), Part II: Form 1099-SA box 1 5,000 (code 1), qualified medical expenses 3,000: line 14c 5,000, line 16 2,000 (Schedule 1 line 8f); age 40, no exception: line 17b 20% x 2,000 = 400 (Schedule 2 line 17c). AGI 50,000 + 2,000 = 52,000.",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17c",
+        "FED.input_docs.1099_sa_5498_sa"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-04-04"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "distributionCode": "1",
+              "distributions": 5000,
+              "qualifiedMedicalExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.16": 2000,
+        "form8889PartsIIAndIII.0.lines.17b": 400,
+        "schedule1Lines.8f": 2000,
+        "otherTaxesCalc.scheduleTwo.17c": 400,
+        "agiCalc.result": 52000
+      }
+    },
+    {
+      "id": "FED.2024.form8889_part2_after_age_65_no_additional_tax",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2024.pdf",
+      "sourceNote": "2024 Form 8889 instructions (read 2026-12-18), Lines 17a and 17b: the additional 20% tax does not apply to distributions made after the account beneficiary turns 65. Born 1958-03-01, 65 before 2024 began: distribution 2,000 not used for medical expenses, line 16 2,000 (Schedule 1 line 8f), line 17a checked, line 17b 0.",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17c",
+        "FED.input_docs.1099_sa_5498_sa"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "distributionCode": "1",
+              "distributions": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.16": 2000,
+        "form8889PartsIIAndIII.0.lines.17a": 1,
+        "form8889PartsIIAndIII.0.lines.17b": 0,
+        "schedule1Lines.8f": 2000,
+        "otherTaxesCalc.scheduleTwo.17c": 0
+      }
+    },
+    {
+      "id": "FED.2026.form8889_part2_spouse_excess_withdrawn",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8889--dft.pdf",
+      "sourceNote": "2026 Form 8889 (final form) and draft instructions (read 2026-12-18), one Part II for each spouse with an HSA: spouse's Form 1099-SA box 1 3,000, of which 500 is an excess contribution with its earnings withdrawn by the due date (line 14b), medical expenses 1,000: line 14c 2,500, line 16 1,500, line 17b 300 (Schedule 2 line 17c, 2026 line 13c).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch2.17c",
+        "FED.input_docs.1099_sa_5498_sa"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1982-02-20"
+        },
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "distributionCode": "1",
+              "distributions": 3000,
+              "rolledOverOrExcessWithdrawn": 500,
+              "qualifiedMedicalExpenses": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.14c": 2500,
+        "form8889PartsIIAndIII.0.lines.16": 1500,
+        "form8889PartsIIAndIII.0.lines.17b": 300,
+        "otherTaxesCalc.scheduleTwo.17c": 300,
+        "schedule1Lines.8f": 1500
+      }
+    },
+    {
+      "id": "FED.2026.form8889_part3_pub969_last_month_rule_example_1",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "rounding": "cent",
+      "sourceNote": "Pub. 969 for 2025 returns (read 2026-12-18), Last-month rule, Example 1: age 53, eligible December 1, 2025 with family coverage, contributed 8,550; not eligible in June 2026. Worksheet: December 8,550, total 8,550 / 12 = 712.50; include 7,837.50 in 2026 income (Form 8889 line 18, Schedule 1 line 8f) and the 10% additional tax 783.75 (line 21, Schedule 2 line 17d, 2026 line 13d).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1972-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "familyMonths": 5,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 8550,
+              "lastMonthRulePriorYearFamilyMonths": 1,
+              "lastMonthRulePriorYearSelfOnlyMonths": 0
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 7837.5,
+        "form8889PartsIIAndIII.0.lines.20": 7837.5,
+        "form8889PartsIIAndIII.0.lines.21": 783.75,
+        "schedule1Lines.8f": 7837.5,
+        "otherTaxesCalc.scheduleTwo.17d": 783.75
+      }
+    },
+    {
+      "id": "FED.2026.form8889_part3_pub969_last_month_rule_example_2",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "rounding": "cent",
+      "sourceNote": "Pub. 969 for 2025 returns (read 2026-12-18), Last-month rule, Example 2: age 39, self-only coverage January-October 2025 (4,300 a month) and family from November (8,550), contributed 8,550; not eligible in March 2026. Total 60,100 / 12 = 5,008.33; line 18 8,550 - 5,008.33 = 3,541.67; line 21 10% = 354.17.",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1986-08-08"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "familyMonths": 2,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 8550,
+              "lastMonthRulePriorYearSelfOnlyMonths": 10,
+              "lastMonthRulePriorYearFamilyMonths": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 3541.67,
+        "form8889PartsIIAndIII.0.lines.21": 354.17,
+        "otherTaxesCalc.scheduleTwo.17d": 354.17
+      }
+    },
+    {
+      "id": "FED.2024.form8889_part3_last_month_rule_and_funding_distribution",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2024.pdf",
+      "rounding": "cent",
+      "sourceNote": "2024 Form 8889 instructions (read 2026-12-18), Part III; 2023 limits from the 2023 instructions (irs-prior/i8889--2023.pdf: self-only 3,850, family 7,750). Age 40, eligible only from December 1, 2023 (family), contributed 7,750 for 2023; not eligible in 2024: refigured 7,750 / 12 = 645.83, line 18 7,104.17. A 1,000 qualified HSA funding distribution whose testing period failed: line 19 1,000. Line 20 8,104.17 (Schedule 1 line 8f), line 21 810.42 (Schedule 2 line 17d).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 45000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "selfOnlyMonths": 0,
+              "familyMonths": 0,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 7750,
+              "lastMonthRulePriorYearFamilyMonths": 1,
+              "fundingDistributionTestingPeriodFailed": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 7104.17,
+        "form8889PartsIIAndIII.0.lines.20": 8104.17,
+        "form8889PartsIIAndIII.0.lines.21": 810.42,
+        "schedule1Lines.8f": 8104.17,
+        "otherTaxesCalc.scheduleTwo.17d": 810.42
+      }
+    },
+    {
+      "id": "FED.2025.form8889_part3_last_month_rule_self_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8889--2025.pdf",
+      "rounding": "cent",
+      "sourceNote": "2025 Form 8889 instructions (read 2026-12-18), Part III line 18 with the 2024 Line 3 limit (self-only 4,150): age 30, eligible from December 1, 2024 with self-only coverage, contributed 4,150 for 2024 under the last-month rule; not eligible in 2025: refigured 4,150 / 12 = 345.83; line 18 3,804.17 (Schedule 1 line 8f), line 21 10% = 380.42 (Schedule 2 line 17d).",
+      "covers": [
+        "FED.f8889.hsa_deduction",
+        "FED.sch1.8f",
+        "FED.sch2.17d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1995-09-09"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "changed",
+              "selfOnlyMonths": 0,
+              "familyMonths": 0,
+              "decemberCoverage": "none",
+              "contributions": 0,
+              "lastMonthRuleTestingPeriodFailed": true,
+              "lastMonthRulePriorYearContributions": 4150,
+              "lastMonthRulePriorYearSelfOnlyMonths": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8889PartsIIAndIII.0.lines.18": 3804.17,
+        "form8889PartsIIAndIII.0.lines.21": 380.42,
+        "schedule1Lines.8f": 3804.17,
+        "otherTaxesCalc.scheduleTwo.17d": 380.42,
+        "agiCalc.result": 53804.17
+      }
     }
   ]
 }

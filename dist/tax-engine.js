@@ -18,6 +18,7 @@ import { computeArcherMsaDeduction, computeForm8853PartII } from './form8853.js'
 import { computeScheduleSEPerson } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm8962 } from './form8962.js';
+import { computeForm8889PartsIIAndIII } from './form8889.js';
 import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -1232,6 +1233,32 @@ function computeReturn(state, opts) {
     const msaTaxableDistributions = form8853PartII ? r2(form8853PartII.lines['8'] + form8853PartII.lines['12']) : 0;
     if (form8853PartII)
         scheduleOneNotes.push(...form8853PartII.notes);
+    // Form 8889 Parts II and III for each account holder (src/form8889.ts): lines 16 and 20 go to Schedule 1 line 8f and
+    // lines 17b and 21 to Schedule 2 lines 17c and 17d. With them, the typed line 8f items and the typed 17c and 17d
+    // amounts of a return saved earlier are not used.
+    const form8889Owners = isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const form8889PartsIIAndIII = [];
+    form8889Owners.forEach(who => {
+        const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
+        const part = computeForm8889PartsIIAndIII({
+            year: year,
+            owner: who,
+            rows: (state.adjustments?.hsaDistributions || []).filter(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who),
+            account: (state.adjustments?.hsaAccounts || []).find(a => (a.owner === 'spouse' ? 'spouse' : 'taxpayer') === who),
+            sixtyFiveBeforeYear: reached65(info, year - 1) === true,
+            age55LastYear: (ageAtEndOfYear(info.dateOfBirth, year - 1) ?? 0) >= 55,
+            married: filingStatus === 'married_joint' || filingStatus === 'married_separate',
+        });
+        if (part)
+            form8889PartsIIAndIII.push(part);
+    });
+    const hsaFormIncome = r2(form8889PartsIIAndIII.reduce((t, f) => t + f.income, 0));
+    const typedLine8f = scheduleOneItems.byLine['8f'] || 0;
+    if (form8889PartsIIAndIII.length > 0 && typedLine8f !== 0) {
+        scheduleOneNotes.push(`Schedule 1 line 8f: the ${formatCurrency(typedLine8f)} typed as a line 8f item is not used; Form 8889 lines 16 and 20 give ${formatCurrency(hsaFormIncome)}.`);
+    }
+    form8889PartsIIAndIII.forEach(f => scheduleOneNotes.push(...f.notes));
+    const line8fReplacement = form8889PartsIIAndIII.length > 0 ? r2(hsaFormIncome - typedLine8f) : 0;
     const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
     // Form 1040 line 1h: each person's excess elective deferral from W-2 box 12 (src/excess-elective-deferrals.ts). A
     // typed line 1h item of that kind replaces the figured amount for its person (it is already in wageLines).
@@ -1308,7 +1335,7 @@ function computeReturn(state, opts) {
     }
     const movingReimbursementLine1h = form3903 ? form3903.reimbursementOverExpenses : 0;
     const wageLinesTotal = r2(movingReimbursementLine1h + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
-    nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions;
+    nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions + line8fReplacement;
     // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
     // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
     // those wages are already in the wage total, so only the difference is added.
@@ -1743,6 +1770,7 @@ function computeReturn(state, opts) {
         '8b': r2(gamblingWinningsTotal),
         '8d': r2(-foreignEarnedExclusion),
         '8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),
+        ...(form8889PartsIIAndIII.length > 0 ? { '8f': hsaFormIncome } : {}),
         '8s': medicaidWaiver.line8s,
         '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
     };
@@ -3053,8 +3081,11 @@ function computeReturn(state, opts) {
     scheduleTwo['16'] = scheduleTwoAmount('lowIncomeHousingCreditRecapture');
     scheduleTwo['17a'] = scheduleTwoAmount('otherCreditsRecapture');
     scheduleTwo['17b'] = scheduleTwoAmount('federalMortgageSubsidyRecapture');
-    scheduleTwo['17c'] = scheduleTwoAmount('hsaDistributionAdditionalTax');
-    scheduleTwo['17d'] = scheduleTwoAmount('hsaTestingPeriodAdditionalTax');
+    scheduleTwo['17c'] = form8889PartsIIAndIII.length > 0 ? r2(form8889PartsIIAndIII.reduce((t, f) => t + f.distributionAdditionalTax, 0)) : scheduleTwoAmount('hsaDistributionAdditionalTax');
+    scheduleTwo['17d'] = form8889PartsIIAndIII.length > 0 ? r2(form8889PartsIIAndIII.reduce((t, f) => t + f.testingPeriodAdditionalTax, 0)) : scheduleTwoAmount('hsaTestingPeriodAdditionalTax');
+    if (form8889PartsIIAndIII.length > 0 && (scheduleTwoAmount('hsaDistributionAdditionalTax') !== scheduleTwo['17c'] && scheduleTwoAmount('hsaDistributionAdditionalTax') > 0 || scheduleTwoAmount('hsaTestingPeriodAdditionalTax') !== scheduleTwo['17d'] && scheduleTwoAmount('hsaTestingPeriodAdditionalTax') > 0)) {
+        scheduleOneNotes.push('Schedule 2 lines 17c and 17d: the amounts typed earlier are not used; Form 8889 lines 17b and 21 are figured from the HSA distributions and testing-period entries.');
+    }
     scheduleTwo['17e'] = form8853PartII ? form8853PartII.lines['9b'] : 0;
     scheduleTwo['17f'] = form8853PartII ? form8853PartII.lines['13b'] : 0;
     scheduleTwo['17g'] = scheduleTwoAmount('fractionalInterestContributionRecapture');
@@ -3336,6 +3367,7 @@ function computeReturn(state, opts) {
         scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
         form8839,
         form8962: form8962 || undefined,
+        form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
         form3903,
         excessElectiveDeferrals: excessDeferrals.results,
         form8853PartI,

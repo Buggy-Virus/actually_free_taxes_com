@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4416,7 +4416,7 @@ class TaxApp {
         ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
-        ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
+        ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0 || (this.state.adjustments?.hsaDistributions || []).length > 0);
         ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
         ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
@@ -4883,8 +4883,9 @@ class TaxApp {
             const hsa = calculateTaxes(this.state).schedule1Adjustments?.hsa;
             const result = hsa ? hsa.forms.map(f => `limit ${formatCurrencyExact(f.lines['12'])}, deduction ${formatCurrencyExact(f.deduction)}${f.excessContributions > 0 ? `, ${formatCurrencyExact(f.excessContributions)} over the limit (withdraw it by the due date or pay the 6% tax on Form 5329)` : ''}`).join('; ') : '';
             inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'HSA contributions as one amount (older entry; counted as yours with family coverage all year until an account is added below)')}
-        ${renderDocList('hsa', 'HSAs (Form 8889 Part I)', (rows || []), HSA_FIELDS, '+ Add HSA')}
-        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 amount comes from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}</div>`;
+        ${renderDocList('hsa', 'HSAs (Form 8889 Parts I and III)', (rows || []), HSA_FIELDS, '+ Add HSA')}
+        ${renderDocList('hsadistribution', 'HSA distributions (Form 1099-SA, Form 8889 Part II)', (this.state.adjustments.hsaDistributions || []), HSA_DISTRIBUTION_FIELDS, '+ Add Form 1099-SA')}
+        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 and 65 tests come from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}${(calculateTaxes(this.state).form8889PartsIIAndIII || []).map(f => ` ${f.owner === 'spouse' ? 'Spouse' : 'You'}: taxable distributions (line 16) ${formatCurrencyExact(f.lines['16'])}, additional 20% tax (line 17b) ${formatCurrencyExact(f.lines['17b'])}, testing-period income (line 20) ${formatCurrencyExact(f.lines['20'])} and 10% tax (line 21) ${formatCurrencyExact(f.lines['21'])}.`).join('')}</div>`;
         }
         else if (entry.key === 'adj-se-retirement') {
             const rows = this.state.adjustments.seRetirementPlans;
@@ -5192,6 +5193,7 @@ class TaxApp {
             }
             return this.state.adjustments.hsaAccounts;
         }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('hsadistribution', () => { var _a; return ((_a = this.state.adjustments).hsaDistributions ?? (_a.hsaDistributions = [])); }, id => ({ id, owner: 'taxpayer', distributionCode: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('seplan', () => { var _a; return ((_a = this.state.adjustments).seRetirementPlans ?? (_a.seRetirementPlans = [])); }, id => ({ id, owner: 'taxpayer', planType: 'sep', contributionRatePercent: 25, employerContribution: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('vehicleloan', () => {
             var _a;
@@ -5428,6 +5430,7 @@ class TaxApp {
                 break;
             case 'adj-hsa':
                 this.state.adjustments.hsa = 0;
+                this.state.adjustments.hsaDistributions = undefined;
                 break;
             case 'adj-educator':
                 this.state.adjustments.educatorExpenses = 0;

@@ -464,6 +464,20 @@ export const HSA_FIELDS = [
     { key: 'archerMsaContributions', label: 'Line 4 Archer MSA contributions', kind: 'money' },
     { key: 'familyLimitShare', label: 'Line 6 Your share of the family limit in dollars, if your spouse also has an HSA (blank: half on a joint return when both HSAs are entered, all of it otherwise)', kind: 'text' },
     { key: 'fundingDistribution', label: 'Line 10 Qualified HSA funding distribution from an IRA', kind: 'money' },
+    { key: 'lastMonthRuleTestingPeriodFailed', label: 'Part III: you used the last-month rule for last year and stopped being eligible this year (not because of death or disability)', kind: 'check' },
+    { key: 'lastMonthRulePriorYearContributions', label: 'Part III: contributions made for last year', kind: 'money' },
+    { key: 'lastMonthRulePriorYearSelfOnlyMonths', label: 'Part III: months of last year actually eligible with self-only coverage', kind: 'number' },
+    { key: 'lastMonthRulePriorYearFamilyMonths', label: 'Part III: months of last year actually eligible with family coverage', kind: 'number' },
+    { key: 'fundingDistributionTestingPeriodFailed', label: 'Part III line 19: qualified HSA funding distribution whose testing period you failed this year', kind: 'money' },
+];
+/** Form 1099-SA from an HSA (Form 8889 Part II), one row per form (WP-F8). */
+export const HSA_DISTRIBUTION_FIELDS = [
+    { key: 'owner', label: 'Account beneficiary', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
+    { key: 'distributionCode', label: 'Box 3 distribution code', kind: 'select', options: [['1', '1 Normal'], ['2', '2 Excess contributions'], ['3', '3 Disability'], ['4', '4 Death'], ['5', '5 Prohibited transaction'], ['6', '6 Death, after the year of death, nonspouse beneficiary']] },
+    { key: 'distributions', label: 'Line 14a: gross distribution (box 1; for a death distribution to someone other than the spouse, the value at death, box 4)', kind: 'money' },
+    { key: 'rolledOverOrExcessWithdrawn', label: 'Line 14b: rolled over to another HSA, or excess contributions and earnings withdrawn by the due date', kind: 'money' },
+    { key: 'qualifiedMedicalExpenses', label: 'Line 15: used for qualified medical expenses (not also deducted on Schedule A)', kind: 'money' },
+    { key: 'amountMeetingException', label: 'Taxable part paid after the account beneficiary turned 65 or became disabled (when box 3 does not show it)', kind: 'money' },
 ];
 /** Self-employed retirement plans (Schedule 1 line 16), one row per plan. */
 export const SE_PLAN_FIELDS = [

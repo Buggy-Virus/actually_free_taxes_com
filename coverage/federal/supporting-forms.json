@@ -1016,11 +1016,11 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8889",
       "status": "partial",
       "engineAnchor": "export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form8889PartI {",
-      "gap": "Part I is figured per account holder for 2024-2026 (FED.sch1.13). Open (WP-F8): Part II distributions from Form 1099-SA (taxable distributions to Schedule 1 line 8f and the 20% additional tax on Schedule 2 line 17c), Part III income and 10% tax when the testing period is failed (last-month rule or funding distribution), excess employer contributions over line 8 reported as other income, and the 6% tax on excess contributions (Form 5329 Part VII). Line 2 above line 13 is shown as an excess but not taxed.",
+      "gap": "Part I is figured per account holder for 2024-2026 (FED.sch1.13). Parts II and III (src/form8889.ts) are figured per account holder from Forms 1099-SA and the testing-period facts: lines 14a-16 to Schedule 1 line 8f, the 20% tax with the death, disability and age-65 exceptions to Schedule 2 line 17c, line 18 refigured from last year's limits and months, line 19, and the 10% tax to line 17d. Open: excess employer contributions over line 8 not included on the W-2, to be reported as other income (no input); the 6% tax on excess contributions (Form 5329 Part VII, WP-F8); line 18 uses this year's marital status and does not split last year's family limit between spouses; the separate statement Forms 8889 of a beneficiary of more than one HSA are added into one Part II.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
-        "finding": "Form 8889 and instructions 2024, 2025, 2026 (draft instructions with the OBBBA eligibility changes of Notice 2026-5: bronze and catastrophic plans and direct primary care from 2026, which change who is eligible, not the arithmetic); Rev. Procs. 2023-23, 2024-25, 2025-19; Pub. 969 2024, 2025, 2026 draft."
+        "finding": "Form 8889 and instructions 2024 (irs-prior/i8889--2024.pdf), 2025 (irs-prior/i8889--2025.pdf; irs-pdf/i8889.pdf is still the 2025 edition), the final 2026 form (irs-pdf/f8889.pdf) and the 2026 draft instructions (irs-dft/i8889--dft.pdf), 2023 instructions for the 2023 limits (3,850 / 7,750), Pub. 969 for 2025 returns (Last-month rule Examples 1 and 2) and the 2025 Form 1099-SA instructions (box 3 codes 1-6), all read 2026-12-18. Parts II and III are the same in all three years; 2026 sends lines 17b and 21 to Schedule 2 lines 13c and 13d."
       },
       "engineFile": "src/adjustments.ts",
       "testAnchor": "FED.2025.hsa_pub969_medicare_age_65",
@@ -1909,9 +1909,16 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-sa",
-      "status": "not_modeled",
-      "gap": "No inputs; HSA distributions are never tested for qualified medical use.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Form 1099-SA: HSA rows (box 1, box 3 code, box 4 for a death distribution) feed Form 8889 Part II, Archer MSA and Medicare Advantage MSA rows feed Form 8853 Part II and Section B. Form 5498-SA is information only: its contributions are entered as Form 8889 line 2 and Form 8853 line 2 on the account rows.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1099sa.pdf",
+        "finding": "Instructions for Forms 1099-SA and 5498-SA (read 2026-12-18): box 1 gross distribution, box 3 distribution codes (1 normal, 2 excess contributions, 3 disability, 4 death other than code 6, 5 prohibited transaction, 6 death distribution after the year of death to a nonspouse beneficiary), box 4 the value at death; Form 8889 instructions 2024-2026 lines 14a-15."
+      },
+      "engineAnchor": "rows: (state.adjustments?.hsaDistributions || []).filter(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who),",
+      "testAnchor": "FED.2025.form8889_part2_taxable_distribution_20_percent",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_q",

@@ -1673,18 +1673,18 @@
       "form": "sch1",
       "line": "8f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
-      "gap": "Entered as the total of Form 8889 lines 16 and 20 (line 8f item). Form 8889 Part II (distributions) and the 20% additional tax will feed it in WP-F8.",
+      "engineAnchor": "...(form8889PartsIIAndIII.length > 0 ? { '8f': hsaFormIncome } : {}),",
+      "gap": "Form 8889 lines 16 and 20 of each account holder (FED.f8889.hsa_deduction). A return saved earlier with a typed line 8f item and no HSA distribution or testing-period entries keeps the typed amount; once those are entered the typed item is not used (with a note).",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8f, \"Enter the total of the amounts from Form 8889, lines 16 and 20.\""
       },
-      "engineFile": "src/schedule1-other-lines.ts",
+      "engineFile": "src/tax-engine.ts",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2025.form8889_part2_taxable_distribution_20_percent"
     },
     {
       "id": "FED.sch1.8g",
@@ -3939,16 +3939,16 @@
       "form": "sch2",
       "line": "17c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Typed Form 8889 line 17b. Open: Form 8889 Part II is built by WP-F8.",
+      "gap": "Form 8889 line 17b of each account holder (2026: line 13c). A return saved earlier without HSA distribution entries keeps the typed amount.",
       "verified": {
         "date": "2026-12-18",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17c 'Enter any additional tax on health savings account (HSA) distributions you received from Form 8889, line 17b' (2026 13c)."
+        "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+        "finding": "Form 8889 and instructions 2024 (irs-prior/i8889--2024.pdf), 2025 (irs-prior/i8889--2025.pdf; irs-pdf/i8889.pdf is still the 2025 edition), the final 2026 form (irs-pdf/f8889.pdf) and the 2026 draft instructions (irs-dft/i8889--dft.pdf), 2023 instructions for the 2023 limits (3,850 / 7,750), Pub. 969 for 2025 returns (Last-month rule Examples 1 and 2) and the 2025 Form 1099-SA instructions (box 3 codes 1-6), all read 2026-12-18. Parts II and III are the same in all three years; 2026 sends lines 17b and 21 to Schedule 2 lines 13c and 13d."
       },
-      "engineAnchor": "scheduleTwo['17c'] = scheduleTwoAmount('hsaDistributionAdditionalTax');",
-      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "engineAnchor": "scheduleTwo['17c'] = form8889PartsIIAndIII.length > 0 ?",
+      "testAnchor": "FED.2025.form8889_part2_taxable_distribution_20_percent",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -3958,16 +3958,16 @@
       "form": "sch2",
       "line": "17d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Typed Form 8889 line 21. Open: Form 8889 Part III is built by WP-F8.",
+      "gap": "Form 8889 line 21 of each account holder (2026: line 13d). A return saved earlier without testing-period entries keeps the typed amount.",
       "verified": {
         "date": "2026-12-18",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17d 'Enter any additional tax for failure to remain an eligible individual during the testing period from Form 8889, line 21' (2026 13d)."
+        "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+        "finding": "Form 8889 and instructions 2024 (irs-prior/i8889--2024.pdf), 2025 (irs-prior/i8889--2025.pdf; irs-pdf/i8889.pdf is still the 2025 edition), the final 2026 form (irs-pdf/f8889.pdf) and the 2026 draft instructions (irs-dft/i8889--dft.pdf), 2023 instructions for the 2023 limits (3,850 / 7,750), Pub. 969 for 2025 returns (Last-month rule Examples 1 and 2) and the 2025 Form 1099-SA instructions (box 3 codes 1-6), all read 2026-12-18. Parts II and III are the same in all three years; 2026 sends lines 17b and 21 to Schedule 2 lines 13c and 13d."
       },
-      "engineAnchor": "scheduleTwo['17d'] = scheduleTwoAmount('hsaTestingPeriodAdditionalTax');",
-      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "engineAnchor": "scheduleTwo['17d'] = form8889PartsIIAndIII.length > 0 ?",
+      "testAnchor": "FED.2025.form8889_part3_last_month_rule_self_only",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -4229,7 +4229,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Adds 17a-17n and 17z. Open: 17c and 17d are typed until Form 8889 (WP-F8); 17o, 17p and 17q (Form 1040-NR and Form 8621) wait on the owner's rare-forms decision; 17z lacks the Form 8978 worksheet.",
+      "gap": "Adds 17a-17n and 17z. Open: 17o, 17p and 17q (Form 1040-NR and Form 8621) wait on the owner's rare-forms decision; 17z lacks the Form 8978 worksheet.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -4283,7 +4283,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "scheduleTwo['21'] = r2(['4', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '19'].reduce((t, k) => t + scheduleTwo[k], 0));",
-      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are 8 (Form 5329, WP-F8), 9 (Schedule H, WP-F8), 12 (Form 8960 items, WP-F8), 18 (17c, 17d typed until Form 8889, WP-F8; 17o-17q owner decision; 17z Form 8978 worksheet) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
+      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are 8 (Form 5329, WP-F8), 9 (Schedule H, WP-F8), 12 (Form 8960 items, WP-F8), 18 (17o-17q owner decision; 17z Form 8978 worksheet) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",

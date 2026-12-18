@@ -1037,6 +1037,34 @@ export interface HsaAccount {
   employerContributionsNextYear?: number;
   /** Line 10: qualified HSA funding distribution from an IRA. */
   fundingDistribution?: number;
+  /**
+   * Part III line 18 (WP-F8): you counted on the last-month rule for last year and stopped being an eligible individual
+   * during the testing period this year, other than because of death or disability.
+   */
+  lastMonthRuleTestingPeriodFailed?: boolean;
+  /** Part III line 18: contributions made for last year under the last-month rule. */
+  lastMonthRulePriorYearContributions?: number;
+  /** Part III line 18: months of last year you were actually eligible with self-only and with family coverage. */
+  lastMonthRulePriorYearSelfOnlyMonths?: number;
+  lastMonthRulePriorYearFamilyMonths?: number;
+  /** Part III line 19: a qualified HSA funding distribution whose testing period you failed this year (not by death or disability). */
+  fundingDistributionTestingPeriodFailed?: number;
+}
+
+/** One Form 1099-SA from an HSA (Form 8889 Part II, WP-F8). Archer MSA rows are MsaDistributionRow. */
+export interface HsaDistributionRow {
+  id: number;
+  owner?: PersonRole; // the account beneficiary; spouse rows count on a joint return only
+  /** Box 3: 1 normal, 2 excess contributions, 3 disability, 4 death (other than 6), 5 prohibited transaction, 6 death after the year of death to a nonspouse beneficiary. */
+  distributionCode?: '1' | '2' | '3' | '4' | '5' | '6';
+  /** Line 14a: box 1 (for a death distribution to a beneficiary other than the spouse, the value at death, box 4). */
+  distributions?: number;
+  /** Line 14b: rolled over to another HSA, or excess contributions and their earnings withdrawn by the return's due date. */
+  rolledOverOrExcessWithdrawn?: number;
+  /** Line 15: used for qualified medical expenses (not also deducted on Schedule A). */
+  qualifiedMedicalExpenses?: number;
+  /** Taxable part paid after the account beneficiary became disabled or turned 65 when box 3 does not show it. */
+  amountMeetingException?: number;
 }
 
 /** A retirement plan of a self-employed person's business, with the contributions made for that person (WP-F5). */
@@ -1112,6 +1140,8 @@ export interface Adjustments {
   archerMsaAccounts?: ArcherMsaAccount[];
   /** Form 8853 Part II and Section B: Archer MSA and Medicare Advantage MSA distributions (WP-F7). */
   msaDistributions?: MsaDistributionRow[];
+  /** Form 8889 Part II: HSA distributions (Forms 1099-SA), one row per form (WP-F8). */
+  hsaDistributions?: HsaDistributionRow[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -2222,6 +2252,8 @@ export interface TaxCalculationSummary {
   form8839?: import('./form8839.js').Form8839Result;
   /** Form 8962, figured from the Forms 1095-A (WP-F8). */
   form8962?: import('./form8962.js').Form8962Result;
+  /** Form 8889 Parts II and III for each account holder (WP-F8). */
+  form8889PartsIIAndIII?: import('./form8889.js').Form8889PartsIIAndIII[];
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
   withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
