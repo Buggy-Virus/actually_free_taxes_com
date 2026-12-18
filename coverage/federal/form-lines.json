@@ -1654,16 +1654,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
-      "gap": "Entered as the total of Form 8853 lines 8, 12 and 26 (line 8e item); Form 8853 (Archer MSA and long-term care) is not built and is not in WP-F8; its additional tax is not figured.",
+      "engineAnchor": "'8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),",
+      "gap": "Form 8853 Part II line 8 and Section B line 12 are figured from the distribution rows (Archer MSA panel) and added to any typed line 8e item. Open: Section C (long-term care insurance contracts, line 26) has no computation and stays a typed line 8e item.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8e, \"Enter the total of the amounts from Form 8853, lines 8, 12, and 26.\""
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+        "finding": "Form 8853 2024, 2025 and 2026 (irs-prior/f8853--2024.pdf, --2025.pdf, irs-pdf/f8853.pdf created 5/1/26) and the 2025 instructions: Part II lines 6a-9b (20% additional tax unless after death, disability or age 65) and Section B lines 10-13b per spouse with the Additional 50% Tax Worksheet (prior year-end balance less 60% of the deductible). 2026 instructions not published: the 2025 worksheet is carried. Read 2026-12-18."
       },
-      "engineFile": "src/schedule1-other-lines.ts",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2025.form8853_part2_archer_msa_both_spouses"
     },
     {
       "id": "FED.sch1.8f",
@@ -3976,14 +3975,17 @@
       "form": "sch2",
       "line": "17e",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "The part of an account holder's taxable distributions that meets an exception is entered on the row; each holder's share of line 8 is their own distributions less rollovers and medical expenses (the instructions' Example 2 reading). 2026 line 13e.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17e: \"Additional tax on Archer MSA distributions (Form 8853)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+        "finding": "Form 8853 2024, 2025 and 2026 (irs-prior/f8853--2024.pdf, --2025.pdf, irs-pdf/f8853.pdf created 5/1/26) and the 2025 instructions: Part II lines 6a-9b (20% additional tax unless after death, disability or age 65) and Section B lines 10-13b per spouse with the Additional 50% Tax Worksheet (prior year-end balance less 60% of the deductible). 2026 instructions not published: the 2025 worksheet is carried. Read 2026-12-18."
+      },
+      "engineAnchor": "scheduleTwo['17e'] = form8853PartII ? form8853PartII.lines['9b'] : 0;",
+      "testAnchor": "FED.2025.form8853_part2_archer_msa_both_spouses",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17f",
@@ -3992,14 +3994,17 @@
       "form": "sch2",
       "line": "17f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "2026 line 13f; the 2026 instructions are not published, so the 2025 Additional 50% Tax Worksheet is used.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17f: \"Additional tax on Medicare Advantage MSA distributions (Form 8853)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+        "finding": "Form 8853 2024, 2025 and 2026 (irs-prior/f8853--2024.pdf, --2025.pdf, irs-pdf/f8853.pdf created 5/1/26) and the 2025 instructions: Part II lines 6a-9b (20% additional tax unless after death, disability or age 65) and Section B lines 10-13b per spouse with the Additional 50% Tax Worksheet (prior year-end balance less 60% of the deductible). 2026 instructions not published: the 2025 worksheet is carried. Read 2026-12-18."
+      },
+      "engineAnchor": "scheduleTwo['17f'] = form8853PartII ? form8853PartII.lines['13b'] : 0;",
+      "testAnchor": "FED.2024.form8853_section_b_medicare_advantage_worksheet",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17g",
@@ -4222,13 +4227,13 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Adds 17a-17d, 17g-17n and 17z. Open: 17e and 17f (Form 8853), and 17o, 17p, 17q (Form 1040-NR and Form 8621, waiting on the owner's rare-forms decision).",
+      "gap": "Adds 17a-17n and 17z. Open: 17c and 17d are typed until Form 8889 (WP-F8); 17o, 17p and 17q (Form 1040-NR and Form 8621) wait on the owner's rare-forms decision; 17z lacks the Form 8978 worksheet.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 18 'Total additional taxes. Add lines 17a through 17z' (2026 line 14 adds 13a-13z)."
       },
-      "engineAnchor": "scheduleTwo['18'] = r2(['17a', '17b', '17c', '17d', '17g', '17h', '17i', '17j', '17k', '17l', '17m', '17n', '17z'].reduce((t, k) => t + scheduleTwo[k], 0));",
+      "engineAnchor": "scheduleTwo['18'] = r2(['17a', '17b', '17c', '17d', '17e', '17f', '17g',",
       "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
       "testFile": "coverage/cases/federal.json"
     },

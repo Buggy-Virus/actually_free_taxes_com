@@ -14,7 +14,7 @@ import { localModulesFor } from './local-rules/index.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction, reached65 } from './adjustments.js';
 import { computeForm8863, computeForm8880 } from './credits.js';
-import { computeArcherMsaDeduction } from './form8853.js';
+import { computeArcherMsaDeduction, computeForm8853PartII } from './form8853.js';
 import { computeScheduleSEPerson } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
@@ -1225,6 +1225,12 @@ function computeReturn(state, opts) {
     // and 1h, and the Medicaid waiver payments of each person: line 1d, and the nontaxable part on line 8s as a negative
     // amount (src/schedule1-other-lines.ts). Lines 1b, 1d and 1h are wages on line 1z.
     const scheduleOneItems = scheduleOneOtherIncome(state.otherIncome?.otherIncomeItems, isJointReturn);
+    // Form 8853 Part II line 8 and Section B line 12: taxable MSA distributions, added to Schedule 1 line 8e with any
+    // typed line 8e item (Section C long-term care payments, line 26, have no computation).
+    const form8853PartII = (state.adjustments?.msaDistributions || []).length > 0 ? computeForm8853PartII(state.adjustments?.msaDistributions, isJointReturn) : undefined;
+    const msaTaxableDistributions = form8853PartII ? r2(form8853PartII.lines['8'] + form8853PartII.lines['12']) : 0;
+    if (form8853PartII)
+        scheduleOneNotes.push(...form8853PartII.notes);
     const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
     // Form 1040 line 1h: each person's excess elective deferral from W-2 box 12 (src/excess-elective-deferrals.ts). A
     // typed line 1h item of that kind replaces the figured amount for its person (it is already in wageLines).
@@ -1301,7 +1307,7 @@ function computeReturn(state, opts) {
     }
     const movingReimbursementLine1h = form3903 ? form3903.reimbursementOverExpenses : 0;
     const wageLinesTotal = r2(movingReimbursementLine1h + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
-    nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s;
+    nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions;
     // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
     // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
     // those wages are already in the wage total, so only the difference is added.
@@ -1735,6 +1741,7 @@ function computeReturn(state, opts) {
         ...scheduleOneItems.byLine,
         '8b': r2(gamblingWinningsTotal),
         '8d': r2(-foreignEarnedExclusion),
+        '8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),
         '8s': medicaidWaiver.line8s,
         '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
     };
@@ -3003,6 +3010,8 @@ function computeReturn(state, opts) {
     scheduleTwo['17b'] = scheduleTwoAmount('federalMortgageSubsidyRecapture');
     scheduleTwo['17c'] = scheduleTwoAmount('hsaDistributionAdditionalTax');
     scheduleTwo['17d'] = scheduleTwoAmount('hsaTestingPeriodAdditionalTax');
+    scheduleTwo['17e'] = form8853PartII ? form8853PartII.lines['9b'] : 0;
+    scheduleTwo['17f'] = form8853PartII ? form8853PartII.lines['13b'] : 0;
     scheduleTwo['17g'] = scheduleTwoAmount('fractionalInterestContributionRecapture');
     scheduleTwo['17h'] = r2(w2Summary.section409ATax + miscNonqualifiedDeferredCompensation * 0.20 + scheduleTwoAmount('section409AInterest'));
     scheduleTwo['17i'] = scheduleTwoAmount('section457ADeferredCompensationTax');
@@ -3012,7 +3021,7 @@ function computeReturn(state, opts) {
     scheduleTwo['17m'] = scheduleTwoAmount('expatriatedCorporationInsiderStockTax');
     scheduleTwo['17n'] = scheduleTwoAmount('lookBackInterest');
     scheduleTwo['17z'] = scheduleTwoAmount('anyOtherTaxes');
-    scheduleTwo['18'] = r2(['17a', '17b', '17c', '17d', '17g', '17h', '17i', '17j', '17k', '17l', '17m', '17n', '17z'].reduce((t, k) => t + scheduleTwo[k], 0));
+    scheduleTwo['18'] = r2(['17a', '17b', '17c', '17d', '17e', '17f', '17g', '17h', '17i', '17j', '17k', '17l', '17m', '17n', '17z'].reduce((t, k) => t + scheduleTwo[k], 0));
     scheduleTwo['19'] = scheduleTwoAmount('electivePaymentRecaptureForm4255Line1d');
     // Line 21: "Add lines 4, 7 through 16, 18, and 19" (2024 and 2025; the 2026 line 21 is the same total).
     scheduleTwo['21'] = r2(['4', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '19'].reduce((t, k) => t + scheduleTwo[k], 0));
@@ -3284,6 +3293,7 @@ function computeReturn(state, opts) {
         form3903,
         excessElectiveDeferrals: excessDeferrals.results,
         form8853PartI,
+        form8853PartII: form8853PartII?.lines,
         withholdingLines,
         form1099KNotIncomeTotal,
         selfEmployedHealthInsuranceWorksheet,

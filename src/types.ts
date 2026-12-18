@@ -469,6 +469,22 @@ export type IncomeSourceType =
   | 'Other';
 
 /** Form 8853 Part I for one account holder (WP-F7). */
+/** One account holder's Archer MSA or Medicare Advantage MSA distributions for the year (Form 8853 Part II, WP-F7). */
+export interface MsaDistributionRow {
+  id: number;
+  owner?: PersonRole;
+  accountType?: 'archer' | 'medicare_advantage';
+  distributions?: number; // Form 1099-SA box 1 (line 6a or 10)
+  rolledOverOrExcessWithdrawn?: number; // line 6b (Archer MSA only)
+  qualifiedMedicalExpenses?: number; // line 7 or 11
+  /** Taxable part made after the account holder died or became disabled (or, Archer MSA, turned 65). */
+  amountMeetingException?: number;
+  /** Medicare Advantage MSA, Additional 50% Tax Worksheet line 2: had the account on December 31 of the prior year. */
+  hadAccountAtPriorYearEnd?: boolean;
+  priorYearEndBalance?: number; // worksheet line 2
+  annualDeductible?: number; // worksheet line 3: the HDHP's deductible on January 1
+}
+
 export interface ArcherMsaAccount {
   id: number;
   owner?: PersonRole;
@@ -1087,6 +1103,8 @@ export interface Adjustments {
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
   /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
   archerMsaAccounts?: ArcherMsaAccount[];
+  /** Form 8853 Part II and Section B: Archer MSA and Medicare Advantage MSA distributions (WP-F7). */
+  msaDistributions?: MsaDistributionRow[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -2132,6 +2150,8 @@ export interface TaxCalculationSummary {
   selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
   /** Form 8853 Part I for each account holder (Schedule 1 line 23). */
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
+  /** Form 8853 Part II lines 6a-9b and Section B lines 10-13b (WP-F7). */
+  form8853PartII?: Record<string, number>;
   /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
   form3903?: Record<string, number>;
   /** Form 1040 line 1h: each person's excess elective deferral from W-2 box 12. */

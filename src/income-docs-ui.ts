@@ -702,6 +702,18 @@ export const ARCHER_MSA_FIELDS: DocListField[] = [
   { key: 'employerContributions', label: 'Line 1: employer contributions (blank: W-2 box 12 code R)', kind: 'money' },
   { key: 'compensation', label: 'Line 4: compensation from the employer with the plan, or earned income from your business (blank: all wages and self-employment earnings)', kind: 'money' },
 ];
+/** Form 8853 Part II and Section B: one account holder's MSA distributions (WP-F7). */
+export const MSA_DISTRIBUTION_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Account holder', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+  { key: 'accountType', label: 'Account', kind: 'select', options: [['archer', 'Archer MSA (lines 6a-9b)'], ['medicare_advantage', 'Medicare Advantage MSA (lines 10-13b)']] },
+  { key: 'distributions', label: 'Distributions (Form 1099-SA box 1)', kind: 'money' },
+  { key: 'rolledOverOrExcessWithdrawn', label: 'Line 6b: rolled over to an Archer MSA or HSA, or excess contributions withdrawn by the due date', kind: 'money' },
+  { key: 'qualifiedMedicalExpenses', label: 'Line 7 / 11: used for qualified medical expenses (not also deducted on Schedule A)', kind: 'money' },
+  { key: 'amountMeetingException', label: 'Taxable part paid after the account holder died or became disabled (Archer MSA: or turned 65)', kind: 'money' },
+  { key: 'hadAccountAtPriorYearEnd', label: 'Medicare Advantage MSA: had the account on December 31 of last year', kind: 'check' },
+  { key: 'priorYearEndBalance', label: 'Medicare Advantage MSA: its value on December 31 of last year', kind: 'money' },
+  { key: 'annualDeductible', label: 'Medicare Advantage MSA: the plan\'s annual deductible on January 1', kind: 'money' },
+];
 /** Form 8919 lines 1-5, one firm (WP-F7). */
 export const FORM_8919_FIRM_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose wages', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },

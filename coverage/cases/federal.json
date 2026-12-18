@@ -23223,6 +23223,139 @@
         "incomeLines.5a": 20000,
         "incomeLines.5b": 17000
       }
+    },
+    {
+      "id": "FED.2025.form8853_part2_archer_msa_both_spouses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8853--2025.pdf",
+      "sourceNote": "2025 Form 8853 Part II (https://www.irs.gov/pub/irs-prior/f8853--2025.pdf) and instructions (https://www.irs.gov/pub/irs-prior/i8853--2025.pdf), read 2026-12-18: line 6a both spouses' distributions, 7 qualified medical expenses, 8 = 6c - 7 to Schedule 1 line 8e, 9b 20% of the line 8 amount not meeting an exception (after the account holder dies, becomes disabled or turns 65; instructions Example 2: only the spouse's distributions that don't meet the exception) to Schedule 2 line 17e. Joint: taxpayer's Archer MSA distributions 5,000 with 1,000 for medical expenses; spouse (65 or older at the time) 3,000, all meeting the age exception. 6a = 8,000, 6c = 8,000, 7 = 1,000, 8 = 7,000; subject to the tax 4,000; 9b = 800.",
+      "covers": [
+        "FED.sch1.8e",
+        "FED.sch2.17e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 5000,
+              "qualifiedMedicalExpenses": 1000
+            },
+            {
+              "id": 2,
+              "owner": "spouse",
+              "accountType": "archer",
+              "distributions": 3000,
+              "amountMeetingException": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartII.6a": 8000,
+        "form8853PartII.7": 1000,
+        "form8853PartII.8": 7000,
+        "form8853PartII.9b": 800,
+        "otherTaxesCalc.scheduleTwo.17e": 800,
+        "schedule1Lines.8e": 7000,
+        "agiCalc.result": 87000
+      }
+    },
+    {
+      "id": "FED.2024.form8853_section_b_medicare_advantage_worksheet",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8853--2024.pdf",
+      "sourceNote": "2024 Form 8853 Section B (https://www.irs.gov/pub/irs-prior/f8853--2024.pdf, read 2026-12-18): line 10 distributions, 11 used for the account holder's qualified medical expenses, 12 = 10 - 11 to Schedule 1 line 8e, 13b to Schedule 2 line 17f. Instructions' Additional 50% Tax Worksheet (https://www.irs.gov/pub/irs-prior/i8853--2025.pdf, read 2026-12-18; the 2025 edition, the 2024 one not read): line 1 the line 12 amount not meeting an exception; with an account at the prior year end, line 5 = balance less 60% of the deductible, line 6 = 1 - 5, line 7 = half of line 6. Single: distributions 4,000, medical 1,000; line 12 = 3,000; balance 5,000, deductible 4,000: 60% = 2,400, line 5 = 2,600, line 6 = 400, 13b = 200.",
+      "covers": [
+        "FED.sch1.8e",
+        "FED.sch2.17f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "medicare_advantage",
+              "distributions": 4000,
+              "qualifiedMedicalExpenses": 1000,
+              "hadAccountAtPriorYearEnd": true,
+              "priorYearEndBalance": 5000,
+              "annualDeductible": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartII.10": 4000,
+        "form8853PartII.12": 3000,
+        "form8853PartII.13b": 200,
+        "otherTaxesCalc.scheduleTwo.17f": 200,
+        "schedule1Lines.8e": 3000
+      }
+    },
+    {
+      "id": "FED.2026.form8853_archer_and_medicare_advantage",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8853.pdf",
+      "sourceNote": "2026 Form 8853 (https://www.irs.gov/pub/irs-pdf/f8853.pdf, created 5/1/26, read 2026-12-18): line 8 and line 12 to Schedule 1 line 8e, 9b (20%) to Schedule 2 line 13e and 13b (50%) to line 13f; 2026 instructions not published, the 2025 worksheet is carried (https://www.irs.gov/pub/irs-prior/i8853--2025.pdf). Single: Archer MSA distribution 1,000, no medical use: line 8 = 1,000, 9b = 200. Medicare Advantage MSA distribution 2,000, none for medical expenses, no account at the end of 2025: line 12 = 2,000, 13b = one-half = 1,000. Schedule 1 line 8e = 3,000.",
+      "covers": [
+        "FED.sch1.8e",
+        "FED.sch2.17e",
+        "FED.sch2.17f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 1000
+            },
+            {
+              "id": 2,
+              "owner": "taxpayer",
+              "accountType": "medicare_advantage",
+              "distributions": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853PartII.8": 1000,
+        "form8853PartII.9b": 200,
+        "form8853PartII.12": 2000,
+        "form8853PartII.13b": 1000,
+        "otherTaxesCalc.scheduleTwo.17e": 200,
+        "otherTaxesCalc.scheduleTwo.17f": 1000,
+        "otherTaxesCalc.scheduleTwo.18": 1200,
+        "schedule1Lines.8e": 3000
+      }
     }
   ]
 }

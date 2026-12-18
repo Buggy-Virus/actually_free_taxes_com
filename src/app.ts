@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4590,7 +4590,7 @@ class TaxApp {
     ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
     ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
     ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
-    ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0);
+    ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
     ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
     ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
       || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
@@ -5150,6 +5150,8 @@ class TaxApp {
       const r = calculateTaxes(this.state);
       const parts = r.form8853PartI || [];
       inputsHtml = `${renderDocList('archermsa', 'Archer MSAs (Form 8853 Part I)', (this.state.adjustments.archerMsaAccounts || []) as unknown as Record<string, unknown>[], ARCHER_MSA_FIELDS, '+ Add account')}
+        ${renderDocList('msadistribution', 'Distributions (Form 8853 Part II and Section B)', (this.state.adjustments.msaDistributions || []) as unknown as Record<string, unknown>[], MSA_DISTRIBUTION_FIELDS, '+ Add distributions')}
+        ${r.form8853PartII ? `<div class="w2-extra-hint">Taxable (Schedule 1 line 8e): line 8 ${formatCurrency(r.form8853PartII['8'])}, line 12 ${formatCurrency(r.form8853PartII['12'])}; additional tax: line 9b ${formatCurrency(r.form8853PartII['9b'])} (Schedule 2 line 17e), line 13b ${formatCurrency(r.form8853PartII['13b'])} (line 17f).</div>` : ''}
         <div class="w2-extra-hint">Schedule 1 line 23: ${formatCurrency(r.schedule1AdjustmentLines?.['23'] || 0)}.${parts.map(p => ` ${p.owner === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(p.lines['3'] || 0)}, line 4 ${formatCurrency(p.lines['4'] || 0)}, line 5 ${formatCurrency(p.lines['5'] || 0)}.`).join('')}${parts.flatMap(p => p.notes).map(n => ' ' + escapeHtml(n)).join('')}</div>`;
     } else if (entry.key === 'adj-military-moving') {
       // Schedule 1 line 14 / Form 3903.
@@ -5371,6 +5373,8 @@ class TaxApp {
     }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('otheradjustment', () => (this.state.adjustments.otherAdjustmentItems ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, line: '24b', amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('msadistribution', () => (this.state.adjustments.msaDistributions ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, owner: 'taxpayer', accountType: 'archer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('archermsa', () => (this.state.adjustments.archerMsaAccounts ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, owner: 'taxpayer', coverage: 'self_only', eligibleMonths: 12 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('tipemployer', () => (this.state.otherIncome.tipEmployers ??= []) as unknown as Record<string, unknown>[],
@@ -5589,7 +5593,7 @@ class TaxApp {
       case 'foreign-earned-income-2555': this.state.otherIncome.foreignEarnedIncomeExclusion = 0; this.state.otherIncome.puertoRicoExcludedIncome = undefined; this.state.otherIncome.americanSamoaExclusionForm4563 = undefined; break;
       case 'wages-form-8919': this.state.otherIncome.uncollectedTaxWageFirms = []; break;
       case 'unreported-tips-4137': this.state.otherIncome.unreportedTips = 0; this.state.otherIncome.unreportedTipsSpouse = 0; this.state.otherIncome.tipEmployers = undefined; this.state.otherIncome.allocatedTipsRecordsShowLess = false; break;
-      case 'adj-archer-msa': this.state.adjustments.archerMsaAccounts = []; break;
+      case 'adj-archer-msa': this.state.adjustments.archerMsaAccounts = []; this.state.adjustments.msaDistributions = undefined; break;
       case 'adj-military-moving': this.state.adjustments.militaryMoving = 0; this.state.adjustments.movingExpenseForm = undefined; break;
       case 'adj-early-withdrawal-penalty': this.state.adjustments.earlyWithdrawalPenalty = 0; break;
       case 'adj-jury-duty': this.state.adjustments.juryDutyPay = 0; break;

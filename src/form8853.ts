@@ -11,7 +11,7 @@
  * Line 4 is compensation from the employer maintaining the plan (self-employed: earned income from the business).
  * Line 5, the smallest of lines 2, 3 and 4, goes on Schedule 1 line 23. A dependent can't deduct contributions.
  */
-import { ArcherMsaAccount, PersonRole, TaxYear } from './types.js';
+import { ArcherMsaAccount, MsaDistributionRow, PersonRole, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pos = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -75,4 +75,50 @@ export function computeArcherMsaDeduction(input: {
     return { owner: who, lines: L, notes };
   });
   return { parts, deduction: r2(parts.reduce((t, p) => t + p.lines['5'], 0)) };
+}
+
+/**
+ * Form 8853 Section A Part II (Archer MSA distributions, lines 6a-9b) and Section B (Medicare Advantage MSA
+ * distributions, lines 10-13b), 2024, 2025 and 2026 forms and the 2025 instructions (WP-F7).
+ *
+ * Line 6a is all distributions of both spouses (Form 1099-SA box 1), 6b rollovers and excess contributions withdrawn by
+ * the due date, 7 the distributions used for qualified medical expenses, 8 = 6c - 7 (Schedule 1 line 8e). Line 9b is 20%
+ * of the line 8 amount that doesn't meet an exception (made after the account holder died, became disabled or turned 65;
+ * Schedule 2 line 17e). Each account holder's share of line 8 is that person's own distributions less their rollovers
+ * and medical expenses, and the part entered as meeting an exception is left out of it.
+ * Section B is figured for each spouse and added: line 12 = 10 - 11 (Schedule 1 line 8e); line 13b is the Additional
+ * 50% Tax Worksheet: the line 12 amount not meeting an exception (death or disability), less the prior year-end balance
+ * over 60% of the plan's deductible when there was an account then, times one-half (Schedule 2 line 17f).
+ */
+export function computeForm8853PartII(rows: MsaDistributionRow[] | undefined, joint: boolean): { lines: Record<string, number>; notes: string[] } {
+  const notes: string[] = [];
+  const kept = (rows || []).filter(r => joint || r.owner !== 'spouse');
+  const archer = kept.filter(r => r.accountType !== 'medicare_advantage');
+  const advantage = kept.filter(r => r.accountType === 'medicare_advantage');
+  const L: Record<string, number> = {};
+  L['6a'] = r2(archer.reduce((t, r) => t + pos(r.distributions), 0));
+  L['6b'] = r2(archer.reduce((t, r) => t + pos(r.rolledOverOrExcessWithdrawn), 0));
+  L['6c'] = r2(Math.max(0, L['6a'] - L['6b']));
+  L['7'] = r2(archer.reduce((t, r) => t + pos(r.qualifiedMedicalExpenses), 0));
+  L['8'] = r2(Math.max(0, L['6c'] - L['7']));
+  const subject = archer.reduce((t, r) => t + Math.max(0, pos(r.distributions) - pos(r.rolledOverOrExcessWithdrawn) - pos(r.qualifiedMedicalExpenses) - pos(r.amountMeetingException)), 0);
+  L['9b'] = r2(Math.min(L['8'], subject) * 0.20);
+  if (archer.some(r => pos(r.amountMeetingException) > 0)) notes.push('Form 8853 line 9a: an exception to the additional 20% tax applies to part of the distributions.');
+  const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  L['10'] = 0; L['11'] = 0; L['12'] = 0; L['13b'] = 0;
+  people.forEach(who => {
+    const mine = advantage.filter(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who);
+    if (mine.length === 0) return;
+    const line10 = r2(mine.reduce((t, r) => t + pos(r.distributions), 0));
+    const line11 = r2(mine.reduce((t, r) => t + pos(r.qualifiedMedicalExpenses), 0));
+    const line12 = r2(Math.max(0, line10 - line11));
+    const worksheet1 = r2(Math.max(0, line12 - mine.reduce((t, r) => t + pos(r.amountMeetingException), 0)));
+    const hadAccount = mine.some(r => !!r.hadAccountAtPriorYearEnd);
+    const balance = mine.reduce((t, r) => t + pos(r.priorYearEndBalance), 0);
+    const deductible = Math.max(0, ...mine.map(r => pos(r.annualDeductible)));
+    const worksheet5 = hadAccount ? r2(Math.max(0, balance - deductible * 0.60)) : 0;
+    const line13b = r2(Math.max(0, worksheet1 - worksheet5) / 2);
+    L['10'] = r2(L['10'] + line10); L['11'] = r2(L['11'] + line11); L['12'] = r2(L['12'] + line12); L['13b'] = r2(L['13b'] + line13b);
+  });
+  return { lines: L, notes };
 }
