@@ -3633,16 +3633,15 @@
       "form": "sch2",
       "line": "4",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "L['4a'] = line3 > 0 ? r2(line3 * 0.9235) : line3;",
-      "gap": "Schedule SE is figured line by line for each person (otherTaxesCalc.scheduleSE): lines 1a and 2 from Schedule F, every Schedule C (losses offset profits) and K-1 box 14 code A, line 4a at 92.35% only when line 3 is more than zero, the line 4c $400 test, line 8a W-2 boxes 3 and 7, line 8b Form 4137 line 10, lines 9-13. Open: line 1b (Conservation Reserve Program payments), 4b (farm and nonfarm optional methods), 5a (church employee income), 8c (Form 8919 wages) and the Form 4361 / 4029 exemptions have no inputs (WP-F8; FED.schSE.other_se_income, FED.f8919.form).",
+      "engineAnchor": "const se = computeScheduleSEPerson({",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
-        "finding": "Schedule SE 2024, 2025 and 2026 (draft): Part I lines 1a-13 (4a = line 3 x 92.35% if more than zero, otherwise line 3; 4c under $400 stop; line 7 $168,600 / $176,100 / $184,500; 8a boxes 3 and 7; 8b Form 4137 line 10; 8c Form 8919 line 10; 10 = 12.4% of the smaller of line 6 or 9; 11 = 2.9% of line 6), Part II optional methods."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+        "finding": "Schedule SE 2024 (irs-prior/f1040sse--2024.pdf), 2025 (irs-prior/f1040sse--2025.pdf) and 2026 (irs-pdf/f1040sse.pdf, created 4/27/26) and their instructions (i1040sse--2024, i1040sse--2025, irs-pdf/i1040sse.pdf), and Form 1040 instructions (2025) Schedule 2 line 4: line 1b CRP payments, line 2 including ministers' pay, the exempt earnings (notary EN, foreign social security agreement EAS, community income ECI, Form 4361 box 1, Form 4029 box 2), line 4c church employee exception, lines 5a-5b ($100 floor), line 8a with tier 1 RRTA compensation, Part II farm and nonfarm optional methods (2024 $6,920 / $10,380 / $7,493; 2025 $7,240 / $10,860 / $7,840; 2026 $7,560 / $11,340 / $8,186; 72.189%; 2 of 3 prior years; five uses). Figured in src/schedule-se.ts. Schedule F itself (gross farm income is typed) is FED.schF.farm_profit (WP-F8)."
       },
-      "testAnchor": "FED.2025.schedule_se_line_8b_form_4137",
+      "testAnchor": "FED.2025.schedule_se_nonfarm_optional_method",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -3671,17 +3670,16 @@
       "form": "sch2",
       "line": "6",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 8919 is built. Its line 8 leaves out RRTA compensation subject to the 6.2% rate (W-2 box 14 RRTA amounts are not kept for each person).",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-prior/f8919--2025.pdf",
-        "finding": "Form 8919 2024, 2025 and 2026: one row per firm (columns a-f), line 6 for each person to Form 1040 line 1g, line 7 wage base $168,600 / $176,100 / $184,500, line 8 W-2 boxes 3 and 7 plus Form 4137 line 10, lines 10-13 (6.2% and 1.45%), line 13 to Schedule 2 line 6; line 6 to Form 8959 line 3; line 10 to Schedule SE line 8c."
+        "finding": "Form 8919 2024, 2025 and 2026: line 13 to Schedule 2 line 6; line 8 includes railroad retirement (RRTA) compensation subject to the 6.2% rate, at most the wage base (instructions, line 8). Form 1040 instructions (2025) Schedule 2 line 6: \"Include on line 6 the amount from line 13 of Form 8919\"."
       },
       "engineAnchor": "const uncollectedWagesFicaTax = r2((form8919By.taxpayer['13'] || 0) + (form8919By.spouse['13'] || 0));",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.form8919_line_1g"
+      "testAnchor": "FED.2025.form8919_line8_rrta_compensation"
     },
     {
       "id": "FED.sch2.7",

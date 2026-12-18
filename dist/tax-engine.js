@@ -15,6 +15,7 @@ import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction, reached65 } from './adjustments.js';
 import { computeForm8863, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction } from './form8853.js';
+import { computeScheduleSEPerson } from './schedule-se.js';
 import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -1060,6 +1061,12 @@ function computeReturn(state, opts) {
     const w2Summary = summarizeW2s(w2List, ownerOf);
     const statutoryWagesTotal = Math.round((w2Summary.statutoryWages.taxpayer + w2Summary.statutoryWages.spouse) * 100) / 100;
     const seProfitBy = { taxpayer: 0, spouse: 0 };
+    // Schedule SE line 1a (Schedule F), the net profit of businesses exempt from self-employment tax (taken off line 2),
+    // and gross nonfarm income for the Part II nonfarm optional method (Schedule C line 7, unlinked form amounts).
+    const seFarmProfitBy = { taxpayer: 0, spouse: 0 };
+    const seExemptProfitBy = { taxpayer: 0, spouse: 0 };
+    const seExemptReasonsBy = { taxpayer: [], spouse: [] };
+    const seGrossNonfarmBy = { taxpayer: 0, spouse: 0 };
     let remainingSchedCExpenses = scheduleCExpenses;
     // Schedule C businesses (src/income-docs.ts). A 1099-NEC or 1099-K linked to one is that business's line 1 income;
     // forms not linked to a business keep the older rule: the one Business Expenses amount is taken from them in entry
@@ -1107,8 +1114,12 @@ function computeReturn(state, opts) {
             if (s.type !== 'Schedule F')
                 unlinkedFormNet.set(s.id, amt);
             netScheduleCProfit += amt;
-            if (s.type === 'Schedule F')
+            if (s.type === 'Schedule F') {
                 scheduleFProfit += amt;
+                seFarmProfitBy[ownerOf(s)] += amt;
+            }
+            else
+                seGrossNonfarmBy[ownerOf(s)] += amt;
             seProfitBy[ownerOf(s)] += amt;
             nonSsaExtraSourcesTotal += amt;
         }
@@ -1281,6 +1292,12 @@ function computeReturn(state, opts) {
         else {
             netScheduleCProfit += c.netProfit;
             seProfitBy[owner] += c.netProfit;
+            if (b.selfEmploymentTaxExemption) {
+                seExemptProfitBy[owner] += c.netProfit;
+                seExemptReasonsBy[owner].push(b.selfEmploymentTaxExemption);
+            }
+            else
+                seGrossNonfarmBy[owner] += c.lines['7'] || 0;
             nonSsaExtraSourcesTotal += c.netProfit;
         }
         return c;
@@ -1296,6 +1313,12 @@ function computeReturn(state, opts) {
         taxpayer: ssWagesBy.taxpayer + w2Summary.socialSecurityTips.taxpayer,
         spouse: ssWagesBy.spouse + w2Summary.socialSecurityTips.spouse,
     };
+    // Form 4137 line 8, Form 8919 line 8 and Schedule SE line 8a add railroad retirement (tier 1) compensation, "don't
+    // include an amount greater than" the wage base (Form 8919 instructions, line 8): W-2 box 14 RRTA compensation.
+    const rrtaTier1CompensationBy = {
+        taxpayer: Math.min(rules.ssWageLimit, w2Summary.rrtaCompensationBy.taxpayer),
+        spouse: Math.min(rules.ssWageLimit, w2Summary.rrtaCompensationBy.spouse),
+    };
     // Form 4137 (Schedule 2 line 5), lines 6-13, one for each person with unreported tips (line 4 above). Line 5 (tips
     // under $20 in a month) has no input, so line 6 = line 4. Line 8 is the person's W-2 boxes 3 and 7; line 10 the
     // smaller of line 6 or the wage base left (line 9).
@@ -1307,7 +1330,7 @@ function computeReturn(state, opts) {
         f['4'] = unreportedTipsBy[who];
         f['6'] = unreportedTipsBy[who];
         f['7'] = rules.ssWageLimit;
-        f['8'] = r2(seLine8aBy[who]);
+        f['8'] = r2(seLine8aBy[who] + rrtaTier1CompensationBy[who]);
         f['9'] = r2(Math.max(0, f['7'] - f['8']));
         f['10'] = Math.min(f['6'], f['9']);
         f['11'] = r2(f['10'] * 0.062);
@@ -1326,7 +1349,7 @@ function computeReturn(state, opts) {
             return;
         f['6'] = r2(form8919WagesBy[who]);
         f['7'] = rules.ssWageLimit;
-        f['8'] = r2(seLine8aBy[who] + (form4137By[who]['10'] || 0));
+        f['8'] = r2(seLine8aBy[who] + rrtaTier1CompensationBy[who] + (form4137By[who]['10'] || 0));
         f['9'] = r2(Math.max(0, f['7'] - f['8']));
         f['10'] = Math.min(f['6'], f['9']);
         f['11'] = r2(f['10'] * 0.062);
@@ -1334,10 +1357,10 @@ function computeReturn(state, opts) {
         f['13'] = r2(f['11'] + f['12']);
     });
     const uncollectedWagesFicaTax = r2((form8919By.taxpayer['13'] || 0) + (form8919By.spouse['13'] || 0));
-    // Schedule SE, one for each person with self-employment income (2024, 2025 and 2026 forms; lines 1a and 2 are Schedule
-    // F, Schedule C and Schedule K-1 box 14 code A, combined on line 3 with losses). Line 4a is 92.35% of line 3 when it is
-    // more than zero; line 4c below $400 means no self-employment tax. Line 8d is W-2 boxes 3 and 7 plus Form 4137 line
-    // 10, line 8c Form 8919 line 10. Lines 1b (CRP payments), 4b (optional methods) and 5a (church employee income) have no inputs.
+    // Schedule SE, one for each person with self-employment income (src/schedule-se.ts): lines 1a (Schedule F) and 2
+    // (Schedule C, unlinked forms, K-1 box 14 code A, less the businesses marked exempt), line 1b, Part II optional
+    // methods, line 5a church employee income, line 8a W-2 boxes 3 and 7 plus tier 1 RRTA compensation, 8b Form 4137 line
+    // 10, 8c Form 8919 line 10; Form 4029 and the Schedule 2 line 4 boxes.
     let selfEmploymentTax = 0;
     let halfSelfEmploymentTaxDeduction = 0;
     let seTaxableEarnings = 0;
@@ -1345,31 +1368,36 @@ function computeReturn(state, opts) {
     let seMedPortion = 0;
     const seTaxBy = { taxpayer: 0, spouse: 0 };
     const scheduleSE = {};
+    const scheduleSEBy = {};
     ['taxpayer', 'spouse'].forEach(who => {
-        const line3 = r2(seProfitBy[who]);
-        if (line3 === 0)
+        if (who === 'spouse' && !isJointReturn)
             return;
-        const L = { '3': line3 };
-        L['4a'] = line3 > 0 ? r2(line3 * 0.9235) : line3;
-        L['4c'] = L['4a'];
-        scheduleSE[who] = L;
-        if (L['4c'] < 400)
+        const facts = (who === 'spouse' ? state.spouse : state.taxpayer)?.selfEmploymentTaxFacts || {};
+        const hasFacts = (Number(facts.churchEmployeeIncome) || 0) > 0 || (Number(facts.ministerialEarnings) || 0) > 0 || !!facts.useFarmOptionalMethod || !!facts.useNonfarmOptionalMethod;
+        if (r2(seProfitBy[who]) === 0 && !hasFacts)
             return;
-        L['6'] = L['4c'];
-        L['7'] = rules.ssWageLimit;
-        L['8a'] = r2(seLine8aBy[who]);
-        L['8b'] = form4137By[who]['10'] || 0;
-        L['8c'] = form8919By[who]['10'] || 0;
-        L['8d'] = r2(L['8a'] + L['8b'] + L['8c']);
-        L['9'] = r2(Math.max(0, L['7'] - L['8d']));
-        L['10'] = Math.round(Math.min(L['6'], L['9']) * 0.124 * 100) / 100;
-        L['11'] = Math.round(L['6'] * 0.029 * 100) / 100;
-        L['12'] = r2(L['10'] + L['11']);
-        L['13'] = r2(L['12'] * 0.5);
-        seTaxableEarnings += L['6'];
-        seSSPortion += L['10'];
-        seMedPortion += L['11'];
-        seTaxBy[who] = L['12'];
+        const se = computeScheduleSEPerson({
+            year,
+            farmProfit: r2(seFarmProfitBy[who]),
+            nonfarmProfit: r2(seProfitBy[who] - seFarmProfitBy[who] - seExemptProfitBy[who]),
+            exemptProfit: r2(seExemptProfitBy[who]),
+            exemptReasons: seExemptReasonsBy[who],
+            grossNonfarmIncome: r2(seGrossNonfarmBy[who]),
+            facts,
+            ssWageLimit: rules.ssWageLimit,
+            line8a: seLine8aBy[who] + rrtaTier1CompensationBy[who],
+            line8b: form4137By[who]['10'] || 0,
+            line8c: form8919By[who]['10'] || 0,
+        });
+        scheduleSEBy[who] = se;
+        scheduleSE[who] = se.lines;
+        se.notes.forEach(n => scheduleOneNotes.push(n));
+        if (!(se.netEarnings > 0))
+            return;
+        seTaxableEarnings += se.netEarnings;
+        seSSPortion += se.lines['10'];
+        seMedPortion += se.lines['11'];
+        seTaxBy[who] = se.tax;
     });
     seTaxableEarnings = r2(seTaxableEarnings);
     if (seTaxableEarnings > 0) {
@@ -2880,6 +2908,7 @@ function computeReturn(state, opts) {
         w2ScheduleTwoTaxes,
         form8959Line24,
         scheduleSE,
+        scheduleSEBy,
         form4137,
         form4137By,
         unreportedTipsFicaTax,

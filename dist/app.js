@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4738,6 +4738,18 @@ class TaxApp {
             inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []), [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>
+        ${(() => {
+                var _a, _b;
+                const joint = this.state.filingStatus === 'married_joint';
+                const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+                if (joint)
+                    people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+                const rows = people.map(p => (p.selfEmploymentTaxFacts ?? (p.selfEmploymentTaxFacts = {})));
+                const se = calculateTaxes(this.state).otherTaxesCalc?.scheduleSEBy || {};
+                const shown = ['taxpayer', 'spouse'].filter(w => se[w]).map(w => `${w === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(se[w].lines['3'] || 0)}, line 4c ${formatCurrency(se[w].lines['4c'] || 0)}, tax ${formatCurrency(se[w].tax)}${se[w].notes.length ? ' ' + se[w].notes.map(escapeHtml).join(' ') : ''}`).join('; ');
+                return `${renderDocList('selfemploymentfacts', joint ? 'Schedule SE facts: you (first row) and your spouse (second row)' : 'Schedule SE facts', rows, SELF_EMPLOYMENT_TAX_FACT_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">The optional methods can raise net earnings for social security credit and some credits, and can also raise the self-employment tax.${shown ? ' ' + shown + '.' : ''}</div>`;
+            })()}
         <div class="panel-multi-inputs">${numBox('input-qbi-loss-carryforward', 'Qualified business loss carried from last year (Form 8995 line 3)')}${numBox('input-reit-loss-carryforward', 'REIT / PTP loss carried from last year (line 7)')}</div>
         ${(() => { const q = calculateTaxes(this.state).qbi; return q ? `<div class="w2-extra-hint">QBI deduction ${formatCurrency(q.deduction)} (Form ${q.form})${q.qbiLossCarryforward ? `; ${formatCurrency(q.qbiLossCarryforward)} of qualified business loss carries to next year` : ''}.${q.notes.length ? ' ' + q.notes.map(escapeHtml).join(' ') : ''}</div>` : ''; })()}`;
         }
@@ -5076,6 +5088,13 @@ class TaxApp {
         bindNum('input-cap-1250', v => getCap().unrecaptured1250Gain = v);
         bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
         bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
+        bindDocList('selfemploymentfacts', () => {
+            var _a, _b;
+            const people = [((_a = this.state).taxpayer ?? (_a.taxpayer = {}))];
+            if (this.state.filingStatus === 'married_joint')
+                people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
+            return people.map(p => (p.selfEmploymentTaxFacts ?? (p.selfEmploymentTaxFacts = {})));
+        }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('business', () => { var _a; return ((_a = this.state.otherIncome).scheduleCBusinesses ?? (_a.scheduleCBusinesses = [])); }, id => ({ id, name: `Business ${id}`, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form1098', () => { var _a; return ((_a = getItemized()).form1098s ?? (_a.form1098s = [])); }, id => ({ id, lender: '', mortgageInterest: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('edustudent', () => { var _a; return ((_a = this.state.dependents).educationStudents ?? (_a.educationStudents = [])); }, id => ({ id, name: `Student ${id}`, who: 'dependent', credit: 'aotc', qualifiedExpenses: 0, atLeastHalfTime: true, validSsn: true }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());

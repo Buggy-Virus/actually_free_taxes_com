@@ -360,6 +360,7 @@ export const BUSINESS_FIELDS: DocListField[] = [
   { key: 'statutoryEmployee', label: 'Statutory employee (W-2 box 13)', kind: 'check' },
   { key: 'sstb', label: 'Specified service business (health, law, accounting, consulting...) for the QBI deduction', kind: 'check', title: 'Form 8995-A Schedule A: above the taxable income threshold only part, then none, of its income counts.' },
   { key: 'notMaterialParticipation', label: 'I did not materially participate (2026 minimum QBI deduction)', kind: 'check' },
+  { key: 'selfEmploymentTaxExemption', label: 'Profit not subject to self-employment tax', kind: 'select', options: [['', 'No: subject to self-employment tax'], ['notary_public', 'Fees as a notary public'], ['minister_form_4361', 'Ministerial earnings, Form 4361 approved'], ['foreign_social_security_agreement', 'Covered by a foreign country\'s social security under an agreement (keep the statement)'], ['community_income_of_other_spouse', 'Community income of a business my spouse carried on (married filing separately)']], title: 'Schedule SE instructions: these earnings are left off Schedule SE, and Schedule 2 line 4 box 1 or 3 is checked when there is no other self-employment income.' },
   { key: 'qbiW2Wages', label: 'W-2 wages the business paid (Form 8995-A line 4)', kind: 'money' },
   { key: 'qbiUbia', label: 'Unadjusted basis of qualified property (Form 8995-A line 7)', kind: 'money' },
   { key: 'otherReceipts', label: '1 Receipts not on a linked 1099', kind: 'money' },
@@ -547,6 +548,21 @@ export const VEHICLE_LOAN_FIELDS: DocListField[] = [
   { key: 'qualifyingVehicleType', label: 'Car, minivan, van, SUV, pickup or motorcycle under 14,000 lbs GVWR', kind: 'check' },
   { key: 'finalAssemblyInUS', label: 'Final assembly in the United States (vehicle label or VIN plant)', kind: 'check' },
   { key: 'personalUse', label: 'I expected personal use more than 50% of the time', kind: 'check' },
+];
+
+/** One person's Schedule SE facts beyond the businesses and K-1s (WP-F7). */
+export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
+  { key: 'ministerialEarnings', label: 'Line 2: pay as a minister not on a Schedule C (W-2 pay, home or housing allowance, meals and lodging, less unreimbursed expenses)', kind: 'money', title: 'Members of religious orders without a vow of poverty and Christian Science practitioners too. Not retirement benefits or a housing allowance after retirement.' },
+  { key: 'form4361Approved', label: 'Form 4361 approved (ministerial earnings exempt)', kind: 'check' },
+  { key: 'form4029Approved', label: 'Form 4029 approved (religious sect member: no self-employment tax)', kind: 'check' },
+  { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
+  { key: 'conservationReservePaymentsWithSocialSecurity', label: 'Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement or disability benefits', kind: 'money' },
+  { key: 'useFarmOptionalMethod', label: 'Use the farm optional method (Part II)', kind: 'check' },
+  { key: 'grossFarmIncome', label: 'Gross farm income (Schedule F line 9; K-1 box 14 code B)', kind: 'money' },
+  { key: 'useNonfarmOptionalMethod', label: 'Use the nonfarm optional method (Part II)', kind: 'check' },
+  { key: 'regularlySelfEmployedInPriorYears', label: 'Net self-employment earnings were $400 or more in 2 of the 3 prior years', kind: 'check' },
+  { key: 'nonfarmOptionalMethodYearsUsedBefore', label: 'Years the nonfarm optional method was used before', kind: 'number' },
+  { key: 'partnershipGrossNonfarmIncome', label: 'Gross nonfarm partnership income (K-1 box 14 code C)', kind: 'money' },
 ];
 
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */

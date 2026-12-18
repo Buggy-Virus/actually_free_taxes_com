@@ -83,7 +83,42 @@ export interface FilerInfo {
   medicaidWaiverPayments?: MedicaidWaiverPayments;
   /** Facts for the excess elective deferral on Form 1040 line 1h that W-2 box 12 does not show. WP-F7. */
   electiveDeferralFacts?: ElectiveDeferralFacts;
+  /** Schedule SE facts beyond the business and K-1 amounts (lines 1b, 5a, Part II, Form 4029). WP-F7. */
+  selfEmploymentTaxFacts?: SelfEmploymentTaxFacts;
 }
+
+/** One person's Schedule SE facts beyond the Schedule C, Schedule F and K-1 amounts (WP-F7). */
+export interface SelfEmploymentTaxFacts {
+  /** Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement
+   * or disability benefits (Schedule F line 4b, Schedule K-1 (Form 1065) box 20 code AQ). Subtracted. */
+  conservationReservePaymentsWithSocialSecurity?: number;
+  /** Line 5a: church employee income, wages from a church or church-controlled organization that elected exemption from
+   * employer social security and Medicare taxes (not ministers' pay). It is also in W-2 box 1. */
+  churchEmployeeIncome?: number;
+  /** Pay for services as a minister, member of a religious order (no vow of poverty) or Christian Science practitioner
+   * not on a Schedule C: W-2 pay, the rental value or allowance for a home and meals and lodging furnished, less the
+   * allowable unreimbursed business expenses (Schedule SE instructions, Ministers). Goes on line 2. */
+  ministerialEarnings?: number;
+  /** Form 4361 approved: those ministerial earnings are exempt (Schedule 2 line 4 box 1 with no other such income). */
+  form4361Approved?: boolean;
+  /** Form 4029 approved (member of a recognized religious sect): no self-employment tax; Schedule 2 line 4 box 2. */
+  form4029Approved?: boolean;
+  /** Part II farm optional method chosen, with gross farm income (Schedule F line 9; K-1 (Form 1065) box 14 code B). */
+  useFarmOptionalMethod?: boolean;
+  grossFarmIncome?: number;
+  /** Part II nonfarm optional method chosen. */
+  useNonfarmOptionalMethod?: boolean;
+  /** Net earnings from self-employment were $400 or more in 2 of the 3 years before this one. */
+  regularlySelfEmployedInPriorYears?: boolean;
+  /** Years the nonfarm optional method was used before (at most 5 in all). */
+  nonfarmOptionalMethodYearsUsedBefore?: number;
+  /** Gross nonfarm income from partnerships (Schedule K-1 (Form 1065) box 14 code C); Schedule C line 7 is added. */
+  partnershipGrossNonfarmIncome?: number;
+}
+
+/** Why a business's net profit is not net earnings from self-employment (Schedule SE and Schedule 2 line 4 box 1 or 3). */
+export type SelfEmploymentTaxExemption =
+  | 'notary_public' | 'minister_form_4361' | 'foreign_social_security_agreement' | 'community_income_of_other_spouse';
 
 /** Facts for Form 1040 line 1h, excess elective deferrals, beyond W-2 box 12 (WP-F7). */
 export interface ElectiveDeferralFacts {
@@ -775,6 +810,8 @@ export interface ScheduleCBusiness {
   homeOfficeForm8829?: number;
   /** Line 32b: some investment is not at risk (Form 6198). */
   notAtRisk?: boolean;
+  /** The net profit is not subject to self-employment tax, and why (Schedule SE instructions; WP-F7). */
+  selfEmploymentTaxExemption?: SelfEmploymentTaxExemption;
 }
 
 /**
@@ -1401,6 +1438,8 @@ export interface OtherTaxesCalculation extends CalculationResult {
   form8959Line24?: number;
   /** Schedule SE lines by number for each person who has one (WP-F6). */
   scheduleSE?: Partial<Record<PersonRole, Record<string, number>>>;
+  /** Schedule SE for each person with the Schedule 2 line 4 boxes (src/schedule-se.ts; WP-F7). */
+  scheduleSEBy?: Partial<Record<PersonRole, import('./schedule-se.js').ScheduleSEPersonResult>>;
   /** Form 4137 lines 6-13 (the taxpayer's unreported tips). */
   form4137?: Record<string, number>;
   /** Form 4137 for each person (lines 4 and 6-13); `form4137` is the taxpayer's. */
@@ -1746,6 +1785,8 @@ export interface W2Summary {
   socialSecurityTips: Record<PersonRole, number>;
   /** Box 14 railroad amounts (Form 8959 line 14: RRTA compensation and tips). */
   rrtaCompensation: number;
+  /** Box 14 RRTA compensation for each person: Schedule SE line 8a, Form 4137 line 8 and Form 8919 line 8 (WP-F7). */
+  rrtaCompensationBy: Record<PersonRole, number>;
   rrtaTier1Tax: number;
   rrtaMedicareTax: number;
   rrtaAdditionalMedicareWithheld: number;

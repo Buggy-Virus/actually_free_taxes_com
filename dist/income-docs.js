@@ -95,6 +95,7 @@ export function summarizeW2s(w2s, ownerOf) {
         retirementPlan: { taxpayer: false, spouse: false },
         socialSecurityTips: byPerson(),
         rrtaCompensation: 0,
+        rrtaCompensationBy: byPerson(),
         rrtaTier1Tax: 0,
         rrtaMedicareTax: 0,
         rrtaAdditionalMedicareWithheld: 0,
@@ -136,8 +137,10 @@ export function summarizeW2s(w2s, ownerOf) {
         });
         (w.box14Items || []).forEach(item => {
             const amt = pos(item.amount);
-            if (item.kind === 'rrta_compensation')
+            if (item.kind === 'rrta_compensation') {
                 s.rrtaCompensation += amt;
+                s.rrtaCompensationBy[who] += amt;
+            }
             else if (item.kind === 'rrta_tier1')
                 s.rrtaTier1Tax += amt;
             else if (item.kind === 'rrta_medicare')
