@@ -39,6 +39,7 @@ const CHECKS: [keyof DependentPerson, string][] = [
   ['claimedByOtherUnderTieBreaker', 'I let another person who can also claim this child take the child'],
   ['otherPersonClaims', 'That other person also claims this child'],
   ['multipleSupportAgreement', 'Claiming under a multiple support agreement (Form 2120)'],
+  ['presumedKidnappedChild', "Kidnapped: law enforcement presumes a non-family member took your child, who lived with you over half the year before (or, the year of return, after)"],
 ];
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

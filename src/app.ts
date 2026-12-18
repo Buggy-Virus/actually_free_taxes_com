@@ -189,6 +189,7 @@ function normalizeDependentList(raw: any[]): DependentPerson[] {
     livedInUnitedStates: boolOrUndef(p.livedInUnitedStates),
     fullTimeStudent: boolOrUndef(p.fullTimeStudent),
     permanentlyDisabled: boolOrUndef(p.permanentlyDisabled),
+    presumedKidnappedChild: boolOrUndef(p.presumedKidnappedChild),
     incapableOfSelfCare: boolOrUndef(p.incapableOfSelfCare),
     idType: ID_TYPE_VALUES.includes(p.idType) ? p.idType : undefined,
     citizenship: ['us', 'canada_mexico_resident', 'other'].includes(p.citizenship) ? p.citizenship : undefined,

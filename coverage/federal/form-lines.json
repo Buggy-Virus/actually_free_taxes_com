@@ -12,12 +12,14 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen is reported by checkFilingStatus (FED.cross_cutting.filing_status_tests), whose remaining gap is the kidnapped-child exception.",
+      "gap": "Federal status rules are implemented, with QSS mapped per FED.cross_cutting.qss_mapping (state returns are WP-S0) and the status tests in FED.cross_cutting.filing_status_tests, including the kidnapped-child exception. Open: that entry's remaining piece, IRC 152(f)(6)(C) for a kidnapped child who was a qualifying relative.",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, Filing Status: Single, MFJ, MFS, HOH (Tests 1 and 2, considered unmarried), QSS (spouse died in 2023 or 2024, child or stepchild who lived in the home all year, more than half the cost of the home)."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
+      },
+      "testAnchor": "FED.2025.qss_kidnapped_child",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.nra_spouse_election",

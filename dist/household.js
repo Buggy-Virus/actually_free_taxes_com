@@ -141,6 +141,12 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
             (!!filerDob && dob.iso > filerDob.iso) || (!!spouseDob && dob.iso > spouseDob.iso);
         const months = Math.max(0, Math.min(12, Number(p.monthsLivedWithYou) || 0));
         const residesHalf = months > 6; // "more than half of the year"
+        // Kidnapped child (IRC 152(f)(6); Pub. 501 2024 and 2025, Kidnapped child): a child of yours presumed by law
+        // enforcement to have been kidnapped by someone outside your family or the child's, who lived with you more than
+        // half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency, the child
+        // tax credit, HOH, QSS and the EIC (not Form 2441), through the year the child would turn 18.
+        const kidnappedChild = !!p.presumedKidnappedChild && ['son_daughter', 'stepchild', 'foster_child'].includes(p.relationship) && (age === null || age <= 18);
+        const residencyTestMet = residesHalf || kidnappedChild;
         const received = p.form8332Release === 'received';
         const given = p.form8332Release === 'given';
         // A noncustodial parent with a release takes the dependency and the child tax credits under the divorced-parents
@@ -154,9 +160,9 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
         const supportQc = !p.providedOverHalfOwnSupport;
         // Qualifying child for the dependency, CTC and ODC. A noncustodial parent with a Form 8332 release may treat the
         // child as a qualifying child for these only; a custodial parent who released the claim may not.
-        const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;
+        const dependencyQc = baseQc && supportQc && (residencyTestMet || received) && !given && !tieLost;
         // Qualifying child for HOH and Form 2441: the custodial parent keeps these even after a release.
-        const householdQc = baseQc && supportQc && residesHalf && !received && !tieLost;
+        const householdQc = baseQc && supportQc && residencyTestMet && !received && !tieLost;
         const relQr = QUALIFYING_RELATIVE_RELATIONSHIPS.includes(p.relationship) || (HOUSEHOLD_ONLY_RELATIONSHIPS.includes(p.relationship) && months === 12);
         const incomeOk = f.ignoreGrossIncome || (Number(p.grossIncome) || 0) < grossLimit;
         // Support test: over half from you, a Form 8332 release, or a multiple support agreement (Form 2120), which is
@@ -166,7 +172,7 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
             incomeOk && (!!p.youProvidedOverHalfSupport || received || msa);
         const citizenshipOk = (p.citizenship || 'us') !== 'other';
         const dependent = (dependencyQc || qualifyingRelative) && citizenshipOk && jointOk && (f.ignoreFilerClaimable || !filerClaimable);
-        return { age, months, residesHalf, received, given, tieLost, tieReason, msa, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
+        return { age, months, residesHalf, kidnappedChild, residencyTestMet, received, given, tieLost, tieReason, msa, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
             younger, relQc, ageQc, supportQc, relQr, incomeOk };
     };
     const strict = { ignoreGrossIncome: false, ignoreJointReturn: false, ignoreFilerClaimable: false };
@@ -210,7 +216,7 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
                         qc.push(r.younger
                             ? 'age (under 19 at year end, or under 24 and a full-time student, unless permanently and totally disabled)'
                             : 'must be younger than you (or your spouse on a joint return)');
-                    if (!r.residesHalf && !r.received)
+                    if (!r.residencyTestMet && !r.received)
                         qc.push('must live with you more than half the year');
                     if (!r.supportQc)
                         qc.push('provided over half of their own support');
@@ -253,25 +259,27 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
         // A child married at the end of the year is a qualifying child for the EIC only if you can claim the child as a
         // dependent, or could but for the divorced-or-separated-parents rule (IRC 32(c)(3)(B); "Married child").
         const eicMarriedOk = !p.marriedAtYearEnd || r.dependent || r.given;
-        const eicQc = r.baseQc && r.residesHalf && p.livedInUnitedStates !== false && !r.received && !r.tieLost && eicMarriedOk;
-        if (r.baseQc && r.residesHalf && !eicMarriedOk)
+        const eicQc = r.baseQc && r.residencyTestMet && p.livedInUnitedStates !== false && !r.received && !r.tieLost && eicMarriedOk;
+        if (r.baseQc && r.residencyTestMet && !eicMarriedOk)
             n.push('Not an EIC qualifying child: married at the end of the year and not your dependent.');
         const eicSsn = eicQc && id === 'ssn';
         // Form 2441 qualifying person: a qualifying child under 13 you can claim (the custodial parent may treat the
         // child as a qualifying person even after releasing the claim), or a person unable to care for themselves who
         // lived with you more than half the year and whom you can claim or could claim but for the three exceptions.
-        const careChild = r.householdQc && r.age !== null && r.age <= 13 && (r.dependent || r.given);
+        const careChild = r.householdQc && r.residesHalf && r.age !== null && r.age <= 13 && (r.dependent || r.given);
         if (careChild && r.age === 13)
             n.push('Turned 13 during the year: only care expenses before the 13th birthday count (Form 2441).');
         const careOther = !!p.incapableOfSelfCare && r.residesHalf && (r.dependent || x.dependent);
         // HOH Test 2 (person who lived with you more than half the year) and Test 1 (a parent you can claim).
         // Not a qualifying person: a dependent only because they lived with you all year, or only because of a multiple
         // support agreement (Pub. 501 Table 4 footnote 5).
-        const hohTest2 = r.residesHalf && ((r.dependent && !r.received && !msaDependent && !HOUSEHOLD_ONLY_RELATIONSHIPS.includes(p.relationship)) || r.householdQc);
+        const hohTest2 = r.residencyTestMet && ((r.dependent && !r.received && !msaDependent && !HOUSEHOLD_ONLY_RELATIONSHIPS.includes(p.relationship)) || r.householdQc);
         const hohTest1 = p.relationship === 'parent' && r.dependent && !msaDependent && !!(state.household && state.household.paidOverHalfParentHomeCost);
         // QSS: a child or stepchild (not a foster child) who lived in your home all year, whom you can claim or could
         // claim but for the three exceptions.
-        const qss = (p.relationship === 'son_daughter' || p.relationship === 'stepchild') && r.months === 12 && x.dependent;
+        const qss = (p.relationship === 'son_daughter' || p.relationship === 'stepchild') && (r.months === 12 || r.kidnappedChild) && x.dependent;
+        if (r.kidnappedChild)
+            n.push('Kidnapped child: treated as living with you (IRC 152(f)(6)) for the dependency, child tax credit, EIC, head of household and qualifying surviving spouse tests.');
         // Married persons who live apart: your home was the main home of your child, stepchild or foster child for more
         // than half the year, and you can claim the child or could but for the divorced-or-separated-parents rule.
         if (['son_daughter', 'stepchild', 'foster_child'].includes(p.relationship) && r.residesHalf && (r.dependent || r.given))

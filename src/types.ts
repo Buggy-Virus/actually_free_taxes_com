@@ -269,6 +269,10 @@ export interface DependentPerson {
   livedInUnitedStates?: boolean;
   fullTimeStudent?: boolean;
   permanentlyDisabled?: boolean;
+  /** Your child, presumed by law enforcement to have been kidnapped by someone outside your family or the child's, who
+   * lived with you more than half the part of the kidnapping year before the kidnapping (in the year of the child's
+   * return, more than half the part after it), with no determination of death in an earlier year. */
+  presumedKidnappedChild?: boolean;
   /** Physically or mentally unable to care for themselves (Form 2441). */
   incapableOfSelfCare?: boolean;
   idType?: IdType; // default 'ssn'

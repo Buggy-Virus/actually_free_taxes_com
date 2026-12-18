@@ -2086,11 +2086,11 @@
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_hoh_nonresident_alien_spouse",
-      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; a joint return with a spouse who was a nonresident alien during the year only with the choice to be treated as residents; HOH Tests 1 and 2 with the person exclusions (a dependent only by living with you all year, or only by a multiple support agreement), the married-persons-who-live-apart rule and a nonresident alien spouse (considered unmarried without the choice); QSS spouse death year, entitlement to a joint return for the year of death, remarriage, home cost and a child or stepchild who lived there all year; the cost of keeping up a home from Pub. 501 Worksheet 1 when the total and the amount paid are entered (WP-F6b). It does not change the status or the tax. Remaining: the kidnapped-child exception for HOH and QSS is not modeled, and births, deaths, adoptions and temporary absences rely on the months entered for each person.",
+      "gap": "Kidnapped child (IRC 152(f)(6)(A), (B) and (D)) is implemented from a per-child checkbox: the residency test counts as met for the dependency, CTC, EIC, HOH Test 2 and QSS (the all-year test), not Form 2441 or the married-persons-who-live-apart rule, through the year the child would reach 18. Remaining: 152(f)(6)(C), a kidnapped child who was a qualifying relative before the kidnapping stays one (the support and gross income tests are still applied as entered); births, deaths, adoptions and temporary absences rely on the months entered for each person.",
       "verified": {
-        "date": "2026-12-01",
-        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
-        "finding": "Pub. 501 (2025): Married Filing Jointly (Nonresident alien or dual-status alien, choice to be treated as residents), Head of Household (Considered Unmarried tests 1-5; Nonresident alien spouse; Choice to treat spouse as resident; Keeping Up a Home and Worksheet 1, 'If the total amount you paid is more than the amount others paid'; Table 4 and footnotes 1-6), Qualifying Surviving Spouse eligibility rules 1-5 (1: entitled to file a joint return for the year of death). The 2025 Form 1040 instructions, Filing Status, were read 2026-11-24."
+        "date": "2026-12-18",
+        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
       }
     },
     {
@@ -2102,7 +2102,7 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
       "engineFile": "src/household.ts",
-      "engineAnchor": "const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;",
+      "engineAnchor": "const dependencyQc = baseQc && supportQc && (residencyTestMet || received) && !given && !tieLost;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_lower_agi",
       "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",

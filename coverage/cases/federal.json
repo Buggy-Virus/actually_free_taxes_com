@@ -23435,6 +23435,172 @@
         "itemizedCalc.chosenMethod": "itemized",
         "itemizedCalc.totalItemized": 23000
       }
+    },
+    {
+      "id": "FED.2024.hoh_kidnapped_child_residency",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024) (https://www.irs.gov/pub/irs-prior/p501--2024.pdf, read 2026-12-18), Head of Household, Kidnapped child, statements 1-4. IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Single parent, son born 2015 kidnapped in May 2024 after living with the parent January through April (4 months, all of the part of the year before the kidnapping); the parent paid over half the home's cost. Head of household is allowed, the son is a qualifying person and a child tax credit child.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 4,
+              "idType": "ssn",
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.hohQualifyingPerson": true,
+        "dependentsCalc.ctcChildren": 1,
+        "dependentsCalc.eicChildren": 1
+      }
+    },
+    {
+      "id": "FED.2025.qss_kidnapped_child",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025) (https://www.irs.gov/pub/irs-pdf/p501.pdf, read 2026-12-18), Qualifying Surviving Spouse, Kidnapped child, statements 1-4. IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Spouse died in 2023; daughter born 2015 kidnapped in March 2025 after living at home January and February; home cost paid. Qualifying surviving spouse is allowed though the daughter did not live there all year.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "spouseDeathYear": 2023
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2015-09-09",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 2,
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.qssQualifyingChild": true
+      }
+    },
+    {
+      "id": "FED.2026.hoh_kidnapped_child_treatment_ends_after_age_18_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+      "sourceNote": "Pub. 501 (2025) Kidnapped child ('This treatment applies for all years until the earlier of ... the year the child would have reached age 18'; 2026 edition not published, 2025 carried) and IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Son born 2007-03-03 would have reached 18 in 2025, so for 2026 the treatment has ended: with no months lived at home he is not a qualifying person and head of household is not allowed.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2007-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 0,
+              "idType": "ssn",
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false,
+        "dependentsCalc.hohQualifyingPerson": false
+      }
+    },
+    {
+      "id": "FED.2026.hoh_kidnapped_child_still_missing",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
+      "sourceNote": "Pub. 501 (2025) Kidnapped child (2026 edition not published, 2025 carried) and IRC 152(f)(6) (https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm, read 2026-12-18): a child presumed by law enforcement kidnapped by a non-family member, who lived with the taxpayer more than half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency deduction, the child tax credit, surviving spouse and head of household status, and the earned income credit; (D) the treatment ceases with the first taxable year beginning after the calendar year the child would have attained age 18. Son born 2012 kidnapped in 2025 (he lived with the parent over half the part of 2025 before) and still missing all of 2026 (0 months): the treatment applies 'for all taxable years ending during the period that the child is kidnapped', so head of household is allowed and he is a child tax credit child.",
+      "covers": [
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2012-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 0,
+              "idType": "ssn",
+              "presumedKidnappedChild": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.hohQualifyingPerson": true,
+        "dependentsCalc.ctcChildren": 1
+      }
     }
   ]
 }
