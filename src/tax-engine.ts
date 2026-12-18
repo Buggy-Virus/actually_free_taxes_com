@@ -2114,7 +2114,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);
     basicStandardDeduction = Math.min(dependentLine2, regularBasicStandardDeduction);
   }
-  const standardDeductionBase = spouseItemizesSeparately || dualStatusNoStandardDeduction ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
+  const standardDeductionBeforeDisasterLoss = spouseItemizesSeparately || dualStatusNoStandardDeduction ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
+  // Exception 5 (Form 1040 instructions 2024-2026, line 12e): a net qualified disaster loss (Form 4684 line 15) increases
+  // the standard deduction (Schedule A line 16 instructions, Increased Standard Deduction Reporting); when itemizing it
+  // goes on Schedule A line 16 instead. Not available when the standard deduction is zero (spouse itemizes on a
+  // separate return, dual-status alien).
+  const netQualifiedDisasterLoss = r2(Math.max(0, Number(state.itemizedDeductions?.netQualifiedDisasterLoss) || 0));
+  const standardDeductionBase = standardDeductionBeforeDisasterLoss > 0 ? r2(standardDeductionBeforeDisasterLoss + netQualifiedDisasterLoss) : 0;
 
   // Schedule A line 1: medical and dental expenses, with the Medicare premiums deducted from social security benefits
   // (Form SSA-1099; Pub. 915 "Medicare premiums deducted from your benefits").
@@ -2182,7 +2188,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const claimOfRightEligible = ssaTaxedEarlier > 3000;
   const claimOfRightDeduction = claimOfRightEligible && !opts.claimOfRightCredit ? ssaTaxedEarlier : 0;
   const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;
-  const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction);
+  const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss);
   const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
   const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));
   const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
@@ -2481,7 +2487,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
       // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
       // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
-      '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction,
+      '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0,
       '17': totalItemized,
     },
     saltWorksheet,
@@ -2664,10 +2670,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const form6251: Record<string, number> = {};
   form6251['1a'] = r2(chosenDeduction + qbiDeduction + additionalDeductionsTotal - seniorDeduction);
   form6251['1b'] = r2(agi - form6251['1a']);
-  form6251['2a'] = chosenMethod === 'itemized' ? allowableSalt : standardDeductionBase;
+  // Form 6251 instructions (2025), line 2a "Net qualified disaster loss": with the increased standard deduction, line 2a
+  // is zero and line 3 holds the standard deduction before the increase (the loss is not added back).
+  const increasedStandardDeduction = chosenMethod !== 'itemized' && netQualifiedDisasterLoss > 0 && standardDeductionBase > 0;
+  form6251['2a'] = chosenMethod === 'itemized' ? allowableSalt : increasedStandardDeduction ? 0 : standardDeductionBase;
+  form6251['3'] = increasedStandardDeduction ? standardDeductionBeforeDisasterLoss : 0;
   form6251['2b'] = -recoveries.scheduleLine1;
   form6251['2g'] = r2(privateActivityBondInterest);
-  let amtLine4 = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2g']);
+  let amtLine4 = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2g'] + form6251['3']);
   const amtExemptionBase = rules.amt.exemption[effectiveStatus];
   const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
   // Line 4, married filing separately: above the point where the exemption is gone, add 25% (50% from 2026) of the

@@ -4696,6 +4696,7 @@ class TaxApp {
                 case 'input-itemized-gambling-losses': return Number(this.state.itemizedDeductions?.gamblingLosses) || 0;
                 case 'input-itemized-investment-interest': return Number(this.state.itemizedDeductions?.investmentInterest) || 0;
                 case 'input-itemized-casualty': return Number(this.state.itemizedDeductions?.casualtyLoss) || 0;
+                case 'input-net-disaster-loss': return Number(this.state.itemizedDeductions?.netQualifiedDisasterLoss) || 0;
                 case 'input-alimony-received': return Number(this.state.otherIncome?.alimonyReceived) || 0;
                 case 'input-foreign-earned-excl': return Number(this.state.otherIncome?.foreignEarnedIncomeExclusion) || 0;
                 case 'input-puerto-rico-excluded': return Number(this.state.otherIncome?.puertoRicoExcludedIncome) || 0;
@@ -5054,6 +5055,9 @@ class TaxApp {
         </div>
         ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
         }
+        else if (entry.key === 'itemized-casualty') {
+            inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty and theft loss from a federally declared disaster (Form 4684 line 18, Schedule A line 15)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss (Form 4684 line 15): added to the standard deduction, or Schedule A line 16 when itemizing')}</div>`;
+        }
         else if (entry.key === 'cred-ptc-8962') {
             inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit (Form 8962 line 26, Schedule 3 line 9)')}${numBox(entry.inputIds[1], 'Excess advance credit to repay (Form 8962 line 29, Schedule 2 line 1a)')}</div>`;
         }
@@ -5327,6 +5331,7 @@ class TaxApp {
         bindNum('input-itemized-gambling-losses', v => getItemized().gamblingLosses = v);
         bindNum('input-itemized-investment-interest', v => getItemized().investmentInterest = v);
         bindNum('input-itemized-casualty', v => getItemized().casualtyLoss = v);
+        bindNum('input-net-disaster-loss', v => getItemized().netQualifiedDisasterLoss = v);
         // Dynamic 1099 sources
         document.querySelectorAll('[data-src-id]').forEach(el => {
             const id = parseInt(el.dataset.srcId || '', 10);
@@ -5486,8 +5491,10 @@ class TaxApp {
                     this.state.itemizedDeductions.investmentInterest = 0;
                 break;
             case 'itemized-casualty':
-                if (this.state.itemizedDeductions)
+                if (this.state.itemizedDeductions) {
                     this.state.itemizedDeductions.casualtyLoss = 0;
+                    this.state.itemizedDeductions.netQualifiedDisasterLoss = undefined;
+                }
                 break;
             case 'alimony-received':
                 this.state.otherIncome.alimonyReceived = 0;

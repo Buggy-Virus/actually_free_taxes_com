@@ -410,11 +410,11 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'itemized-casualty',
     section: 'itemized',
     title: 'Disaster Casualty Losses',
-    officialTitle: 'Form 4684 • Schedule A Line 15',
-    shortExplanation: 'Losses from a federally declared disaster (excess of $100 / 10% AGI floor).',
+    officialTitle: 'Form 4684 • Schedule A Lines 15 and 16 • Form 1040 Line 12e',
+    shortExplanation: 'Losses from a federally declared disaster (excess of $100 / 10% AGI floor); a net qualified disaster loss also raises the standard deduction.',
     ratingKey: 'itemized-charity',
     size: 'sm',
-    inputIds: ['input-itemized-casualty']
+    inputIds: ['input-itemized-casualty', 'input-net-disaster-loss']
   },
   {
     key: '1099-k',

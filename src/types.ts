@@ -765,6 +765,9 @@ export interface ItemizedDeductionsInput {
   gamblingLosses?: number; // Deductible on Schedule A Line 16 up to W-2G gambling winnings
   investmentInterest?: number; // Form 4952 / Schedule A Line 9 (capped at Net Investment Income)
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
+  /** Form 4684 line 15, net qualified disaster loss: added to the standard deduction (Exception 5, line 12e) or, when
+   * itemizing, to Schedule A line 16 (WP-F7; Form 4684 itself is WP-F8). */
+  netQualifiedDisasterLoss?: number;
   /** Forms 1098 (WP-F4): boxes 1 and 6 add to line 8a, box 10 escrow taxes to line 5b, box 4 is a recovery. */
   form1098s?: Form1098[];
   /** Line 5a: state and local income taxes paid in the year besides W-2 boxes 17 and 19 (estimated payments, a balance
