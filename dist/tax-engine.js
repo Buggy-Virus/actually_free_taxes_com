@@ -1079,6 +1079,8 @@ function computeReturn(state, opts) {
     const unlinkedFormNet = new Map();
     // 1099-NEC box 3: excess golden parachute payments; the 20% excise tax goes on Schedule 2 (line 17k; 13k in 2026).
     let necGoldenParachute = 0;
+    // Form 1099-MISC box 15: income under a nonqualified deferred compensation plan that fails section 409A.
+    let miscNonqualifiedDeferredCompensation = 0;
     // Form 1099-G box 2, and recoveries of other itemized deductions (Form 1098 box 4 refunds of interest are added later).
     let stateRefundsReceived = 0;
     // Form 1098 box 4: refunds of mortgage interest deducted in an earlier year.
@@ -1104,6 +1106,13 @@ function computeReturn(state, opts) {
             line25cSourceWithheld += Math.max(0, Number(s.federalTaxWithheld) || 0);
         if (s.type === '1099-NEC')
             necGoldenParachute += Math.max(0, Number(s.goldenParachutePayments) || 0);
+        // Form 1099-MISC box 14 held the excess golden parachute payments until the 2024 revision (2024 Form 1040
+        // instructions, line 17k: "the tax is 20% of the EPP shown in box 14"); box 15 is NQDC failing section 409A (17h).
+        if (s.type === '1099-MISC') {
+            if (year <= 2024)
+                necGoldenParachute += Math.max(0, Number(s.goldenParachutePayments) || 0);
+            miscNonqualifiedDeferredCompensation += Math.max(0, Number(s.nonqualifiedDeferredCompensation) || 0);
+        }
         const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
         if ((s.type === '1099-NEC' || s.type === '1099-K') && businessIds.has(linkedTo)) {
             linkedReceipts.set(linkedTo, (linkedReceipts.get(linkedTo) || 0) + amt);
@@ -2481,9 +2490,24 @@ function computeReturn(state, opts) {
     const amt = r2(Math.max(0, form6251['9'] - form6251['10']));
     form6251['11'] = amt;
     const amtAllowedDeductions = r2(agi - amti - qbiDeduction);
-    // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3 (line 1z additions + line 2 AMT); the line 1 additions,
-    // such as excess advance premium tax credit repayment, are not modeled (FED.sch2.1z).
-    const form1040Line17 = amt;
+    // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
+    // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
+    // Schedule A (Form 8936) Part I line 4a, Form 4255 columns (l), (n)(1) and (n)(3), and the line 1y items).
+    const scheduleTwoInput = state.dependents?.scheduleTwoOtherTaxes || {};
+    const scheduleTwoAmount = (key) => r2(Math.max(0, Number(scheduleTwoInput[key]) || 0));
+    const scheduleTwo = {
+        '1a': r2(Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0)),
+        '1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),
+        '1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
+        '1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),
+        '1e': scheduleTwoAmount('excessiveElectivePaymentsForm4255'),
+        '1f': scheduleTwoAmount('twentyPercentExcessivePaymentForm4255'),
+        '1y': scheduleTwoAmount('otherAdditionsToTax'),
+    };
+    scheduleTwo['1z'] = r2(['1a', '1b', '1c', '1d', '1e', '1f', '1y'].reduce((t, k) => t + scheduleTwo[k], 0));
+    scheduleTwo['2'] = amt;
+    scheduleTwo['3'] = r2(scheduleTwo['1z'] + scheduleTwo['2']);
+    const form1040Line17 = scheduleTwo['3'];
     const form1040Line18 = Math.round((taxBeforeCredits + form1040Line17) * 100) / 100;
     // 8. Tax Credits. Two amounts from later in the return are figured first because Schedule 8812 Part II-B uses them:
     // Schedule 3 line 11 (excess social security tax) and Form 8959 (Additional Medicare Tax).
@@ -2881,9 +2905,43 @@ function computeReturn(state, opts) {
     // figured) and line 17k (code K, the excise tax itself).
     // The 20% of a 1099-NEC box 3 excess parachute payment joins line 17k.
     const w2ScheduleTwoTaxes = Math.round((w2Summary.uncollectedTax + w2Summary.section409ATax + w2Summary.goldenParachuteExcise + necGoldenParachute * 0.20) * 100) / 100;
-    const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + uncollectedWagesFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
-    // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT is in Part I, on line 17).
-    const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;
+    // Schedule 2 Part II, numbered as on the 2024 and 2025 forms (2026 renumbers the same amounts: 7-10 for 14, 15, 16
+    // and 19, 13a-13z for 17a-17z, 16a-16c for 5-7, 17a for 9, 17c for 13, 18 for 8; the Additional Medicare Tax is split
+    // between 11 and 17b). Line 17h is 20% of W-2 box 12 code Z and of Form 1099-MISC box 15 plus the section
+    // 409A(a)(1)(B)(ii) interest; line 17k is W-2 code K plus 20% of the excess parachute payments on Forms 1099.
+    scheduleTwo['4'] = r2(selfEmploymentTax);
+    scheduleTwo['5'] = r2(unreportedTipsFicaTax);
+    scheduleTwo['6'] = r2(uncollectedWagesFicaTax);
+    scheduleTwo['7'] = r2(scheduleTwo['5'] + scheduleTwo['6']);
+    scheduleTwo['8'] = r2(earlyDistributionPenaltyTax);
+    scheduleTwo['9'] = r2(householdEmploymentTax);
+    scheduleTwo['10'] = year <= 2024 ? scheduleTwoAmount('firstTimeHomebuyerCreditRepayment') : 0;
+    scheduleTwo['11'] = r2(additionalMedicareTax);
+    scheduleTwo['12'] = r2(niit);
+    scheduleTwo['13'] = r2(w2Summary.uncollectedTax);
+    scheduleTwo['14'] = scheduleTwoAmount('residentialLotTimeshareInstallmentInterest');
+    scheduleTwo['15'] = scheduleTwoAmount('largeInstallmentSaleDeferredTaxInterest');
+    scheduleTwo['16'] = scheduleTwoAmount('lowIncomeHousingCreditRecapture');
+    scheduleTwo['17a'] = scheduleTwoAmount('otherCreditsRecapture');
+    scheduleTwo['17b'] = scheduleTwoAmount('federalMortgageSubsidyRecapture');
+    scheduleTwo['17c'] = scheduleTwoAmount('hsaDistributionAdditionalTax');
+    scheduleTwo['17d'] = scheduleTwoAmount('hsaTestingPeriodAdditionalTax');
+    scheduleTwo['17g'] = scheduleTwoAmount('fractionalInterestContributionRecapture');
+    scheduleTwo['17h'] = r2(w2Summary.section409ATax + miscNonqualifiedDeferredCompensation * 0.20 + scheduleTwoAmount('section409AInterest'));
+    scheduleTwo['17i'] = scheduleTwoAmount('section457ADeferredCompensationTax');
+    scheduleTwo['17j'] = scheduleTwoAmount('excessBenefitsTaxSection72m5');
+    scheduleTwo['17k'] = r2(w2Summary.goldenParachuteExcise + necGoldenParachute * 0.20);
+    scheduleTwo['17l'] = scheduleTwoAmount('trustAccumulationDistributionTax');
+    scheduleTwo['17m'] = scheduleTwoAmount('expatriatedCorporationInsiderStockTax');
+    scheduleTwo['17n'] = scheduleTwoAmount('lookBackInterest');
+    scheduleTwo['17z'] = scheduleTwoAmount('anyOtherTaxes');
+    scheduleTwo['18'] = r2(['17a', '17b', '17c', '17d', '17g', '17h', '17i', '17j', '17k', '17l', '17m', '17n', '17z'].reduce((t, k) => t + scheduleTwo[k], 0));
+    scheduleTwo['19'] = scheduleTwoAmount('electivePaymentRecaptureForm4255Line1d');
+    // Line 21: "Add lines 4, 7 through 16, 18, and 19" (2024 and 2025; the 2026 line 21 is the same total).
+    scheduleTwo['21'] = r2(['4', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '19'].reduce((t, k) => t + scheduleTwo[k], 0));
+    // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT and line 1 additions are in Part I, on line 17).
+    const scheduleTwoPartTwoTotal = scheduleTwo['21'];
+    const totalOtherTaxes = r2(scheduleTwo['3'] + scheduleTwo['21']);
     const otherTaxParts = [];
     if (selfEmploymentTax > 0) {
         otherTaxParts.push(`Schedule SE (${formatCurrencyExact(selfEmploymentTax)})`);
@@ -2902,6 +2960,7 @@ function computeReturn(state, opts) {
     }
     const otherTaxesCalc = {
         result: totalOtherTaxes,
+        scheduleTwo,
         selfEmploymentTax,
         halfSelfEmploymentTaxDeduction,
         additionalMedicareTax,

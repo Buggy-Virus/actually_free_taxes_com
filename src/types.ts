@@ -611,7 +611,10 @@ export interface IncomeSource {
   tippedOccupationCode?: string;
   /** Schedule 1-A Part III: qualified overtime included in this 1099-NEC (2026 box 1d) or 1099-MISC (2026 box 14). */
   qualifiedOvertime?: number;
-  goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on): excess golden parachute payments
+  goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on), or 1099-MISC box 14 (2024 and earlier revisions): excess golden parachute payments
+  /** Form 1099-MISC box 15: nonqualified deferred compensation that fails section 409A, included in the amount (Schedule 2
+   * line 17h; 13h from 2026). */
+  nonqualifiedDeferredCompensation?: number;
   // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
   stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
   refundTaxYear?: number; // box 3: the tax year of the refund
@@ -1122,6 +1125,10 @@ export interface Dependents {
   priorYearCareExpenses?: PriorYearCareExpenses;
   /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
   dependentCareBenefitFacts?: DependentCareBenefitFacts;
+  /** Schedule 2 line 1a: excess advance premium tax credit repayment, Form 8962 line 29 (WP-F8 builds Form 8962). */
+  excessAdvancePremiumTaxCreditRepayment?: number;
+  /** Schedule 2 amounts that come from other forms or statements (WP-F7). */
+  scheduleTwoOtherTaxes?: ScheduleTwoOtherTaxesInput;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
@@ -1433,7 +1440,40 @@ export interface ScheduleECalculation extends CalculationResult {
   propertyState: string;
 }
 
+/**
+ * Schedule 2 amounts the taxpayer takes from another form or statement (WP-F7). Keys name the amount; the comments give
+ * the 2024 and 2025 line (2026 line in brackets where the 2026 form renumbers it).
+ */
+export interface ScheduleTwoOtherTaxesInput {
+  newCleanVehicleCreditRepayment?: number; // 1b: Schedule A (Form 8936) Part I line 4a, Part II
+  previouslyOwnedCleanVehicleCreditRepayment?: number; // 1c: Schedule A (Form 8936) Part I line 4a, Part IV
+  netElectivePaymentRecaptureForm4255?: number; // 1d: Form 4255 line 2a column (l)
+  excessiveElectivePaymentsForm4255?: number; // 1e: Form 4255 column (n)(1)
+  twentyPercentExcessivePaymentForm4255?: number; // 1f: Form 4255 column (n)(3)
+  otherAdditionsToTax?: number; // 1y: ARPCR, EPE8933, NEPE8933, EPGEPE, 6418(g)(2)
+  firstTimeHomebuyerCreditRepayment?: number; // 2024 line 10: Form 5405 (reserved from 2025)
+  residentialLotTimeshareInstallmentInterest?: number; // 14 [7]: section 453(l)(3)
+  largeInstallmentSaleDeferredTaxInterest?: number; // 15 [8]: section 453A(c)
+  lowIncomeHousingCreditRecapture?: number; // 16 [9]: Form 8611
+  otherCreditsRecapture?: number; // 17a [13a]
+  federalMortgageSubsidyRecapture?: number; // 17b [13b]: Form 8828
+  hsaDistributionAdditionalTax?: number; // 17c [13c]: Form 8889 line 17b
+  hsaTestingPeriodAdditionalTax?: number; // 17d [13d]: Form 8889 line 21
+  fractionalInterestContributionRecapture?: number; // 17g [13g]
+  section409AInterest?: number; // 17h [13h]: the interest under section 409A(a)(1)(B)(ii)
+  section457ADeferredCompensationTax?: number; // 17i [13i]
+  excessBenefitsTaxSection72m5?: number; // 17j [13j]
+  trustAccumulationDistributionTax?: number; // 17l [13l]: Form 4970
+  expatriatedCorporationInsiderStockTax?: number; // 17m [13m]: section 4985
+  lookBackInterest?: number; // 17n [13n]: Form 8697 or 8866
+  anyOtherTaxes?: number; // 17z [13z]
+  anyOtherTaxesDescription?: string; // 17z: type of tax
+  electivePaymentRecaptureForm4255Line1d?: number; // 19 [10]: Form 4255 line 1d column (l)
+}
+
 export interface OtherTaxesCalculation extends CalculationResult {
+  /** Schedule 2 lines as numbered on the 2024 and 2025 forms (the 2026 form renumbers Part II; WP-O2 prints it). */
+  scheduleTwo?: Record<string, number>;
   selfEmploymentTax: number; // Schedule SE (15.3% on 92.35% of net Schedule C profit)
   halfSelfEmploymentTaxDeduction: number; // Schedule 1 Line 15 (50% of SE tax)
   additionalMedicareTax: number; // Form 8959 (0.9% over $200k/$250k)

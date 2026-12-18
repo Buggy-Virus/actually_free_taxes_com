@@ -21739,6 +21739,654 @@
         "additionalDeductionsCalc.partI.3": 82000,
         "additionalDeductionsCalc.seniorDeduction": 5580
       }
+    },
+    {
+      "id": "FED.2024.schedule_2_part_1_additions_to_tax",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf",
+      "sourceNote": "2024 Schedule 2 Part I (https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf, read 2026-12-18): line 1a excess advance premium tax credit repayment (Form 8962), 1b and 1c clean vehicle credit repayments (Schedule A (Form 8936)), 1d-1f Form 4255 amounts, 1y other additions, line 1z 'Add lines 1a through 1y', line 3 'Add lines 1z and 2. Enter here and on Form 1040 ... line 17'. Instructions: https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf (read 2026-12-18). Single, wages 60,000 (no AMT, line 2 = 0). Entered: line 1a 1,200, line 1c 4,000, line 1e 200, line 1y 50. Line 1z = 5,450; line 3 = Form 1040 line 17 = 5,450.",
+      "covers": [
+        "FED.sch2.1a",
+        "FED.sch2.1b",
+        "FED.sch2.1c",
+        "FED.sch2.1d",
+        "FED.sch2.1e",
+        "FED.sch2.1f",
+        "FED.sch2.1y",
+        "FED.sch2.1z",
+        "FED.sch2.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 1200,
+          "scheduleTwoOtherTaxes": {
+            "previouslyOwnedCleanVehicleCreditRepayment": 4000,
+            "excessiveElectivePaymentsForm4255": 200,
+            "otherAdditionsToTax": 50
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1a": 1200,
+        "otherTaxesCalc.scheduleTwo.1c": 4000,
+        "otherTaxesCalc.scheduleTwo.1e": 200,
+        "otherTaxesCalc.scheduleTwo.1y": 50,
+        "otherTaxesCalc.scheduleTwo.1z": 5450,
+        "otherTaxesCalc.scheduleTwo.2": 0,
+        "otherTaxesCalc.scheduleTwo.3": 5450,
+        "taxLines.line17": 5450
+      }
+    },
+    {
+      "id": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
+      "sourceNote": "2025 Schedule 2 Part I (https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf, read 2026-12-18): line 1a excess advance premium tax credit repayment (Form 8962), 1b and 1c clean vehicle credit repayments (Schedule A (Form 8936)), 1d-1f Form 4255 amounts, 1y other additions, line 1z 'Add lines 1a through 1y', line 3 'Add lines 1z and 2. Enter here and on Form 1040 ... line 17'. Instructions: https://www.irs.gov/pub/irs-pdf/i1040gi.pdf (read 2026-12-18). Single, wages 60,000 (no AMT, line 2 = 0). Entered: line 1a 800, line 1b 7,500, line 1d 300, line 1f 100. Line 1z = 8,700; line 3 = Form 1040 line 17 = 8,700.",
+      "covers": [
+        "FED.sch2.1a",
+        "FED.sch2.1b",
+        "FED.sch2.1c",
+        "FED.sch2.1d",
+        "FED.sch2.1e",
+        "FED.sch2.1f",
+        "FED.sch2.1y",
+        "FED.sch2.1z",
+        "FED.sch2.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 800,
+          "scheduleTwoOtherTaxes": {
+            "newCleanVehicleCreditRepayment": 7500,
+            "netElectivePaymentRecaptureForm4255": 300,
+            "twentyPercentExcessivePaymentForm4255": 100
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1a": 800,
+        "otherTaxesCalc.scheduleTwo.1b": 7500,
+        "otherTaxesCalc.scheduleTwo.1d": 300,
+        "otherTaxesCalc.scheduleTwo.1f": 100,
+        "otherTaxesCalc.scheduleTwo.1z": 8700,
+        "otherTaxesCalc.scheduleTwo.2": 0,
+        "otherTaxesCalc.scheduleTwo.3": 8700,
+        "taxLines.line17": 8700
+      }
+    },
+    {
+      "id": "FED.2026.schedule_2_part_1_additions_to_tax",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "sourceNote": "2026 Schedule 2 Part I (https://www.irs.gov/pub/irs-pdf/f1040s2.pdf, read 2026-12-18): line 1a excess advance premium tax credit repayment (Form 8962), 1b and 1c clean vehicle credit repayments (Schedule A (Form 8936)), 1d-1f Form 4255 amounts, 1y other additions, line 1z 'Add lines 1a through 1y', line 3 'Add lines 1z and 2. Enter here and on Form 1040 ... line 17'. Instructions: https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (read 2026-12-18). Single, wages 60,000 (no AMT, line 2 = 0). Entered: line 1a 600, line 1b 1,000, line 1c 2,000, line 1d 30, line 1e 20, line 1f 10, line 1y 5. Line 1z = 3,665; line 3 = Form 1040 line 17 = 3,665.",
+      "covers": [
+        "FED.sch2.1a",
+        "FED.sch2.1b",
+        "FED.sch2.1c",
+        "FED.sch2.1d",
+        "FED.sch2.1e",
+        "FED.sch2.1f",
+        "FED.sch2.1y",
+        "FED.sch2.1z",
+        "FED.sch2.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 600,
+          "scheduleTwoOtherTaxes": {
+            "newCleanVehicleCreditRepayment": 1000,
+            "previouslyOwnedCleanVehicleCreditRepayment": 2000,
+            "netElectivePaymentRecaptureForm4255": 30,
+            "excessiveElectivePaymentsForm4255": 20,
+            "twentyPercentExcessivePaymentForm4255": 10,
+            "otherAdditionsToTax": 5
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1a": 600,
+        "otherTaxesCalc.scheduleTwo.1b": 1000,
+        "otherTaxesCalc.scheduleTwo.1c": 2000,
+        "otherTaxesCalc.scheduleTwo.1d": 30,
+        "otherTaxesCalc.scheduleTwo.1e": 20,
+        "otherTaxesCalc.scheduleTwo.1f": 10,
+        "otherTaxesCalc.scheduleTwo.1y": 5,
+        "otherTaxesCalc.scheduleTwo.1z": 3665,
+        "otherTaxesCalc.scheduleTwo.2": 0,
+        "otherTaxesCalc.scheduleTwo.3": 3665,
+        "taxLines.line17": 3665
+      }
+    },
+    {
+      "id": "FED.2024.schedule_2_part_2_amounts_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf",
+      "sourceNote": "2024 Schedule 2 Part II (https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf), both read 2026-12-18. Single, wages 60,000, one Form 1099-MISC of 15,000 with box 15 nonqualified deferred compensation 5,000 and box 14 excess golden parachute payment 10,000. Line 17h: 'The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' and the income 'should be shown ... in box 15 of Form 1099-MISC' (https://www.irs.gov/pub/irs-prior/f1099msc--2024.pdf box 15, read 2026-12-18): 20% x 5,000 + 25 interest = 1,025. Line 10 first-time homebuyer credit repayment (Form 5405) 500. Line 17k: 'If you received a Form 1099-MISC, the tax is 20% of the EPP shown in box 14' (2024 instructions): 20% x 10,000 = 2,000. Typed: 14 = 100, 15 = 200, 16 = 300, 17a = 10, 17b = 20, 17c = 100, 17d = 110, 17g = 30, 17i = 40, 17j = 50, 17l = 60, 17m = 70, 17n = 80, 17z = 90, 19 = 400. Line 18 = 3,685. Line 21 'Add lines 4, 7 through 16, 18, and 19' (no SE tax, no other line) = 5,185 = Form 1040 line 23.",
+      "covers": [
+        "FED.sch2.10",
+        "FED.sch2.14",
+        "FED.sch2.15",
+        "FED.sch2.16",
+        "FED.sch2.17a",
+        "FED.sch2.17b",
+        "FED.sch2.17c",
+        "FED.sch2.17d",
+        "FED.sch2.17g",
+        "FED.sch2.17h",
+        "FED.sch2.17i",
+        "FED.sch2.17j",
+        "FED.sch2.17k",
+        "FED.sch2.17l",
+        "FED.sch2.17m",
+        "FED.sch2.17n",
+        "FED.sch2.17z",
+        "FED.sch2.18",
+        "FED.sch2.19",
+        "FED.sch2.21"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Former employer",
+              "amount": 15000,
+              "nonqualifiedDeferredCompensation": 5000,
+              "goldenParachutePayments": 10000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "firstTimeHomebuyerCreditRepayment": 500,
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 200,
+            "lowIncomeHousingCreditRecapture": 300,
+            "electivePaymentRecaptureForm4255Line1d": 400,
+            "otherCreditsRecapture": 10,
+            "federalMortgageSubsidyRecapture": 20,
+            "hsaDistributionAdditionalTax": 100,
+            "hsaTestingPeriodAdditionalTax": 110,
+            "fractionalInterestContributionRecapture": 30,
+            "section409AInterest": 25,
+            "section457ADeferredCompensationTax": 40,
+            "excessBenefitsTaxSection72m5": 50,
+            "trustAccumulationDistributionTax": 60,
+            "expatriatedCorporationInsiderStockTax": 70,
+            "lookBackInterest": 80,
+            "anyOtherTaxes": 90,
+            "anyOtherTaxesDescription": "NPWA"
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.10": 500,
+        "otherTaxesCalc.scheduleTwo.14": 100,
+        "otherTaxesCalc.scheduleTwo.15": 200,
+        "otherTaxesCalc.scheduleTwo.16": 300,
+        "otherTaxesCalc.scheduleTwo.17a": 10,
+        "otherTaxesCalc.scheduleTwo.17b": 20,
+        "otherTaxesCalc.scheduleTwo.17c": 100,
+        "otherTaxesCalc.scheduleTwo.17d": 110,
+        "otherTaxesCalc.scheduleTwo.17g": 30,
+        "otherTaxesCalc.scheduleTwo.17h": 1025,
+        "otherTaxesCalc.scheduleTwo.17i": 40,
+        "otherTaxesCalc.scheduleTwo.17j": 50,
+        "otherTaxesCalc.scheduleTwo.17k": 2000,
+        "otherTaxesCalc.scheduleTwo.17l": 60,
+        "otherTaxesCalc.scheduleTwo.17m": 70,
+        "otherTaxesCalc.scheduleTwo.17n": 80,
+        "otherTaxesCalc.scheduleTwo.17z": 90,
+        "otherTaxesCalc.scheduleTwo.18": 3685,
+        "otherTaxesCalc.scheduleTwo.19": 400,
+        "otherTaxesCalc.scheduleTwo.21": 5185,
+        "taxLines.line23": 5185
+      }
+    },
+    {
+      "id": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
+      "sourceNote": "2025 Schedule 2 Part II (https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf), both read 2026-12-18. Single, wages 60,000, one Form 1099-MISC of 15,000 with box 15 nonqualified deferred compensation 5,000 and box 14 excess golden parachute payment 10,000. Line 17h: 'The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' and the income 'should be shown ... in box 15 of Form 1099-MISC' (https://www.irs.gov/pub/irs-prior/f1099msc--2024.pdf box 15, read 2026-12-18): 20% x 5,000 + 25 interest = 1,025. Line 10 is 'Reserved for future use' on the 2025 form, so the 500 typed for the 2024-only homebuyer repayment is ignored. Form 1099-MISC box 14 is 'Reserved for future use' on the 2025 form (https://www.irs.gov/pub/irs-prior/f1099msc--2025.pdf, read 2026-12-18), so the 10,000 there gives no line 17k tax. Typed: 14 = 100, 15 = 200, 16 = 300, 17a = 10, 17b = 20, 17c = 100, 17d = 110, 17g = 30, 17i = 40, 17j = 50, 17l = 60, 17m = 70, 17n = 80, 17z = 90, 19 = 400. Line 18 = 1,685. Line 21 'Add lines 4, 7 through 16, 18, and 19' (no SE tax, no other line) = 2,685 = Form 1040 line 23.",
+      "covers": [
+        "FED.sch2.10",
+        "FED.sch2.14",
+        "FED.sch2.15",
+        "FED.sch2.16",
+        "FED.sch2.17a",
+        "FED.sch2.17b",
+        "FED.sch2.17c",
+        "FED.sch2.17d",
+        "FED.sch2.17g",
+        "FED.sch2.17h",
+        "FED.sch2.17i",
+        "FED.sch2.17j",
+        "FED.sch2.17k",
+        "FED.sch2.17l",
+        "FED.sch2.17m",
+        "FED.sch2.17n",
+        "FED.sch2.17z",
+        "FED.sch2.18",
+        "FED.sch2.19",
+        "FED.sch2.21"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Former employer",
+              "amount": 15000,
+              "nonqualifiedDeferredCompensation": 5000,
+              "goldenParachutePayments": 10000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "firstTimeHomebuyerCreditRepayment": 500,
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 200,
+            "lowIncomeHousingCreditRecapture": 300,
+            "electivePaymentRecaptureForm4255Line1d": 400,
+            "otherCreditsRecapture": 10,
+            "federalMortgageSubsidyRecapture": 20,
+            "hsaDistributionAdditionalTax": 100,
+            "hsaTestingPeriodAdditionalTax": 110,
+            "fractionalInterestContributionRecapture": 30,
+            "section409AInterest": 25,
+            "section457ADeferredCompensationTax": 40,
+            "excessBenefitsTaxSection72m5": 50,
+            "trustAccumulationDistributionTax": 60,
+            "expatriatedCorporationInsiderStockTax": 70,
+            "lookBackInterest": 80,
+            "anyOtherTaxes": 90,
+            "anyOtherTaxesDescription": "NPWA"
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.10": 0,
+        "otherTaxesCalc.scheduleTwo.14": 100,
+        "otherTaxesCalc.scheduleTwo.15": 200,
+        "otherTaxesCalc.scheduleTwo.16": 300,
+        "otherTaxesCalc.scheduleTwo.17a": 10,
+        "otherTaxesCalc.scheduleTwo.17b": 20,
+        "otherTaxesCalc.scheduleTwo.17c": 100,
+        "otherTaxesCalc.scheduleTwo.17d": 110,
+        "otherTaxesCalc.scheduleTwo.17g": 30,
+        "otherTaxesCalc.scheduleTwo.17h": 1025,
+        "otherTaxesCalc.scheduleTwo.17i": 40,
+        "otherTaxesCalc.scheduleTwo.17j": 50,
+        "otherTaxesCalc.scheduleTwo.17k": 0,
+        "otherTaxesCalc.scheduleTwo.17l": 60,
+        "otherTaxesCalc.scheduleTwo.17m": 70,
+        "otherTaxesCalc.scheduleTwo.17n": 80,
+        "otherTaxesCalc.scheduleTwo.17z": 90,
+        "otherTaxesCalc.scheduleTwo.18": 1685,
+        "otherTaxesCalc.scheduleTwo.19": 400,
+        "otherTaxesCalc.scheduleTwo.21": 2685,
+        "taxLines.line23": 2685
+      }
+    },
+    {
+      "id": "FED.2026.schedule_2_part_2_amounts_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "sourceNote": "2026 Schedule 2 Part II (https://www.irs.gov/pub/irs-pdf/f1040s2.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), both read 2026-12-18. Single, wages 60,000, one Form 1099-MISC of 15,000 with box 15 nonqualified deferred compensation 5,000 and box 14 excess golden parachute payment 10,000. Line 17h: 'The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' and the income 'should be shown ... in box 15 of Form 1099-MISC' (https://www.irs.gov/pub/irs-prior/f1099msc--2024.pdf box 15, read 2026-12-18): 20% x 5,000 + 25 interest = 1,025. The 2026 form renumbers Part II (lines 7, 8, 9, 10 for 14, 15, 16, 19; 13a-13z for 17a-17z; line 14 total of 13a-13z); the amounts and the line 21 total are the same, and the result keeps the 2025 numbers. No line 10 homebuyer repayment, and 2026 Form 1099-MISC box 14 is overtime compensation (https://www.irs.gov/pub/irs-pdf/f1099msc.pdf, read 2026-12-18), so no line 13k tax from it. Typed: 14 = 100, 15 = 200, 16 = 300, 17a = 10, 17b = 20, 17c = 100, 17d = 110, 17g = 30, 17i = 40, 17j = 50, 17l = 60, 17m = 70, 17n = 80, 17z = 90, 19 = 400. Line 18 = 1,685. Line 21 'Add lines 4, 7 through 16, 18, and 19' (no SE tax, no other line) = 2,685 = Form 1040 line 23.",
+      "covers": [
+        "FED.sch2.10",
+        "FED.sch2.14",
+        "FED.sch2.15",
+        "FED.sch2.16",
+        "FED.sch2.17a",
+        "FED.sch2.17b",
+        "FED.sch2.17c",
+        "FED.sch2.17d",
+        "FED.sch2.17g",
+        "FED.sch2.17h",
+        "FED.sch2.17i",
+        "FED.sch2.17j",
+        "FED.sch2.17k",
+        "FED.sch2.17l",
+        "FED.sch2.17m",
+        "FED.sch2.17n",
+        "FED.sch2.17z",
+        "FED.sch2.18",
+        "FED.sch2.19",
+        "FED.sch2.21"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Former employer",
+              "amount": 15000,
+              "nonqualifiedDeferredCompensation": 5000,
+              "goldenParachutePayments": 10000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "firstTimeHomebuyerCreditRepayment": 500,
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 200,
+            "lowIncomeHousingCreditRecapture": 300,
+            "electivePaymentRecaptureForm4255Line1d": 400,
+            "otherCreditsRecapture": 10,
+            "federalMortgageSubsidyRecapture": 20,
+            "hsaDistributionAdditionalTax": 100,
+            "hsaTestingPeriodAdditionalTax": 110,
+            "fractionalInterestContributionRecapture": 30,
+            "section409AInterest": 25,
+            "section457ADeferredCompensationTax": 40,
+            "excessBenefitsTaxSection72m5": 50,
+            "trustAccumulationDistributionTax": 60,
+            "expatriatedCorporationInsiderStockTax": 70,
+            "lookBackInterest": 80,
+            "anyOtherTaxes": 90,
+            "anyOtherTaxesDescription": "NPWA"
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.10": 0,
+        "otherTaxesCalc.scheduleTwo.14": 100,
+        "otherTaxesCalc.scheduleTwo.15": 200,
+        "otherTaxesCalc.scheduleTwo.16": 300,
+        "otherTaxesCalc.scheduleTwo.17a": 10,
+        "otherTaxesCalc.scheduleTwo.17b": 20,
+        "otherTaxesCalc.scheduleTwo.17c": 100,
+        "otherTaxesCalc.scheduleTwo.17d": 110,
+        "otherTaxesCalc.scheduleTwo.17g": 30,
+        "otherTaxesCalc.scheduleTwo.17h": 1025,
+        "otherTaxesCalc.scheduleTwo.17i": 40,
+        "otherTaxesCalc.scheduleTwo.17j": 50,
+        "otherTaxesCalc.scheduleTwo.17k": 0,
+        "otherTaxesCalc.scheduleTwo.17l": 60,
+        "otherTaxesCalc.scheduleTwo.17m": 70,
+        "otherTaxesCalc.scheduleTwo.17n": 80,
+        "otherTaxesCalc.scheduleTwo.17z": 90,
+        "otherTaxesCalc.scheduleTwo.18": 1685,
+        "otherTaxesCalc.scheduleTwo.19": 400,
+        "otherTaxesCalc.scheduleTwo.21": 2685,
+        "taxLines.line23": 2685
+      }
+    },
+    {
+      "id": "FED.2024.schedule_2_line_7_tips_and_form_8919",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf",
+      "sourceNote": "2024 Schedule 2 (read 2026-12-18): line 5 Form 4137, line 6 Form 8919, line 7 'Total additional social security and Medicare tax. Add lines 5 and 6' (2026: lines 16a, 16b, 16c). Forms 4137 and 8919 (read 2026-12-18): 6.2% social security and 1.45% Medicare. Single, W-2 wages 40,000, unreported tips 1,000: Form 4137 line 13 = 62 + 14.50 = 76.50. Form 8919 wages 10,000 (reason G): line 13 = 620 + 145 = 765. Line 7 = 841.50.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.sch2.6",
+        "FED.sch2.7"
+      ],
+      "rounding": "cent",
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 1000,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.5": 76.5,
+        "otherTaxesCalc.scheduleTwo.6": 765,
+        "otherTaxesCalc.scheduleTwo.7": 841.5
+      }
+    },
+    {
+      "id": "FED.2025.schedule_2_line_7_tips_and_form_8919",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
+      "sourceNote": "2025 Schedule 2 (read 2026-12-18): line 5 Form 4137, line 6 Form 8919, line 7 'Total additional social security and Medicare tax. Add lines 5 and 6' (2026: lines 16a, 16b, 16c). Forms 4137 and 8919 (read 2026-12-18): 6.2% social security and 1.45% Medicare. Single, W-2 wages 40,000, unreported tips 1,000: Form 4137 line 13 = 62 + 14.50 = 76.50. Form 8919 wages 10,000 (reason G): line 13 = 620 + 145 = 765. Line 7 = 841.50.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.sch2.6",
+        "FED.sch2.7"
+      ],
+      "rounding": "cent",
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 1000,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.5": 76.5,
+        "otherTaxesCalc.scheduleTwo.6": 765,
+        "otherTaxesCalc.scheduleTwo.7": 841.5
+      }
+    },
+    {
+      "id": "FED.2026.schedule_2_line_7_tips_and_form_8919",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "sourceNote": "2026 Schedule 2 (read 2026-12-18): line 5 Form 4137, line 6 Form 8919, line 7 'Total additional social security and Medicare tax. Add lines 5 and 6' (2026: lines 16a, 16b, 16c). Forms 4137 and 8919 (read 2026-12-18): 6.2% social security and 1.45% Medicare. Single, W-2 wages 40,000, unreported tips 1,000: Form 4137 line 13 = 62 + 14.50 = 76.50. Form 8919 wages 10,000 (reason G): line 13 = 620 + 145 = 765. Line 7 = 841.50.",
+      "covers": [
+        "FED.sch2.5",
+        "FED.sch2.6",
+        "FED.sch2.7"
+      ],
+      "rounding": "cent",
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 1000,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.5": 76.5,
+        "otherTaxesCalc.scheduleTwo.6": 765,
+        "otherTaxesCalc.scheduleTwo.7": 841.5
+      }
+    },
+    {
+      "id": "FED.2024.form8959_line3_form8919_wages",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8959--2024.pdf",
+      "sourceNote": "2024 Form 8959 (https://www.irs.gov/pub/irs-prior/f8959--2024.pdf, read 2026-12-18): line 1 W-2 box 5, line 3 'Wages from Form 8919, line 6', line 4 adds lines 1-3, line 5 $200,000 single, line 6 = 4 - 5, line 7 = 0.9% of line 6. Single, W-2 box 1 and box 5 195,000 (box 3 100,000), Form 8919 wages 10,000 (reason G). Line 4 = 205,000; line 6 = 5,000; line 7 = 45 = line 18 = Schedule 2 line 11.",
+      "covers": [
+        "FED.sch2.11",
+        "FED.f8959.tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 195000,
+            "box3": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 205000,
+        "otherTaxesCalc.additionalMedicareTax": 45,
+        "otherTaxesCalc.scheduleTwo.11": 45
+      }
+    },
+    {
+      "id": "FED.2025.form8959_line3_form8919_wages",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8959--2025.pdf",
+      "sourceNote": "2025 Form 8959 (https://www.irs.gov/pub/irs-prior/f8959--2025.pdf, read 2026-12-18): line 1 W-2 box 5, line 3 'Wages from Form 8919, line 6', line 4 adds lines 1-3, line 5 $200,000 single, line 6 = 4 - 5, line 7 = 0.9% of line 6. Single, W-2 box 1 and box 5 195,000 (box 3 100,000), Form 8919 wages 10,000 (reason G). Line 4 = 205,000; line 6 = 5,000; line 7 = 45 = line 18 = Schedule 2 line 11.",
+      "covers": [
+        "FED.sch2.11",
+        "FED.f8959.tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 195000,
+            "box3": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 205000,
+        "otherTaxesCalc.additionalMedicareTax": 45,
+        "otherTaxesCalc.scheduleTwo.11": 45
+      }
+    },
+    {
+      "id": "FED.2026.form8959_line3_form8919_wages",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+      "sourceNote": "2026 Form 8959 (https://www.irs.gov/pub/irs-pdf/f8959.pdf, read 2026-12-18): line 1 W-2 box 5, line 3 'Wages from Form 8919, line 6', line 4 adds lines 1-3, line 5 $200,000 single, line 6 = 4 - 5, line 7 = 0.9% of line 6. Single, W-2 box 1 and box 5 195,000 (box 3 100,000), Form 8919 wages 10,000 (reason G). Line 4 = 205,000; line 6 = 5,000; line 7 = 45 = line 18 = Schedule 2 line 11 (2026: wage part reported on line 17b; same total).",
+      "covers": [
+        "FED.sch2.11",
+        "FED.f8959.tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 195000,
+            "box3": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "uncollectedTaxWageFirms": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "firmName": "Firm",
+              "reasonCode": "G",
+              "wages": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 205000,
+        "otherTaxesCalc.additionalMedicareTax": 45,
+        "otherTaxesCalc.scheduleTwo.11": 45
+      }
     }
   ]
 }

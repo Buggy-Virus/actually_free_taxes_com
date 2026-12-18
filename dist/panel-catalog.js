@@ -593,11 +593,11 @@ export const PANEL_CATALOG = [
         key: 'cred-ptc-8962',
         section: 'credits',
         title: 'Premium Tax Credit (ACA)',
-        officialTitle: 'Form 8962 • Schedule 3 Line 9',
+        officialTitle: 'Form 8962 • Schedule 3 Line 9 • Schedule 2 Line 1a',
         shortExplanation: 'Refundable net Health Insurance Marketplace credit from Form 1095-A.',
         ratingKey: 'credits-clean-energy',
         size: 'sm',
-        inputIds: ['input-ptc-credit']
+        inputIds: ['input-ptc-credit', 'input-aptc-repayment']
     },
     {
         key: 'cred-elderly-sched-r',
@@ -618,6 +618,16 @@ export const PANEL_CATALOG = [
         ratingKey: 'credits-child-care',
         size: 'sm',
         inputIds: ['input-household-tax']
+    },
+    {
+        key: 'sched2-other-taxes',
+        section: 'credits',
+        title: 'Other Taxes and Recaptures',
+        officialTitle: 'Schedule 2 Lines 1b-1y, 10, 14-17z and 19',
+        shortExplanation: 'Credit repayments and recaptures, installment-sale interest, HSA additional taxes and other taxes you take from another form.',
+        ratingKey: 'credits-clean-energy',
+        size: 'lg',
+        inputIds: []
     }
 ];
 export function getPanelCatalogEntry(key) {

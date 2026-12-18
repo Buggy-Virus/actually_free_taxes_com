@@ -155,6 +155,8 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 1d; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b: only the "half" of time-and-a-half required by the FLSA.' },
   ],
   '1099-MISC': [
+    { field: 'nonqualifiedDeferredCompensation', label: 'Box 15 Nonqualified deferred compensation (included in the amount above)', kind: 'money', title: 'Income under a plan that fails section 409A: 20% additional tax on Schedule 2 line 17h (13h from 2026).' },
+    { field: 'goldenParachutePayments', label: '2024 form: box 14 Excess golden parachute payments', kind: 'money', title: '20% excise tax on Schedule 2 line 17k. From 2025 the payment is on Form 1099-NEC box 3 instead.' },
     { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 14; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b.' },
   ],
   '1099-K': [
@@ -556,6 +558,34 @@ export const DEPENDENT_CARE_BENEFIT_FACT_FIELDS: DocListField[] = [
   { key: 'forfeitedOrCarriedForward', label: 'Line 14: benefits in W-2 box 10 you forfeited or carried forward to next year', kind: 'money', title: 'Forfeited: not received because you did not have the expense. Do not include amounts you expect to receive later.' },
   { key: 'ownBusinessBenefits', label: 'Lines 12 and 22: benefits from your own sole proprietorship\'s or partnership\'s plan', kind: 'money', title: 'The deductible part (line 24) goes on Schedule C line 14, Schedule E or Schedule F with the business expenses.' },
   { key: 'planMaximumExclusion', label: 'Line 21: your plan\'s own maximum, if lower than $5,000 ($7,500 from 2026; half if married filing separately)', kind: 'money' },
+];
+
+/** Schedule 2 amounts taken from other forms or statements (WP-F7). Labels give the 2024/2025 line, 2026 in brackets. */
+export const SCHEDULE_TWO_OTHER_TAX_FIELDS: DocListField[] = [
+  { key: 'newCleanVehicleCreditRepayment', label: 'Line 1b: new clean vehicle credit repaid (Schedule A (Form 8936) Part I line 4a, Part II)', kind: 'money', title: 'Only when Part II line 8a or 8d and Part I line 4a are checked "Yes".' },
+  { key: 'previouslyOwnedCleanVehicleCreditRepayment', label: 'Line 1c: previously owned clean vehicle credit repaid (Schedule A (Form 8936) Part I line 4a, Part IV)', kind: 'money' },
+  { key: 'netElectivePaymentRecaptureForm4255', label: 'Line 1d: recapture of net elective payment (Form 4255 line 2a column (l))', kind: 'money' },
+  { key: 'excessiveElectivePaymentsForm4255', label: 'Line 1e: excessive payments on gross elective payment (Form 4255 column (n)(1))', kind: 'money' },
+  { key: 'twentyPercentExcessivePaymentForm4255', label: 'Line 1f: 20% excessive payment (Form 4255 column (n)(3))', kind: 'money' },
+  { key: 'otherAdditionsToTax', label: 'Line 1y: other additions to tax (ARPCR, EPE8933, NEPE8933, EPGEPE, 6418(g)(2))', kind: 'money' },
+  { key: 'firstTimeHomebuyerCreditRepayment', label: '2024 only, line 10: first-time homebuyer credit repayment (Form 5405)', kind: 'money' },
+  { key: 'residentialLotTimeshareInstallmentInterest', label: 'Line 14 [2026: 7]: interest on tax on installment income from residential lots and timeshares (section 453(l)(3))', kind: 'money' },
+  { key: 'largeInstallmentSaleDeferredTaxInterest', label: 'Line 15 [2026: 8]: interest on deferred tax, installment sales over $150,000 (section 453A(c))', kind: 'money' },
+  { key: 'lowIncomeHousingCreditRecapture', label: 'Line 16 [2026: 9]: recapture of low-income housing credit (Form 8611)', kind: 'money' },
+  { key: 'otherCreditsRecapture', label: 'Line 17a [13a]: recapture of other credits (3468, NEPE3468, NMCR, ECCFR, 6418(g)(3))', kind: 'money' },
+  { key: 'federalMortgageSubsidyRecapture', label: 'Line 17b [13b]: recapture of federal mortgage subsidy (Form 8828)', kind: 'money' },
+  { key: 'hsaDistributionAdditionalTax', label: 'Line 17c [13c]: additional tax on HSA distributions (Form 8889 line 17b)', kind: 'money' },
+  { key: 'hsaTestingPeriodAdditionalTax', label: 'Line 17d [13d]: additional tax, HSA testing period not met (Form 8889 line 21)', kind: 'money' },
+  { key: 'fractionalInterestContributionRecapture', label: 'Line 17g [13g]: recapture of a deduction for a fractional interest in tangible personal property', kind: 'money' },
+  { key: 'section409AInterest', label: 'Line 17h [13h]: interest under section 409A(a)(1)(B)(ii) (the 20% is figured from W-2 code Z and 1099-MISC box 15)', kind: 'money' },
+  { key: 'section457ADeferredCompensationTax', label: 'Line 17i [13i]: additional tax on section 457A deferred compensation (20% plus interest)', kind: 'money' },
+  { key: 'excessBenefitsTaxSection72m5', label: 'Line 17j [13j]: section 72(m)(5) excess benefits tax', kind: 'money' },
+  { key: 'trustAccumulationDistributionTax', label: 'Line 17l [13l]: tax on accumulation distribution of trusts (Form 4970)', kind: 'money' },
+  { key: 'expatriatedCorporationInsiderStockTax', label: 'Line 17m [13m]: excise tax on insider stock compensation from an expatriated corporation', kind: 'money' },
+  { key: 'lookBackInterest', label: 'Line 17n [13n]: look-back interest (Form 8697 or 8866)', kind: 'money', title: 'Enter interest you owe. Interest due to you is a credit on Schedule 3 line 13z (6m on the 2026 form), not here.' },
+  { key: 'anyOtherTaxes', label: 'Line 17z [13z]: any other taxes (for example PWA7210, PWA8933, NPWA)', kind: 'money' },
+  { key: 'anyOtherTaxesDescription', label: 'Line 17z: type of tax', kind: 'text' },
+  { key: 'electivePaymentRecaptureForm4255Line1d', label: 'Line 19 [2026: 10]: recapture of net elective payment (Form 4255 line 1d column (l))', kind: 'money' },
 ];
 
 /** One person's Schedule SE facts beyond the businesses and K-1s (WP-F7). */

@@ -771,10 +771,10 @@
       "form": "f8959",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8959",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "const combinedMedAndSeWages = r2(form8959Line4 + seTaxableEarnings);",
-      "testAnchor": "FED.2025.form8959_line2_form4137_tips",
-      "gap": "Parts I-III are equivalent to the form (lines in otherTaxesCalc.form8959): line 1 W-2 box 5, line 2 Form 4137 line 6, the self-employment part from Schedule SE line 6, RRTA compensation from W-2 box 14 on its own threshold. Open: line 3 (Form 8919 wages) has no input (WP-F8). For 2026 the wage and RRTA part is reported on Schedule 2 line 17b and the self-employment part on line 11 (2026 draft Form 8959); the total is the same, and the line split is printed in WP-O2.",
+      "testAnchor": "FED.2025.form8959_line3_form8919_wages",
+      "gap": "For 2026 the wage and RRTA part is reported on Schedule 2 line 17b and the self-employment part on line 11 (2026 Form 8959); the total is the same, and the line split is printed in WP-O2.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-dft/i8959--dft.pdf",

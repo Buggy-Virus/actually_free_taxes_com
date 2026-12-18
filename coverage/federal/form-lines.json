@@ -890,10 +890,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const form1040Line17 = amt;",
+      "engineAnchor": "const form1040Line17 = scheduleTwo['3'];",
       "testAnchor": "FED.2025.credits_offset_amt_line_18",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The AMT is now on line 17, before the credits. Still open: the Schedule 2 line 1 additions (excess advance premium tax credit repayment and the rest, FED.sch2.1z) are not modeled, owned by WP-F8 (Form 8962); the AMT itself has the gaps in FED.sch2.2.",
+      "gap": "Line 17 is Schedule 2 line 3 (line 1z additions and the line 2 AMT). Open: the AMT gaps in FED.sch2.2, and Forms 8962 and 8936 behind lines 1a-1c (typed until WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1004,7 +1004,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;",
+      "engineAnchor": "const scheduleTwoPartTwoTotal = scheduleTwo['21'];",
       "gap": "Line 23 is Schedule 2 line 21 (FED.sch2.21), whose open lines are owned by WP-F7 and WP-F8.",
       "verified": {
         "date": "2026-11-22",
@@ -3478,14 +3478,17 @@
       "form": "sch2",
       "line": "1a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Premium tax credit is a typed net amount floored at $0, so excess APTC repayment (with its repayment caps) cannot be entered.",
+      "gap": "Typed Form 8962 line 29 (Premium Tax Credit panel, 'Excess advance credit to repay'). Open: Form 8962 itself, with its repayment limits, is built by WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1a: \"Excess advance premium tax credit repayment (Form 8962)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1a 'the amount you must repay will be shown on Form 8962, line 29. Enter that amount'. Same on all three forms."
+      },
+      "engineAnchor": "'1a': r2(Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0)),",
+      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1b",
@@ -3494,14 +3497,17 @@
       "form": "sch2",
       "line": "1b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "Typed amount from Schedule A (Form 8936) Part I line 4a (Other Taxes and Recaptures panel). Open: Form 8936 and its Schedule A are WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1b: \"Repayment of new clean vehicle credit transferred to a dealer\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1b: when Part II line 8a or 8d and Part I line 4a are 'Yes', enter the amount from Part I line 4a."
+      },
+      "engineAnchor": "'1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),",
+      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1c",
@@ -3510,14 +3516,17 @@
       "form": "sch2",
       "line": "1c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "Typed amount from Schedule A (Form 8936) Part I line 4a for Part IV. Open: Form 8936 and its Schedule A are WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1c: \"Repayment of previously owned clean vehicle credit transferred to a dealer\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1c: when Part IV line 13a or 13c and Part I line 4a are 'Yes', enter the amount from Part I line 4a."
+      },
+      "engineAnchor": "'1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),",
+      "testAnchor": "FED.2024.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1d",
@@ -3526,14 +3535,16 @@
       "form": "sch2",
       "line": "1d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1d: \"Recapture of net EPE from Form 4255\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1d 'Enter any amount of net elective payment election (EPE) recapture from Form 4255, line 2a, column (l)'. Typed amount from Form 4255."
+      },
+      "engineAnchor": "'1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),",
+      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1e",
@@ -3542,14 +3553,16 @@
       "form": "sch2",
       "line": "1e",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1e: \"Excessive payments on gross EPE from Form 4255\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1e: the amount from Form 4255 column (n)(1); typed (the boxes checked are for the printed form)."
+      },
+      "engineAnchor": "'1e': scheduleTwoAmount('excessiveElectivePaymentsForm4255'),",
+      "testAnchor": "FED.2024.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1f",
@@ -3558,14 +3571,16 @@
       "form": "sch2",
       "line": "1f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1f: \"20% EP from Form 4255\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1f: the amount from Form 4255 column (n)(3); typed."
+      },
+      "engineAnchor": "'1f': scheduleTwoAmount('twentyPercentExcessivePaymentForm4255'),",
+      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1y",
@@ -3574,14 +3589,16 @@
       "form": "sch2",
       "line": "1y",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1y: \"Other additions to tax\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1y lists ARPCR (Form 8911), EPE8933, NEPE8933, EPGEPE and 6418(g)(2) amounts, each taken from its form; one typed total."
+      },
+      "engineAnchor": "'1y': scheduleTwoAmount('otherAdditionsToTax'),",
+      "testAnchor": "FED.2024.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.1z",
@@ -3590,14 +3607,16 @@
       "form": "sch2",
       "line": "1z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "None of the line 1 additions are modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 1z: \"Add lines 1a through 1y\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1z 'Add lines 1a through 1y'."
+      },
+      "engineAnchor": "scheduleTwo['1z'] = r2(['1a', '1b', '1c', '1d', '1e', '1f', '1y'].reduce((t, k) => t + scheduleTwo[k], 0));",
+      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.2",
@@ -3625,15 +3644,16 @@
       "form": "sch2",
       "line": "3",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const form1040Line17 = amt;",
-      "gap": "Line 3 (summary.taxLines.line17) holds only line 2, the AMT: none of the line 1 additions are modeled (FED.sch2.1z).",
+      "engineAnchor": "scheduleTwo['3'] = r2(scheduleTwo['1z'] + scheduleTwo['2']);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 3: \"Add lines 1z and 2 (to Form 1040, line 17)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 3 'Add lines 1z and 2. Enter here and on Form 1040, 1040-SR, or 1040-NR, line 17'. The line 1a-1c inputs are typed until WP-F8 (their own entries); line 2 has the gaps in FED.sch2.2."
+      },
+      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.4",
@@ -3697,15 +3717,16 @@
       "form": "sch2",
       "line": "7",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const unreportedTipsFicaTax = r2((form4137By.taxpayer['13'] || 0) + (form4137By.spouse['13'] || 0));",
-      "gap": "Only line 5 exists.",
+      "engineAnchor": "scheduleTwo['7'] = r2(scheduleTwo['5'] + scheduleTwo['6']);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 7: \"Total additional social security and Medicare tax (add lines 5 and 6)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 7 'Add lines 5 and 6' (2026: line 16c adds 16a and 16b)."
+      },
+      "testAnchor": "FED.2025.schedule_2_line_7_tips_and_form_8919",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.8",
@@ -3734,10 +3755,10 @@
       "form": "sch2",
       "line": "9",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
       "engineAnchor": "const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);",
-      "gap": "Typed Schedule H total; no computation of social security, Medicare or FUTA on household wages.",
+      "gap": "Typed Schedule H total (Household Employment Tax panel). Open: Schedule H itself (social security, Medicare and FUTA on household wages) is built by WP-F8.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -3751,14 +3772,18 @@
       "form": "sch2",
       "line": "10",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_applicable",
+      "status": "implemented",
       "tier": "situational",
       "notes": "Line is reserved on the 2025 form.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 10: \"Reserved for future use\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: 2024 line 10 'Repayment of first-time homebuyer credit. Attach Form 5405 if required'; 2025 line 10 'Reserved for future use'."
+      },
+      "engineAnchor": "scheduleTwo['10'] = year <= 2024 ? scheduleTwoAmount('firstTimeHomebuyerCreditRepayment') : 0;",
+      "gap": "Line 10 is 'Reserved for future use' on the 2025 form and not on the 2026 form; on the 2024 form it is the first-time homebuyer credit repayment (Form 5405), a typed amount used only for 2024.",
+      "testAnchor": "FED.2024.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.11",
@@ -3767,15 +3792,17 @@
       "form": "sch2",
       "line": "11",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "const additionalMedicareTax = Math.round((excessMedWages * rules.additionalMedicareRate + form8959Line17) * 100) / 100;",
-      "gap": "Form 8959 (FED.f8959.tax), with Form 4137 tips on line 2 since WP-F6. Open: Form 8919 wages (line 3) have no input (WP-F8). 2026: only the self-employment part (Form 8959 line 18) goes on line 11; the wage and RRTA part moves to line 17b (WP-O2 prints the split).",
+      "gap": "2026: the wage and RRTA part of Form 8959 is reported on line 17b and only the self-employment part on line 11; the total is the same and the printed split is WP-O2.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 11: \"Additional Medicare Tax (Form 8959)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/f8959--2025.pdf",
+        "finding": "Form 8959 2024, 2025 and 2026 (irs-prior/f8959--2024.pdf, --2025.pdf, irs-pdf/f8959.pdf): line 3 'Wages from Form 8919, line 6', $200,000 single, 0.9%; the engine adds Form 8919 line 6 (form8959Line3). Read 2026-12-18."
+      },
+      "testAnchor": "FED.2025.form8959_line3_form8919_wages",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.12",
@@ -3822,14 +3849,16 @@
       "form": "sch2",
       "line": "14",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 14: \"Interest on tax due on installment income from residential lots and timeshares\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 14 'Enter interest on tax due on installment income from the sale of certain residential lots and timeshares under section 453(l)(3)' (2026 line 7). Typed."
+      },
+      "engineAnchor": "scheduleTwo['14'] = scheduleTwoAmount('residentialLotTimeshareInstallmentInterest');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.15",
@@ -3838,14 +3867,16 @@
       "form": "sch2",
       "line": "15",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 15: \"Interest on deferred tax on installment sales over $150,000\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 15 'Enter interest on the deferred tax on gain from certain installment sales with a sales price over $150,000 under section 453A(c)' (2026 line 8). Typed."
+      },
+      "engineAnchor": "scheduleTwo['15'] = scheduleTwoAmount('largeInstallmentSaleDeferredTaxInterest');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.16",
@@ -3854,14 +3885,16 @@
       "form": "sch2",
       "line": "16",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 16: \"Recapture of low-income housing credit (Form 8611)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 16 'Enter the amount from Form 8611, line 14' (2026 line 9). Typed Form 8611 result."
+      },
+      "engineAnchor": "scheduleTwo['16'] = scheduleTwoAmount('lowIncomeHousingCreditRecapture');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17a",
@@ -3870,14 +3903,16 @@
       "form": "sch2",
       "line": "17a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17a: \"Recapture of other credits\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17a lists the Form 4255, Form 3468, 8874, 8882 and 6418(g)(3) recaptures, each from its form (2026 13a). One typed total."
+      },
+      "engineAnchor": "scheduleTwo['17a'] = scheduleTwoAmount('otherCreditsRecapture');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17b",
@@ -3886,14 +3921,16 @@
       "form": "sch2",
       "line": "17b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17b: \"Recapture of federal mortgage subsidy\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17b: recapture tax on a federal mortgage subsidy 'See Form 8828' (2026 13b). Typed Form 8828 result."
+      },
+      "engineAnchor": "scheduleTwo['17b'] = scheduleTwoAmount('federalMortgageSubsidyRecapture');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17c",
@@ -3902,14 +3939,17 @@
       "form": "sch2",
       "line": "17c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "20% additional tax on nonqualified HSA distributions is not modeled.",
+      "gap": "Typed Form 8889 line 17b. Open: Form 8889 Part II is built by WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17c: \"Additional tax on HSA distributions (Form 8889)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17c 'Enter any additional tax on health savings account (HSA) distributions you received from Form 8889, line 17b' (2026 13c)."
+      },
+      "engineAnchor": "scheduleTwo['17c'] = scheduleTwoAmount('hsaDistributionAdditionalTax');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17d",
@@ -3918,14 +3958,17 @@
       "form": "sch2",
       "line": "17d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "Typed Form 8889 line 21. Open: Form 8889 Part III is built by WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17d: \"Additional tax on an HSA because you didn't remain an eligible individual\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17d 'Enter any additional tax for failure to remain an eligible individual during the testing period from Form 8889, line 21' (2026 13d)."
+      },
+      "engineAnchor": "scheduleTwo['17d'] = scheduleTwoAmount('hsaTestingPeriodAdditionalTax');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17e",
@@ -3966,14 +4009,16 @@
       "form": "sch2",
       "line": "17g",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17g: \"Recapture of a charitable contribution deduction (fractional interest)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17g: additional tax on recapture of a charitable contribution deduction relating to a fractional interest in tangible personal property, see Pub. 526 (2026 13g). Typed."
+      },
+      "engineAnchor": "scheduleTwo['17g'] = scheduleTwoAmount('fractionalInterestContributionRecapture');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17h",
@@ -3982,17 +4027,16 @@
       "form": "sch2",
       "line": "17h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "20% of W-2 box 12 code Z is added. The interest under section 409A(a)(1)(B)(ii) is not figured, and amounts from Form 1099-MISC box 15 have no input (WP-F7).",
+      "gap": "The section 409A(a)(1)(B)(ii) interest is typed: it depends on the earlier years in which the compensation was deferred.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions Schedule 2 line 17h: code Z or 1099-MISC box 15; \"The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)\"."
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17h: income 'should be shown in box 12 of Form W-2 with code Z, or in box 15 of Form 1099-MISC. The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)' (2026 13h). Form 1099-MISC 2024, 2025 and 2026 box 15 (irs-prior/f1099msc--2024.pdf, --2025.pdf, irs-pdf/f1099msc.pdf)."
       },
-      "engineAnchor": "s.section409ATax = r2(s.section409AIncome * 0.20);",
-      "engineFile": "src/income-docs.ts",
-      "testAnchor": "FED.2025.w2_box12_golden_parachute_and_409a",
+      "engineAnchor": "scheduleTwo['17h'] = r2(w2Summary.section409ATax + miscNonqualifiedDeferredCompensation * 0.20 + scheduleTwoAmount('section409AInterest'));",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -4002,14 +4046,16 @@
       "form": "sch2",
       "line": "17i",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17i: \"Compensation from a section 457A nonqualified deferred compensation plan\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17i: 20% plus interest under section 457A(c)(2) (2026 13i). Typed."
+      },
+      "engineAnchor": "scheduleTwo['17i'] = scheduleTwoAmount('section457ADeferredCompensationTax');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17j",
@@ -4018,14 +4064,16 @@
       "form": "sch2",
       "line": "17j",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17j: \"Section 72(m)(5) excess benefits tax\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17j 'Enter any section 72(m)(5) excess benefits tax. See Pub. 560' (2026 13j). Typed."
+      },
+      "engineAnchor": "scheduleTwo['17j'] = scheduleTwoAmount('excessBenefitsTaxSection72m5');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17k",
@@ -4034,17 +4082,15 @@
       "form": "sch2",
       "line": "17k",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "W-2 box 12 code K and 20% of Form 1099-NEC box 3 (2025 revision on) are added. For 2024 the excess parachute payment was in Form 1099-MISC box 14, which has no input (WP-F7).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions Schedule 2 line 17k: the 20% tax on an excess parachute payment, shown in W-2 box 12 code K, or 20% of Form 1099-NEC box 3."
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17k: W-2 box 12 code K; 2024: 'If you received a Form 1099-MISC, the tax is 20% of the EPP shown in box 14'; 2025 and 2026: Form 1099-NEC box 3. 2025 Form 1099-MISC box 14 is reserved and 2026 box 14 is overtime, so box 14 is used only for 2024."
       },
-      "engineAnchor": "else if (code === 'K') s.goldenParachuteExcise += amount;",
-      "engineFile": "src/income-docs.ts",
-      "testAnchor": "FED.2025.w2_box12_golden_parachute_and_409a",
+      "engineAnchor": "scheduleTwo['17k'] = r2(w2Summary.goldenParachuteExcise + necGoldenParachute * 0.20);",
+      "testAnchor": "FED.2024.schedule_2_part_2_amounts_from_other_forms",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -4054,14 +4100,16 @@
       "form": "sch2",
       "line": "17l",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17l: \"Tax on accumulation distribution of trusts\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17l: tax on accumulation distribution of trusts, see Form 4970 (2026 13l). Typed."
+      },
+      "engineAnchor": "scheduleTwo['17l'] = scheduleTwoAmount('trustAccumulationDistributionTax');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17m",
@@ -4070,14 +4118,16 @@
       "form": "sch2",
       "line": "17m",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17m: \"Excise tax on insider stock compensation from an expatriated corporation\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17m: excise tax on insider stock compensation from an expatriated corporation, section 4985 (2026 13m). Typed."
+      },
+      "engineAnchor": "scheduleTwo['17m'] = scheduleTwoAmount('expatriatedCorporationInsiderStockTax');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17n",
@@ -4086,14 +4136,16 @@
       "form": "sch2",
       "line": "17n",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17n: \"Look-back interest under section 167(g) or 460(b) (Form 8697 or 8866)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17n: look-back interest under section 167(g) or 460(b), see Form 8697 or 8866 (2026 13n). Typed."
+      },
+      "engineAnchor": "scheduleTwo['17n'] = scheduleTwoAmount('lookBackInterest');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17o",
@@ -4150,14 +4202,17 @@
       "form": "sch2",
       "line": "17z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "No generic other-tax input.",
+      "gap": "Typed total with its description (the PWA penalties from Form 4255 and any tax not reported elsewhere). Open: the Negative Form 8978 Adjustment Worksheet (Form 8978 waits on the owner's rare-forms decision).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17z: \"Any other taxes\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 17z 'report any taxes not reported elsewhere ... List the type and amount of tax', including PWA7210, PWA8933, NPWA and the Form 8978 adjustment worksheet (2026 13z)."
+      },
+      "engineAnchor": "scheduleTwo['17z'] = scheduleTwoAmount('anyOtherTaxes');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.18",
@@ -4166,14 +4221,17 @@
       "form": "sch2",
       "line": "18",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "None of the line 17 taxes are modeled.",
+      "gap": "Adds 17a-17d, 17g-17n and 17z. Open: 17e and 17f (Form 8853), and 17o, 17p, 17q (Form 1040-NR and Form 8621, waiting on the owner's rare-forms decision).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 18: \"Total additional taxes (add lines 17a through 17z)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 18 'Total additional taxes. Add lines 17a through 17z' (2026 line 14 adds 13a-13z)."
+      },
+      "engineAnchor": "scheduleTwo['18'] = r2(['17a', '17b', '17c', '17d', '17g', '17h', '17i', '17j', '17k', '17l', '17m', '17n', '17z'].reduce((t, k) => t + scheduleTwo[k], 0));",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.19",
@@ -4182,14 +4240,16 @@
       "form": "sch2",
       "line": "19",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 19: \"Recapture of net EPE from Form 4255, line 1d\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 19 'Enter the recapture amount of the net EPE claimed on Form 4255, line 1d, column (l), related to the credit from Form 3468, Part IV' (2026 line 10). Typed."
+      },
+      "engineAnchor": "scheduleTwo['19'] = scheduleTwoAmount('electivePaymentRecaptureForm4255Line1d');",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.20",
@@ -4216,14 +4276,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + uncollectedWagesFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;",
-      "gap": "Line 21 adds every Part II line the engine figures: 4 (Schedule SE), 5 (Form 4137), 8 (10% tax on code 1 distributions), 9 (typed Schedule H), 11 (Form 8959), 12 (Form 8960), 13 (W-2 box 12 A, B, M, N), 17h and 17k. It is complete only when they are: open lines are their own entries, mostly with no inputs: 6 (Form 8919), 7, 8 (Form 5329), 9 (Schedule H), 14-16, 17a-17z and 18-20 (WP-F7 and WP-F8).",
+      "engineAnchor": "scheduleTwo['21'] = r2(['4', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '19'].reduce((t, k) => t + scheduleTwo[k], 0));",
+      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are line 5 (Form 4137 line 1 rows and line 5), 8 (Form 5329, WP-F8), 9 (Schedule H, WP-F8), 12 (Form 8960 items), 18 (17c, 17d typed until WP-F8; 17e, 17f Form 8853; 17o-17q owner decision) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
         "finding": "Schedule 2 2024 and 2025 line 21: \"Add lines 4, 7 through 16, 18, and 19\". The 2026 draft (created 4/27/26) renumbers Part II: Section A additional income taxes (4 SE tax, 5 Form 5329, 6 NIIT, 11 Additional Medicare Tax on SE income, 13a-13z, 14, 15 = lines 4-11 and 14), Section B employment and other taxes (16a Form 4137, 16b Form 8919, ... 20), line 21 = lines 15 and 20. The engine sums amounts, not line numbers; the 2026 layout is for WP-O2."
       },
-      "testAnchor": "FED.2025.schedule_se_line_8b_form_4137",
+      "testAnchor": "FED.2025.schedule_2_part_2_amounts_from_other_forms",
       "testFile": "coverage/cases/federal.json"
     },
     {
