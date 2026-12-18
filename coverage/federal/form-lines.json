@@ -4283,7 +4283,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "scheduleTwo['21'] = r2(['4', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '19'].reduce((t, k) => t + scheduleTwo[k], 0));",
-      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are line 5 (Form 4137 line 1 rows and line 5), 8 (Form 5329, WP-F8), 9 (Schedule H, WP-F8), 12 (Form 8960 items), 18 (17c, 17d typed until WP-F8; 17e, 17f Form 8853; 17o-17q owner decision) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
+      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are 8 (Form 5329, WP-F8), 9 (Schedule H, WP-F8), 12 (Form 8960 items, WP-F8), 18 (17c, 17d typed until Form 8889, WP-F8; 17o-17q owner decision; 17z Form 8978 worksheet) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",
