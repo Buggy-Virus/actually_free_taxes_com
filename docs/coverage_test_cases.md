@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 602 | 0 | 138 | 42 | 422 | 220 | 10 |
+| Federal | 625 | 0 | 144 | 42 | 439 | 226 | 10 |
 | States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3247 | 22 | 338 | 449 | 2438 | 507 | 26 |
+| All | 3270 | 22 | 344 | 449 | 2455 | 513 | 26 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 963 | 6 | 112 | 196 | 649 |
-| 2025 | 1662 | 8 | 190 | 208 | 1256 |
-| 2026 | 622 | 8 | 36 | 45 | 533 |
+| 2024 | 969 | 6 | 113 | 196 | 654 |
+| 2025 | 1670 | 8 | 192 | 208 | 1262 |
+| 2026 | 631 | 8 | 39 | 45 | 539 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 602 | 0 | 138 | 42 | 422 | 220 | 10 |
+| Federal | 625 | 0 | 144 | 42 | 439 | 226 | 10 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |
@@ -145,7 +145,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (350)
+## 2. Implemented entries whose only cases are hand calculations (353)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -269,6 +269,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch2.16` | Schedule 2 line 16: Recapture of low-income housing credit (Form 8611) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
 | `FED.sch2.17a` | Schedule 2 line 17a: Recapture of other credits | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
 | `FED.sch2.17b` | Schedule 2 line 17b: Recapture of federal mortgage subsidy | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
+| `FED.sch2.17c` | Schedule 2 line 17c: Additional tax on HSA distributions (Form 8889) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.form8889_part2_taxable_distribution_20_percent`, `FED.2024.form8889_part2_after_age_65_no_additional_tax`, `FED.2026.form8889_part2_spouse_excess_withdrawn` |
 | `FED.sch2.17e` | Schedule 2 line 17e: Additional tax on Archer MSA distributions (Form 8853) | `FED.2025.form8853_part2_archer_msa_both_spouses`, `FED.2026.form8853_archer_and_medicare_advantage` |
 | `FED.sch2.17f` | Schedule 2 line 17f: Additional tax on Medicare Advantage MSA distributions (Form 8853) | `FED.2024.form8853_section_b_medicare_advantage_worksheet`, `FED.2026.form8853_archer_and_medicare_advantage` |
 | `FED.sch2.17g` | Schedule 2 line 17g: Recapture of a charitable contribution deduction (fractional interest) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
@@ -315,6 +316,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f4137.unreported_tips` | Form 4137 social security and Medicare tax on unreported tip income | `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form4137_employer_rows_line5_government_tips`, `FED.2025.form4137_employer_rows_line5_government_tips`, `FED.2026.form4137_employer_rows_line5_government_tips` |
 | `FED.f8919.form` | Form 8919 uncollected SS/Medicare tax on wages (misclassified workers) | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se`, `FED.2025.form8919_line8_rrta_compensation` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
+| `FED.input_docs.1099_sa_5498_sa` | Forms 1099-SA and 5498-SA (HSA/MSA distributions and contributions) | `FED.2025.form8889_part2_taxable_distribution_20_percent`, `FED.2024.form8889_part2_after_age_65_no_additional_tax`, `FED.2026.form8889_part2_spouse_excess_withdrawn` |
+| `FED.input_docs.1095_a` | Form 1095-A health insurance marketplace statement | `FED.2024.form8962_annual_repayment_limited`, `FED.2025.form8962_alaska_family_of_four_part_year`, `FED.2026.form8962_annual_net_credit` |
 | `AL.retirement_income` | Exempt Social Security, defined benefit pensions, government and military retirement; $6,000 age-65 exclusion | `AL.2024.single_69_ira_exempt_pension_ss`, `AL.2025.mfj_spouse_65_retirement_exclusion` |
 | `AK.payroll_contributions` | Alaska employee unemployment insurance contribution | `AK.2025.ui_two_employers_refund_application`, `AK.2024.ui_single_employer_over_maximum`, `AK.2026.ui_two_employers_under_maximum`, `AK.2026.ui_excess_under_five_dollars` |
 | `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest` |
