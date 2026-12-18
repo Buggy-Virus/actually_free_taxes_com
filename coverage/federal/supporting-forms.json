@@ -1033,10 +1033,17 @@
       "form": "f8962",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
-      "status": "passthrough",
-      "engineAnchor": "const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);",
-      "gap": "User types a net refundable PTC. No 1095-A inputs, household income/FPL percentage, applicable figure, SLCSP, monthly allocation or shared policy allocation. 2026: enhanced ARPA/IRA subsidies expired after 2025, so the 400% FPL limit returns.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm8962(input: Form8962Input): Form8962Result | null {",
+      "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); the self-employed health insurance deduction figured together with the credit (Pub. 974 iterative or Rev. Proc. 2014-41 simplified method; the deduction is taken as entered and a note says so); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup).",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
+        "finding": "Form 8962 and instructions 2024 (irs-prior/f8962--2024.pdf, i8962--2024.pdf), 2025 (irs-prior/f8962--2025.pdf, i8962--2025.pdf), the final 2026 form (irs-pdf/f8962.pdf) and the 2026 instructions as a draft of October 20, 2026 (irs-dft/i8962--dft.pdf), all read 2026-12-18; Rev. Proc. 2025-25 section 4.01 (2026 applicable percentage table); P.L. 119-21 sections 71302, 71304 and 71305 (govinfo.gov PLAW-119publ21). Tables 1-1 to 1-3 (poverty lines of the year before), Table 2 (applicable figure, every printed row matches straight lines between the band points rounded to four decimals), Table 5 (2024: 375/750, 950/1,900, 1,575/3,150; 2025: 375/750, 975/1,950, 1,625/3,250). 2026: 400% limit returns (line 6), repayment limit repealed (lines 28-29 reserved, line 27 to Schedule 2 line 1a), lawfully present alien exception below 100% ended, no credit for income-based special enrollment periods."
+      },
+      "engineFile": "src/form8962.ts",
+      "testAnchor": "FED.2025.form8962_part4_allocation_joe_and_alice",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8962.excess_aptc",
@@ -1045,9 +1052,17 @@
       "form": "f8962",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
-      "status": "not_modeled",
-      "gap": "Net PTC input cannot be negative, so filers who received more APTC than allowed owe nothing in the engine. Repayment caps (2024/2025) and their repeal for 2026 under OBBBA are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 27-29: excess advance payments, Table 5 repayment limit by line 5 band (single or any other filing status, none at 400 or more) for 2024 and 2025, married filing separately limited separately; 2026 repays the full excess (line 27 to Schedule 2 line 1a). The excess itself depends on the credit, whose open items are listed under FED.f8962.ptc.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
+        "finding": "Form 8962 and instructions 2024 (irs-prior/f8962--2024.pdf, i8962--2024.pdf), 2025 (irs-prior/f8962--2025.pdf, i8962--2025.pdf), the final 2026 form (irs-pdf/f8962.pdf) and the 2026 instructions as a draft of October 20, 2026 (irs-dft/i8962--dft.pdf), all read 2026-12-18; Rev. Proc. 2025-25 section 4.01 (2026 applicable percentage table); P.L. 119-21 sections 71302, 71304 and 71305 (govinfo.gov PLAW-119publ21). Tables 1-1 to 1-3 (poverty lines of the year before), Table 2 (applicable figure, every printed row matches straight lines between the band points rounded to four decimals), Table 5 (2024: 375/750, 950/1,900, 1,575/3,150; 2025: 375/750, 975/1,950, 1,625/3,250). 2026: 400% limit returns (line 6), repayment limit repealed (lines 28-29 reserved, line 27 to Schedule 2 line 1a), lawfully present alien exception below 100% ended, no credit for income-based special enrollment periods."
+      },
+      "engineAnchor": "const limits = FORM_8962_REPAYMENT_LIMITS[year];",
+      "engineFile": "src/form8962.ts",
+      "testAnchor": "FED.2025.form8962_married_filing_separately_no_exception",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1116.ftc",
@@ -2001,9 +2016,16 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1095-a",
-      "status": "not_modeled",
-      "gap": "No inputs for monthly premiums, SLCSP or APTC (see FED.f8962).",
-      "verified": null
+      "status": "implemented",
+      "gap": "Form 1095-A inputs in the Premium Tax Credit panel: line 1 state, line 2 policy number, the VOID box, Part III columns A, B and C for each month (line 33 is their total), who enrolled the people on it, and the Form 8962 Part IV allocation for the policy.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
+        "finding": "Form 8962 instructions 2024, 2025 and 2026 draft (read 2026-12-18): Form 1095-A Part III lines 21-32 columns A (enrollment premiums), B (applicable SLCSP premium) and C (advance payment), line 33 totals, line 2 policy number, the VOID and CORRECTED boxes."
+      },
+      "engineAnchor": "statements: state.dependents?.marketplaceStatements || [],",
+      "testAnchor": "FED.2025.form8962_alaska_family_of_four_part_year",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1095_b_c",

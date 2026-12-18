@@ -23601,6 +23601,597 @@
         "dependentsCalc.hohQualifyingPerson": true,
         "dependentsCalc.ctcChildren": 1
       }
+    },
+    {
+      "id": "FED.2024.form8962_annual_repayment_limited",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2024.pdf",
+      "sourceNote": "2024 Form 8962 and instructions (read 2026-12-18). Single, family size 1, AGI 40,000 = household income (line 3). Table 1-1 (2023 poverty lines) 14,580: Worksheet 2 40,000 / 14,580 = 2.7434, line 5 = 274. Table 2: 274 -> 0.0496. Line 8a 40,000 x 0.0496 = 1,984. Full year, same premium 500 and SLCSP 600 every month: line 10 Yes, line 11 (a) 6,000, (b) 7,200, (c) 1,984, (d) 5,216, (e) 5,216, (f) 5,400 (450 a month). Line 24 5,216, 25 5,400, 27 184; Table 5 single, at least 200 but less than 300: 950; line 29 184 (Schedule 2 line 1a).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a",
+        "FED.input_docs.1095_a",
+        "FED.sch3.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 500,
+              "secondLowestCostSilverPlanPremiumMonth1": 600,
+              "advancePremiumTaxCreditMonth1": 450,
+              "enrollmentPremiumMonth2": 500,
+              "secondLowestCostSilverPlanPremiumMonth2": 600,
+              "advancePremiumTaxCreditMonth2": 450,
+              "enrollmentPremiumMonth3": 500,
+              "secondLowestCostSilverPlanPremiumMonth3": 600,
+              "advancePremiumTaxCreditMonth3": 450,
+              "enrollmentPremiumMonth4": 500,
+              "secondLowestCostSilverPlanPremiumMonth4": 600,
+              "advancePremiumTaxCreditMonth4": 450,
+              "enrollmentPremiumMonth5": 500,
+              "secondLowestCostSilverPlanPremiumMonth5": 600,
+              "advancePremiumTaxCreditMonth5": 450,
+              "enrollmentPremiumMonth6": 500,
+              "secondLowestCostSilverPlanPremiumMonth6": 600,
+              "advancePremiumTaxCreditMonth6": 450,
+              "enrollmentPremiumMonth7": 500,
+              "secondLowestCostSilverPlanPremiumMonth7": 600,
+              "advancePremiumTaxCreditMonth7": 450,
+              "enrollmentPremiumMonth8": 500,
+              "secondLowestCostSilverPlanPremiumMonth8": 600,
+              "advancePremiumTaxCreditMonth8": 450,
+              "enrollmentPremiumMonth9": 500,
+              "secondLowestCostSilverPlanPremiumMonth9": 600,
+              "advancePremiumTaxCreditMonth9": 450,
+              "enrollmentPremiumMonth10": 500,
+              "secondLowestCostSilverPlanPremiumMonth10": 600,
+              "advancePremiumTaxCreditMonth10": 450,
+              "enrollmentPremiumMonth11": 500,
+              "secondLowestCostSilverPlanPremiumMonth11": 600,
+              "advancePremiumTaxCreditMonth11": 450,
+              "enrollmentPremiumMonth12": 500,
+              "secondLowestCostSilverPlanPremiumMonth12": 600,
+              "advancePremiumTaxCreditMonth12": 450,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 1,
+        "form8962.lines.4": 14580,
+        "form8962.lines.5": 274,
+        "form8962.lines.8a": 1984,
+        "form8962.lines.11e": 5216,
+        "form8962.lines.11f": 5400,
+        "form8962.lines.27": 184,
+        "form8962.lines.28": 950,
+        "form8962.lines.29": 184,
+        "form8962.usedAnnualCalculation": true,
+        "otherTaxesCalc.scheduleTwo.1a": 184,
+        "creditsCalc.schedule3.9": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8962_part4_allocation_joe_and_alice",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
+      "sourceNote": "2025 Form 8962 instructions (read 2026-12-18), Allocation Situation 4, Example 1: Joe's household income 77,672 is 380% of the poverty line for a family of two (Joe and Chris; 77,672 / 20,440 = 3.80), applicable figure 0.0800, contribution 6,214; 80% of the policy (premiums 13,000, SLCSP 12,000, APTC 6,345) is Joe's: SLCSP 9,600, APTC 5,076. The example figures the credit for the year (9,600 - 6,214 = 3,386); the form itself uses lines 12-23 when Part IV is completed ('If you complete Part IV, check No on line 10'), so by hand: 8b = 6,214 / 12 = 518; each month SLCSP 1,000 x 0.80 = 800, premium 1,083.33 x 0.80 = 867, APTC 528.75 x 0.80 = 423; (d) 800 - 518 = 282, (e) 282; line 24 = 12 x 282 = 3,384, line 25 = 12 x 423 = 5,076, line 27 = 1,692; head of household is 'any other filing status' in Table 5, 300-399: 3,250; line 29 = 1,692.",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 77672
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Chris",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth1": 1000,
+              "advancePremiumTaxCreditMonth1": 528.75,
+              "enrollmentPremiumMonth2": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth2": 1000,
+              "advancePremiumTaxCreditMonth2": 528.75,
+              "enrollmentPremiumMonth3": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth3": 1000,
+              "advancePremiumTaxCreditMonth3": 528.75,
+              "enrollmentPremiumMonth4": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth4": 1000,
+              "advancePremiumTaxCreditMonth4": 528.75,
+              "enrollmentPremiumMonth5": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth5": 1000,
+              "advancePremiumTaxCreditMonth5": 528.75,
+              "enrollmentPremiumMonth6": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth6": 1000,
+              "advancePremiumTaxCreditMonth6": 528.75,
+              "enrollmentPremiumMonth7": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth7": 1000,
+              "advancePremiumTaxCreditMonth7": 528.75,
+              "enrollmentPremiumMonth8": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth8": 1000,
+              "advancePremiumTaxCreditMonth8": 528.75,
+              "enrollmentPremiumMonth9": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth9": 1000,
+              "advancePremiumTaxCreditMonth9": 528.75,
+              "enrollmentPremiumMonth10": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth10": 1000,
+              "advancePremiumTaxCreditMonth10": 528.75,
+              "enrollmentPremiumMonth11": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth11": 1000,
+              "advancePremiumTaxCreditMonth11": 528.75,
+              "enrollmentPremiumMonth12": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth12": 1000,
+              "advancePremiumTaxCreditMonth12": 528.75,
+              "policyState": "TX",
+              "allocationSituation": "other_shared_policy",
+              "allocationShareOfPolicy": 0.8,
+              "allocationStartMonth": 1,
+              "allocationStopMonth": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 2,
+        "form8962.lines.3": 77672,
+        "form8962.lines.5": 380,
+        "form8962.lines.8a": 6214,
+        "form8962.lines.8b": 518,
+        "form8962.months.0.secondLowestCostSilverPlanPremium": 800,
+        "form8962.months.0.premiumTaxCreditAllowed": 282,
+        "form8962.lines.24": 3384,
+        "form8962.lines.25": 5076,
+        "form8962.lines.27": 1692,
+        "form8962.lines.28": 3250,
+        "form8962.lines.29": 1692,
+        "form8962.usedAnnualCalculation": false,
+        "otherTaxesCalc.scheduleTwo.1a": 1692
+      }
+    },
+    {
+      "id": "FED.2025.form8962_alaska_family_of_four_part_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
+      "sourceNote": "2025 Form 8962 instructions (read 2026-12-18). Married filing jointly, two dependent children, Alaska: family size 4, Table 1-2 39,000. Line 2a AGI 60,000, line 2b dependents' modified AGI 5,000, line 3 65,000; 65,000 / 39,000 = 1.666, line 5 166, Table 2 0.0064; 8a 65,000 x 0.0064 = 416, 8b 416 / 12 = 34.67 -> 35. Coverage March-December (fewer than 12 months: line 10 No): premium 1,500, SLCSP 1,400, APTC 1,300 a month; (d) 1,400 - 35 = 1,365, (e) 1,365; line 24 13,650, line 25 13,000, line 26 650 (Schedule 3 line 9).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.sch3.9",
+        "FED.input_docs.1095_a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AK",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Chris",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Pat",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "premiumTaxCreditFacts": {
+            "dependentsModifiedAgi": 5000
+          },
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth3": 1500,
+              "secondLowestCostSilverPlanPremiumMonth3": 1400,
+              "advancePremiumTaxCreditMonth3": 1300,
+              "enrollmentPremiumMonth4": 1500,
+              "secondLowestCostSilverPlanPremiumMonth4": 1400,
+              "advancePremiumTaxCreditMonth4": 1300,
+              "enrollmentPremiumMonth5": 1500,
+              "secondLowestCostSilverPlanPremiumMonth5": 1400,
+              "advancePremiumTaxCreditMonth5": 1300,
+              "enrollmentPremiumMonth6": 1500,
+              "secondLowestCostSilverPlanPremiumMonth6": 1400,
+              "advancePremiumTaxCreditMonth6": 1300,
+              "enrollmentPremiumMonth7": 1500,
+              "secondLowestCostSilverPlanPremiumMonth7": 1400,
+              "advancePremiumTaxCreditMonth7": 1300,
+              "enrollmentPremiumMonth8": 1500,
+              "secondLowestCostSilverPlanPremiumMonth8": 1400,
+              "advancePremiumTaxCreditMonth8": 1300,
+              "enrollmentPremiumMonth9": 1500,
+              "secondLowestCostSilverPlanPremiumMonth9": 1400,
+              "advancePremiumTaxCreditMonth9": 1300,
+              "enrollmentPremiumMonth10": 1500,
+              "secondLowestCostSilverPlanPremiumMonth10": 1400,
+              "advancePremiumTaxCreditMonth10": 1300,
+              "enrollmentPremiumMonth11": 1500,
+              "secondLowestCostSilverPlanPremiumMonth11": 1400,
+              "advancePremiumTaxCreditMonth11": 1300,
+              "enrollmentPremiumMonth12": 1500,
+              "secondLowestCostSilverPlanPremiumMonth12": 1400,
+              "advancePremiumTaxCreditMonth12": 1300,
+              "policyState": "AK"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 4,
+        "form8962.lines.3": 65000,
+        "form8962.lines.4": 39000,
+        "form8962.lines.5": 166,
+        "form8962.lines.8b": 35,
+        "form8962.lines.24": 13650,
+        "form8962.lines.25": 13000,
+        "form8962.lines.26": 650,
+        "creditsCalc.schedule3.9": 650,
+        "otherTaxesCalc.scheduleTwo.1a": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8962_married_filing_separately_no_exception",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf",
+      "sourceNote": "2025 Form 8962 instructions (read 2026-12-18), Married filing separately: not an applicable taxpayer without Exception 2; complete lines 1-5, only column (f), line 24 -0-, lines 25 and 27 the advance payments, then line 28. Family size 1, household income 30,000 / 15,060 = 1.992, line 5 199. APTC 300 x 12 = 3,600 (lines 25, 27); Table 5 'any other filing status', less than 200: 750; line 29 750 (Schedule 2 line 1a).",
+      "covers": [
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 700,
+              "secondLowestCostSilverPlanPremiumMonth1": 650,
+              "advancePremiumTaxCreditMonth1": 300,
+              "enrollmentPremiumMonth2": 700,
+              "secondLowestCostSilverPlanPremiumMonth2": 650,
+              "advancePremiumTaxCreditMonth2": 300,
+              "enrollmentPremiumMonth3": 700,
+              "secondLowestCostSilverPlanPremiumMonth3": 650,
+              "advancePremiumTaxCreditMonth3": 300,
+              "enrollmentPremiumMonth4": 700,
+              "secondLowestCostSilverPlanPremiumMonth4": 650,
+              "advancePremiumTaxCreditMonth4": 300,
+              "enrollmentPremiumMonth5": 700,
+              "secondLowestCostSilverPlanPremiumMonth5": 650,
+              "advancePremiumTaxCreditMonth5": 300,
+              "enrollmentPremiumMonth6": 700,
+              "secondLowestCostSilverPlanPremiumMonth6": 650,
+              "advancePremiumTaxCreditMonth6": 300,
+              "enrollmentPremiumMonth7": 700,
+              "secondLowestCostSilverPlanPremiumMonth7": 650,
+              "advancePremiumTaxCreditMonth7": 300,
+              "enrollmentPremiumMonth8": 700,
+              "secondLowestCostSilverPlanPremiumMonth8": 650,
+              "advancePremiumTaxCreditMonth8": 300,
+              "enrollmentPremiumMonth9": 700,
+              "secondLowestCostSilverPlanPremiumMonth9": 650,
+              "advancePremiumTaxCreditMonth9": 300,
+              "enrollmentPremiumMonth10": 700,
+              "secondLowestCostSilverPlanPremiumMonth10": 650,
+              "advancePremiumTaxCreditMonth10": 300,
+              "enrollmentPremiumMonth11": 700,
+              "secondLowestCostSilverPlanPremiumMonth11": 650,
+              "advancePremiumTaxCreditMonth11": 300,
+              "enrollmentPremiumMonth12": 700,
+              "secondLowestCostSilverPlanPremiumMonth12": 650,
+              "advancePremiumTaxCreditMonth12": 300,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.5": 199,
+        "form8962.allowedCredit": false,
+        "form8962.lines.24": 0,
+        "form8962.lines.25": 3600,
+        "form8962.lines.27": 3600,
+        "form8962.lines.28": 750,
+        "form8962.lines.29": 750,
+        "otherTaxesCalc.scheduleTwo.1a": 750,
+        "creditsCalc.schedule3.9": 0
+      }
+    },
+    {
+      "id": "FED.2026.form8962_part4_allocation_joe_and_alice",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i8962--dft.pdf",
+      "sourceNote": "2026 Form 8962 instructions, draft of October 20, 2026 (read 2026-12-18), Allocation Situation 4, Example 1: household income 71,910 is 340% of the poverty line for two (Table 1-1, 2025 poverty lines, 21,150), applicable figure 0.0996, contribution 7,162 (71,910 x 0.0996); Joe's 80% share of SLCSP 12,000 is 9,600. Monthly by hand (Part IV completed): 8b = 7,162 / 12 = 597; SLCSP 800, (d) 203, (e) 203 a month, line 24 2,436; APTC 4,959 / 12 = 413.25 x 0.80 = 330.60 -> 331 a month, line 25 3,972; line 27 1,536 to Schedule 2 line 1a (no repayment limit for 2026, P.L. 119-21 section 71305; lines 28-29 reserved).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 71910
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Chris",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth1": 1000,
+              "advancePremiumTaxCreditMonth1": 413.25,
+              "enrollmentPremiumMonth2": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth2": 1000,
+              "advancePremiumTaxCreditMonth2": 413.25,
+              "enrollmentPremiumMonth3": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth3": 1000,
+              "advancePremiumTaxCreditMonth3": 413.25,
+              "enrollmentPremiumMonth4": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth4": 1000,
+              "advancePremiumTaxCreditMonth4": 413.25,
+              "enrollmentPremiumMonth5": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth5": 1000,
+              "advancePremiumTaxCreditMonth5": 413.25,
+              "enrollmentPremiumMonth6": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth6": 1000,
+              "advancePremiumTaxCreditMonth6": 413.25,
+              "enrollmentPremiumMonth7": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth7": 1000,
+              "advancePremiumTaxCreditMonth7": 413.25,
+              "enrollmentPremiumMonth8": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth8": 1000,
+              "advancePremiumTaxCreditMonth8": 413.25,
+              "enrollmentPremiumMonth9": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth9": 1000,
+              "advancePremiumTaxCreditMonth9": 413.25,
+              "enrollmentPremiumMonth10": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth10": 1000,
+              "advancePremiumTaxCreditMonth10": 413.25,
+              "enrollmentPremiumMonth11": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth11": 1000,
+              "advancePremiumTaxCreditMonth11": 413.25,
+              "enrollmentPremiumMonth12": 1083.33,
+              "secondLowestCostSilverPlanPremiumMonth12": 1000,
+              "advancePremiumTaxCreditMonth12": 413.25,
+              "policyState": "TX",
+              "allocationSituation": "other_shared_policy",
+              "allocationShareOfPolicy": 0.8
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.1": 2,
+        "form8962.lines.4": 21150,
+        "form8962.lines.5": 340,
+        "form8962.lines.8a": 7162,
+        "form8962.lines.8b": 597,
+        "form8962.lines.24": 2436,
+        "form8962.lines.25": 3972,
+        "form8962.lines.27": 1536,
+        "otherTaxesCalc.scheduleTwo.1a": 1536
+      }
+    },
+    {
+      "id": "FED.2026.form8962_over_400_percent_repays_all",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8962--dft.pdf",
+      "sourceNote": "2026 Form 8962 (final form) and draft instructions of October 20, 2026 (read 2026-12-18): Worksheet 2, 70,000 is more than 4 x 15,650 = 62,600, line 5 401; line 6 Yes, not eligible; lines 24 -0-, 25 and 27 the advance payments 200 x 12 = 2,400, to Schedule 2 line 1a in full.",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.f8962.excess_aptc",
+        "FED.sch2.1a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 600,
+              "secondLowestCostSilverPlanPremiumMonth1": 550,
+              "advancePremiumTaxCreditMonth1": 200,
+              "enrollmentPremiumMonth2": 600,
+              "secondLowestCostSilverPlanPremiumMonth2": 550,
+              "advancePremiumTaxCreditMonth2": 200,
+              "enrollmentPremiumMonth3": 600,
+              "secondLowestCostSilverPlanPremiumMonth3": 550,
+              "advancePremiumTaxCreditMonth3": 200,
+              "enrollmentPremiumMonth4": 600,
+              "secondLowestCostSilverPlanPremiumMonth4": 550,
+              "advancePremiumTaxCreditMonth4": 200,
+              "enrollmentPremiumMonth5": 600,
+              "secondLowestCostSilverPlanPremiumMonth5": 550,
+              "advancePremiumTaxCreditMonth5": 200,
+              "enrollmentPremiumMonth6": 600,
+              "secondLowestCostSilverPlanPremiumMonth6": 550,
+              "advancePremiumTaxCreditMonth6": 200,
+              "enrollmentPremiumMonth7": 600,
+              "secondLowestCostSilverPlanPremiumMonth7": 550,
+              "advancePremiumTaxCreditMonth7": 200,
+              "enrollmentPremiumMonth8": 600,
+              "secondLowestCostSilverPlanPremiumMonth8": 550,
+              "advancePremiumTaxCreditMonth8": 200,
+              "enrollmentPremiumMonth9": 600,
+              "secondLowestCostSilverPlanPremiumMonth9": 550,
+              "advancePremiumTaxCreditMonth9": 200,
+              "enrollmentPremiumMonth10": 600,
+              "secondLowestCostSilverPlanPremiumMonth10": 550,
+              "advancePremiumTaxCreditMonth10": 200,
+              "enrollmentPremiumMonth11": 600,
+              "secondLowestCostSilverPlanPremiumMonth11": 550,
+              "advancePremiumTaxCreditMonth11": 200,
+              "enrollmentPremiumMonth12": 600,
+              "secondLowestCostSilverPlanPremiumMonth12": 550,
+              "advancePremiumTaxCreditMonth12": 200,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.5": 401,
+        "form8962.lines.6": 1,
+        "form8962.lines.24": 0,
+        "form8962.lines.25": 2400,
+        "form8962.lines.27": 2400,
+        "otherTaxesCalc.scheduleTwo.1a": 2400
+      }
+    },
+    {
+      "id": "FED.2026.form8962_annual_net_credit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8962--dft.pdf",
+      "sourceNote": "2026 draft Form 8962 instructions of October 20, 2026 (read 2026-12-18) and Rev. Proc. 2025-25 section 4.01: single, 30,000 / 15,650 = 1.916, line 5 191; Table 2 191 -> 0.0617; 8a 30,000 x 0.0617 = 1,851. Full year, premium 400, SLCSP 550, APTC 380: line 11 (a) 4,800, (b) 6,600, (d) 4,749, (e) 4,749, (f) 4,560; line 26 189 (Schedule 3 line 9).",
+      "covers": [
+        "FED.f8962.ptc",
+        "FED.sch3.9",
+        "FED.input_docs.1095_a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 400,
+              "secondLowestCostSilverPlanPremiumMonth1": 550,
+              "advancePremiumTaxCreditMonth1": 380,
+              "enrollmentPremiumMonth2": 400,
+              "secondLowestCostSilverPlanPremiumMonth2": 550,
+              "advancePremiumTaxCreditMonth2": 380,
+              "enrollmentPremiumMonth3": 400,
+              "secondLowestCostSilverPlanPremiumMonth3": 550,
+              "advancePremiumTaxCreditMonth3": 380,
+              "enrollmentPremiumMonth4": 400,
+              "secondLowestCostSilverPlanPremiumMonth4": 550,
+              "advancePremiumTaxCreditMonth4": 380,
+              "enrollmentPremiumMonth5": 400,
+              "secondLowestCostSilverPlanPremiumMonth5": 550,
+              "advancePremiumTaxCreditMonth5": 380,
+              "enrollmentPremiumMonth6": 400,
+              "secondLowestCostSilverPlanPremiumMonth6": 550,
+              "advancePremiumTaxCreditMonth6": 380,
+              "enrollmentPremiumMonth7": 400,
+              "secondLowestCostSilverPlanPremiumMonth7": 550,
+              "advancePremiumTaxCreditMonth7": 380,
+              "enrollmentPremiumMonth8": 400,
+              "secondLowestCostSilverPlanPremiumMonth8": 550,
+              "advancePremiumTaxCreditMonth8": 380,
+              "enrollmentPremiumMonth9": 400,
+              "secondLowestCostSilverPlanPremiumMonth9": 550,
+              "advancePremiumTaxCreditMonth9": 380,
+              "enrollmentPremiumMonth10": 400,
+              "secondLowestCostSilverPlanPremiumMonth10": 550,
+              "advancePremiumTaxCreditMonth10": 380,
+              "enrollmentPremiumMonth11": 400,
+              "secondLowestCostSilverPlanPremiumMonth11": 550,
+              "advancePremiumTaxCreditMonth11": 380,
+              "enrollmentPremiumMonth12": 400,
+              "secondLowestCostSilverPlanPremiumMonth12": 550,
+              "advancePremiumTaxCreditMonth12": 380,
+              "policyState": "TX"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8962.lines.5": 191,
+        "form8962.lines.6": 0,
+        "form8962.lines.8a": 1851,
+        "form8962.lines.11d": 4749,
+        "form8962.lines.11e": 4749,
+        "form8962.lines.11f": 4560,
+        "form8962.lines.26": 189,
+        "creditsCalc.schedule3.9": 189
+      }
     }
   ]
 }

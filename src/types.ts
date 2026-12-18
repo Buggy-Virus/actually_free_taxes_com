@@ -1141,6 +1141,53 @@ export interface EducationStudent {
   validSsn?: boolean; // 2026 identification requirement for a dependent student (empty means yes)
 }
 
+type CalendarMonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+/** Form 1095-A Part III columns A, B and C for each month (keys end in the month number, 1 = January). */
+export type MarketplaceStatementMonthlyAmounts = {
+  [K in `enrollmentPremiumMonth${CalendarMonthNumber}` | `secondLowestCostSilverPlanPremiumMonth${CalendarMonthNumber}` | `advancePremiumTaxCreditMonth${CalendarMonthNumber}`]?: number;
+};
+
+/** Form 8962 Part IV allocation situations (Table 3). */
+export type PolicyAllocationSituation = '' | 'divorced_or_separated' | 'married_filing_separately' | 'no_advance_payments' | 'other_shared_policy';
+
+/** One Form 1095-A (WP-F8). Column B is the second lowest cost silver plan premium for your own coverage family. */
+export interface MarketplaceStatement extends MarketplaceStatementMonthlyAmounts {
+  id: number;
+  /** Line 2, Marketplace-assigned policy number. */
+  policyNumber?: string;
+  /** Line 1, Marketplace identifier state (two letters): SLCSP premiums of policies in the same state are not added. */
+  policyState?: string;
+  /** Who enrolled the people on this policy, for a marriage during the year (the spouses' column B are added before the first full month of marriage). */
+  enrolledBy?: 'taxpayer' | 'spouse';
+  /** The form has the "VOID" box checked: it is not used. */
+  isVoid?: boolean;
+  /** Form 8962 Part IV: the allocation situation for this policy ('' = not shared with another tax family). */
+  allocationSituation?: PolicyAllocationSituation;
+  /** Part IV column (c) and (d): first and last month allocated (1-12; empty = 1 and 12). */
+  allocationStartMonth?: number;
+  allocationStopMonth?: number;
+  /** Part IV columns (e)-(g): your share of the policy amounts as a decimal (0.80 for 80%); situation 2 is always 0.50. */
+  allocationShareOfPolicy?: number;
+  /** 2026: enrolled during a Marketplace special enrollment period based on expected household income, not tied to a qualifying life event (no credit for it). */
+  incomeBasedSpecialEnrollment?: boolean;
+}
+
+/** Form 8962 facts that only the taxpayer knows (WP-F8). */
+export interface PremiumTaxCreditFacts {
+  /** Line 2b (Worksheet 1-2): combined modified AGI of the dependents who must file a return (not those filing only for a refund). */
+  dependentsModifiedAgi?: number;
+  /** Line 4 table when it isn't the state of residence: moved during the year or spouses lived in different states (use the higher table). Empty = from the resident state. */
+  povertyLineTable?: '' | 'contiguous' | 'alaska' | 'hawaii';
+  /** Item A: married filing separately as a victim of domestic abuse or spousal abandonment (Exception 2, not more than 3 years in a row). */
+  domesticAbuseOrAbandonmentException?: boolean;
+  /** Line 5 below 100%: the Marketplace estimated at enrollment that household income would be at least 100% of the poverty line. */
+  marketplaceEstimatedIncomeAtLeastPovertyLine?: boolean;
+  /** 2024 and 2025, line 5 below 100%: an enrolled person is a lawfully present alien not eligible for Medicaid because of immigration status. */
+  lawfullyPresentAlienIneligibleForMedicaid?: boolean;
+  /** Date of marriage when you married during the tax year (YYYY-MM-DD). */
+  marriageDateThisYear?: string;
+}
+
 export interface Dependents {
   /**
    * The people on the Dependents section. When present (even empty) it replaces childrenCount and
@@ -1155,7 +1202,7 @@ export interface Dependents {
   priorYearCareExpenses?: PriorYearCareExpenses;
   /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
   dependentCareBenefitFacts?: DependentCareBenefitFacts;
-  /** Schedule 2 line 1a: excess advance premium tax credit repayment, Form 8962 line 29 (WP-F8 builds Form 8962). */
+  /** Schedule 2 line 1a typed as one amount (Form 8962 line 29; 2026 line 27). Used only when no Form 1095-A is entered. */
   excessAdvancePremiumTaxCreditRepayment?: number;
   /** Schedule 2 amounts that come from other forms or statements (WP-F7). */
   scheduleTwoOtherTaxes?: ScheduleTwoOtherTaxesInput;
@@ -1177,7 +1224,15 @@ export interface Dependents {
   adoptionChildren?: AdoptionChild[];
   /** Form 8839 line 15 (2024: line 13): the adoption credit carried forward from earlier years. */
   adoptionCreditCarryforward?: number;
-  premiumTaxCredit?: number; // Form 8962 Net Premium Tax Credit (Refundable)
+  /**
+   * Form 8962 net premium tax credit (Schedule 3 line 9) typed as one amount. Used only when no Form 1095-A is entered
+   * (`marketplaceStatements`); a return saved before WP-F8 keeps it.
+   */
+  premiumTaxCredit?: number;
+  /** Forms 1095-A, Health Insurance Marketplace Statement (WP-F8). When any is entered, Form 8962 is figured from them. */
+  marketplaceStatements?: MarketplaceStatement[];
+  /** Form 8962 facts that are not on Form 1095-A (WP-F8). */
+  premiumTaxCreditFacts?: PremiumTaxCreditFacts;
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
@@ -2165,6 +2220,8 @@ export interface TaxCalculationSummary {
   excessElectiveDeferrals?: ExcessDeferralSummary[];
   /** Form 8839 (WP-F7): Parts II and III for each child, when adoption children are entered. */
   form8839?: import('./form8839.js').Form8839Result;
+  /** Form 8962, figured from the Forms 1095-A (WP-F8). */
+  form8962?: import('./form8962.js').Form8962Result;
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
   withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */

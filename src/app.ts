@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4610,7 +4610,7 @@ class TaxApp {
     ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
     ensure('sched3-other-credits', Object.values(this.state.dependents?.scheduleThreeOtherCredits || {}).some(v => Boolean(v)));
     ensure('sched2-other-taxes', Object.values(this.state.dependents?.scheduleTwoOtherTaxes || {}).some(v => Boolean(v)));
-    ensure('cred-ptc-8962', (Number(this.state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0) > 0);
+    ensure('cred-ptc-8962', (Number(this.state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0) > 0 || (this.state.dependents?.marketplaceStatements || []).length > 0);
     ensure('sch1-other-adjustments', (this.state.adjustments?.otherAdjustmentItems || []).length > 0);
     ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
       || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
@@ -5208,7 +5208,14 @@ class TaxApp {
     } else if (entry.key === 'itemized-casualty') {
       inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty and theft loss from a federally declared disaster (Form 4684 line 18, Schedule A line 15)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss (Form 4684 line 15): added to the standard deduction, or Schedule A line 16 when itemizing')}</div>`;
     } else if (entry.key === 'cred-ptc-8962') {
-      inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit (Form 8962 line 26, Schedule 3 line 9)')}${numBox(entry.inputIds[1], 'Excess advance credit to repay (Form 8962 line 29, Schedule 2 line 1a)')}</div>`;
+      // Form 8962 (WP-F8): Forms 1095-A and the facts not on them; the two typed amounts remain for returns without a 1095-A.
+      const statements = this.state.dependents.marketplaceStatements || [];
+      const f = calculateTaxes(this.state).form8962;
+      const repayLine = this.state.year >= 2026 ? '27' : '29';
+      inputsHtml = `${statements.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit as one amount (older entry; used until a Form 1095-A is entered)')}${numBox(entry.inputIds[1], `Excess advance credit to repay as one amount (Form 8962 line ${repayLine}; older entry)`)}</div>` : ''}
+        ${renderDocList('marketplacestatement', 'Forms 1095-A (Health Insurance Marketplace Statement)', statements as unknown as Record<string, unknown>[], MARKETPLACE_STATEMENT_FIELDS, '+ Add Form 1095-A')}
+        ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [(this.state.dependents.premiumTaxCreditFacts ??= {})] as unknown as Record<string, unknown>[], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
+        ${f ? `<div class="w2-extra-hint">Form 8962: family size ${f.lines['1']}, household income ${formatCurrency(f.lines['3'])} = ${f.lines['5']}% of the poverty line (${formatCurrency(f.lines['4'])})${f.lines['7'] !== undefined ? `, applicable figure ${f.lines['7'].toFixed(4)}, contribution ${formatCurrency(f.lines['8a'])}` : ''}. Line 24 credit ${formatCurrency(f.lines['24'])}, line 25 advance payments ${formatCurrency(f.lines['25'])}: net credit ${formatCurrency(f.netPremiumTaxCredit)} (Schedule 3 line 9), repayment ${formatCurrency(f.excessAdvancePaymentRepayment)} (Schedule 2 line 1a).${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
     } else if (entry.key === 'sched3-other-credits') {
       const lines = calculateTaxes(this.state).creditsCalc.schedule3;
       inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [(this.state.dependents.scheduleThreeOtherCredits ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
@@ -5485,6 +5492,10 @@ class TaxApp {
     bindNum('input-adoption-carryforward', v => this.state.dependents.adoptionCreditCarryforward = v);
     bindDocList('adoptionchild', () => (this.state.dependents.adoptionChildren ??= []) as unknown as Record<string, unknown>[],
       id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('marketplacestatement', () => (this.state.dependents.marketplaceStatements ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, enrolledBy: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('premiumtaxcreditfacts', () => [(this.state.dependents.premiumTaxCreditFacts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
     bindNum('input-aptc-repayment', v => this.state.dependents.excessAdvancePremiumTaxCreditRepayment = v);
     bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);
@@ -5607,7 +5618,7 @@ class TaxApp {
       case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
       case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
       case 'cred-adoption': this.state.dependents.adoptionCredit = 0; this.state.dependents.adoptionChildren = []; this.state.dependents.adoptionCreditCarryforward = 0; break;
-      case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; break;
+      case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; this.state.dependents.marketplaceStatements = undefined; this.state.dependents.premiumTaxCreditFacts = undefined; break;
       case 'sched2-other-taxes': this.state.dependents.scheduleTwoOtherTaxes = undefined; break;
       case 'sched3-other-credits': this.state.dependents.scheduleThreeOtherCredits = undefined; break;
       case 'cred-elderly-sched-r': this.state.dependents.elderlyDisabledCredit = 0; break;

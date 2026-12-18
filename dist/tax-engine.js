@@ -17,6 +17,7 @@ import { computeForm8863, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, computeForm8853PartII } from './form8853.js';
 import { computeScheduleSEPerson } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
+import { computeForm8962 } from './form8962.js';
 import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -2553,10 +2554,44 @@ function computeReturn(state, opts) {
     // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
     // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
     // Schedule A (Form 8936) Part I line 4a, Form 4255 columns (l), (n)(1) and (n)(3), and the line 1y items).
+    // Form 8962 (src/form8962.ts), figured from the Forms 1095-A when any is entered: line 26 goes to Schedule 3 line 9 and
+    // line 29 (2026: line 27) to Schedule 2 line 1a. Without a Form 1095-A, the two typed amounts are used as before.
+    // Line 2a is Worksheet 1-1: AGI, tax-exempt interest, the Form 2555 exclusion and the social security not taxed.
+    const typedNetPremiumTaxCredit = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
+    const typedExcessAdvanceRepayment = Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0);
+    const form8962 = computeForm8962({
+        year: year,
+        filingStatus,
+        statements: state.dependents?.marketplaceStatements || [],
+        facts: state.dependents?.premiumTaxCreditFacts || {},
+        filerCanBeClaimedAsDependent: !!state.taxpayer?.canBeClaimedAsDependent,
+        spouseInTaxFamily: isJointReturn && !state.spouse?.canBeClaimedAsDependent,
+        dependentsClaimed: dependentsCalc.fromList ? dependentsCalc.people.filter(p => p.dependent).length : dependentsCalc.ctcChildren + dependentsCalc.odcDependents,
+        adjustedGrossIncome: agi,
+        taxExemptInterest: taxExemptInterestTotal,
+        foreignEarnedIncomeExclusion: foreignEarnedExclusion,
+        socialSecurityNotTaxed: ssaGrossTotal - taxableSocialSecurity,
+        residentState: state.residentState || '',
+    });
+    if (form8962) {
+        if (typedNetPremiumTaxCredit > 0 && Math.abs(typedNetPremiumTaxCredit - form8962.netPremiumTaxCredit) >= 0.005) {
+            form8962.notes.push(`Form 8962: the net premium tax credit typed earlier (${formatCurrency(typedNetPremiumTaxCredit)}) is not used; the form figures ${formatCurrency(form8962.netPremiumTaxCredit)} from the Forms 1095-A.`);
+        }
+        if (typedExcessAdvanceRepayment > 0 && Math.abs(typedExcessAdvanceRepayment - form8962.excessAdvancePaymentRepayment) >= 0.005) {
+            form8962.notes.push(`Form 8962: the excess advance credit repayment typed earlier (${formatCurrency(typedExcessAdvanceRepayment)}) is not used; the form figures ${formatCurrency(form8962.excessAdvancePaymentRepayment)} from the Forms 1095-A.`);
+        }
+        if (seHealthInsurance > 0) {
+            form8962.notes.push('Form 8962: with the self-employed health insurance deduction, Pub. 974 figures the deduction and the credit together (the iterative or simplified calculation of Rev. Proc. 2014-41); that calculation is not done here, the deduction is taken as entered.');
+        }
+    }
+    const form8962TypedNotes = [];
+    if (!form8962 && (typedNetPremiumTaxCredit > 0 || typedExcessAdvanceRepayment > 0)) {
+        form8962TypedNotes.push('Form 8962: the net premium tax credit and the excess advance credit repayment are the amounts typed, not figured; enter the Forms 1095-A to figure Form 8962.');
+    }
     const scheduleTwoInput = state.dependents?.scheduleTwoOtherTaxes || {};
     const scheduleTwoAmount = (key) => r2(Math.max(0, Number(scheduleTwoInput[key]) || 0));
     const scheduleTwo = {
-        '1a': r2(Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0)),
+        '1a': r2(form8962 ? form8962.excessAdvancePaymentRepayment : typedExcessAdvanceRepayment),
         '1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),
         '1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
         '1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),
@@ -2830,7 +2865,7 @@ function computeReturn(state, opts) {
     const adoptionCreditTotal = form8839 ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
     const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
     const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
-    const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
+    const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;
     // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
     // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).
     const numChildren = dependentsCalc.ctcChildren;
@@ -3191,7 +3226,7 @@ function computeReturn(state, opts) {
     const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
     const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
     const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
-    const form1040Notes = [];
+    const form1040Notes = [...form8962TypedNotes];
     if (overpaymentLine36Typed > overpaymentLine36) {
         form1040Notes.push(overpaymentLine34 > 0
             ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
@@ -3300,6 +3335,7 @@ function computeReturn(state, opts) {
         },
         scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
         form8839,
+        form8962: form8962 || undefined,
         form3903,
         excessElectiveDeferrals: excessDeferrals.results,
         form8853PartI,

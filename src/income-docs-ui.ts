@@ -714,6 +714,33 @@ export const MSA_DISTRIBUTION_FIELDS: DocListField[] = [
   { key: 'priorYearEndBalance', label: 'Medicare Advantage MSA: its value on December 31 of last year', kind: 'money' },
   { key: 'annualDeductible', label: 'Medicare Advantage MSA: the plan\'s annual deductible on January 1', kind: 'money' },
 ];
+/** Form 1095-A, one statement (Form 8962, WP-F8): Part I lines 1-2, Part III columns A-C for each month, and Part IV. */
+const MARKETPLACE_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MARKETPLACE_STATEMENT_FIELDS: DocListField[] = [
+  { key: 'policyNumber', label: 'Line 2: policy number', kind: 'text' },
+  { key: 'policyState', label: 'Line 1: Marketplace state (two letters)', kind: 'text' },
+  { key: 'enrolledBy', label: 'Enrolled by (for a marriage this year)', kind: 'select', options: [['taxpayer', 'You or your family'], ['spouse', 'Your spouse or their family']] },
+  { key: 'isVoid', label: 'The "VOID" box is checked (this form is not used)', kind: 'check' },
+  ...MARKETPLACE_MONTH_LABELS.flatMap((name, i): DocListField[] => [
+    { key: `enrollmentPremiumMonth${i + 1}`, label: `${name}: A premium`, kind: 'money', title: `Line ${21 + i}, column A: monthly enrollment premiums (enter the premium even if column A shows 0 when you paid it by the return's due date)` },
+    { key: `secondLowestCostSilverPlanPremiumMonth${i + 1}`, label: `${name}: B SLCSP premium`, kind: 'money', title: `Line ${21 + i}, column B: second lowest cost silver plan premium for your coverage family (enter the correct amount if the form's is missing or wrong)` },
+    { key: `advancePremiumTaxCreditMonth${i + 1}`, label: `${name}: C advance payment`, kind: 'money', title: `Line ${21 + i}, column C: monthly advance payment of the premium tax credit` },
+  ]),
+  { key: 'allocationSituation', label: 'Form 8962 Part IV: policy shared with another tax family', kind: 'select', options: [['', 'Not shared'], ['divorced_or_separated', '1: divorced or legally separated this year'], ['married_filing_separately', '2: married, filing separate returns (50%)'], ['no_advance_payments', '3: no advance payments (premiums only)'], ['other_shared_policy', '4: other shared policy']] },
+  { key: 'allocationShareOfPolicy', label: 'Part IV: your share as a decimal (0.80 for 80%)', kind: 'money' },
+  { key: 'allocationStartMonth', label: 'Part IV: first month shared (1-12)', kind: 'number' },
+  { key: 'allocationStopMonth', label: 'Part IV: last month shared (1-12)', kind: 'number' },
+  { key: 'incomeBasedSpecialEnrollment', label: '2026: enrolled in an income-based special enrollment period, not tied to a qualifying life event', kind: 'check' },
+];
+/** Form 8962 facts not on Form 1095-A (WP-F8). */
+export const PREMIUM_TAX_CREDIT_FACT_FIELDS: DocListField[] = [
+  { key: 'dependentsModifiedAgi', label: 'Line 2b: modified AGI of your dependents who must file a return (Worksheet 1-2)', kind: 'signed' },
+  { key: 'povertyLineTable', label: 'Line 4 poverty line table', kind: 'select', options: [['', 'From your state of residence'], ['contiguous', '48 states and DC'], ['alaska', 'Alaska (lived there part of the year, or your spouse did)'], ['hawaii', 'Hawaii (lived there part of the year, or your spouse did)']] },
+  { key: 'domesticAbuseOrAbandonmentException', label: 'Item A: married filing separately as a victim of domestic abuse or spousal abandonment, living apart (not more than 3 years in a row)', kind: 'check' },
+  { key: 'marketplaceEstimatedIncomeAtLeastPovertyLine', label: 'The Marketplace estimated at enrollment that your household income would be at least 100% of the poverty line', kind: 'check' },
+  { key: 'lawfullyPresentAlienIneligibleForMedicaid', label: '2024-2025: an enrolled person is lawfully present but not eligible for Medicaid because of immigration status', kind: 'check' },
+  { key: 'marriageDateThisYear', label: 'Date you married, if during this tax year', kind: 'date' },
+];
 /** Form 8919 lines 1-5, one firm (WP-F7). */
 export const FORM_8919_FIRM_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose wages', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },

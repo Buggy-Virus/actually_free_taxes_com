@@ -895,7 +895,7 @@
       "engineAnchor": "const form1040Line17 = scheduleTwo['3'];",
       "testAnchor": "FED.2025.credits_offset_amt_line_18",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Line 17 is Schedule 2 line 3 (line 1z additions and the line 2 AMT). Open: the AMT gaps in FED.sch2.2, and Forms 8962 and 8936 behind lines 1a-1c (typed until WP-F8).",
+      "gap": "Line 17 is Schedule 2 line 3 (line 1z additions and the line 2 AMT). Open: the AMT gaps in FED.sch2.2, the Form 8962 special cases behind line 1a (FED.f8962.ptc), and Form 8936 behind lines 1b-1c (typed until WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1241,7 +1241,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "schedule3['15'] = r2(schedule3['9'] + schedule3['10'] + schedule3['11'] + schedule3['12'] + schedule3['14']);",
-      "gap": "Line 31 is Schedule 3 line 15 (FED.sch3.15); its open items are the Form 8962 computation (WP-F8) and line 13d (section 965, owner decision).",
+      "gap": "Line 31 is Schedule 3 line 15 (FED.sch3.15); its open items are the Form 8962 special cases (FED.f8962.ptc) and line 13d (section 965, owner decision).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -3481,14 +3481,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Typed Form 8962 line 29 (Premium Tax Credit panel, 'Excess advance credit to repay'). Open: Form 8962 itself, with its repayment limits, is built by WP-F8.",
+      "gap": "Form 8962 line 29 (2026: line 27) figured from the Forms 1095-A (FED.f8962.excess_aptc); without a Form 1095-A, the typed amount of a return saved earlier, with a note. Open: the credit's special cases listed under FED.f8962.ptc (Part V, self-employed health insurance together with the credit).",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1a 'the amount you must repay will be shown on Form 8962, line 29. Enter that amount'. Same on all three forms."
       },
-      "engineAnchor": "'1a': r2(Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0)),",
-      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
+      "engineAnchor": "'1a': r2(form8962 ? form8962.excessAdvancePaymentRepayment : typedExcessAdvanceRepayment),",
+      "testAnchor": "FED.2025.form8962_part4_allocation_joe_and_alice",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -4695,14 +4695,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "schedule3['9'] = r2(premiumTaxCreditRaw);",
-      "gap": "Typed net premium tax credit (Form 8962 line 26). Open: Form 8962 itself is built by WP-F8.",
+      "engineAnchor": "const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;",
+      "gap": "Form 8962 line 26 figured from the Forms 1095-A (FED.f8962.ptc); without a Form 1095-A, the typed amount of a return saved earlier, with a note. Open: the Form 8962 special cases listed under FED.f8962.ptc (Part V, self-employed health insurance together with the credit).",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 9 'Net premium tax credit. Attach Form 8962'."
       },
-      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testAnchor": "FED.2025.form8962_alaska_family_of_four_part_year",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -4880,7 +4880,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "schedule3['15'] = r2(schedule3['9'] + schedule3['10'] + schedule3['11'] + schedule3['12'] + schedule3['14']);",
-      "gap": "Adds lines 9-12 and 14. Open: line 9 is the typed Form 8962 result (WP-F8) and line 14 lacks 13d.",
+      "gap": "Adds lines 9-12 and 14. Open: line 9 has the Form 8962 special cases (FED.f8962.ptc) and line 14 lacks 13d.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
