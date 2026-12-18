@@ -953,6 +953,12 @@ export interface OtherIncome {
   scheduleERental?: ScheduleERentalInput;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
+  /** Income from sources within Puerto Rico excluded from income (IRC 933): Schedule 1-A line 2a, Schedule A SALT
+   * worksheet line 3a (WP-F7). */
+  puertoRicoExcludedIncome?: number;
+  /** Form 4563 line 15, the American Samoa possession exclusion (IRC 931): Schedule 1-A line 2d, Schedule A SALT
+   * worksheet line 3d (WP-F7). */
+  americanSamoaExclusionForm4563?: number;
   unreportedTips?: number; // Form 4137 unreported tip income
   /** The spouse's unreported tips on a joint return (the spouse's own Form 4137). */
   unreportedTipsSpouse?: number;
@@ -1755,6 +1761,8 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
 export interface AdditionalDeductionsCalculation extends CalculationResult {
   available: boolean;
   magi: number;
+  /** Schedule 1-A Part I lines 1-3 (WP-F7). */
+  partI?: Record<string, number>;
   tipsDeduction: number;
   overtimeDeduction: number;
   carLoanInterestDeduction: number;

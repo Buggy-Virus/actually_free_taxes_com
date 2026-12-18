@@ -2084,8 +2084,18 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const medicalThreshold = 0.075 * agi;
   const allowableMedical = Math.max(0, medicalRaw - medicalThreshold);
 
-  // MAGI for the SALT phase-down and Schedule 1-A phaseouts = AGI + excluded foreign earned income (Form 2555)
-  const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;
+  // MAGI for the SALT phase-down and Schedule 1-A phaseouts: Schedule 1-A Part I (2025 and 2026) and the Schedule A State
+  // and Local Tax Deduction Worksheet lines 2-4 (2025): AGI (line 1) plus income from Puerto Rico that you excluded (line
+  // 2a), the Form 2555 exclusion (2b; the housing exclusion on line 2c has no input) and Form 4563 line 15 (2d).
+  const scheduleOneAPartI: Record<string, number> = {
+    '1': r2(agi),
+    '2a': r2(Math.max(0, Number(state.otherIncome?.puertoRicoExcludedIncome) || 0)),
+    '2b': r2(foreignEarnedExclusion),
+    '2d': r2(Math.max(0, Number(state.otherIncome?.americanSamoaExclusionForm4563) || 0)),
+  };
+  scheduleOneAPartI['2e'] = r2(scheduleOneAPartI['2a'] + scheduleOneAPartI['2b'] + scheduleOneAPartI['2d']);
+  scheduleOneAPartI['3'] = r2(scheduleOneAPartI['1'] + scheduleOneAPartI['2e']);
+  const obbbaMagi = scheduleOneAPartI['3'];
   const isMfs = effectiveStatus === 'married_separate';
 
   // Schedule A lines 5a-5c. Line 5a is state and local income taxes (W-2 boxes 17 and 19 plus the other income taxes
@@ -2278,6 +2288,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     result: additionalDeductionsTotal,
     available: Boolean(s1a),
     magi: obbbaMagi,
+    partI: scheduleOneAPartI,
     tipsDeduction,
     overtimeDeduction,
     carLoanInterestDeduction,

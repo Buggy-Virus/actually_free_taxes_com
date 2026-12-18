@@ -1159,6 +1159,8 @@ class TaxApp {
         gamblingLosses: Number(parsed.itemizedDeductions?.gamblingLosses) || 0
       },
       additionalDeductions: {
+        // Keep the later additions (vehicle loans, WP-F5) as saved; the amounts below are checked.
+        ...(parsed.additionalDeductions && typeof parsed.additionalDeductions === 'object' ? parsed.additionalDeductions : {}),
         qualifiedTips: Number(parsed.additionalDeductions?.qualifiedTips) || 0,
         qualifiedOvertime: Number(parsed.additionalDeductions?.qualifiedOvertime) || 0,
         carLoanInterest: Number(parsed.additionalDeductions?.carLoanInterest) || 0,
@@ -4875,6 +4877,8 @@ class TaxApp {
         case 'input-itemized-casualty': return Number(this.state.itemizedDeductions?.casualtyLoss) || 0;
         case 'input-alimony-received': return Number(this.state.otherIncome?.alimonyReceived) || 0;
         case 'input-foreign-earned-excl': return Number(this.state.otherIncome?.foreignEarnedIncomeExclusion) || 0;
+        case 'input-puerto-rico-excluded': return Number(this.state.otherIncome?.puertoRicoExcludedIncome) || 0;
+        case 'input-form4563-exclusion': return Number(this.state.otherIncome?.americanSamoaExclusionForm4563) || 0;
         case 'input-unreported-tips': return Number(this.state.otherIncome?.unreportedTips) || 0;
         case 'input-unreported-tips-spouse': return Number(this.state.otherIncome?.unreportedTipsSpouse) || 0;
         case 'input-adj-military-moving': return Number(this.state.adjustments?.militaryMoving) || 0;
@@ -5191,6 +5195,11 @@ class TaxApp {
           ${numBox('input-overpayment-applied', 'Part of this year\'s overpayment to apply to next year\'s estimated tax (line 36)')}
         </div>
         ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+    } else if (entry.key === 'foreign-earned-income-2555') {
+      // Schedule 1-A lines 2a and 2d and Schedule A SALT worksheet lines 3a and 3d (WP-F7).
+      inputsHtml = `${numBox(entry.inputIds[0])}
+        <div class="panel-multi-inputs">${numBox('input-puerto-rico-excluded', 'Income from sources within Puerto Rico that you excluded (bona fide resident)')}${numBox('input-form4563-exclusion', 'American Samoa possession exclusion (Form 4563 line 15)')}</div>
+        <div class="w2-extra-hint">These excluded amounts are added back to AGI for the Schedule 1-A deductions and the state and local tax limit (MAGI ${formatCurrency(calculateTaxes(this.state).additionalDeductionsCalc?.magi || 0)}).</div>`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
@@ -5404,6 +5413,8 @@ class TaxApp {
 
     bindNum('input-alimony-received', v => this.state.otherIncome.alimonyReceived = v);
     bindNum('input-foreign-earned-excl', v => this.state.otherIncome.foreignEarnedIncomeExclusion = v);
+    bindNum('input-puerto-rico-excluded', v => this.state.otherIncome.puertoRicoExcludedIncome = v);
+    bindNum('input-form4563-exclusion', v => this.state.otherIncome.americanSamoaExclusionForm4563 = v);
     bindNum('input-unreported-tips', v => this.state.otherIncome.unreportedTips = v);
     bindNum('input-unreported-tips-spouse', v => this.state.otherIncome.unreportedTipsSpouse = v);
     const tipsRecordsCheck = document.getElementById('check-allocated-tips-records') as HTMLInputElement | null;
@@ -5552,7 +5563,7 @@ class TaxApp {
         break;
       case 'medicaid-waiver': if (this.state.taxpayer) this.state.taxpayer.medicaidWaiverPayments = undefined; if (this.state.spouse) this.state.spouse.medicaidWaiverPayments = undefined; break;
       case 'sch1-other-adjustments': this.state.adjustments.otherAdjustmentItems = undefined; break;
-      case 'foreign-earned-income-2555': this.state.otherIncome.foreignEarnedIncomeExclusion = 0; break;
+      case 'foreign-earned-income-2555': this.state.otherIncome.foreignEarnedIncomeExclusion = 0; this.state.otherIncome.puertoRicoExcludedIncome = undefined; this.state.otherIncome.americanSamoaExclusionForm4563 = undefined; break;
       case 'wages-form-8919': this.state.otherIncome.uncollectedTaxWageFirms = []; break;
       case 'unreported-tips-4137': this.state.otherIncome.unreportedTips = 0; this.state.otherIncome.unreportedTipsSpouse = 0; this.state.otherIncome.allocatedTipsRecordsShowLess = false; break;
       case 'adj-archer-msa': this.state.adjustments.archerMsaAccounts = []; break;

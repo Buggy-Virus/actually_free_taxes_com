@@ -2593,12 +2593,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
+      "engineAnchor": "'1': r2(agi),",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 1: \"Amount from Form 1040, line 11b\"."
-      }
+      },
+      "testAnchor": "FED.2025.schedule_1a_magi_puerto_rico_income_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.2a",
@@ -2607,14 +2609,16 @@
       "form": "sch1a",
       "line": "2a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not added to MAGI.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 2a: \"Income from Puerto Rico that you excluded\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
+        "finding": "2025 Schedule 1-A line 2a 'Enter any income from Puerto Rico that you excluded'; 2026 Schedule 1-A (irs-pdf/f1040s1a.pdf) the same; Form 1040 instructions 2025 (i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) Schedule 1-A Part I: complete lines 2a-2e if you have excluded income from Puerto Rico. The 2025 Schedule A State and Local Tax Deduction Worksheet line 3a (irs-prior/i1040sca--2025.pdf) uses the same amount, so the one input feeds both. Input: Foreign Earned Income panel, 'Income from sources within Puerto Rico that you excluded'. All read 2026-12-18."
+      },
+      "engineAnchor": "'2a': r2(Math.max(0, Number(state.otherIncome?.puertoRicoExcludedIncome) || 0)),",
+      "testAnchor": "FED.2025.schedule_1a_magi_puerto_rico_income_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.2b",
@@ -2625,7 +2629,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
+      "engineAnchor": "'2b': r2(foreignEarnedExclusion),",
       "notes": "The excluded foreign earned income is added back.",
       "verified": {
         "date": "2026-11-22",
@@ -2656,14 +2660,16 @@
       "form": "sch1a",
       "line": "2d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 2d: \"Amount from Form 4563, line 15 (American Samoa exclusion)\"."
-      }
+        "finding": "2025 (irs-prior/f1040s1a--2025.pdf) and 2026 (irs-pdf/f1040s1a.pdf) Schedule 1-A line 2d 'Enter the amount from Form 4563, line 15'. Form 4563 itself is a typed result (line 15): its only use here is MAGI; the exclusion's effect on AGI is not modeled. Input: Foreign Earned Income panel, 'American Samoa possession exclusion (Form 4563 line 15)'. Read 2026-12-18."
+      },
+      "engineAnchor": "'2d': r2(Math.max(0, Number(state.otherIncome?.americanSamoaExclusionForm4563) || 0)),",
+      "testAnchor": "FED.2026.schedule_1a_magi_form_4563_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.2e",
@@ -2674,13 +2680,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
-      "gap": "Only line 2b is added; lines 2a, 2c and 2d have no inputs (WP-F7).",
+      "engineAnchor": "scheduleOneAPartI['2e'] = r2(scheduleOneAPartI['2a'] + scheduleOneAPartI['2b'] + scheduleOneAPartI['2d']);",
+      "gap": "Lines 2a, 2b and 2d are added (WP-F7). Open: line 2c, the Form 2555 housing deduction (Form 2555 line 50), has no input; Form 2555 is waiting for the owner's decision on rare forms.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 2e: \"Add lines 2a through 2d\"."
-      }
+      },
+      "testAnchor": "FED.2025.schedule_1a_magi_puerto_rico_income_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.3",
@@ -2691,13 +2699,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
-      "gap": "MAGI = AGI + the Form 2555 exclusion (line 2b). Open (WP-F7): excluded Puerto Rico income (line 2a), the Form 2555 housing deduction (line 2c, Schedule 1 line 24j) and the Form 4563 exclusion (line 2d) have no inputs, so a filer with them gets too low a MAGI here.",
+      "engineAnchor": "scheduleOneAPartI['3'] = r2(scheduleOneAPartI['1'] + scheduleOneAPartI['2e']);",
+      "gap": "MAGI = AGI + lines 2a (excluded Puerto Rico income), 2b (Form 2555 exclusion) and 2d (Form 4563 line 15); the same MAGI feeds the Schedule A SALT worksheet (lines 2-4). Open: line 2c (Form 2555 line 50 housing deduction) has no input, waiting on the owner's Form 2555 decision. 2026 carries the 2025 Part I unchanged (2026 Schedule 1-A read).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 3: \"MAGI (add lines 1 and 2e)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
+        "finding": "2025 and 2026 Schedule 1-A line 3 'Add lines 1 and 2e'; 2025 Schedule A instructions SALT worksheet lines 2-4 add the same lines 3a-3d (irs-prior/i1040sca--2025.pdf). Cases for 2025 (Puerto Rico income with the senior deduction and with the SALT limit) and 2026 (Form 4563). Read 2026-12-18."
+      },
+      "testAnchor": "FED.2025.schedule_1a_magi_puerto_rico_income_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.4a",
@@ -2822,7 +2832,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
+      "engineAnchor": "const obbbaMagi = scheduleOneAPartI['3'];",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3007,7 +3017,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
+      "engineAnchor": "const obbbaMagi = scheduleOneAPartI['3'];",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",

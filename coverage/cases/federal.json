@@ -21630,6 +21630,115 @@
         "creditsCalc.form2441.5": 5000,
         "creditsCalc.form2441.6": 5000
       }
+    },
+    {
+      "id": "FED.2025.schedule_1a_magi_puerto_rico_income_senior",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf",
+      "sourceNote": "2025 Schedule 1-A (read 2026-12-18): line 1 = Form 1040 line 11b; line 2a 'Enter any income from Puerto Rico that you excluded'; line 2e adds 2a-2d; line 3 adds lines 1 and 2e. 2025 Form 1040 instructions, Schedule 1-A Part I (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): complete lines 2a-2e if you have excluded income from Puerto Rico. Single, born 1955-03-01 with an SSN, wages 70,000 (AGI), excluded Puerto Rico income 8,000. Line 2a = 8,000, line 2e = 8,000, line 3 = 78,000. Part V: line 31 = 78,000; line 32 = $75,000; line 33 = 3,000; line 34 = 6% x 3,000 = 180; line 35 = 6,000 - 180 = 5,820.",
+      "covers": [
+        "FED.sch1a.2a",
+        "FED.sch1a.2e",
+        "FED.sch1a.3"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "puertoRicoExcludedIncome": 8000
+        },
+        "additionalDeductions": {
+          "seniorCount": 1
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.partI.1": 70000,
+        "additionalDeductionsCalc.partI.2a": 8000,
+        "additionalDeductionsCalc.partI.2e": 8000,
+        "additionalDeductionsCalc.partI.3": 78000,
+        "additionalDeductionsCalc.seniorDeduction": 5820
+      }
+    },
+    {
+      "id": "FED.2025.salt_worksheet_magi_puerto_rico_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 Schedule A instructions, State and Local Tax Deduction Worksheet (read 2026-12-18): line 1 $40,000; line 2 Form 1040 line 11b; line 3a 'Enter any income from Puerto Rico that you excluded'; line 4 = 2 + 3e; line 5 $500,000; line 6 = 4 - 5; line 7 = 30% of line 6; line 8 = 1 - 7; line 9 larger of line 8 or $10,000; line 10 smaller of line 9 or Schedule A line 5d. Single, wages 495,000, excluded Puerto Rico income 15,000, state income tax paid 45,000 (line 5d). Line 4 = 510,000; line 6 = 10,000; line 7 = 3,000; line 8 = 37,000; line 9 = 37,000; line 10 = 37,000.",
+      "covers": [
+        "FED.sch1a.2a",
+        "FED.sch1a.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 495000,
+            "box3": 176100
+          }
+        ],
+        "otherIncome": {
+          "puertoRicoExcludedIncome": 15000
+        },
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 45000
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.magi": 510000,
+        "itemizedCalc.saltWorksheet.lines.8": 37000,
+        "itemizedCalc.allowableSalt": 37000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_1a_magi_form_4563_senior",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2026 Schedule 1-A (read 2026-12-18): line 2d 'Enter the amount from Form 4563, line 15'; line 2e adds 2a-2d; line 3 adds lines 1 and 2e; Part V line 37 = line 3, line 38 $75,000, line 39 = 37 - 38, line 40 = 6% of line 39, line 41 = $6,000 - line 40. 2026 Form 1040 instructions draft (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18), Schedule 1-A Part I: complete lines 2a-2e if you are filing Form 4563. Single, born 1950-07-04 with an SSN, wages 72,000 (AGI), Form 4563 line 15 = 10,000. Line 2d = 10,000, line 2e = 10,000, line 3 = 82,000; line 39 = 7,000; line 40 = 420; line 41 = 5,580.",
+      "covers": [
+        "FED.sch1a.2d",
+        "FED.sch1a.2e",
+        "FED.sch1a.3"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1950-07-04",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 72000
+          }
+        ],
+        "otherIncome": {
+          "americanSamoaExclusionForm4563": 10000
+        },
+        "additionalDeductions": {
+          "seniorCount": 1
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.partI.2d": 10000,
+        "additionalDeductionsCalc.partI.2e": 10000,
+        "additionalDeductionsCalc.partI.3": 82000,
+        "additionalDeductionsCalc.seniorDeduction": 5580
+      }
     }
   ]
 }
