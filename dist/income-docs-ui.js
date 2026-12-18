@@ -173,6 +173,7 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'qcdAmount', label: 'Paid directly to charity (QCD, age 70 1/2+)', kind: 'money' },
         { field: 'publicSafetyOfficerPremiums', label: 'Retired public safety officer: health or long-term care premiums paid from this distribution', kind: 'money', title: 'Only from a governmental plan of the employer you retired from as a law enforcement officer, firefighter, chaplain or rescue or ambulance crew member. Up to $3,000 a year is excluded.' },
         { field: 'rothFiveYearMet', label: 'Code T: Roth IRA funded at least 5 years before this year', kind: 'check' },
+        { field: 'convertedToRoth', label: 'Traditional IRA: amount converted to a Roth IRA (Form 8606 line 8)', kind: 'money', title: 'The net amount moved from a traditional, SEP or SIMPLE IRA into a Roth IRA, less any part recharacterized back. Used with a Form 8606 row in the IRA panel.' },
         { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
         { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },
         { field: 'ageAtAnnuityStart', label: 'Simplified Method: age at annuity start', kind: 'number' },
@@ -471,6 +472,16 @@ export const HSA_FIELDS = [
     { key: 'fundingDistributionTestingPeriodFailed', label: 'Part III line 19: qualified HSA funding distribution whose testing period you failed this year', kind: 'money' },
 ];
 /** Form 1099-SA from an HSA (Form 8889 Part II), one row per form (WP-F8). */
+export const FORM_8606_FACT_FIELDS = [
+    { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
+    { key: 'traditionalBasisBeforeThisYear', label: 'Line 2: total basis in traditional IRAs (line 14 of your last Form 8606)', kind: 'money' },
+    { key: 'nondeductibleContributionsMadeNextYear', label: 'Line 4: part of this year\'s nondeductible contributions made from January 1 to April 15 of next year', kind: 'money' },
+    { key: 'traditionalIraValueAtYearEnd', label: 'Line 6: value of all your traditional, SEP and SIMPLE IRAs on December 31, plus outstanding rollovers', kind: 'money' },
+    { key: 'rothContributionBasisBeforeThisYear', label: 'Line 22: Roth IRA contributions of earlier years not yet withdrawn (this year\'s IRA rows are added)', kind: 'money' },
+    { key: 'rothConversionBasisBeforeThisYear', label: 'Line 24: earlier conversions and plan rollovers to Roth IRAs not yet withdrawn (this year\'s line 16 is added)', kind: 'money' },
+    { key: 'firstTimeHomebuyerExpenses', label: 'Line 20: qualified first-time homebuyer expenses paid from a Roth IRA funded at least 5 years before', kind: 'money' },
+    { key: 'priorFirstTimeHomebuyerDistributions', label: 'Earlier first-time homebuyer distributions (they lower the $10,000 limit)', kind: 'money' },
+];
 export const HSA_DISTRIBUTION_FIELDS = [
     { key: 'owner', label: 'Account beneficiary', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
     { key: 'distributionCode', label: 'Box 3 distribution code', kind: 'select', options: [['1', '1 Normal'], ['2', '2 Excess contributions'], ['3', '3 Disability'], ['4', '4 Death'], ['5', '5 Prohibited transaction'], ['6', '6 Death, after the year of death, nonspouse beneficiary']] },

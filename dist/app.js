@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4415,7 +4415,7 @@ class TaxApp {
         ensure('prior-year-deductions', Boolean(this.state.otherIncome?.priorYearDeductions) || (Number(this.state.otherIncome?.otherItemizedRecoveries) || 0) !== 0);
         ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
-        ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
+        ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0 || (this.state.adjustments?.form8606Facts || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0 || (this.state.adjustments?.hsaDistributions || []).length > 0);
         ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
         ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
@@ -4871,12 +4871,15 @@ class TaxApp {
         }
         else if (entry.key === 'adj-ira') {
             const rows = this.state.adjustments.iraContributions;
-            const ira = calculateTaxes(this.state).schedule1Adjustments?.ira;
+            const iraTaxes = calculateTaxes(this.state);
+            const ira = iraTaxes.schedule1Adjustments?.ira;
             const who = ['You', 'Spouse'];
+            const form8606Summary = (iraTaxes.form8606 || []).map(f => ` Form 8606 (${f.owner === 'spouse' ? 'spouse' : 'you'}): basis carried forward (line 14) ${formatCurrencyExact(f.lines['14'] || 0)}, taxable traditional IRA distributions (line 15c) ${formatCurrencyExact(f.traditionalTaxable)}, taxable conversions (line 18) ${formatCurrencyExact(f.conversionTaxable)}, taxable Roth IRA distributions (line 25c) ${formatCurrencyExact(f.rothTaxable)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}`).join('');
             const result = ira ? ira.persons.map((p, i) => `${who[i]}: deduction ${formatCurrency(p.deduction)}${p.nondeductible > 0 ? `, ${formatCurrency(p.nondeductible)} nondeductible (Form 8606)` : ''}${p.phaseoutEnd !== null ? ` (phase-out ends at ${formatCurrency(p.phaseoutEnd)} of modified AGI ${formatCurrency(ira.modifiedAgi)})` : ''}`).join('; ') : '';
             inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Traditional IRA contributions as one amount (older entry; counted as yours, and on a joint return the part above your limit as your spouse’s, until rows are added below)')}
         ${renderDocList('ira', 'IRA contributions by person', (rows || []), IRA_FIELDS, '+ Add IRA contributions')}
-        <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel.${result ? ` ${result}.` : ''}</div>`;
+        ${renderDocList('form8606facts', 'Form 8606, Nondeductible IRAs: basis and year-end values (one row per person)', (this.state.adjustments.form8606Facts || []), FORM_8606_FACT_FIELDS, '+ Add Form 8606')}
+        <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel. Form 8606 line 1 is the nondeductible amount figured here; distributions and conversions come from your Forms 1099-R.${result ? ` ${result}.` : ''}${form8606Summary}</div>`;
         }
         else if (entry.key === 'adj-hsa') {
             const rows = this.state.adjustments.hsaAccounts;
@@ -5193,6 +5196,7 @@ class TaxApp {
             }
             return this.state.adjustments.hsaAccounts;
         }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('form8606facts', () => { var _a; return ((_a = this.state.adjustments).form8606Facts ?? (_a.form8606Facts = [])); }, id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('hsadistribution', () => { var _a; return ((_a = this.state.adjustments).hsaDistributions ?? (_a.hsaDistributions = [])); }, id => ({ id, owner: 'taxpayer', distributionCode: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('seplan', () => { var _a; return ((_a = this.state.adjustments).seRetirementPlans ?? (_a.seRetirementPlans = [])); }, id => ({ id, owner: 'taxpayer', planType: 'sep', contributionRatePercent: 25, employerContribution: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('vehicleloan', () => {
@@ -5427,6 +5431,7 @@ class TaxApp {
                 break;
             case 'adj-ira':
                 this.state.adjustments.ira = 0;
+                this.state.adjustments.form8606Facts = undefined;
                 break;
             case 'adj-hsa':
                 this.state.adjustments.hsa = 0;

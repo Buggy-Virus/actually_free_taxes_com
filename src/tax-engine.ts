@@ -73,6 +73,7 @@ import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII } from './form8853.js';
 import { computeScheduleSEPerson, ScheduleSEPersonResult } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
+import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
 import { computeForm8889PartsIIAndIII, Form8889PartsIIAndIII } from './form8889.js';
 import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
@@ -1855,6 +1856,70 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const hasScheduleEInput = rentalGross > 0 || rentalExpenses > 0 || rentalDepreciation > 0;
   const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;
 
+  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
+    { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
+  const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
+    : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
+      : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
+
+  // Form 8606 (src/form8606.ts), one for each person. Lines 7, 8 and 19 come from the person's Forms 1099-R (line 'ira'):
+  // traditional IRA distributions less rollovers, QCDs and conversions (the 1099-R "converted to a Roth IRA" amount);
+  // nonqualified Roth IRA distributions (code J, or T before the five-year point) less rollovers. Forms coded G or H
+  // (direct rollovers), R or N (recharacterizations) and 8 or P (returned contributions) keep their box 2a amounts. The
+  // first pass, before the IRA deduction, puts in income the Pub. 590-B Worksheet 1-1 taxable amount (the one modified
+  // AGI uses); the second pass, after it, gives the form's own line 15c, 18 and 25c amounts.
+  const iraRoles: PersonRole[] = isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  const iraRangeCheck = computeIraDeduction(year, iraCategory, 0, iraFacts, !!state.spouse?.coveredByRetirementPlan);
+  const form8606FactsRows = state.adjustments?.form8606Facts || [];
+  const form8606Rows = (who: PersonRole): Form8606DistributionRow[] => retirementDistributions
+    .filter(d => d.owner === who && d.line === 'ira' && !d.codes.some(c => 'GHRN8P'.includes(c)))
+    .map(d => {
+      const source = extraSources.find(x => x.id === d.id && x.type === '1099-R');
+      const rolled = Math.min(d.gross, Math.max(0, Number(source?.rolledOver) || 0));
+      const rothIra = d.codes.includes('J') || d.codes.includes('Q') || d.codes.includes('T');
+      if (rothIra) {
+        const qualified = d.codes.includes('Q') || (d.codes.includes('T') && !!source?.rothFiveYearMet);
+        return { id: d.id, traditional: 0, converted: 0, roth: qualified ? 0 : r2(d.gross - rolled) };
+      }
+      const left = Math.max(0, d.gross - rolled - d.qcd);
+      const converted = r2(Math.min(left, Math.max(0, Number(source?.convertedToRoth) || 0)));
+      return { id: d.id, traditional: r2(left - converted), converted, roth: 0 };
+    });
+  const form8606For = (who: PersonRole, i: number, nondeductible: number) => computeForm8606({
+    year, owner: who,
+    facts: form8606FactsRows.find(f => ownerOf(f) === who),
+    nondeductibleContributions: nondeductible,
+    traditionalContributionsThisYear: iraFacts[i].traditional,
+    rothContributionsThisYear: iraFacts[i].roth,
+    phaseoutApplies: iraRangeCheck.persons[i].phaseoutEnd !== null,
+    qualifiedCharitableDistributions: retirementDistributions.filter(d => d.owner === who).reduce((t, d) => t + d.qcd, 0),
+    rows: form8606Rows(who),
+  });
+  // Puts each figured row's taxable amount in place of its box 2a amount and returns the change in income.
+  const applyForm8606RowTaxable = (results: Form8606Result[], pick: (f: Form8606Result) => Record<number, number>) => {
+    let change = 0;
+    results.forEach(f => {
+      if (!f.figuresTraditional && !f.figuresRoth) return;
+      form8606Rows(f.owner).forEach(row => {
+        if (row.roth > 0 ? !f.figuresRoth : !f.figuresTraditional) return;
+        const d = retirementDistributions.find(x => x.id === row.id);
+        if (!d) return;
+        const taxable = r2(pick(f)[row.id] || 0);
+        change += taxable - d.taxable;
+        d.taxable = taxable;
+        d.additionalTax = d.codes.includes('1') ? r2(taxable * 0.10) : 0;
+        d.notes = d.notes.filter(n => !n.includes('Form 8606'));
+      });
+    });
+    change = r2(change);
+    nonSsaExtraSourcesTotal += change;
+    retirement1099RTotal = r2(retirement1099RTotal + change);
+    earlyDist1099RTotal = r2(retirementDistributions.reduce((t, d) => t + (d.additionalTax > 0 ? d.taxable : 0), 0));
+    return change;
+  };
+  const form8606Preliminary = iraRoles.map((who, i) => form8606For(who, i, 0));
+  applyForm8606RowTaxable(form8606Preliminary, f => f.modifiedAgiRowTaxable);
+
   // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
   // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
   // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
@@ -1906,16 +1971,17 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
   const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
   const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded) * 100) / 100;
-  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
-    { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
-  const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
-    : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
-      : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
   const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
   const iraDeduction = iraCalc.deduction;
+  // Form 8606, second pass: line 1 is the worksheet's nondeductible amount. A person files it with a Form 8606 panel
+  // row or a nondeductible contribution; the change from the first pass (Pub. 590-B step 4) goes into income here.
+  const form8606 = iraRoles.map((who, i) => form8606For(who, i, iraCalc.persons[i].nondeductible))
+    .filter(f => form8606FactsRows.some(x => ownerOf(x) === f.owner) || f.lines['1'] > 0);
+  const form8606IncomeChange = applyForm8606RowTaxable(form8606, f => f.rowTaxable);
 
   const socialSecurity = socialSecurityWorksheet({
     ...ssInputs,
+    otherIncome: incomeBesidesBenefits + form8606IncomeChange,
     adjustments: adjustmentsBeforeIra + iraDeduction,
     lumpSums: state.otherIncome?.socialSecurityLumpSums || [],
   });
@@ -1923,7 +1989,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
 
   // Schedule 1 line 21 (src/adjustments.ts): worksheet line 4 is Form 1040 line 9 less Schedule 1 lines 11-20, 23 and
   // 25, plus the Form 2555 exclusion (Pub. 970 Worksheet 4-1 line 5).
-  const studentLoanMagi = Math.round((incomeBesidesBenefits + taxableSocialSecurity - adjustmentsBeforeIra - iraDeduction + foreignEarnedExclusion) * 100) / 100;
+  const studentLoanMagi = Math.round((incomeBesidesBenefits + form8606IncomeChange + taxableSocialSecurity - adjustmentsBeforeIra - iraDeduction + foreignEarnedExclusion) * 100) / 100;
   const studentLoanCalc = computeStudentLoanInterest(year, Number(state.adjustments?.studentLoan) || 0, studentLoanMagi, isJointReturn,
     filingStatus === 'married_separate', !!state.taxpayer?.canBeClaimedAsDependent || (isJointReturn && !!state.spouse?.canBeClaimedAsDependent));
   const studentLoanInterest = studentLoanCalc.deduction;
@@ -3483,6 +3549,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
   const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
   const form1040Notes: string[] = [...form8962TypedNotes];
+  form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
   if (overpaymentLine36Typed > overpaymentLine36) {
     form1040Notes.push(overpaymentLine34 > 0
       ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
@@ -3595,6 +3662,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     scheduleOneNotes: form8839 ? [...scheduleOneNotes, ...form8839.notes] : scheduleOneNotes,
     form8839,
     form8962: form8962 || undefined,
+    form8606: form8606.length > 0 ? form8606 : undefined,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
     form3903,
     excessElectiveDeferrals: excessDeferrals.results,

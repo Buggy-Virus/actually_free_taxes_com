@@ -417,7 +417,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "'4b': r2(retirementDistributions.filter(r => r.line === 'ira').reduce((t, r) => t + r.taxable, 0)),",
-      "gap": "Taxable IRA distributions with rollovers, QCDs, codes G, H, Q and T handled. Open: Form 8606 basis recovery and Roth distributions before five years (WP-F8); health savings account funding distributions (Exception 4) have no input (WP-F8).",
+      "gap": "Taxable IRA distributions with rollovers, QCDs, codes G, H, Q and T handled, and Form 8606 lines 15c, 18 and 25c in place of box 2a when the Form 8606 row is entered (FED.f8606.form). Open: health savings account funding distributions (Exception 4) have no input; Form 8606 lines 15b and 25b (Form 8915-F).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

@@ -1120,9 +1120,17 @@
       "form": "f8606",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8606",
-      "status": "not_modeled",
-      "gap": "No IRA basis tracking. 1099-R amounts are taxed in full, so nondeductible contributions, backdoor Roth conversions and nonqualified Roth distributions are mis-taxed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built for each spouse: Part I (line 1 from the IRA deduction worksheet, lines 2, 4 and 6 entered, lines 7 and 8 from the Forms 1099-R and their converted amount), Pub. 590-B Worksheet 1-1 when a contribution may not be fully deductible and there is a distribution or conversion (its taxable amount in modified AGI, then step 4 or steps 6-8), Part II, and Part III (line 19 from codes J and T, line 22 adds this year's Roth contributions, line 24 this year's line 16). Open: lines 15b and 25b need Form 8915-F (qualified disaster distributions, not in this package) and stay 0; the Line 15c and 25c Worksheets for repaid distributions; the Basis in Regular Roth IRA Contributions Worksheet and the line 24 chart (the bases are entered); separate forms for IRAs inherited from each decedent; Worksheet 1-1 in a year with a QCD (lines 6-15c are used, with a note); one-time HSA funding distributions have no 1099-R input and stay in line 7; Form 8582 modified AGI uses the Worksheet 1-1 taxable amount.",
+      "verified": {
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/f8606.pdf",
+        "finding": "Form 8606 for 2024 (irs-prior/f8606--2024.pdf), 2025 (irs-prior/f8606--2025.pdf) and the final 2026 form (irs-pdf/f8606.pdf, created 4/21/26): the same lines 1-25c. Instructions for 2024 (irs-prior/i8606--2024.pdf), 2025 (irs-prior/i8606--2025.pdf) and the 2026 draft of Sep 21, 2026 (irs-dft/i8606--dft.pdf; irs-pdf/i8606.pdf is a placeholder). Pub. 590-B for 2024 (irs-prior/p590b--2024.pdf) and 2025 (irs-pdf/p590b.pdf): Worksheet 1-1, steps 1-8 and the Rose Green example. All read 2026-12-18."
+      },
+      "engineFile": "src/form8606.ts",
+      "engineAnchor": "export function computeForm8606(input: Form8606Input): Form8606Result {",
+      "testAnchor": "FED.2025.form8606_worksheet_1_1_rose_green",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f4562.depreciation",
@@ -1845,7 +1853,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
       "status": "partial",
       "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {",
-      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Open: Form 8606 (IRA basis, Roth conversions, codes J and T before five years) (WP-F8); Form 5329 exceptions and the 25% SIMPLE rate for code S (WP-F8); Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
+      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Form 8606 (FED.f8606.form) replaces box 2a for traditional IRA distributions, the amount converted to a Roth IRA (an input on the form row) and codes J and T before five years when the person's Form 8606 row is entered. Open: Form 5329 exceptions and the 25% SIMPLE rate for code S (WP-F8); Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

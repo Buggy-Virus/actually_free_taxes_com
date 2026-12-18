@@ -617,6 +617,8 @@ export interface IncomeSource {
    * of a governmental plan of the employer retired from (excluded up to $3,000 a person; line 5c box 2, "PSO"). */
   publicSafetyOfficerPremiums?: number;
   rothFiveYearMet?: boolean; // code T: a Roth IRA contribution or conversion was made for (tax year - 5) or earlier
+  /** Form 8606 line 8: the part of this traditional IRA distribution converted to a Roth IRA (net of any recharacterization). */
+  convertedToRoth?: number;
   // Simplified Method Worksheet (Form 1040 lines 5a and 5b) for a pension with after-tax cost and no box 2a.
   costInPlan?: number; // cost (investment in the contract) at the annuity starting date, often box 9b
   annuityStartDate?: string; // YYYY-MM-DD
@@ -1052,6 +1054,30 @@ export interface HsaAccount {
 }
 
 /** One Form 1099-SA from an HSA (Form 8889 Part II, WP-F8). Archer MSA rows are MsaDistributionRow. */
+/**
+ * The Form 8606 amounts that come from the person's own records rather than from this year's forms (WP-F8). Line 1 is
+ * the IRA deduction worksheet's nondeductible amount, lines 7, 8 and 19 come from the Forms 1099-R, and this year's
+ * Roth IRA contributions (IRA rows) and conversions (line 16) are added to lines 22 and 24.
+ */
+export interface Form8606Facts {
+  id: number;
+  owner?: PersonRole;
+  /** Line 2: total basis in traditional IRAs from the last Form 8606 (line 14), adjusted as the Total Basis Chart says. */
+  traditionalBasisBeforeThisYear?: number;
+  /** Line 4: the part of line 1 contributed from January 1 through April 15 of next year. */
+  nondeductibleContributionsMadeNextYear?: number;
+  /** Line 6: value of all traditional IRAs on December 31, plus outstanding rollovers. */
+  traditionalIraValueAtYearEnd?: number;
+  /** Line 22 before this year's Roth IRA contributions: regular Roth IRA contributions of earlier years less earlier distributions of them. */
+  rothContributionBasisBeforeThisYear?: number;
+  /** Line 24 before this year's conversions: earlier conversions and qualified-plan rollovers to Roth IRAs, less earlier distributions of them. */
+  rothConversionBasisBeforeThisYear?: number;
+  /** Line 20: qualified first-time homebuyer expenses (only with a Roth IRA contribution made at least five years before). */
+  firstTimeHomebuyerExpenses?: number;
+  /** Earlier qualified first-time homebuyer distributions (they lower the $10,000 limit on line 20). */
+  priorFirstTimeHomebuyerDistributions?: number;
+}
+
 export interface HsaDistributionRow {
   id: number;
   owner?: PersonRole; // the account beneficiary; spouse rows count on a joint return only
@@ -1142,6 +1168,8 @@ export interface Adjustments {
   msaDistributions?: MsaDistributionRow[];
   /** Form 8889 Part II: HSA distributions (Forms 1099-SA), one row per form (WP-F8). */
   hsaDistributions?: HsaDistributionRow[];
+  /** Form 8606 facts, one row per spouse who files the form (WP-F8). Line 1 comes from the IRA deduction worksheet. */
+  form8606Facts?: Form8606Facts[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
@@ -2252,6 +2280,8 @@ export interface TaxCalculationSummary {
   form8839?: import('./form8839.js').Form8839Result;
   /** Form 8962, figured from the Forms 1095-A (WP-F8). */
   form8962?: import('./form8962.js').Form8962Result;
+  /** Form 8606 for each spouse who files one (WP-F8). */
+  form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */
   form8889PartsIIAndIII?: import('./form8889.js').Form8889PartsIIAndIII[];
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */

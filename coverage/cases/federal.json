@@ -24513,6 +24513,390 @@
         "otherTaxesCalc.scheduleTwo.17d": 380.42,
         "agiCalc.result": 53804.17
       }
+    },
+    {
+      "id": "FED.2024.form8606_worksheet_1_1_rose_green",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p590b--2024.pdf",
+      "sourceNote": "Pub. 590-B (2024) Worksheet 1-1 and the illustrated Form 8606 for Rose Green (read 2026-12-18): basis 300, a 2024 contribution of 2,000 that may be partly nondeductible, 5,000 converted to a Roth IRA, year-end value 20,000. Worksheet 1-1: line 7 0.092, line 8 460, lines 9 and 10 4,540, line 11 0. Form 8606: line 1 500 (the publication assumes it; here the IRA deduction worksheet gives it: single, covered by a plan, wages 80,320 so that modified AGI with the 4,540 is 84,860, deduction 1,500), line 3 800, line 5 800, line 13 460, line 14 340, line 16 5,000, line 17 460, line 18 4,540 (Form 1040 line 4b).",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b",
+        "FED.sch1.20"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 80320,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 2000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalBasisBeforeThisYear": 300,
+              "traditionalIraValueAtYearEnd": 20000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA trustee",
+              "grossDistribution": 5000,
+              "amount": 5000,
+              "taxableNotDetermined": true,
+              "distributionCode": "2",
+              "iraSepSimple": true,
+              "convertedToRoth": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.worksheet11.8": 460,
+        "form8606.0.worksheet11.9": 4540,
+        "form8606.0.lines.1": 500,
+        "form8606.0.lines.3": 800,
+        "form8606.0.lines.5": 800,
+        "form8606.0.lines.13": 460,
+        "form8606.0.lines.14": 340,
+        "form8606.0.lines.16": 5000,
+        "form8606.0.lines.17": 460,
+        "form8606.0.lines.18": 4540,
+        "form8606.0.lines.15c": 0,
+        "schedule1Adjustments.ira.deduction": 1500,
+        "incomeLines.4b": 4540,
+        "agiCalc.result": 83360
+      }
+    },
+    {
+      "id": "FED.2025.form8606_worksheet_1_1_rose_green",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p590b.pdf",
+      "sourceNote": "Pub. 590-B (2025) Worksheet 1-1 and the illustrated Form 8606 for Rose Green (read 2026-12-18): basis 300, a 2025 contribution of 2,000 that may be partly nondeductible, 5,000 converted to a Roth IRA, year-end value 20,000. Worksheet 1-1: line 7 0.092, line 8 460, lines 9 and 10 4,540, line 11 0. Form 8606: line 1 500 (the publication assumes it; here the IRA deduction worksheet gives it: single, covered by a plan, wages 82,320 so that modified AGI with the 4,540 is 86,860, deduction 1,500), line 3 800, line 5 800, line 13 460, line 14 340, line 16 5,000, line 17 460, line 18 4,540 (Form 1040 line 4b).",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b",
+        "FED.sch1.20"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 82320,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 2000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalBasisBeforeThisYear": 300,
+              "traditionalIraValueAtYearEnd": 20000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA trustee",
+              "grossDistribution": 5000,
+              "amount": 5000,
+              "taxableNotDetermined": true,
+              "distributionCode": "2",
+              "iraSepSimple": true,
+              "convertedToRoth": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.worksheet11.8": 460,
+        "form8606.0.worksheet11.9": 4540,
+        "form8606.0.lines.1": 500,
+        "form8606.0.lines.3": 800,
+        "form8606.0.lines.5": 800,
+        "form8606.0.lines.13": 460,
+        "form8606.0.lines.14": 340,
+        "form8606.0.lines.16": 5000,
+        "form8606.0.lines.17": 460,
+        "form8606.0.lines.18": 4540,
+        "form8606.0.lines.15c": 0,
+        "schedule1Adjustments.ira.deduction": 1500,
+        "incomeLines.4b": 4540,
+        "agiCalc.result": 85360
+      }
+    },
+    {
+      "id": "FED.2025.form8606_worksheet_1_1_step_4_mostly_deductible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p590b.pdf",
+      "sourceNote": "Pub. 590-B (2025) Worksheet 1-1 and steps 1-8 under Reporting your nontaxable distribution on Form 8606; 2025 Form 8606 lines 1-15c (read 2026-12-18). Single, age 60, covered, wages 73,000, contributed 6,000, no earlier basis, took 10,000, year-end value 50,000. Worksheet 1-1: line 3 6,000, line 6 60,000, line 7 0.100, line 8 1,000, line 9 9,000, so modified AGI is 82,000: line 3 of Worksheet 1-2 7,000, reduced limit 8,000 x 7,000 / 10,000 = 5,600 deducted, 400 nondeductible. Step 4: Form 8606 line 5 400 is less than 1,000, so lines 6-15c: line 9 60,000, line 10 0.007, line 12 70, line 14 330, line 15c 9,930 (Form 1040 line 4b). AGI 73,000 + 9,930 - 5,600 = 77,330.",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1965-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 73000,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 6000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalIraValueAtYearEnd": 50000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA trustee",
+              "grossDistribution": 10000,
+              "amount": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.worksheet11.8": 1000,
+        "form8606.0.worksheet11.9": 9000,
+        "schedule1Adjustments.ira.modifiedAgi": 82000,
+        "schedule1Adjustments.ira.deduction": 5600,
+        "form8606.0.lines.1": 400,
+        "form8606.0.lines.5": 400,
+        "form8606.0.lines.9": 60000,
+        "form8606.0.lines.12": 70,
+        "form8606.0.lines.14": 330,
+        "form8606.0.lines.15c": 9930,
+        "incomeLines.4b": 9930,
+        "agiCalc.result": 77330
+      }
+    },
+    {
+      "id": "FED.2026.form8606_basis_distribution_and_conversion",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8606.pdf",
+      "sourceNote": "2026 Form 8606 (final, created 4/21/26) lines 1-18 and the 2026 draft instructions of Sep 21, 2026 (lines 2, 6, 7, 8, 16, 17), read 2026-12-18. Single, age 62, wages 30,000, basis 10,000 from the last Form 8606, no contribution this year; 20,000 taken from one IRA and 10,000 converted from another; year-end value 80,000. Line 9 110,000, line 10 10,000 / 110,000 = 0.091, line 11 910, line 12 1,820, line 13 2,730, line 14 7,270, line 15c 18,180, line 16 10,000, line 17 910, line 18 9,090; Form 1040 line 4b 27,270.",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1964-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "adjustments": {
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalBasisBeforeThisYear": 10000,
+              "traditionalIraValueAtYearEnd": 80000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA A",
+              "grossDistribution": 20000,
+              "amount": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA B",
+              "grossDistribution": 10000,
+              "amount": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true,
+              "convertedToRoth": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.lines.9": 110000,
+        "form8606.0.lines.11": 910,
+        "form8606.0.lines.12": 1820,
+        "form8606.0.lines.14": 7270,
+        "form8606.0.lines.15c": 18180,
+        "form8606.0.lines.17": 910,
+        "form8606.0.lines.18": 9090,
+        "incomeLines.4b": 27270,
+        "agiCalc.result": 57270
+      }
+    },
+    {
+      "id": "FED.2026.form8606_line_1_only_over_the_phaseout",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8606--dft.pdf",
+      "sourceNote": "2026 draft Form 8606 instructions of Sep 21, 2026, line 1 (the IRA Deduction Worksheet's nondeductible part) and the line 3 question (no distribution or conversion: line 3 goes on line 14), read 2026-12-18; 2026 single phase-out 81,000-91,000 for a person covered by a plan. Wages 95,000, covered, contributed 7,500: no deduction, line 1 7,500, line 14 7,500.",
+      "covers": [
+        "FED.f8606.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 95000,
+            "box13Retirement": true
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 7500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.ira.deduction": 0,
+        "form8606.0.lines.1": 7500,
+        "form8606.0.lines.3": 7500,
+        "form8606.0.lines.14": 7500,
+        "incomeLines.4b": 0
+      }
+    },
+    {
+      "id": "FED.2024.form8606_part3_roth_distribution",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8606--2024.pdf",
+      "sourceNote": "2024 Form 8606 Part III and its instructions, lines 19-25c (read 2026-12-18). Age 40, wages 40,000, a 2024 Roth IRA contribution of 2,000, earlier Roth contributions 4,000 and earlier conversions 6,000 not withdrawn, a code J distribution of 15,000 with 2,000 of qualified first-time homebuyer expenses. Line 20 2,000, line 21 13,000, line 22 6,000, line 23 7,000, line 24 6,000, line 25c 1,000 (Form 1040 line 4b).",
+      "covers": [
+        "FED.f8606.form",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 2000
+            }
+          ],
+          "form8606Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "rothContributionBasisBeforeThisYear": 4000,
+              "rothConversionBasisBeforeThisYear": 6000,
+              "firstTimeHomebuyerExpenses": 2000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Roth IRA trustee",
+              "grossDistribution": 15000,
+              "amount": 0,
+              "taxableNotDetermined": true,
+              "distributionCode": "J",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8606.0.lines.19": 15000,
+        "form8606.0.lines.20": 2000,
+        "form8606.0.lines.22": 6000,
+        "form8606.0.lines.23": 7000,
+        "form8606.0.lines.24": 6000,
+        "form8606.0.lines.25c": 1000,
+        "incomeLines.4b": 1000,
+        "agiCalc.result": 41000
+      }
     }
   ]
 }
