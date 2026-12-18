@@ -451,8 +451,8 @@ export function retirementFromForm(s, year, owner, qcdRoom, publicSafetyOfficerR
     out.taxable = taxable;
     if (has('1'))
         out.additionalTax = r2(taxable * 0.10);
-    if (has('S') || has('J'))
-        notes.push('Codes S and J need Form 5329 for the additional tax (25% for a SIMPLE IRA in its first 2 years), which is not modeled.');
+    // Codes 1, J and S: the additional tax and its exceptions are on Form 5329 (src/form5329.ts); additionalTax stays the
+    // plain 10% for code 1 that may go on Schedule 2 without the form.
     if (has('A'))
         notes.push('Code A: you may be able to use Form 4972 (10-year tax option), which is not modeled.');
     return out;

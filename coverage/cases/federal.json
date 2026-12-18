@@ -24897,6 +24897,207 @@
         "incomeLines.4b": 1000,
         "agiCalc.result": 41000
       }
+    },
+    {
+      "id": "FED.2025.form5329_first_home_cap_and_simple_25_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i5329--2025.pdf",
+      "sourceNote": "2025 Form 5329 and instructions, Part I lines 1-4, exception 09 (IRA distributions for a first home, up to $10,000) and line 4 (25% for a SIMPLE IRA distribution, code S, in the first 2 years), read 2026-12-18. Age 40: a 20,000 IRA distribution (code 1) of which 12,000 went to a first home, and 4,000 from a SIMPLE IRA (code S). Line 1 24,000, line 2 10,000 (exception 09), line 3 14,000, line 4 10,000 x 10% + 4,000 x 25% = 2,000 (Schedule 2 line 8).",
+      "covers": [
+        "FED.f5329.early_distribution",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "grossDistribution": 20000,
+              "amount": 20000,
+              "distributionCode": "1",
+              "iraSepSimple": true,
+              "earlyDistributionExceptionNumber": "09",
+              "earlyDistributionExceptionAmount": 12000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "SIMPLE",
+              "grossDistribution": 4000,
+              "amount": 4000,
+              "distributionCode": "S",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form5329.0.lines.1": 24000,
+        "form5329.0.lines.2": 10000,
+        "form5329.0.lines.3": 14000,
+        "form5329.0.lines.4": 2000,
+        "otherTaxesCalc.scheduleTwo.8": 2000
+      }
+    },
+    {
+      "id": "FED.2024.form5329_separation_at_55_excess_ira_and_missed_rmd",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i5329--2024.pdf",
+      "sourceNote": "2024 Form 5329 and instructions, read 2026-12-18: Part I exception 01 (plan distribution after separation from service in or after the year of age 55; not IRAs), Part III lines 15-17 (limit the smaller of compensation and $7,000 under 50), Part IX lines 52a-55 (10% where the shortfall was corrected in the window, 25% otherwise). A 15,000 401(k) distribution (code 1), 8,000 under exception 01: line 3 7,000, line 4 700. Traditional IRA contributions 9,000 with wages 50,000: line 15 2,000, value 30,000, line 17 120. Line 52a 2,000 / 53a 0: 54a 200; 52b 10,000 / 53b 4,000: 54b 1,500; line 55 1,700. Schedule 2 line 8 2,520.",
+      "covers": [
+        "FED.f5329.early_distribution",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditional": 9000
+            }
+          ]
+        },
+        "dependents": {
+          "form5329Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "traditionalIraValueAtYearEnd": 30000,
+              "requiredDistributionCorrectedInWindow": 2000,
+              "distributedCorrectedInWindow": 0,
+              "requiredDistributionOtherPlans": 10000,
+              "distributedOtherPlans": 4000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "grossDistribution": 15000,
+              "amount": 15000,
+              "distributionCode": "1",
+              "earlyDistributionExceptionNumber": "01",
+              "earlyDistributionExceptionAmount": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form5329.0.lines.3": 7000,
+        "form5329.0.lines.4": 700,
+        "form5329.0.lines.15": 2000,
+        "form5329.0.lines.17": 120,
+        "form5329.0.lines.54a": 200,
+        "form5329.0.lines.54b": 1500,
+        "form5329.0.lines.55": 1700,
+        "otherTaxesCalc.scheduleTwo.8": 2520
+      }
+    },
+    {
+      "id": "FED.2026.form5329_emergency_long_term_care_and_hsa_excess",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i5329.pdf",
+      "sourceNote": "2026 Form 5329 and instructions (final), exceptions 23 and 24 and Part VII; Notice 2024-55 (emergency: $1,000 a year) and Notices 2025-67 and 2026-33 (long-term care: the lesser of premiums, 10% of the vested balance and $2,600), read 2026-12-18. IRA code 1 3,000 with 1,500 claimed as an emergency: 1,000 allowed. 401(k) code 1 5,000 with 2,000 claimed for long-term care, premiums 1,800, balance 100,000: 1,800 allowed. Line 1 8,000, line 2 2,800, line 3 5,200, line 4 520 (2026 Schedule 2 line 5). HSA self-only, contributed 5,000 over the 4,400 limit, value 3,000: line 47 600, line 49 36 (2026 Schedule 2 line 18). Total 556.",
+      "covers": [
+        "FED.f5329.early_distribution",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "self",
+              "contributions": 5000
+            }
+          ]
+        },
+        "dependents": {
+          "form5329Facts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "hsaValueAtYearEnd": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "grossDistribution": 3000,
+              "amount": 3000,
+              "distributionCode": "1",
+              "iraSepSimple": true,
+              "earlyDistributionExceptionNumber": "23",
+              "earlyDistributionExceptionAmount": 1500
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "grossDistribution": 5000,
+              "amount": 5000,
+              "distributionCode": "1",
+              "earlyDistributionExceptionNumber": "24",
+              "earlyDistributionExceptionAmount": 2000,
+              "planBalanceAtDistribution": 100000,
+              "longTermCarePremiums": 1800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form5329.0.lines.2": 2800,
+        "form5329.0.lines.4": 520,
+        "form5329.0.lines.47": 600,
+        "form5329.0.lines.49": 36,
+        "form5329.0.scheduleTwoLine5For2026": 520,
+        "form5329.0.scheduleTwoLine18For2026": 36,
+        "otherTaxesCalc.scheduleTwo.8": 556
+      }
     }
   ]
 }

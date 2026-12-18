@@ -619,6 +619,13 @@ export interface IncomeSource {
   rothFiveYearMet?: boolean; // code T: a Roth IRA contribution or conversion was made for (tax year - 5) or earlier
   /** Form 8606 line 8: the part of this traditional IRA distribution converted to a Roth IRA (net of any recharacterization). */
   convertedToRoth?: number;
+  /** Form 5329 line 2 for this distribution (code 1, J or S): the exception number (01-23; 2026 also 24) and the amount it covers. */
+  earlyDistributionExceptionNumber?: string;
+  earlyDistributionExceptionAmount?: number;
+  /** Vested balance (IRA: total interest) when paid, for the exception 22, 23 and 24 limits. */
+  planBalanceAtDistribution?: number;
+  /** Exception 24 (2026): long-term care insurance premiums paid this year. */
+  longTermCarePremiums?: number;
   // Simplified Method Worksheet (Form 1040 lines 5a and 5b) for a pension with after-tax cost and no box 2a.
   costInPlan?: number; // cost (investment in the contract) at the annuity starting date, often box 9b
   annuityStartDate?: string; // YYYY-MM-DD
@@ -1078,6 +1085,66 @@ export interface Form8606Facts {
   priorFirstTimeHomebuyerDistributions?: number;
 }
 
+/**
+ * Form 5329 amounts that come from the person's own records (WP-F8), one row per spouse. Part I comes from the Forms
+ * 1099-R; Parts II to XI use these. Lines 10, 11, 15, 19, 20, 23, 36, 43, 44 and 47 are figured from the rest of the return.
+ */
+export interface Form5329Facts {
+  id: number;
+  owner?: PersonRole;
+  /** Line 1: early distributions includible in income that are not on a Form 1099-R with code 1, J or S (for example a modified endowment contract). */
+  otherEarlyDistributions?: number;
+  /** Line 1: the Roth IRA recapture amount (taxable parts of 5-year-old conversions an early distribution is allocated to). */
+  rothRecaptureAmount?: number;
+  /** Lines 5 and 6: Coverdell ESA, QTP and ABLE distributions included in income, and the part not subject to the tax. */
+  educationAbleDistributionsIncluded?: number;
+  educationAbleDistributionsExcepted?: number;
+  /** Line 9: line 16 of last year's Form 5329 (when its line 17 was more than zero). */
+  traditionalExcessFromLastYear?: number;
+  /** Line 12: earlier years' excess traditional IRA contributions returned this year. */
+  traditionalExcessReturnedFromPriorYears?: number;
+  /** This year's excess traditional IRA contributions withdrawn with their earnings by the due date (not counted on line 15). */
+  traditionalExcessWithdrawnByDueDate?: number;
+  /** Line 17: value of the traditional IRAs on December 31 (with this year's contributions made next year). */
+  traditionalIraValueAtYearEnd?: number;
+  /** Line 18: line 24 of last year's Form 5329. */
+  rothExcessFromLastYear?: number;
+  /** The amount Pub. 590-A Worksheet 2-2 takes off the Roth IRA limit for modified AGI (line 19 and 23). */
+  rothIncomeLimitReduction?: number;
+  rothExcessWithdrawnByDueDate?: number;
+  rothIraValueAtYearEnd?: number;
+  /** Part V: line 26, line 27, line 28, line 31 and the value on December 31. */
+  coverdellExcessFromLastYear?: number;
+  coverdellContributionRoomThisYear?: number;
+  coverdellDistributions?: number;
+  coverdellExcessThisYear?: number;
+  coverdellValueAtYearEnd?: number;
+  /** Part VI: line 34, line 35, line 39 and the value on December 31 (line 36 is Form 8853 line 8). */
+  archerMsaExcessFromLastYear?: number;
+  archerMsaContributionRoomThisYear?: number;
+  archerMsaExcessThisYear?: number;
+  archerMsaValueAtYearEnd?: number;
+  /** Part VII: line 42, the excess withdrawn by the due date, and the value on December 31. */
+  hsaExcessFromLastYear?: number;
+  hsaExcessWithdrawnByDueDate?: number;
+  hsaValueAtYearEnd?: number;
+  /** Part VIII: line 50 and the value on December 31. */
+  ableExcessThisYear?: number;
+  ableValueAtYearEnd?: number;
+  /** Part IX: lines 52a, 52b, 53a and 53b, and the shortfall asked to be waived for reasonable cause ("RC") next to 54a and 54b. */
+  requiredDistributionCorrectedInWindow?: number;
+  requiredDistributionOtherPlans?: number;
+  distributedCorrectedInWindow?: number;
+  distributedOtherPlans?: number;
+  shortfallWaiverRequestedCorrectedInWindow?: number;
+  shortfallWaiverRequestedOtherPlans?: number;
+  /** 2026 Part X: line 57, line 59 and the value on December 31; Part XI line 62 (Form 1099-R box 7d). */
+  trumpAccountExcessThisYear?: number;
+  trumpAccountExcessDistributed?: number;
+  trumpAccountValueAtYearEnd?: number;
+  trumpAccountExcessEarningsDistributed?: number;
+}
+
 export interface HsaDistributionRow {
   id: number;
   owner?: PersonRole; // the account beneficiary; spouse rows count on a joint return only
@@ -1264,6 +1331,8 @@ export interface Dependents {
   excessAdvancePremiumTaxCreditRepayment?: number;
   /** Schedule 2 amounts that come from other forms or statements (WP-F7). */
   scheduleTwoOtherTaxes?: ScheduleTwoOtherTaxesInput;
+  /** Form 5329 facts, one row per spouse (WP-F8). Part I comes from the Forms 1099-R. */
+  form5329Facts?: Form5329Facts[];
   /** Schedule 3 credits and payments that come from other forms (WP-F7). */
   scheduleThreeOtherCredits?: ScheduleThreeOtherCreditsInput;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
@@ -2280,6 +2349,8 @@ export interface TaxCalculationSummary {
   form8839?: import('./form8839.js').Form8839Result;
   /** Form 8962, figured from the Forms 1095-A (WP-F8). */
   form8962?: import('./form8962.js').Form8962Result;
+  /** Form 5329 for each spouse who owes one of its taxes (WP-F8). */
+  form5329?: import('./form5329.js').Form5329Result[];
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */

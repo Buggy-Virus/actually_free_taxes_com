@@ -68,11 +68,12 @@ import type { FederalResult, StateContext } from './state-rules/types.js';
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
+import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII } from './form8853.js';
 import { computeScheduleSEPerson, ScheduleSEPersonResult } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
+import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
 import { computeForm8889PartsIIAndIII, Form8889PartsIIAndIII } from './form8889.js';
@@ -3342,7 +3343,48 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   form8960['17'] = niit;
 
   // Form 5329: 10% Early Retirement Distribution Penalty + Schedule H Household + Form 4137 Unreported Tips FICA
-  const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;
+  // Form 5329 (src/form5329.ts) for each person: Part I from the Forms 1099-R with code 1, J or S and their exceptions,
+  // Parts II-XI from the person's Form 5329 row. Without exceptions, code 1 alone gives the same 10% that may go on
+  // Schedule 2 line 8 without the form. The exception 05 room (medical expenses over 7.5% of AGI) is shared.
+  const form5329FactsRows = state.dependents?.form5329Facts || [];
+  let medicalExpenseRoomFor5329 = r2(Math.max(0, medicalRaw - agi * 0.075));
+  const hsaOwners = hsaRoles.filter(r => hsaAccounts.some(a => ownerOf(a) === r));
+  const form5329: Form5329Result[] = [];
+  iraRoles.forEach((who, i) => {
+    const sourceOf = (id: number) => extraSources.find(x => x.id === id && x.type === '1099-R');
+    const own = retirementDistributions.filter(d => d.owner === who && d.line !== 'none');
+    const isRoth = (d: RetirementDistribution) => d.codes.includes('J') || d.codes.includes('Q') || d.codes.includes('T');
+    const f8606 = form8606.find(f => f.owner === who);
+    const limits = IRA_LIMITS[year];
+    const hsaForm = hsaOwners.includes(who) ? hsaForms[hsaOwners.indexOf(who)] : undefined;
+    const result = computeForm5329({
+      year, owner: who,
+      facts: form5329FactsRows.find(f => ownerOf(f) === who),
+      rows: own.map(d => {
+        const source = sourceOf(d.id);
+        return {
+          id: d.id, payer: d.payer, isIra: d.line === 'ira', codes: d.codes, taxable: d.taxable,
+          exceptionNumber: source?.earlyDistributionExceptionNumber, exceptionAmount: source?.earlyDistributionExceptionAmount,
+          planBalance: source?.planBalanceAtDistribution, longTermCarePremiums: source?.longTermCarePremiums,
+        };
+      }),
+      rothFirstTimeHomebuyer: f8606?.lines['20'] || 0,
+      firstHomeRoom: 10000 - Math.max(0, Number(form8606FactsRows.find(f => ownerOf(f) === who)?.priorFirstTimeHomebuyerDistributions) || 0),
+      medicalExpenseRoom: medicalExpenseRoomFor5329,
+      iraContributionLimit: Math.min(limits.limit + (iraFacts[i].age50 ? limits.catchUp : 0), iraCalc.persons[i].compensationLimit),
+      traditionalContributions: iraFacts[i].traditional,
+      rothContributions: iraFacts[i].roth,
+      traditionalTaxableDistributions: r2(own.filter(d => d.line === 'ira' && !isRoth(d)).reduce((t, d) => t + d.taxable, 0)),
+      rothDistributions: r2(own.filter(d => d.line === 'ira' && isRoth(d)).reduce((t, d) => t + Math.max(0, d.gross - Math.min(d.gross, Math.max(0, Number(sourceOf(d.id)?.rolledOver) || 0))), 0)),
+      archerMsaDistributions: form8853PartII ? form8853PartII.lines['8'] : 0,
+      hsa: hsaForm ? { contributions: hsaForm.lines['2'] || 0, limit: hsaForm.lines['12'] || 0, excess: hsaForm.excessContributions } : undefined,
+      hsaTaxableDistributions: form8889PartsIIAndIII.find(f => f.owner === who)?.lines['16'] || 0,
+    });
+    if (!result) return;
+    medicalExpenseRoomFor5329 = result.medicalExpenseRoomLeft;
+    form5329.push(result);
+  });
+  const earlyDistributionPenaltyTax = r2(form5329.reduce((t, f) => t + f.total, 0));
   const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
 
   // Schedule 2 line 13 (W-2 box 12 codes A, B, M, N), line 17h (20% of code Z; the section 409A interest is not
@@ -3549,6 +3591,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
   const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
   const form1040Notes: string[] = [...form8962TypedNotes];
+  form5329.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse, Form 5329: ' : 'Taxpayer, Form 5329: ') : 'Form 5329: ') + n)));
   form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
   if (overpaymentLine36Typed > overpaymentLine36) {
     form1040Notes.push(overpaymentLine34 > 0
@@ -3663,6 +3706,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8839,
     form8962: form8962 || undefined,
     form8606: form8606.length > 0 ? form8606 : undefined,
+    form5329: form5329.some(f => f.total > 0 || f.notes.length > 0) ? form5329 : undefined,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
     form3903,
     excessElectiveDeferrals: excessDeferrals.results,
@@ -5587,10 +5631,13 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     }
 
     if (ot.earlyDistributionPenaltyTax > 0) {
-      otherTaxNodes.push(opNode('line-early-dist-tax', 'Form 5329 Early Distribution Penalty', 'mul', [
-        inputNode('early-dist-amt', 'section-federal-other-income', 'Early 1099-R Distribution', ot.earlyDist1099RTotal ?? 0),
-        constNode('early-dist-rate', '10% Penalty Rate', 0.10, 'percent')
-      ], { value: ot.earlyDistributionPenaltyTax, expandIntermediate: true }));
+      // Only code 1 with no exception is a plain 10% of the early distributions; otherwise the Form 5329 total.
+      otherTaxNodes.push(ot.earlyDistributionPenaltyTax === Math.round((ot.earlyDist1099RTotal ?? 0) * 0.10 * 100) / 100
+        ? opNode('line-early-dist-tax', 'Form 5329 Early Distribution Penalty', 'mul', [
+          inputNode('early-dist-amt', 'section-federal-other-income', 'Early 1099-R Distribution', ot.earlyDist1099RTotal ?? 0),
+          constNode('early-dist-rate', '10% Penalty Rate', 0.10, 'percent')
+        ], { value: ot.earlyDistributionPenaltyTax, expandIntermediate: true })
+        : inputNode('line-early-dist-tax', 'section-federal-other-income', 'Form 5329 additional taxes', ot.earlyDistributionPenaltyTax, { exact: true }));
     }
 
     if (unreportedTipsFica > 0) {

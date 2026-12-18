@@ -3737,15 +3737,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "if (has('1')) out.additionalTax = r2(taxable * 0.10);",
-      "gap": "10% of the taxable amount (after rollovers) of each 1099-R with distribution code 1, as the Schedule 2 line 8 exception allows without Form 5329. Open (WP-F8): Form 5329 exceptions, the 25% SIMPLE rate (code S), code J, and the excess-contribution, education-account, ABLE and missed-RMD taxes.",
+      "engineAnchor": "const earlyDistributionPenaltyTax = r2(form5329.reduce((t, f) => t + f.total, 0));",
+      "gap": "The Form 5329 total of each spouse (FED.f5329.early_distribution); with only code 1 forms and no exception it equals the 10% the line 8 instructions allow without the form. 2026 prints Parts I, II and XI on line 5 and Parts III-X on line 18 (the split is in the result). Open: the Form 5329 items listed there.",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025, 2026 draft Schedule 2 line 8: \"If only item (1) applies and distribution code 1 is correctly shown in box 7 of all your Forms 1099-R ... multiply the taxable amount of the distribution by 10%\"."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i5329.pdf",
+        "finding": "Form 5329 for 2024 (irs-prior/f5329--2024.pdf), 2025 (irs-prior/f5329--2025.pdf) and 2026 (irs-pdf/f5329.pdf) and the instructions for 2024 (irs-prior/i5329--2024.pdf), 2025 (irs-prior/i5329--2025.pdf) and 2026 (irs-pdf/i5329.pdf, final), read 2026-12-18. Parts I-IX the same each year; exceptions 01-23, 2026 adds 24 (long-term care), Part X and Part XI (Trump accounts), and sends Parts I, II, XI to 2026 Schedule 2 line 5 and Parts III-X to line 18. Limits: exception 09 $10,000 lifetime, 19 $5,000 per child, 22 $10,000 / $10,300 / $10,500 or 50% of the vested balance (Notices 2024-55, 2024-80, 2025-67), 23 $1,000 a year or the balance over $1,000 (Notice 2024-55), 24 the lesser of premiums, 10% of the vested balance and $2,600 (Notices 2025-67, 2026-33); Part IX 25%, 10% when corrected in the window."
       },
-      "engineFile": "src/income-docs.ts",
-      "testAnchor": "FED.2025.r_ira_code1_partial_rollover",
+      "engineFile": "src/tax-engine.ts",
+      "testAnchor": "FED.2024.form5329_separation_at_55_excess_ira_and_missed_rmd",
       "testFile": "coverage/cases/federal.json"
     },
     {
