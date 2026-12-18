@@ -126,6 +126,8 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'k1W2Wages', label: 'Section 199A W-2 wages', kind: 'money' },
         { field: 'k1Ubia', label: 'Section 199A UBIA of qualified property', kind: 'money' },
         { field: 'sstb', label: 'Specified service trade or business', kind: 'check' },
+        { field: 'qualifiedTips', label: 'Qualified tips you received in the partnership\'s business', kind: 'money', title: 'Schedule 1-A line 5, limited to the K-1 net income less your allocable deductions.' },
+        { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
     ],
     'SSA-1099': [
         { field: 'medicarePremiums', label: 'Medicare premiums deducted (Part B, C and D, shown in the box 3 description)', kind: 'money', title: 'Added to medical expenses on Schedule A line 1 (Pub. 915).' },
@@ -143,7 +145,13 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text', title: 'See IRS.gov/TippedOccupations (for example 802 for rideshare drivers).' },
         { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 1d; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b: only the "half" of time-and-a-half required by the FLSA.' },
     ],
+    'Schedule F': [
+        { field: 'qualifiedTips', label: 'Qualified tips received in the farm business', kind: 'money', title: 'Schedule 1-A line 5, limited to the farm\'s net profit less your allocable deductions.' },
+        { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
+    ],
     '1099-MISC': [
+        { field: 'qualifiedTips', label: 'Qualified tips included (2026: box 13(a); 2025: from your records)', kind: 'money', title: 'Schedule 1-A line 5: tips received in a trade or business, limited to its net income.' },
+        { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
         { field: 'nonqualifiedDeferredCompensation', label: 'Box 15 Nonqualified deferred compensation (included in the amount above)', kind: 'money', title: 'Income under a plan that fails section 409A: 20% additional tax on Schedule 2 line 17h (13h from 2026).' },
         { field: 'goldenParachutePayments', label: '2024 form: box 14 Excess golden parachute payments', kind: 'money', title: '20% excise tax on Schedule 2 line 17k. From 2025 the payment is on Form 1099-NEC box 3 instead.' },
         { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 14; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b.' },

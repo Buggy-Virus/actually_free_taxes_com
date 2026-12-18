@@ -1310,6 +1310,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const linkedReceipts = new Map<number, number>();
   // Net of each 1099-NEC / 1099-K not linked to a business, after the pooled expenses (Schedule 1-A tips limit).
   const unlinkedFormNet = new Map<number, number>();
+  // Net of each Schedule F entry after the pooled expenses (Schedule 1-A tips limit).
+  const scheduleFNetBySource = new Map<number, number>();
   // 1099-NEC box 3: excess golden parachute payments; the 20% excise tax goes on Schedule 2 (line 17k; 13k in 2026).
   let necGoldenParachute = 0;
   // Form 1099-MISC box 15: income under a nonqualified deferred compensation plan that fails section 409A.
@@ -1352,6 +1354,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       remainingSchedCExpenses -= expUsed;
       amt = Math.max(0, amt - expUsed);
       if (s.type !== 'Schedule F') unlinkedFormNet.set(s.id, amt);
+      else scheduleFNetBySource.set(s.id, amt);
       netScheduleCProfit += amt;
       if (s.type === 'Schedule F') { scheduleFProfit += amt; seFarmProfitBy[ownerOf(s)] += amt; } else seGrossNonfarmBy[ownerOf(s)] += amt;
       seProfitBy[ownerOf(s)] += amt;
@@ -2201,7 +2204,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       const share = seProfitBy[who] > 0 ? Math.max(0, profit) / seProfitBy[who] : 0;
       return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
     };
-    const tipForm = (src: IncomeSource) => (src.type === '1099-NEC' || src.type === '1099-K') && tippedCodes(src.tippedOccupationCode).listed ? Math.max(0, Number(src.qualifiedTips) || 0) : 0;
+    const tipForm = (src: IncomeSource) => (src.type === '1099-NEC' || src.type === '1099-K' || src.type === '1099-MISC' || src.type === 'Schedule F' || src.type === 'Schedule K-1')
+      && tippedCodes(src.tippedOccupationCode).listed ? Math.max(0, Number(src.qualifiedTips) || 0) : 0;
     const business: TipsBusinessRow[] = [];
     scheduleC.filter(c => !c.statutoryEmployee && s1aValidSsn(c.owner)).forEach(c => {
       const tips = extraSources.filter(src => Number(src.businessId) === Number(c.id) && src.businessId !== undefined && src.businessId !== '').reduce((t, src) => t + tipForm(src), 0);
@@ -2215,6 +2219,21 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       const net = unlinkedFormNet.get(src.id) || 0;
       const limit = Math.round(Math.max(0, net - allocable(ownerOf(src), net)) * 100) / 100;
       business.push({ name: src.payer || src.type, owner: ownerOf(src), tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
+    });
+    // Tips on Form 1099-MISC (2026: box 13(a)), a Schedule F farm, or a partnership's Schedule K-1 (WP-F7). The net
+    // income limitation is "the net profit (Schedule C, line 31; the total of Schedule E, line 28(g) through 28(k); or
+    // Schedule F, line 34)" less the deductions allocable to it (2025 Form 1040 instructions, Schedule 1-A line 5). A
+    // Form 1099-MISC amount is other income with no self-employment tax here, so its net is the amount; a K-1's
+    // allocable deductions follow its self-employment earnings (box 14 code A).
+    extraSources.filter(src => (src.type === '1099-MISC' || src.type === 'Schedule F' || src.type === 'Schedule K-1') && s1aValidSsn(ownerOf(src))).forEach(src => {
+      const tips = tipForm(src);
+      if (tips <= 0) return;
+      const owner = ownerOf(src);
+      const amount = Math.max(0, Number(src.amount) || 0);
+      const limit = src.type === '1099-MISC' ? r2(amount)
+        : src.type === 'Schedule F' ? r2(Math.max(0, (scheduleFNetBySource.get(src.id) || 0) - allocable(owner, scheduleFNetBySource.get(src.id) || 0)))
+        : r2(Math.max(0, amount - allocable(owner, Number(src.partnershipSeEarnings) || 0)));
+      business.push({ name: src.payer || src.type, owner, tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
     });
     // A return saved before WP-F5 has one typed amount and none of the details.
     const detailed = w2List.some(w => !!w.tippedOccupationCodes || (w.qualifiedTips !== undefined && w.qualifiedTips !== null) || (Number(w.form4137Tips) || 0) > 0)
