@@ -1131,6 +1131,8 @@ export interface Dependents {
   excessAdvancePremiumTaxCreditRepayment?: number;
   /** Schedule 2 amounts that come from other forms or statements (WP-F7). */
   scheduleTwoOtherTaxes?: ScheduleTwoOtherTaxesInput;
+  /** Schedule 3 credits and payments that come from other forms (WP-F7). */
+  scheduleThreeOtherCredits?: ScheduleThreeOtherCreditsInput;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
@@ -1458,6 +1460,25 @@ export interface TipEmployerRow {
   tipsUnderTwentyDollarsInMonth?: number;
   /** Line 10: tips for government work whose pay was subject only to the 1.45% Medicare tax. */
   medicareOnlyGovernmentTips?: number;
+}
+
+/** Schedule 3 amounts the taxpayer takes from another form (WP-F7); the comments give the line (2024-2026 forms). */
+export interface ScheduleThreeOtherCreditsInput {
+  generalBusinessCreditForm3800?: number; // 6a
+  priorYearMinimumTaxCreditForm8801?: number; // 6b
+  mortgageInterestCreditForm8396?: number; // 6g (Credit Limit Worksheet B)
+  districtOfColumbiaHomebuyerCreditForm8859?: number; // 6h (Credit Limit Worksheet B; carryforwards only)
+  qualifiedElectricVehicleCreditForm8834?: number; // 6i (passive carryforwards only)
+  alternativeFuelRefuelingPropertyCreditForm8911?: number; // 6j
+  taxCreditBondsCreditForm8912?: number; // 6k
+  otherNonrefundableCredits?: number; // 6z (2024 only; "Leave line 6z blank" from 2025)
+  extensionPayment?: number; // 10: paid with Form 4868 or Form 2350, or to get an automatic extension (no fee)
+  fuelTaxCreditForm4136?: number; // 12
+  undistributedCapitalGainsTaxForm2439?: number; // 13a: Form 2439 box 2
+  claimOfRightCreditSection1341?: number; // 13b: Pub. 525 method 2 credit for income repaid (not social security)
+  netElectivePaymentForm3800?: number; // 13c: Form 3800 Part III line 6 column (j)
+  otherRefundableCredits?: number; // 13z: 960(c), Form 8689, 1062NL (2026: include the line 13e Form 1062 amount)
+  otherRefundableCreditsDescription?: string;
 }
 
 export interface ScheduleTwoOtherTaxesInput {

@@ -1238,8 +1238,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
-      "gap": "Only the net premium tax credit (typed in), the excess social security credit and the IRC 1341 credit for repaid social security benefits (Schedule 3 line 13z, WP-F6b) exist; see Schedule 3 Part II entries.",
+      "engineAnchor": "schedule3['15'] = r2(schedule3['9'] + schedule3['10'] + schedule3['11'] + schedule3['12'] + schedule3['14']);",
+      "gap": "Line 31 is Schedule 3 line 15 (FED.sch3.15); its open items are the Form 8962 computation (WP-F8) and line 13d (section 965, owner decision).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1255,7 +1255,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
+      "engineAnchor": "const totalRefundableCredits = r2(additionalChildTaxCredit + eitc + educationCreditRefundable + adoptionCreditRefundable",
       "notes": "Arithmetic only; component gaps are in lines 27a-31.",
       "verified": {
         "date": "2026-11-22",
@@ -4403,14 +4403,16 @@
       "form": "sch3",
       "line": "6a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6a: \"General business credit (Form 3800)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6a general business credit, see Form 3800 (its Part III elective payment goes on 13c). Typed Form 3800 result, taken after the child tax credit (not on Credit Limit Worksheet A or B, 2025 Schedule 8812 instructions) and limited to the tax left."
+      },
+      "engineAnchor": "schedule3['6a'] = takeCredit(scheduleThreeAmount('generalBusinessCreditForm3800'));",
+      "testAnchor": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6b",
@@ -4419,14 +4421,16 @@
       "form": "sch3",
       "line": "6b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6b: \"Credit for prior year minimum tax (Form 8801)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6b 'Enter any credit for prior-year minimum tax. See Form 8801.' Typed Form 8801 result, taken after the child tax credit."
+      },
+      "engineAnchor": "schedule3['6b'] = takeCredit(scheduleThreeAmount('priorYearMinimumTaxCreditForm8801'));",
+      "testAnchor": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6c",
@@ -4502,14 +4506,16 @@
       "form": "sch3",
       "line": "6g",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6g: \"Mortgage interest credit (Form 8396)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6g mortgage interest credit with a mortgage credit certificate, see Form 8396; Schedule 8812 Credit Limit Worksheet B includes Schedule 3 line 6g (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf). Typed, taken before the child tax credit."
+      },
+      "engineAnchor": "schedule3['6g'] = takeCredit(scheduleThreeAmount('mortgageInterestCreditForm8396'));",
+      "testAnchor": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6h",
@@ -4518,14 +4524,16 @@
       "form": "sch3",
       "line": "6h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled (only carryforwards can still arise).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6h: \"District of Columbia first-time homebuyer credit (Form 8859)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6h: only a carryforward (homes bought before 2012), see Form 8859; on Credit Limit Worksheet B. Typed."
+      },
+      "engineAnchor": "schedule3['6h'] = takeCredit(scheduleThreeAmount('districtOfColumbiaHomebuyerCreditForm8859'));",
+      "testAnchor": "FED.2025.schedule_3_lines_6h_6i_6j",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6i",
@@ -4534,14 +4542,16 @@
       "form": "sch3",
       "line": "6i",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6i: \"Qualified electric vehicle credit (Form 8834)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6i: only a passive activity carryforward, see Form 8834. Typed."
+      },
+      "engineAnchor": "schedule3['6i'] = takeCredit(scheduleThreeAmount('qualifiedElectricVehicleCreditForm8834'));",
+      "testAnchor": "FED.2025.schedule_3_lines_6h_6i_6j",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6j",
@@ -4550,14 +4560,16 @@
       "form": "sch3",
       "line": "6j",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6j: \"Alternative fuel vehicle refueling property credit (Form 8911)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6j 'Enter any alternative fuel vehicle refueling property credit. See Form 8911.' Typed."
+      },
+      "engineAnchor": "schedule3['6j'] = takeCredit(scheduleThreeAmount('alternativeFuelRefuelingPropertyCreditForm8911'));",
+      "testAnchor": "FED.2025.schedule_3_lines_6h_6i_6j",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6k",
@@ -4566,14 +4578,16 @@
       "form": "sch3",
       "line": "6k",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6k: \"Credit to holders of tax credit bonds (Form 8912)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 6k 'Enter any credit to holders of tax credit bonds. See Form 8912.' Typed."
+      },
+      "engineAnchor": "schedule3['6k'] = takeCredit(scheduleThreeAmount('taxCreditBondsCreditForm8912'));",
+      "testAnchor": "FED.2026.schedule_3_line_6_credits_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6l",
@@ -4615,14 +4629,17 @@
       "form": "sch3",
       "line": "6z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No generic other-credit input.",
+      "gap": "Used for 2024 only: the 2025 and 2026 instructions say 'Leave line 6z blank'.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 6z: \"Other nonrefundable credits\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: 2024 line 6z 'Use line 6z to report any nonrefundable credits not reported elsewhere'; 2025 and 2026 'Leave line 6z blank.'"
+      },
+      "engineAnchor": "schedule3['6z'] = takeCredit(year <= 2024 ? scheduleThreeAmount('otherNonrefundableCredits') : 0);",
+      "testAnchor": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.7",
@@ -4633,13 +4650,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "No subtotal; only 6c, 6d and the shared clean-vehicle amount exist.",
+      "engineAnchor": "schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + schedule3[k], 0));",
+      "gap": "Adds 6a-6d, 6g-6k and 6z. Open: 6f and 6m are inside the shared typed clean energy amount on line 5b until Form 8936 (WP-F8); 6l (Form 8978) waits on the owner's rare-forms decision.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 7: \"Total other nonrefundable credits (add lines 6a through 6z)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 7 'Total other nonrefundable credits. Add lines 6a through 6z'."
+      },
+      "testAnchor": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.8",
@@ -4650,13 +4669,13 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);",
+      "engineAnchor": "schedule3['8'] = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5a'] + schedule3['5b'] + schedule3['7']);",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
         "finding": "Credit limit worksheets 2024, 2025, 2026 (drafts): Form 2441 line 10 (line 18 less Schedule 3 lines 1 and 6l); Form 8863 (less lines 1, 2, 6d, 6l); Form 8880 (less lines 1-3, 6d, 6l); Schedule 8812 Worksheet A line 2 (lines 1, 2, 3, 4, 5b, 6d, 6f, 6l, 6m; 2026 without 5b) and line 4 from Worksheet B line 15 (lines 5a, 6c, 6g, 6h). Schedule 3 line 8 adds lines 1 through 7."
       },
-      "testAnchor": "FED.2025.schedule3_credits_in_form_order",
+      "testAnchor": "FED.2025.schedule_3_lines_6h_6i_6j",
       "testFile": "coverage/cases/federal.json",
       "notes": "creditsCalc.schedule3 holds each line as allowed in that order. The amounts for lines 1 (Form 1116), 5a/5b/6f (Forms 5695, 8936), 6c (Form 8839) and 6d (Schedule R) are typed as figured on those forms (their own entries, WP-F8); carryforwards to next year are those forms' output."
     },
@@ -4667,15 +4686,17 @@
       "form": "sch3",
       "line": "9",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);",
-      "gap": "Typed net credit; no Form 8962 computation from household income, SLCSP and 1095-A, and no excess advance-payment repayment.",
+      "engineAnchor": "schedule3['9'] = r2(premiumTaxCreditRaw);",
+      "gap": "Typed net premium tax credit (Form 8962 line 26). Open: Form 8962 itself is built by WP-F8.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 9: \"Net premium tax credit (Form 8962)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 9 'Net premium tax credit. Attach Form 8962'."
+      },
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.10",
@@ -4684,14 +4705,17 @@
       "form": "sch3",
       "line": "10",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input (the user could add it to estimated payments as a workaround).",
+      "gap": "The payment is a fact the taxpayer enters; Form 4868 itself (WP-F8) is not needed to place it.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 10: \"Amount paid with request for extension to file\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 10: 'enter the amount of the payment or any amount you paid with Form 4868 ... don't include on line 10 the fee ... Also, include any amounts paid with Form 2350.'"
+      },
+      "engineAnchor": "schedule3['10'] = scheduleThreeAmount('extensionPayment');",
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.11",
@@ -4700,16 +4724,15 @@
       "form": "sch3",
       "line": "11",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const creditable = Array.from(byEmployer.values()).reduce((t, v) => t + Math.min(v, maxAnnualSSTax), 0);",
+      "engineAnchor": "const tierOneTax = (w.box14Items || []).reduce((t, item) => t + (item.kind === 'rrta_tier1' ? Math.max(0, Number(item.amount) || 0) : 0), 0);",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
-      "gap": "Figured per person, only with two or more employers, and with any one employer's withholding above the maximum left out. W-2s with the same employer EIN are one employer. Remaining: excess tier 1 RRTA tax (W-2 box 14) is not credited (WP-F7).",
+      "testAnchor": "FED.2025.schedule_3_line_11_tier_1_rrta_and_social_security",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, Schedule 3 line 11: more than one employer and total wages over $176,100; credit for the amount over $10,918.20; one employer's over-withholding is not claimable; figure separately for each spouse."
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 11 'Excess Social Security and Tier 1 RRTA Tax Withheld': more than one employer, credit for the amount withheld in excess of $10,453.20 (2024) / $10,918.20 (2025) / $11,439.00 (2026), not when one employer withheld more; figured separately for each spouse. W-2 box 4 and box 14 tier 1 tax are added per employer."
       }
     },
     {
@@ -4719,14 +4742,16 @@
       "form": "sch3",
       "line": "12",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 12: \"Credit for federal tax on fuels (Form 4136)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 12 credit for federal excise tax on fuels used for a nontaxable purpose, attach Form 4136. Typed."
+      },
+      "engineAnchor": "schedule3['12'] = scheduleThreeAmount('fuelTaxCreditForm4136');",
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.13a",
@@ -4735,14 +4760,17 @@
       "form": "sch3",
       "line": "13a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "The box 1a gain itself is entered as a long-term capital gain.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 13a: \"Form 2439 (undistributed capital gains tax)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 13a 'Form 2439': the tax paid on undistributed long-term capital gains (box 2). Typed."
+      },
+      "engineAnchor": "schedule3['13a'] = scheduleThreeAmount('undistributedCapitalGainsTaxForm2439');",
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.13b",
@@ -4751,14 +4779,17 @@
       "form": "sch3",
       "line": "13b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "Typed Pub. 525 method 2 credit for income repaid this year (not social security benefits, which Pub. 915 puts on line 13z and the engine figures).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 13b: \"Section 1341 credit for repayment of amounts included in income from earlier years\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 13b 'If you are claiming a credit for repayment of amounts you included in your income in an earlier year ... enter the amount on line 13b. See Pub. 525'. Pub. 525 (2025, https://www.irs.gov/pub/irs-pdf/p525.pdf): repayments over $3,000, method 2 credit on Schedule 3 line 13b."
+      },
+      "engineAnchor": "schedule3['13b'] = scheduleThreeAmount('claimOfRightCreditSection1341');",
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.13c",
@@ -4767,14 +4798,16 @@
       "form": "sch3",
       "line": "13c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 13c: \"Net elective payment election amount (Form 3800)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 13c 'Enter any net elective payment election amount from Form 3800, Part III, line 6, column (j).' Typed."
+      },
+      "engineAnchor": "schedule3['13c'] = scheduleThreeAmount('netElectivePaymentForm3800');",
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.13d",
@@ -4799,17 +4832,17 @@
       "form": "sch3",
       "line": "13z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Only one line 13z credit is figured: the IRC 1341 credit for social security or railroad tier 1 benefits repaid (net negative box 5 over $3,000), when it gives less tax than the Schedule A deduction (Pub. 915 method 2; the earlier years' tax decrease is entered, not refigured by the engine) (WP-F6b). Other line 13z credits (IRC 1341 for other repaid income, and the rest the instructions list) have no input.",
+      "gap": "The section 1341 credit for repaid social security benefits is figured (Pub. 915 method 2); the other 13z credits (960(c), Form 8689, 1062NL) are one typed amount with its description. 2026 moves Form 1062 to its own line 13e, which has no registry entry: enter it in the same typed amount.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 13z: \"Other refundable credits\"."
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 13z other refundable credits: 960(c), Form 8689, and 75% of the Form 1062 line 14 applicable net tax liability ('1062NL', 2025); Pub. 915 (2026, https://www.irs.gov/pub/irs-pdf/p915.pdf): 'claim a credit ... on Schedule 3 (Form 1040), line 13z. Enter \"I.R.C. 1341\"'."
       },
-      "engineAnchor": "const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;",
+      "engineAnchor": "schedule3['13z'] = r2(claimOfRightCredit + scheduleThreeAmount('otherRefundableCredits'));",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.pub915_repayment_over_3000_credit_wins"
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits"
     },
     {
       "id": "FED.sch3.14",
@@ -4818,14 +4851,17 @@
       "form": "sch3",
       "line": "14",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "None of the line 13 items are modeled.",
+      "gap": "Adds 13a, 13b, 13c and 13z. Open: 13d (section 965, waiting on the owner's rare-forms decision).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 14: \"Total other payments or refundable credits (add lines 13a through 13z)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 14 'Add lines 13a through 13z'."
+      },
+      "engineAnchor": "schedule3['14'] = r2(schedule3['13a'] + schedule3['13b'] + schedule3['13c'] + schedule3['13z']);",
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.15",
@@ -4836,13 +4872,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
-      "gap": "Only the typed premium tax credit, the excess social security credit and the IRC 1341 social security repayment credit (line 13z) exist.",
+      "engineAnchor": "schedule3['15'] = r2(schedule3['9'] + schedule3['10'] + schedule3['11'] + schedule3['12'] + schedule3['14']);",
+      "gap": "Adds lines 9-12 and 14. Open: line 9 is the typed Form 8962 result (WP-F8) and line 14 lacks 13d.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 15: \"Total other payments and refundable credits (to Form 1040, line 31)\"."
-      }
+        "date": "2026-12-18",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Schedule 3 for 2024, 2025 and 2026 (irs-prior/f1040s3--2024.pdf, --2025.pdf, irs-pdf/f1040s3.pdf) and Form 1040 instructions 2024, 2025 and 2026 draft (i1040gi--2024, i1040gi, irs-dft/i1040gi--dft), read 2026-12-18: line 15 'Add lines 9 through 12 and 14. Enter here and on Form 1040 ... line 31'."
+      },
+      "testAnchor": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "testFile": "coverage/cases/federal.json"
     }
   ]
 }

@@ -24,6 +24,7 @@ import {
   ScheduleECalculation,
   OtherTaxesCalculation,
   ScheduleTwoOtherTaxesInput,
+  ScheduleThreeOtherCreditsInput,
   TipEmployerRow,
   EffectiveRateCalculation,
   StateTaxCalculation,
@@ -2749,7 +2750,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     w2List.filter(w => ownerOf(w) === who).forEach((w, i) => {
       const ein = String(w.ein || '').replace(/[^0-9]/g, '');
       const key = ein.length > 0 && !/^0+$/.test(ein) ? `ein-${ein}` : `w2-${i}`;
-      byEmployer.set(key, (byEmployer.get(key) || 0) + (Number(w.box4) || 0));
+      // Social security tax (box 4) and tier 1 RRTA tax (box 14) count together ("Excess Social Security and Tier 1
+      // RRTA Tax Withheld"; one wage base, 6.2% each).
+      const tierOneTax = (w.box14Items || []).reduce((t, item) => t + (item.kind === 'rrta_tier1' ? Math.max(0, Number(item.amount) || 0) : 0), 0);
+      byEmployer.set(key, (byEmployer.get(key) || 0) + (Number(w.box4) || 0) + tierOneTax);
     });
     if (byEmployer.size < 2) return sum;
     const creditable = Array.from(byEmployer.values()).reduce((t, v) => t + Math.min(v, maxAnnualSSTax), 0);
@@ -3037,7 +3041,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8839.partII[creditLine] = schedule3['6c'];
     form8839.partII.carryforwardToNextYear = r2(adoptionCreditRaw - schedule3['6c']);
   }
-  const creditLimitWorksheetB = r2(schedule3['5a'] + schedule3['6c']);
+  // Lines 6g (Form 8396) and 6h (Form 8859), typed results of their forms, are on Credit Limit Worksheet B too.
+  const scheduleThreeInput: ScheduleThreeOtherCreditsInput = state.dependents?.scheduleThreeOtherCredits || {};
+  const scheduleThreeAmount = (key: keyof ScheduleThreeOtherCreditsInput) => r2(Math.max(0, Number(scheduleThreeInput[key]) || 0));
+  schedule3['6g'] = takeCredit(scheduleThreeAmount('mortgageInterestCreditForm8396'));
+  schedule3['6h'] = takeCredit(scheduleThreeAmount('districtOfColumbiaHomebuyerCreditForm8859'));
+  const creditLimitWorksheetB = r2(schedule3['5a'] + schedule3['6c'] + schedule3['6g'] + schedule3['6h']);
   const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + schedule3['6d']);
   schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);
   const schedule8812: Schedule8812Result = computeSchedule8812({
@@ -3064,6 +3073,19 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     line24: eitc + excessSSTaxCredit,
     disallowance: hh.ctcDisallowance || 'none',
   });
+  // The other line 6 credits are not on Credit Limit Worksheet A or B, so the child tax credit and credit for other
+  // dependents come first; each is the typed result of its form (which applies its own limit) and takes the tax left.
+  // Line 6z is for 2024 only (2025 and 2026 instructions: "Leave line 6z blank").
+  taxLeft = r2(Math.max(0, taxLeft - schedule8812.line14));
+  schedule3['6a'] = takeCredit(scheduleThreeAmount('generalBusinessCreditForm3800'));
+  schedule3['6b'] = takeCredit(scheduleThreeAmount('priorYearMinimumTaxCreditForm8801'));
+  schedule3['6i'] = takeCredit(scheduleThreeAmount('qualifiedElectricVehicleCreditForm8834'));
+  schedule3['6j'] = takeCredit(scheduleThreeAmount('alternativeFuelRefuelingPropertyCreditForm8911'));
+  schedule3['6k'] = takeCredit(scheduleThreeAmount('taxCreditBondsCreditForm8912'));
+  schedule3['6z'] = takeCredit(year <= 2024 ? scheduleThreeAmount('otherNonrefundableCredits') : 0);
+  // Line 7 adds lines 6a-6z (6f and 6m are inside the shared typed clean energy amount on line 5b until WP-F8).
+  schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + schedule3[k], 0));
+  schedule3['8'] = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5a'] + schedule3['5b'] + schedule3['7']);
   const childCreditAllowed = schedule8812.childTaxCredit;
   const otherDependentsCredit = schedule8812.otherDependentsCredit;
   const additionalChildTaxCredit = schedule8812.additionalChildTaxCredit;
@@ -3074,7 +3096,20 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;
 
   // Schedule 3 line 13z "I.R.C. 1341": the social security repayment credit (method 2), a refundable credit.
-  const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;
+  // Schedule 3 Part II: line 9 (Form 8962), 10 (paid with an extension request), 11 (excess social security and tier 1
+  // RRTA tax, added to the payments separately), 12 (Form 4136), 13a-13z and the totals on lines 14 and 15.
+  schedule3['9'] = r2(premiumTaxCreditRaw);
+  schedule3['10'] = scheduleThreeAmount('extensionPayment');
+  schedule3['11'] = excessSSTaxCredit;
+  schedule3['12'] = scheduleThreeAmount('fuelTaxCreditForm4136');
+  schedule3['13a'] = scheduleThreeAmount('undistributedCapitalGainsTaxForm2439');
+  schedule3['13b'] = scheduleThreeAmount('claimOfRightCreditSection1341');
+  schedule3['13c'] = scheduleThreeAmount('netElectivePaymentForm3800');
+  schedule3['13z'] = r2(claimOfRightCredit + scheduleThreeAmount('otherRefundableCredits'));
+  schedule3['14'] = r2(schedule3['13a'] + schedule3['13b'] + schedule3['13c'] + schedule3['13z']);
+  schedule3['15'] = r2(schedule3['9'] + schedule3['10'] + schedule3['11'] + schedule3['12'] + schedule3['14']);
+  const totalRefundableCredits = r2(additionalChildTaxCredit + eitc + educationCreditRefundable + adoptionCreditRefundable
+    + schedule3['15'] - schedule3['11']);
   const creditsCalc: CreditsCalculation = {
     result: totalNonRefundableCredits,
     childTaxCredit: childCreditAllowed,

@@ -22549,6 +22549,495 @@
         "otherTaxesCalc.scheduleTwo.5": 235.55,
         "incomeLines.1c": 5000
       }
+    },
+    {
+      "id": "FED.2024.schedule_3_line_6_credits_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf",
+      "sourceNote": "2024 Schedule 3 (https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf), read 2026-12-18; 2024 Schedule 8812 instructions Credit Limit Worksheet B lists Schedule 3 lines 5a, 6c, 6g and 6h (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf, read 2026-12-18), so 6g is taken before the child tax credit and the other line 6 credits after it. Single, wages 16,600 less the 14,600 standard deduction = 2,000 taxable: Tax Table row 2,000-2,025 = 201. Line 6g (Form 8396) 50, line 6a (Form 3800) 100, line 6b (Form 8801) 40 (tax left 11), line 6z (2024: 'Use line 6z to report any nonrefundable credits not reported elsewhere') 20, limited to the 11 left. Line 7 adds 6a-6z = 201; line 8 = 201; Form 1040 line 22 = 201 - 201 = 0.",
+      "covers": [
+        "FED.sch3.6a",
+        "FED.sch3.6b",
+        "FED.sch3.6g",
+        "FED.sch3.6z",
+        "FED.sch3.7"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 16600
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "mortgageInterestCreditForm8396": 50,
+            "generalBusinessCreditForm3800": 100,
+            "priorYearMinimumTaxCreditForm8801": 40,
+            "otherNonrefundableCredits": 20
+          }
+        }
+      },
+      "expect": {
+        "taxLines.line16": 201,
+        "creditsCalc.schedule3.6g": 50,
+        "creditsCalc.schedule3.6a": 100,
+        "creditsCalc.schedule3.6b": 40,
+        "creditsCalc.schedule3.7": 201,
+        "creditsCalc.schedule3.8": 201,
+        "taxLines.line22": 0,
+        "creditsCalc.schedule3.6z": 11
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_lines_6h_6i_6j",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf",
+      "sourceNote": "2024 Schedule 3 and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18): line 6h District of Columbia first-time homebuyer credit (carryforward only, Form 8859), 6i qualified electric vehicle credit (passive carryforward only, Form 8834), 6j alternative fuel vehicle refueling property credit (Form 8911). Single, taxable income 2,000, tax 201 (Tax Table). 6h 60, 6i 25, 6j 15: all fit; line 7 = 100, line 8 = 100, Form 1040 line 22 = 101.",
+      "covers": [
+        "FED.sch3.6h",
+        "FED.sch3.6i",
+        "FED.sch3.6j",
+        "FED.sch3.7",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 16600
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "districtOfColumbiaHomebuyerCreditForm8859": 60,
+            "qualifiedElectricVehicleCreditForm8834": 25,
+            "alternativeFuelRefuelingPropertyCreditForm8911": 15
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6h": 60,
+        "creditsCalc.schedule3.6i": 25,
+        "creditsCalc.schedule3.6j": 15,
+        "creditsCalc.schedule3.7": 100,
+        "creditsCalc.schedule3.8": 100,
+        "taxLines.line22": 101
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_part_2_payments_and_refundable_credits",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf",
+      "sourceNote": "2024 Schedule 3 Part II (https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf), read 2026-12-18: line 10 amount paid with an extension request (Form 4868 or 2350, not the card fee), line 12 Form 4136, line 13a Form 2439, line 13b section 1341 credit (Pub. 525), line 13c Form 3800 Part III line 6 column (j), line 13z other refundable credits, line 14 adds 13a-13z, line 15 adds lines 9-12 and 14 (to Form 1040 line 31). Single, wages 60,000, no premium tax credit and one employer. Line 10 = 500, 12 = 120, 13a = 300, 13b = 400, 13c = 50, 13z = 70: line 14 = 820, line 15 = 1,440. No EIC (single, no children, earned income 60,000), so the refundable credits are 1,440.",
+      "covers": [
+        "FED.sch3.10",
+        "FED.sch3.12",
+        "FED.sch3.13a",
+        "FED.sch3.13b",
+        "FED.sch3.13c",
+        "FED.sch3.13z",
+        "FED.sch3.14",
+        "FED.sch3.15"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500,
+            "fuelTaxCreditForm4136": 120,
+            "undistributedCapitalGainsTaxForm2439": 300,
+            "claimOfRightCreditSection1341": 400,
+            "netElectivePaymentForm3800": 50,
+            "otherRefundableCredits": 70,
+            "otherRefundableCreditsDescription": "960(c)"
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.10": 500,
+        "creditsCalc.schedule3.12": 120,
+        "creditsCalc.schedule3.13a": 300,
+        "creditsCalc.schedule3.13b": 400,
+        "creditsCalc.schedule3.13c": 50,
+        "creditsCalc.schedule3.13z": 70,
+        "creditsCalc.schedule3.14": 820,
+        "creditsCalc.schedule3.15": 1440,
+        "creditsCalc.totalRefundableCredits": 1440
+      }
+    },
+    {
+      "id": "FED.2024.schedule_3_line_11_tier_1_rrta_and_social_security",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "rounding": "cent",
+      "sourceNote": "2024 Form 1040 instructions, Schedule 3 line 11 (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18): with more than one employer 'You can take a credit on this line for the amount withheld in excess of $10,453.20. But if any one employer withheld more than $10,453.20, you can't claim the excess'; the line covers social security and tier 1 RRTA tax. Single: a railroad employer withheld 6,200 tier 1 RRTA tax (W-2 box 14) and another employer 6,200 social security tax (box 4). Total 12,400; neither employer over the limit; line 11 = 12,400 - 10,453.20 = 1,946.80.",
+      "covers": [
+        "FED.sch3.11"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 0,
+            "box4": 0,
+            "ein": "11-1111111",
+            "box14Items": [
+              {
+                "label": "Tier 1 tax",
+                "amount": 6200,
+                "kind": "rrta_tier1"
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "ein": "22-2222222"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule3.11": 1946.8,
+        "ficaCalc.excessSSTaxCredit": 1946.8
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_line_6_credits_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf",
+      "sourceNote": "2025 Schedule 3 (https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf), read 2026-12-18; 2025 Schedule 8812 instructions Credit Limit Worksheet B lists Schedule 3 lines 5a, 6c, 6g and 6h (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf, read 2026-12-18), so 6g is taken before the child tax credit and the other line 6 credits after it. Single, wages 17,750 less the 15,750 standard deduction = 2,000 taxable: Tax Table row 2,000-2,025 = 201. Line 6g (Form 8396) 50, line 6a (Form 3800) 100, line 6b (Form 8801) 40 (tax left 11), line 6z typed 20 but the 2025 instructions say 'Leave line 6z blank', so 0. Line 7 adds 6a-6z = 190; line 8 = 190; Form 1040 line 22 = 201 - 190 = 11.",
+      "covers": [
+        "FED.sch3.6a",
+        "FED.sch3.6b",
+        "FED.sch3.6g",
+        "FED.sch3.6z",
+        "FED.sch3.7"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 17750
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "mortgageInterestCreditForm8396": 50,
+            "generalBusinessCreditForm3800": 100,
+            "priorYearMinimumTaxCreditForm8801": 40,
+            "otherNonrefundableCredits": 20
+          }
+        }
+      },
+      "expect": {
+        "taxLines.line16": 201,
+        "creditsCalc.schedule3.6g": 50,
+        "creditsCalc.schedule3.6a": 100,
+        "creditsCalc.schedule3.6b": 40,
+        "creditsCalc.schedule3.7": 190,
+        "creditsCalc.schedule3.8": 190,
+        "taxLines.line22": 11,
+        "creditsCalc.schedule3.6z": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_lines_6h_6i_6j",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf",
+      "sourceNote": "2025 Schedule 3 and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): line 6h District of Columbia first-time homebuyer credit (carryforward only, Form 8859), 6i qualified electric vehicle credit (passive carryforward only, Form 8834), 6j alternative fuel vehicle refueling property credit (Form 8911). Single, taxable income 2,000, tax 201 (Tax Table). 6h 60, 6i 25, 6j 15: all fit; line 7 = 100, line 8 = 100, Form 1040 line 22 = 101.",
+      "covers": [
+        "FED.sch3.6h",
+        "FED.sch3.6i",
+        "FED.sch3.6j",
+        "FED.sch3.7",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 17750
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "districtOfColumbiaHomebuyerCreditForm8859": 60,
+            "qualifiedElectricVehicleCreditForm8834": 25,
+            "alternativeFuelRefuelingPropertyCreditForm8911": 15
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6h": 60,
+        "creditsCalc.schedule3.6i": 25,
+        "creditsCalc.schedule3.6j": 15,
+        "creditsCalc.schedule3.7": 100,
+        "creditsCalc.schedule3.8": 100,
+        "taxLines.line22": 101
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_part_2_payments_and_refundable_credits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf",
+      "sourceNote": "2025 Schedule 3 Part II (https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf), read 2026-12-18: line 10 amount paid with an extension request (Form 4868 or 2350, not the card fee), line 12 Form 4136, line 13a Form 2439, line 13b section 1341 credit (Pub. 525), line 13c Form 3800 Part III line 6 column (j), line 13z other refundable credits, line 14 adds 13a-13z, line 15 adds lines 9-12 and 14 (to Form 1040 line 31). Single, wages 60,000, no premium tax credit and one employer. Line 10 = 500, 12 = 120, 13a = 300, 13b = 400, 13c = 50, 13z = 70: line 14 = 820, line 15 = 1,440. No EIC (single, no children, earned income 60,000), so the refundable credits are 1,440.",
+      "covers": [
+        "FED.sch3.10",
+        "FED.sch3.12",
+        "FED.sch3.13a",
+        "FED.sch3.13b",
+        "FED.sch3.13c",
+        "FED.sch3.13z",
+        "FED.sch3.14",
+        "FED.sch3.15"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500,
+            "fuelTaxCreditForm4136": 120,
+            "undistributedCapitalGainsTaxForm2439": 300,
+            "claimOfRightCreditSection1341": 400,
+            "netElectivePaymentForm3800": 50,
+            "otherRefundableCredits": 70,
+            "otherRefundableCreditsDescription": "960(c)"
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.10": 500,
+        "creditsCalc.schedule3.12": 120,
+        "creditsCalc.schedule3.13a": 300,
+        "creditsCalc.schedule3.13b": 400,
+        "creditsCalc.schedule3.13c": 50,
+        "creditsCalc.schedule3.13z": 70,
+        "creditsCalc.schedule3.14": 820,
+        "creditsCalc.schedule3.15": 1440,
+        "creditsCalc.totalRefundableCredits": 1440
+      }
+    },
+    {
+      "id": "FED.2025.schedule_3_line_11_tier_1_rrta_and_social_security",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "rounding": "cent",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 11 (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): with more than one employer 'You can take a credit on this line for the amount withheld in excess of $10,918.20. But if any one employer withheld more than $10,918.20, you can't claim the excess'; the line covers social security and tier 1 RRTA tax. Single: a railroad employer withheld 6,200 tier 1 RRTA tax (W-2 box 14) and another employer 6,200 social security tax (box 4). Total 12,400; neither employer over the limit; line 11 = 12,400 - 10,918.20 = 1,481.80.",
+      "covers": [
+        "FED.sch3.11"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 0,
+            "box4": 0,
+            "ein": "11-1111111",
+            "box14Items": [
+              {
+                "label": "Tier 1 tax",
+                "amount": 6200,
+                "kind": "rrta_tier1"
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "ein": "22-2222222"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule3.11": 1481.8,
+        "ficaCalc.excessSSTaxCredit": 1481.8
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_line_6_credits_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "sourceNote": "2026 Schedule 3 (https://www.irs.gov/pub/irs-pdf/f1040s3.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), read 2026-12-18; 2026 Schedule 8812 instructions Credit Limit Worksheet B lists Schedule 3 lines 5a, 6c, 6g and 6h (https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf, read 2026-12-18), so 6g is taken before the child tax credit and the other line 6 credits after it. Single, wages 18,100 less the 16,100 standard deduction = 2,000 taxable: Tax Table row 2,000-2,025 = 201. Line 6g (Form 8396) 50, line 6a (Form 3800) 100, line 6b (Form 8801) 40 (tax left 11), line 6k (Form 8912) 20, limited to the 11 left. Line 7 adds 6a-6z = 201; line 8 = 201; Form 1040 line 22 = 201 - 201 = 0.",
+      "covers": [
+        "FED.sch3.6a",
+        "FED.sch3.6b",
+        "FED.sch3.6g",
+        "FED.sch3.6k",
+        "FED.sch3.7"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 18100
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "mortgageInterestCreditForm8396": 50,
+            "generalBusinessCreditForm3800": 100,
+            "priorYearMinimumTaxCreditForm8801": 40,
+            "taxCreditBondsCreditForm8912": 20
+          }
+        }
+      },
+      "expect": {
+        "taxLines.line16": 201,
+        "creditsCalc.schedule3.6g": 50,
+        "creditsCalc.schedule3.6a": 100,
+        "creditsCalc.schedule3.6b": 40,
+        "creditsCalc.schedule3.7": 201,
+        "creditsCalc.schedule3.8": 201,
+        "taxLines.line22": 0,
+        "creditsCalc.schedule3.6k": 11
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_lines_6h_6i_6j",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "sourceNote": "2026 Schedule 3 and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18): line 6h District of Columbia first-time homebuyer credit (carryforward only, Form 8859), 6i qualified electric vehicle credit (passive carryforward only, Form 8834), 6j alternative fuel vehicle refueling property credit (Form 8911). Single, taxable income 2,000, tax 201 (Tax Table). 6h 60, 6i 25, 6j 15: all fit; line 7 = 100, line 8 = 100, Form 1040 line 22 = 101.",
+      "covers": [
+        "FED.sch3.6h",
+        "FED.sch3.6i",
+        "FED.sch3.6j",
+        "FED.sch3.7",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 18100
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "districtOfColumbiaHomebuyerCreditForm8859": 60,
+            "qualifiedElectricVehicleCreditForm8834": 25,
+            "alternativeFuelRefuelingPropertyCreditForm8911": 15
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6h": 60,
+        "creditsCalc.schedule3.6i": 25,
+        "creditsCalc.schedule3.6j": 15,
+        "creditsCalc.schedule3.7": 100,
+        "creditsCalc.schedule3.8": 100,
+        "taxLines.line22": 101
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_part_2_payments_and_refundable_credits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "sourceNote": "2026 Schedule 3 Part II (https://www.irs.gov/pub/irs-pdf/f1040s3.pdf) and Form 1040 instructions (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), read 2026-12-18: line 10 amount paid with an extension request (Form 4868 or 2350, not the card fee), line 12 Form 4136, line 13a Form 2439, line 13b section 1341 credit (Pub. 525), line 13c Form 3800 Part III line 6 column (j), line 13z other refundable credits, line 14 adds 13a-13z, line 15 adds lines 9-12 and 14 (to Form 1040 line 31). Single, wages 60,000, no premium tax credit and one employer. Line 10 = 500, 12 = 120, 13a = 300, 13b = 400, 13c = 50, 13z = 70: line 14 = 820, line 15 = 1,440. No EIC (single, no children, earned income 60,000), so the refundable credits are 1,440.",
+      "covers": [
+        "FED.sch3.10",
+        "FED.sch3.12",
+        "FED.sch3.13a",
+        "FED.sch3.13b",
+        "FED.sch3.13c",
+        "FED.sch3.13z",
+        "FED.sch3.14",
+        "FED.sch3.15"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500,
+            "fuelTaxCreditForm4136": 120,
+            "undistributedCapitalGainsTaxForm2439": 300,
+            "claimOfRightCreditSection1341": 400,
+            "netElectivePaymentForm3800": 50,
+            "otherRefundableCredits": 70,
+            "otherRefundableCreditsDescription": "960(c)"
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.10": 500,
+        "creditsCalc.schedule3.12": 120,
+        "creditsCalc.schedule3.13a": 300,
+        "creditsCalc.schedule3.13b": 400,
+        "creditsCalc.schedule3.13c": 50,
+        "creditsCalc.schedule3.13z": 70,
+        "creditsCalc.schedule3.14": 820,
+        "creditsCalc.schedule3.15": 1440,
+        "creditsCalc.totalRefundableCredits": 1440
+      }
+    },
+    {
+      "id": "FED.2026.schedule_3_line_11_tier_1_rrta_and_social_security",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "rounding": "cent",
+      "sourceNote": "2026 Form 1040 instructions, Schedule 3 line 11 (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18): with more than one employer 'You can take a credit on this line for the amount withheld in excess of $11,439.00. But if any one employer withheld more than $11,439.00, you can't claim the excess'; the line covers social security and tier 1 RRTA tax. Single: a railroad employer withheld 6,200 tier 1 RRTA tax (W-2 box 14) and another employer 6,200 social security tax (box 4). Total 12,400; neither employer over the limit; line 11 = 12,400 - 11,439.00 = 961.00.",
+      "covers": [
+        "FED.sch3.11"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 0,
+            "box4": 0,
+            "ein": "11-1111111",
+            "box14Items": [
+              {
+                "label": "Tier 1 tax",
+                "amount": 6200,
+                "kind": "rrta_tier1"
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "ein": "22-2222222"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule3.11": 961,
+        "ficaCalc.excessSSTaxCredit": 961
+      }
     }
   ]
 }

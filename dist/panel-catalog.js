@@ -620,6 +620,16 @@ export const PANEL_CATALOG = [
         inputIds: ['input-household-tax']
     },
     {
+        key: 'sched3-other-credits',
+        section: 'credits',
+        title: 'Other Credits and Payments',
+        officialTitle: 'Schedule 3 Lines 6a-6z, 10, 12 and 13a-13z',
+        shortExplanation: 'Business, prior-year minimum tax, mortgage interest and other credits from their forms, extension payments, fuel tax credit and other refundable credits.',
+        ratingKey: 'credits-clean-energy',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'sched2-other-taxes',
         section: 'credits',
         title: 'Other Taxes and Recaptures',

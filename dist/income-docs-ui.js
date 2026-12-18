@@ -534,6 +534,24 @@ export const DEPENDENT_CARE_BENEFIT_FACT_FIELDS = [
     { key: 'ownBusinessBenefits', label: 'Lines 12 and 22: benefits from your own sole proprietorship\'s or partnership\'s plan', kind: 'money', title: 'The deductible part (line 24) goes on Schedule C line 14, Schedule E or Schedule F with the business expenses.' },
     { key: 'planMaximumExclusion', label: 'Line 21: your plan\'s own maximum, if lower than $5,000 ($7,500 from 2026; half if married filing separately)', kind: 'money' },
 ];
+/** Schedule 3 credits and payments taken from other forms (WP-F7). */
+export const SCHEDULE_THREE_OTHER_CREDIT_FIELDS = [
+    { key: 'generalBusinessCreditForm3800', label: 'Line 6a: general business credit (Form 3800)', kind: 'money', title: 'The elective payment amount from Form 3800 Part III goes on line 13c, not here.' },
+    { key: 'priorYearMinimumTaxCreditForm8801', label: 'Line 6b: credit for prior year minimum tax (Form 8801)', kind: 'money' },
+    { key: 'mortgageInterestCreditForm8396', label: 'Line 6g: mortgage interest credit (Form 8396)', kind: 'money', title: 'Only with a mortgage credit certificate from a state or local government.' },
+    { key: 'districtOfColumbiaHomebuyerCreditForm8859', label: 'Line 6h: District of Columbia first-time homebuyer credit carryforward (Form 8859)', kind: 'money' },
+    { key: 'qualifiedElectricVehicleCreditForm8834', label: 'Line 6i: qualified electric vehicle passive credit carryforward (Form 8834)', kind: 'money' },
+    { key: 'alternativeFuelRefuelingPropertyCreditForm8911', label: 'Line 6j: alternative fuel vehicle refueling property credit (Form 8911)', kind: 'money' },
+    { key: 'taxCreditBondsCreditForm8912', label: 'Line 6k: credit to holders of tax credit bonds (Form 8912)', kind: 'money' },
+    { key: 'otherNonrefundableCredits', label: '2024 only, line 6z: other nonrefundable credits', kind: 'money' },
+    { key: 'extensionPayment', label: 'Line 10: amount paid with an extension request (Form 4868 or 2350), without any card fee', kind: 'money' },
+    { key: 'fuelTaxCreditForm4136', label: 'Line 12: credit for federal tax on fuels (Form 4136)', kind: 'money' },
+    { key: 'undistributedCapitalGainsTaxForm2439', label: 'Line 13a: tax paid on undistributed capital gains (Form 2439 box 2)', kind: 'money', title: 'Enter the box 1a gain as a long-term capital gain too.' },
+    { key: 'claimOfRightCreditSection1341', label: 'Line 13b: section 1341 credit for income repaid this year (Pub. 525, over $3,000, when it gives less tax than the deduction)', kind: 'money', title: 'Social security or railroad benefits repaid are figured on the SSA-1099 panel instead.' },
+    { key: 'netElectivePaymentForm3800', label: 'Line 13c: net elective payment election amount (Form 3800 Part III line 6 column (j))', kind: 'money' },
+    { key: 'otherRefundableCredits', label: 'Line 13z: other refundable credits (960(c), Form 8689, 1062NL)', kind: 'money' },
+    { key: 'otherRefundableCreditsDescription', label: 'Line 13z: type of credit', kind: 'text' },
+];
 /** Schedule 2 amounts taken from other forms or statements (WP-F7). Labels give the 2024/2025 line, 2026 in brackets. */
 export const SCHEDULE_TWO_OTHER_TAX_FIELDS = [
     { key: 'newCleanVehicleCreditRepayment', label: 'Line 1b: new clean vehicle credit repaid (Schedule A (Form 8936) Part I line 4a, Part II)', kind: 'money', title: 'Only when Part II line 8a or 8d and Part I line 4a are checked "Yes".' },
