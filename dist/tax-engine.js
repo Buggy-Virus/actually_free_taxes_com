@@ -22,7 +22,7 @@ import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction } from './qbi.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
-import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
     overtimeMax: { single: 12500, joint: 25000 },
@@ -1067,6 +1067,7 @@ function computeReturn(state, opts) {
     // Form 1099-R (src/income-docs.ts): each form's line (IRA 4a/4b or pension 5a/5b), taxable amount and 10% tax.
     const retirementDistributions = [];
     const qcdUsed = { taxpayer: 0, spouse: 0 };
+    const publicSafetyOfficerExcluded = { taxpayer: 0, spouse: 0 };
     // Whose document each item is. Only a joint return has two people; on any other return everything is the taxpayer's.
     const ownerOf = (x) => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
     // W-2 boxes 7, 10, 12, 13 and 14 (src/income-docs.ts). Statutory employee wages (box 13) leave line 1a for Schedule C
@@ -1189,8 +1190,9 @@ function computeReturn(state, opts) {
             const ownerAge = ownerInfo?.dateOfBirth ? ageAtEndOfYear(ownerInfo.dateOfBirth, year) : null;
             // A QCD can be made only at age 70 1/2 or older: with a birth date, no QCD before the year the person turns 70.
             const qcdRoom = ownerAge !== null && ownerAge < 70 ? 0 : QCD_LIMIT[year] - qcdUsed[who];
-            const r = retirementFromForm(s, year, who, qcdRoom);
+            const r = retirementFromForm(s, year, who, qcdRoom, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT - publicSafetyOfficerExcluded[who]);
             qcdUsed[who] += r.qcd;
+            publicSafetyOfficerExcluded[who] += r.publicSafetyOfficerExclusion || 0;
             retirementDistributions.push(r);
             amt = r.taxable;
             retirement1099RTotal += amt;

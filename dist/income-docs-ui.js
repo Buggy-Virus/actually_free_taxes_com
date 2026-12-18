@@ -171,6 +171,7 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'iraSepSimple', label: 'Box 7 IRA/SEP/SIMPLE checked', kind: 'check' },
         { field: 'rolledOver', label: 'Amount you rolled over within 60 days', kind: 'money' },
         { field: 'qcdAmount', label: 'Paid directly to charity (QCD, age 70 1/2+)', kind: 'money' },
+        { field: 'publicSafetyOfficerPremiums', label: 'Retired public safety officer: health or long-term care premiums paid from this distribution', kind: 'money', title: 'Only from a governmental plan of the employer you retired from as a law enforcement officer, firefighter, chaplain or rescue or ambulance crew member. Up to $3,000 a year is excluded.' },
         { field: 'rothFiveYearMet', label: 'Code T: Roth IRA funded at least 5 years before this year', kind: 'check' },
         { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
         { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },

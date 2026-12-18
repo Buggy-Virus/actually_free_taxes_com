@@ -593,6 +593,9 @@ export interface IncomeSource {
   iraSepSimple?: boolean; // box 7 IRA/SEP/SIMPLE checkbox
   rolledOver?: number; // part rolled over within 60 days (Form 1040 line 4c / 5c box 1)
   qcdAmount?: number; // qualified charitable distribution paid straight to a charity (line 4c box 2)
+  /** Retired public safety officer: accident, health or long-term care insurance premiums paid from this distribution
+   * of a governmental plan of the employer retired from (excluded up to $3,000 a person; line 5c box 2, "PSO"). */
+  publicSafetyOfficerPremiums?: number;
   rothFiveYearMet?: boolean; // code T: a Roth IRA contribution or conversion was made for (tax year - 5) or earlier
   // Simplified Method Worksheet (Form 1040 lines 5a and 5b) for a pension with after-tax cost and no box 2a.
   costInPlan?: number; // cost (investment in the contract) at the annuity starting date, often box 9b
@@ -1992,6 +1995,8 @@ export interface RetirementDistribution {
   codes: string[];
   rolledOver: number;
   qcd: number;
+  /** Retired public safety officer premiums excluded (lines 5a-5b, "PSO"). */
+  publicSafetyOfficerExclusion?: number;
   /** Simplified Method Worksheet lines 1-11 when it was used. */
   simplifiedMethod?: Record<string, number>;
   /** Schedule 2 line 8: 10% of the taxable amount for code 1. */

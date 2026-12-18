@@ -422,7 +422,11 @@ export function simplifiedMethod(inp: { payments: number; cost: number; startDat
  * distributions with code J or T before the five-year point; Form 4972 (code A); Form 5329 exceptions and the 25% SIMPLE
  * rate (code S); the $3,000 retired public safety officer exclusion.
  */
-export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number): RetirementDistribution {
+/** Most a retired public safety officer can exclude for insurance premiums in a year (IRC 402(l)(2); Form 1040
+ * instructions 2024-2026, lines 5a and 5b: "the smaller of the amount of the premiums paid or $3,000"). */
+export const PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT = 3000;
+
+export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {
   const notes: string[] = [];
   const legacy = s.grossDistribution === undefined;
   const box2a = pos(s.amount);
@@ -479,6 +483,15 @@ export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: Person
     if (qcd < want) notes.push(`QCD limited to the $${QCD_LIMIT[year].toLocaleString('en-US')} yearly limit and to the taxable amount.`);
     out.qcd = r2(qcd);
     taxable = r2(taxable - qcd);
+  }
+  // Lines 5a-5b, Insurance Premiums for Retired Public Safety Officers: the premiums paid from a governmental plan's
+  // distribution are excluded up to $3,000 for the person, and "only for amounts that would otherwise be included in
+  // your income".
+  if (out.line === 'pension' && pos(s.publicSafetyOfficerPremiums) > 0) {
+    const excluded = r2(Math.min(pos(s.publicSafetyOfficerPremiums), taxable, Math.max(0, publicSafetyOfficerRoom)));
+    out.publicSafetyOfficerExclusion = excluded;
+    taxable = r2(taxable - excluded);
+    notes.push(`Retired public safety officer premiums: ${excluded.toLocaleString('en-US')} excluded (line 5c box 2, "PSO"). The excluded premiums can't also be a medical expense deduction.`);
   }
   out.taxable = taxable;
   if (has('1')) out.additionalTax = r2(taxable * 0.10);

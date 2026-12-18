@@ -23121,6 +23121,108 @@
         "additionalDeductionsCalc.tips.lines.5": 2500,
         "additionalDeductionsCalc.tipsDeduction": 2500
       }
+    },
+    {
+      "id": "FED.2024.line_5b_retired_public_safety_officer_premiums",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers (https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf, read 2026-12-18): an eligible retired public safety officer can exclude distributions from an eligible (governmental) retirement plan used to pay accident, health or long-term care premiums, 'the smaller of the amount of the premiums paid or $3,000', only for amounts otherwise included in income; 'reduce the otherwise taxable amount ... Report your total distributions on line 5a and the taxable amount on line 5b.' Single, retired police officer: Form 1099-R gross and box 2a 20,000, code 7, 4,200 of premiums paid from it. Excluded 3,000; line 5a = 20,000, line 5b = 17,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "City Police Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 4200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 20000,
+        "incomeLines.5b": 17000
+      }
+    },
+    {
+      "id": "FED.2025.line_5b_retired_public_safety_officer_premiums",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers (https://www.irs.gov/pub/irs-pdf/i1040gi.pdf, read 2026-12-18): an eligible retired public safety officer can exclude distributions from an eligible (governmental) retirement plan used to pay accident, health or long-term care premiums, 'the smaller of the amount of the premiums paid or $3,000', only for amounts otherwise included in income; 'reduce the otherwise taxable amount ... Report your total distributions on line 5a and the taxable amount on line 5b.' Single, retired police officer: Form 1099-R gross and box 2a 20,000, code 7, 4,200 of premiums paid from it. Excluded 3,000; line 5a = 20,000, line 5b = 17,000. A second distribution of 10,000 from which 500 of premiums were paid: the $3,000 is used up, so it is fully taxable; line 5a = 30,000, line 5b = 27,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "City Police Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 4200
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "City 457(b)",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 30000,
+        "incomeLines.5b": 27000
+      }
+    },
+    {
+      "id": "FED.2026.line_5b_retired_public_safety_officer_premiums",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, read 2026-12-18): an eligible retired public safety officer can exclude distributions from an eligible (governmental) retirement plan used to pay accident, health or long-term care premiums, 'the smaller of the amount of the premiums paid or $3,000', only for amounts otherwise included in income; 'reduce the otherwise taxable amount ... Report your total distributions on line 5a and the taxable amount on line 5b.' Single, retired police officer: Form 1099-R gross and box 2a 20,000, code 7, 4,200 of premiums paid from it. Excluded 3,000; line 5a = 20,000, line 5b = 17,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "City Police Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "publicSafetyOfficerPremiums": 4200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 20000,
+        "incomeLines.5b": 17000
+      }
     }
   ]
 }

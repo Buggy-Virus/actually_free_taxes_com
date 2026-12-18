@@ -472,13 +472,13 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "'5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),",
-      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered) and rollovers are implemented. Open: the $3,000 retired public safety officer exclusion and disability pensions before minimum retirement age (line 1h) (WP-F7); the General Rule (Pub. 939) and Form 4972 (WP-F9).",
+      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover, and Form 4972 (WP-F8).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025, 2026 draft lines 5a-5b: fully and partially taxable pensions, Simplified Method Worksheet with Tables 1 and 2, rollovers (box 1 less box 5 less the rollover)."
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers: 'You can exclude from income the smaller of the amount of the premiums paid or $3,000', from an eligible governmental plan of the employer retired from, only amounts otherwise included in income; reduce the taxable amount and check line 5c box 2. Read 2026-12-18."
       },
-      "testAnchor": "FED.2025.pub575_bill_smith_simplified_method",
+      "testAnchor": "FED.2025.line_5b_retired_public_safety_officer_premiums",
       "testFile": "coverage/cases/federal.json"
     },
     {

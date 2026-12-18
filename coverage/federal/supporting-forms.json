@@ -1829,7 +1829,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
       "status": "partial",
-      "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number): RetirementDistribution {",
+      "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {",
       "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Open: Form 8606 (IRA basis, Roth conversions, codes J and T before five years) (WP-F8); Form 5329 exceptions and the 25% SIMPLE rate for code S (WP-F8); Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
       "verified": {
         "date": "2026-11-29",
