@@ -630,6 +630,98 @@ export const FORM_1116_FACT_FIELDS = [
     { key: 'amtSimplifiedLimitationElection', label: 'AMT: simplified limitation election (made in an earlier year or now)', kind: 'check' },
     { key: 'fileForm1116', label: 'File Form 1116 even under the $300 / $600 limit', kind: 'check', title: 'Without Form 1116 no carryover can be made to or from this year.' },
 ];
+/** Form 5695 (WP-F8): Part I and Part II costs, the carryforward, and the answers that take a credit away. */
+export const FORM_5695_FACT_FIELDS = [
+    { key: 'residentialCleanEnergyCarryforwardFromLastYear', label: 'Part I carryforward from last year (last year\'s Form 5695 line 16)', kind: 'money' },
+    { key: 'solarElectricCosts', label: 'Line 1: solar electric property costs', kind: 'money' },
+    { key: 'solarWaterHeatingCosts', label: 'Line 2: solar water heating property costs', kind: 'money' },
+    { key: 'smallWindCosts', label: 'Line 3: small wind energy property costs', kind: 'money' },
+    { key: 'geothermalHeatPumpCosts', label: 'Line 4: geothermal heat pump property costs', kind: 'money' },
+    { key: 'batteryStorageCosts', label: 'Line 5b: battery storage technology costs', kind: 'money' },
+    { key: 'batteryStorageIsUnderThreeKilowattHours', label: 'Line 5a: the battery is under 3 kilowatt hours', kind: 'check' },
+    { key: 'fuelCellCosts', label: 'Line 8: fuel cell property costs (your share if you share the home; see the instructions)', kind: 'money' },
+    { key: 'fuelCellKilowattCapacity', label: 'Line 10: fuel cell capacity in kilowatts', kind: 'number' },
+    { key: 'fuelCellIsNotOnMainHomeInUnitedStates', label: 'Line 7a: the fuel cell is not on your main home in the United States', kind: 'check' },
+    { key: 'insulationAndAirSealingCosts', label: 'Line 18a: insulation and air sealing costs', kind: 'money' },
+    { key: 'mostExpensiveExteriorDoorCost', label: 'Line 19a: cost of the most expensive exterior door', kind: 'money' },
+    { key: 'otherExteriorDoorsCost', label: 'Cost of all other exterior doors', kind: 'money' },
+    { key: 'windowsAndSkylightsCost', label: 'Exterior windows and skylights', kind: 'money' },
+    { key: 'improvementsAreNotOnMainHomeInUnitedStates', label: 'Line 17a: the insulation, doors or windows are not on your main home in the United States', kind: 'check' },
+    { key: 'isNotOriginalUserOfImprovements', label: 'Line 17b: you are not the original user of them', kind: 'check' },
+    { key: 'componentsAreNotExpectedToLastFiveYears', label: 'Line 17c: they are not expected to last 5 years', kind: 'check' },
+    { key: 'centralAirConditionerCosts', label: 'Central air conditioners (with labor)', kind: 'money' },
+    { key: 'gasPropaneOilWaterHeaterCosts', label: 'Natural gas, propane or oil water heaters', kind: 'money' },
+    { key: 'gasPropaneOilFurnaceOrBoilerCosts', label: 'Natural gas, propane or oil furnaces and hot water boilers', kind: 'money' },
+    { key: 'enablingPropertyCosts', label: 'Panelboards, subpanelboards, branch circuits or feeders', kind: 'money' },
+    { key: 'enablingPropertyIsNotInstalledWithEnabledPropertyThisYear', label: '2025 line 25a: the property they enable was not installed this year', kind: 'check' },
+    { key: 'heatPumpCosts', label: 'Electric or natural gas heat pumps', kind: 'money' },
+    { key: 'heatPumpWaterHeaterCosts', label: 'Electric or natural gas heat pump water heaters', kind: 'money' },
+    { key: 'biomassStoveOrBoilerCosts', label: 'Biomass stoves and boilers', kind: 'money' },
+    { key: 'energyPropertyIsNotOnUnitedStatesResidence', label: 'Line 21a: the energy property is not on a home in the United States that you live in', kind: 'check' },
+    { key: 'energyPropertyWasNotOriginallyPlacedInServiceByYou', label: 'Line 21b: you did not first place it in service', kind: 'check' },
+    { key: 'homeEnergyAuditCosts', label: 'Line 26b: home energy audit costs', kind: 'money' },
+    { key: 'homeEnergyAuditDoesNotMeetRequirements', label: 'Line 26a: the audit was not of your main home by a qualified home energy auditor with a written report', kind: 'check' },
+    { key: 'isMissingQualifiedManufacturerIds', label: '2025: some door, window or energy property item has no qualified manufacturer identification number (QMID)', kind: 'check', title: 'From 2025 an item without its QMID gets no credit. Insulation, air sealing and audits need none.' },
+];
+/** Schedule A (Form 8936), one row for each clean vehicle (WP-F8). */
+export const CLEAN_VEHICLE_FIELDS = [
+    { key: 'kind', label: 'Kind of vehicle', kind: 'select', options: [['new', 'New clean vehicle'], ['previously_owned', 'Previously owned clean vehicle'], ['commercial', 'Qualified commercial clean vehicle']] },
+    { key: 'description', label: 'Line 1: year, make and model', kind: 'text' },
+    { key: 'vehicleIdentificationNumber', label: 'Line 2: vehicle identification number (VIN)', kind: 'text' },
+    { key: 'acquisitionDate', label: 'Date of the written binding contract and payment', kind: 'date', title: 'No credit for a vehicle acquired after September 30, 2025. Leave empty to use the date placed in service.' },
+    { key: 'placedInServiceDate', label: 'Line 3: date placed in service (possession taken)', kind: 'date' },
+    { key: 'creditTransferredToDealer', label: 'Line 4a: credit transferred to the dealer at the time of sale (seller\'s report)', kind: 'money' },
+    { key: 'wasResoldWithinThirtyDays', label: 'Resold within 30 days of being placed in service', kind: 'check' },
+    { key: 'isNotAcquiredForOwnUse', label: 'Not acquired for your own use (or to lease to others), or leased from someone else', kind: 'check' },
+    { key: 'tentativeCreditFromSellerReport', label: 'New: line 9 tentative credit from the seller\'s report', kind: 'money' },
+    { key: 'manufacturerSuggestedRetailPrice', label: 'New: manufacturer\'s suggested retail price (optional check of the price limit)', kind: 'money' },
+    { key: 'isVanSportUtilityOrPickup', label: 'New: van, sport utility vehicle or pickup ($80,000 price limit; others $55,000)', kind: 'check' },
+    { key: 'businessUsePercent', label: 'New: line 10 business/investment use percentage', kind: 'number' },
+    { key: 'salesPrice', label: 'Previously owned: line 14 sales price', kind: 'money' },
+    { key: 'claimedPreviouslyOwnedCreditInLastThreeYears', label: 'Previously owned: you claimed this credit for another vehicle bought in the 3 years before', kind: 'check' },
+    { key: 'costOrBasis', label: 'Commercial: line 19 cost or other basis', kind: 'money' },
+    { key: 'section179Deduction', label: 'Commercial: line 20 section 179 deduction', kind: 'money' },
+    { key: 'incrementalCost', label: 'Commercial: line 23 incremental cost', kind: 'money' },
+    { key: 'isAlsoPoweredByGasOrDiesel', label: 'Commercial: also powered by gas or diesel (15% instead of 30%)', kind: 'check' },
+    { key: 'grossVehicleWeightRatingPounds', label: 'Commercial: gross vehicle weight rating in pounds', kind: 'number' },
+];
+/** Figures from last year's return (WP-F8: Form 8936 Part I). */
+export const PRIOR_YEAR_RETURN_FIELDS = [
+    { key: 'adjustedGrossIncome', label: 'Last year\'s adjusted gross income (last year\'s Form 1040 line 11)', kind: 'money' },
+    { key: 'excludedIncomeAddedBackForModifiedAgi', label: 'Last year\'s excluded Puerto Rico income and Form 2555 and 4563 exclusions', kind: 'money' },
+    { key: 'filingStatus', label: 'Last year\'s filing status', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+];
+/** Form 2210 (WP-F8): last year's tax for line 8, beside the fields above. */
+export const PRIOR_YEAR_TAX_FIELDS = [
+    { key: 'totalTax', label: 'Last year\'s tax for Form 2210 line 8 (last year\'s line 22 plus the Schedule 2 taxes Form 2210 line 2 lists, less the line 3 refundable credits)', kind: 'money' },
+    { key: 'adjustedGrossIncome', label: 'Last year\'s adjusted gross income (last year\'s Form 1040 line 11; over $150,000, or $75,000 married filing separately, means 110%)', kind: 'money' },
+    { key: 'hasNoFullYearReturn', label: 'No return last year, or it covered less than 12 months', kind: 'check' },
+];
+export const ESTIMATED_TAX_PAYMENT_FIELDS = [
+    { key: 'date', label: 'Date paid (postmark date if mailed; last year\'s overpayment applied: April 15)', kind: 'date' },
+    { key: 'amount', label: 'Amount', kind: 'money' },
+];
+export const FORM_2210_FACT_FIELDS = [
+    { key: 'returnFilingDate', label: 'Date the return is filed with the rest of the tax (by January 31: no penalty for the last installment)', kind: 'date' },
+    { key: 'withholdingByPeriod.0', label: 'Box D: tax actually withheld January 1 - April 15', kind: 'money' },
+    { key: 'withholdingByPeriod.1', label: 'Box D: April 16 - June 15', kind: 'money' },
+    { key: 'withholdingByPeriod.2', label: 'Box D: June 16 - September 15', kind: 'money' },
+    { key: 'withholdingByPeriod.3', label: 'Box D: September 16 - December 31', kind: 'money' },
+    { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
+    { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
+];
+/** Schedule AI columns (a)-(c), each from January 1 to March 31, May 31 and August 31. */
+export const ANNUALIZED_INCOME_PERIOD_FIELDS = [
+    { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income for the period', kind: 'signed' },
+    { key: 'itemizedDeductions', label: 'Line 4: itemized deductions for the period (when itemizing)', kind: 'money' },
+    { key: 'qualifiedBusinessIncomeDeduction', label: 'Line 9: qualified business income deduction for the period', kind: 'money' },
+    { key: 'qualifiedDividends', label: 'Qualified dividends for the period', kind: 'money' },
+    { key: 'netCapitalGain', label: 'Net capital gain for the period', kind: 'money' },
+    { key: 'selfEmploymentNetProfit', label: 'Line 28: net self-employment profit for the period (before 92.35%)', kind: 'money' },
+    { key: 'socialSecurityWages', label: 'Line 30: wages subject to social security tax for the period', kind: 'money' },
+    { key: 'otherTaxes', label: 'Line 16: other taxes for the period', kind: 'money' },
+    { key: 'credits', label: 'Line 18: credits for the period', kind: 'money' },
+];
 export const FORM_8606_FACT_FIELDS = [
     { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
     { key: 'traditionalBasisBeforeThisYear', label: 'Line 2: total basis in traditional IRAs (line 14 of your last Form 8606)', kind: 'money' },

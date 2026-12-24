@@ -75,6 +75,9 @@ import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII } from
 import { computeScheduleSEPerson, ScheduleSEPersonResult } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm5329, Form5329Result } from './form5329.js';
+import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
+import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
+import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
@@ -2976,10 +2979,23 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   }
   const scheduleTwoInput: ScheduleTwoOtherTaxesInput = state.dependents?.scheduleTwoOtherTaxes || {};
   const scheduleTwoAmount = (key: keyof ScheduleTwoOtherTaxesInput) => r2(Math.max(0, Number(scheduleTwoInput[key]) || 0));
+  // Form 8936 and its Schedules A (src/form8936.ts) when clean vehicles are entered: Part I line 2 is the Schedule 1-A
+  // modified AGI (AGI plus excluded Puerto Rico income and the Form 2555 and 4563 exclusions). A credit transferred to
+  // the dealer for a vehicle that does not qualify is repaid on Schedule 2 lines 1b and 1c; otherwise those lines are
+  // the typed amounts of a return saved before WP-F8.
+  const cleanVehicles = state.dependents?.cleanVehicles || [];
+  const form8936: Form8936Result | undefined = hasForm8936Facts(cleanVehicles) ? computeForm8936({
+    year, filingStatus: effectiveStatus, vehicles: cleanVehicles, currentModifiedAgi: scheduleOneAPartI['3'],
+    priorYear: state.priorYearReturn, filerCanBeClaimedAsDependent: claimableFiler,
+  }) : undefined;
+  const form8936Notes: string[] = [];
+  const typedVehicleRepayments = r2(scheduleTwoAmount('newCleanVehicleCreditRepayment') + scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'));
+  if (form8936 && typedVehicleRepayments > 0) form8936Notes.push(`Schedule 2 lines 1b and 1c: the repayments typed earlier (${formatCurrency(typedVehicleRepayments)}) are not used; Form 8936 figures them from the vehicles entered.`);
+  if (!form8936 && typedVehicleRepayments > 0) form8936Notes.push('Schedule 2 lines 1b and 1c: the clean vehicle credit repayments are the amounts typed, not figured; enter the vehicles (Schedule A (Form 8936)) to figure them.');
   const scheduleTwo: Record<string, number> = {
     '1a': r2(form8962 ? form8962.excessAdvancePaymentRepayment : typedExcessAdvanceRepayment),
-    '1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),
-    '1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
+    '1b': form8936 ? form8936.newVehicleRepayment : scheduleTwoAmount('newCleanVehicleCreditRepayment'),
+    '1c': form8936 ? form8936.previouslyOwnedVehicleRepayment : scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
     '1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),
     '1e': scheduleTwoAmount('excessiveElectivePaymentsForm4255'),
     '1f': scheduleTwoAmount('twentyPercentExcessivePaymentForm4255'),
@@ -3476,6 +3492,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // instructions). The child tax credit and credit for other dependents (line 19) take what is left. Forms 5695, 8839,
   // 1116 and Schedule R themselves are typed amounts (WP-F8).
   let taxLeft = form1040Line18;
+  const form5695Notes: string[] = [];
   const takeCredit = (amount: number) => { const t = r2(Math.min(Math.max(0, amount), taxLeft)); taxLeft = r2(taxLeft - t); return t; };
   const schedule3: Record<string, number> = {};
   schedule3['1'] = takeCredit(foreignTaxCreditRaw);
@@ -3483,9 +3500,45 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);
   schedule3['3'] = takeCredit(educationCreditNonRefundableRaw);
   schedule3['4'] = takeCredit(saversCreditRaw);
-  const residentialCleanEnergyRaw = Math.max(0, Number(state.dependents?.residentialCleanEnergyCredit) || 0) + (year >= 2026 ? cleanEnergyCreditRaw : 0);
-  schedule3['5b'] = takeCredit(year >= 2026 ? 0 : cleanEnergyCreditRaw);
-  schedule3['5a'] = takeCredit(residentialCleanEnergyRaw);
+  // Form 5695 (src/form5695.ts) when its facts are entered: Part II line 31 is the tax left after lines 1-4 and 6d, and
+  // Part I line 14 (2026: line 2) the tax left after lines 5b, 6f and the rest of Credit Limit Worksheet A. The typed
+  // amounts of a return saved before WP-F8 are used otherwise, with a note.
+  const typedResidentialCleanEnergy = Math.max(0, Number(state.dependents?.residentialCleanEnergyCredit) || 0);
+  const form5695Facts = state.dependents?.form5695Facts;
+  const form5695: Form5695Result | undefined = form5695Facts && hasForm5695Facts(form5695Facts) ? computeForm5695(year, form5695Facts) : undefined;
+  // Through 2025 the typed amount was Form 5695 Part II and Form 8936 together (line 5b). When one of the two forms is
+  // figured, the typed amount is kept as the other one; when both are, it is not used. For 2026 it was Form 5695 only.
+  const typedPartTwoAndVehicles = year <= 2025 ? cleanEnergyCreditRaw : 0;
+  if (form5695) finishForm5695Part2(form5695, taxLeft);
+  schedule3['5b'] = takeCredit(form5695 ? form5695.homeImprovementCredit : typedPartTwoAndVehicles);
+  if (form8936) {
+    // Form 8936 Part IV (line 16: Schedule 3 lines 1-4, 5b, 6d, 6l), then Part III (line 11 adds 6m), each to the tax left.
+    finishForm8936PartIV(form8936, form1040Line18, taxLeft);
+    schedule3['6m'] = takeCredit(form8936.previouslyOwnedVehicleCredit);
+    finishForm8936PartIII(form8936, form1040Line18, taxLeft);
+    schedule3['6f'] = takeCredit(form8936.newVehiclePersonalCredit);
+    form8936Notes.push(...form8936.notes);
+  } else if (form5695) {
+    schedule3['6f'] = takeCredit(typedPartTwoAndVehicles);
+  }
+  if (form5695) {
+    finishForm5695Part1(form5695, taxLeft);
+    schedule3['5a'] = takeCredit(form5695.residentialCleanEnergyCredit);
+    if (typedResidentialCleanEnergy > 0) form5695Notes.push(`Form 5695: the residential clean energy credit typed earlier (${formatCurrency(typedResidentialCleanEnergy)}) is not used; Form 5695 is figured from the costs entered.`);
+    if (year >= 2026 && cleanEnergyCreditRaw > 0) form5695Notes.push(`Form 5695: the amount typed earlier (${formatCurrency(cleanEnergyCreditRaw)}) is not used; Form 5695 is figured from the carryforward entered.`);
+    form5695Notes.push(...form5695.notes);
+  } else {
+    const residentialCleanEnergyRaw = typedResidentialCleanEnergy + (year >= 2026 ? cleanEnergyCreditRaw : 0);
+    schedule3['5a'] = takeCredit(residentialCleanEnergyRaw);
+    if (residentialCleanEnergyRaw > 0) form5695Notes.push('Form 5695: the residential clean energy credit (Schedule 3 line 5a) is the amount typed, not figured; enter the costs or the carryforward to figure Form 5695.');
+  }
+  if (typedPartTwoAndVehicles > 0) {
+    const typed = formatCurrency(typedPartTwoAndVehicles);
+    form5695Notes.push(form5695 && form8936 ? `Schedule 3: the clean energy amount typed earlier (${typed}) is not used; Forms 5695 and 8936 are figured from the facts entered.`
+      : form5695 ? `Schedule 3: the clean energy amount typed earlier (${typed}) is now taken as the Form 8936 clean vehicle credit on line 6f, since Form 5695 Part II is figured from the costs entered.`
+      : form8936 ? `Schedule 3: the clean energy amount typed earlier (${typed}) is now taken as the Form 5695 Part II credit on line 5b, since Form 8936 is figured from the vehicles entered.`
+      : 'Schedule 3 line 5b: the Form 5695 Part II and Form 8936 credit is the amount typed, not figured; enter the Form 5695 costs and the vehicles to figure them.');
+  }
   const adoptionCreditLimit = taxLeft;
   schedule3['6c'] = takeCredit(adoptionCreditRaw);
   if (form8839) {
@@ -3502,7 +3555,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   schedule3['6g'] = takeCredit(scheduleThreeAmount('mortgageInterestCreditForm8396'));
   schedule3['6h'] = takeCredit(scheduleThreeAmount('districtOfColumbiaHomebuyerCreditForm8859'));
   const creditLimitWorksheetB = r2(schedule3['5a'] + schedule3['6c'] + schedule3['6g'] + schedule3['6h']);
-  const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + schedule3['6d']);
+  const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + (schedule3['6f'] || 0) + (schedule3['6m'] || 0) + schedule3['6d']);
   schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);
   const schedule8812: Schedule8812Result = computeSchedule8812({
     ctcPerChild: rules.childTaxCreditPerChild,
@@ -3539,7 +3592,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   schedule3['6k'] = takeCredit(scheduleThreeAmount('taxCreditBondsCreditForm8912'));
   schedule3['6z'] = takeCredit(year <= 2024 ? scheduleThreeAmount('otherNonrefundableCredits') : 0);
   // Line 7 adds lines 6a-6z (6f and 6m are inside the shared typed clean energy amount on line 5b until WP-F8).
-  schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + schedule3[k], 0));
+  schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6m', '6z'].reduce((t, k) => t + (schedule3[k] || 0), 0));
   schedule3['8'] = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5a'] + schedule3['5b'] + schedule3['7']);
   const childCreditAllowed = schedule8812.childTaxCredit;
   const otherDependentsCredit = schedule8812.otherDependentsCredit;
@@ -3580,7 +3633,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     saversCredit: saversCreditRaw,
     form8880,
     foreignTaxCredit: foreignTaxCreditRaw,
-    cleanEnergyCredit: r2(schedule3['5a'] + schedule3['5b']),
+    cleanEnergyCredit: r2(schedule3['5a'] + schedule3['5b'] + (schedule3['6f'] || 0) + (schedule3['6m'] || 0)),
     schedule3,
     adoptionCreditRefundable,
     schedule8812,
@@ -3816,7 +3869,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // 10. Total Federal Income Tax Withheld & Payments (W-2 Box 2 + 1099 Box 4 Withholding + Estimated Tax Payments + Refundable Credits + Schedule 3 Line 11 Excess SS Tax Credit)
   const box2Values = w2List.map(w => Number(w.box2) || 0);
   const w2Box2Total = box2Values.reduce((sum, val) => sum + val, 0);
-  const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
+  // Form 1040 line 26. Dated payments (WP-F8, for Form 2210) replace the one typed amount when any is entered.
+  const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);
+  const estimatedTaxPaymentsTyped = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
+  const estimatedTaxPayments = estimatedTaxPaymentRows.length > 0
+    ? r2(estimatedTaxPaymentRows.reduce((t, p) => t + Math.max(0, Number(p.amount) || 0), 0))
+    : estimatedTaxPaymentsTyped;
+  const form2210Notes: string[] = [];
+  if (estimatedTaxPaymentRows.length > 0 && estimatedTaxPaymentsTyped > 0 && estimatedTaxPaymentsTyped !== estimatedTaxPayments) {
+    form2210Notes.push(`Line 26: the typed estimated tax payments (${formatCurrencyExact(estimatedTaxPaymentsTyped)}) are ignored; the payments entered with dates add up to ${formatCurrencyExact(estimatedTaxPayments)}.`);
+  }
   // Form 1040 line 25c (2024, 2025 and 2026 instructions): W-2G box 4, Schedule K-1 withholding, Form 8959 line 24, and
   // "Tax withheld that is shown on Form 1042-S, Form 8805, or Form 8288-A" (entered as one amount). Line 25b is the
   // Forms 1099 (and SSA-1099 / RRB-1099) withholding.
@@ -3855,8 +3917,44 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
           : `Total Withholding = ${box2Values.map(v => formatCurrencyExact(v)).join(' + ')} = ${formatCurrencyExact(totalWithheld)}`)
   };
 
+  // Form 2210 (WP-F8), figured only when its facts are entered: last year's tax, dated estimated payments or the Form 2210
+  // inputs. Part I line 2 is the Schedule 2 taxes listed in the instructions (line 8 only for the additional tax on
+  // distributions, Form 5329 lines 4, 8 and 63); line 3 the refundable credits; line 6 line 25d plus Schedule 3 line 11.
+  const form2210Facts = state.dependents?.form2210Facts || {};
+  let form2210: Form2210Result | undefined;
+  if (hasForm2210Facts(state.dependents?.form2210Facts, estimatedTaxPaymentRows, state.priorYearReturn)) {
+    const partOneOtherTaxKeys = ['4', '10', '11', '12', '14', '15', '16', '17a', '17c', '17d', '17e', '17f', '17g', '17h', '17i', '17j', '17l', '17z', '19'];
+    const distributionTaxes = r2(form5329.reduce((t, f) => t + f.scheduleTwoLine5For2026, 0));
+    form2210 = computeForm2210({
+      year,
+      filingStatus: effectiveStatus,
+      taxAfterCredits: form1040Line22,
+      otherTaxes: r2(partOneOtherTaxKeys.reduce((t, k) => t + (scheduleTwo[k] || 0), 0) + distributionTaxes),
+      householdEmploymentTax: scheduleTwo['9'] || 0,
+      refundableCredits: totalRefundableCredits,
+      withholding: r2(withholdingLines.line25d + excessSSTaxCredit),
+      prior: state.priorYearReturn,
+      facts: form2210Facts,
+      payments: estimatedTaxPaymentRows,
+      standardDeduction: standardDeductionBase,
+      itemizes: chosenMethod === 'itemized',
+      taxOnTaxableIncome: t => computeLine16Tax({
+        taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends,
+        scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain, scheduleDLine18: 0, scheduleDLine19: 0,
+        brackets, ltcgBrackets,
+      }).tax,
+    });
+    form2210Notes.push(...form2210.notes);
+    if (form2210.penalty > 0) form2210Notes.push(`Line 38: estimated tax penalty of ${formatCurrencyExact(form2210.penalty)} from Form 2210 line 19.`);
+  } else if (r2(totalTaxLiability - totalWithheld) >= 1000) {
+    form2210Notes.push('Line 38: $1,000 or more is owed; enter last year\'s tax and the dates of any estimated payments to see whether Form 2210 gives an estimated tax penalty.');
+  }
+  // Form 1040 line 38: "If you are due a refund, subtract the penalty from the overpayment you show on line 34"; when tax
+  // is owed it is added to line 37.
+  const form1040Line38 = form2210 ? form2210.penalty : 0;
+
   // 11. Final Refund or Amount You Owe
-  const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;
+  const netDifference = Math.round((totalWithheld - totalTaxLiability - form1040Line38) * 100) / 100;
   const isRefund = netDifference >= 0;
   const finalAmount = Math.abs(netDifference);
 
@@ -3866,20 +3964,21 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     netDifference: netDifference,
     sourceFields: ['calc-total-withholding', 'calc-total-tax-liability'],
     generalFormula: isRefund
-      ? 'Refund = Total Payments (Withholding) − Total Tax Liability'
-      : 'Amount Owed = Total Tax Liability − Total Payments (Withholding)',
+      ? `Refund = Total Payments (Withholding) − Total Tax Liability${form1040Line38 > 0 ? ' − Line 38 Estimated Tax Penalty' : ''}`
+      : `Amount Owed = Total Tax Liability − Total Payments (Withholding)${form1040Line38 > 0 ? ' + Line 38 Estimated Tax Penalty' : ''}`,
     pluggedFormula: isRefund
-      ? `Refund = ${formatCurrencyExact(totalWithheld)} − ${formatCurrencyExact(totalTaxLiability)} = ${formatCurrencyExact(finalAmount)}`
-      : `Amount Owed = ${formatCurrencyExact(totalTaxLiability)} − ${formatCurrencyExact(totalWithheld)} = ${formatCurrencyExact(finalAmount)}`
+      ? `Refund = ${formatCurrencyExact(totalWithheld)} − ${formatCurrencyExact(totalTaxLiability)}${form1040Line38 > 0 ? ` − ${formatCurrencyExact(form1040Line38)}` : ''} = ${formatCurrencyExact(finalAmount)}`
+      : `Amount Owed = ${formatCurrencyExact(totalTaxLiability)} − ${formatCurrencyExact(totalWithheld)}${form1040Line38 > 0 ? ` + ${formatCurrencyExact(form1040Line38)}` : ''} = ${formatCurrencyExact(finalAmount)}`
   };
 
   // Form 1040 lines 34 to 36: "Enter on line 36 the amount, if any, of the overpayment on line 34 you want applied to
   // your [next year] estimated tax"; line 35a is the rest of line 34 ("Lines 35a, 36, and 38 must equal line 34").
-  const overpaymentLine34 = isRefund ? finalAmount : 0;
+  const overpaymentLine34 = r2(Math.max(0, totalWithheld - totalTaxLiability));
+  const overpaymentAfterPenalty = isRefund ? finalAmount : 0;
   const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
-  const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
-  const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
-  const form1040Notes: string[] = [...form8962TypedNotes, ...foreignTaxCreditNotes];
+  const overpaymentLine36 = r2(Math.min(overpaymentAfterPenalty, overpaymentLine36Typed));
+  const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentAfterPenalty - overpaymentLine36), line36: overpaymentLine36, line38: form1040Line38 };
+  const form1040Notes: string[] = [...form8962TypedNotes, ...foreignTaxCreditNotes, ...form5695Notes, ...form8936Notes];
   form5329.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse, Form 5329: ' : 'Taxpayer, Form 5329: ') : 'Form 5329: ') + n)));
   form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
   if (overpaymentLine36Typed > overpaymentLine36) {
@@ -3899,6 +3998,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       ? 'Digital assets question: you answered No, but a digital asset sale (Form 1099-DA or marked as a digital asset) or a Schedule 1 line 8v amount is entered, so the answer should be Yes.'
       : 'Digital assets question: a digital asset sale or a Schedule 1 line 8v amount is entered, so answer Yes.');
   }
+  // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
+  form1040Notes.push(...form2210Notes);
 
   // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
   const ficaCalc: FicaCalculation = {
@@ -3997,6 +4098,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8606: form8606.length > 0 ? form8606 : undefined,
     form5329: form5329.some(f => f.total > 0 || f.notes.length > 0) ? form5329 : undefined,
     form1116,
+    form5695,
+    form8936,
+    form2210,
     amtForm1116,
     rentalProperties: rentalPropertyResults,
     form8582,

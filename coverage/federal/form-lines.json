@@ -1111,8 +1111,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);",
-      "notes": "A single amount the user types; the prior-year overpayment applied must be included by the user.",
+      "engineAnchor": "const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);",
+      "notes": "Either one typed amount or dated payments (WP-F8, for Form 2210); when dated payments are entered their total is line 26 and the typed amount is ignored with a note. The prior-year overpayment applied must be included by the user (as a payment dated April 15).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1290,7 +1290,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;",
+      "engineAnchor": "const overpaymentLine34 = r2(Math.max(0, totalWithheld - totalTaxLiability));",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1306,8 +1306,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;",
-      "notes": "The whole overpayment is shown as refunded; Form 8888 split refunds are not relevant to the computation.",
+      "engineAnchor": "const overpaymentAfterPenalty = isRefund ? finalAmount : 0;",
+      "notes": "Line 34 less line 36 and the line 38 penalty; Form 8888 split refunds are not relevant to the computation.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1372,11 +1372,11 @@
       "status": "implemented",
       "tier": "situational",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 36: the amount, if any, of the overpayment on line 34 to apply to next year's estimated tax (\"can't be changed later\"); line 38: \"Lines 35a, 36, and 38 must equal line 34\". Line 36 is limited to line 34 and line 35a is the rest. The line 38 penalty (Form 2210, WP-F8) does not yet reduce line 35a or 36."
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 36: the amount, if any, of the overpayment on line 34 to apply to next year's estimated tax (\"can't be changed later\"); line 38: \"Lines 35a, 36, and 38 must equal line 34\". Line 36 is limited to line 34 less the line 38 penalty (Form 2210, WP-F8), and line 35a is the rest."
       },
-      "engineAnchor": "const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));",
+      "engineAnchor": "const overpaymentLine36 = r2(Math.min(overpaymentAfterPenalty, overpaymentLine36Typed));",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.line_36_applied_to_next_year_estimated_tax"
     },
@@ -1389,7 +1389,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;",
+      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability - form1040Line38) * 100) / 100;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1403,14 +1403,14 @@
       "form": "f1040",
       "line": "38",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 2210 underpayment penalty is not computed, so the amount owed can be understated for filers who underpaid during the year.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 38: \"Estimated tax penalty\"."
-      }
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions (2024, 2025), line 38: enter the Form 2210 penalty; add it to the amount owed on line 37, or subtract it from the overpayment on line 34 (lines 35a, 36 and 38 must equal line 34). The penalty is figured when Form 2210's facts are entered; without them line 38 is blank, as a saved return without them was before."
+      },
+      "engineAnchor": "const form1040Line38 = form2210 ? form2210.penalty : 0;"
     },
     {
       "id": "FED.sch1.1099k_error",
@@ -3498,17 +3498,17 @@
       "form": "sch2",
       "line": "1b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Typed amount from Schedule A (Form 8936) Part I line 4a (Other Taxes and Recaptures panel). Open: Form 8936 and its Schedule A are WP-F8.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1b: when Part II line 8a or 8d and Part I line 4a are 'Yes', enter the amount from Part I line 4a."
       },
-      "engineAnchor": "'1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),",
-      "testAnchor": "FED.2025.schedule_2_part_1_additions_to_tax",
-      "testFile": "coverage/cases/federal.json"
+      "engineAnchor": "'1b': form8936 ? form8936.newVehicleRepayment : scheduleTwoAmount('newCleanVehicleCreditRepayment'),",
+      "testAnchor": "FED.2025.form8936_transferred_credit_repaid_over_income_limit",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Form 8936 (src/form8936.ts) when vehicles are entered: the credit transferred to the dealer for a new vehicle that fails the income test for both years or was resold within 30 days (Schedule A lines 4a, 8a, 8d). A return saved with the typed amount and no vehicles keeps it, with a note."
     },
     {
       "id": "FED.sch2.1c",
@@ -3517,17 +3517,17 @@
       "form": "sch2",
       "line": "1c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Typed amount from Schedule A (Form 8936) Part I line 4a for Part IV. Open: Form 8936 and its Schedule A are WP-F8.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf) and Schedule 2 for 2024, 2025 and 2026, read 2026-12-18: line 1c: when Part IV line 13a or 13c and Part I line 4a are 'Yes', enter the amount from Part I line 4a."
       },
-      "engineAnchor": "'1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),",
+      "engineAnchor": "'1c': form8936 ? form8936.previouslyOwnedVehicleRepayment : scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),",
       "testAnchor": "FED.2024.schedule_2_part_1_additions_to_tax",
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Form 8936 (src/form8936.ts) when vehicles are entered: the credit transferred to the dealer for a previously owned vehicle that fails the income test for both years or was resold within 30 days (Schedule A lines 4a, 13a, 13c). A return saved with the typed amount and no vehicles keeps it, with a note."
     },
     {
       "id": "FED.sch2.1d",
@@ -4378,12 +4378,12 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Its own typed amount now (Form 5695 Part I, as figured on the form; for 2026 the whole Form 5695 amount), placed on Credit Limit Worksheet B and limited to the tax left. Form 5695 itself (30% of costs, carryforward, its credit limit worksheet) is not computed (WP-F8).",
+      "engineAnchor": "schedule3['5a'] = takeCredit(form5695.residentialCleanEnergyCredit);",
+      "gap": "Form 5695 Part I line 15 (2026: line 3) when its costs or carryforward are entered (src/form5695.ts), otherwise the typed amount with a note. Placed on Credit Limit Worksheet B and limited to the tax left after Credit Limit Worksheet A's credits; the Form 5695 limit worksheet also subtracts lines 6c, 6g, 6h and the child tax credit (as Worksheet B line 14) first, which the engine takes after line 5a (the order of WP-F7, kept).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 5a: \"Residential clean energy credit (Form 5695, line 15)\"."
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-prior/i5695--2025.pdf",
+        "finding": "Residential Clean Energy Credit Limit Worksheet (2024, 2025 line 14; 2026 line 2): line 2 adds Schedule 3 lines 6l, 1, 2, 6d, 3, 4, Form 5695 line 32, 6m, 6f, Form 1040 line 19 (or Schedule 8812 Credit Limit Worksheet B line 14), 6g, 6c and 6h."
       }
     },
     {
@@ -4393,15 +4393,15 @@
       "form": "sch3",
       "line": "5b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "The typed Form 5695 Part II / Form 8936 amount (lines 5b and 6f together) through 2025, limited to the tax left after lines 1-4 and 6d; no Form 5695 Part II computation or per-item caps ($1,200 / $2,000) (WP-F8). For 2026 the amount is treated as Form 5695 (line 5a), since 2026 Worksheet A no longer includes line 5b.",
+      "engineAnchor": "schedule3['5b'] = takeCredit(form5695 ? form5695.homeImprovementCredit : typedPartTwoAndVehicles);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 5b: \"Energy efficient home improvement credit (Form 5695, line 32)\"."
-      }
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-prior/i5695--2025.pdf",
+        "finding": "Energy Efficient Home Improvement Credit Limit Worksheet, line 31 (2024, 2025): Form 1040 line 18 less Schedule 3 lines 6l, 1, 2, 6d, 3 and 4."
+      },
+      "notes": "Form 5695 Part II line 32 when its costs are entered (src/form5695.ts), limited by the line 31 worksheet (tax left after Schedule 3 lines 1-4 and 6d; line 6l has no input). A return saved with the typed Form 5695 Part II / Form 8936 amount and no costs still puts that amount here, with a note. For 2026 the line is 0: P.L. 119-21 ends the credit for property placed in service after 2025."
     },
     {
       "id": "FED.sch3.6a",
@@ -4496,15 +4496,15 @@
       "form": "sch3",
       "line": "6f",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Shares the typed Form 5695 Part II / Form 8936 amount with line 5b (limited in form order); no MSRP, income or vehicle rules (WP-F8). OBBBA ends the credit for vehicles acquired after September 30, 2025.",
+      "engineAnchor": "schedule3['6f'] = takeCredit(form8936.newVehiclePersonalCredit);",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
         "finding": "2025 Schedule 3 (form read) shows line 6f: \"Clean vehicle credit (Form 8936)\"."
-      }
+      },
+      "notes": "Form 8936 line 13 when vehicles are entered (src/form8936.ts), after lines 5b and 6m. A saved return keeps its typed shared amount: inside line 5b without Forms 5695 or 8936, on this line when only Form 5695 is figured, with a note."
     },
     {
       "id": "FED.sch3.6g",
@@ -4619,15 +4619,15 @@
       "form": "sch3",
       "line": "6m",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Shares the single typed clean energy amount; no price, income or dealer-transfer rules (Form 8936 Part IV, WP-F8). Ended for vehicles acquired after September 30, 2025 (OBBBA).",
+      "engineAnchor": "schedule3['6m'] = takeCredit(form8936.previouslyOwnedVehicleCredit);",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
         "finding": "2025 Schedule 3 (form read) shows line 6m: \"Credit for previously owned clean vehicles (Form 8936)\"."
-      }
+      },
+      "notes": "Form 8936 line 18 when vehicles are entered (src/form8936.ts): the tax left after Schedule 3 lines 1-4, 5b and 6d (6l has no input). A saved return without vehicles keeps the typed shared amount inside line 5b."
     },
     {
       "id": "FED.sch3.6z",
@@ -4657,8 +4657,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + schedule3[k], 0));",
-      "gap": "Adds 6a-6d, 6g-6k and 6z. Open: 6f and 6m are inside the shared typed clean energy amount on line 5b until Form 8936 (WP-F8); 6l (Form 8978) waits on the owner's rare-forms decision.",
+      "engineAnchor": "['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6m', '6z']",
+      "gap": "Adds 6a-6d, 6f, 6g-6k, 6m and 6z. Open: 6l (Form 8978) waits on the owner's rare-forms decision; a saved return without Forms 5695 and 8936 still has 6f and 6m inside the typed amount on line 5b.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

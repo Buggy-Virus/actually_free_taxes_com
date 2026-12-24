@@ -1261,6 +1261,121 @@ export interface ForeignTaxCarryoverRow {
   isAlternativeMinimumTax?: boolean;
 }
 
+/**
+ * Form 5695 facts (WP-F8): this year's costs and the Part I carryforward from last year. The yes/no questions of the
+ * form are kept as flags that are true only for the answer that takes the credit away, so a cost entered alone counts.
+ */
+export interface Form5695Facts {
+  solarElectricCosts?: number; // line 1
+  solarWaterHeatingCosts?: number; // line 2
+  smallWindCosts?: number; // line 3
+  geothermalHeatPumpCosts?: number; // line 4
+  batteryStorageCosts?: number; // line 5b
+  batteryStorageIsUnderThreeKilowattHours?: boolean; // line 5a "No"
+  fuelCellCosts?: number; // line 8
+  fuelCellIsNotOnMainHomeInUnitedStates?: boolean; // line 7a "No"
+  fuelCellKilowattCapacity?: number; // line 10
+  /** Part I line 12 (2026: line 1): last year's Form 5695 line 16. */
+  residentialCleanEnergyCarryforwardFromLastYear?: number;
+  improvementsAreNotOnMainHomeInUnitedStates?: boolean; // line 17a "No"
+  isNotOriginalUserOfImprovements?: boolean; // line 17b "No"
+  componentsAreNotExpectedToLastFiveYears?: boolean; // line 17c "No"
+  insulationAndAirSealingCosts?: number; // line 18a
+  mostExpensiveExteriorDoorCost?: number; // line 19a
+  otherExteriorDoorsCost?: number; // 2025 lines 19d + 19e (2024 line 19c)
+  windowsAndSkylightsCost?: number; // 2025 line 20c (2024 line 20a)
+  energyPropertyIsNotOnUnitedStatesResidence?: boolean; // line 21a "No"
+  energyPropertyWasNotOriginallyPlacedInServiceByYou?: boolean; // line 21b "No"
+  centralAirConditionerCosts?: number; // 2025 line 22c
+  gasPropaneOilWaterHeaterCosts?: number; // 2025 line 23c
+  gasPropaneOilFurnaceOrBoilerCosts?: number; // 2025 line 24c
+  enablingPropertyCosts?: number; // 2025 line 25c (2024 line 25a)
+  enablingPropertyIsNotInstalledWithEnabledPropertyThisYear?: boolean; // 2025 line 25a "No"
+  homeEnergyAuditCosts?: number; // line 26b
+  homeEnergyAuditDoesNotMeetRequirements?: boolean; // line 26a "No"
+  heatPumpCosts?: number; // 2025 lines 29a-29b
+  heatPumpWaterHeaterCosts?: number; // 2025 lines 29c-29d
+  biomassStoveOrBoilerCosts?: number; // 2025 lines 29e-29f
+  /** 2025: a QMID is missing for some door, window or energy property item, so none of those get the credit. */
+  isMissingQualifiedManufacturerIds?: boolean;
+}
+
+/** One clean vehicle placed in service this year: Schedule A (Form 8936) (WP-F8). */
+export interface CleanVehicle {
+  id: number;
+  kind: 'new' | 'previously_owned' | 'commercial';
+  /** Year, make and model (line 1). */
+  description?: string;
+  vehicleIdentificationNumber?: string; // line 2
+  /** Date of the written binding contract and payment (YYYY-MM-DD); missing means the date placed in service. */
+  acquisitionDate?: string;
+  placedInServiceDate?: string; // line 3, the date possession was taken
+  /** Line 4a: the credit transferred to the dealer at the time of sale, from the seller's report. */
+  creditTransferredToDealer?: number;
+  wasResoldWithinThirtyDays?: boolean; // lines 8a, 13a
+  isNotAcquiredForOwnUse?: boolean; // lines 8e, 13f, 18c "No"
+  tentativeCreditFromSellerReport?: number; // line 9
+  manufacturerSuggestedRetailPrice?: number;
+  isVanSportUtilityOrPickup?: boolean;
+  businessUsePercent?: number; // line 10
+  salesPrice?: number; // line 14
+  claimedPreviouslyOwnedCreditInLastThreeYears?: boolean; // line 13d
+  costOrBasis?: number; // line 19
+  section179Deduction?: number; // line 20
+  incrementalCost?: number; // line 23
+  isAlsoPoweredByGasOrDiesel?: boolean; // line 18d
+  grossVehicleWeightRatingPounds?: number; // line 18e
+}
+
+/** Figures from last year's return that this year's forms need (WP-F8). */
+export interface PriorYearReturnFacts {
+  /** Last year's Form 1040 line 11 (Form 8936 line 3a). */
+  adjustedGrossIncome?: number;
+  /** Last year's excluded Puerto Rico income and Form 2555 and 4563 exclusions (Form 8936 lines 3b-3e). */
+  excludedIncomeAddedBackForModifiedAgi?: number;
+  /** Last year's filing status (Form 8936 line 5). Missing means this year's. */
+  filingStatus?: FilingStatus;
+  /** Last year's tax as Form 2210 line 8 instructions figure it (line 22 plus the listed Schedule 2 taxes, less refundable credits). */
+  totalTax?: number;
+  /** No return for last year, or one for less than 12 months (Form 2210 line 8 is then left blank). */
+  hasNoFullYearReturn?: boolean;
+}
+
+/** One estimated tax payment for the year (Form 2210 Table 1; WP-F8). */
+export interface EstimatedTaxPaymentRow {
+  id: number;
+  date?: string; // YYYY-MM-DD, the postmark date when mailed
+  amount?: number;
+}
+
+/** One period of Schedule AI (Form 2210), cumulative from January 1 (columns a-c; WP-F8). */
+export interface AnnualizedIncomePeriod {
+  id?: number;
+  adjustedGrossIncome?: number; // line 1
+  itemizedDeductions?: number; // line 4
+  qualifiedBusinessIncomeDeduction?: number; // line 9
+  qualifiedDividends?: number; // for the line 14 worksheet, before annualizing
+  netCapitalGain?: number; // for the line 14 worksheet, before annualizing
+  selfEmploymentNetProfit?: number; // line 28 before the 92.35%
+  socialSecurityWages?: number; // line 30
+  otherTaxes?: number; // line 16
+  credits?: number; // line 18
+}
+
+/** Form 2210 facts (WP-F8). */
+export interface Form2210Facts {
+  /** Box A: a waiver of the whole penalty is asked. */
+  waiverOfEntirePenaltyRequested?: boolean;
+  /** Box B: the part of the penalty asked to be waived. */
+  waiverAmountRequested?: number;
+  /** Box D: tax withheld in each period (through April 15, June 15, September 15, January 15), instead of a quarter on each due date. */
+  withholdingByPeriod?: number[];
+  /** The date the return is (or will be) filed, for the balance paid with it and the January 31 rule. */
+  returnFilingDate?: string;
+  /** Schedule AI columns (a), (b) and (c); column (d) is the return. */
+  annualizedIncomePeriods?: AnnualizedIncomePeriod[];
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1547,6 +1662,10 @@ export interface Dependents {
   cleanEnergyCredit?: number; // Form 5695 Part II / Form 8936 credit (Schedule 3 lines 5b, 6f); for 2026, Form 5695
   /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
   residentialCleanEnergyCredit?: number;
+  /** Form 5695 facts (WP-F8). With any cost or carryforward entered, Form 5695 is figured and the typed amounts are not used for it. */
+  form5695Facts?: Form5695Facts;
+  /** Schedule A (Form 8936), one row for each clean vehicle placed in service (WP-F8). With any row, Form 8936 is figured. */
+  cleanVehicles?: CleanVehicle[];
   adoptionCredit?: number; // Form 8839 Adoption Credit
   /**
    * Form 8839 Part I, one row for each eligible child (WP-F7). When present, Form 8839 Parts II and III are figured
@@ -1567,6 +1686,10 @@ export interface Dependents {
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
+  /** Each estimated tax payment with its date (WP-F8). When any is entered, their total replaces `estimatedTaxPayments`. */
+  estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
+  /** Form 2210 facts (WP-F8). */
+  form2210Facts?: Form2210Facts;
   /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
   otherFormsWithholding?: number;
   /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
@@ -1706,6 +1829,8 @@ export interface TaxAppState {
   deductionMethod?: DeductionMethod;
   stateSpecific?: Record<string, StateSpecificInputs>;
   statePanels?: StatePanelItem[];
+  /** Figures from last year's return (WP-F8: Form 8936 Part I). */
+  priorYearReturn?: PriorYearReturnFacts;
   showAllArrows: boolean;
 }
 
@@ -2559,6 +2684,12 @@ export interface TaxCalculationSummary {
   form5329?: import('./form5329.js').Form5329Result[];
   /** Form 1116 and the AMT Form 1116, when the foreign tax credit is figured on the form (WP-F8). */
   form1116?: import('./form1116.js').Form1116Result;
+  /** Form 5695 lines when its facts are entered (WP-F8). */
+  form5695?: import('./form5695.js').Form5695Result;
+  /** Form 8936 and its Schedules A when clean vehicles are entered (WP-F8). */
+  form8936?: import('./form8936.js').Form8936Result;
+  /** Form 2210 when its facts are entered (WP-F8). */
+  form2210?: import('./form2210.js').Form2210Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
@@ -2572,7 +2703,7 @@ export interface TaxCalculationSummary {
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
   withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
-  overpaymentLines?: { line34: number; line35a: number; line36: number };
+  overpaymentLines?: { line34: number; line35a: number; line36: number; /** Form 2210 penalty (WP-F8). */ line38?: number };
   /** The digital assets question as answered (null: not answered), and notes when the entries say otherwise. */
   digitalAssetsAnswer?: 'yes' | 'no' | null;
   form1040Notes?: string[];
