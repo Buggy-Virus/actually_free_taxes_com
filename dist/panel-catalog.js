@@ -620,6 +620,26 @@ export const PANEL_CATALOG = [
         inputIds: ['input-elderly-credit']
     },
     {
+        key: 'tax-form-8814',
+        section: 'credits',
+        title: 'Your Child\'s Interest and Dividends',
+        officialTitle: 'Form 8814 • Form 1040 Lines 3a, 3b, 7a, 16 and Schedule 1 Line 8z',
+        shortExplanation: 'The parents\' election to report a child\'s interest, dividends and capital gain distributions (under $13,000 for 2024, $13,500 for 2025 and 2026) on their own return instead of the child filing.',
+        ratingKey: 'credits-child-care',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'tax-form-8615',
+        section: 'credits',
+        title: 'Child\'s Unearned Income at the Parent\'s Rate',
+        officialTitle: 'Form 8615 • Form 1040 Line 16',
+        shortExplanation: 'On a child\'s return: unearned income over $2,600 (2024) or $2,700 (2025, 2026) is taxed at the parent\'s rate. Enter the parent\'s taxable income and tax.',
+        ratingKey: 'credits-child-care',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'sched-h-household',
         section: 'credits',
         title: 'Household Employment Tax',

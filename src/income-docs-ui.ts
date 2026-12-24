@@ -747,6 +747,77 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
 
+/** Schedule H household employee rows (WP-F8). */
+export const HOUSEHOLD_EMPLOYEE_FIELDS: DocListField[] = [
+  { key: 'name', label: 'Employee\'s name', kind: 'text' },
+  { key: 'relationship', label: 'Who the employee is to you', kind: 'select', options: [['', 'Not your spouse, child under 21 or parent, and 18 or older'], ['spouse', 'Your spouse'], ['child_under_21', 'Your child under 21'], ['parent', 'Your parent'], ['under_18', 'Under 18 at any time in the year']] },
+  { key: 'parentExceptionApplies', label: 'Parent: cares for your child under 18 (or needing care) and you are divorced, widowed or your spouse can\'t care for the child', kind: 'check' },
+  { key: 'householdWorkIsPrincipalOccupation', label: 'Under 18: not a student, and household work is their principal occupation', kind: 'check' },
+  { key: 'cashWages', label: 'Cash wages paid this year', kind: 'money' },
+  { key: 'federalIncomeTaxWithheld', label: 'Federal income tax you withheld', kind: 'money' },
+];
+
+/** Schedule H answers (WP-F8). */
+export const SCHEDULE_H_FACT_FIELDS: DocListField[] = [
+  { key: 'paidThousandInAnyQuarter', label: 'Line C / 9: paid $1,000 or more in cash wages in any calendar quarter of this year or last (not counting your spouse, child under 21 or parent)', kind: 'select', options: [['', 'Not answered'], ['true', 'Yes'], ['false', 'No']] },
+  { key: 'unemploymentState', label: 'Line 13: state of your unemployment contributions (two letters)', kind: 'text' },
+  { key: 'contributionsToMoreThanOneState', label: 'Line 10: contributions to more than one state', kind: 'check' },
+  { key: 'allContributionsPaidByDueDate', label: 'Line 11: all state contributions paid by April 15 of next year', kind: 'select', options: [['', 'Yes'], ['false', 'No']] },
+  { key: 'allFutaWagesTaxableForState', label: 'Line 12: all FUTA wages also taxable for state unemployment tax', kind: 'select', options: [['', 'Yes'], ['false', 'No']] },
+  { key: 'stateContributionsPaid', label: 'Line 14 / 17(h): contributions paid to the state fund by the due date', kind: 'money' },
+  { key: 'stateTaxableWages', label: 'Line 17(b): state taxable wages (blank: the FUTA wages)', kind: 'money' },
+  { key: 'stateExperienceRate', label: 'Line 17(d): state experience rate as a decimal (0.027 for 2.7%)', kind: 'number' },
+  { key: 'contributionsPaidAfterDueDate', label: 'Worksheet 1 line 4: contributions paid after the due date', kind: 'money' },
+];
+
+/** Schedule R facts for the return (WP-F8). Ages come from the dates of birth. */
+export const SCHEDULE_R_FACT_FIELDS: DocListField[] = [
+  { key: 'figureCredit', label: 'Figure Schedule R here (ages from the dates of birth on the return)', kind: 'check' },
+  { key: 'taxpayerRetiredOnPermanentAndTotalDisability', label: 'You: under 65 and retired on permanent and total disability', kind: 'check' },
+  { key: 'taxpayerReachedMandatoryRetirementAgeBeforeYear', label: 'You: reached your employer\'s mandatory retirement age before January 1', kind: 'check' },
+  { key: 'taxpayerTaxableDisabilityIncome', label: 'Line 11: your taxable disability income on this return', kind: 'money' },
+  { key: 'spouseRetiredOnPermanentAndTotalDisability', label: 'Spouse (joint return): under 65 and retired on permanent and total disability', kind: 'check' },
+  { key: 'spouseReachedMandatoryRetirementAgeBeforeYear', label: 'Spouse: reached the employer\'s mandatory retirement age before January 1', kind: 'check' },
+  { key: 'spouseTaxableDisabilityIncome', label: 'Line 11: your spouse\'s taxable disability income on this return', kind: 'money' },
+  { key: 'workersCompensationTreatedAsSocialSecurity', label: 'Line 13a: workers\' compensation that reduced social security benefits', kind: 'money' },
+  { key: 'otherNontaxableSocialSecurity', label: 'Line 13a: nontaxable social security or tier 1 railroad benefits not entered as SSA-1099 / RRB-1099', kind: 'money' },
+  { key: 'nontaxableVeteransAndOtherPensions', label: 'Line 13b: nontaxable veterans\' pensions and other pensions or disability benefits excluded by other federal law', kind: 'money' },
+];
+
+/** Form 8814 rows: one child whose interest and dividends the parents report (WP-F8). */
+export const FORM_8814_CHILD_FIELDS: DocListField[] = [
+  { key: 'childName', label: 'Child\'s name', kind: 'text' },
+  { key: 'dateOfBirth', label: 'Date of birth (under 19, or under 24 if a full-time student, at the end of the year)', kind: 'date' },
+  { key: 'fullTimeStudent', label: 'Full-time student for part of 5 months', kind: 'check' },
+  { key: 'hadOtherIncomeWithholdingOrEstimatedPayments', label: 'The child had other income, tax withheld or estimated payments (then no election)', kind: 'check' },
+  { key: 'taxableInterest', label: 'Line 1a: taxable interest', kind: 'money' },
+  { key: 'taxExemptInterest', label: 'Line 1b: tax-exempt interest', kind: 'money' },
+  { key: 'ordinaryDividends', label: 'Line 2a: ordinary dividends (Alaska Permanent Fund dividends included)', kind: 'money' },
+  { key: 'qualifiedDividends', label: 'Line 2b: qualified dividends', kind: 'money' },
+  { key: 'capitalGainDistributions', label: 'Line 3: capital gain distributions', kind: 'money' },
+  { key: 'capitalGainDistributionsUnrecaptured1250', label: 'Part of line 3 that is unrecaptured section 1250 gain (1099-DIV box 2b)', kind: 'money' },
+  { key: 'capitalGainDistributionsCollectibles', label: 'Part of line 3 that is 28% rate gain (1099-DIV box 2d)', kind: 'money' },
+  { key: 'alaskaPermanentFundDividend', label: 'Alaska Permanent Fund dividend included on line 2a', kind: 'money' },
+];
+
+/** Form 8615 facts: the parent's return and the other children's Forms 8615 (WP-F8). */
+export const FORM_8615_FACT_FIELDS: DocListField[] = [
+  { key: 'parentFilingStatus', label: 'Line C: parent\'s filing status', kind: 'select', options: [['', 'Married filing jointly'], ['single', 'Single'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+  { key: 'parentTaxableIncome', label: 'Line 6: parent\'s taxable income (parent\'s Form 1040 line 15; entering it figures Form 8615)', kind: 'money' },
+  { key: 'parentTax', label: 'Line 10: parent\'s tax (Form 1040 line 16, without AMT or tax from Forms 4972 and 8814)', kind: 'money' },
+  { key: 'parentQualifiedDividends', label: 'Parent\'s qualified dividends (Form 1040 line 3a)', kind: 'money' },
+  { key: 'parentNetCapitalGain', label: 'Parent\'s net capital gain (smaller of Schedule D lines 15 and 16, or line 7a)', kind: 'money' },
+  { key: 'parentRate28Gain', label: 'Parent\'s 28% rate gain (Schedule D line 18)', kind: 'money' },
+  { key: 'parentUnrecaptured1250Gain', label: 'Parent\'s unrecaptured section 1250 gain (Schedule D line 19)', kind: 'money' },
+  { key: 'otherChildrenNetUnearnedIncome', label: 'Line 7: total of line 5 of the parent\'s other children\'s Forms 8615', kind: 'money' },
+  { key: 'otherChildrenQualifiedDividends', label: 'Qualified dividends included in those line 5 amounts', kind: 'money' },
+  { key: 'otherChildrenNetCapitalGain', label: 'Net capital gain included in those line 5 amounts', kind: 'money' },
+  { key: 'otherChildrenRate28Gain', label: '28% rate gain included in those amounts', kind: 'money' },
+  { key: 'otherChildrenUnrecaptured1250Gain', label: 'Unrecaptured section 1250 gain included in those amounts', kind: 'money' },
+  { key: 'directlyConnectedItemizedDeductions', label: 'Line 2 (when itemizing): itemized deductions directly connected with the unearned income', kind: 'money' },
+  { key: 'itemizedDeductionsForDividendsAndGains', label: 'Line 5 Worksheet: itemized deductions directly connected with the qualified dividends and capital gain', kind: 'money' },
+];
+
 /** Schedule AI columns (a)-(c), each from January 1 to March 31, May 31 and August 31. */
 export const ANNUALIZED_INCOME_PERIOD_FIELDS: DocListField[] = [
   { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income for the period', kind: 'signed' },

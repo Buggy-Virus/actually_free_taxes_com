@@ -537,8 +537,8 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);",
-      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining Schedule E line 26 (the rental properties after Form 8582 and the IRC 280A limit, WP-F8) with Schedule K-1 amounts marked passive after Form 8582 (Pub. 596 Worksheet 1 lines 11-13). Open (WP-F8): royalties and rental of personal property (lines 5-10), Form 8814 and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount; nonpassive rentals (a real estate professional's) are counted with the passive ones.",
+      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet)",
+      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining Schedule E line 26 (the rental properties after Form 8582 and the IRC 280A limit, WP-F8) with Schedule K-1 amounts marked passive after Form 8582 (Pub. 596 Worksheet 1 lines 11-13). Form 8814 (WP-F8) counts: line 1b on line 2, line 9 in line 3b, line 10 in the capital gain, and line 12 less any Alaska Permanent Fund part on line 4 (Worksheet 2). Open (WP-F8): royalties and rental of personal property (lines 5-10) and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount; nonpassive rentals (a real estate professional's) are counted with the passive ones.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
@@ -986,10 +986,17 @@
       "form": "schH",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-h-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);",
-      "gap": "User types the final tax. No cash-wage threshold test ($2,700 for 2024, $2,800 for 2025, $3,000 for 2026), 15.3% computation, $1,000-per-quarter FUTA test, 0.6% FUTA or credit-reduction states. Also counted in total tax but not in estimated-tax safe harbor logic (none exists).",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts: ScheduleHFacts): ScheduleHResult {",
+      "gap": "Built (WP-F8, src/schedule-h.ts) for 2024-2026 from household employee rows (Household Employment Tax panel): line A with the spouse, child under 21, parent (and the parent exception) and under-18 (and the principal occupation exception) rules, line B, line C / 9 (answered, or taken as yes when the year's counted cash wages reach $1,000, with a note), Part I with the wage base and the Additional Medicare Tax withholding over $200,000, Part II Section A or Section B for one state and one rate period with Worksheet 1 (late contributions) and Worksheet 2 (credit reduction states by year), and line 26 to Schedule 2 line 9. Form 2210 line 2 counts it under its own rule (withholding, or estimated tax required without it). The typed total is kept for returns without employees, with a note; once employees are entered it is ignored, with a note. Open: noncash wages and transportation benefits (enter the cash wages that are subject to the taxes), state disability payments, more than one state or rate period on line 17, fiscal year filers.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+        "finding": "Schedule H and its instructions for 2024 and 2025 (irs-prior) and the final 2026 form (created 5/8/26) and instructions (irs-pdf): lines A-C with the family and under-18 exclusions and the parent exception, the cash wage tests ($2,700, $2,800, $3,000), wage bases ($168,600, $176,100, $184,500), 12.4% / 2.9% / 0.9% over $200,000, line 9, Section A (0.6%), Section B with Worksheet 1 (90% of late contributions) and Worksheet 2 (credit reduction: 2024 CA and NY 0.009, VI 0.042; 2025 CA 0.012, VI 0.045; 2026 CA 0.015). Pub. 926 for 2024, 2025 and 2026: the Mary Brown example, used as a case for each year."
+      },
+      "engineFile": "src/schedule-h.ts",
+      "testAnchor": "FED.2025.schedule_h_pub926_mary_brown",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schJ.form",
@@ -1009,10 +1016,17 @@
       "form": "schR",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-r-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);",
-      "gap": "User types the credit. No age 65 / permanent-disability test, initial amount ($5,000/$7,500/$3,750), reduction for nontaxable Social Security and pensions, or AGI reduction (half of AGI over $7,500/$10,000/$5,000). Limited only by total regular tax.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeScheduleR(i: ScheduleRInput): ScheduleRResult {",
+      "gap": "Built (WP-F8, src/schedule-r.ts) for 2024-2026 from the Schedule R facts row (Elderly or Disabled Credit panel) and the return: the qualified individual tests (65 or older at year end or at death from the dates of birth; under 65 retired on permanent and total disability, not at mandatory retirement age on January 1, with taxable disability income; married filing separately only when apart all year; a nonresident alien only with the joint return election), Part I boxes 1-9, line 10 initial amounts ($5,000 / $7,500 / $3,750), line 11 taxable disability income (box 6 adds $5,000), lines 13a-13c (Form 1040 lines 6a less 6b, plus workers' compensation and other nontaxable benefits entered, and line 13b nontaxable veterans' and other pensions), lines 14-17 (half of AGI over $7,500 / $10,000 / $5,000), line 20 at 15%, and line 21 the Credit Limit Worksheet (line 18 less Schedule 3 lines 1 and 2; line 6l has no input), to Schedule 3 line 6d. The typed credit is kept for returns without facts, limited the same way, with a note; once facts are entered it is ignored, with a note. Open: the Part II physician's statement is not asked for (the disability answer is trusted); Schedule 3 line 6l (Form 8978) has no input; the credit is never figured without the facts row (a probe for filers 65 or older is not added).",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
+        "finding": "Schedule R and its instructions for 2024 and 2025 (irs-prior) and the final 2026 instructions (irs-pdf): Part I boxes 1-9, line 10 $5,000 / $7,500 / $3,750, line 11 by box, line 13a/13b items, line 15 $7,500 / $10,000 / $5,000, line 20 15%, the Credit Limit Worksheet (Form 1040 line 18 less Schedule 3 lines 1, 2 and 6l), the qualified individual rules and Table 1. Pub. 524 was discontinued after 2023; its examples moved into the instructions. Jesse (Example 1) is used for each year and Riley and Parker (Example 2) for 2024."
+      },
+      "engineFile": "src/schedule-r.ts",
+      "testAnchor": "FED.2025.schedule_r_jesse_disabled_single",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8889.hsa_deduction",
@@ -1261,9 +1275,17 @@
       "form": "f8615",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8615",
-      "status": "not_modeled",
-      "gap": "No way to say the filer is a dependent child; unearned income over $2,600 (2024) / $2,700 (2025) is taxed at the child's rates instead of the parent's.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form8615.ts) for 2024-2026 on the child's return, figured when the parent's taxable income is entered (Form 8615 panel): Who Must File (not a joint return, a parent alive, and the age test from the date of birth with the January 1 rule, the full-time student and support answers), line 1 by AGI, the Child's Unearned Income Worksheet or the Alternate Worksheet (net self-employment loss and the foreign earned income exclusion added back), line 2 for itemizers, Line 5 Worksheets #1-#3, the parent's and the other children's qualified dividends, net capital gain, 28% rate gain and unrecaptured section 1250 gain on line 8, lines 9, 15 and 17 by the Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet or Schedule D Tax Worksheet, lines 12a-13 and line 18 to Form 1040 line 16. Without the parent's facts the tax stays at the child's rate with a note when line 1 is over the threshold. Open: Schedule J for line 9 or 15, the Foreign Earned Income Tax Worksheet steps (line 8 and line 14 capital gain excess, line 4 from that worksheet), Form 4952 line 4g / 4e on the line 9 Schedule D Tax Worksheet, a qualified disability trust's distributions as earned income, an NOL deduction on the Alternate Worksheet (no input), and Form 6251 for a child who files Form 8615 (the exemption limited to earned income plus the year's amount). The parent's return is typed, not linked.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+        "finding": "Form 8615 and its instructions for 2024 (irs-prior/i8615--2024.pdf: $2,600 and $1,300) and 2025 (irs-pdf/i8615.pdf: $2,700 and $1,350), the 2026 draft form (created 5/7/26) and draft instructions ($2,700 and $1,350): Who Must File and the January 1 birthday chart, line 1 (AGI, the Child's Unearned Income Worksheet, the Alternate Worksheet), line 2 for itemizers, Line 5 Worksheets #1-#3, line 8 net capital gain and qualified dividends, lines 9, 15 and 17 by the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax Worksheet (Worksheets 1 and 2 for its line 11), lines 12a-13 and 18. Examples run as cases: Amanda Black, Roger/Eleanor (line 2), Persimmon (lines 7 and 12b). Pub. 929 was last issued for 2021."
+      },
+      "engineFile": "src/form8615.ts",
+      "engineAnchor": "export function computeForm8615(child: Form8615ChildInput, facts: Form8615Facts,",
+      "testAnchor": "FED.2025.form8615_amanda_black_line5_worksheet1",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8814.form",
@@ -1272,9 +1294,17 @@
       "form": "f8814",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8814",
-      "status": "not_modeled",
-      "gap": "Not available; no child income inputs.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form8814.ts) for 2024-2026, one row for each child (Form 8814 panel): the age test from the date of birth (under 19, under 24 if a full-time student, the January 1 rule), the gross income limit on line 4, an answer for other income, withholding or estimated payments; lines 1a-15 with the base amount, the line 7 and 8 decimals, line 9 to Form 1040 lines 3a and 3b, line 10 to Schedule D line 13 with its unrecaptured section 1250 and 28% rate parts, line 12 to Schedule 1 line 8z, line 15 to Form 1040 line 16 (box 1), and the Form 1040 line 3c and 7b boxes; the EIC investment income counts line 1b and line 12 less any Alaska Permanent Fund part. Open: which parent may elect (the filer's answer is trusted), nominee amounts and the accrued interest, ABP and OID adjustments on line 1a (enter net amounts), section 1202 gain distributions, Schedule B Part I/II listing of the Form 8814 amounts and Part III for a child's foreign account, the child's private activity bond interest on Form 6251 line 2g, and the investment interest expense rule for the child's income on Form 4952.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+        "finding": "Form 8814 and its instructions for 2024 (base $2,600, $1,300 not taxed, $130 cap, $13,000 limit) and 2025 ($2,700, $1,350, $135, $13,500), the 2026 draft form (created 4/28/26, same amounts as 2025) and draft instructions: who can elect, lines 1a-15, where lines 9, 10, 12 and 15 go, the 28% and unrecaptured section 1250 parts of capital gain distributions, and the Fred example (2025 and 2026 used as cases; the 2024 example is misprinted: $2,090 of ordinary dividends in the facts, $1,990 entered on line 2a). Pub. 596 (2026) Worksheet 1 lines 2 and 4 and Worksheet 2 for the EIC."
+      },
+      "engineFile": "src/form8814.ts",
+      "engineAnchor": "export function computeForm8814(year: TaxYear, rows: Form8814Child[]): Form8814Result {",
+      "testAnchor": "FED.2025.form8814_fred_qualified_dividends_and_distributions",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8829.form",
@@ -2225,7 +2255,7 @@
       "engineAnchor": "const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);",
       "testAnchor": "FED.2025.pub501_dependent_example_3",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes); a filer who can be claimed cannot claim dependents (WP-F1); a filer who is claimed on another return gets no education credit (Form 8863) and no saver's credit (Form 8880), from the new \"someone else claims me\" input (which falls back to \"can claim\") (WP-F6); the EIC rule for the qualifying child of another person is in WP-F3's EIC steps. Still open: Form 8615 tax on a child's unearned income, owned by WP-F8.",
+      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes); a filer who can be claimed cannot claim dependents (WP-F1); a filer who is claimed on another return gets no education credit (Form 8863) and no saver's credit (Form 8880), from the new \"someone else claims me\" input (which falls back to \"can claim\") (WP-F6); the EIC rule for the qualifying child of another person is in WP-F3's EIC steps. Form 8615 tax on a child's unearned income is built (FED.f8615.form, WP-F8). Still open: Form 6251 for a child who files Form 8615 (the AMT exemption limited to earned income plus the year's amount).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2305,9 +2335,16 @@
       "form": "cross_cutting",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "not_modeled",
-      "gap": "See FED.f8615.form; no child-filer mode.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 8615 is figured (FED.f8615.form) when the parent's taxable income and tax are entered on the child's return; its open items are listed there.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+        "finding": "Form 8615 and its instructions for 2024 (irs-prior/i8615--2024.pdf: $2,600 and $1,300) and 2025 (irs-pdf/i8615.pdf: $2,700 and $1,350), the 2026 draft form (created 5/7/26) and draft instructions ($2,700 and $1,350): Who Must File and the January 1 birthday chart, line 1 (AGI, the Child's Unearned Income Worksheet, the Alternate Worksheet), line 2 for itemizers, Line 5 Worksheets #1-#3, line 8 net capital gain and qualified dividends, lines 9, 15 and 17 by the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax Worksheet (Worksheets 1 and 2 for its line 11), lines 12a-13 and 18. Examples run as cases: Amanda Black, Roger/Eleanor (line 2), Persimmon (lines 7 and 12b). Pub. 929 was last issued for 2021."
+      },
+      "engineAnchor": "const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;",
+      "testAnchor": "FED.2025.form8615_persimmon_other_children_line12b",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.cross_cutting.community_property",

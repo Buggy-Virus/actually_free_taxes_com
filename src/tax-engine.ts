@@ -78,6 +78,10 @@ import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeForm8814, Form8814Result } from './form8814.js';
+import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
+import { computeScheduleR, hasScheduleRFacts, ScheduleRResult, ScheduleRPerson } from './schedule-r.js';
+import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
@@ -883,6 +887,9 @@ export interface Line16Input {
   scheduleDLine16: number; // Lines 7 + 15
   scheduleDLine18: number; // 28% rate gain (28% Rate Gain Worksheet)
   scheduleDLine19: number; // Unrecaptured section 1250 gain (Unrecaptured Section 1250 Gain Worksheet)
+  /** Schedule D Tax Worksheet line 35 when it is not Schedule D line 19 (Form 8615 lines 9 and 15: the full line 19
+   * amounts while line 11 holds only the gains included on the form's line). */
+  scheduleDLine19ForLine35?: number;
   brackets: BracketDef[];
   ltcgBrackets: BracketDef[];
 }
@@ -972,7 +979,7 @@ export function computeLine16Tax(i: Line16Input): Line16Result {
         let l39 = 0;
         // "If Schedule D, line 19, is zero or blank, skip lines 35 through 40 and go to line 41."
         if (i.scheduleDLine19 > 0) {
-          L[35] = min(L[9], i.scheduleDLine19);
+          L[35] = min(L[9], i.scheduleDLine19ForLine35 ?? i.scheduleDLine19);
           L[36] = L[10] + L[21];
           L[37] = L[1];
           L[38] = pos(L[36] - L[37]);
@@ -1195,7 +1202,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 1099-DIV box 2a capital gain distributions are long-term (Schedule D line 13, or Form 1040 line 7 directly,
   // which gives the same tax); boxes 2b and 2d are their 25% and 28% parts.
   const divForms = (state.otherIncome?.sources || []).filter(s => s.type === '1099-DIV').map(dividendFromForm);
-  const capitalGainDistributions = Math.round(divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) * 100) / 100;
+  // Form 8814 (WP-F8): each child's interest and dividends the parents elect to report; line 10 is a capital gain
+  // distribution on Schedule D line 13, line 9 qualified dividends on lines 3a and 3b, line 12 on Schedule 1 line 8z and
+  // line 15 a tax added to line 16 (box 1).
+  const form8814Rows = state.dependents?.form8814Children || [];
+  const form8814: Form8814Result | undefined = form8814Rows.length > 0 ? computeForm8814(year as TaxYear, form8814Rows) : undefined;
+  const capitalGainDistributions = Math.round((divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) + (form8814?.capitalGainDistributions || 0)) * 100) / 100;
   // Form 8949 and Schedule D (src/income-docs.ts): each 1099-B / 1099-DA sale in its box, the carryovers on lines 6 and
   // 14, the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets for lines 18 and 19.
   const scheduleD = computeScheduleD({
@@ -1203,8 +1215,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     sales: state.otherIncome?.capitalSales || [],
     legacy: state.otherIncome?.capitalGains,
     capitalGainDistributions,
-    distributionUnrecaptured1250: divForms.reduce((t, d) => t + d.unrecaptured1250, 0),
-    distributionCollectibles: divForms.reduce((t, d) => t + d.collectibles, 0),
+    distributionUnrecaptured1250: divForms.reduce((t, d) => t + d.unrecaptured1250, 0) + (form8814?.unrecaptured1250 || 0),
+    distributionCollectibles: divForms.reduce((t, d) => t + d.collectibles, 0) + (form8814?.collectibles || 0),
   });
   const stGain = scheduleD.lines['7']; // Schedule D line 7 (carryover included)
   const ltGain = scheduleD.lines['15']; // Schedule D line 15
@@ -1475,6 +1487,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // 525 Worksheet 2 on last year's Schedule A figures (src/income-docs.ts).
   const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
   nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
+  if (form8814) {
+    total1099Dividends += form8814.qualifiedDividends;
+    qualifiedDividendsTotal += form8814.qualifiedDividends;
+    otherSourcesIncome += form8814.otherIncome;
+    nonSsaExtraSourcesTotal += form8814.qualifiedDividends + form8814.otherIncome;
+  }
 
   // Schedule 1 lines 8a-8z entered as amounts (8a, the net operating loss deduction, subtracted), Form 1040 lines 1b
   // and 1h, and the Medicaid waiver payments of each person: line 1d, and the nontaxable part on line 8s as a negative
@@ -2842,7 +2860,59 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const ordinaryTax = line16.ordinaryTax;
   const collectiblesTax = line16.collectiblesTax;
   const unrecaptured1250Tax = line16.unrecaptured1250Tax;
-  const tentativeTax = Math.round(line16.tax * 100) / 100;
+  // Form 8615 (WP-F8): the tax of a child with unearned income over $2,600 (2024) / $2,700, figured only when the
+  // parent's taxable income is entered. Who Must File: not a joint return, a parent alive at the end of the year, and
+  // under 18, or 18 or a full-time student 19-23 whose earned income was not more than half of their support (the age
+  // from the date of birth; a person is a year older the day before a birthday, so January 1 birthdays count the year
+  // before, as the instructions' chart shows).
+  const form8615Facts = state.dependents?.form8615Facts;
+  let form8615: Form8615Result | undefined;
+  const form8615Notes: string[] = [];
+  {
+    const dob = tpInfo.dateOfBirth;
+    let ageAtYearEnd: number | undefined;
+    if (dob && /^\d{4}-\d{2}-\d{2}$/.test(dob)) {
+      const [by, bm, bd] = dob.split('-').map(Number);
+      ageAtYearEnd = year - by + ((bm === 1 && bd === 1) ? 1 : 0);
+    }
+    const ageTestFails = ageAtYearEnd !== undefined && (ageAtYearEnd >= 24
+      || (ageAtYearEnd >= 19 && tpInfo.fullTimeStudent === false)
+      || (ageAtYearEnd >= 19 && ageAtYearEnd <= 23 && tpInfo.fullTimeStudent !== true)
+      || (ageAtYearEnd >= 18 && tpInfo.earnedLessThanHalfSupport === false));
+    const mayApply = !isJointReturn && tpInfo.parentAliveAtYearEnd !== false && !ageTestFails;
+    const earnedIncome = r2(incomeLines['1z'] + Math.max(0, schedule1Lines['3'] || 0) + Math.max(0, schedule1Lines['6'] || 0));
+    const childInput = {
+      year: year as TaxYear, childFilingStatus: filingStatus, adjustedGrossIncome: agi, totalIncome: incomeLines['9'], earnedIncome,
+      earlyWithdrawalPenalty,
+      alternateWorksheetAddBack: r2(Math.max(0, -(schedule1Lines['3'] || 0)) + Math.max(0, -(schedule1Lines['6'] || 0)) + foreignEarnedExclusion),
+      itemizes: chosenMethod === 'itemized', deduction: chosenDeduction, taxableIncome,
+      qualifiedDividends: qualifiedDividendsTotal,
+      netCapitalGain: scheduleDLine15 > 0 && scheduleDLine16 > 0 ? Math.min(scheduleDLine15, scheduleDLine16) : 0,
+      rate28Gain: collectiblesGain, unrecaptured1250Gain, regularTax: r2(line16.tax), regularTaxMethod: line16.method,
+    };
+    if (mayApply && hasForm8615ParentFacts(form8615Facts)) {
+      form8615 = computeForm8615(childInput, form8615Facts || {}, (status, t) => {
+        const core = normalizeFilingStatus(status);
+        const r = computeLine16Tax({
+          taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends,
+          scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain,
+          scheduleDLine18: t.rate28Gain, scheduleDLine19: t.unrecaptured1250Gain, scheduleDLine19ForLine35: t.scheduleDLine19ForLine35,
+          brackets: rules.brackets[core] || rules.brackets.single, ltcgBrackets: rules.ltcgBrackets[core] || rules.ltcgBrackets.single,
+        });
+        return { tax: r.tax, method: r.method };
+      });
+      form8615Notes.push(...form8615.notes);
+    } else if (hasForm8615ParentFacts(form8615Facts)) {
+      form8615Notes.push(`Form 8615: the parent's facts are entered but the form does not apply (${isJointReturn ? 'a joint return' : tpInfo.parentAliveAtYearEnd === false ? 'no parent was alive at the end of the year' : 'the age, student and support test is not met'}); the tax is figured the normal way.`);
+    } else if (mayApply && ageAtYearEnd !== undefined && ageAtYearEnd < 24) {
+      // Without the parent's facts the form can't be figured; say so when line 1 is over the threshold.
+      const probe = computeForm8615(childInput, {}, () => ({ tax: 0, method: 'tax_table' }));
+      if (probe.lines['3'] > 0 && probe.lines['5'] > 0) {
+        form8615Notes.push(`Form 8615: the unearned income (${formatCurrencyExact(probe.lines['1'])}) is over ${formatCurrency(FORM_8615_THRESHOLDS[year as TaxYear].threshold)}, so Form 8615 may be required; enter the parent's taxable income and tax to figure line 16 at the parent's rate. Line 16 is figured at the child's rate until then.`);
+      }
+    }
+  }
+  const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;
   // Shown as the part of line 16 above the tax on ordinary income (also when the worksheet's last line takes the regular
   // tax on all taxable income because it is smaller).
   const preferentialTax = Math.round(Math.max(0, tentativeTax - ordinaryTax) * 100) / 100;
@@ -2910,7 +2980,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ? `Tax Table row ${formatCurrency(ordinaryTableRow.atLeast)}–${formatCurrency(ordinaryTableRow.lessThan)}`
     : 'Tax Computation Worksheet';
 
-  const taxBeforeCredits = tentativeTax;
+  // Line 16 also holds the Form 8814 line 15 tax (box 1).
+  const taxBeforeCredits = r2(tentativeTax + (form8814?.tax || 0));
   const taxBeforeCreditsCalc: TaxBeforeCreditsResult = {
     result: taxBeforeCredits,
     sourceFields: ['calc-taxable-income', 'select-filing-status'],
@@ -2939,6 +3010,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     taxTableRow: ordinaryTableRow,
     capitalGainRateTax: line16.capitalGainRateTax
   };
+  if (form8615?.applies) {
+    const F = form8615.lines;
+    taxBeforeCreditsCalc.generalFormula = 'Line 16 = Form 8615 line 18: larger of (child\'s share of the tax at the parent\'s rate on net unearned income + tax on the rest at the child\'s rate) or the tax on all taxable income at the child\'s rate';
+    taxBeforeCreditsCalc.pluggedFormula = `Form 8615: line 13 ${formatCurrencyExact(F['13'])} + line 15 ${formatCurrencyExact(F['15'])} = ${formatCurrencyExact(F['16'])}; line 17 ${formatCurrencyExact(F['17'])}; line 18 = ${formatCurrencyExact(F['18'])}`;
+  }
+  if (form8814 && form8814.tax > 0) {
+    taxBeforeCreditsCalc.generalFormula += ' + Form 8814 line 15 (box 1)';
+    taxBeforeCreditsCalc.pluggedFormula += `; + Form 8814 tax ${formatCurrencyExact(form8814.tax)} = ${formatCurrencyExact(taxBeforeCredits)}`;
+  }
 
   // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
   // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
@@ -3276,7 +3356,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // net income, and net passive income (the rental real estate net after the passive loss limit).
   // Pub. 596 Worksheet 1 lines 11-13: net income from passive activities, the rental real estate net and K-1 amounts
   // marked passive, combined and not below zero.
-  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);
+  // Pub. 596 Worksheet 1 also counts Form 8814 line 1b (line 2) and line 12 less any Alaska Permanent Fund part (line 4);
+  // line 9 is in line 3b and line 10 in the capital gain.
+  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet)
+    + (form8814 ? form8814.taxExemptInterest + form8814.eicInvestmentIncome : 0);
   const hasEicQualifyingChild = dependentsCalc.fromList
     ? dependentsCalc.people.some(p => p.eicQualifyingChild)
     : dependentsCalc.eicChildren > 0;
@@ -3387,10 +3470,41 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // meets the conditions), and the Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 lines 1, 2 and 6d (the
   // foreign tax, child care and elderly or disabled credits come first). Who cannot claim: married filing separately,
   // claimed as a dependent on another return, a nonresident alien without the election; 2026: a valid SSN.
-  // Schedule R (Schedule 3 line 6d) is a typed amount; it comes after the foreign tax and child care credits and before
-  // the education credit (Form 8863's worksheet subtracts lines 1, 2 and 6d), so it is limited to the tax left then.
-  const elderlyDisabledCreditRaw = r2(Math.min(Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0),
-    Math.max(0, form1040Line18 - foreignTaxCreditRaw - childCareCreditRaw)));
+  // Schedule R (src/schedule-r.ts, Schedule 3 line 6d) comes after the foreign tax and child care credits and before
+  // the education credit (Form 8863's worksheet subtracts lines 1, 2 and 6d); its Credit Limit Worksheet is line 18
+  // less Schedule 3 lines 1, 2 and 6l (no input for 6l). It is figured when the Schedule R row holds anything; a saved
+  // return with only the typed amount keeps it, limited the same way, with a note.
+  const elderlyDisabledCreditTyped = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
+  const scheduleRTaxLimit = Math.max(0, r2(form1040Line18 - foreignTaxCreditRaw - childCareCreditRaw));
+  const scheduleRFacts = state.dependents?.scheduleRFacts;
+  const scheduleRNotes: string[] = [];
+  let scheduleR: ScheduleRResult | undefined;
+  if (hasScheduleRFacts(scheduleRFacts)) {
+    const nonresidentWithoutElection = (p: FilerInfo) => !!p.nonresidentAlienPartOfYear && !(isJointReturn && hh.residentElection);
+    const person = (p: FilerInfo, retired?: boolean, mandatory?: boolean, income?: number): ScheduleRPerson => ({
+      age65OrOlder: reached65(p, year),
+      retiredOnPermanentAndTotalDisability: !!retired,
+      reachedMandatoryRetirementAgeBeforeYear: !!mandatory,
+      taxableDisabilityIncome: Math.max(0, Number(income) || 0),
+      nonresidentAlienWithoutElection: nonresidentWithoutElection(p),
+    });
+    const f = scheduleRFacts!;
+    scheduleR = computeScheduleR({
+      filingStatus: effectiveStatus,
+      livedApartFromSpouseAllYear: !!hh.livedApartFromSpouseAllYear,
+      taxpayer: person(tpInfo, f.taxpayerRetiredOnPermanentAndTotalDisability, f.taxpayerReachedMandatoryRetirementAgeBeforeYear, f.taxpayerTaxableDisabilityIncome),
+      spouse: isJointReturn ? person(spInfo, f.spouseRetiredOnPermanentAndTotalDisability, f.spouseReachedMandatoryRetirementAgeBeforeYear, f.spouseTaxableDisabilityIncome) : null,
+      nontaxableSocialSecurity: Math.max(0, r2(ssaGrossTotal - taxableSocialSecurity)),
+      facts: f,
+      adjustedGrossIncome: agi,
+      taxLiabilityLimit: scheduleRTaxLimit,
+    });
+    scheduleRNotes.push(...scheduleR.notes);
+    if (elderlyDisabledCreditTyped > 0) scheduleRNotes.push(`Schedule 3 line 6d: the typed credit for the elderly or the disabled (${formatCurrencyExact(elderlyDisabledCreditTyped)}) is ignored; Schedule R line 22 from the facts entered is ${formatCurrencyExact(scheduleR.credit)}.`);
+  } else if (elderlyDisabledCreditTyped > 0) {
+    scheduleRNotes.push(`Schedule 3 line 6d: the credit for the elderly or the disabled (${formatCurrencyExact(elderlyDisabledCreditTyped)}) is typed as figured on a Schedule R elsewhere; enter the Schedule R facts to figure it here.`);
+  }
+  const elderlyDisabledCreditRaw = scheduleR ? scheduleR.credit : r2(Math.min(elderlyDisabledCreditTyped, scheduleRTaxLimit));
   const claimedBy = (p: FilerInfo) => (p.claimedAsDependent ?? p.canBeClaimedAsDependent) === true;
   const eduBlocked = effectiveStatus === 'married_separate' ? 'Married filing separately: no education credit.'
     : (claimedBy(tpInfo) || (isJointReturn && claimedBy(spInfo))) ? 'Claimed as a dependent on another person\'s return: no education credit.'
@@ -3727,7 +3841,18 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form5329.push(result);
   });
   const earlyDistributionPenaltyTax = r2(form5329.reduce((t, f) => t + f.total, 0));
-  const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
+  // Schedule H (WP-F8): figured from the household employees when any is entered; otherwise the typed total is used.
+  const householdEmploymentTaxTyped = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
+  const scheduleHNotes: string[] = [];
+  let scheduleH: ScheduleHResult | undefined;
+  if (hasScheduleHFacts(state.dependents?.householdEmployees)) {
+    scheduleH = computeScheduleH(year as TaxYear, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {});
+    scheduleHNotes.push(...scheduleH.notes);
+    if (householdEmploymentTaxTyped > 0) scheduleHNotes.push(`Schedule 2 line 9: the typed household employment taxes (${formatCurrencyExact(householdEmploymentTaxTyped)}) are ignored; Schedule H line 26 from the employees entered is ${formatCurrencyExact(scheduleH.total)}.`);
+  } else if (householdEmploymentTaxTyped > 0) {
+    scheduleHNotes.push(`Schedule 2 line 9: household employment taxes of ${formatCurrencyExact(householdEmploymentTaxTyped)} are typed as figured on a Schedule H elsewhere; enter the household employees to figure Schedule H here.`);
+  }
+  const householdEmploymentTax = scheduleH ? scheduleH.total : householdEmploymentTaxTyped;
 
   // Schedule 2 line 13 (W-2 box 12 codes A, B, M, N), line 17h (20% of code Z; the section 409A interest is not
   // figured) and line 17k (code K, the excise tax itself).
@@ -4000,6 +4125,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   }
   // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
   form1040Notes.push(...form2210Notes);
+  form1040Notes.push(...scheduleHNotes);
+  form1040Notes.push(...scheduleRNotes);
+  form1040Notes.push(...form8615Notes);
+  if (form8814) {
+    form1040Notes.push(...form8814.notes);
+    if (form8814.tax > 0) form1040Notes.push(`Line 16: includes ${formatCurrencyExact(form8814.tax)} of tax from Form 8814 line 15 (box 1 checked).`);
+  }
 
   // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
   const ficaCalc: FicaCalculation = {
@@ -4101,6 +4233,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form5695,
     form8936,
     form2210,
+    form8615,
+    form8814,
+    scheduleH,
+    scheduleR,
     amtForm1116,
     rentalProperties: rentalPropertyResults,
     form8582,
@@ -5027,7 +5163,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     (Number(state.dependents?.foreignTaxCredit) || 0) > 0 ||
     (Number(state.dependents?.cleanEnergyCredit) || 0) > 0 ||
     (Number(state.dependents?.adoptionCredit) || 0) > 0 || (state.dependents?.adoptionChildren || []).length > 0 ||
-    (Number(state.dependents?.elderlyDisabledCredit) || 0) > 0 ||
+    (Number(state.dependents?.elderlyDisabledCredit) || 0) > 0 || !!summary.scheduleR ||
     (Number(state.dependents?.premiumTaxCredit) || 0) > 0 ||
     summary.creditsCalc.totalNonRefundableCredits > 0 ||
     summary.creditsCalc.totalRefundableCredits > 0;
@@ -5796,7 +5932,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const adoption = summary.form8839 ? summary.form8839.nonrefundableBeforeLimit
       : Math.round((Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0)) - adoptionRefundable) * 100) / 100;
     const adoptionTotal = Math.round((adoption + adoptionRefundable) * 100) / 100;
-    const elderly = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
+    const elderly = summary.scheduleR ? summary.scheduleR.credit : Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
     const ptc = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
 
     const vars: Record<string, CalcVariableBreakdown> = {
@@ -5920,7 +6056,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const ot = summary.otherTaxesCalc;
     // Form 4137 line 13 (6.2% of line 10, up to the wage base left, plus 1.45% of line 6).
     const unreportedTipsFica = ot.unreportedTipsFicaTax ?? ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
-    const householdTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
+    const householdTax = summary.scheduleH ? summary.scheduleH.total : Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
     const vars: Record<string, CalcVariableBreakdown> = {
       se_tax: makeVar('se_tax', 'Self-Employment Tax (Sched SE)', ot.selfEmploymentTax, [
         { label: 'SE Social Security (12.4%)', sign: '+', amount: ot.seSSPortion ?? 0, amountFormatted: formatCurrencyExact(ot.seSSPortion ?? 0), isSetUp: (ot.seSSPortion ?? 0) > 0, targetElementId: 'section-federal-other-income', panelKey: '1099-nec', panelSection: 'other-income' },

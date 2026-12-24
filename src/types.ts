@@ -1376,6 +1376,116 @@ export interface Form2210Facts {
   annualizedIncomePeriods?: AnnualizedIncomePeriod[];
 }
 
+/** Form 8615 facts: the parent's return and the other children's Forms 8615 (WP-F8). Read on the child's return. */
+export interface Form8615Facts {
+  /** Line C. Missing: married filing jointly. */
+  parentFilingStatus?: FilingStatus;
+  /** Line 6: the parent's Form 1040 line 15. Entering it turns the form on. */
+  parentTaxableIncome?: number;
+  /** Line 10: the parent's Form 1040 line 16 less any AMT, without tax from Forms 4972 or 8814 or education credit recapture. */
+  parentTax?: number;
+  /** The parent's qualified dividends (Form 1040 line 3a) and net capital gain (smaller of Schedule D lines 15 and 16, or line 7a). */
+  parentQualifiedDividends?: number;
+  parentNetCapitalGain?: number;
+  /** The parent's Schedule D lines 18 and 19. */
+  parentRate28Gain?: number;
+  parentUnrecaptured1250Gain?: number;
+  /** Line 7: the total of line 5 of the other children's Forms 8615 that use this parent, and what those include. */
+  otherChildrenNetUnearnedIncome?: number;
+  otherChildrenQualifiedDividends?: number;
+  otherChildrenNetCapitalGain?: number;
+  otherChildrenRate28Gain?: number;
+  otherChildrenUnrecaptured1250Gain?: number;
+  /** Line 2 when itemizing: Schedule A deductions directly connected with producing the unearned income. */
+  directlyConnectedItemizedDeductions?: number;
+  /** Line 5 Worksheets #2 and #3 line 5: the itemized deductions directly connected with the qualified dividends and net capital gain. */
+  itemizedDeductionsForDividendsAndGains?: number;
+}
+
+/** One child on Form 8814, the parents' election to report a child's interest and dividends (WP-F8). */
+export interface Form8814Child {
+  id: number;
+  childName?: string;
+  dateOfBirth?: string; // YYYY-MM-DD
+  /** A full-time student for some part of 5 months of the year (the age limit is then under 24). */
+  fullTimeStudent?: boolean;
+  /** The child had income other than interest and dividends, withholding, or estimated tax payments: no election. */
+  hadOtherIncomeWithholdingOrEstimatedPayments?: boolean;
+  taxableInterest?: number; // line 1a
+  taxExemptInterest?: number; // line 1b
+  ordinaryDividends?: number; // line 2a, Alaska Permanent Fund dividends included
+  qualifiedDividends?: number; // line 2b
+  capitalGainDistributions?: number; // line 3
+  /** The parts of line 3 reported as unrecaptured section 1250 gain (1099-DIV box 2b) and 28% rate gain (box 2d). */
+  capitalGainDistributionsUnrecaptured1250?: number;
+  capitalGainDistributionsCollectibles?: number;
+  /** The Alaska Permanent Fund dividend included on line 2a (Pub. 596 Worksheet 2). */
+  alaskaPermanentFundDividend?: number;
+}
+
+/** One household employee on Schedule H (WP-F8). */
+export interface HouseholdEmployee {
+  id: number;
+  name?: string;
+  /** Who the employee is to the employer: family members' wages are not counted for social security, Medicare or FUTA. */
+  relationship?: 'unrelated' | 'spouse' | 'child_under_21' | 'parent' | 'under_18';
+  /** A parent's wages count for social security and Medicare when the parent cares for the employer's child under 18 (or
+   * one needing care) and the employer is divorced and not remarried, widowed, or married to a spouse unable to care for the child. */
+  parentExceptionApplies?: boolean;
+  /** An employee under 18 who is not a student and whose principal occupation is household work. */
+  householdWorkIsPrincipalOccupation?: boolean;
+  /** Cash wages paid in the year (not noncash items; less excludable transportation reimbursements). */
+  cashWages?: number;
+  federalIncomeTaxWithheld?: number;
+}
+
+/**
+ * Schedule R facts (WP-F8). Ages come from the dates of birth. When any field is entered the credit is figured from
+ * these and the return, and the typed `elderlyDisabledCredit` is ignored.
+ */
+export interface ScheduleRFacts {
+  /** Figure Schedule R here: needed only when none of the other facts applies (someone 65 or older). */
+  figureCredit?: boolean;
+  /** Under 65 and retired on permanent and total disability (permanently and totally disabled when you retired). */
+  taxpayerRetiredOnPermanentAndTotalDisability?: boolean;
+  spouseRetiredOnPermanentAndTotalDisability?: boolean;
+  /** Reached the employer's mandatory retirement age before January 1 of the year (then not a qualified individual). */
+  taxpayerReachedMandatoryRetirementAgeBeforeYear?: boolean;
+  spouseReachedMandatoryRetirementAgeBeforeYear?: boolean;
+  /** Line 11: taxable disability income reported on the return (wages or pension paid in place of wages). */
+  taxpayerTaxableDisabilityIncome?: number;
+  spouseTaxableDisabilityIncome?: number;
+  /** Line 13a: workers' compensation that reduced social security or equivalent railroad retirement benefits. */
+  workersCompensationTreatedAsSocialSecurity?: number;
+  /** Line 13a: nontaxable social security or tier 1 railroad retirement benefits not entered as SSA-1099 / RRB-1099 rows. */
+  otherNontaxableSocialSecurity?: number;
+  /** Line 13b: nontaxable veterans' pensions (not military disability pensions) and other pensions, annuities or
+   * disability benefits excluded from income under a law other than the Internal Revenue Code. */
+  nontaxableVeteransAndOtherPensions?: number;
+}
+
+/** Schedule H answers for the return (WP-F8). */
+export interface ScheduleHFacts {
+  /** Line C / line 9: $1,000 or more of cash wages in any calendar quarter of this year or last (not counting the spouse, a child under 21 or a parent). */
+  paidThousandInAnyQuarter?: boolean;
+  /** Line 10 / 13: the state of the unemployment contributions (two letters; a credit reduction state uses Section B). */
+  unemploymentState?: string;
+  /** Line 10: contributions were paid to more than one state. */
+  contributionsToMoreThanOneState?: boolean;
+  /** Line 11: all state contributions paid by April 15 of next year. Missing: yes. */
+  allContributionsPaidByDueDate?: boolean;
+  /** Line 12: all FUTA wages also taxable for state unemployment tax. Missing: yes. */
+  allFutaWagesTaxableForState?: boolean;
+  /** Line 14 / column (h): contributions paid to the state fund by the due date. */
+  stateContributionsPaid?: number;
+  /** Column (b): state taxable wages (missing: the FUTA wages). */
+  stateTaxableWages?: number;
+  /** Column (d): the state experience rate, as a decimal (0.027 for 2.7%). */
+  stateExperienceRate?: number;
+  /** Worksheet 1 line 4: contributions paid after the due date. */
+  contributionsPaidAfterDueDate?: number;
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1683,13 +1793,22 @@ export interface Dependents {
   marketplaceStatements?: MarketplaceStatement[];
   /** Form 8962 facts that are not on Form 1095-A (WP-F8). */
   premiumTaxCreditFacts?: PremiumTaxCreditFacts;
-  elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
-  householdEmploymentTax?: number; // Schedule H Household Employment Taxes
+  elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled (typed; replaced by scheduleRFacts when entered)
+  /** Schedule R facts (WP-F8). */
+  scheduleRFacts?: ScheduleRFacts;
+  householdEmploymentTax?: number; // Schedule H Household Employment Taxes (typed; replaced by the employees below when entered)
+  /** Schedule H employees and answers (WP-F8). */
+  householdEmployees?: HouseholdEmployee[];
+  scheduleHFacts?: ScheduleHFacts;
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
   /** Each estimated tax payment with its date (WP-F8). When any is entered, their total replaces `estimatedTaxPayments`. */
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 8814 children (WP-F8). */
+  form8814Children?: Form8814Child[];
+  /** Form 8615 facts, on a child's return (WP-F8). */
+  form8615Facts?: Form8615Facts;
   /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
   otherFormsWithholding?: number;
   /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
@@ -2690,6 +2809,13 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** Schedule H when household employees are entered (WP-F8). */
+  scheduleH?: import('./schedule-h.js').ScheduleHResult;
+  scheduleR?: import('./schedule-r.js').ScheduleRResult;
+  /** Form 8814 when children are entered (WP-F8). */
+  form8814?: import('./form8814.js').Form8814Result;
+  /** Form 8615 when the child's return has the parent's facts (WP-F8). */
+  form8615?: import('./form8615.js').Form8615Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];

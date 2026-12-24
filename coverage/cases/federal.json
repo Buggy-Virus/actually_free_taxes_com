@@ -27039,6 +27039,1465 @@
         "finalResultCalc.isRefund": true,
         "finalResultCalc.result": 807.82
       }
+    },
+    {
+      "id": "FED.2025.form8615_amanda_black_line5_worksheet1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), Income from property received as a gift, Example: Amanda Black, 13: qualified dividends $1,300, wages $2,100, taxable interest $1,400, capital gains $300 less losses $200; her unearned income is $2,800 (Child's Unearned Income Worksheet: line 9 4,900 - earned income 2,100). The parent's facts are added here: married filing jointly, taxable income 100,000, tax 11,828 (Tax Computation Worksheet). Line 2 2,700, line 3 100; line 4 2,350 (standard deduction for a dependent 2,100 + 450); line 5 100. Line 5 Worksheet #1: line 4 1,300/2,800 = 0.464, line 5 100/2,800 = 0.036, line 6 1,252.80, line 7 97.20, line 8 (qualified dividends on line 5) 47.20, line 9 (net capital gain) 2.80. Line 8 100,100; line 9 by the Qualified Dividends and Capital Gain Tax Worksheet at married filing jointly: 50 x 15% + tax on 100,050 (11,839) = 11,846.50 (smaller than 11,850); line 11 = line 13 = 18.50. Line 14 2,250 with qualified dividends 1,252.80 and net capital gain 97.20: all at 0%, tax on 900 = 91 (line 15). Line 16 109.50; line 17 (tax on 2,350 with 1,400 at 0%: tax on 950) 96; line 18 109.50.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16",
+        "FED.cross_cutting.kiddie_tax",
+        "FED.cross_cutting.dependent_filer"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2012-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2100
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 1300,
+              "qualifiedDividends": 1300
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 100000,
+            "parentTax": 11828
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.1": 2800,
+        "form8615.lines.3": 100,
+        "form8615.lines.5": 100,
+        "form8615.line5Worksheet": 1,
+        "form8615.included.line5QualifiedDividends": 47.2,
+        "form8615.included.line5NetCapitalGain": 2.8,
+        "form8615.lines.9": 11846.5,
+        "form8615.lines.11": 18.5,
+        "form8615.lines.15": 91,
+        "form8615.lines.17": 96,
+        "form8615.lines.18": 109.5,
+        "taxBeforeCreditsCalc.result": 109.5
+      }
+    },
+    {
+      "id": "FED.2024.form8615_amanda_black_2024_threshold",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8615--2024.pdf",
+      "sourceNote": "Instructions for Form 8615 (2024), the Amanda Black example (unearned income $2,800) with the 2024 amounts: line 2 2,600, line 3 200, line 4 2,350, line 5 200. Line 5 Worksheet #1: 0.464 and 0.036, line 6 1,206.40, line 7 93.60, line 8 93.60 (not more than line 1 1,300 - 1,206.40), line 9 6.40. Parent married filing jointly, taxable income 100,000, tax 12,106. Line 8 100,200: 100 x 15% + tax on 100,100 (12,128) = 12,143; line 11 37. Line 14 2,150 (qualified dividends 1,206.40, net capital gain 93.60): tax on 850 = 86. Line 16 123; line 17 96; line 18 123.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2011-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2100
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 1300,
+              "qualifiedDividends": 1300
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 100000,
+            "parentTax": 12106
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.2": 2600,
+        "form8615.lines.5": 200,
+        "form8615.included.line5QualifiedDividends": 93.6,
+        "form8615.included.line5NetCapitalGain": 6.4,
+        "form8615.lines.9": 12143,
+        "form8615.lines.16": 123,
+        "form8615.lines.18": 123,
+        "taxBeforeCreditsCalc.result": 123
+      }
+    },
+    {
+      "id": "FED.2025.form8615_eleanor_itemizer_line2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), line 2, Example 2: Eleanor, 8, unearned income $16,000 (interest here), early withdrawal penalty $100, itemized deductions $1,500 directly connected with the unearned income (investment interest here); line 1 (AGI) 15,900, line 2 the larger of 1,350 + 1,500 or 2,700 = 2,850. The rest is worked here with a parent filing as head of household with taxable income 60,000 and tax 6,863 (Tax Table): line 3 13,050, line 4 14,400, line 5 13,050; line 8 73,050, tax 9,252 (Tax Table); line 11 2,389; line 15 tax on 1,350 = 136; line 16 2,525; line 17 tax on 14,400 = 1,493; line 18 2,525.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2017-03-01",
+          "canBeClaimedAsDependent": true
+        },
+        "otherIncome": {
+          "interest": 16000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 100
+        },
+        "itemizedDeductions": {
+          "investmentInterest": 1500
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "head_of_household",
+            "parentTaxableIncome": 60000,
+            "parentTax": 6863,
+            "directlyConnectedItemizedDeductions": 1500
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.1": 15900,
+        "form8615.lines.2": 2850,
+        "form8615.lines.3": 13050,
+        "form8615.lines.4": 14400,
+        "form8615.lines.9": 9252,
+        "form8615.lines.11": 2389,
+        "form8615.lines.15": 136,
+        "form8615.lines.17": 1493,
+        "form8615.lines.18": 2525,
+        "taxBeforeCreditsCalc.result": 2525
+      }
+    },
+    {
+      "id": "FED.2025.form8615_persimmon_other_children_line12b",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), lines 7 and 12b, the Persimmon example: Sharon's line 5 is 3,000 and line 7 6,000 (Jerry 2,800 + Mike 3,200); line 12a 9,000, line 12b 3,000 / 9,000 = 0.333. Sharon here has interest of 5,700 (line 1 5,700, line 3 3,000, line 4 4,350); the parents file jointly with taxable income 150,000 and tax 22,828. Line 8 159,000, tax 24,808; line 11 1,980; line 13 1,980 x 0.333 = 659.34; line 15 tax on 1,350 = 136; line 16 795.34; line 17 tax on 4,350 = 438; line 18 795.34.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2010-03-01",
+          "canBeClaimedAsDependent": true
+        },
+        "otherIncome": {
+          "interest": 5700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22828,
+            "otherChildrenNetUnearnedIncome": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.12a": 9000,
+        "form8615.lines.13": 659.34,
+        "form8615.lines.16": 795.34,
+        "form8615.lines.18": 795.34,
+        "taxBeforeCreditsCalc.result": 795.34
+      }
+    },
+    {
+      "id": "FED.2026.form8615_student_age19_january1_birthday",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8615--dft.pdf",
+      "sourceNote": "2026 draft Instructions for Form 8615: line 2 $2,700; the January 1 birthday chart (born January 1, 2008: 19 at the end of 2026, so a full-time student meets condition 3). The Persimmon facts with 2026 rates: parents' taxable income 150,000, tax 22,424 (Tax Computation Worksheet, married filing jointly); line 8 159,000, tax 24,404; line 11 1,980; line 13 659.34; line 15 136; line 16 795.34; line 17 tax on 4,350 = 438; line 18 795.34.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2008-01-01",
+          "canBeClaimedAsDependent": true,
+          "fullTimeStudent": true
+        },
+        "otherIncome": {
+          "interest": 5700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22424,
+            "otherChildrenNetUnearnedIncome": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.9": 24404,
+        "form8615.lines.11": 1980,
+        "form8615.lines.18": 795.34,
+        "taxBeforeCreditsCalc.result": 795.34
+      }
+    },
+    {
+      "id": "FED.2025.form8615_age24_january1_birthday_not_used",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), the January 1 birthday chart: born January 1, 2002, 24 at the end of 2025, \"Don't use Form 8615 for this child\". The Persimmon facts: line 16 is the tax on 4,350 at the child's rate, 438.",
+      "covers": [
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2002-01-01",
+          "canBeClaimedAsDependent": true,
+          "fullTimeStudent": true
+        },
+        "otherIncome": {
+          "interest": 5700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22828,
+            "otherChildrenNetUnearnedIncome": 6000
+          }
+        }
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 438
+      }
+    },
+    {
+      "id": "FED.2025.form8615_line3_zero_stops",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Form 8615 (2025) line 3: \"If zero or less, stop\". Unearned income (interest) of exactly 2,700: line 3 is 0 and the tax is figured the normal way, tax on 1,350 = 136.",
+      "covers": [
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2010-03-01",
+          "canBeClaimedAsDependent": true
+        },
+        "otherIncome": {
+          "interest": 2700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22828
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.3": 0,
+        "form8615.applies": false,
+        "taxBeforeCreditsCalc.result": 136
+      }
+    },
+    {
+      "id": "FED.2025.form8615_no_parent_facts_keeps_child_rate",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "A return saved before Form 8615 existed: the Amanda Black example without the parent's facts keeps the tax at the child's rate (96, as before), with a note that Form 8615 may be required.",
+      "covers": [
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2012-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2100
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 1300,
+              "qualifiedDividends": 1300
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0
+        }
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 96
+      }
+    },
+    {
+      "id": "FED.2025.form8814_fred_qualified_dividends_and_distributions",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+      "sourceNote": "Instructions for Form 8814 (2025), Example: Fred, 6, ordinary dividends $2,190 (all qualified) and a $610 capital gain distribution; line 4 $2,800, line 6 $100. The example rounds lines 7 and 8 to 0.78 and 0.22 (lines 9 and 10 $78 and $22) although the form says \"rounded to at least three places\"; at three places they are 0.782 and 0.218, so lines 9 and 10 are 78.20 and 21.80 (the same $78 and $22 in whole dollars). Line 12 is 0; line 14 1,450, so line 15 is $135. The parents file jointly with wages of 80,000: taxable income 48,500 + 100 = 48,600, the 100 at 0% on the Qualified Dividends and Capital Gain Tax Worksheet, tax on 48,500 = 5,346 (Tax Table), line 16 = 5,346 + 135 = 5,481.",
+      "covers": [
+        "FED.f8814.form",
+        "FED.f1040.3c",
+        "FED.f1040.7b",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Fred",
+              "dateOfBirth": "2019-04-01",
+              "ordinaryDividends": 2190,
+              "qualifiedDividends": 2190,
+              "capitalGainDistributions": 610
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.4": 2800,
+        "form8814.children.0.lines.6": 100,
+        "form8814.children.0.lines.9": 78.2,
+        "form8814.children.0.lines.10": 21.8,
+        "form8814.children.0.lines.12": 0,
+        "form8814.children.0.lines.15": 135,
+        "incomeLines.3a": 78.2,
+        "incomeLines.3b": 78.2,
+        "form8814.form1040Boxes.line3c": true,
+        "form8814.form1040Boxes.line7b": true,
+        "taxableIncomeCalc.result": 48600,
+        "taxBeforeCreditsCalc.result": 5481
+      }
+    },
+    {
+      "id": "FED.2026.form8814_fred_2026_draft",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i8814--dft.pdf",
+      "sourceNote": "2026 draft Instructions for Form 8814: the Fred example with the same $2,700 base amount, $1,350 not taxed and $135 cap (line 4 $2,800, line 6 $100, line 15 $135; lines 9 and 10 at three decimal places 78.20 and 21.80). Parents married filing jointly, wages 80,000, 2026 standard deduction 32,200: taxable income 47,900, the 100 at 0%, tax on 47,800 = 5,243 (Tax Table, 2026 joint brackets 10% to 24,800, 12% above), line 16 = 5,243 + 135 = 5,378.",
+      "covers": [
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Fred",
+              "dateOfBirth": "2019-04-01",
+              "ordinaryDividends": 2190,
+              "qualifiedDividends": 2190,
+              "capitalGainDistributions": 610
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.9": 78.2,
+        "form8814.children.0.lines.15": 135,
+        "taxableIncomeCalc.result": 47900,
+        "taxBeforeCreditsCalc.result": 5378
+      }
+    },
+    {
+      "id": "FED.2025.form8814_interest_only_to_schedule1_8z",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+      "sourceNote": "Form 8814 (2025): a child with taxable interest of 5,000 only. Line 4 5,000, line 6 2,300; lines 2b and 3 are zero, so line 11 is 0 and line 12 2,300 goes to Schedule 1 line 8z; line 15 $135. Single parent, wages 50,000: taxable income 50,000 + 2,300 - 15,750 = 36,550, tax 4,151 (Tax Table), line 16 4,286.",
+      "covers": [
+        "FED.f8814.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "dateOfBirth": "2015-01-05",
+              "taxableInterest": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.12": 2300,
+        "schedule1Lines.8z": 2300,
+        "form8814.tax": 135,
+        "taxableIncomeCalc.result": 36550,
+        "taxBeforeCreditsCalc.result": 4286
+      }
+    },
+    {
+      "id": "FED.2024.form8814_under_base_amount_tax_only",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8814--2024.pdf",
+      "sourceNote": "Form 8814 (2024): line 4 2,000 is $2,600 or less, so lines 5-12 are skipped and nothing is added to income; line 14 = 2,000 - 1,300 = 700, less than $1,300, so line 15 = 70. Single parent, wages 50,000: taxable income 35,400, tax 4,019, line 16 4,089.",
+      "covers": [
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "dateOfBirth": "2015-01-05",
+              "taxableInterest": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.14": 700,
+        "form8814.children.0.lines.15": 70,
+        "taxableIncomeCalc.result": 35400,
+        "taxBeforeCreditsCalc.result": 4089
+      }
+    },
+    {
+      "id": "FED.2025.form8814_age19_not_student_no_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+      "sourceNote": "Instructions for Form 8814 (2025), Purpose of Form: the child must be under age 19 (under 24 if a full-time student). A child born June 5, 2006 is 19 at the end of 2025 and not a student: the election is not available, so the child's 5,000 of interest is left off the parent's return (single, wages 50,000: taxable income 34,250, tax 3,875).",
+      "covers": [
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "dateOfBirth": "2006-06-05",
+              "taxableInterest": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.eligible": false,
+        "form8814.tax": 0,
+        "taxableIncomeCalc.result": 34250,
+        "taxBeforeCreditsCalc.result": 3875
+      }
+    },
+    {
+      "id": "FED.2025.form8814_eic_investment_income_over_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "Pub. 596 Worksheet 1: line 2 adds Form 8814 line 1b and line 4 the Schedule 1 line 8z amount from Form 8814. Head of household with one child, wages 20,000, own interest 9,000; Form 8814 for the child: taxable interest 5,000 (line 12 2,300) and tax-exempt interest 700. Investment income 9,000 + 700 + 2,300 = 12,000, more than $11,950: no earned income credit.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "taxableInterest": 5000,
+              "taxExemptInterest": 700
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 9000
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.investmentIncome": 12000,
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8814_eic_investment_income_under_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "As the case over the limit, without the 700 of tax-exempt interest: investment income 9,000 + 2,300 = 11,300, not more than $11,950, so the credit is allowed. AGI 31,300: EIC Table row 31,300-31,350 for one child gives 3,054 (4,328 on earned income).",
+      "covers": [
+        "FED.schEIC.investment_income_limit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "taxableInterest": 5000,
+              "taxExemptInterest": 0
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 9000
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.investmentIncome": 11300,
+        "creditsCalc.eitc": 3054
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_pub926_mary_brown",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p926--2024.pdf",
+      "sourceNote": "Pub. 926 (2024), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (168,600 wage base, $2,700 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "Jane A. Oak",
+              "cashWages": 3360
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.2": 416.64,
+        "scheduleH.lines.4": 97.44,
+        "scheduleH.lines.8": 514.08,
+        "scheduleH.total": 514.08,
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_pub926_mary_brown",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p926--2025.pdf",
+      "sourceNote": "Pub. 926 (2025), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (176,100 wage base, $2,800 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "Jane A. Oak",
+              "cashWages": 3360
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.2": 416.64,
+        "scheduleH.lines.4": 97.44,
+        "scheduleH.lines.8": 514.08,
+        "scheduleH.total": 514.08,
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_pub926_mary_brown",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p926--2026.pdf",
+      "sourceNote": "Pub. 926 (2026), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (184,500 wage base, $3,000 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "Jane A. Oak",
+              "cashWages": 3360
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.2": 416.64,
+        "scheduleH.lines.4": 97.44,
+        "scheduleH.lines.8": 514.08,
+        "scheduleH.total": 514.08,
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_futa_section_a_with_withholding",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Schedule H (2025): one employee paid 20,000 in cash wages with 1,000 of federal income tax withheld; a quarter reached $1,000; contributions to Texas only, on time, all wages taxable for the state. Line 2 2,480, line 4 580, line 7 1,000, line 8 4,060; Section A line 15 7,000 (first $7,000), line 16 42; line 26 4,102. Form 2210 line 2 includes the household employment taxes because tax was withheld (instructions, line 2): last year's tax 20,000 (AGI 140,000), line 4 = 15,898 + 4,102 = 20,000.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9",
+        "FED.f2210.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box2": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "cashWages": 20000,
+              "federalIncomeTaxWithheld": 1000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "TX",
+            "stateContributionsPaid": 243
+          }
+        },
+        "priorYearReturn": {
+          "totalTax": 20000,
+          "adjustedGrossIncome": 140000
+        }
+      },
+      "expect": {
+        "scheduleH.lines.8": 4060,
+        "scheduleH.futaSection": "A",
+        "scheduleH.lines.16": 42,
+        "scheduleH.total": 4102,
+        "otherTaxesCalc.scheduleTwo.9": 4102,
+        "form2210.lines.2": 4102,
+        "form2210.lines.4": 20000
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_california_credit_reduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Schedule H (2025) Section B and Worksheet 2: California is a credit reduction state (0.012), so line 10 is No. One employee paid 20,000 (Part I line 8 3,060); line 17 (b) 7,000, (d) 3.4%, (e) 378, (f) 238, (g) 140, (h) 238; line 19 378; line 20 7,000, line 21 420, line 22 378; Worksheet 2: 7,000 x 0.012 = 84, line 5 = 378 - 84 = 294 = line 23; line 24 126; line 26 3,186.",
+      "covers": [
+        "FED.schH.household_employment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box2": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "cashWages": 20000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "CA",
+            "stateContributionsPaid": 238,
+            "stateTaxableWages": 7000,
+            "stateExperienceRate": 0.034
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.futaSection": "B",
+        "scheduleH.worksheet2.4": 84,
+        "scheduleH.lines.23": 294,
+        "scheduleH.lines.24": 126,
+        "scheduleH.total": 3186
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_line_c_late_contributions_new_york",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Schedule H (2024): an employee paid 2,600 (under the $2,700 test) and the employer's child under 21 paid 5,000 (not counted); no tax withheld, a quarter reached $1,000, so line C sends the filer to Part II with line 25 = 0. New York (credit reduction 0.009), state contributions of 100 paid on time and 50 late, experience rate 4%: line 17 (e) 140.40, (f) 104, (g) 36.40, (h) 100; line 19 136.40; line 21 156, line 22 140.40; Worksheet 1: line 3 4, line 5 4, line 6 3.60, line 7 140, line 8 140; Worksheet 2: 2,600 x 0.009 = 23.40, line 23 116.60; line 24 = line 26 = 39.40. The typed amount of 999 is ignored, with a note.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box2": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmploymentTax": 999,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "cashWages": 2600
+            },
+            {
+              "id": 2,
+              "relationship": "child_under_21",
+              "cashWages": 5000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "NY",
+            "stateContributionsPaid": 100,
+            "stateTaxableWages": 2600,
+            "stateExperienceRate": 0.04,
+            "allContributionsPaidByDueDate": false,
+            "contributionsPaidAfterDueDate": 50
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lineA": false,
+        "scheduleH.lines.25": 0,
+        "scheduleH.worksheet1.8": 140,
+        "scheduleH.lines.23": 116.6,
+        "scheduleH.total": 39.4,
+        "otherTaxesCalc.scheduleTwo.9": 39.4
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_typed_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "A return saved before Schedule H was built, with only the typed household employment taxes (514.08): Schedule 2 line 9 keeps the typed amount, with a note that it was typed.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmploymentTax": 514.08
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_jesse_disabled_single",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule R, Examples, Example 1 (read 2026-12-24): Jesse, 58, single, retired on permanent and total disability; nontaxable social security $700, taxable interest $100, taxable disability pension $15,000, AGI $15,100. Box 2: line 10 $5,000, line 11 $15,000, line 12 $5,000, line 13c $700, line 17 ($15,100 - $7,500) / 2 = $3,800, line 18 $4,500, line 19 $500, line 20 $75, line 21 (Credit Limit Worksheet) $51, line 22 $51. The pension is entered as Form 1040 line 1h (disability pension) and the benefits as an SSA-1099; none of them is taxable. Line 21: standard deduction $14,600 leaves taxable income $500, tax from the table $51.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 15000
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 700
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 15000
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 2,
+        "scheduleR.lines.12": 5000,
+        "scheduleR.lines.13c": 700,
+        "scheduleR.lines.17": 3800,
+        "scheduleR.lines.18": 4500,
+        "scheduleR.lines.19": 500,
+        "scheduleR.lines.20": 75,
+        "scheduleR.lines.21": 51,
+        "creditsCalc.schedule3.6d": 51
+      }
+    },
+    {
+      "id": "FED.2025.schedule_r_jesse_disabled_single",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "dollar",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule R, Examples, Example 1 (read 2026-12-24): Jesse, 58, single, retired on permanent and total disability; nontaxable social security $700, interest $100, taxable disability pension $15,900, AGI $16,000. Box 2: line 12 $5,000, line 13c $700, line 17 ($16,000 - $7,500) / 2 = $4,250, line 18 $4,950, line 19 $50, line 20 $8 (15% of $50 = $7.50, rounded to whole dollars), line 21 $26, line 22 $8. The engine keeps cents ($7.50), so this case compares whole dollars. A typed credit of $999 is also entered and is ignored, with a note.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1967-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 15900
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 700
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 15900
+          },
+          "elderlyDisabledCredit": 999
+        }
+      },
+      "expect": {
+        "scheduleR.box": 2,
+        "scheduleR.lines.17": 4250,
+        "scheduleR.lines.18": 4950,
+        "scheduleR.lines.19": 50,
+        "scheduleR.lines.20": 8,
+        "scheduleR.lines.21": 26,
+        "creditsCalc.schedule3.6d": 8
+      }
+    },
+    {
+      "id": "FED.2026.schedule_r_jesse_disabled_single",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
+      "sourceNote": "2026 Instructions for Schedule R (final, irs-pdf), Examples, Example 1 (read 2026-12-24): Jesse, 58, single, retired on permanent and total disability; nontaxable social security $500, interest $100, taxable disability pension $16,170, AGI $16,270. Box 2: line 12 $5,000, line 13c $500, line 17 ($16,270 - $7,500) / 2 = $4,385, line 18 $4,885, line 19 $115, line 20 $17 (15% = $17.25), line 21 $16, line 22 $16 (the tax limit). Line 21: standard deduction $16,100 leaves $170, tax from the table $16.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1968-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 16170
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 500
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 16170
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 2,
+        "scheduleR.lines.17": 4385,
+        "scheduleR.lines.18": 4885,
+        "scheduleR.lines.19": 115,
+        "scheduleR.lines.20": 17.25,
+        "scheduleR.lines.21": 16,
+        "creditsCalc.schedule3.6d": 16
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_riley_parker_both_disabled_no_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule R, Examples, Example 2 (read 2026-12-24): Riley (53) and Parker (49), married filing jointly, both retired on permanent and total disability. Riley: nontaxable social security $2,000, taxable disability pension $6,400; Parker: wages $21,250 and taxable disability pension $1,700; AGI $29,350. Box 5: line 10 $7,500, line 11 $8,100, line 12 $7,500, line 13c $2,000, line 17 ($29,350 - $10,000) / 2 = $9,675, line 18 $11,675, line 19 -$4,175: no credit. (The 2025 and 2026 versions of this example, AGI $40,000 with $2,000 of benefits, are not used: with that AGI part of the benefits is taxable, so AGI would be $41,000 and line 13a $1,000.)",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1971-04-01",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-04-01",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 21250,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 6400
+            },
+            {
+              "id": 2,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 1700,
+              "owner": "spouse"
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 2000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 6400,
+            "spouseRetiredOnPermanentAndTotalDisability": true,
+            "spouseTaxableDisabilityIncome": 1700
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 5,
+        "scheduleR.lines.11": 8100,
+        "scheduleR.lines.12": 7500,
+        "scheduleR.lines.13c": 2000,
+        "scheduleR.lines.17": 9675,
+        "scheduleR.lines.18": 11675,
+        "scheduleR.lines.19": -4175,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_box1_single_65",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Schedule R (read 2026-12-24): single, born 1955-03-01 (69 at year end), taxable interest $17,000 = AGI, no social security. Box 1: line 10 $5,000, line 12 $5,000, line 13c 0, line 15 $7,500, line 16 $9,500, line 17 $4,750, line 18 $4,750, line 19 $250, line 20 $37.50. Line 21: standard deduction $14,600 + $1,950 = $16,550 leaves $450, tax from the table $46. Line 22 $37.50.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 17000
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "figureCredit": true
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 1,
+        "scheduleR.lines.17": 4750,
+        "scheduleR.lines.19": 250,
+        "scheduleR.lines.20": 37.5,
+        "scheduleR.lines.21": 46,
+        "creditsCalc.schedule3.6d": 37.5
+      }
+    },
+    {
+      "id": "FED.2025.schedule_r_box6_line11_and_tax_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule R, Line 11, Example 1 (read 2026-12-24): you are 63 and retired on permanent and total disability with $4,000 of taxable disability income; your spouse is 67; joint return. Box 6: line 10 $7,500, line 11 $9,000 ($5,000 + $4,000), line 12 $7,500. Added for the rest of the form: interest $6,000 (AGI $10,000) and $1,000 of nontaxable veterans' pension (line 13b). Line 13c $1,000, line 16 0, line 18 $1,000, line 19 $6,500, line 20 $975; the standard deduction leaves no tax, so line 21 and the credit are 0.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1962-05-01",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1958-05-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 6000,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 4000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 4000,
+            "nontaxableVeteransAndOtherPensions": 1000
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 6,
+        "scheduleR.lines.11": 9000,
+        "scheduleR.lines.12": 7500,
+        "scheduleR.lines.13b": 1000,
+        "scheduleR.lines.18": 1000,
+        "scheduleR.lines.19": 6500,
+        "scheduleR.lines.20": 975,
+        "scheduleR.lines.21": 0,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2026.schedule_r_mandatory_retirement_age",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
+      "sourceNote": "2026 Instructions for Schedule R, Qualified Individual (read 2026-12-24): under 65 and retired on permanent and total disability qualifies only if on January 1 you had not reached mandatory retirement age. Jesse's 2026 figures with that age already reached: not a qualified individual, no box, no credit.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1968-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 16170
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 500
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 16170,
+            "taxpayerReachedMandatoryRetirementAgeBeforeYear": true
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.credit": 0,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_married_separate_living_together",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule R, Married Persons (read 2026-12-24): filing separately, you can take the credit only if you lived apart from your spouse for all of the year. Born 1955, interest $10,000, living with the spouse: no box, no credit.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 10000
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "figureCredit": true
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6d": 0,
+        "scheduleR.credit": 0
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_box8_married_separate_apart",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Schedule R (read 2026-12-24): married filing separately, lived apart all year, born 1955, interest $15,000 = AGI. Box 8: line 10 $3,750, line 15 $5,000, line 16 $10,000, line 17 $5,000, line 18 $5,000, line 19 -$1,250: no credit.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "livedApartFromSpouseAllYear": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 15000
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "figureCredit": true
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 8,
+        "scheduleR.lines.12": 3750,
+        "scheduleR.lines.15": 5000,
+        "scheduleR.lines.18": 5000,
+        "scheduleR.lines.19": -1250,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_r_typed_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2025.pdf",
+      "sourceNote": "A return saved before Schedule R was figured: only the typed credit ($200), no Schedule R facts. Wages $30,000, single; the tax is above $200, so Schedule 3 line 6d stays $200, with a note that it was typed.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "elderlyDisabledCredit": 200
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6d": 200
+      }
     }
   ]
 }
