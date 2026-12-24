@@ -675,6 +675,10 @@ export interface IncomeSource {
   foreignSourceQualifiedDividends?: number;
   foreignSourceCapitalGainDistributions?: number;
   foreignIncomeCategory?: 'passive' | 'general';
+  /** K-1 passive activity that is rental real estate in which you actively participated: Form 8582 Part IV (WP-F8). */
+  k1RentalRealEstateActiveParticipation?: boolean;
+  /** Form 8582 column (c) for this K-1's passive activity: its unallowed loss from earlier years. */
+  k1PriorYearUnallowedLoss?: number;
   foreignCountry?: string;
   // Schedule K-1 section 199A information (Form 1065 box 20 code Z / Form 1120-S box 17 code V). WP-F6.
   k1Qbi?: number; // qualified business income or (loss); empty: the K-1 amount, as before
@@ -750,6 +754,60 @@ export interface ScheduleERentalInput {
   expenses: number; // HOA, repairs, insurance, property tax, mortgage interest
   depreciation: number; // Form 4562 MACRS 27.5-year residential rental depreciation
   propertyState?: string; // 2-letter state or 'DC' where rental property is located
+}
+
+/**
+ * One rental real estate property on Schedule E Part I (WP-F8): lines 1a-2 and 3-19, the facts that decide how Form 8582
+ * treats it, and the amounts carried from last year. Expenses are the whole property's for the year; the engine takes
+ * the rental part when there are days of personal use (Pub. 527 chapter 5).
+ */
+export interface RentalPropertyRow {
+  id: number;
+  address?: string; // line 1a
+  propertyState?: string; // 2-letter state or 'DC'
+  propertyType?: string; // line 1b code: 1 single family, 2 multi-family, 3 vacation or short-term, 4 commercial, 5 land, 7 self-rental, 8 other
+  fairRentalDays?: number; // line 2: days rented at a fair rental price
+  personalUseDays?: number; // line 2: days of personal use
+  /** Days counted in fairRentalDays on which you also used the property: rental days for dividing expenses, personal
+   * days for the test of use as a home (Pub. 527 chapter 5). */
+  personalUseDaysWhileRented?: number;
+  rentsReceived?: number; // line 3
+  advertising?: number; // line 5
+  autoAndTravel?: number; // line 6
+  cleaningAndMaintenance?: number; // line 7
+  commissions?: number; // line 8
+  insurance?: number; // line 9
+  legalAndProfessionalFees?: number; // line 10
+  managementFees?: number; // line 11
+  mortgageInterest?: number; // line 12, paid to banks and others
+  otherInterest?: number; // line 13
+  repairs?: number; // line 14
+  supplies?: number; // line 15
+  taxes?: number; // line 16
+  utilities?: number; // line 17
+  depreciation?: number; // line 18 (Form 4562)
+  otherExpenses?: number; // line 19
+  /** You did not actively participate (for example, you own less than 10%, or only as a limited partner): Form 8582
+   * Part V instead of Part IV, without the special allowance. */
+  didNotActivelyParticipate?: boolean;
+  /** You (or your spouse) qualify as a real estate professional this year (IRC 469(c)(7)). */
+  realEstateProfessional?: boolean;
+  /** You materially participate in this rental. With realEstateProfessional, or with a short average stay, the
+   * rental is not passive. */
+  materiallyParticipates?: boolean;
+  /** The average customer stay is 7 days or less, so it is not a rental activity (Temp. Reg. 1.469-1T(e)(3)(ii)(A)). */
+  averageStaySevenDaysOrLess?: boolean;
+  /** You disposed of your entire interest this year to an unrelated person in a fully taxable transaction. */
+  disposedOfEntireInterest?: boolean;
+  /** Gain (minus for a loss) on that disposition, reported on Form 4797 or Form 8949. Used only to see whether the
+   * activity has an overall gain or loss; enter the sale itself where it is reported. */
+  dispositionGain?: number;
+  /** Form 8582 column (c): this property's unallowed loss from earlier years (last year's Form 8582 Part VIII column (b)). */
+  priorYearUnallowedLoss?: number;
+  /** Pub. 527 Worksheet 5-1 line 4d: operating expenses carried from last year's worksheet. */
+  priorYearOperatingExpenseCarryover?: number;
+  /** Pub. 527 Worksheet 5-1 line 6c: casualty losses and depreciation carried from last year's worksheet. */
+  priorYearDepreciationCarryover?: number;
 }
 
 /** One Form 1098, Mortgage Interest Statement (WP-F4). */
@@ -1000,6 +1058,9 @@ export interface OtherIncome {
   capitalGains?: CapitalGainsInput;
   scheduleCExpenses?: number;
   scheduleERental?: ScheduleERentalInput;
+  /** Schedule E Part I, one row per rental property (WP-F8). When any row exists, the typed scheduleERental amounts are
+   * ignored. */
+  rentalProperties?: RentalPropertyRow[];
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
   /** Income from sources within Puerto Rico excluded from income (IRC 933): Schedule 1-A line 2a, Schedule A SALT
@@ -2429,6 +2490,9 @@ export interface TaxCalculationSummary {
   /** Form 1116 and the AMT Form 1116, when the foreign tax credit is figured on the form (WP-F8). */
   form1116?: import('./form1116.js').Form1116Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
+  /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
+  rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
+  form8582?: import('./form8582.js').Form8582Result;
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */

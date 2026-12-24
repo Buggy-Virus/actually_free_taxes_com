@@ -46,7 +46,8 @@ import {
   StateModificationItem,
   AutoPanelItem,
   RetirementDistribution,
-  ScheduleCResult
+  ScheduleCResult,
+  RentalPropertyRow
 } from './types.js';
 import {
   FormulaNode,
@@ -82,6 +83,8 @@ import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
+import { computeRentalProperty, RentalPropertyResult } from './schedule-e-rental-properties.js';
+import { computeForm8582, Form8582Result, PassiveActivity } from './form8582.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
@@ -1892,12 +1895,19 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + archerMsaDeduction + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
 
   // Schedule E Rental Real Estate (Schedule 1, Line 5 & Form 8582 Passive Activity Loss Rules)
-  const rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
-  const rentalExpenses = Math.max(0, Number(state.otherIncome?.scheduleERental?.expenses) || 0);
-  const rentalDepreciation = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);
-  const rentalPropertyState = (state.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim();
+  let rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
+  let rentalExpenses = Math.max(0, Number(state.otherIncome?.scheduleERental?.expenses) || 0);
+  let rentalDepreciation = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);
+  let rentalPropertyState = (state.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim();
   const hasScheduleEInput = rentalGross > 0 || rentalExpenses > 0 || rentalDepreciation > 0;
-  const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;
+  let rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;
+  // Schedule E Part I by property (src/schedule-e-rental-properties.ts) and Form 8582 (src/form8582.ts), WP-F8: used when
+  // a property row is entered, or a K-1 passive activity has a loss or an unallowed loss from earlier years. Otherwise
+  // the typed amounts above are figured as before.
+  const rentalPropertyRows = state.otherIncome?.rentalProperties || [];
+  const k1PassiveSources = extraSources.filter(s => s.type === 'Schedule K-1' && s.k1Passive);
+  const useForm8582 = rentalPropertyRows.length > 0
+    || k1PassiveSources.some(s => (Number(s.amount) || 0) < 0 || (Number(s.k1PriorYearUnallowedLoss) || 0) > 0);
 
   const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
     { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
@@ -1969,8 +1979,115 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction));
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
+  let rentalPropertyResults: RentalPropertyResult[] | undefined;
+  let form8582: Form8582Result | undefined;
+  const rentalNotes: string[] = [];
 
-  if (rentalNetBeforePal < 0) {
+  if (useForm8582) {
+    const separateReturnLivingTogether = effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear;
+    const rows: RentalPropertyRow[] = rentalPropertyRows.length ? rentalPropertyRows
+      : (hasScheduleEInput ? [{ id: 1, address: 'Rental property', propertyState: rentalPropertyState, rentsReceived: rentalGross, otherExpenses: rentalExpenses, depreciation: rentalDepreciation }] : []);
+    if (rentalPropertyRows.length && hasScheduleEInput) {
+      rentalNotes.push('Schedule E: the rents, expenses and depreciation typed as single amounts are ignored, because rental properties are entered.');
+    } else if (hasScheduleEInput) {
+      rentalNotes.push('Schedule E: the typed rents, expenses and depreciation are figured as one property in which you actively participated.');
+    }
+    rentalPropertyResults = rows.map(r => computeRentalProperty(r, state.deductionMethod === 'itemized', separateReturnLivingTogether));
+    const activities: PassiveActivity[] = [];
+    // Form 8582 line 6: the AGI items without the passive activities, taxable social security, the IRA deduction, the
+    // deductible part of self-employment tax, the student loan interest deduction and the adoption benefits exclusion
+    // (Instructions for Form 8582, line 6). A real estate professional's rental loss is left out; other nonpassive
+    // rental amounts and an overall loss on the disposition of an entire interest are in.
+    let rentalAmountsInModifiedAgi = 0;
+    rentalPropertyResults.forEach(p => {
+      rentalNotes.push(...p.notes);
+      const net = p.lines['21'] || 0;
+      if (p.treatment === 'not_reported') return;
+      if (p.treatment === 'used_as_home') {
+        p.lines['22'] = Math.min(0, net);
+        rentalAmountsInModifiedAgi += net;
+        return;
+      }
+      const row = rows.find(r => r.id === p.id);
+      const part: 'IV' | 'V' = p.treatment === 'rental_active_participation'
+        || (p.treatment === 'nonpassive' && !row?.didNotActivelyParticipate && !row?.averageStaySevenDaysOrLess && !separateReturnLivingTogether) ? 'IV' : 'V';
+      if (p.treatment === 'nonpassive') {
+        p.lines['22'] = Math.min(0, net);
+        // A former passive activity: its unallowed losses from earlier years stay passive and may use its income.
+        if (p.priorYearUnallowedLoss > 0) {
+          activities.push({ key: `rental-${p.id}`, name: p.label, part, netIncome: Math.max(0, net), netLoss: 0, priorYearUnallowedLoss: p.priorYearUnallowedLoss });
+          if (net < 0 && !p.realEstateProfessionalNonpassive) rentalAmountsInModifiedAgi += net;
+        } else if (!(p.realEstateProfessionalNonpassive && net < 0)) {
+          rentalAmountsInModifiedAgi += net;
+        }
+        return;
+      }
+      if (p.disposedOfEntireInterest) {
+        const overall = r2(net + p.dispositionGain - p.priorYearUnallowedLoss);
+        if (overall < 0) {
+          // Disposition of an entire interest with an overall loss: not on Form 8582; every loss is allowed.
+          p.lines['22'] = r2(Math.min(0, net) - p.priorYearUnallowedLoss);
+          rentalAmountsInModifiedAgi += r2(net - p.priorYearUnallowedLoss);
+          rentalNotes.push(`${p.label}: entire interest disposed of with an overall loss of ${(-overall).toFixed(2)}, so its current and earlier losses are allowed in full (Instructions for Form 8582, Disposition of an Entire Interest).`);
+          return;
+        }
+        activities.push({ key: `rental-${p.id}`, name: p.label, part, netIncome: r2(Math.max(0, net) + Math.max(0, p.dispositionGain)), netLoss: r2(Math.max(0, -net) + Math.max(0, -p.dispositionGain)), priorYearUnallowedLoss: p.priorYearUnallowedLoss });
+        return;
+      }
+      activities.push({ key: `rental-${p.id}`, name: p.label, part, netIncome: Math.max(0, net), netLoss: Math.max(0, -net), priorYearUnallowedLoss: p.priorYearUnallowedLoss });
+    });
+    let k1PassiveOriginalTotal = 0;
+    k1PassiveSources.forEach(s => {
+      const k1Amount = Number(s.amount) || 0;
+      k1PassiveOriginalTotal += k1Amount;
+      activities.push({
+        key: `k1-${s.id}`, name: `Schedule K-1: ${s.payer || 'entity'}`, part: s.k1RentalRealEstateActiveParticipation ? 'IV' : 'V',
+        netIncome: Math.max(0, k1Amount), netLoss: Math.max(0, -k1Amount), priorYearUnallowedLoss: Math.max(0, Number(s.k1PriorYearUnallowedLoss) || 0),
+      });
+    });
+    const adoptionBenefitsExcludedForForm8582 = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
+    const modifiedAgiForForm8582 = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal - k1PassiveOriginalTotal + allowableCapitalNet
+      + alimonyReceived + unreportedTips - foreignEarnedExclusion - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction)
+      + adoptionBenefitsExcludedForForm8582 + rentalAmountsInModifiedAgi);
+    if (activities.length) {
+      form8582 = computeForm8582({ activities, modifiedAgi: modifiedAgiForForm8582, marriedFilingSeparately: effectiveStatus === 'married_separate', livedApartFromSpouseAllYear: !!state.household?.livedApartFromSpouseAllYear });
+      rentalNotes.push(...form8582.notes);
+      // Schedule E line 22 of each property on Form 8582: the allowed loss, earlier years' included.
+      rentalPropertyResults.forEach(p => {
+        const a = form8582!.activities.find(x => x.key === `rental-${p.id}`);
+        if (!a) return;
+        if (p.treatment === 'nonpassive') {
+          // Only the earlier years' losses of a former passive activity are on Form 8582; this year's loss is allowed.
+          p.lines['22'] = r2(Math.min(0, p.lines['21'] || 0) - Math.min(p.priorYearUnallowedLoss, a.allowedLoss));
+        } else {
+          const scheduleELosses = r2(Math.max(0, -(p.lines['21'] || 0)) + p.priorYearUnallowedLoss);
+          p.lines['22'] = -Math.min(scheduleELosses, a.allowedLoss);
+        }
+        disallowedPassiveLoss = r2(disallowedPassiveLoss + a.unallowedLoss);
+      });
+      // A K-1 passive activity: its Schedule E Part II amount is its income less the allowed loss.
+      let k1Change = 0;
+      k1PassiveSources.forEach(s => {
+        const a = form8582!.activities.find(x => x.key === `k1-${s.id}`)!;
+        const k1Amount = Number(s.amount) || 0;
+        const allowedAmount = r2(Math.max(0, k1Amount) - a.allowedLoss);
+        k1Change += allowedAmount - k1Amount;
+        if (a.unallowedLoss > 0) rentalNotes.push(`Schedule K-1 ${s.payer || 'entity'}: ${a.unallowedLoss.toFixed(2)} of passive loss is not allowed this year (Form 8582) and carries to next year.`);
+      });
+      k1Change = r2(k1Change);
+      k1IncomeTotal = r2(k1IncomeTotal + k1Change);
+      k1PassiveNet = r2(k1PassiveNet + k1Change);
+      nonSsaExtraSourcesTotal = r2(nonSsaExtraSourcesTotal + k1Change);
+    }
+    const reported = rentalPropertyResults.filter(p => p.treatment !== 'not_reported');
+    rentalGross = r2(reported.reduce((t, p) => t + (p.lines['3'] || 0), 0));
+    rentalDepreciation = r2(reported.reduce((t, p) => t + (p.lines['18'] || 0), 0));
+    rentalExpenses = r2(reported.reduce((t, p) => t + (p.lines['20'] || 0), 0) - rentalDepreciation);
+    rentalNetBeforePal = r2(reported.reduce((t, p) => t + (p.lines['21'] || 0), 0));
+    rentalPropertyState = reported.find(p => p.propertyState)?.propertyState || rentalPropertyState;
+    // Schedule E line 26: line 24 (income on line 21) plus line 25 (losses on line 22).
+    allowableRentalNet = r2(reported.reduce((t, p) => t + Math.max(0, p.lines['21'] || 0) + Math.min(0, p.lines['22'] || 0), 0));
+  } else if (rentalNetBeforePal < 0) {
     const maxPalAllowance = effectiveStatus === 'married_separate' ? 12500 : 25000;
     const palPhaseoutStart = effectiveStatus === 'married_separate' ? 50000 : 100000;
     const palReduction = Math.max(0, (magiBeforeRental - palPhaseoutStart) * 0.5);
@@ -1978,6 +2095,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     allowableRentalNet = -Math.min(Math.abs(rentalNetBeforePal), allowedLossCap);
     disallowedPassiveLoss = Math.abs(rentalNetBeforePal) - Math.abs(allowableRentalNet);
   }
+  scheduleOneNotes.push(...rentalNotes);
 
   // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1, 2 and 4 for the exclusions and
   // the lump-sum election; src/income-docs.ts). Line 3 is every other income line; line 6 is all the Schedule 1
@@ -2060,7 +2178,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     propertyState: rentalPropertyState,
     sourceFields: ['input-rental-gross', 'input-rental-expenses', 'input-rental-depreciation'],
     generalFormula: 'Schedule E Net Rental Income = Gross Rents − Operating Expenses − MACRS Depreciation (Losses subject to Form 8582 PAL rules)',
-    pluggedFormula: hasScheduleEInput
+    pluggedFormula: useForm8582 && rentalPropertyResults
+      ? `Schedule E line 26 = ${rentalPropertyResults.filter(p => p.treatment !== 'not_reported').map(p => `${p.label}: ${formatCurrency(p.lines['22'] !== undefined && p.lines['22'] !== 0 ? Math.max(0, p.lines['21']) + p.lines['22'] : p.lines['21'])}`).join(' + ') || formatCurrency(0)} = ${formatCurrency(allowableRentalNet)}${disallowedPassiveLoss > 0 ? ` (${formatCurrency(disallowedPassiveLoss)} suspended by Form 8582)` : ''}`
+      : hasScheduleEInput
       ? (disallowedPassiveLoss > 0
           ? `Net Rent = ${formatCurrency(rentalGross)} − ${formatCurrency(rentalExpenses)} − ${formatCurrency(rentalDepreciation)} = ${formatCurrency(rentalNetBeforePal)} ➔ Form 8582 Allowed: ${formatCurrency(allowableRentalNet)} (${formatCurrency(disallowedPassiveLoss)} suspended)`
           : `Net Rent = ${formatCurrency(rentalGross)} − ${formatCurrency(rentalExpenses)} − ${formatCurrency(rentalDepreciation)} = ${formatCurrency(allowableRentalNet)}`)
@@ -3845,6 +3965,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form5329: form5329.some(f => f.total > 0 || f.notes.length > 0) ? form5329 : undefined,
     form1116,
     amtForm1116,
+    rentalProperties: rentalPropertyResults,
+    form8582,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
     form3903,
     excessElectiveDeferrals: excessDeferrals.results,

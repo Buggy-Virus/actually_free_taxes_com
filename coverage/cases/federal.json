@@ -25362,6 +25362,403 @@
         "otherTaxesCalc.form6251.10": 25750.31,
         "otherTaxesCalc.amt": 71439.91
       }
+    },
+    {
+      "id": "FED.2024.p925_special_allowance_offsets_passive_income",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Special $25,000 allowance, example (read 2026-12-23): single, wages 70,000, passive income 15,000 from a limited partnership, a 26,000 loss from rental real estate with active participation. 15,000 of the loss offsets the passive income and the other 11,000 is allowed against wages under the special allowance. Form 8582: line 1d (26,000), line 2d 15,000, line 3 (11,000), line 4 11,000, line 6 70,000, line 8 25,000, line 9 11,000, line 10 15,000, line 11 26,000. AGI 70,000 + 15,000 - 26,000 = 59,000. The rental is entered as rents 10,000 and other expenses 36,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Limited partnership",
+              "amount": 15000,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Rental house",
+              "rentsReceived": 10000,
+              "otherExpenses": 36000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": -11000,
+        "form8582.lines.9": 11000,
+        "form8582.lines.11": 26000,
+        "rentalProperties.0.lines.22": -26000,
+        "agiCalc.result": 59000
+      }
+    },
+    {
+      "id": "FED.2024.p925_phaseout_carries_16000",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Phaseout rule, example (read 2026-12-23): unmarried, not a real estate professional, salary 120,000, a 31,000 loss from rental real estate with active participation. Modified AGI 120,000; 120,000 - 100,000 = 20,000 x 50% = 10,000; 25,000 - 10,000 = 15,000 deductible and 16,000 carried to 2025. On Form 8582: line 7 30,000, line 8 15,000, line 9 15,000. The rental is entered as rents 9,000 and other expenses 40,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Rental house",
+              "rentsReceived": 9000,
+              "otherExpenses": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.6": 120000,
+        "form8582.lines.8": 15000,
+        "form8582.lines.9": 15000,
+        "form8582.totalUnallowedLoss": 16000,
+        "rentalProperties.0.lines.22": -15000,
+        "agiCalc.result": 105000
+      }
+    },
+    {
+      "id": "FED.2024.p925_active_participation_stacey",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Active participation, example (read 2026-12-23); the same example is in Pub. 527 (2025) chapter 3: single, salary 42,300, dividends 300, interest 1,400, a 4,000 loss from a rental house in which Stacey actively participated. The whole 4,000 loss offsets other income. AGI 42,300 + 300 + 1,400 - 4,000 = 40,000. The rental is entered as rents 8,000 and other expenses 12,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 42300
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 300
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "House",
+              "rentsReceived": 8000,
+              "otherExpenses": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.11": 4000,
+        "rentalProperties.0.lines.22": -4000,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2025.i8582_disposition_overall_gain_example_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8582.pdf",
+      "sourceNote": "2025 Instructions for Form 8582, Disposition of an Entire Interest, Example 1 (read 2026-12-23): entire interest in a rental real estate activity with active participation sold for a gain of 15,525 (Form 4797); Schedule E line 22 total loss 15,450 = current year net loss 2,800 + prior-year unallowed loss 12,650; overall gain 75. Part IV: column (a) 15,525, (b) 2,800, (c) 12,650. As the only passive activity, line 1d = line 3 = 75, so every loss is allowed. Wages 50,000; the rental is entered as rents 4,000 and other expenses 6,800. The sale itself is not entered (Form 4797 is not built), so AGI is not checked.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Sold rental",
+              "rentsReceived": 4000,
+              "otherExpenses": 6800,
+              "priorYearUnallowedLoss": 12650,
+              "disposedOfEntireInterest": true,
+              "dispositionGain": 15525
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.1a": 15525,
+        "form8582.lines.1b": 2800,
+        "form8582.lines.1c": 12650,
+        "form8582.lines.3": 75,
+        "form8582.allLossesAllowed": true,
+        "rentalProperties.0.lines.22": -15450,
+        "scheduleECalc.allowableNet": -15450
+      }
+    },
+    {
+      "id": "FED.2025.form8582_parts_vi_vii_k1_loss_carried",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8582.pdf",
+      "sourceNote": "2025 Instructions for Form 8582, Parts I-VIII (read 2026-12-23). Joint, wages 110,000. Duplex (active participation): rents 12,000, expenses 14,000, depreciation 6,000, loss 8,000, prior-year unallowed 2,000. Condo (no active participation, Part V): income 2,000. Passive K-1 loss 3,000 (Part V). Line 1d (10,000), 2d (1,000), line 3 (11,000); line 4 10,000; line 6 110,000; line 7 40,000; line 8 20,000; line 9 10,000; line 10 2,000; line 11 12,000. Part VI: the duplex gets the whole 10,000. Part VII: 11,000 - 10,000 = 1,000 unallowed, all on the K-1. Schedule E line 22 duplex (10,000), line 26 = 2,000 - 10,000 = (8,000); K-1 allowed (2,000). AGI 110,000 - 8,000 - 2,000 = 100,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental",
+        "FED.schE.k1_income",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 110000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Equipment partnership",
+              "amount": -3000,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Duplex",
+              "rentsReceived": 12000,
+              "otherExpenses": 14000,
+              "depreciation": 6000,
+              "priorYearUnallowedLoss": 2000
+            },
+            {
+              "id": 2,
+              "address": "Condo",
+              "rentsReceived": 6000,
+              "otherExpenses": 4000,
+              "didNotActivelyParticipate": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": -11000,
+        "form8582.lines.9": 10000,
+        "form8582.lines.11": 12000,
+        "form8582.activities.0.specialAllowance": 10000,
+        "form8582.activities.2.unallowedLoss": 1000,
+        "rentalProperties.0.lines.22": -10000,
+        "scheduleECalc.allowableNet": -8000,
+        "schedule1Lines.5": -10000,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2026.vacation_home_worksheet_5_1_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p527.pdf",
+      "sourceNote": "Pub. 527 (2025) chapter 5 (read 2026-12-23; no 2026 edition yet): the beach cottage days of the Dividing Expenses example (85 rental days, 14 personal days, and 2 days used while rented): expenses 85/99 rental; for the home test 16 personal days against the greater of 14 and 10% of 83, so used as a home. Amounts are this case's own: rents 5,000, advertising 200, mortgage interest 6,000, taxes 2,000, insurance 1,000, utilities 990, repairs 500, depreciation 3,000; standard deduction. Worksheet 5-1: line 2d 200, 2e 200, line 3 4,800; 4a 858.59 + 850.00 + 429.29 = 2,137.88, 4b 5,151.52, 4c 1,717.17, 4e 9,006.57, 4f 4,800; line 5 0; 6b 2,575.76, 6e 0; carryover 7a 4,206.57 and 7b 2,575.76. Schedule E line 20 5,000, line 21 0.",
+      "covers": [
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Beach cottage",
+              "fairRentalDays": 85,
+              "personalUseDays": 14,
+              "personalUseDaysWhileRented": 2,
+              "rentsReceived": 5000,
+              "advertising": 200,
+              "mortgageInterest": 6000,
+              "taxes": 2000,
+              "insurance": 1000,
+              "utilities": 990,
+              "repairs": 500,
+              "depreciation": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.treatment": "used_as_home",
+        "rentalProperties.0.worksheet51.4e": 9006.57,
+        "rentalProperties.0.worksheet51.4f": 4800,
+        "rentalProperties.0.operatingExpenseCarryover": 4206.57,
+        "rentalProperties.0.depreciationCarryover": 2575.76,
+        "rentalProperties.0.lines.20": 5000,
+        "rentalProperties.0.lines.21": 0,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2024.real_estate_professional_rental_loss_nonpassive",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Activities That Aren't Passive Activities, real estate professional (read 2026-12-23): a rental in which a qualifying real estate professional materially participates is not passive, so its loss is not limited by Form 8582 even with modified AGI over 150,000. Single, wages 200,000, rents 60,000, expenses 100,000: loss 40,000 allowed; AGI 160,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Apartment building",
+              "rentsReceived": 60000,
+              "otherExpenses": 100000,
+              "realEstateProfessional": true,
+              "materiallyParticipates": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.treatment": "nonpassive",
+        "rentalProperties.0.lines.22": -40000,
+        "agiCalc.result": 160000
+      }
+    },
+    {
+      "id": "FED.2025.eic_investment_income_rental_properties_and_passive_k1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 2 and Pub. 596 Worksheet 1 lines 11-13 (net passive income, the rental real estate after the passive loss limit plus passive K-1 amounts). Head of household, one child, wages 20,000. Rental A income 11,950, rental B loss 1,000 (allowed: Form 8582 line 3 is 12,050), passive K-1 income 1,100. Investment income 11,950 - 1,000 + 1,100 = 12,050, more than 11,950, so no EIC.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.f8582.special_allowance"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": 1100,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Rental A",
+              "rentsReceived": 18000,
+              "otherExpenses": 6050
+            },
+            {
+              "id": 2,
+              "address": "Rental B",
+              "rentsReceived": 2000,
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": 12050,
+        "scheduleECalc.allowableNet": 10950,
+        "agiCalc.result": 32050,
+        "creditsCalc.eitc": 0
+      }
     }
   ]
 }

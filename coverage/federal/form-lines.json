@@ -1532,7 +1532,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const palReduction = Math.max(0, (magiBeforeRental - palPhaseoutStart) * 0.5);",
-      "gap": "One rental property with the $25,000 active-participation allowance and its $100,000-$150,000 phase-out. Gaps: MAGI for the phase-out is approximated; an MFS filer who lived with the spouse should get $0 allowance but gets $12,500; no suspended-loss carryforward, royalties, or multiple properties; K-1 income is added in full with no basis, at-risk or passive limits and no SE tax for general partners.",
+      "gap": "Schedule E line 26 (rental properties, WP-F8: per property, IRC 280A and Form 8582 with its carryover, active participation, real estate professionals, separate returns) plus the K-1 amounts, passive K-1s after Form 8582. A return with only the typed single rental amounts and no passive K-1 loss keeps the old figure. Open: royalties; K-1 basis and at-risk limits; SE tax for general partners comes only from box 14 code A (see FED.schE.rental, FED.f8582.special_allowance, FED.schE.k1_income).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
