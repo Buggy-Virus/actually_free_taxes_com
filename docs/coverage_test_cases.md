@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 648 | 0 | 157 | 42 | 449 | 226 | 10 |
+| Federal | 653 | 0 | 157 | 42 | 454 | 227 | 10 |
 | States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3293 | 22 | 357 | 449 | 2465 | 513 | 26 |
+| All | 3298 | 22 | 357 | 449 | 2470 | 514 | 26 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 975 | 6 | 117 | 196 | 656 |
-| 2025 | 1682 | 8 | 200 | 208 | 1266 |
-| 2026 | 636 | 8 | 40 | 45 | 543 |
+| 2024 | 976 | 6 | 117 | 196 | 657 |
+| 2025 | 1685 | 8 | 200 | 208 | 1269 |
+| 2026 | 637 | 8 | 40 | 45 | 544 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 648 | 0 | 157 | 42 | 449 | 226 | 10 |
+| Federal | 653 | 0 | 157 | 42 | 454 | 227 | 10 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |
@@ -145,7 +145,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (353)
+## 2. Implemented entries whose only cases are hand calculations (354)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -282,6 +282,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch2.17n` | Schedule 2 line 17n: Look-back interest under section 167(g) or 460(b) (Form 8697 or 8866) | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
 | `FED.sch2.19` | Schedule 2 line 19: Recapture of net EPE from Form 4255, line 1d | `FED.2024.schedule_2_part_2_amounts_from_other_forms`, `FED.2025.schedule_2_part_2_amounts_from_other_forms`, `FED.2026.schedule_2_part_2_amounts_from_other_forms` |
 | `FED.sch3.4` | Schedule 3 line 4: Retirement savings contributions credit (Form 8880) | `FED.2025.schedule3_credits_in_form_order` |
+| `FED.sch3.5b` | Schedule 3 line 5b: Energy efficient home improvement credit (Form 5695, line 32) | `FED.2024.form5695_part2_item_caps_and_heat_pump`, `FED.2025.form5695_fuel_cell_limit_and_missing_manufacturer_ids`, `FED.2025.form5695_facts_keep_typed_amount_as_form8936` |
 | `FED.sch3.6a` | Schedule 3 line 6a: General business credit (Form 3800) | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms`, `FED.2026.schedule_3_line_6_credits_from_other_forms` |
 | `FED.sch3.6b` | Schedule 3 line 6b: Credit for prior year minimum tax (Form 8801) | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms`, `FED.2026.schedule_3_line_6_credits_from_other_forms` |
 | `FED.sch3.6g` | Schedule 3 line 6g: Mortgage interest credit (Form 8396) | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms`, `FED.2026.schedule_3_line_6_credits_from_other_forms` |

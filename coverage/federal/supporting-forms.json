@@ -1331,15 +1331,22 @@
       "form": "f5695",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-5695",
-      "status": "passthrough",
+      "status": "partial",
       "byYear": {
-        "2024": "passthrough",
-        "2025": "passthrough",
-        "2026": "passthrough"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
       },
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "One typed \"clean energy & EV\" amount covers 5695 and 8936. No 30% computation, §25C annual caps ($1,200 general, $2,000 heat pumps, $600 windows, etc.), §25D carryforward, or product ID requirement. OBBBA ends both credits for property placed in service / expenditures after Dec 31, 2025, but the engine still accepts a 2026 credit (only a §25D carryforward should remain).",
-      "verified": null
+      "engineAnchor": "export function computeForm5695(year: TaxYear, f: Form5695Facts): Form5695Result {",
+      "gap": "Built (WP-F8, src/form5695.ts) from the costs entered: Part I lines 1-16 (solar electric, solar water heating, small wind, geothermal, battery storage of at least 3 kWh, fuel cells on the main home limited to $1,000 a kW in half-kW steps, the carryforward in and out) and Part II lines 17-32 (insulation $1,200, the most expensive door $250 and all doors $500, windows $600, central air conditioners, water heaters, furnaces and enabling property $600 each class, audits $150, the $1,200 total, heat pumps, heat pump water heaters and biomass $2,000), with the 2025 QMID rule and the 2025 line 25a enabling property test; for 2026 only the carryforward (2026 Form 5695 lines 1-4), as P.L. 119-21 ends both credits for expenditures made, or property placed in service, after December 31, 2025. The typed amounts are kept for returns without the facts, with a note. Open: joint occupants (the $1,667 a half kW fuel cell limit and the allocation; the filer enters the allocated cost), business use over 20%, condominium and cooperative shares, more than one home, the enabling property safe harbor across two years, improvements tied to construction (the filer leaves them out), and the QMIDs themselves (one check says one is missing). Part I's tax limit is taken before Schedule 3 lines 6c, 6g and 6h and before the child tax credit, where the Form 5695 worksheet subtracts them first (the order of WP-F7).",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i5695.pdf",
+        "finding": "Form 5695 and instructions 2024 and 2025 (irs-prior), Form 5695 (2026) Carryforward of Residential Energy Credit and its instructions (Aug 27, 2026): lines, caps, limit worksheets, What's New on the P.L. 119-21 end dates and the 2025 QMID rule. No example with credit figures in any year (only the joint occupancy allocation)."
+      },
+      "engineFile": "src/form5695.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form5695_solar_limited_by_tax_with_carryforward"
     },
     {
       "id": "FED.f8936.clean_vehicle",

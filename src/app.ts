@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4629,7 +4629,8 @@ class TaxApp {
     ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
     ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0 || (this.state.dependents?.form1116IncomeRows || []).length > 0
       || (this.state.dependents?.foreignTaxCarryovers || []).length > 0 || Object.values(this.state.dependents?.form1116Facts || {}).some(v => Boolean(v)));
-    ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
+    ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0
+      || Object.values(this.state.dependents?.form5695Facts || {}).some(v => Boolean(v)));
     ensure('cred-adoption', (Number(this.state.dependents?.adoptionCredit) || 0) > 0 || (this.state.dependents?.adoptionChildren || []).length > 0 || (Number(this.state.dependents?.adoptionCreditCarryforward) || 0) > 0);
     ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.otherFormsWithholding) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
 
@@ -4967,10 +4968,16 @@ class TaxApp {
         ${numBox('input-adoption-carryforward', `Adoption credit carried forward from earlier years (line ${late ? '15' : '13'})`)}
         <div class="w2-extra-hint">${f ? `Credit before the tax limit ${formatCurrency(f.nonrefundableBeforeLimit)}${late ? `, refundable (Form 1040 line 30) ${formatCurrency(f.refundableCredit)}` : ''}, nonrefundable (Schedule 3 line 6c) ${formatCurrency(f.partII[late ? '18' : '16'] || 0)}, carried forward ${formatCurrency(f.partII.carryforwardToNextYear || 0)}. Taxable employer benefits (Form 1040 line 1f) ${formatCurrency(f.taxableBenefits)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}` : 'Each child is limited to the maximum, and the credit and the benefits exclusion phase out above the income limit (Form 8839 lines 7-9 and 25-27).'}</div>`;
     } else if (entry.key === 'cred-clean-energy') {
-      const s3 = calculateTaxes(this.state).creditsCalc.schedule3;
-      inputsHtml = `${numBox('input-residential-energy-credit', 'Form 5695 Part I residential clean energy credit (Schedule 3 line 5a)')}
-        ${numBox(entry.inputIds[0], this.state.year >= 2026 ? 'Other Form 5695 credit (for 2026 all of Form 5695 is line 5a)' : 'Form 5695 Part II and Form 8936 credits (Schedule 3 lines 5b and 6f)')}
-        <div class="w2-extra-hint">Each credit is limited to the tax left after the credits before it; the child tax credit comes after these.${s3 ? ` Allowed: line 5a ${formatCurrency(s3['5a'] || 0)}, line 5b ${formatCurrency(s3['5b'] || 0)}.` : ''}</div>`;
+      // Form 5695 (WP-F8): its facts; the typed amounts stay for returns saved without them.
+      const r = calculateTaxes(this.state);
+      const s3 = r.creditsCalc.schedule3;
+      const f5695 = r.form5695;
+      const late = this.state.year >= 2026;
+      const fields5695 = late ? FORM_5695_FACT_FIELDS.filter(f => f.key === 'residentialCleanEnergyCarryforwardFromLastYear') : FORM_5695_FACT_FIELDS;
+      inputsHtml = `${!f5695 ? numBox('input-residential-energy-credit', 'Form 5695 Part I residential clean energy credit as one amount (Schedule 3 line 5a; used until Form 5695 costs are entered)') : ''}
+        ${numBox(entry.inputIds[0], late ? 'Other Form 5695 credit as one amount (not used once the carryforward is entered below)' : (f5695 ? 'Form 8936 clean vehicle credit as one amount (Schedule 3 line 6f)' : 'Form 5695 Part II and Form 8936 credits as one amount (Schedule 3 lines 5b and 6f)'))}
+        ${renderDocList('form5695facts', late ? 'Form 5695 (2026): only the carryforward from 2025 (no credit for costs paid after 2025)' : 'Form 5695 costs', [(this.state.dependents.form5695Facts ??= {})] as unknown as Record<string, unknown>[], fields5695, '', undefined, true)}
+        <div class="w2-extra-hint">Each credit is limited to the tax left after the credits before it; the child tax credit comes after these.${s3 ? ` Allowed: line 5a ${formatCurrency(s3['5a'] || 0)}, line 5b ${formatCurrency(s3['5b'] || 0)}${s3['6f'] !== undefined ? `, line 6f ${formatCurrency(s3['6f'])}` : ''}.` : ''}${f5695 ? ` Form 5695: Part I before the tax limit ${formatCurrencyExact(f5695.residentialCleanEnergyBeforeLimit)}, carried to next year ${formatCurrencyExact(f5695.carryforwardToNextYear)}${late ? '' : `; Part II before the tax limit ${formatCurrencyExact(f5695.homeImprovementBeforeLimit)}`}.${f5695.notes.map(n => ' ' + escapeHtml(n)).join('')}` : ''}</div>`;
     } else if (entry.key === 'cred-aotc' || entry.key === 'cred-llc') {
       const rows = this.state.dependents.educationStudents;
       const f = calculateTaxes(this.state).creditsCalc.form8863;
@@ -5413,6 +5420,8 @@ class TaxApp {
       id => ({ id, category: 'general' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('foreigntaxcarryover', () => (this.state.dependents.foreignTaxCarryovers ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, category: 'passive', originYear: this.state.year - 1 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form5695facts', () => [(this.state.dependents.form5695Facts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('form1116facts', () => [(this.state.dependents.form1116Facts ??= {})] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('form5329facts', () => (this.state.dependents.form5329Facts ??= []) as unknown as Record<string, unknown>[],
@@ -5657,7 +5666,7 @@ class TaxApp {
       case 'cred-aotc': this.state.dependents.educationExpensesAotc = 0; break;
       case 'cred-llc': this.state.dependents.educationExpensesLlc = 0; break;
       case 'cred-foreign-tax': this.state.dependents.foreignTaxCredit = 0; this.state.dependents.form1116IncomeRows = undefined; this.state.dependents.foreignTaxCarryovers = undefined; this.state.dependents.form1116Facts = undefined; break;
-      case 'cred-clean-energy': this.state.dependents.cleanEnergyCredit = 0; break;
+      case 'cred-clean-energy': this.state.dependents.cleanEnergyCredit = 0; this.state.dependents.residentialCleanEnergyCredit = 0; this.state.dependents.form5695Facts = undefined; break;
       case 'cred-estimated-payments': this.state.dependents.estimatedTaxPayments = 0; this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = 0; this.state.dependents.otherFormsWithholding = 0; break;
       case 'itemized-medical': if (this.state.itemizedDeductions) this.state.itemizedDeductions.medicalExpenses = 0; break;
       case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; break;

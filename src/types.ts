@@ -1261,6 +1261,45 @@ export interface ForeignTaxCarryoverRow {
   isAlternativeMinimumTax?: boolean;
 }
 
+/**
+ * Form 5695 facts (WP-F8): this year's costs and the Part I carryforward from last year. The yes/no questions of the
+ * form are kept as flags that are true only for the answer that takes the credit away, so a cost entered alone counts.
+ */
+export interface Form5695Facts {
+  solarElectricCosts?: number; // line 1
+  solarWaterHeatingCosts?: number; // line 2
+  smallWindCosts?: number; // line 3
+  geothermalHeatPumpCosts?: number; // line 4
+  batteryStorageCosts?: number; // line 5b
+  batteryStorageIsUnderThreeKilowattHours?: boolean; // line 5a "No"
+  fuelCellCosts?: number; // line 8
+  fuelCellIsNotOnMainHomeInUnitedStates?: boolean; // line 7a "No"
+  fuelCellKilowattCapacity?: number; // line 10
+  /** Part I line 12 (2026: line 1): last year's Form 5695 line 16. */
+  residentialCleanEnergyCarryforwardFromLastYear?: number;
+  improvementsAreNotOnMainHomeInUnitedStates?: boolean; // line 17a "No"
+  isNotOriginalUserOfImprovements?: boolean; // line 17b "No"
+  componentsAreNotExpectedToLastFiveYears?: boolean; // line 17c "No"
+  insulationAndAirSealingCosts?: number; // line 18a
+  mostExpensiveExteriorDoorCost?: number; // line 19a
+  otherExteriorDoorsCost?: number; // 2025 lines 19d + 19e (2024 line 19c)
+  windowsAndSkylightsCost?: number; // 2025 line 20c (2024 line 20a)
+  energyPropertyIsNotOnUnitedStatesResidence?: boolean; // line 21a "No"
+  energyPropertyWasNotOriginallyPlacedInServiceByYou?: boolean; // line 21b "No"
+  centralAirConditionerCosts?: number; // 2025 line 22c
+  gasPropaneOilWaterHeaterCosts?: number; // 2025 line 23c
+  gasPropaneOilFurnaceOrBoilerCosts?: number; // 2025 line 24c
+  enablingPropertyCosts?: number; // 2025 line 25c (2024 line 25a)
+  enablingPropertyIsNotInstalledWithEnabledPropertyThisYear?: boolean; // 2025 line 25a "No"
+  homeEnergyAuditCosts?: number; // line 26b
+  homeEnergyAuditDoesNotMeetRequirements?: boolean; // line 26a "No"
+  heatPumpCosts?: number; // 2025 lines 29a-29b
+  heatPumpWaterHeaterCosts?: number; // 2025 lines 29c-29d
+  biomassStoveOrBoilerCosts?: number; // 2025 lines 29e-29f
+  /** 2025: a QMID is missing for some door, window or energy property item, so none of those get the credit. */
+  isMissingQualifiedManufacturerIds?: boolean;
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1547,6 +1586,8 @@ export interface Dependents {
   cleanEnergyCredit?: number; // Form 5695 Part II / Form 8936 credit (Schedule 3 lines 5b, 6f); for 2026, Form 5695
   /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
   residentialCleanEnergyCredit?: number;
+  /** Form 5695 facts (WP-F8). With any cost or carryforward entered, Form 5695 is figured and the typed amounts are not used for it. */
+  form5695Facts?: Form5695Facts;
   adoptionCredit?: number; // Form 8839 Adoption Credit
   /**
    * Form 8839 Part I, one row for each eligible child (WP-F7). When present, Form 8839 Parts II and III are figured
@@ -2559,6 +2600,8 @@ export interface TaxCalculationSummary {
   form5329?: import('./form5329.js').Form5329Result[];
   /** Form 1116 and the AMT Form 1116, when the foreign tax credit is figured on the form (WP-F8). */
   form1116?: import('./form1116.js').Form1116Result;
+  /** Form 5695 lines when its facts are entered (WP-F8). */
+  form5695?: import('./form5695.js').Form5695Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];

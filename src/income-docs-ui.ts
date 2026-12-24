@@ -661,6 +661,40 @@ export const FORM_1116_FACT_FIELDS: DocListField[] = [
   { key: 'fileForm1116', label: 'File Form 1116 even under the $300 / $600 limit', kind: 'check', title: 'Without Form 1116 no carryover can be made to or from this year.' },
 ];
 
+/** Form 5695 (WP-F8): Part I and Part II costs, the carryforward, and the answers that take a credit away. */
+export const FORM_5695_FACT_FIELDS: DocListField[] = [
+  { key: 'residentialCleanEnergyCarryforwardFromLastYear', label: 'Part I carryforward from last year (last year\'s Form 5695 line 16)', kind: 'money' },
+  { key: 'solarElectricCosts', label: 'Line 1: solar electric property costs', kind: 'money' },
+  { key: 'solarWaterHeatingCosts', label: 'Line 2: solar water heating property costs', kind: 'money' },
+  { key: 'smallWindCosts', label: 'Line 3: small wind energy property costs', kind: 'money' },
+  { key: 'geothermalHeatPumpCosts', label: 'Line 4: geothermal heat pump property costs', kind: 'money' },
+  { key: 'batteryStorageCosts', label: 'Line 5b: battery storage technology costs', kind: 'money' },
+  { key: 'batteryStorageIsUnderThreeKilowattHours', label: 'Line 5a: the battery is under 3 kilowatt hours', kind: 'check' },
+  { key: 'fuelCellCosts', label: 'Line 8: fuel cell property costs (your share if you share the home; see the instructions)', kind: 'money' },
+  { key: 'fuelCellKilowattCapacity', label: 'Line 10: fuel cell capacity in kilowatts', kind: 'number' },
+  { key: 'fuelCellIsNotOnMainHomeInUnitedStates', label: 'Line 7a: the fuel cell is not on your main home in the United States', kind: 'check' },
+  { key: 'insulationAndAirSealingCosts', label: 'Line 18a: insulation and air sealing costs', kind: 'money' },
+  { key: 'mostExpensiveExteriorDoorCost', label: 'Line 19a: cost of the most expensive exterior door', kind: 'money' },
+  { key: 'otherExteriorDoorsCost', label: 'Cost of all other exterior doors', kind: 'money' },
+  { key: 'windowsAndSkylightsCost', label: 'Exterior windows and skylights', kind: 'money' },
+  { key: 'improvementsAreNotOnMainHomeInUnitedStates', label: 'Line 17a: the insulation, doors or windows are not on your main home in the United States', kind: 'check' },
+  { key: 'isNotOriginalUserOfImprovements', label: 'Line 17b: you are not the original user of them', kind: 'check' },
+  { key: 'componentsAreNotExpectedToLastFiveYears', label: 'Line 17c: they are not expected to last 5 years', kind: 'check' },
+  { key: 'centralAirConditionerCosts', label: 'Central air conditioners (with labor)', kind: 'money' },
+  { key: 'gasPropaneOilWaterHeaterCosts', label: 'Natural gas, propane or oil water heaters', kind: 'money' },
+  { key: 'gasPropaneOilFurnaceOrBoilerCosts', label: 'Natural gas, propane or oil furnaces and hot water boilers', kind: 'money' },
+  { key: 'enablingPropertyCosts', label: 'Panelboards, subpanelboards, branch circuits or feeders', kind: 'money' },
+  { key: 'enablingPropertyIsNotInstalledWithEnabledPropertyThisYear', label: '2025 line 25a: the property they enable was not installed this year', kind: 'check' },
+  { key: 'heatPumpCosts', label: 'Electric or natural gas heat pumps', kind: 'money' },
+  { key: 'heatPumpWaterHeaterCosts', label: 'Electric or natural gas heat pump water heaters', kind: 'money' },
+  { key: 'biomassStoveOrBoilerCosts', label: 'Biomass stoves and boilers', kind: 'money' },
+  { key: 'energyPropertyIsNotOnUnitedStatesResidence', label: 'Line 21a: the energy property is not on a home in the United States that you live in', kind: 'check' },
+  { key: 'energyPropertyWasNotOriginallyPlacedInServiceByYou', label: 'Line 21b: you did not first place it in service', kind: 'check' },
+  { key: 'homeEnergyAuditCosts', label: 'Line 26b: home energy audit costs', kind: 'money' },
+  { key: 'homeEnergyAuditDoesNotMeetRequirements', label: 'Line 26a: the audit was not of your main home by a qualified home energy auditor with a written report', kind: 'check' },
+  { key: 'isMissingQualifiedManufacturerIds', label: '2025: some door, window or energy property item has no qualified manufacturer identification number (QMID)', kind: 'check', title: 'From 2025 an item without its QMID gets no credit. Insulation, air sealing and audits need none.' },
+];
+
 export const FORM_8606_FACT_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
   { key: 'traditionalBasisBeforeThisYear', label: 'Line 2: total basis in traditional IRAs (line 14 of your last Form 8606)', kind: 'money' },

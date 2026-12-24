@@ -26250,6 +26250,193 @@
         "scheduleC.0.form8829.lines.44": 1025.6,
         "scheduleC.0.lines.30": 2500
       }
+    },
+    {
+      "id": "FED.2025.form5695_solar_limited_by_tax_with_carryforward",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f5695--2025.pdf",
+      "sourceNote": "2025 Form 5695 Part I and the Residential Clean Energy Credit Limit Worksheet (Instructions for Form 5695 (2025), line 14). Single, W-2 60,000: taxable income 60,000 - 15,750 = 44,250, Tax Table 5,075 (Form 1040 line 18), no other credits. Line 1 solar electric 30,000; line 6a 30,000; 6b 9,000; line 12 carryforward from 2024 500; line 13 9,500; line 14 = 5,075 - 0; line 15 5,075 (Schedule 3 line 5a); line 16 carryforward to 2026 = 9,500 - 5,075 = 4,425.",
+      "covers": [
+        "FED.f5695.residential_energy",
+        "FED.sch3.5a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form5695Facts": {
+            "solarElectricCosts": 30000,
+            "residentialCleanEnergyCarryforwardFromLastYear": 500
+          }
+        }
+      },
+      "expect": {
+        "form5695.lines.6b": 9000,
+        "form5695.lines.13": 9500,
+        "form5695.lines.14": 5075,
+        "form5695.lines.15": 5075,
+        "form5695.lines.16": 4425,
+        "creditsCalc.schedule3.5a": 5075,
+        "taxLines.line22": 0
+      }
+    },
+    {
+      "id": "FED.2024.form5695_part2_item_caps_and_heat_pump",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f5695--2024.pdf",
+      "sourceNote": "2024 Form 5695 Part II. Married filing jointly, W-2 120,000: taxable income 90,800, Tax Table 10,435. Line 18a insulation 2,000, 18b 600; 19a most expensive door 1,000, 19b 250 (cap $250); 19c other doors 1,500, 19d 450; 19e = min(500, 700) = 500; 20a windows 3,000, 20b = min(600, 900) = 600; 26b audit 600, 26c = min(150, 180) = 150; line 27 = 600 + 500 + 600 + 150 = 1,850; line 28 = min(1,850, 1,200) = 1,200; 29d heat pump 8,000, 29e = min(2,000, 2,400) = 2,000; line 30 3,200; line 31 = 10,435 (Energy Efficient Home Improvement Credit Limit Worksheet, no other credits); line 32 3,200 (Schedule 3 line 5b).",
+      "covers": [
+        "FED.f5695.residential_energy",
+        "FED.sch3.5b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form5695Facts": {
+            "insulationAndAirSealingCosts": 2000,
+            "mostExpensiveExteriorDoorCost": 1000,
+            "otherExteriorDoorsCost": 1500,
+            "windowsAndSkylightsCost": 3000,
+            "heatPumpCosts": 8000,
+            "homeEnergyAuditCosts": 600
+          }
+        }
+      },
+      "expect": {
+        "form5695.lines.19b": 250,
+        "form5695.lines.19e": 500,
+        "form5695.lines.20b": 600,
+        "form5695.lines.26c": 150,
+        "form5695.lines.27": 1850,
+        "form5695.lines.28": 1200,
+        "form5695.lines.29e": 2000,
+        "form5695.lines.30": 3200,
+        "form5695.lines.32": 3200,
+        "creditsCalc.schedule3.5b": 3200
+      }
+    },
+    {
+      "id": "FED.2025.form5695_fuel_cell_limit_and_missing_manufacturer_ids",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i5695--2025.pdf",
+      "sourceNote": "Instructions for Form 5695 (2025): line 10, capacity in half kW steps times $1,000; What's New, a QMID is required for each item of specified property placed in service in 2025 (insulation and air sealing need none). Married filing jointly, W-2 120,000: taxable income 88,500, Tax Table 10,146. Fuel cell 10,000 of 1.2 kW on the main home: line 9 3,000, line 10 = 1.0 x 1,000 = 1,000, line 11 1,000, line 13 1,000, line 15 1,000 (Schedule 3 line 5a). Insulation 1,000 (18b 300) and windows 2,000 without QMIDs (no credit): line 27 300, line 32 300 (Schedule 3 line 5b).",
+      "covers": [
+        "FED.f5695.residential_energy",
+        "FED.sch3.5a",
+        "FED.sch3.5b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form5695Facts": {
+            "insulationAndAirSealingCosts": 1000,
+            "windowsAndSkylightsCost": 2000,
+            "isMissingQualifiedManufacturerIds": true,
+            "fuelCellCosts": 10000,
+            "fuelCellKilowattCapacity": 1.2
+          }
+        }
+      },
+      "expect": {
+        "form5695.lines.9": 3000,
+        "form5695.lines.10": 1000,
+        "form5695.lines.11": 1000,
+        "form5695.lines.15": 1000,
+        "form5695.lines.20d": 0,
+        "form5695.lines.32": 300,
+        "creditsCalc.schedule3.5a": 1000,
+        "creditsCalc.schedule3.5b": 300
+      }
+    },
+    {
+      "id": "FED.2026.form5695_carryforward_only",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i5695.pdf",
+      "sourceNote": "Form 5695 (2026), Carryforward of Residential Energy Credit, and its instructions (Aug 27, 2026): no credit for expenditures made after December 31, 2025; line 1 the 2025 line 16 carryforward, line 2 the limit worksheet, line 3 to Schedule 3 line 5a. Single, W-2 90,000: taxable income 90,000 - 16,100 = 73,900, Tax Table 10,976. Carryforward 2,000; solar paid in 2026 (5,000) gets nothing; a typed clean energy amount of 700 is not used. Line 1 2,000, line 2 10,976, line 3 2,000, line 4 0.",
+      "covers": [
+        "FED.f5695.residential_energy",
+        "FED.sch3.5a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "cleanEnergyCredit": 700,
+          "form5695Facts": {
+            "solarElectricCosts": 5000,
+            "residentialCleanEnergyCarryforwardFromLastYear": 2000
+          }
+        }
+      },
+      "expect": {
+        "form5695.lines.1": 2000,
+        "form5695.lines.2": 10976,
+        "form5695.lines.3": 2000,
+        "form5695.lines.4": 0,
+        "creditsCalc.schedule3.5a": 2000,
+        "creditsCalc.schedule3.8": 2000
+      }
+    },
+    {
+      "id": "FED.2025.form5695_facts_keep_typed_amount_as_form8936",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f5695--2025.pdf",
+      "sourceNote": "A return saved with the shared typed Form 5695 Part II / Form 8936 amount (400) that then enters Form 5695 costs: insulation 1,000, line 18b 300, line 32 300 to Schedule 3 line 5b; the typed 400 stays as the Form 8936 credit on line 6f. Single, W-2 90,000, 2025: line 18 tax well above 700. Schedule 3 line 7 400, line 8 700.",
+      "covers": [
+        "FED.f5695.residential_energy",
+        "FED.sch3.5b",
+        "FED.sch3.6f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "cleanEnergyCredit": 400,
+          "form5695Facts": {
+            "insulationAndAirSealingCosts": 1000
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.5b": 300,
+        "creditsCalc.schedule3.6f": 400,
+        "creditsCalc.schedule3.7": 400,
+        "creditsCalc.schedule3.8": 700
+      }
     }
   ]
 }

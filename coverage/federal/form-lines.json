@@ -4378,12 +4378,12 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Its own typed amount now (Form 5695 Part I, as figured on the form; for 2026 the whole Form 5695 amount), placed on Credit Limit Worksheet B and limited to the tax left. Form 5695 itself (30% of costs, carryforward, its credit limit worksheet) is not computed (WP-F8).",
+      "engineAnchor": "schedule3['5a'] = takeCredit(form5695.residentialCleanEnergyCredit);",
+      "gap": "Form 5695 Part I line 15 (2026: line 3) when its costs or carryforward are entered (src/form5695.ts), otherwise the typed amount with a note. Placed on Credit Limit Worksheet B and limited to the tax left after Credit Limit Worksheet A's credits; the Form 5695 limit worksheet also subtracts lines 6c, 6g, 6h and the child tax credit (as Worksheet B line 14) first, which the engine takes after line 5a (the order of WP-F7, kept).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 5a: \"Residential clean energy credit (Form 5695, line 15)\"."
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-prior/i5695--2025.pdf",
+        "finding": "Residential Clean Energy Credit Limit Worksheet (2024, 2025 line 14; 2026 line 2): line 2 adds Schedule 3 lines 6l, 1, 2, 6d, 3, 4, Form 5695 line 32, 6m, 6f, Form 1040 line 19 (or Schedule 8812 Credit Limit Worksheet B line 14), 6g, 6c and 6h."
       }
     },
     {
@@ -4393,15 +4393,15 @@
       "form": "sch3",
       "line": "5b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "The typed Form 5695 Part II / Form 8936 amount (lines 5b and 6f together) through 2025, limited to the tax left after lines 1-4 and 6d; no Form 5695 Part II computation or per-item caps ($1,200 / $2,000) (WP-F8). For 2026 the amount is treated as Form 5695 (line 5a), since 2026 Worksheet A no longer includes line 5b.",
+      "engineAnchor": "schedule3['5b'] = takeCredit(form5695.homeImprovementCredit);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 5b: \"Energy efficient home improvement credit (Form 5695, line 32)\"."
-      }
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-prior/i5695--2025.pdf",
+        "finding": "Energy Efficient Home Improvement Credit Limit Worksheet, line 31 (2024, 2025): Form 1040 line 18 less Schedule 3 lines 6l, 1, 2, 6d, 3 and 4."
+      },
+      "notes": "Form 5695 Part II line 32 when its costs are entered (src/form5695.ts), limited by the line 31 worksheet (tax left after Schedule 3 lines 1-4 and 6d; line 6l has no input). A return saved with the typed Form 5695 Part II / Form 8936 amount and no costs still puts that amount here, with a note. For 2026 the line is 0: P.L. 119-21 ends the credit for property placed in service after 2025."
     },
     {
       "id": "FED.sch3.6a",
@@ -4499,7 +4499,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Shares the typed Form 5695 Part II / Form 8936 amount with line 5b (limited in form order); no MSRP, income or vehicle rules (WP-F8). OBBBA ends the credit for vehicles acquired after September 30, 2025.",
+      "gap": "With Form 5695 costs entered (WP-F8), the typed Form 5695 Part II / Form 8936 amount of a saved return becomes this line, after line 5b; without them it is still inside line 5b. No MSRP, income or vehicle rules until Form 8936 (WP-F8). OBBBA ends the credit for vehicles acquired after September 30, 2025.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
@@ -4657,8 +4657,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + schedule3[k], 0));",
-      "gap": "Adds 6a-6d, 6g-6k and 6z. Open: 6f and 6m are inside the shared typed clean energy amount on line 5b until Form 8936 (WP-F8); 6l (Form 8978) waits on the owner's rare-forms decision.",
+      "engineAnchor": "schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + (schedule3[k] || 0), 0));",
+      "gap": "Adds 6a-6d, 6f (when it is kept apart from line 5b), 6g-6k and 6z. Open: 6m and, for returns without Form 5695 costs, 6f are inside the shared typed clean energy amount on line 5b until Form 8936 (WP-F8); 6l (Form 8978) waits on the owner's rare-forms decision.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

@@ -18,6 +18,7 @@ import { computeArcherMsaDeduction, computeForm8853PartII } from './form8853.js'
 import { computeScheduleSEPerson } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm5329 } from './form5329.js';
+import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts } from './form5695.js';
 import { computeForm1116, computeAmtForm1116 } from './form1116.js';
 import { computeForm8606 } from './form8606.js';
 import { computeForm8962 } from './form8962.js';
@@ -3272,6 +3273,7 @@ function computeReturn(state, opts) {
     // instructions). The child tax credit and credit for other dependents (line 19) take what is left. Forms 5695, 8839,
     // 1116 and Schedule R themselves are typed amounts (WP-F8).
     let taxLeft = form1040Line18;
+    const form5695Notes = [];
     const takeCredit = (amount) => { const t = r2(Math.min(Math.max(0, amount), taxLeft)); taxLeft = r2(taxLeft - t); return t; };
     const schedule3 = {};
     schedule3['1'] = takeCredit(foreignTaxCreditRaw);
@@ -3279,9 +3281,37 @@ function computeReturn(state, opts) {
     schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);
     schedule3['3'] = takeCredit(educationCreditNonRefundableRaw);
     schedule3['4'] = takeCredit(saversCreditRaw);
-    const residentialCleanEnergyRaw = Math.max(0, Number(state.dependents?.residentialCleanEnergyCredit) || 0) + (year >= 2026 ? cleanEnergyCreditRaw : 0);
-    schedule3['5b'] = takeCredit(year >= 2026 ? 0 : cleanEnergyCreditRaw);
-    schedule3['5a'] = takeCredit(residentialCleanEnergyRaw);
+    // Form 5695 (src/form5695.ts) when its facts are entered: Part II line 31 is the tax left after lines 1-4 and 6d, and
+    // Part I line 14 (2026: line 2) the tax left after lines 5b, 6f and the rest of Credit Limit Worksheet A. The typed
+    // amounts of a return saved before WP-F8 are used otherwise, with a note.
+    const typedResidentialCleanEnergy = Math.max(0, Number(state.dependents?.residentialCleanEnergyCredit) || 0);
+    const form5695Facts = state.dependents?.form5695Facts;
+    const form5695 = form5695Facts && hasForm5695Facts(form5695Facts) ? computeForm5695(year, form5695Facts) : undefined;
+    if (form5695) {
+        finishForm5695Part2(form5695, taxLeft);
+        schedule3['5b'] = takeCredit(form5695.homeImprovementCredit);
+        // Through 2025 the typed amount was Form 5695 Part II and Form 8936 together; Part II is now figured, so the typed
+        // amount is kept as the Form 8936 part (line 6f). For 2026 it was Form 5695 only and is not used.
+        schedule3['6f'] = takeCredit(year <= 2025 ? cleanEnergyCreditRaw : 0);
+        finishForm5695Part1(form5695, taxLeft);
+        schedule3['5a'] = takeCredit(form5695.residentialCleanEnergyCredit);
+        if (typedResidentialCleanEnergy > 0)
+            form5695Notes.push(`Form 5695: the residential clean energy credit typed earlier (${formatCurrency(typedResidentialCleanEnergy)}) is not used; Form 5695 is figured from the costs entered.`);
+        if (cleanEnergyCreditRaw > 0)
+            form5695Notes.push(year <= 2025
+                ? `Schedule 3: the clean energy amount typed earlier (${formatCurrency(cleanEnergyCreditRaw)}) is now taken as the Form 8936 clean vehicle credit on line 6f, since Form 5695 Part II is figured from the costs entered.`
+                : `Form 5695: the amount typed earlier (${formatCurrency(cleanEnergyCreditRaw)}) is not used; Form 5695 is figured from the carryforward entered.`);
+        form5695Notes.push(...form5695.notes);
+    }
+    else {
+        const residentialCleanEnergyRaw = typedResidentialCleanEnergy + (year >= 2026 ? cleanEnergyCreditRaw : 0);
+        schedule3['5b'] = takeCredit(year >= 2026 ? 0 : cleanEnergyCreditRaw);
+        schedule3['5a'] = takeCredit(residentialCleanEnergyRaw);
+        if (residentialCleanEnergyRaw > 0)
+            form5695Notes.push('Form 5695: the residential clean energy credit (Schedule 3 line 5a) is the amount typed, not figured; enter the costs or the carryforward to figure Form 5695.');
+        if (year <= 2025 && cleanEnergyCreditRaw > 0)
+            form5695Notes.push('Schedule 3 line 5b: the Form 5695 Part II and Form 8936 credit is the amount typed, not figured; enter the Form 5695 costs to figure Part II.');
+    }
     const adoptionCreditLimit = taxLeft;
     schedule3['6c'] = takeCredit(adoptionCreditRaw);
     if (form8839) {
@@ -3298,7 +3328,7 @@ function computeReturn(state, opts) {
     schedule3['6g'] = takeCredit(scheduleThreeAmount('mortgageInterestCreditForm8396'));
     schedule3['6h'] = takeCredit(scheduleThreeAmount('districtOfColumbiaHomebuyerCreditForm8859'));
     const creditLimitWorksheetB = r2(schedule3['5a'] + schedule3['6c'] + schedule3['6g'] + schedule3['6h']);
-    const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + schedule3['6d']);
+    const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + (schedule3['6f'] || 0) + schedule3['6d']);
     schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);
     const schedule8812 = computeSchedule8812({
         ctcPerChild: rules.childTaxCreditPerChild,
@@ -3335,7 +3365,7 @@ function computeReturn(state, opts) {
     schedule3['6k'] = takeCredit(scheduleThreeAmount('taxCreditBondsCreditForm8912'));
     schedule3['6z'] = takeCredit(year <= 2024 ? scheduleThreeAmount('otherNonrefundableCredits') : 0);
     // Line 7 adds lines 6a-6z (6f and 6m are inside the shared typed clean energy amount on line 5b until WP-F8).
-    schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + schedule3[k], 0));
+    schedule3['7'] = r2(['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6z'].reduce((t, k) => t + (schedule3[k] || 0), 0));
     schedule3['8'] = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5a'] + schedule3['5b'] + schedule3['7']);
     const childCreditAllowed = schedule8812.childTaxCredit;
     const otherDependentsCredit = schedule8812.otherDependentsCredit;
@@ -3374,7 +3404,7 @@ function computeReturn(state, opts) {
         saversCredit: saversCreditRaw,
         form8880,
         foreignTaxCredit: foreignTaxCreditRaw,
-        cleanEnergyCredit: r2(schedule3['5a'] + schedule3['5b']),
+        cleanEnergyCredit: r2(schedule3['5a'] + schedule3['5b'] + (schedule3['6f'] || 0)),
         schedule3,
         adoptionCreditRefundable,
         schedule8812,
@@ -3666,7 +3696,7 @@ function computeReturn(state, opts) {
     const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
     const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
     const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
-    const form1040Notes = [...form8962TypedNotes, ...foreignTaxCreditNotes];
+    const form1040Notes = [...form8962TypedNotes, ...foreignTaxCreditNotes, ...form5695Notes];
     form5329.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse, Form 5329: ' : 'Taxpayer, Form 5329: ') : 'Form 5329: ') + n)));
     form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
     if (overpaymentLine36Typed > overpaymentLine36) {
@@ -3781,6 +3811,7 @@ function computeReturn(state, opts) {
         form8606: form8606.length > 0 ? form8606 : undefined,
         form5329: form5329.some(f => f.total > 0 || f.notes.length > 0) ? form5329 : undefined,
         form1116,
+        form5695,
         amtForm1116,
         rentalProperties: rentalPropertyResults,
         form8582,
