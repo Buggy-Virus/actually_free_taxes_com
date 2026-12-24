@@ -27726,7 +27726,7 @@
       "rounding": "cent",
       "kind": "worked_example",
       "source": "https://www.irs.gov/pub/irs-prior/p926--2024.pdf",
-      "sourceNote": "Pub. 926 (2024), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (168,600 wage base, ,700 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "sourceNote": "Pub. 926 (2024), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (168,600 wage base, $2,700 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
       "covers": [
         "FED.schH.household_employment",
         "FED.sch2.9"
@@ -27768,7 +27768,7 @@
       "rounding": "cent",
       "kind": "worked_example",
       "source": "https://www.irs.gov/pub/irs-prior/p926--2025.pdf",
-      "sourceNote": "Pub. 926 (2025), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (176,100 wage base, ,800 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "sourceNote": "Pub. 926 (2025), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (176,100 wage base, $2,800 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
       "covers": [
         "FED.schH.household_employment",
         "FED.sch2.9"
@@ -27810,7 +27810,7 @@
       "rounding": "cent",
       "kind": "worked_example",
       "source": "https://www.irs.gov/pub/irs-prior/p926--2026.pdf",
-      "sourceNote": "Pub. 926 (2026), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (184,500 wage base, ,000 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "sourceNote": "Pub. 926 (2026), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (184,500 wage base, $3,000 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
       "covers": [
         "FED.schH.household_employment",
         "FED.sch2.9"
@@ -28021,6 +28021,482 @@
       },
       "expect": {
         "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_jesse_disabled_single",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule R, Examples, Example 1 (read 2026-12-24): Jesse, 58, single, retired on permanent and total disability; nontaxable social security $700, taxable interest $100, taxable disability pension $15,000, AGI $15,100. Box 2: line 10 $5,000, line 11 $15,000, line 12 $5,000, line 13c $700, line 17 ($15,100 - $7,500) / 2 = $3,800, line 18 $4,500, line 19 $500, line 20 $75, line 21 (Credit Limit Worksheet) $51, line 22 $51. The pension is entered as Form 1040 line 1h (disability pension) and the benefits as an SSA-1099; none of them is taxable. Line 21: standard deduction $14,600 leaves taxable income $500, tax from the table $51.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 15000
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 700
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 15000
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 2,
+        "scheduleR.lines.12": 5000,
+        "scheduleR.lines.13c": 700,
+        "scheduleR.lines.17": 3800,
+        "scheduleR.lines.18": 4500,
+        "scheduleR.lines.19": 500,
+        "scheduleR.lines.20": 75,
+        "scheduleR.lines.21": 51,
+        "creditsCalc.schedule3.6d": 51
+      }
+    },
+    {
+      "id": "FED.2025.schedule_r_jesse_disabled_single",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "dollar",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule R, Examples, Example 1 (read 2026-12-24): Jesse, 58, single, retired on permanent and total disability; nontaxable social security $700, interest $100, taxable disability pension $15,900, AGI $16,000. Box 2: line 12 $5,000, line 13c $700, line 17 ($16,000 - $7,500) / 2 = $4,250, line 18 $4,950, line 19 $50, line 20 $8 (15% of $50 = $7.50, rounded to whole dollars), line 21 $26, line 22 $8. The engine keeps cents ($7.50), so this case compares whole dollars. A typed credit of $999 is also entered and is ignored, with a note.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1967-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 15900
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 700
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 15900
+          },
+          "elderlyDisabledCredit": 999
+        }
+      },
+      "expect": {
+        "scheduleR.box": 2,
+        "scheduleR.lines.17": 4250,
+        "scheduleR.lines.18": 4950,
+        "scheduleR.lines.19": 50,
+        "scheduleR.lines.20": 8,
+        "scheduleR.lines.21": 26,
+        "creditsCalc.schedule3.6d": 8
+      }
+    },
+    {
+      "id": "FED.2026.schedule_r_jesse_disabled_single",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
+      "sourceNote": "2026 Instructions for Schedule R (final, irs-pdf), Examples, Example 1 (read 2026-12-24): Jesse, 58, single, retired on permanent and total disability; nontaxable social security $500, interest $100, taxable disability pension $16,170, AGI $16,270. Box 2: line 12 $5,000, line 13c $500, line 17 ($16,270 - $7,500) / 2 = $4,385, line 18 $4,885, line 19 $115, line 20 $17 (15% = $17.25), line 21 $16, line 22 $16 (the tax limit). Line 21: standard deduction $16,100 leaves $170, tax from the table $16.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1968-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 16170
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 500
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 16170
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 2,
+        "scheduleR.lines.17": 4385,
+        "scheduleR.lines.18": 4885,
+        "scheduleR.lines.19": 115,
+        "scheduleR.lines.20": 17.25,
+        "scheduleR.lines.21": 16,
+        "creditsCalc.schedule3.6d": 16
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_riley_parker_both_disabled_no_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule R, Examples, Example 2 (read 2026-12-24): Riley (53) and Parker (49), married filing jointly, both retired on permanent and total disability. Riley: nontaxable social security $2,000, taxable disability pension $6,400; Parker: wages $21,250 and taxable disability pension $1,700; AGI $29,350. Box 5: line 10 $7,500, line 11 $8,100, line 12 $7,500, line 13c $2,000, line 17 ($29,350 - $10,000) / 2 = $9,675, line 18 $11,675, line 19 -$4,175: no credit. (The 2025 and 2026 versions of this example, AGI $40,000 with $2,000 of benefits, are not used: with that AGI part of the benefits is taxable, so AGI would be $41,000 and line 13a $1,000.)",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1971-04-01",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-04-01",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 21250,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 6400
+            },
+            {
+              "id": 2,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 1700,
+              "owner": "spouse"
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 2000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 6400,
+            "spouseRetiredOnPermanentAndTotalDisability": true,
+            "spouseTaxableDisabilityIncome": 1700
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 5,
+        "scheduleR.lines.11": 8100,
+        "scheduleR.lines.12": 7500,
+        "scheduleR.lines.13c": 2000,
+        "scheduleR.lines.17": 9675,
+        "scheduleR.lines.18": 11675,
+        "scheduleR.lines.19": -4175,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_box1_single_65",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Schedule R (read 2026-12-24): single, born 1955-03-01 (69 at year end), taxable interest $17,000 = AGI, no social security. Box 1: line 10 $5,000, line 12 $5,000, line 13c 0, line 15 $7,500, line 16 $9,500, line 17 $4,750, line 18 $4,750, line 19 $250, line 20 $37.50. Line 21: standard deduction $14,600 + $1,950 = $16,550 leaves $450, tax from the table $46. Line 22 $37.50.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 17000
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "figureCredit": true
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 1,
+        "scheduleR.lines.17": 4750,
+        "scheduleR.lines.19": 250,
+        "scheduleR.lines.20": 37.5,
+        "scheduleR.lines.21": 46,
+        "creditsCalc.schedule3.6d": 37.5
+      }
+    },
+    {
+      "id": "FED.2025.schedule_r_box6_line11_and_tax_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule R, Line 11, Example 1 (read 2026-12-24): you are 63 and retired on permanent and total disability with $4,000 of taxable disability income; your spouse is 67; joint return. Box 6: line 10 $7,500, line 11 $9,000 ($5,000 + $4,000), line 12 $7,500. Added for the rest of the form: interest $6,000 (AGI $10,000) and $1,000 of nontaxable veterans' pension (line 13b). Line 13c $1,000, line 16 0, line 18 $1,000, line 19 $6,500, line 20 $975; the standard deduction leaves no tax, so line 21 and the credit are 0.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1962-05-01",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1958-05-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 6000,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 4000
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 4000,
+            "nontaxableVeteransAndOtherPensions": 1000
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 6,
+        "scheduleR.lines.11": 9000,
+        "scheduleR.lines.12": 7500,
+        "scheduleR.lines.13b": 1000,
+        "scheduleR.lines.18": 1000,
+        "scheduleR.lines.19": 6500,
+        "scheduleR.lines.20": 975,
+        "scheduleR.lines.21": 0,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2026.schedule_r_mandatory_retirement_age",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
+      "sourceNote": "2026 Instructions for Schedule R, Qualified Individual (read 2026-12-24): under 65 and retired on permanent and total disability qualifies only if on January 1 you had not reached mandatory retirement age. Jesse's 2026 figures with that age already reached: not a qualified individual, no box, no credit.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1968-06-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 100,
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "disability_pension",
+              "amount": 16170
+            }
+          ],
+          "sources": [
+            {
+              "id": 0,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 500
+            }
+          ]
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "taxpayerRetiredOnPermanentAndTotalDisability": true,
+            "taxpayerTaxableDisabilityIncome": 16170,
+            "taxpayerReachedMandatoryRetirementAgeBeforeYear": true
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.credit": 0,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_married_separate_living_together",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule R, Married Persons (read 2026-12-24): filing separately, you can take the credit only if you lived apart from your spouse for all of the year. Born 1955, interest $10,000, living with the spouse: no box, no credit.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 10000
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "figureCredit": true
+          }
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6d": 0,
+        "scheduleR.credit": 0
+      }
+    },
+    {
+      "id": "FED.2024.schedule_r_box8_married_separate_apart",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2024.pdf",
+      "sourceNote": "2024 Schedule R (read 2026-12-24): married filing separately, lived apart all year, born 1955, interest $15,000 = AGI. Box 8: line 10 $3,750, line 15 $5,000, line 16 $10,000, line 17 $5,000, line 18 $5,000, line 19 -$1,250: no credit.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "livedApartFromSpouseAllYear": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "idType": "ssn"
+        },
+        "otherIncome": {
+          "interest": 15000
+        },
+        "dependents": {
+          "scheduleRFacts": {
+            "figureCredit": true
+          }
+        }
+      },
+      "expect": {
+        "scheduleR.box": 8,
+        "scheduleR.lines.12": 3750,
+        "scheduleR.lines.15": 5000,
+        "scheduleR.lines.18": 5000,
+        "scheduleR.lines.19": -1250,
+        "creditsCalc.schedule3.6d": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_r_typed_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sr--2025.pdf",
+      "sourceNote": "A return saved before Schedule R was figured: only the typed credit ($200), no Schedule R facts. Wages $30,000, single; the tax is above $200, so Schedule 3 line 6d stays $200, with a note that it was typed.",
+      "covers": [
+        "FED.schR.credit",
+        "FED.sch3.6d"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "elderlyDisabledCredit": 200
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.6d": 200
       }
     }
   ]

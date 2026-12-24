@@ -4476,12 +4476,14 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);",
-      "gap": "Typed credit, limited to Form 1040 line 18 less Schedule 3 lines 1 and 2 and taken before the education and saver's credits; no Schedule R computation (initial amount, nontaxable pension and AGI reductions) (WP-F8).",
+      "gap": "Schedule R line 22 (src/schedule-r.ts) when the Schedule R facts row holds anything; otherwise the typed credit, with a note. Either way it is limited to Form 1040 line 18 less Schedule 3 lines 1 and 2 and taken before the education and saver's credits. Open: what FED.schR.credit lists.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
         "finding": "2025 Schedule 3 (form read) shows line 6d: \"Credit for the elderly or disabled (Schedule R)\"."
-      }
+      },
+      "testAnchor": "FED.2026.schedule_r_jesse_disabled_single",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.6e",
@@ -4694,7 +4696,7 @@
       },
       "testAnchor": "FED.2025.schedule_3_lines_6h_6i_6j",
       "testFile": "coverage/cases/federal.json",
-      "notes": "creditsCalc.schedule3 holds each line as allowed in that order. Line 1 is figured on Form 1116 (FED.f1116.ftc) since WP-F8 (a typed amount is still used when no Form 1116 facts are entered). The amounts for lines 5a/5b/6f (Forms 5695, 8936), 6c (Form 8839) and 6d (Schedule R) are typed as figured on those forms (their own entries, WP-F8); carryforwards to next year are those forms' output."
+      "notes": "creditsCalc.schedule3 holds each line as allowed in that order. Line 1 is figured on Form 1116 (FED.f1116.ftc) since WP-F8 (a typed amount is still used when no Form 1116 facts are entered). Lines 5a/5b (Form 5695), 6f/6m (Form 8936), 6c (Form 8839) and 6d (Schedule R) are figured on those forms when their facts are entered, and a typed amount is used otherwise (their own entries, WP-F8); carryforwards to next year are those forms' output."
     },
     {
       "id": "FED.sch3.9",

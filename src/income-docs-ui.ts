@@ -770,6 +770,20 @@ export const SCHEDULE_H_FACT_FIELDS: DocListField[] = [
   { key: 'contributionsPaidAfterDueDate', label: 'Worksheet 1 line 4: contributions paid after the due date', kind: 'money' },
 ];
 
+/** Schedule R facts for the return (WP-F8). Ages come from the dates of birth. */
+export const SCHEDULE_R_FACT_FIELDS: DocListField[] = [
+  { key: 'figureCredit', label: 'Figure Schedule R here (ages from the dates of birth on the return)', kind: 'check' },
+  { key: 'taxpayerRetiredOnPermanentAndTotalDisability', label: 'You: under 65 and retired on permanent and total disability', kind: 'check' },
+  { key: 'taxpayerReachedMandatoryRetirementAgeBeforeYear', label: 'You: reached your employer\'s mandatory retirement age before January 1', kind: 'check' },
+  { key: 'taxpayerTaxableDisabilityIncome', label: 'Line 11: your taxable disability income on this return', kind: 'money' },
+  { key: 'spouseRetiredOnPermanentAndTotalDisability', label: 'Spouse (joint return): under 65 and retired on permanent and total disability', kind: 'check' },
+  { key: 'spouseReachedMandatoryRetirementAgeBeforeYear', label: 'Spouse: reached the employer\'s mandatory retirement age before January 1', kind: 'check' },
+  { key: 'spouseTaxableDisabilityIncome', label: 'Line 11: your spouse\'s taxable disability income on this return', kind: 'money' },
+  { key: 'workersCompensationTreatedAsSocialSecurity', label: 'Line 13a: workers\' compensation that reduced social security benefits', kind: 'money' },
+  { key: 'otherNontaxableSocialSecurity', label: 'Line 13a: nontaxable social security or tier 1 railroad benefits not entered as SSA-1099 / RRB-1099', kind: 'money' },
+  { key: 'nontaxableVeteransAndOtherPensions', label: 'Line 13b: nontaxable veterans\' pensions and other pensions or disability benefits excluded by other federal law', kind: 'money' },
+];
+
 /** Form 8814 rows: one child whose interest and dividends the parents report (WP-F8). */
 export const FORM_8814_CHILD_FIELDS: DocListField[] = [
   { key: 'childName', label: 'Child\'s name', kind: 'text' },

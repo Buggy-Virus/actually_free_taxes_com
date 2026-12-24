@@ -23,6 +23,7 @@ import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm89
 import { computeForm2210, hasForm2210Facts } from './form2210.js';
 import { computeForm8814 } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts } from './schedule-h.js';
+import { computeScheduleR, hasScheduleRFacts } from './schedule-r.js';
 import { computeForm8615, hasForm8615ParentFacts, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116 } from './form1116.js';
 import { computeForm8606 } from './form8606.js';
@@ -3271,9 +3272,43 @@ function computeReturn(state, opts) {
     // meets the conditions), and the Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 lines 1, 2 and 6d (the
     // foreign tax, child care and elderly or disabled credits come first). Who cannot claim: married filing separately,
     // claimed as a dependent on another return, a nonresident alien without the election; 2026: a valid SSN.
-    // Schedule R (Schedule 3 line 6d) is a typed amount; it comes after the foreign tax and child care credits and before
-    // the education credit (Form 8863's worksheet subtracts lines 1, 2 and 6d), so it is limited to the tax left then.
-    const elderlyDisabledCreditRaw = r2(Math.min(Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0), Math.max(0, form1040Line18 - foreignTaxCreditRaw - childCareCreditRaw)));
+    // Schedule R (src/schedule-r.ts, Schedule 3 line 6d) comes after the foreign tax and child care credits and before
+    // the education credit (Form 8863's worksheet subtracts lines 1, 2 and 6d); its Credit Limit Worksheet is line 18
+    // less Schedule 3 lines 1, 2 and 6l (no input for 6l). It is figured when the Schedule R row holds anything; a saved
+    // return with only the typed amount keeps it, limited the same way, with a note.
+    const elderlyDisabledCreditTyped = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
+    const scheduleRTaxLimit = Math.max(0, r2(form1040Line18 - foreignTaxCreditRaw - childCareCreditRaw));
+    const scheduleRFacts = state.dependents?.scheduleRFacts;
+    const scheduleRNotes = [];
+    let scheduleR;
+    if (hasScheduleRFacts(scheduleRFacts)) {
+        const nonresidentWithoutElection = (p) => !!p.nonresidentAlienPartOfYear && !(isJointReturn && hh.residentElection);
+        const person = (p, retired, mandatory, income) => ({
+            age65OrOlder: reached65(p, year),
+            retiredOnPermanentAndTotalDisability: !!retired,
+            reachedMandatoryRetirementAgeBeforeYear: !!mandatory,
+            taxableDisabilityIncome: Math.max(0, Number(income) || 0),
+            nonresidentAlienWithoutElection: nonresidentWithoutElection(p),
+        });
+        const f = scheduleRFacts;
+        scheduleR = computeScheduleR({
+            filingStatus: effectiveStatus,
+            livedApartFromSpouseAllYear: !!hh.livedApartFromSpouseAllYear,
+            taxpayer: person(tpInfo, f.taxpayerRetiredOnPermanentAndTotalDisability, f.taxpayerReachedMandatoryRetirementAgeBeforeYear, f.taxpayerTaxableDisabilityIncome),
+            spouse: isJointReturn ? person(spInfo, f.spouseRetiredOnPermanentAndTotalDisability, f.spouseReachedMandatoryRetirementAgeBeforeYear, f.spouseTaxableDisabilityIncome) : null,
+            nontaxableSocialSecurity: Math.max(0, r2(ssaGrossTotal - taxableSocialSecurity)),
+            facts: f,
+            adjustedGrossIncome: agi,
+            taxLiabilityLimit: scheduleRTaxLimit,
+        });
+        scheduleRNotes.push(...scheduleR.notes);
+        if (elderlyDisabledCreditTyped > 0)
+            scheduleRNotes.push(`Schedule 3 line 6d: the typed credit for the elderly or the disabled (${formatCurrencyExact(elderlyDisabledCreditTyped)}) is ignored; Schedule R line 22 from the facts entered is ${formatCurrencyExact(scheduleR.credit)}.`);
+    }
+    else if (elderlyDisabledCreditTyped > 0) {
+        scheduleRNotes.push(`Schedule 3 line 6d: the credit for the elderly or the disabled (${formatCurrencyExact(elderlyDisabledCreditTyped)}) is typed as figured on a Schedule R elsewhere; enter the Schedule R facts to figure it here.`);
+    }
+    const elderlyDisabledCreditRaw = scheduleR ? scheduleR.credit : r2(Math.min(elderlyDisabledCreditTyped, scheduleRTaxLimit));
     const claimedBy = (p) => (p.claimedAsDependent ?? p.canBeClaimedAsDependent) === true;
     const eduBlocked = effectiveStatus === 'married_separate' ? 'Married filing separately: no education credit.'
         : (claimedBy(tpInfo) || (isJointReturn && claimedBy(spInfo))) ? 'Claimed as a dependent on another person\'s return: no education credit.'
@@ -3891,6 +3926,7 @@ function computeReturn(state, opts) {
     // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
     form1040Notes.push(...form2210Notes);
     form1040Notes.push(...scheduleHNotes);
+    form1040Notes.push(...scheduleRNotes);
     form1040Notes.push(...form8615Notes);
     if (form8814) {
         form1040Notes.push(...form8814.notes);
@@ -3998,6 +4034,7 @@ function computeReturn(state, opts) {
         form8615,
         form8814,
         scheduleH,
+        scheduleR,
         amtForm1116,
         rentalProperties: rentalPropertyResults,
         form8582,
@@ -4846,7 +4883,7 @@ export function buildCalculationBlocks(state, summary) {
         (Number(state.dependents?.foreignTaxCredit) || 0) > 0 ||
         (Number(state.dependents?.cleanEnergyCredit) || 0) > 0 ||
         (Number(state.dependents?.adoptionCredit) || 0) > 0 || (state.dependents?.adoptionChildren || []).length > 0 ||
-        (Number(state.dependents?.elderlyDisabledCredit) || 0) > 0 ||
+        (Number(state.dependents?.elderlyDisabledCredit) || 0) > 0 || !!summary.scheduleR ||
         (Number(state.dependents?.premiumTaxCredit) || 0) > 0 ||
         summary.creditsCalc.totalNonRefundableCredits > 0 ||
         summary.creditsCalc.totalRefundableCredits > 0;
@@ -5563,7 +5600,7 @@ export function buildCalculationBlocks(state, summary) {
         const adoption = summary.form8839 ? summary.form8839.nonrefundableBeforeLimit
             : Math.round((Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0)) - adoptionRefundable) * 100) / 100;
         const adoptionTotal = Math.round((adoption + adoptionRefundable) * 100) / 100;
-        const elderly = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
+        const elderly = summary.scheduleR ? summary.scheduleR.credit : Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
         const ptc = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
         const vars = {
             nonref_credits: makeVar('nonref_credits', 'Nonrefundable Credits', cr.totalNonRefundableCredits, [

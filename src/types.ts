@@ -1439,6 +1439,31 @@ export interface HouseholdEmployee {
   federalIncomeTaxWithheld?: number;
 }
 
+/**
+ * Schedule R facts (WP-F8). Ages come from the dates of birth. When any field is entered the credit is figured from
+ * these and the return, and the typed `elderlyDisabledCredit` is ignored.
+ */
+export interface ScheduleRFacts {
+  /** Figure Schedule R here: needed only when none of the other facts applies (someone 65 or older). */
+  figureCredit?: boolean;
+  /** Under 65 and retired on permanent and total disability (permanently and totally disabled when you retired). */
+  taxpayerRetiredOnPermanentAndTotalDisability?: boolean;
+  spouseRetiredOnPermanentAndTotalDisability?: boolean;
+  /** Reached the employer's mandatory retirement age before January 1 of the year (then not a qualified individual). */
+  taxpayerReachedMandatoryRetirementAgeBeforeYear?: boolean;
+  spouseReachedMandatoryRetirementAgeBeforeYear?: boolean;
+  /** Line 11: taxable disability income reported on the return (wages or pension paid in place of wages). */
+  taxpayerTaxableDisabilityIncome?: number;
+  spouseTaxableDisabilityIncome?: number;
+  /** Line 13a: workers' compensation that reduced social security or equivalent railroad retirement benefits. */
+  workersCompensationTreatedAsSocialSecurity?: number;
+  /** Line 13a: nontaxable social security or tier 1 railroad retirement benefits not entered as SSA-1099 / RRB-1099 rows. */
+  otherNontaxableSocialSecurity?: number;
+  /** Line 13b: nontaxable veterans' pensions (not military disability pensions) and other pensions, annuities or
+   * disability benefits excluded from income under a law other than the Internal Revenue Code. */
+  nontaxableVeteransAndOtherPensions?: number;
+}
+
 /** Schedule H answers for the return (WP-F8). */
 export interface ScheduleHFacts {
   /** Line C / line 9: $1,000 or more of cash wages in any calendar quarter of this year or last (not counting the spouse, a child under 21 or a parent). */
@@ -1768,7 +1793,9 @@ export interface Dependents {
   marketplaceStatements?: MarketplaceStatement[];
   /** Form 8962 facts that are not on Form 1095-A (WP-F8). */
   premiumTaxCreditFacts?: PremiumTaxCreditFacts;
-  elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
+  elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled (typed; replaced by scheduleRFacts when entered)
+  /** Schedule R facts (WP-F8). */
+  scheduleRFacts?: ScheduleRFacts;
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes (typed; replaced by the employees below when entered)
   /** Schedule H employees and answers (WP-F8). */
   householdEmployees?: HouseholdEmployee[];
@@ -2784,6 +2811,7 @@ export interface TaxCalculationSummary {
   form2210?: import('./form2210.js').Form2210Result;
   /** Schedule H when household employees are entered (WP-F8). */
   scheduleH?: import('./schedule-h.js').ScheduleHResult;
+  scheduleR?: import('./schedule-r.js').ScheduleRResult;
   /** Form 8814 when children are entered (WP-F8). */
   form8814?: import('./form8814.js').Form8814Result;
   /** Form 8615 when the child's return has the parent's facts (WP-F8). */

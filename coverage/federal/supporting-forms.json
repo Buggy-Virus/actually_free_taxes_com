@@ -1016,10 +1016,17 @@
       "form": "schR",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-r-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);",
-      "gap": "User types the credit. No age 65 / permanent-disability test, initial amount ($5,000/$7,500/$3,750), reduction for nontaxable Social Security and pensions, or AGI reduction (half of AGI over $7,500/$10,000/$5,000). Limited only by total regular tax.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeScheduleR(i: ScheduleRInput): ScheduleRResult {",
+      "gap": "Built (WP-F8, src/schedule-r.ts) for 2024-2026 from the Schedule R facts row (Elderly or Disabled Credit panel) and the return: the qualified individual tests (65 or older at year end or at death from the dates of birth; under 65 retired on permanent and total disability, not at mandatory retirement age on January 1, with taxable disability income; married filing separately only when apart all year; a nonresident alien only with the joint return election), Part I boxes 1-9, line 10 initial amounts ($5,000 / $7,500 / $3,750), line 11 taxable disability income (box 6 adds $5,000), lines 13a-13c (Form 1040 lines 6a less 6b, plus workers' compensation and other nontaxable benefits entered, and line 13b nontaxable veterans' and other pensions), lines 14-17 (half of AGI over $7,500 / $10,000 / $5,000), line 20 at 15%, and line 21 the Credit Limit Worksheet (line 18 less Schedule 3 lines 1 and 2; line 6l has no input), to Schedule 3 line 6d. The typed credit is kept for returns without facts, limited the same way, with a note; once facts are entered it is ignored, with a note. Open: the Part II physician's statement is not asked for (the disability answer is trusted); Schedule 3 line 6l (Form 8978) has no input; the credit is never figured without the facts row (a probe for filers 65 or older is not added).",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
+        "finding": "Schedule R and its instructions for 2024 and 2025 (irs-prior) and the final 2026 instructions (irs-pdf): Part I boxes 1-9, line 10 $5,000 / $7,500 / $3,750, line 11 by box, line 13a/13b items, line 15 $7,500 / $10,000 / $5,000, line 20 15%, the Credit Limit Worksheet (Form 1040 line 18 less Schedule 3 lines 1, 2 and 6l), the qualified individual rules and Table 1. Pub. 524 was discontinued after 2023; its examples moved into the instructions. Jesse (Example 1) is used for each year and Riley and Parker (Example 2) for 2024."
+      },
+      "engineFile": "src/schedule-r.ts",
+      "testAnchor": "FED.2025.schedule_r_jesse_disabled_single",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8889.hsa_deduction",
