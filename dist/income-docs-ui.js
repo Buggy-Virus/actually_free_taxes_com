@@ -128,6 +128,12 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'sstb', label: 'Specified service trade or business', kind: 'check' },
         { field: 'qualifiedTips', label: 'Qualified tips you received in the partnership\'s business', kind: 'money', title: 'Schedule 1-A line 5, limited to the K-1 net income less your allocable deductions.' },
         { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
+        { field: 'foreignTaxPaid', label: 'Foreign taxes paid or accrued (Schedule K-3 Part III)', kind: 'money', title: 'Form 1116 Part II, in U.S. dollars.' },
+        { field: 'foreignSourceIncome', label: 'Form 1116: foreign source income in this K-1 (empty: the amount above)', kind: 'money', title: 'Schedule K-3 Part II, gross foreign source income of your share.' },
+        { field: 'foreignIncomeCategory', label: 'Form 1116 category of that income', kind: 'select', options: [['passive', 'Passive (interest, dividends, rents, royalties)'], ['general', 'General (business income)']] },
+        { field: 'foreignCountry', label: 'Foreign country', kind: 'text' },
+        { field: 'k1RentalRealEstateActiveParticipation', label: 'Passive: rental real estate in which you actively participated (Form 8582 Part IV)', kind: 'check' },
+        { field: 'k1PriorYearUnallowedLoss', label: 'Passive: unallowed loss from earlier years (last year\'s Form 8582)', kind: 'money' },
     ],
     'SSA-1099': [
         { field: 'medicarePremiums', label: 'Medicare premiums deducted (Part B, C and D, shown in the box 3 description)', kind: 'money', title: 'Added to medical expenses on Schedule A line 1 (Pub. 915).' },
@@ -193,6 +199,10 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'nondividendDistributions', label: 'Box 3 Nondividend distributions', kind: 'money', title: 'A return of capital: it lowers your basis and is not income until the basis is used up.' },
         { field: 'section199aDividends', label: 'Box 5 Section 199A dividends', kind: 'money' },
         { field: 'foreignTaxPaid', label: 'Box 7 Foreign tax paid', kind: 'money' },
+        { field: 'foreignSourceIncome', label: 'Form 1116: foreign source part of box 1a', kind: 'money', title: "Form 1116: from the payer's year-end statement (for a fund, its foreign source income by country). Empty: the whole taxable amount of this form is taken as foreign source." },
+        { field: 'foreignSourceQualifiedDividends', label: 'Form 1116: foreign source part of box 1b (empty: the same share as above)', kind: 'money' },
+        { field: 'foreignSourceCapitalGainDistributions', label: 'Form 1116: foreign source part of box 2a', kind: 'money' },
+        { field: 'foreignCountry', label: 'Foreign country (box 8)', kind: 'text' },
         { field: 'exemptInterestDividends', label: 'Box 12 Exempt-interest dividends', kind: 'money' },
         { field: 'privateActivityBondInterest', label: 'Box 13 Private activity bond interest dividends', kind: 'money' },
         { field: 'nomineeAmount', label: 'Part that belongs to someone else (nominee)', kind: 'money' },
@@ -201,6 +211,8 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'earlyWithdrawalPenalty', label: 'Box 2 Early withdrawal penalty', kind: 'money' },
         { field: 'treasuryInterest', label: 'Box 3 U.S. savings bond / Treasury interest', kind: 'money' },
         { field: 'foreignTaxPaid', label: 'Box 6 Foreign tax paid', kind: 'money' },
+        { field: 'foreignSourceIncome', label: 'Form 1116: foreign source part of the interest', kind: 'money', title: "Form 1116: from the payer's year-end statement (for a fund, its foreign source income by country). Empty: the whole taxable amount of this form is taken as foreign source." },
+        { field: 'foreignCountry', label: 'Foreign country (box 7)', kind: 'text' },
         { field: 'taxExemptInterest', label: 'Box 8 Tax-exempt interest', kind: 'money' },
         { field: 'privateActivityBondInterest', label: 'Box 9 Private activity bond interest', kind: 'money' },
         { field: 'marketDiscount', label: 'Box 10 Market discount', kind: 'money' },
@@ -376,7 +388,7 @@ export const BUSINESS_FIELDS = [
     { key: 'businessMiles', label: '9 Business miles (2026: Jan-Jun)', kind: 'number' },
     { key: 'businessMilesJulDec', label: '9 Business miles Jul-Dec (2026)', kind: 'number' },
     { key: 'homeOfficeSquareFeet', label: '30 Home office sq. ft. (simplified, max 300)', kind: 'number' },
-    { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829', kind: 'money' },
+    { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829 (typed; the 8829 fields below figure it)', kind: 'money' },
     { key: 'notAtRisk', label: '32b Some investment not at risk', kind: 'check' },
 ];
 /** Schedule C Part II expense fields, stored under business.expenses. */
@@ -390,6 +402,25 @@ export const BUSINESS_EXPENSE_FIELDS = [
     ['travel', '24a Travel'], ['meals', '24b Deductible meals (usually 50%)'], ['utilities', '25 Utilities'], ['wages', '26 Wages'],
     ['energyEfficientBuildings', '27a Energy efficient buildings'], ['otherExpenses', '27b Other expenses'],
 ].map(([key, label]) => ({ key: `expenses.${key}`, label, kind: 'money' }));
+/** Form 8829 regular method facts (WP-F8), stored under business.homeOfficeFacts. Direct expenses are for the business
+ * part only; indirect expenses are for the whole home. */
+export const FORM_8829_FIELDS = [
+    { key: 'homeOfficeFacts.areaUsedForBusiness', label: '8829 line 1: area used for business (sq. ft.)', kind: 'number' },
+    { key: 'homeOfficeFacts.totalAreaOfHome', label: '8829 line 2: total area of home (sq. ft.)', kind: 'number' },
+    ...[
+        ['mortgageInterest', 'mortgage interest (home loans)'], ['realEstateTaxes', 'real estate taxes'], ['insurance', 'insurance'],
+        ['rent', 'rent'], ['repairs', 'repairs and maintenance'], ['utilities', 'utilities'], ['otherExpenses', 'other expenses'],
+    ].flatMap(([key, label]) => [
+        { key: `homeOfficeFacts.${key}Direct`, label: `8829 direct (business part only): ${label}`, kind: 'money' },
+        { key: `homeOfficeFacts.${key}Indirect`, label: `8829 indirect (whole home): ${label}`, kind: 'money' },
+    ]),
+    { key: 'homeOfficeFacts.excessMortgageInterestIndirect', label: '8829 line 16 (itemizing): mortgage interest over the Schedule A limits', kind: 'money' },
+    { key: 'homeOfficeFacts.operatingExpenseCarryover', label: '8829 line 25: last year\'s line 43 carryover', kind: 'money' },
+    { key: 'homeOfficeFacts.depreciationCarryover', label: '8829 line 31: last year\'s line 44 carryover', kind: 'money' },
+    { key: 'homeOfficeFacts.homeBasis', label: '8829 line 37: smaller of home\'s basis or value when first used (with land)', kind: 'money' },
+    { key: 'homeOfficeFacts.landValue', label: '8829 line 38: land included on line 37', kind: 'money' },
+    { key: 'homeOfficeFacts.dateFirstUsedForBusiness', label: '8829 line 41: date home first used for business', kind: 'date' },
+];
 /** Last year's Schedule A figures (one record, edited as a one-row list). */
 export const PRIOR_YEAR_FIELDS = [
     { key: 'itemized', label: 'I itemized deductions last year', kind: 'check' },
@@ -514,6 +545,90 @@ export const FORM_5329_FACT_FIELDS = [
     { key: 'trumpAccountExcessDistributed', label: '2026 line 59: excess contributions distributed (without earnings)', kind: 'money' },
     { key: 'trumpAccountValueAtYearEnd', label: '2026 line 61: value of the Trump account on December 31', kind: 'money' },
     { key: 'trumpAccountExcessEarningsDistributed', label: '2026 line 62: earnings on excess contributions distributed (Form 1099-R box 7d)', kind: 'money' },
+];
+/** Schedule E Part I, one row per rental property (WP-F8); expenses are the whole property's for the year. */
+export const RENTAL_PROPERTY_FIELDS = [
+    { key: 'address', label: 'Line 1a: address', kind: 'text' },
+    { key: 'propertyState', label: 'State of the property (2 letters; empty: home state)', kind: 'text' },
+    { key: 'propertyType', label: 'Line 1b: type', kind: 'select', options: [['1', '1 Single family residence'], ['2', '2 Multi-family residence'], ['3', '3 Vacation or short-term rental'], ['4', '4 Commercial'], ['5', '5 Land'], ['7', '7 Self-rental'], ['8', '8 Other']] },
+    { key: 'fairRentalDays', label: 'Line 2: days rented at a fair rental price', kind: 'number' },
+    { key: 'personalUseDays', label: 'Line 2: days of personal use', kind: 'number' },
+    { key: 'personalUseDaysWhileRented', label: 'Of the rented days, days you also used it', kind: 'number', title: 'Rental days for dividing expenses, but personal days for the test of use as a home (Pub. 527 chapter 5).' },
+    { key: 'rentsReceived', label: 'Line 3: rents received', kind: 'money' },
+    { key: 'advertising', label: 'Line 5: advertising', kind: 'money' },
+    { key: 'autoAndTravel', label: 'Line 6: auto and travel', kind: 'money' },
+    { key: 'cleaningAndMaintenance', label: 'Line 7: cleaning and maintenance', kind: 'money' },
+    { key: 'commissions', label: 'Line 8: commissions', kind: 'money' },
+    { key: 'insurance', label: 'Line 9: insurance', kind: 'money' },
+    { key: 'legalAndProfessionalFees', label: 'Line 10: legal and other professional fees', kind: 'money' },
+    { key: 'managementFees', label: 'Line 11: management fees', kind: 'money' },
+    { key: 'mortgageInterest', label: 'Line 12: mortgage interest paid to banks and others', kind: 'money' },
+    { key: 'otherInterest', label: 'Line 13: other interest', kind: 'money' },
+    { key: 'repairs', label: 'Line 14: repairs', kind: 'money' },
+    { key: 'supplies', label: 'Line 15: supplies', kind: 'money' },
+    { key: 'taxes', label: 'Line 16: taxes', kind: 'money' },
+    { key: 'utilities', label: 'Line 17: utilities', kind: 'money' },
+    { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money' },
+    { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money' },
+    { key: 'didNotActivelyParticipate', label: 'You did not actively participate (less than 10% owned, or a limited partner)', kind: 'check' },
+    { key: 'realEstateProfessional', label: 'You or your spouse qualify as a real estate professional this year', kind: 'check', title: 'More than half of your personal services, and more than 750 hours, in real property trades or businesses in which you materially participated (IRC 469(c)(7)).' },
+    { key: 'materiallyParticipates', label: 'You materially participate in this rental', kind: 'check' },
+    { key: 'averageStaySevenDaysOrLess', label: 'The average customer stay is 7 days or less', kind: 'check' },
+    { key: 'disposedOfEntireInterest', label: 'You sold or disposed of your entire interest this year (fully taxable, to an unrelated person)', kind: 'check' },
+    { key: 'dispositionGain', label: 'Gain on that sale (minus for a loss), as reported on Form 4797 or 8949', kind: 'signed', title: 'Used only to see whether the activity has an overall gain or loss on Form 8582. Enter the sale itself where it is reported.' },
+    { key: 'priorYearUnallowedLoss', label: 'Unallowed loss from earlier years (last year\'s Form 8582 Part VIII column (b))', kind: 'money' },
+    { key: 'priorYearOperatingExpenseCarryover', label: 'Vacation home: operating expenses carried from last year (Pub. 527 Worksheet 5-1 line 7a)', kind: 'money' },
+    { key: 'priorYearDepreciationCarryover', label: 'Vacation home: depreciation and casualty losses carried from last year (Worksheet 5-1 line 7b)', kind: 'money' },
+];
+/** Form 4562, one row per asset (WP-F8); the 'usedIn' select is added by the panel with the current businesses and properties. */
+export const DEPRECIABLE_ASSET_FIELDS = [
+    { key: 'description', label: 'What the asset is', kind: 'text' },
+    { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', options: [['5', '5 years (cars, computers, office machinery)'], ['7', '7 years (furniture, equipment)'], ['27.5', '27.5 years (residential rental building)'], ['39', '39 years (nonresidential building)']] },
+    { key: 'datePlacedInService', label: 'Date placed in service', kind: 'date' },
+    { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance)', kind: 'date', title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025.' },
+    { key: 'cost', label: 'Cost or other basis (buildings: without the land)', kind: 'money' },
+    { key: 'businessUsePercent', label: 'Business use % (empty: 100)', kind: 'number' },
+    { key: 'section179Elected', label: 'This year\'s assets: cost elected under section 179 (line 6)', kind: 'money' },
+    { key: 'electOutOfSpecialAllowance', label: 'Elect not to claim the special depreciation allowance', kind: 'check' },
+    { key: 'electFortyPercentSpecialAllowance', label: '2025: elect 40% instead of 100%', kind: 'check' },
+    { key: 'priorSection179', label: 'Earlier years\' assets: section 179 taken', kind: 'money' },
+    { key: 'priorSpecialAllowance', label: 'Earlier years\' assets: special allowance taken', kind: 'money' },
+    { key: 'convention', label: 'Earlier years\' 5- and 7-year assets: convention that year', kind: 'select', options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
+];
+export const FORM_4562_FACT_FIELDS = [
+    { key: 'section179Carryover', label: 'Line 10: section 179 carried over from last year (last year\'s line 13)', kind: 'money' },
+];
+export const FORM_1116_INCOME_FIELDS = [
+    { key: 'category', label: 'Form 1116 category', kind: 'select', options: [['general', 'General (wages, business income)'], ['passive', 'Passive (interest, dividends, rents, royalties, gains)']] },
+    { key: 'country', label: 'Foreign country', kind: 'text' },
+    { key: 'description', label: 'What the income is', kind: 'text' },
+    { key: 'grossIncome', label: 'Line 1a: gross foreign income already on the return (not qualified dividends or capital gains)', kind: 'money', title: 'These rows only say where income comes from. Enter the income itself where it belongs (W-2, other wages, Schedule C, Schedule E).' },
+    { key: 'qualifiedDividends', label: 'Foreign qualified dividends', kind: 'money' },
+    { key: 'longTermCapitalGain', label: 'Foreign net long-term capital gain (minus for a loss)', kind: 'money' },
+    { key: 'shortTermCapitalGain', label: 'Foreign net short-term capital gain (minus for a loss)', kind: 'money' },
+    { key: 'definitelyRelatedExpenses', label: 'Line 2: expenses definitely related to this income', kind: 'money' },
+    { key: 'foreignTaxPaid', label: 'Foreign taxes paid or accrued on it, in U.S. dollars', kind: 'money' },
+    { key: 'excludedOnForm2555', label: 'Part excluded on Form 2555 (lines 3d and 3e only)', kind: 'money' },
+];
+export const FOREIGN_TAX_CARRYOVER_FIELDS = [
+    { key: 'category', label: 'Form 1116 category', kind: 'select', options: [['passive', 'Passive'], ['general', 'General']] },
+    { key: 'originYear', label: 'Year the unused foreign tax arose', kind: 'number', title: 'Carryovers last 10 years (Schedule B (Form 1116)).' },
+    { key: 'amount', label: 'Unused foreign tax still carried from that year', kind: 'money' },
+    { key: 'isAlternativeMinimumTax', label: 'AMT foreign tax credit carryover (Form 6251 line 8)', kind: 'check' },
+];
+export const FORM_1116_FACT_FIELDS = [
+    { key: 'passiveStateIncomeTax', label: 'Line 2, passive: state and local income taxes on the foreign income', kind: 'money' },
+    { key: 'generalStateIncomeTax', label: 'Line 2, general: state and local income taxes on the foreign income', kind: 'money' },
+    { key: 'passiveOtherInterestExpense', label: 'Line 4b, passive: interest expense apportioned to foreign income (asset method)', kind: 'money', title: 'Investment, business, passive activity, student loan and car loan interest. Not needed if gross foreign income is $5,000 or less.' },
+    { key: 'generalOtherInterestExpense', label: 'Line 4b, general: interest expense apportioned to foreign income (asset method)', kind: 'money' },
+    { key: 'passiveForeignTaxReduction', label: 'Line 12, passive: reduction in foreign taxes', kind: 'money' },
+    { key: 'generalForeignTaxReduction', label: 'Line 12, general: reduction in foreign taxes (for example taxes on income excluded on Form 2555)', kind: 'money' },
+    { key: 'passivePriorYearExcessLimitation', label: 'Passive: last year\'s excess limit (this year\'s unused tax is carried back to it first)', kind: 'money' },
+    { key: 'generalPriorYearExcessLimitation', label: 'General: last year\'s excess limit', kind: 'money' },
+    { key: 'grossIncomeAllSources', label: 'Line 3e: gross income from all sources, if the return does not show it (e.g. a K-1 net loss)', kind: 'money' },
+    { key: 'declineAdjustmentException', label: 'Adjust qualified dividends and capital gains even when the adjustment exception applies', kind: 'check' },
+    { key: 'amtSimplifiedLimitationElection', label: 'AMT: simplified limitation election (made in an earlier year or now)', kind: 'check' },
+    { key: 'fileForm1116', label: 'File Form 1116 even under the $300 / $600 limit', kind: 'check', title: 'Without Form 1116 no carryover can be made to or from this year.' },
 ];
 export const FORM_8606_FACT_FIELDS = [
     { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },

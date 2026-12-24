@@ -218,9 +218,9 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040",
       "status": "partial",
-      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number): ScheduleCResult {",
+      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number, itemizes = false): ScheduleCResult {",
       "testAnchor": "FED.2025.schc_full_business",
-      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Form 4562 depreciation, Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
+      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 13 from Form 4562 when the business's assets are entered (WP-F8; otherwise the typed amount, with a note), line 30 from Form 8829 when its facts are entered (WP-F8), otherwise by the simplified method (up to 300 square feet, limited to line 29) or a typed Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Part IV vehicle detail; Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
@@ -326,10 +326,17 @@
       "form": "schE",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;",
-      "gap": "One property: gross rents − typed expenses − typed depreciation. No per-property lines, no fair-rental/personal-use days or §280A vacation-home limit, no royalties (1099-MISC box 2), no QJV, no allocation of mortgage interest and taxes between personal and rental use.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeRentalProperty(row: RentalPropertyRow, itemizes: boolean, separateReturnLivingTogether: boolean): RentalPropertyResult {",
+      "gap": "Built (WP-F8, src/schedule-e-rental-properties.ts): one row per property with lines 1a-3 and 5-21, fair rental and personal use days, the expense split by days (direct rental expenses in full), the IRC 280A test of use as a home, a home rented fewer than 15 days left off Schedule E, and Pub. 527 Worksheet 5-1 with its carryover; line 22 from Form 8582; lines 23a-26 totals. A return with only the typed single amounts is figured as before (one property, the old passive loss figure) unless a passive K-1 has a loss. Open: royalties (line 4, 1099-MISC box 2) and the QJV box; the personal part of mortgage interest and taxes is not moved to Schedule A, and Worksheet 5-1 line 2b does not apply the SALT cap worksheet; Worksheet 5-1 takes the itemized treatment only when itemized deductions are chosen, not when the 'auto' choice ends up itemizing; casualty losses (lines 2c and 6a) have no input; state rules still see one property state (the first one entered).",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/p527.pdf",
+        "finding": "Instructions for Schedule E (2024, 2025, 2026 draft) lines 2-26; Pub. 527 (2024, 2025) chapter 5: Dividing Expenses, Dwelling Unit Used as a Home, rented fewer than 15 days, Worksheet 5-1 and its instructions."
+      },
+      "engineFile": "src/schedule-e-rental-properties.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.vacation_home_worksheet_5_1_standard_deduction"
     },
     {
       "id": "FED.schE.k1_income",
@@ -340,7 +347,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040",
       "status": "passthrough",
       "engineAnchor": "k1IncomeTotal += amt;",
-      "gap": "One K-1 amount is added to income as nonpassive ordinary income; its section 199A QBI, W-2 wages, UBIA and SSTB status can be entered for the QBI deduction (otherwise the whole amount is QBI, as before), and box 14 code A goes to Schedule SE. No box-level character (interest, dividends, capital gain, section 1231, royalties, guaranteed payments, credits, foreign taxes) and no basis / at-risk / passive limits (WP-F8).",
+      "gap": "One K-1 amount is added to income as ordinary income; its section 199A QBI, W-2 wages, UBIA and SSTB status can be entered for the QBI deduction (otherwise the whole amount is QBI), and box 14 code A goes to Schedule SE. A K-1 marked passive goes on Form 8582 (Part IV when it is rental real estate with active participation), with its unallowed loss from earlier years, and its Schedule E amount is the allowed figure (WP-F8). No box-level character (interest, dividends, capital gain, section 1231, royalties, guaranteed payments, credits) and no basis or at-risk limits.",
       "verified": null
     },
     {
@@ -531,7 +538,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
       "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);",
-      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining the rental real estate net after the passive loss limit with Schedule K-1 amounts marked passive (Pub. 596 Worksheet 1 lines 11-13). Open (WP-F8): royalties and rental of personal property (lines 5-10), Form 8814 and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount.",
+      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining Schedule E line 26 (the rental properties after Form 8582 and the IRC 280A limit, WP-F8) with Schedule K-1 amounts marked passive after Form 8582 (Pub. 596 Worksheet 1 lines 11-13). Open (WP-F8): royalties and rental of personal property (lines 5-10), Form 8814 and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount; nonpassive rentals (a real estate professional's) are counted with the passive ones.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
@@ -879,7 +886,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "P['40'] = Math.min(P['38'], P['39']);",
-      "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII), line 10 is Form 1040 line 16 less Schedule 3 line 1, and line 8 is the foreign tax credit when it was claimed without Form 1116. Open: with a Form 1116 credit the AMT foreign tax credit is taken as the same typed amount (Form 1116 is not modeled, WP-F8); Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
+      "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII); line 10 is Form 1040 line 16 plus Schedule 2 line 1z less Schedule 3 line 1; line 8 is the foreign tax credit when it was claimed without Form 1116, the AMT Form 1116 credit when Form 1116 is figured (FED.f1116.ftc_carryover_amt), or the typed credit as before. Open: Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
@@ -1071,10 +1078,17 @@
       "form": "f1116",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
-      "status": "passthrough",
-      "engineAnchor": "const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;",
-      "gap": "Typed credit is allowed up to total regular tax. No 1099-DIV box 7 / 1099-INT box 6 linkage, no $300/$600 direct-credit election test, no limitation (U.S. tax × foreign-source taxable income ÷ worldwide taxable income) by category, no carryback/carryforward, no AMT FTC.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm1116(input: Form1116Input): Form1116Result {",
+      "gap": "Built (src/form1116.ts) for the passive and general categories: income and tax from 1099-INT box 6, 1099-DIV box 7 and K-1s (a foreign source amount on each form, else the whole form) and from rows for other foreign income already on the return; Part I with line 2, line 3a (standard deduction, or Schedule A medical, sales, real estate and personal property taxes within line 5e), line 3b (Schedule 1 Part II less student loan interest), 3d-3g, the line 4a home mortgage interest worksheet with the $5,000 rule, line 4b entered, line 5; the qualified dividend and capital gain adjustments (0.4054 / 0.5405, the 0% part left out, pro rata across the worksheet's rates), the adjustment exception by year (both ways are figured and the larger credit used unless declined), Worksheet A's U.S. capital loss adjustment and the Worksheet for Line 18; line 16 allocation of a foreign loss between the categories and of a U.S. loss; line 18 with the Schedule 1-A senior deduction (2025 line 37, 2026 line 43); line 20 = line 16 + Schedule 2 line 1z; Part IV to Schedule 3 line 1. The $300 / $600 election without the form is kept (now also for passive K-1 foreign tax, and limited to line 16 plus Schedule 2 line 1a). A typed credit is used as before until Form 1116 facts are entered. Open: the other categories (section 951A, foreign branch, 901(j), treaty re-sourced, lump-sum); the high-tax kickout (line 13); line 12 reductions are entered, not figured (Form 2555 taxes, the 16-day holding period, boycotts); section 904(f) recapture of overall foreign, separate limitation and overall domestic loss accounts; Pub. 514's rate-group netting of foreign capital losses against U.S. gains beyond Worksheet A, and 25% / 28% foreign gains; line 3e is figured from the return's gross amounts (or entered); line 4b's asset method is entered; tips, overtime and QBI deductions are treated as related to U.S. income.",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1116.pdf",
+        "finding": "Form 1116 for 2024 (irs-prior/f1116--2024.pdf) and 2026 (irs-pdf/f1116.pdf, created 7/1/26), instructions for 2024 (irs-prior/i1116--2024.pdf), 2025 (irs-pdf/i1116.pdf and the HTML page) and the 2026 draft (irs-dft/i1116--dft.pdf), Pub. 514 for 2024 and 2025, all read 2026-12-23. Line 18: 2024 Form 1040 line 15; 2025 line 11b - line 14 + Schedule 1-A line 37; 2026 + line 43. Adjustment exception line 5 limits $383,900 / $191,950 (2024), $394,600 / $197,300 (2025), $403,550 / $201,775 and $201,750 head of household (2026 draft); foreign qualified dividends and capital gain under $20,000. Multipliers 0.4054 / 0.5405 (line 1a) and 0.2432 / 0.3243 / 0.4595 / 0.5946 (Worksheet for Line 18). Line 20: line 16 + Schedule 2 line 1z less Form 4972 tax. Pub. 514 (2025) Why Choose the Credit Example 2 reproduces (credit 410)."
+      },
+      "engineFile": "src/form1116.ts",
+      "testAnchor": "FED.2025.form1116_pub514_why_choose_credit_example_2",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f2555.feie",
@@ -1095,9 +1109,17 @@
       "form": "f1116",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
-      "status": "not_modeled",
-      "gap": "No carryback/carryforward schedule (Schedule B of Form 1116) and no AMT FTC on Form 6251 line 8.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built: carryover rows by category and year (line 10, Schedule B line 3 column (xiv)), the 10-year limit, current-year taxes used first and then the earliest carryovers, this year's unused tax carried back to last year up to its excess limit (entered; a note says to amend last year) and the rest forward, carryovers that expire; the AMT foreign tax credit on Form 6251 line 8 from an AMT Form 1116 (standard deduction and line 3a taxes not allowed, multipliers 0.5357 / 0.7143, the AMT Worksheet for Line 18 with 0.1071 / 0.2857 / 0.4643, line 18 = Form 6251 line 4, line 20 = line 7, the simplified limitation election, separate AMT carryover rows). Form 6251 line 10 now adds Schedule 2 line 1z. Open: carrybacks into this year from next year (an amended return); the Schedule B reconciliation columns beyond the carryover by year; carryovers on returns that switch between joint and separate (Pub. 514 Allocations Between Spouses); AMT income items that differ from the regular tax have no inputs, so the AMT Form 1116 Part I differs only by the deductions.",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i6251.pdf",
+        "finding": "Instructions for Form 6251 for 2024, 2025 and the 2026 draft, line 8 (Step 1-6, simplified limitation election, AMT multipliers 0.5357 / 0.7143 / 0.8929, AMT Worksheet for Line 18 factors 0.1071 / 0.2857 / 0.4643); Form 1116 instructions line 10; Pub. 514 (2025) Carryback and Carryover Examples 1 and 2 and the 600 / 200 / 700 credit example (src/tests/test-form1116-carryovers.ts); Schedule B (Form 1116) Rev. December 2026. All read 2026-12-23."
+      },
+      "engineAnchor": "export function applyForeignTaxCarryovers(year: number, currentYearTax: number, limit: number, carryoversIn: ForeignTaxCarryoverIn[], priorYearExcessLimitation: number) {",
+      "engineFile": "src/form1116.ts",
+      "testAnchor": "FED.2026.form1116_general_wages_carryback_carryover_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f5329.early_distribution",
@@ -1144,10 +1166,17 @@
       "form": "f4562",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4562",
-      "status": "passthrough",
-      "engineAnchor": "const rentalDepreciation = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);",
-      "gap": "Schedule E depreciation is a typed figure; no basis, placed-in-service date, 27.5-year SL, mid-month convention, land allocation, §179 limit or bonus depreciation (100% restored for property acquired after Jan 19, 2025 under OBBBA). No depreciation at all for Schedule C/F assets or vehicles.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm4562(input: Form4562Input): Form4562Result {",
+      "gap": "Built (WP-F8, src/form4562.ts) for assets entered row by row: Part I section 179 with the yearly limits (2024 $1,220,000 / $3,050,000; 2025 $2,500,000 / $4,000,000; 2026 $2,560,000 / $4,090,000), the separate return half, the business income limit (wages plus each business's profit before section 179) and the carryover; the special depreciation allowance (2024 60%; 2025 100% or 40% by election for property acquired after January 19, 2025, 40% before; 2026 100% after January 19, 2025, none before) with the election out; MACRS GDS for 5, 7, 27.5 and 39 years from the Pub. 946 tables, half-year, mid-quarter (the 40% test) and mid-month conventions, this year's and earlier years' assets; line 22 to Schedule C line 13 and Schedule E line 18, replacing the typed amounts (a business or property without assets keeps its typed figure, with a note). Open: other classes (3, 10, 15, 20 years, qualified improvement property), ADS and the 150% DB election; listed property (Part V) and the passenger automobile limits; dispositions in the year (half-year or mid-month in the year of sale), the short tax year, and assets whose basis changed (casualty); amortization (Part VI); section 179 for qualified real property and the SUV limit; Schedule F and Form 2106 assets; the business income limit leaves out section 1231 gains and K-1 business income; the 2026 rate for property acquired before January 20, 2025 rests on the 2025 instructions' words (owner_actions B24).",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i4562.pdf",
+        "finding": "Instructions for Form 4562 (2024, 2025) Part I lines 1-13, line 14, lines 17-22 and the mid-quarter convention; Rev. Proc. 2025-32 section 4.24 for the 2026 section 179 amounts; Pub. 946 (2024, 2025) Tables A-1 to A-7a, Business Income Limit and its examples; Pub. 527 (2025) residential rental example."
+      },
+      "engineFile": "src/form4562.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form4562_section_179_business_income_limit_and_39_year"
     },
     {
       "id": "FED.f4797.form",
@@ -1168,13 +1197,16 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8582",
       "status": "partial",
-      "engineAnchor": "const palReduction = Math.max(0, (magiBeforeRental - palPhaseoutStart) * 0.5);",
-      "gap": "Phase-out arithmetic (50% over $100,000) is right, but MAGI subtracts all adjustments; the instructions add back the IRA deduction, student loan interest and half SE tax, so the allowance is too large for those filers. MFS gets $12,500 / $50,000 even if the spouses lived together (allowance is $0 then; lived-apart condition not asked). Active participation assumed; no passive income from K-1s offsets rental losses; suspended losses are not carried forward or released on disposition; real estate professional and short-term rental rules missing.",
+      "engineAnchor": "export function computeForm8582(input: Form8582Input): Form8582Result {",
+      "gap": "Built (WP-F8, src/form8582.ts) when a rental property row is entered or a passive K-1 has a loss or an unallowed loss from earlier years: Parts I-VIII for rental properties and passive K-1s (Part IV for active participation, Part V otherwise), line 6 modified AGI without the passive amounts, IRA, student loan interest, half of self-employment tax and the adoption benefits exclusion; $12,500 / $75,000 for a separate return of spouses who lived apart all year and Part V without the allowance if they lived together; prior-year unallowed losses and the carryover; real estate professionals and rentals with an average stay of 7 days or less; the disposition of an entire interest of a rental. A return with only the typed rental amounts and no passive K-1 loss keeps the old figure (its modified AGI misses the adoption exclusion and includes passive K-1 income). Open: Part IX (losses on two or more forms, for example a Form 4797 loss with a Schedule E loss: the allowed loss is all put on Schedule E); the disposition of a K-1 activity; at-risk (Form 6198) and basis limits; passive credits (Form 8582-CR); commercial revitalization deductions (none since 2009); the section 199A deduction still uses a K-1's whole loss.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8582",
-        "finding": "2025 Form 8582 instructions: $25,000 allowance ($12,500 MFS only if lived apart all year, otherwise $0) reduced by 50% of MAGI over $100,000 ($50,000 MFS); MAGI excludes taxable social security, IRA deduction, half SE tax, student loan interest and passive losses; disallowed losses carry forward."
-      }
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8582.pdf",
+        "finding": "Form 8582 (2024, 2026) and its instructions (2024, 2025, 2026 and the 2026 draft): lines 1a-11, Parts IV-VIII, line 6 modified AGI, married filing separately, Disposition of an Entire Interest with Examples 1 and 2; Pub. 925 (2024, 2026) special allowance, active participation, phaseout and real estate professional rules with their examples."
+      },
+      "engineFile": "src/form8582.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.p925_phaseout_carries_16000"
     },
     {
       "id": "FED.f6198.form",
@@ -1251,9 +1283,17 @@
       "form": "f8829",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8829",
-      "status": "not_modeled",
-      "gap": "No home-office inputs; must be folded into the Schedule C expense total by the user, with no gross-income limit or carryover.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form8829.ts) for each Schedule C business that enters its areas: the regular method with direct and indirect expenses, lines 10 and 11 when itemizing (the business part then leaves Schedule A lines 5b and 8e) or lines 16 and 17 with the standard deduction, the gross income limit in its three tiers, the carryovers in (lines 25, 31) and out (lines 43, 44), and home depreciation (lines 37-42, the line 41 table by month first used this year, 2.564% for earlier years after 1993), to Schedule C line 30. The simplified method ($5 a square foot up to 300, limited to line 29) and the typed Form 8829 amount are kept for businesses without the facts, with a note on the typed amount. Open: daycare (lines 4-6), casualty losses (lines 9, 29, 35), part-year use and more than one home, line 8 when part of the gross income is earned away from home (line 8 is Schedule C line 29), gains or losses from Form 4797 / 8949, improvements depreciated separately, a home first used before 1994; the Line 11 Worksheet that moves real estate taxes over the SALT limit to line 17 and the excess mortgage interest on line 16 are entered by hand; the simplified method's own carryover rule; one home shared by two businesses.",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
+        "finding": "Form 8829 (2026) and Instructions for Form 8829 (2024, 2025, 2026): lines 1-44, columns (a) and (b), lines 10-11 and 16-17 by deduction method, lines 25 and 31 carryovers, line 41 table; Pub. 587 (2025) Deduction Limit and Depreciating Your Home examples."
+      },
+      "engineFile": "src/form8829.ts",
+      "engineAnchor": "export function computeForm8829(year: TaxYear, f: Form8829Facts, tentativeProfit: number, itemizes: boolean): Form8829Result {",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.p587_deduction_limit_depreciation_carryover"
     },
     {
       "id": "FED.f8283.form",
@@ -1790,7 +1830,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-int",
       "status": "partial",
       "engineAnchor": "export function interestFromForm(s: IncomeSource): InterestForm {",
-      "gap": "Every box that reaches the federal return is used: box 1 and box 3 (taxable interest, Schedule B line 1), box 2 (Schedule 1 line 18), box 4 (line 25b), box 6 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint), box 8 less box 13 (line 2a), box 9 (Form 6251 line 2g), box 10 (accrued market discount, included because it is reported only after the election), boxes 11-12 (ABP Adjustment), plus accrued interest paid and nominee amounts. Open: foreign tax above $300 / $600 needs Form 1116 (WP-F8; the typed credit field remains); U.S. savings bond interest already reported in an earlier year has no adjustment (Pub. 550) (WP-F7); the box 3 exemption from state tax is for the state returns (WP-S0).",
+      "gap": "Every box that reaches the federal return is used: box 1 and box 3 (taxable interest, Schedule B line 1), box 2 (Schedule 1 line 18), box 4 (line 25b), box 6 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint, otherwise Form 1116 passive category with the form's foreign source interest, FED.f1116.ftc), box 8 less box 13 (line 2a), box 9 (Form 6251 line 2g), box 10 (accrued market discount, included because it is reported only after the election), boxes 11-12 (ABP Adjustment), plus accrued interest paid and nominee amounts. Open: U.S. savings bond interest already reported in an earlier year has no adjustment (Pub. 550) (WP-F7); the box 3 exemption from state tax is for the state returns (WP-S0).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1099int.pdf",
@@ -1820,7 +1860,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-div",
       "status": "partial",
       "engineAnchor": "export function dividendFromForm(s: IncomeSource): DividendForm {",
-      "gap": "Boxes used: 1a less nominee amounts (line 3b, Schedule B Part II), 1b capped at 1a (line 3a), 2a (Schedule D line 13), 2b and 2d (the 25% and 28% parts, Schedule D lines 19 and 18), 4 (line 25b), 5 (Form 8995 REIT component), 7 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint), 12 (line 2a), 13 (Form 6251 line 2g). Boxes 3, 9 and 10 reduce basis and are not income. Open: the section 1202 exclusion for box 2c (WP-F8); foreign tax above $300 / $600 needs Form 1116 (WP-F8); boxes 2e and 2f apply only to foreign persons (Form 1040-NR, WP-F9); qualified dividends that fail the holding period must be removed from box 1b by the user (the form shows the payer's figure).",
+      "gap": "Boxes used: 1a less nominee amounts (line 3b, Schedule B Part II), 1b capped at 1a (line 3a), 2a (Schedule D line 13), 2b and 2d (the 25% and 28% parts, Schedule D lines 19 and 18), 4 (line 25b), 5 (Form 8995 REIT component), 7 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint, otherwise Form 1116 passive category with the foreign source parts of boxes 1a, 1b and 2a, FED.f1116.ftc), 12 (line 2a), 13 (Form 6251 line 2g). Boxes 3, 9 and 10 reduce basis and are not income. Open: the section 1202 exclusion for box 2c (WP-F8); boxes 2e and 2f apply only to foreign persons (Form 1040-NR, WP-F9); qualified dividends that fail the holding period must be removed from box 1b by the user (the form shows the payer's figure).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1099div.pdf",

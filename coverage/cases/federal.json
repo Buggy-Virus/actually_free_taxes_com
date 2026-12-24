@@ -5558,9 +5558,10 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 1: the exception needs total foreign taxes \"not more than $300\" for a single filer. Box 6 shows $400, so Form 1116 is required and the engine (which does not model Form 1116) claims no credit from the 1099.",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 1: the exception needs total foreign taxes \"not more than $300\" for a single filer. Box 6 shows $400, so Form 1116 is required (2025 Instructions for Form 1116, read 2026-12-23). Wages 50,000, interest 1,000 (all foreign, passive): AGI 51,000, standard deduction 15,750, line 15 35,250, line 16 3,995 (Tax Table row 35,250-35,300). Form 1116: line 1a 1,000; 3a 15,750 (standard deduction); 3d 1,000; 3e 51,000; 3f 0.0196 (four places); 3g 308.70; line 7 = 15 = 17 = 691.30; line 18 35,250; line 20 3,995; line 21 3,995 x 691.30 / 35,250 = 78.35; line 24 the smaller of 400 and 78.35. Changed 2026-12-23 from 0 (the engine did not model Form 1116 then); 321.65 carries over to 2026.",
       "covers": [
-        "FED.sch3.1"
+        "FED.sch3.1",
+        "FED.f1116.ftc"
       ],
       "input": {
         "w2s": [
@@ -5581,8 +5582,13 @@
         }
       },
       "expect": {
-        "creditsCalc.foreignTaxCredit": 0
-      }
+        "form1116.categories.0.lines.7": 691.3,
+        "form1116.categories.0.lines.21": 78.35,
+        "creditsCalc.foreignTaxCredit": 78.35,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 321.65,
+        "form1116.categories.0.lines.3g": 308.7
+      },
+      "rounding": "cent"
     },
     {
       "id": "FED.2026.int_foreign_tax_joint_600",
@@ -25097,6 +25103,1152 @@
         "form5329.0.scheduleTwoLine5For2026": 520,
         "form5329.0.scheduleTwoLine18For2026": 36,
         "otherTaxesCalc.scheduleTwo.8": 556
+      }
+    },
+    {
+      "id": "FED.2025.form1116_pub514_why_choose_credit_example_2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p514.pdf",
+      "sourceNote": "Pub. 514 (2025), \"Why Choose the Credit\", Example 2 (read 2026-12-23): single; foreign investment income 5,000 with 1,500 of foreign tax; U.S. wages 56,000; an allowable partnership loss of 40,000 (partnership gross income 25,000, expenses 65,000); other itemized deductions 15,850. Credit case: taxable income 5,150, tax before credit 518, credit allowed 410, tax after credit 108, unused foreign tax 1,090. The Pub. does not show the Form 1116 lines; they follow the 2025 Form 1116 instructions: the 15,850 is on line 3a (entered here as real estate taxes 10,000 and personal property taxes 5,850), line 3e is gross income from all sources 86,000 (5,000 + 56,000 + the partnership's 25,000 gross income, entered because the K-1 shows only the net loss), 3f = 5,000 / 86,000 = 0.0581, 3g 920.89, line 17 4,079.11, line 21 = 518 x 4,079.11 / 5,150 = 410.29, carryover 1,089.71.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.f1116.ftc_carryover_amt",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 56000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Foreign fund",
+              "amount": 5000,
+              "foreignTaxPaid": 1500
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": -40000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "realEstateTax": 10000,
+          "personalPropertyTax": 5850
+        },
+        "dependents": {
+          "form1116Facts": {
+            "grossIncomeAllSources": 86000
+          }
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 5150,
+        "taxBeforeCreditsCalc.result": 518,
+        "form1116.categories.0.lines.3g": 920.89,
+        "form1116.categories.0.lines.17": 4079.11,
+        "form1116.categories.0.lines.21": 410.29,
+        "form1116.summary.35": 410.29,
+        "creditsCalc.foreignTaxCredit": 410.29,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 1089.71
+      }
+    },
+    {
+      "id": "FED.2025.form1116_qualified_dividends_adjusted_worksheet_line_18",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1116.pdf",
+      "sourceNote": "2025 Instructions for Form 1116 (read 2026-12-23), \"Qualified Dividends and Capital Gain Tax Worksheet (Individuals)\" and \"Worksheet for Line 18\". Single, wages 100,000, a fund's 30,000 of qualified dividends all foreign source with 3,000 foreign tax. Line 15 114,250; QDCG worksheet line 5 84,250 > 0 and line 23 17,955 < line 24 20,267, so the foreign qualified dividends are adjusted; the adjustment exception is not available (foreign qualified dividends 30,000 are not less than 20,000). All 30,000 are taxed at 15% (worksheet line 17), so line 1a = 30,000 x 0.4054 = 12,162; 3d 30,000 (unadjusted), 3e 130,000, 3f 0.2308, 3g 15,750 x 0.2308 = 3,635.10; line 7 8,526.90. Worksheet for Line 18: 114,250 - 30,000 x 0.5946 = 96,412. Line 21 = 17,955 x 8,526.90 / 96,412 = 1,587.98, less than the 3,000 of tax.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "International index fund",
+              "amount": 30000,
+              "qualifiedDividends": 30000,
+              "foreignTaxPaid": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1116.adjustedForCapitalGainRates": true,
+        "form1116.categories.0.lines.1a": 12162,
+        "form1116.categories.0.lines.3g": 3635.1,
+        "form1116.line18Worksheet.12": 96412,
+        "form1116.categories.0.lines.21": 1587.98,
+        "creditsCalc.foreignTaxCredit": 1587.98
+      }
+    },
+    {
+      "id": "FED.2024.form1116_adjustment_exception_gives_larger_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1116--2024.pdf",
+      "sourceNote": "2024 Instructions for Form 1116 (read 2026-12-23), adjustment exception: QDCG worksheet line 5 not over 191,950 (single) and foreign qualified dividends less than 20,000. Single, wages 100,000, foreign qualified dividends 10,000 with 1,000 tax. Line 15 95,400, line 16 15,347 (QDCG worksheet line 5 85,400). Without the adjustments: line 1a 10,000, 3f 10,000 / 110,000 = 0.0909, 3g 14,600 x 0.0909 = 1,327.14, line 7 8,672.86, line 18 95,400, line 21 = 15,347 x 8,672.86 / 95,400 = 1,395.20. With them: line 1a 4,054, line 7 2,726.86, line 18 89,454, line 21 467.83. The exception gives the larger credit: line 24 = the smaller of 1,000 and 1,395.20.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "International index fund",
+              "amount": 10000,
+              "qualifiedDividends": 10000,
+              "foreignTaxPaid": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1116.adjustmentExceptionUsed": true,
+        "form1116.categories.0.lines.7": 8672.86,
+        "form1116.categories.0.lines.21": 1395.2,
+        "creditsCalc.foreignTaxCredit": 1000
+      }
+    },
+    {
+      "id": "FED.2026.form1116_general_wages_carryback_carryover_senior",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1116.pdf",
+      "sourceNote": "2026 Form 1116 (final, created 7/1/26) and the 2026 draft instructions (read 2026-12-23): line 18 is Form 1040 line 11b minus line 14 plus Schedule 1-A line 43; line 10 carryovers from Schedule B; Pub. 514 (2025) \"Carryback and Carryover\": 1 year back, 10 forward, earliest first. Single, born 1950, wages 80,000 of which 30,000 earned in Germany with 9,000 German tax (general category). Standard deduction 16,100 + 2,050 = 18,150; senior deduction 6,000 - 6% x 5,000 = 5,700; line 15 56,150; line 16 7,071. Form 1116: 3a 18,150, 3f 30,000 / 80,000 = 0.375, 3g 6,806.25, line 17 23,193.75, line 18 56,150 + 5,700 = 61,850, line 21 = 7,071 x 0.375 = 2,651.63. Carryovers in: 2015 300 (more than 10 years old, not counted), 2016 200, 2020 500: line 10 700, none used. Unused 2026 tax 6,348.37: 1,000 back to 2025 (its excess limit), 5,348.37 forward; the 2016 carryover expires; 2020's 500 carries on.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.f1116.ftc_carryover_amt",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "form1116IncomeRows": [
+            {
+              "id": 1,
+              "category": "general",
+              "country": "Germany",
+              "description": "Wages for work in Germany",
+              "grossIncome": 30000,
+              "foreignTaxPaid": 9000
+            }
+          ],
+          "foreignTaxCarryovers": [
+            {
+              "id": 1,
+              "category": "general",
+              "originYear": 2016,
+              "amount": 200
+            },
+            {
+              "id": 2,
+              "category": "general",
+              "originYear": 2020,
+              "amount": 500
+            },
+            {
+              "id": 3,
+              "category": "general",
+              "originYear": 2015,
+              "amount": 300
+            }
+          ],
+          "form1116Facts": {
+            "generalPriorYearExcessLimitation": 1000
+          }
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 56150,
+        "form1116.categories.0.lines.18": 61850,
+        "form1116.categories.0.lines.10": 700,
+        "form1116.categories.0.lines.21": 2651.63,
+        "creditsCalc.foreignTaxCredit": 2651.63,
+        "form1116.categories.0.carrybackToPriorYear": 1000,
+        "form1116.categories.0.expiredCarryovers": 200,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 500,
+        "form1116.categories.0.carryoversToNextYear.1.amount": 5348.37
+      }
+    },
+    {
+      "id": "FED.2025.form1116_amt_foreign_tax_credit_form_6251_line_8",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i6251.pdf",
+      "sourceNote": "2025 Instructions for Form 6251 (read 2026-12-23), line 8: an AMT Form 1116 with AMT amounts; line 18 is Form 6251 line 4 and line 20 is Form 6251 line 7. Single, wages 150,000, 300,000 of private activity bond exempt-interest dividends (Form 6251 line 2g), 10,000 foreign interest with 2,500 tax. Regular: 3a 15,750, 3f 10,000 / 160,000 = 0.0625, 3g 984.38, line 17 9,015.62, line 18 144,250, line 20 27,467, line 21 1,716.69 (Schedule 3 line 1). AMT: the standard deduction is not allowed, so 3a is 0 and line 17 is 10,000; line 18 460,000 (Form 6251 line 4), line 20 99,350 (line 7), line 21 = 99,350 x 10,000 / 460,000 = 2,159.78, line 24 2,159.78 (Form 6251 line 8). Line 10 = 27,467 - 1,716.69 = 25,750.31; line 11 = 99,350 - 2,159.78 - 25,750.31 = 71,439.91.",
+      "covers": [
+        "FED.f1116.ftc_carryover_amt",
+        "FED.sch2.2"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Muni fund",
+              "amount": 0,
+              "exemptInterestDividends": 300000,
+              "privateActivityBondInterest": 300000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Foreign bank",
+              "amount": 10000,
+              "foreignTaxPaid": 2500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.foreignTaxCredit": 1716.69,
+        "amtForm1116.categories.0.lines.3a": 0,
+        "amtForm1116.categories.0.lines.18": 460000,
+        "amtForm1116.credit": 2159.78,
+        "otherTaxesCalc.form6251.8": 2159.78,
+        "otherTaxesCalc.form6251.10": 25750.31,
+        "otherTaxesCalc.amt": 71439.91
+      }
+    },
+    {
+      "id": "FED.2024.p925_special_allowance_offsets_passive_income",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Special $25,000 allowance, example (read 2026-12-23): single, wages 70,000, passive income 15,000 from a limited partnership, a 26,000 loss from rental real estate with active participation. 15,000 of the loss offsets the passive income and the other 11,000 is allowed against wages under the special allowance. Form 8582: line 1d (26,000), line 2d 15,000, line 3 (11,000), line 4 11,000, line 6 70,000, line 8 25,000, line 9 11,000, line 10 15,000, line 11 26,000. AGI 70,000 + 15,000 - 26,000 = 59,000. The rental is entered as rents 10,000 and other expenses 36,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Limited partnership",
+              "amount": 15000,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Rental house",
+              "rentsReceived": 10000,
+              "otherExpenses": 36000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": -11000,
+        "form8582.lines.9": 11000,
+        "form8582.lines.11": 26000,
+        "rentalProperties.0.lines.22": -26000,
+        "agiCalc.result": 59000
+      }
+    },
+    {
+      "id": "FED.2024.p925_phaseout_carries_16000",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Phaseout rule, example (read 2026-12-23): unmarried, not a real estate professional, salary 120,000, a 31,000 loss from rental real estate with active participation. Modified AGI 120,000; 120,000 - 100,000 = 20,000 x 50% = 10,000; 25,000 - 10,000 = 15,000 deductible and 16,000 carried to 2025. On Form 8582: line 7 30,000, line 8 15,000, line 9 15,000. The rental is entered as rents 9,000 and other expenses 40,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Rental house",
+              "rentsReceived": 9000,
+              "otherExpenses": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.6": 120000,
+        "form8582.lines.8": 15000,
+        "form8582.lines.9": 15000,
+        "form8582.totalUnallowedLoss": 16000,
+        "rentalProperties.0.lines.22": -15000,
+        "agiCalc.result": 105000
+      }
+    },
+    {
+      "id": "FED.2024.p925_active_participation_stacey",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Active participation, example (read 2026-12-23); the same example is in Pub. 527 (2025) chapter 3: single, salary 42,300, dividends 300, interest 1,400, a 4,000 loss from a rental house in which Stacey actively participated. The whole 4,000 loss offsets other income. AGI 42,300 + 300 + 1,400 - 4,000 = 40,000. The rental is entered as rents 8,000 and other expenses 12,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 42300
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 300
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "House",
+              "rentsReceived": 8000,
+              "otherExpenses": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.11": 4000,
+        "rentalProperties.0.lines.22": -4000,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2025.i8582_disposition_overall_gain_example_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8582.pdf",
+      "sourceNote": "2025 Instructions for Form 8582, Disposition of an Entire Interest, Example 1 (read 2026-12-23): entire interest in a rental real estate activity with active participation sold for a gain of 15,525 (Form 4797); Schedule E line 22 total loss 15,450 = current year net loss 2,800 + prior-year unallowed loss 12,650; overall gain 75. Part IV: column (a) 15,525, (b) 2,800, (c) 12,650. As the only passive activity, line 1d = line 3 = 75, so every loss is allowed. Wages 50,000; the rental is entered as rents 4,000 and other expenses 6,800. The sale itself is not entered (Form 4797 is not built), so AGI is not checked.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Sold rental",
+              "rentsReceived": 4000,
+              "otherExpenses": 6800,
+              "priorYearUnallowedLoss": 12650,
+              "disposedOfEntireInterest": true,
+              "dispositionGain": 15525
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.1a": 15525,
+        "form8582.lines.1b": 2800,
+        "form8582.lines.1c": 12650,
+        "form8582.lines.3": 75,
+        "form8582.allLossesAllowed": true,
+        "rentalProperties.0.lines.22": -15450,
+        "scheduleECalc.allowableNet": -15450
+      }
+    },
+    {
+      "id": "FED.2025.form8582_parts_vi_vii_k1_loss_carried",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8582.pdf",
+      "sourceNote": "2025 Instructions for Form 8582, Parts I-VIII (read 2026-12-23). Joint, wages 110,000. Duplex (active participation): rents 12,000, expenses 14,000, depreciation 6,000, loss 8,000, prior-year unallowed 2,000. Condo (no active participation, Part V): income 2,000. Passive K-1 loss 3,000 (Part V). Line 1d (10,000), 2d (1,000), line 3 (11,000); line 4 10,000; line 6 110,000; line 7 40,000; line 8 20,000; line 9 10,000; line 10 2,000; line 11 12,000. Part VI: the duplex gets the whole 10,000. Part VII: 11,000 - 10,000 = 1,000 unallowed, all on the K-1. Schedule E line 22 duplex (10,000), line 26 = 2,000 - 10,000 = (8,000); K-1 allowed (2,000). AGI 110,000 - 8,000 - 2,000 = 100,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental",
+        "FED.schE.k1_income",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 110000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Equipment partnership",
+              "amount": -3000,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Duplex",
+              "rentsReceived": 12000,
+              "otherExpenses": 14000,
+              "depreciation": 6000,
+              "priorYearUnallowedLoss": 2000
+            },
+            {
+              "id": 2,
+              "address": "Condo",
+              "rentsReceived": 6000,
+              "otherExpenses": 4000,
+              "didNotActivelyParticipate": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": -11000,
+        "form8582.lines.9": 10000,
+        "form8582.lines.11": 12000,
+        "form8582.activities.0.specialAllowance": 10000,
+        "form8582.activities.2.unallowedLoss": 1000,
+        "rentalProperties.0.lines.22": -10000,
+        "scheduleECalc.allowableNet": -8000,
+        "schedule1Lines.5": -10000,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2026.vacation_home_worksheet_5_1_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p527.pdf",
+      "sourceNote": "Pub. 527 (2025) chapter 5 (read 2026-12-23; no 2026 edition yet): the beach cottage days of the Dividing Expenses example (85 rental days, 14 personal days, and 2 days used while rented): expenses 85/99 rental; for the home test 16 personal days against the greater of 14 and 10% of 83, so used as a home. Amounts are this case's own: rents 5,000, advertising 200, mortgage interest 6,000, taxes 2,000, insurance 1,000, utilities 990, repairs 500, depreciation 3,000; standard deduction. Worksheet 5-1: line 2d 200, 2e 200, line 3 4,800; 4a 858.59 + 850.00 + 429.29 = 2,137.88, 4b 5,151.52, 4c 1,717.17, 4e 9,006.57, 4f 4,800; line 5 0; 6b 2,575.76, 6e 0; carryover 7a 4,206.57 and 7b 2,575.76. Schedule E line 20 5,000, line 21 0.",
+      "covers": [
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Beach cottage",
+              "fairRentalDays": 85,
+              "personalUseDays": 14,
+              "personalUseDaysWhileRented": 2,
+              "rentsReceived": 5000,
+              "advertising": 200,
+              "mortgageInterest": 6000,
+              "taxes": 2000,
+              "insurance": 1000,
+              "utilities": 990,
+              "repairs": 500,
+              "depreciation": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.treatment": "used_as_home",
+        "rentalProperties.0.worksheet51.4e": 9006.57,
+        "rentalProperties.0.worksheet51.4f": 4800,
+        "rentalProperties.0.operatingExpenseCarryover": 4206.57,
+        "rentalProperties.0.depreciationCarryover": 2575.76,
+        "rentalProperties.0.lines.20": 5000,
+        "rentalProperties.0.lines.21": 0,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2024.real_estate_professional_rental_loss_nonpassive",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p925--2024.pdf",
+      "sourceNote": "Pub. 925 (2024), Activities That Aren't Passive Activities, real estate professional (read 2026-12-23): a rental in which a qualifying real estate professional materially participates is not passive, so its loss is not limited by Form 8582 even with modified AGI over 150,000. Single, wages 200,000, rents 60,000, expenses 100,000: loss 40,000 allowed; AGI 160,000.",
+      "covers": [
+        "FED.f8582.special_allowance",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Apartment building",
+              "rentsReceived": 60000,
+              "otherExpenses": 100000,
+              "realEstateProfessional": true,
+              "materiallyParticipates": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.treatment": "nonpassive",
+        "rentalProperties.0.lines.22": -40000,
+        "agiCalc.result": 160000
+      }
+    },
+    {
+      "id": "FED.2025.eic_investment_income_rental_properties_and_passive_k1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 2 and Pub. 596 Worksheet 1 lines 11-13 (net passive income, the rental real estate after the passive loss limit plus passive K-1 amounts). Head of household, one child, wages 20,000. Rental A income 11,950, rental B loss 1,000 (allowed: Form 8582 line 3 is 12,050), passive K-1 income 1,100. Investment income 11,950 - 1,000 + 1,100 = 12,050, more than 11,950, so no EIC.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.f8582.special_allowance"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": 1100,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Rental A",
+              "rentsReceived": 18000,
+              "otherExpenses": 6050
+            },
+            {
+              "id": 2,
+              "address": "Rental B",
+              "rentsReceived": 2000,
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": 12050,
+        "scheduleECalc.allowableNet": 10950,
+        "agiCalc.result": 32050,
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "id": "FED.2025.p946_macrs_worksheet_office_furniture",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, MACRS Worksheet example (read 2026-12-23): office furniture, 7-year property, $10,000, placed in service August 11, 2025, business use only, no section 179, not qualified for the special allowance (entered as an election out), half-year convention, Table A-1 14.29%: $1,429. The business's typed depreciation (999) is ignored in favour of Form 4562 line 22.",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.schC.net_profit"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000,
+              "expenses": {
+                "depreciation": 999
+              }
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Office furniture",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-08-11",
+              "cost": 10000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.19": 1429,
+        "form4562.lines.22": 1429,
+        "scheduleC.0.lines.13": 1429
+      }
+    },
+    {
+      "id": "FED.2025.p946_mid_quarter_example_2_first_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Examples, Example 2 (read 2026-12-23): machine (7-year) $4,000 in January, furniture (7-year) $1,000 in September, computer (5-year) $5,000 in October; no section 179 or special allowance. The computer is more than 40% of the $10,000 placed in service, so the mid-quarter convention applies: Table A-2 25.00% = $1,000, Table A-4 10.71% = $107, Table A-5 5.00% = $250.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-01-15",
+              "cost": 4000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Furniture",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-09-15",
+              "cost": 1000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 3,
+              "description": "Computer",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2025-10-15",
+              "cost": 5000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.midQuarterConvention": true,
+        "form4562.assets.0.macrsDepreciation": 1000,
+        "form4562.assets.1.macrsDepreciation": 107,
+        "form4562.assets.2.macrsDepreciation": 250
+      }
+    },
+    {
+      "id": "FED.2026.p946_mid_quarter_example_2_second_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Examples, Example 2, second year (read 2026-12-23): the same assets placed in service in 2025 under the mid-quarter convention; 2nd year machine 21.43% = $857, furniture 25.51% = $255, computer 38.00% = $1,900. On the 2026 Form 4562 they are line 17 (assets placed in service in earlier years).",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-01-15",
+              "cost": 4000,
+              "convention": "mid_quarter"
+            },
+            {
+              "id": 2,
+              "description": "Furniture",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-09-15",
+              "cost": 1000,
+              "convention": "mid_quarter"
+            },
+            {
+              "id": 3,
+              "description": "Computer",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2025-10-15",
+              "cost": 5000,
+              "convention": "mid_quarter"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.assets.0.macrsDepreciation": 857,
+        "form4562.assets.1.macrsDepreciation": 255,
+        "form4562.assets.2.macrsDepreciation": 1900
+      }
+    },
+    {
+      "id": "FED.2024.p946_section_179_elm_mid_quarter",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Figuring the Unadjusted Basis example (read 2026-12-23): on October 26, 2024, Sandra and Frank Elm placed in service 7-year property costing $39,000, elected a $24,000 section 179 deduction and elected out of the special allowance; unadjusted basis $15,000; 2024 MACRS depreciation $536 (the only property, placed in service in the fourth quarter: Table A-5 3.57%). Their business receipts are this case's own (100,000), so the business income limit does not bind.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 100000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Equipment",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2024-10-26",
+              "cost": 39000,
+              "section179Elected": 24000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 24000,
+        "form4562.midQuarterConvention": true,
+        "form4562.assets.0.macrsDepreciation": 536
+      }
+    },
+    {
+      "id": "FED.2025.p946_special_allowance_40_percent_acquired_before_january_20",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 3, How Much Can You Deduct, example (read 2026-12-23): qualified property costing $450,000 placed in service January 7, 2025 (acquired before January 20, 2025), no section 179: special depreciation allowance 40% = $180,000. Hand-calculated extension: as 7-year property the remaining $270,000 gets Table A-1 14.29% = $38,583.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Plant",
+              "otherReceipts": 1000000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Qualified property",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-01-07",
+              "cost": 450000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 180000,
+        "form4562.lines.19": 38583,
+        "scheduleC.0.lines.13": 218583
+      }
+    },
+    {
+      "id": "FED.2025.p527_residential_rental_house_february",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p527.pdf",
+      "sourceNote": "Pub. 527 (2025) chapter 2, Figuring MACRS depreciation example (read 2026-12-23): single family rental house, building $160,000 (land $25,000 not depreciated), placed in service February 8, GDS 27.5 years, February first-year percentage 3.182%: $5,091. The property's typed line 18 (4,000) is ignored; Schedule E line 18 is Form 4562's figure.",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.schE.rental"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Single family house",
+              "rentsReceived": 20000,
+              "otherExpenses": 6000,
+              "depreciation": 4000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "House (building only)",
+              "usedIn": "rental:1",
+              "recoveryPeriod": "27.5",
+              "datePlacedInService": "2025-02-08",
+              "cost": 160000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.19": 5091,
+        "rentalProperties.0.lines.18": 5091
+      }
+    },
+    {
+      "id": "FED.2026.form4562_section_179_business_income_limit_and_39_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "sourceNote": "Rev. Proc. 2025-32 section 4.24 (2026 section 179 limit $2,560,000 above $4,090,000); Pub. 946 (2025) Business Income Limit, Tables A-1 and A-7a (read 2026-12-23). Business: receipts 30,000, other expenses 10,000. Camera (5-year, June 2026, election out) 20,000 x 20% = 4,000; office building (39-year, March) 100,000 x 2.033% = 2,033; lighting rig (7-year, May) 30,000 elected under section 179. Line 11 business income = 30,000 - 10,000 - 4,000 - 2,033 = 13,967 (no wages); line 12 13,967; line 13 carryover 16,033; the rig's basis is reduced by the whole 30,000, so no MACRS. Line 22 = 13,967 + 6,033 = 20,000.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 30000,
+              "expenses": {
+                "otherExpenses": 10000
+              }
+            }
+          ],
+          "form4562Facts": {},
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Camera",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2026-06-10",
+              "cost": 20000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Lighting rig",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2026-05-01",
+              "cost": 30000,
+              "section179Elected": 30000
+            },
+            {
+              "id": 3,
+              "description": "Office building",
+              "usedIn": "business:1",
+              "recoveryPeriod": "39",
+              "datePlacedInService": "2026-03-08",
+              "cost": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.1": 2560000,
+        "form4562.lines.11": 13967,
+        "form4562.lines.12": 13967,
+        "form4562.lines.13": 16033,
+        "form4562.lines.22": 20000,
+        "scheduleC.0.lines.13": 20000
+      }
+    },
+    {
+      "id": "FED.2025.p587_deduction_limit_depreciation_carryover",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p587.pdf",
+      "sourceNote": "Pub. 587 (2025) Deduction Limit example (read 2026-12-23): 20% of the home used for business (240 of 1,200 square feet), itemizing; gross income 6,000; business part of mortgage interest and real estate taxes 3,000 (whole home 10,000 + 5,000); business expenses not related to the home 2,000 (supplies); maintenance, insurance and utilities 800 (20% of 4,000); depreciation 1,600. Deduction limit 1,000; operating expenses 800 allowed; depreciation 200 allowed and 1,400 carried to 2026. The example gives the depreciation as a figure, not a basis, so this case enters the 1,600 on line 31 (same sum on line 32). Line 36 = 3,000 + 800 + 200 = 4,000; Schedule A keeps the personal 80%: line 5b 4,000 and line 8e 8,000. The typed line 30 amount (2,500) is ignored.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.schC.net_profit"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "mortgageInterest": 10000,
+          "realEstateTax": 5000
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "otherReceipts": 6000,
+              "homeOfficeForm8829": 2500,
+              "expenses": {
+                "supplies": 2000
+              },
+              "homeOfficeFacts": {
+                "areaUsedForBusiness": 240,
+                "totalAreaOfHome": 1200,
+                "mortgageInterestIndirect": 10000,
+                "realEstateTaxesIndirect": 5000,
+                "insuranceIndirect": 1000,
+                "repairsIndirect": 1000,
+                "utilitiesIndirect": 2000,
+                "depreciationCarryover": 1600
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.15": 1000,
+        "scheduleC.0.form8829.lines.27": 800,
+        "scheduleC.0.form8829.lines.33": 200,
+        "scheduleC.0.form8829.lines.44": 1400,
+        "scheduleC.0.lines.30": 4000,
+        "scheduleC.0.lines.31": 0,
+        "itemizedCalc.scheduleALines.5b": 4000,
+        "itemizedCalc.scheduleALines.8e": 8000
+      }
+    },
+    {
+      "id": "FED.2025.p587_home_depreciation_frankie_may",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p587.pdf",
+      "sourceNote": "Pub. 587 (2025) Depreciating Your Home example (read 2026-12-23): Frankie began using one room (8% of the home) for business in May 2025; adjusted basis of the house without land 115,000 (less than its value); depreciable basis 9,200 x 1.605% (May, Table 2) = 147.66. Gross receipts (40,000) are this case's own, so the limit does not bind.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Law practice",
+              "otherReceipts": 40000,
+              "homeOfficeFacts": {
+                "areaUsedForBusiness": 8,
+                "totalAreaOfHome": 100,
+                "homeBasis": 115000,
+                "landValue": 0,
+                "dateFirstUsedForBusiness": "2025-05-01"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.40": 9200,
+        "scheduleC.0.form8829.lines.42": 147.66,
+        "scheduleC.0.lines.30": 147.66
+      }
+    },
+    {
+      "id": "FED.2026.form8829_standard_deduction_limit_and_carryovers",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
+      "sourceNote": "Instructions for Form 8829 (2026) lines 8, 16, 17, 25, 41-44 (read 2026-12-23). Standard deduction, so mortgage interest 9,000 and real estate taxes 4,000 go on lines 16 and 17. 300 of 1,500 square feet = 20%. Line 8 = 3,000 - 500 = 2,500; line 23 column (b) 9,000 + 4,000 + 1,500 + 3,000 = 17,500, line 24 3,500, line 23 column (a) 200 (repairs), line 25 100: line 26 3,800, line 27 2,500, line 43 1,300. Home 250,000 less land 50,000, 20% = 40,000 x 2.564% (first used 2020) = 1,025.60, all carried (line 44). The simplified square footage (200) is ignored.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 3000,
+              "homeOfficeSquareFeet": 200,
+              "expenses": {
+                "supplies": 500
+              },
+              "homeOfficeFacts": {
+                "areaUsedForBusiness": 300,
+                "totalAreaOfHome": 1500,
+                "mortgageInterestIndirect": 9000,
+                "realEstateTaxesIndirect": 4000,
+                "insuranceIndirect": 1500,
+                "utilitiesIndirect": 3000,
+                "repairsDirect": 200,
+                "operatingExpenseCarryover": 100,
+                "homeBasis": 250000,
+                "landValue": 50000,
+                "dateFirstUsedForBusiness": "2020-03-01"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.24": 3500,
+        "scheduleC.0.form8829.lines.26": 3800,
+        "scheduleC.0.form8829.lines.27": 2500,
+        "scheduleC.0.form8829.lines.43": 1300,
+        "scheduleC.0.form8829.lines.42": 1025.6,
+        "scheduleC.0.form8829.lines.44": 1025.6,
+        "scheduleC.0.lines.30": 2500
       }
     }
   ]

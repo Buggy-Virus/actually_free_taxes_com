@@ -79,6 +79,16 @@ export const PANEL_CATALOG = [
         inputIds: ['input-sched-e-rents', 'input-sched-e-expenses', 'input-sched-e-depreciation', 'select-sched-e-state']
     },
     {
+        key: 'form-4562-depreciation',
+        section: 'other-income',
+        title: 'Depreciation',
+        officialTitle: 'Form 4562 • Section 179, special allowance, MACRS (Schedule C line 13, Schedule E line 18)',
+        shortExplanation: 'Business and rental assets: cost, date placed in service and recovery period; the depreciation is figured.',
+        ratingKey: 'sched-e-rental',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: '1099-r',
         section: 'other-income',
         title: 'Retirement Distributions',

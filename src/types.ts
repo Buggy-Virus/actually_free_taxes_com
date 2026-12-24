@@ -665,6 +665,21 @@ export interface IncomeSource {
   // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
   k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
   partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
+  /**
+   * Form 1116 (WP-F8). On a 1099-INT, 1099-DIV or Schedule K-1 with foreign tax (foreignTaxPaid; for a K-1, Schedule
+   * K-3 Part III): the foreign source part of the form's income, its qualified dividends and capital gain
+   * distributions, and the category (a 1099 is always passive; a K-1 says passive or general, passive by default).
+   * Without foreignSourceIncome the whole taxable amount of the form is taken as foreign source.
+   */
+  foreignSourceIncome?: number;
+  foreignSourceQualifiedDividends?: number;
+  foreignSourceCapitalGainDistributions?: number;
+  foreignIncomeCategory?: 'passive' | 'general';
+  /** K-1 passive activity that is rental real estate in which you actively participated: Form 8582 Part IV (WP-F8). */
+  k1RentalRealEstateActiveParticipation?: boolean;
+  /** Form 8582 column (c) for this K-1's passive activity: its unallowed loss from earlier years. */
+  k1PriorYearUnallowedLoss?: number;
+  foreignCountry?: string;
   // Schedule K-1 section 199A information (Form 1065 box 20 code Z / Form 1120-S box 17 code V). WP-F6.
   k1Qbi?: number; // qualified business income or (loss); empty: the K-1 amount, as before
   k1W2Wages?: number;
@@ -739,6 +754,95 @@ export interface ScheduleERentalInput {
   expenses: number; // HOA, repairs, insurance, property tax, mortgage interest
   depreciation: number; // Form 4562 MACRS 27.5-year residential rental depreciation
   propertyState?: string; // 2-letter state or 'DC' where rental property is located
+}
+
+/**
+ * One rental real estate property on Schedule E Part I (WP-F8): lines 1a-2 and 3-19, the facts that decide how Form 8582
+ * treats it, and the amounts carried from last year. Expenses are the whole property's for the year; the engine takes
+ * the rental part when there are days of personal use (Pub. 527 chapter 5).
+ */
+export interface RentalPropertyRow {
+  id: number;
+  address?: string; // line 1a
+  propertyState?: string; // 2-letter state or 'DC'
+  propertyType?: string; // line 1b code: 1 single family, 2 multi-family, 3 vacation or short-term, 4 commercial, 5 land, 7 self-rental, 8 other
+  fairRentalDays?: number; // line 2: days rented at a fair rental price
+  personalUseDays?: number; // line 2: days of personal use
+  /** Days counted in fairRentalDays on which you also used the property: rental days for dividing expenses, personal
+   * days for the test of use as a home (Pub. 527 chapter 5). */
+  personalUseDaysWhileRented?: number;
+  rentsReceived?: number; // line 3
+  advertising?: number; // line 5
+  autoAndTravel?: number; // line 6
+  cleaningAndMaintenance?: number; // line 7
+  commissions?: number; // line 8
+  insurance?: number; // line 9
+  legalAndProfessionalFees?: number; // line 10
+  managementFees?: number; // line 11
+  mortgageInterest?: number; // line 12, paid to banks and others
+  otherInterest?: number; // line 13
+  repairs?: number; // line 14
+  supplies?: number; // line 15
+  taxes?: number; // line 16
+  utilities?: number; // line 17
+  depreciation?: number; // line 18 (Form 4562)
+  otherExpenses?: number; // line 19
+  /** You did not actively participate (for example, you own less than 10%, or only as a limited partner): Form 8582
+   * Part V instead of Part IV, without the special allowance. */
+  didNotActivelyParticipate?: boolean;
+  /** You (or your spouse) qualify as a real estate professional this year (IRC 469(c)(7)). */
+  realEstateProfessional?: boolean;
+  /** You materially participate in this rental. With realEstateProfessional, or with a short average stay, the
+   * rental is not passive. */
+  materiallyParticipates?: boolean;
+  /** The average customer stay is 7 days or less, so it is not a rental activity (Temp. Reg. 1.469-1T(e)(3)(ii)(A)). */
+  averageStaySevenDaysOrLess?: boolean;
+  /** You disposed of your entire interest this year to an unrelated person in a fully taxable transaction. */
+  disposedOfEntireInterest?: boolean;
+  /** Gain (minus for a loss) on that disposition, reported on Form 4797 or Form 8949. Used only to see whether the
+   * activity has an overall gain or loss; enter the sale itself where it is reported. */
+  dispositionGain?: number;
+  /** Form 8582 column (c): this property's unallowed loss from earlier years (last year's Form 8582 Part VIII column (b)). */
+  priorYearUnallowedLoss?: number;
+  /** Pub. 527 Worksheet 5-1 line 4d: operating expenses carried from last year's worksheet. */
+  priorYearOperatingExpenseCarryover?: number;
+  /** Pub. 527 Worksheet 5-1 line 6c: casualty losses and depreciation carried from last year's worksheet. */
+  priorYearDepreciationCarryover?: number;
+}
+
+/**
+ * One depreciable asset on Form 4562 (WP-F8): MACRS GDS property of 5, 7, 27.5 or 39 years. Its depreciation goes to
+ * the Schedule C business or rental property named in usedIn, replacing the depreciation typed there.
+ */
+export interface DepreciableAssetRow {
+  id: number;
+  description?: string;
+  /** 'business:<Schedule C id>' or 'rental:<rental property id>'. */
+  usedIn?: string;
+  recoveryPeriod?: '5' | '7' | '27.5' | '39';
+  datePlacedInService?: string; // YYYY-MM-DD
+  /** Date acquired (bought or under a binding contract), for the special allowance; empty: the date placed in service. */
+  dateAcquired?: string;
+  cost?: number; // the whole cost or other basis, before the business use share
+  businessUsePercent?: number; // empty: 100
+  /** This year's assets: cost elected as a section 179 expense (Form 4562 line 6). */
+  section179Elected?: number;
+  /** Election not to claim the special depreciation allowance for this asset's class (IRC 168(k)(7)). */
+  electOutOfSpecialAllowance?: boolean;
+  /** 2025 only, property acquired after January 19, 2025: election of 40% instead of 100% (IRC 168(k)(10)). */
+  electFortyPercentSpecialAllowance?: boolean;
+  /** Earlier years' assets: section 179 and special allowance taken in the year placed in service. */
+  priorSection179?: number;
+  priorSpecialAllowance?: number;
+  /** Earlier years' 5- and 7-year assets: the convention that year (mid-quarter if more than 40% of that year's
+   * property was placed in service in October-December). Empty: half-year. */
+  convention?: 'half_year' | 'mid_quarter';
+}
+
+/** Form 4562 amounts from last year (WP-F8). */
+export interface Form4562Facts {
+  /** Line 10: section 179 deduction carried over from last year (last year's line 13). */
+  section179Carryover?: number;
 }
 
 /** One Form 1098, Mortgage Interest Statement (WP-F4). */
@@ -832,6 +936,33 @@ export type ScheduleCExpenseKey =
   | 'meals' | 'utilities' | 'wages' | 'energyEfficientBuildings' | 'otherExpenses';
 
 /** One Schedule C business (WP-F4). */
+/** The facts of Form 8829 for one business, entered on the Schedule C business row (WP-F8). */
+export interface Form8829Facts {
+  areaUsedForBusiness?: number; // line 1
+  totalAreaOfHome?: number; // line 2
+  mortgageInterestDirect?: number;
+  mortgageInterestIndirect?: number;
+  realEstateTaxesDirect?: number;
+  realEstateTaxesIndirect?: number;
+  /** Line 16 when itemizing: mortgage interest over the Schedule A limits, on loans for the home (indirect). */
+  excessMortgageInterestIndirect?: number;
+  insuranceDirect?: number;
+  insuranceIndirect?: number;
+  rentDirect?: number;
+  rentIndirect?: number;
+  repairsDirect?: number;
+  repairsIndirect?: number;
+  utilitiesDirect?: number;
+  utilitiesIndirect?: number;
+  otherExpensesDirect?: number;
+  otherExpensesIndirect?: number;
+  operatingExpenseCarryover?: number; // line 25 (last year's line 43)
+  depreciationCarryover?: number; // line 31 (last year's line 44)
+  homeBasis?: number; // line 37: smaller of adjusted basis or value when first used for business, with land
+  landValue?: number; // line 38
+  dateFirstUsedForBusiness?: string; // YYYY-MM-DD, for line 41
+}
+
 export interface ScheduleCBusiness {
   id: number;
   name: string;
@@ -863,6 +994,9 @@ export interface ScheduleCBusiness {
   /** Line 30: simplified method square footage (up to 300), or the Form 8829 amount. */
   homeOfficeSquareFeet?: number;
   homeOfficeForm8829?: number;
+  /** Form 8829 regular method facts (WP-F8): when the areas are entered, line 30 is figured from them, and the
+   * simplified square footage and the typed Form 8829 amount are ignored. */
+  homeOfficeFacts?: Form8829Facts;
   /** Line 32b: some investment is not at risk (Form 6198). */
   notAtRisk?: boolean;
   /** The net profit is not subject to self-employment tax, and why (Schedule SE instructions; WP-F7). */
@@ -989,6 +1123,12 @@ export interface OtherIncome {
   capitalGains?: CapitalGainsInput;
   scheduleCExpenses?: number;
   scheduleERental?: ScheduleERentalInput;
+  /** Schedule E Part I, one row per rental property (WP-F8). When any row exists, the typed scheduleERental amounts are
+   * ignored. */
+  rentalProperties?: RentalPropertyRow[];
+  /** Form 4562, one row per depreciable asset of a Schedule C business or a rental property (WP-F8). */
+  depreciableAssets?: DepreciableAssetRow[];
+  form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
   /** Income from sources within Puerto Rico excluded from income (IRC 933): Schedule 1-A line 2a, Schedule A SALT
@@ -1083,6 +1223,66 @@ export interface Form8606Facts {
   firstTimeHomebuyerExpenses?: number;
   /** Earlier qualified first-time homebuyer distributions (they lower the $10,000 limit on line 20). */
   priorFirstTimeHomebuyerDistributions?: number;
+}
+
+/**
+ * Form 1116 (WP-F8): foreign source income already on the return that no 1099-INT, 1099-DIV or K-1 shows (foreign
+ * wages, business income, rents, interest, dividends or capital gains), with the foreign tax paid on it in U.S.
+ * dollars. These rows only say where income comes from; they add nothing to income.
+ */
+export interface Form1116IncomeRow {
+  id: number;
+  /** Form 1116 category: general (wages, business income) by default, or passive (interest, dividends, rents, gains). */
+  category?: 'passive' | 'general';
+  country?: string;
+  description?: string;
+  /** Gross foreign income other than qualified dividends and capital gains. */
+  grossIncome?: number;
+  qualifiedDividends?: number;
+  /** Net long-term capital gain (with capital gain distributions) and net short-term gain; a loss is negative. */
+  longTermCapitalGain?: number;
+  shortTermCapitalGain?: number;
+  /** Line 2: expenses definitely related to this income. */
+  definitelyRelatedExpenses?: number;
+  /** Foreign taxes paid or accrued on this income, in U.S. dollars. */
+  foreignTaxPaid?: number;
+  /** Foreign earned income excluded on Form 2555 (counts on lines 3d and 3e only). */
+  excludedOnForm2555?: number;
+}
+
+/** An unused foreign tax carried to this year from an earlier year (Schedule B (Form 1116) line 3, column (xiv)). */
+export interface ForeignTaxCarryoverRow {
+  id: number;
+  category?: 'passive' | 'general';
+  /** The year the unused foreign tax arose (carryovers last ten years). */
+  originYear?: number;
+  amount?: number;
+  /** An AMT foreign tax credit carryover (Form 6251 line 8), not a regular one. */
+  isAlternativeMinimumTax?: boolean;
+}
+
+/** Form 1116 facts for the whole return (WP-F8). */
+export interface Form1116Facts {
+  /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
+  passiveStateIncomeTax?: number;
+  generalStateIncomeTax?: number;
+  /** Line 4b: other interest expense apportioned to foreign income by the asset method, per category. */
+  passiveOtherInterestExpense?: number;
+  generalOtherInterestExpense?: number;
+  /** Line 12: reductions in foreign taxes, per category. */
+  passiveForeignTaxReduction?: number;
+  generalForeignTaxReduction?: number;
+  /** Last year's excess limit per category, which this year's unused foreign tax is carried back to first. */
+  passivePriorYearExcessLimitation?: number;
+  generalPriorYearExcessLimitation?: number;
+  /** Line 3e when the return's own items don't show the gross income (for example a K-1 that shows only a net loss). */
+  grossIncomeAllSources?: number;
+  /** Adjust foreign qualified dividends and capital gains even when the adjustment exception allows not to. */
+  declineAdjustmentException?: boolean;
+  /** Form 6251 line 8: the simplified limitation election (AMT Form 1116 line 17 = regular line 17). */
+  amtSimplifiedLimitationElection?: boolean;
+  /** File Form 1116 even when the $300 / $600 election to claim the credit without it would apply. */
+  fileForm1116?: boolean;
 }
 
 /**
@@ -1339,7 +1539,11 @@ export interface Dependents {
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
   educationStudents?: EducationStudent[];
-  foreignTaxCredit?: number; // Form 1116 Foreign Tax Credit
+  foreignTaxCredit?: number; // Form 1116 Foreign Tax Credit, typed (used only when no Form 1116 facts are entered)
+  /** Form 1116 (WP-F8): foreign income rows, carryovers in and the facts. With any of them the form is figured. */
+  form1116IncomeRows?: Form1116IncomeRow[];
+  foreignTaxCarryovers?: ForeignTaxCarryoverRow[];
+  form1116Facts?: Form1116Facts;
   cleanEnergyCredit?: number; // Form 5695 Part II / Form 8936 credit (Schedule 3 lines 5b, 6f); for 2026, Form 5695
   /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
   residentialCleanEnergyCredit?: number;
@@ -2150,6 +2354,8 @@ export interface ScheduleCResult {
   /** Line 31: net profit or (loss). */
   netProfit: number;
   notes: string[];
+  /** Form 8829, when line 30 is figured by the regular method (WP-F8). */
+  form8829?: import('./form8829.js').Form8829Result;
 }
 
 /** Social Security Benefits Worksheet (Pub. 915 Worksheet 1) and, with an earlier-year lump sum, Worksheets 2 and 4. */
@@ -2351,6 +2557,14 @@ export interface TaxCalculationSummary {
   form8962?: import('./form8962.js').Form8962Result;
   /** Form 5329 for each spouse who owes one of its taxes (WP-F8). */
   form5329?: import('./form5329.js').Form5329Result[];
+  /** Form 1116 and the AMT Form 1116, when the foreign tax credit is figured on the form (WP-F8). */
+  form1116?: import('./form1116.js').Form1116Result;
+  amtForm1116?: import('./form1116.js').AmtForm1116Result;
+  /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
+  rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
+  form8582?: import('./form8582.js').Form8582Result;
+  /** Form 4562, when depreciable assets are entered (WP-F8). */
+  form4562?: import('./form4562.js').Form4562Result;
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */
