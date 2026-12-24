@@ -78,6 +78,7 @@ import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeForm8814, Form8814Result } from './form8814.js';
 import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
@@ -1199,7 +1200,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 1099-DIV box 2a capital gain distributions are long-term (Schedule D line 13, or Form 1040 line 7 directly,
   // which gives the same tax); boxes 2b and 2d are their 25% and 28% parts.
   const divForms = (state.otherIncome?.sources || []).filter(s => s.type === '1099-DIV').map(dividendFromForm);
-  const capitalGainDistributions = Math.round(divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) * 100) / 100;
+  // Form 8814 (WP-F8): each child's interest and dividends the parents elect to report; line 10 is a capital gain
+  // distribution on Schedule D line 13, line 9 qualified dividends on lines 3a and 3b, line 12 on Schedule 1 line 8z and
+  // line 15 a tax added to line 16 (box 1).
+  const form8814Rows = state.dependents?.form8814Children || [];
+  const form8814: Form8814Result | undefined = form8814Rows.length > 0 ? computeForm8814(year as TaxYear, form8814Rows) : undefined;
+  const capitalGainDistributions = Math.round((divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) + (form8814?.capitalGainDistributions || 0)) * 100) / 100;
   // Form 8949 and Schedule D (src/income-docs.ts): each 1099-B / 1099-DA sale in its box, the carryovers on lines 6 and
   // 14, the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets for lines 18 and 19.
   const scheduleD = computeScheduleD({
@@ -1207,8 +1213,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     sales: state.otherIncome?.capitalSales || [],
     legacy: state.otherIncome?.capitalGains,
     capitalGainDistributions,
-    distributionUnrecaptured1250: divForms.reduce((t, d) => t + d.unrecaptured1250, 0),
-    distributionCollectibles: divForms.reduce((t, d) => t + d.collectibles, 0),
+    distributionUnrecaptured1250: divForms.reduce((t, d) => t + d.unrecaptured1250, 0) + (form8814?.unrecaptured1250 || 0),
+    distributionCollectibles: divForms.reduce((t, d) => t + d.collectibles, 0) + (form8814?.collectibles || 0),
   });
   const stGain = scheduleD.lines['7']; // Schedule D line 7 (carryover included)
   const ltGain = scheduleD.lines['15']; // Schedule D line 15
@@ -1479,6 +1485,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // 525 Worksheet 2 on last year's Schedule A figures (src/income-docs.ts).
   const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
   nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
+  if (form8814) {
+    total1099Dividends += form8814.qualifiedDividends;
+    qualifiedDividendsTotal += form8814.qualifiedDividends;
+    otherSourcesIncome += form8814.otherIncome;
+    nonSsaExtraSourcesTotal += form8814.qualifiedDividends + form8814.otherIncome;
+  }
 
   // Schedule 1 lines 8a-8z entered as amounts (8a, the net operating loss deduction, subtracted), Form 1040 lines 1b
   // and 1h, and the Medicaid waiver payments of each person: line 1d, and the nontaxable part on line 8s as a negative
@@ -2966,7 +2978,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ? `Tax Table row ${formatCurrency(ordinaryTableRow.atLeast)}–${formatCurrency(ordinaryTableRow.lessThan)}`
     : 'Tax Computation Worksheet';
 
-  const taxBeforeCredits = tentativeTax;
+  // Line 16 also holds the Form 8814 line 15 tax (box 1).
+  const taxBeforeCredits = r2(tentativeTax + (form8814?.tax || 0));
   const taxBeforeCreditsCalc: TaxBeforeCreditsResult = {
     result: taxBeforeCredits,
     sourceFields: ['calc-taxable-income', 'select-filing-status'],
@@ -2999,6 +3012,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     const F = form8615.lines;
     taxBeforeCreditsCalc.generalFormula = 'Line 16 = Form 8615 line 18: larger of (child\'s share of the tax at the parent\'s rate on net unearned income + tax on the rest at the child\'s rate) or the tax on all taxable income at the child\'s rate';
     taxBeforeCreditsCalc.pluggedFormula = `Form 8615: line 13 ${formatCurrencyExact(F['13'])} + line 15 ${formatCurrencyExact(F['15'])} = ${formatCurrencyExact(F['16'])}; line 17 ${formatCurrencyExact(F['17'])}; line 18 = ${formatCurrencyExact(F['18'])}`;
+  }
+  if (form8814 && form8814.tax > 0) {
+    taxBeforeCreditsCalc.generalFormula += ' + Form 8814 line 15 (box 1)';
+    taxBeforeCreditsCalc.pluggedFormula += `; + Form 8814 tax ${formatCurrencyExact(form8814.tax)} = ${formatCurrencyExact(taxBeforeCredits)}`;
   }
 
   // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
@@ -3337,7 +3354,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // net income, and net passive income (the rental real estate net after the passive loss limit).
   // Pub. 596 Worksheet 1 lines 11-13: net income from passive activities, the rental real estate net and K-1 amounts
   // marked passive, combined and not below zero.
-  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);
+  // Pub. 596 Worksheet 1 also counts Form 8814 line 1b (line 2) and line 12 less any Alaska Permanent Fund part (line 4);
+  // line 9 is in line 3b and line 10 in the capital gain.
+  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet)
+    + (form8814 ? form8814.taxExemptInterest + form8814.eicInvestmentIncome : 0);
   const hasEicQualifyingChild = dependentsCalc.fromList
     ? dependentsCalc.people.some(p => p.eicQualifyingChild)
     : dependentsCalc.eicChildren > 0;
@@ -4062,6 +4082,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
   form1040Notes.push(...form2210Notes);
   form1040Notes.push(...form8615Notes);
+  if (form8814) {
+    form1040Notes.push(...form8814.notes);
+    if (form8814.tax > 0) form1040Notes.push(`Line 16: includes ${formatCurrencyExact(form8814.tax)} of tax from Form 8814 line 15 (box 1 checked).`);
+  }
 
   // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
   const ficaCalc: FicaCalculation = {
@@ -4164,6 +4188,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8936,
     form2210,
     form8615,
+    form8814,
     amtForm1116,
     rentalProperties: rentalPropertyResults,
     form8582,

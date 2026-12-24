@@ -1402,6 +1402,27 @@ export interface Form8615Facts {
   itemizedDeductionsForDividendsAndGains?: number;
 }
 
+/** One child on Form 8814, the parents' election to report a child's interest and dividends (WP-F8). */
+export interface Form8814Child {
+  id: number;
+  childName?: string;
+  dateOfBirth?: string; // YYYY-MM-DD
+  /** A full-time student for some part of 5 months of the year (the age limit is then under 24). */
+  fullTimeStudent?: boolean;
+  /** The child had income other than interest and dividends, withholding, or estimated tax payments: no election. */
+  hadOtherIncomeWithholdingOrEstimatedPayments?: boolean;
+  taxableInterest?: number; // line 1a
+  taxExemptInterest?: number; // line 1b
+  ordinaryDividends?: number; // line 2a, Alaska Permanent Fund dividends included
+  qualifiedDividends?: number; // line 2b
+  capitalGainDistributions?: number; // line 3
+  /** The parts of line 3 reported as unrecaptured section 1250 gain (1099-DIV box 2b) and 28% rate gain (box 2d). */
+  capitalGainDistributionsUnrecaptured1250?: number;
+  capitalGainDistributionsCollectibles?: number;
+  /** The Alaska Permanent Fund dividend included on line 2a (Pub. 596 Worksheet 2). */
+  alaskaPermanentFundDividend?: number;
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1716,6 +1737,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 8814 children (WP-F8). */
+  form8814Children?: Form8814Child[];
   /** Form 8615 facts, on a child's return (WP-F8). */
   form8615Facts?: Form8615Facts;
   /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
@@ -2718,6 +2741,8 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** Form 8814 when children are entered (WP-F8). */
+  form8814?: import('./form8814.js').Form8814Result;
   /** Form 8615 when the child's return has the parent's facts (WP-F8). */
   form8615?: import('./form8615.js').Form8615Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;

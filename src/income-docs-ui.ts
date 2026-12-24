@@ -747,6 +747,22 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
 
+/** Form 8814 rows: one child whose interest and dividends the parents report (WP-F8). */
+export const FORM_8814_CHILD_FIELDS: DocListField[] = [
+  { key: 'childName', label: 'Child\'s name', kind: 'text' },
+  { key: 'dateOfBirth', label: 'Date of birth (under 19, or under 24 if a full-time student, at the end of the year)', kind: 'date' },
+  { key: 'fullTimeStudent', label: 'Full-time student for part of 5 months', kind: 'check' },
+  { key: 'hadOtherIncomeWithholdingOrEstimatedPayments', label: 'The child had other income, tax withheld or estimated payments (then no election)', kind: 'check' },
+  { key: 'taxableInterest', label: 'Line 1a: taxable interest', kind: 'money' },
+  { key: 'taxExemptInterest', label: 'Line 1b: tax-exempt interest', kind: 'money' },
+  { key: 'ordinaryDividends', label: 'Line 2a: ordinary dividends (Alaska Permanent Fund dividends included)', kind: 'money' },
+  { key: 'qualifiedDividends', label: 'Line 2b: qualified dividends', kind: 'money' },
+  { key: 'capitalGainDistributions', label: 'Line 3: capital gain distributions', kind: 'money' },
+  { key: 'capitalGainDistributionsUnrecaptured1250', label: 'Part of line 3 that is unrecaptured section 1250 gain (1099-DIV box 2b)', kind: 'money' },
+  { key: 'capitalGainDistributionsCollectibles', label: 'Part of line 3 that is 28% rate gain (1099-DIV box 2d)', kind: 'money' },
+  { key: 'alaskaPermanentFundDividend', label: 'Alaska Permanent Fund dividend included on line 2a', kind: 'money' },
+];
+
 /** Form 8615 facts: the parent's return and the other children's Forms 8615 (WP-F8). */
 export const FORM_8615_FACT_FIELDS: DocListField[] = [
   { key: 'parentFilingStatus', label: 'Line C: parent\'s filing status', kind: 'select', options: [['', 'Married filing jointly'], ['single', 'Single'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },

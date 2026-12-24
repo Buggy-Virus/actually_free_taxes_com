@@ -27404,6 +27404,320 @@
       "expect": {
         "taxBeforeCreditsCalc.result": 96
       }
+    },
+    {
+      "id": "FED.2025.form8814_fred_qualified_dividends_and_distributions",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+      "sourceNote": "Instructions for Form 8814 (2025), Example: Fred, 6, ordinary dividends $2,190 (all qualified) and a $610 capital gain distribution; line 4 $2,800, line 6 $100. The example rounds lines 7 and 8 to 0.78 and 0.22 (lines 9 and 10 $78 and $22) although the form says \"rounded to at least three places\"; at three places they are 0.782 and 0.218, so lines 9 and 10 are 78.20 and 21.80 (the same $78 and $22 in whole dollars). Line 12 is 0; line 14 1,450, so line 15 is $135. The parents file jointly with wages of 80,000: taxable income 48,500 + 100 = 48,600, the 100 at 0% on the Qualified Dividends and Capital Gain Tax Worksheet, tax on 48,500 = 5,346 (Tax Table), line 16 = 5,346 + 135 = 5,481.",
+      "covers": [
+        "FED.f8814.form",
+        "FED.f1040.3c",
+        "FED.f1040.7b",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Fred",
+              "dateOfBirth": "2019-04-01",
+              "ordinaryDividends": 2190,
+              "qualifiedDividends": 2190,
+              "capitalGainDistributions": 610
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.4": 2800,
+        "form8814.children.0.lines.6": 100,
+        "form8814.children.0.lines.9": 78.2,
+        "form8814.children.0.lines.10": 21.8,
+        "form8814.children.0.lines.12": 0,
+        "form8814.children.0.lines.15": 135,
+        "incomeLines.3a": 78.2,
+        "incomeLines.3b": 78.2,
+        "form8814.form1040Boxes.line3c": true,
+        "form8814.form1040Boxes.line7b": true,
+        "taxableIncomeCalc.result": 48600,
+        "taxBeforeCreditsCalc.result": 5481
+      }
+    },
+    {
+      "id": "FED.2026.form8814_fred_2026_draft",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i8814--dft.pdf",
+      "sourceNote": "2026 draft Instructions for Form 8814: the Fred example with the same $2,700 base amount, $1,350 not taxed and $135 cap (line 4 $2,800, line 6 $100, line 15 $135; lines 9 and 10 at three decimal places 78.20 and 21.80). Parents married filing jointly, wages 80,000, 2026 standard deduction 32,200: taxable income 47,900, the 100 at 0%, tax on 47,800 = 5,243 (Tax Table, 2026 joint brackets 10% to 24,800, 12% above), line 16 = 5,243 + 135 = 5,378.",
+      "covers": [
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Fred",
+              "dateOfBirth": "2019-04-01",
+              "ordinaryDividends": 2190,
+              "qualifiedDividends": 2190,
+              "capitalGainDistributions": 610
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.9": 78.2,
+        "form8814.children.0.lines.15": 135,
+        "taxableIncomeCalc.result": 47900,
+        "taxBeforeCreditsCalc.result": 5378
+      }
+    },
+    {
+      "id": "FED.2025.form8814_interest_only_to_schedule1_8z",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+      "sourceNote": "Form 8814 (2025): a child with taxable interest of 5,000 only. Line 4 5,000, line 6 2,300; lines 2b and 3 are zero, so line 11 is 0 and line 12 2,300 goes to Schedule 1 line 8z; line 15 $135. Single parent, wages 50,000: taxable income 50,000 + 2,300 - 15,750 = 36,550, tax 4,151 (Tax Table), line 16 4,286.",
+      "covers": [
+        "FED.f8814.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "dateOfBirth": "2015-01-05",
+              "taxableInterest": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.12": 2300,
+        "schedule1Lines.8z": 2300,
+        "form8814.tax": 135,
+        "taxableIncomeCalc.result": 36550,
+        "taxBeforeCreditsCalc.result": 4286
+      }
+    },
+    {
+      "id": "FED.2024.form8814_under_base_amount_tax_only",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8814--2024.pdf",
+      "sourceNote": "Form 8814 (2024): line 4 2,000 is $2,600 or less, so lines 5-12 are skipped and nothing is added to income; line 14 = 2,000 - 1,300 = 700, less than $1,300, so line 15 = 70. Single parent, wages 50,000: taxable income 35,400, tax 4,019, line 16 4,089.",
+      "covers": [
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "dateOfBirth": "2015-01-05",
+              "taxableInterest": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.lines.14": 700,
+        "form8814.children.0.lines.15": 70,
+        "taxableIncomeCalc.result": 35400,
+        "taxBeforeCreditsCalc.result": 4089
+      }
+    },
+    {
+      "id": "FED.2025.form8814_age19_not_student_no_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+      "sourceNote": "Instructions for Form 8814 (2025), Purpose of Form: the child must be under age 19 (under 24 if a full-time student). A child born June 5, 2006 is 19 at the end of 2025 and not a student: the election is not available, so the child's 5,000 of interest is left off the parent's return (single, wages 50,000: taxable income 34,250, tax 3,875).",
+      "covers": [
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "form8814Children": [
+            {
+              "id": 1,
+              "dateOfBirth": "2006-06-05",
+              "taxableInterest": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8814.children.0.eligible": false,
+        "form8814.tax": 0,
+        "taxableIncomeCalc.result": 34250,
+        "taxBeforeCreditsCalc.result": 3875
+      }
+    },
+    {
+      "id": "FED.2025.form8814_eic_investment_income_over_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "Pub. 596 Worksheet 1: line 2 adds Form 8814 line 1b and line 4 the Schedule 1 line 8z amount from Form 8814. Head of household with one child, wages 20,000, own interest 9,000; Form 8814 for the child: taxable interest 5,000 (line 12 2,300) and tax-exempt interest 700. Investment income 9,000 + 700 + 2,300 = 12,000, more than $11,950: no earned income credit.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.f8814.form"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "taxableInterest": 5000,
+              "taxExemptInterest": 700
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 9000
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.investmentIncome": 12000,
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8814_eic_investment_income_under_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "As the case over the limit, without the 700 of tax-exempt interest: investment income 9,000 + 2,300 = 11,300, not more than $11,950, so the credit is allowed. AGI 31,300: EIC Table row 31,300-31,350 for one child gives 3,054 (4,328 on earned income).",
+      "covers": [
+        "FED.schEIC.investment_income_limit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "form8814Children": [
+            {
+              "id": 1,
+              "childName": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "taxableInterest": 5000,
+              "taxExemptInterest": 0
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 9000
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.investmentIncome": 11300,
+        "creditsCalc.eitc": 3054
+      }
     }
   ]
 }

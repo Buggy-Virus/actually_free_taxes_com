@@ -537,8 +537,8 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);",
-      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining Schedule E line 26 (the rental properties after Form 8582 and the IRC 280A limit, WP-F8) with Schedule K-1 amounts marked passive after Form 8582 (Pub. 596 Worksheet 1 lines 11-13). Open (WP-F8): royalties and rental of personal property (lines 5-10), Form 8814 and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount; nonpassive rentals (a real estate professional's) are counted with the passive ones.",
+      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet)",
+      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining Schedule E line 26 (the rental properties after Form 8582 and the IRC 280A limit, WP-F8) with Schedule K-1 amounts marked passive after Form 8582 (Pub. 596 Worksheet 1 lines 11-13). Form 8814 (WP-F8) counts: line 1b on line 2, line 9 in line 3b, line 10 in the capital gain, and line 12 less any Alaska Permanent Fund part on line 4 (Worksheet 2). Open (WP-F8): royalties and rental of personal property (lines 5-10) and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount; nonpassive rentals (a real estate professional's) are counted with the passive ones.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
@@ -1280,9 +1280,17 @@
       "form": "f8814",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8814",
-      "status": "not_modeled",
-      "gap": "Not available; no child income inputs.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form8814.ts) for 2024-2026, one row for each child (Form 8814 panel): the age test from the date of birth (under 19, under 24 if a full-time student, the January 1 rule), the gross income limit on line 4, an answer for other income, withholding or estimated payments; lines 1a-15 with the base amount, the line 7 and 8 decimals, line 9 to Form 1040 lines 3a and 3b, line 10 to Schedule D line 13 with its unrecaptured section 1250 and 28% rate parts, line 12 to Schedule 1 line 8z, line 15 to Form 1040 line 16 (box 1), and the Form 1040 line 3c and 7b boxes; the EIC investment income counts line 1b and line 12 less any Alaska Permanent Fund part. Open: which parent may elect (the filer's answer is trusted), nominee amounts and the accrued interest, ABP and OID adjustments on line 1a (enter net amounts), section 1202 gain distributions, Schedule B Part I/II listing of the Form 8814 amounts and Part III for a child's foreign account, the child's private activity bond interest on Form 6251 line 2g, and the investment interest expense rule for the child's income on Form 4952.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
+        "finding": "Form 8814 and its instructions for 2024 (base $2,600, $1,300 not taxed, $130 cap, $13,000 limit) and 2025 ($2,700, $1,350, $135, $13,500), the 2026 draft form (created 4/28/26, same amounts as 2025) and draft instructions: who can elect, lines 1a-15, where lines 9, 10, 12 and 15 go, the 28% and unrecaptured section 1250 parts of capital gain distributions, and the Fred example (2025 and 2026 used as cases; the 2024 example is misprinted: $2,090 of ordinary dividends in the facts, $1,990 entered on line 2a). Pub. 596 (2026) Worksheet 1 lines 2 and 4 and Worksheet 2 for the EIC."
+      },
+      "engineFile": "src/form8814.ts",
+      "engineAnchor": "export function computeForm8814(year: TaxYear, rows: Form8814Child[]): Form8814Result {",
+      "testAnchor": "FED.2025.form8814_fred_qualified_dividends_and_distributions",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8829.form",
