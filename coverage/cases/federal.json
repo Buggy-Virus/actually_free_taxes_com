@@ -27039,6 +27039,371 @@
         "finalResultCalc.isRefund": true,
         "finalResultCalc.result": 807.82
       }
+    },
+    {
+      "id": "FED.2025.form8615_amanda_black_line5_worksheet1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), Income from property received as a gift, Example: Amanda Black, 13: qualified dividends $1,300, wages $2,100, taxable interest $1,400, capital gains $300 less losses $200; her unearned income is $2,800 (Child's Unearned Income Worksheet: line 9 4,900 - earned income 2,100). The parent's facts are added here: married filing jointly, taxable income 100,000, tax 11,828 (Tax Computation Worksheet). Line 2 2,700, line 3 100; line 4 2,350 (standard deduction for a dependent 2,100 + 450); line 5 100. Line 5 Worksheet #1: line 4 1,300/2,800 = 0.464, line 5 100/2,800 = 0.036, line 6 1,252.80, line 7 97.20, line 8 (qualified dividends on line 5) 47.20, line 9 (net capital gain) 2.80. Line 8 100,100; line 9 by the Qualified Dividends and Capital Gain Tax Worksheet at married filing jointly: 50 x 15% + tax on 100,050 (11,839) = 11,846.50 (smaller than 11,850); line 11 = line 13 = 18.50. Line 14 2,250 with qualified dividends 1,252.80 and net capital gain 97.20: all at 0%, tax on 900 = 91 (line 15). Line 16 109.50; line 17 (tax on 2,350 with 1,400 at 0%: tax on 950) 96; line 18 109.50.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16",
+        "FED.cross_cutting.kiddie_tax",
+        "FED.cross_cutting.dependent_filer"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2012-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2100
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 1300,
+              "qualifiedDividends": 1300
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 100000,
+            "parentTax": 11828
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.1": 2800,
+        "form8615.lines.3": 100,
+        "form8615.lines.5": 100,
+        "form8615.line5Worksheet": 1,
+        "form8615.included.line5QualifiedDividends": 47.2,
+        "form8615.included.line5NetCapitalGain": 2.8,
+        "form8615.lines.9": 11846.5,
+        "form8615.lines.11": 18.5,
+        "form8615.lines.15": 91,
+        "form8615.lines.17": 96,
+        "form8615.lines.18": 109.5,
+        "taxBeforeCreditsCalc.result": 109.5
+      }
+    },
+    {
+      "id": "FED.2024.form8615_amanda_black_2024_threshold",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8615--2024.pdf",
+      "sourceNote": "Instructions for Form 8615 (2024), the Amanda Black example (unearned income $2,800) with the 2024 amounts: line 2 2,600, line 3 200, line 4 2,350, line 5 200. Line 5 Worksheet #1: 0.464 and 0.036, line 6 1,206.40, line 7 93.60, line 8 93.60 (not more than line 1 1,300 - 1,206.40), line 9 6.40. Parent married filing jointly, taxable income 100,000, tax 12,106. Line 8 100,200: 100 x 15% + tax on 100,100 (12,128) = 12,143; line 11 37. Line 14 2,150 (qualified dividends 1,206.40, net capital gain 93.60): tax on 850 = 86. Line 16 123; line 17 96; line 18 123.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2011-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2100
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 1300,
+              "qualifiedDividends": 1300
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 100000,
+            "parentTax": 12106
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.2": 2600,
+        "form8615.lines.5": 200,
+        "form8615.included.line5QualifiedDividends": 93.6,
+        "form8615.included.line5NetCapitalGain": 6.4,
+        "form8615.lines.9": 12143,
+        "form8615.lines.16": 123,
+        "form8615.lines.18": 123,
+        "taxBeforeCreditsCalc.result": 123
+      }
+    },
+    {
+      "id": "FED.2025.form8615_eleanor_itemizer_line2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), line 2, Example 2: Eleanor, 8, unearned income $16,000 (interest here), early withdrawal penalty $100, itemized deductions $1,500 directly connected with the unearned income (investment interest here); line 1 (AGI) 15,900, line 2 the larger of 1,350 + 1,500 or 2,700 = 2,850. The rest is worked here with a parent filing as head of household with taxable income 60,000 and tax 6,863 (Tax Table): line 3 13,050, line 4 14,400, line 5 13,050; line 8 73,050, tax 9,252 (Tax Table); line 11 2,389; line 15 tax on 1,350 = 136; line 16 2,525; line 17 tax on 14,400 = 1,493; line 18 2,525.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2017-03-01",
+          "canBeClaimedAsDependent": true
+        },
+        "otherIncome": {
+          "interest": 16000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 100
+        },
+        "itemizedDeductions": {
+          "investmentInterest": 1500
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "head_of_household",
+            "parentTaxableIncome": 60000,
+            "parentTax": 6863,
+            "directlyConnectedItemizedDeductions": 1500
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.1": 15900,
+        "form8615.lines.2": 2850,
+        "form8615.lines.3": 13050,
+        "form8615.lines.4": 14400,
+        "form8615.lines.9": 9252,
+        "form8615.lines.11": 2389,
+        "form8615.lines.15": 136,
+        "form8615.lines.17": 1493,
+        "form8615.lines.18": 2525,
+        "taxBeforeCreditsCalc.result": 2525
+      }
+    },
+    {
+      "id": "FED.2025.form8615_persimmon_other_children_line12b",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), lines 7 and 12b, the Persimmon example: Sharon's line 5 is 3,000 and line 7 6,000 (Jerry 2,800 + Mike 3,200); line 12a 9,000, line 12b 3,000 / 9,000 = 0.333. Sharon here has interest of 5,700 (line 1 5,700, line 3 3,000, line 4 4,350); the parents file jointly with taxable income 150,000 and tax 22,828. Line 8 159,000, tax 24,808; line 11 1,980; line 13 1,980 x 0.333 = 659.34; line 15 tax on 1,350 = 136; line 16 795.34; line 17 tax on 4,350 = 438; line 18 795.34.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2010-03-01",
+          "canBeClaimedAsDependent": true
+        },
+        "otherIncome": {
+          "interest": 5700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22828,
+            "otherChildrenNetUnearnedIncome": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.12a": 9000,
+        "form8615.lines.13": 659.34,
+        "form8615.lines.16": 795.34,
+        "form8615.lines.18": 795.34,
+        "taxBeforeCreditsCalc.result": 795.34
+      }
+    },
+    {
+      "id": "FED.2026.form8615_student_age19_january1_birthday",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8615--dft.pdf",
+      "sourceNote": "2026 draft Instructions for Form 8615: line 2 $2,700; the January 1 birthday chart (born January 1, 2008: 19 at the end of 2026, so a full-time student meets condition 3). The Persimmon facts with 2026 rates: parents' taxable income 150,000, tax 22,424 (Tax Computation Worksheet, married filing jointly); line 8 159,000, tax 24,404; line 11 1,980; line 13 659.34; line 15 136; line 16 795.34; line 17 tax on 4,350 = 438; line 18 795.34.",
+      "covers": [
+        "FED.f8615.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2008-01-01",
+          "canBeClaimedAsDependent": true,
+          "fullTimeStudent": true
+        },
+        "otherIncome": {
+          "interest": 5700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22424,
+            "otherChildrenNetUnearnedIncome": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.9": 24404,
+        "form8615.lines.11": 1980,
+        "form8615.lines.18": 795.34,
+        "taxBeforeCreditsCalc.result": 795.34
+      }
+    },
+    {
+      "id": "FED.2025.form8615_age24_january1_birthday_not_used",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Instructions for Form 8615 (2025), the January 1 birthday chart: born January 1, 2002, 24 at the end of 2025, \"Don't use Form 8615 for this child\". The Persimmon facts: line 16 is the tax on 4,350 at the child's rate, 438.",
+      "covers": [
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2002-01-01",
+          "canBeClaimedAsDependent": true,
+          "fullTimeStudent": true
+        },
+        "otherIncome": {
+          "interest": 5700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22828,
+            "otherChildrenNetUnearnedIncome": 6000
+          }
+        }
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 438
+      }
+    },
+    {
+      "id": "FED.2025.form8615_line3_zero_stops",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "Form 8615 (2025) line 3: \"If zero or less, stop\". Unearned income (interest) of exactly 2,700: line 3 is 0 and the tax is figured the normal way, tax on 1,350 = 136.",
+      "covers": [
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2010-03-01",
+          "canBeClaimedAsDependent": true
+        },
+        "otherIncome": {
+          "interest": 2700
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 150000,
+            "parentTax": 22828
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.3": 0,
+        "form8615.applies": false,
+        "taxBeforeCreditsCalc.result": 136
+      }
+    },
+    {
+      "id": "FED.2025.form8615_no_parent_facts_keeps_child_rate",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+      "sourceNote": "A return saved before Form 8615 existed: the Amanda Black example without the parent's facts keeps the tax at the child's rate (96, as before), with a note that Form 8615 may be required.",
+      "covers": [
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2012-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2100
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 1300,
+              "qualifiedDividends": 1300
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0
+        }
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 96
+      }
     }
   ]
 }

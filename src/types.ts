@@ -1376,6 +1376,32 @@ export interface Form2210Facts {
   annualizedIncomePeriods?: AnnualizedIncomePeriod[];
 }
 
+/** Form 8615 facts: the parent's return and the other children's Forms 8615 (WP-F8). Read on the child's return. */
+export interface Form8615Facts {
+  /** Line C. Missing: married filing jointly. */
+  parentFilingStatus?: FilingStatus;
+  /** Line 6: the parent's Form 1040 line 15. Entering it turns the form on. */
+  parentTaxableIncome?: number;
+  /** Line 10: the parent's Form 1040 line 16 less any AMT, without tax from Forms 4972 or 8814 or education credit recapture. */
+  parentTax?: number;
+  /** The parent's qualified dividends (Form 1040 line 3a) and net capital gain (smaller of Schedule D lines 15 and 16, or line 7a). */
+  parentQualifiedDividends?: number;
+  parentNetCapitalGain?: number;
+  /** The parent's Schedule D lines 18 and 19. */
+  parentRate28Gain?: number;
+  parentUnrecaptured1250Gain?: number;
+  /** Line 7: the total of line 5 of the other children's Forms 8615 that use this parent, and what those include. */
+  otherChildrenNetUnearnedIncome?: number;
+  otherChildrenQualifiedDividends?: number;
+  otherChildrenNetCapitalGain?: number;
+  otherChildrenRate28Gain?: number;
+  otherChildrenUnrecaptured1250Gain?: number;
+  /** Line 2 when itemizing: Schedule A deductions directly connected with producing the unearned income. */
+  directlyConnectedItemizedDeductions?: number;
+  /** Line 5 Worksheets #2 and #3 line 5: the itemized deductions directly connected with the qualified dividends and net capital gain. */
+  itemizedDeductionsForDividendsAndGains?: number;
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1690,6 +1716,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 8615 facts, on a child's return (WP-F8). */
+  form8615Facts?: Form8615Facts;
   /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
   otherFormsWithholding?: number;
   /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
@@ -2690,6 +2718,8 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** Form 8615 when the child's return has the parent's facts (WP-F8). */
+  form8615?: import('./form8615.js').Form8615Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];

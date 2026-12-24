@@ -873,10 +873,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const tentativeTax = Math.round(line16.tax * 100) / 100;",
+      "engineAnchor": "const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;",
       "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Still open: Form 8615 (tax on a child's unearned income over $2,600 / $2,700), Form 8814 and Form 4972 additions, Schedule J income averaging and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
+      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Still open: Form 8814 and Form 4972 additions, Schedule J income averaging and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

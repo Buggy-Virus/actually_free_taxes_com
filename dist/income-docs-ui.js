@@ -710,6 +710,23 @@ export const FORM_2210_FACT_FIELDS = [
     { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
     { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
+/** Form 8615 facts: the parent's return and the other children's Forms 8615 (WP-F8). */
+export const FORM_8615_FACT_FIELDS = [
+    { key: 'parentFilingStatus', label: 'Line C: parent\'s filing status', kind: 'select', options: [['', 'Married filing jointly'], ['single', 'Single'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+    { key: 'parentTaxableIncome', label: 'Line 6: parent\'s taxable income (parent\'s Form 1040 line 15; entering it figures Form 8615)', kind: 'money' },
+    { key: 'parentTax', label: 'Line 10: parent\'s tax (Form 1040 line 16, without AMT or tax from Forms 4972 and 8814)', kind: 'money' },
+    { key: 'parentQualifiedDividends', label: 'Parent\'s qualified dividends (Form 1040 line 3a)', kind: 'money' },
+    { key: 'parentNetCapitalGain', label: 'Parent\'s net capital gain (smaller of Schedule D lines 15 and 16, or line 7a)', kind: 'money' },
+    { key: 'parentRate28Gain', label: 'Parent\'s 28% rate gain (Schedule D line 18)', kind: 'money' },
+    { key: 'parentUnrecaptured1250Gain', label: 'Parent\'s unrecaptured section 1250 gain (Schedule D line 19)', kind: 'money' },
+    { key: 'otherChildrenNetUnearnedIncome', label: 'Line 7: total of line 5 of the parent\'s other children\'s Forms 8615', kind: 'money' },
+    { key: 'otherChildrenQualifiedDividends', label: 'Qualified dividends included in those line 5 amounts', kind: 'money' },
+    { key: 'otherChildrenNetCapitalGain', label: 'Net capital gain included in those line 5 amounts', kind: 'money' },
+    { key: 'otherChildrenRate28Gain', label: '28% rate gain included in those amounts', kind: 'money' },
+    { key: 'otherChildrenUnrecaptured1250Gain', label: 'Unrecaptured section 1250 gain included in those amounts', kind: 'money' },
+    { key: 'directlyConnectedItemizedDeductions', label: 'Line 2 (when itemizing): itemized deductions directly connected with the unearned income', kind: 'money' },
+    { key: 'itemizedDeductionsForDividendsAndGains', label: 'Line 5 Worksheet: itemized deductions directly connected with the qualified dividends and capital gain', kind: 'money' },
+];
 /** Schedule AI columns (a)-(c), each from January 1 to March 31, May 31 and August 31. */
 export const ANNUALIZED_INCOME_PERIOD_FIELDS = [
     { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income for the period', kind: 'signed' },

@@ -1261,9 +1261,17 @@
       "form": "f8615",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8615",
-      "status": "not_modeled",
-      "gap": "No way to say the filer is a dependent child; unearned income over $2,600 (2024) / $2,700 (2025) is taxed at the child's rates instead of the parent's.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form8615.ts) for 2024-2026 on the child's return, figured when the parent's taxable income is entered (Form 8615 panel): Who Must File (not a joint return, a parent alive, and the age test from the date of birth with the January 1 rule, the full-time student and support answers), line 1 by AGI, the Child's Unearned Income Worksheet or the Alternate Worksheet (net self-employment loss and the foreign earned income exclusion added back), line 2 for itemizers, Line 5 Worksheets #1-#3, the parent's and the other children's qualified dividends, net capital gain, 28% rate gain and unrecaptured section 1250 gain on line 8, lines 9, 15 and 17 by the Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet or Schedule D Tax Worksheet, lines 12a-13 and line 18 to Form 1040 line 16. Without the parent's facts the tax stays at the child's rate with a note when line 1 is over the threshold. Open: Schedule J for line 9 or 15, the Foreign Earned Income Tax Worksheet steps (line 8 and line 14 capital gain excess, line 4 from that worksheet), Form 4952 line 4g / 4e on the line 9 Schedule D Tax Worksheet, a qualified disability trust's distributions as earned income, an NOL deduction on the Alternate Worksheet (no input), and Form 6251 for a child who files Form 8615 (the exemption limited to earned income plus the year's amount). The parent's return is typed, not linked.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+        "finding": "Form 8615 and its instructions for 2024 (irs-prior/i8615--2024.pdf: $2,600 and $1,300) and 2025 (irs-pdf/i8615.pdf: $2,700 and $1,350), the 2026 draft form (created 5/7/26) and draft instructions ($2,700 and $1,350): Who Must File and the January 1 birthday chart, line 1 (AGI, the Child's Unearned Income Worksheet, the Alternate Worksheet), line 2 for itemizers, Line 5 Worksheets #1-#3, line 8 net capital gain and qualified dividends, lines 9, 15 and 17 by the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax Worksheet (Worksheets 1 and 2 for its line 11), lines 12a-13 and 18. Examples run as cases: Amanda Black, Roger/Eleanor (line 2), Persimmon (lines 7 and 12b). Pub. 929 was last issued for 2021."
+      },
+      "engineFile": "src/form8615.ts",
+      "engineAnchor": "export function computeForm8615(child: Form8615ChildInput, facts: Form8615Facts,",
+      "testAnchor": "FED.2025.form8615_amanda_black_line5_worksheet1",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8814.form",
@@ -2225,7 +2233,7 @@
       "engineAnchor": "const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);",
       "testAnchor": "FED.2025.pub501_dependent_example_3",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes); a filer who can be claimed cannot claim dependents (WP-F1); a filer who is claimed on another return gets no education credit (Form 8863) and no saver's credit (Form 8880), from the new \"someone else claims me\" input (which falls back to \"can claim\") (WP-F6); the EIC rule for the qualifying child of another person is in WP-F3's EIC steps. Still open: Form 8615 tax on a child's unearned income, owned by WP-F8.",
+      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes); a filer who can be claimed cannot claim dependents (WP-F1); a filer who is claimed on another return gets no education credit (Form 8863) and no saver's credit (Form 8880), from the new \"someone else claims me\" input (which falls back to \"can claim\") (WP-F6); the EIC rule for the qualifying child of another person is in WP-F3's EIC steps. Form 8615 tax on a child's unearned income is built (FED.f8615.form, WP-F8). Still open: Form 6251 for a child who files Form 8615 (the AMT exemption limited to earned income plus the year's amount).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2305,9 +2313,16 @@
       "form": "cross_cutting",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "not_modeled",
-      "gap": "See FED.f8615.form; no child-filer mode.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 8615 is figured (FED.f8615.form) when the parent's taxable income and tax are entered on the child's return; its open items are listed there.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
+        "finding": "Form 8615 and its instructions for 2024 (irs-prior/i8615--2024.pdf: $2,600 and $1,300) and 2025 (irs-pdf/i8615.pdf: $2,700 and $1,350), the 2026 draft form (created 5/7/26) and draft instructions ($2,700 and $1,350): Who Must File and the January 1 birthday chart, line 1 (AGI, the Child's Unearned Income Worksheet, the Alternate Worksheet), line 2 for itemizers, Line 5 Worksheets #1-#3, line 8 net capital gain and qualified dividends, lines 9, 15 and 17 by the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax Worksheet (Worksheets 1 and 2 for its line 11), lines 12a-13 and 18. Examples run as cases: Amanda Black, Roger/Eleanor (line 2), Persimmon (lines 7 and 12b). Pub. 929 was last issued for 2021."
+      },
+      "engineAnchor": "const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;",
+      "testAnchor": "FED.2025.form8615_persimmon_other_children_line12b",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.cross_cutting.community_property",

@@ -78,6 +78,7 @@ import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
@@ -883,6 +884,9 @@ export interface Line16Input {
   scheduleDLine16: number; // Lines 7 + 15
   scheduleDLine18: number; // 28% rate gain (28% Rate Gain Worksheet)
   scheduleDLine19: number; // Unrecaptured section 1250 gain (Unrecaptured Section 1250 Gain Worksheet)
+  /** Schedule D Tax Worksheet line 35 when it is not Schedule D line 19 (Form 8615 lines 9 and 15: the full line 19
+   * amounts while line 11 holds only the gains included on the form's line). */
+  scheduleDLine19ForLine35?: number;
   brackets: BracketDef[];
   ltcgBrackets: BracketDef[];
 }
@@ -972,7 +976,7 @@ export function computeLine16Tax(i: Line16Input): Line16Result {
         let l39 = 0;
         // "If Schedule D, line 19, is zero or blank, skip lines 35 through 40 and go to line 41."
         if (i.scheduleDLine19 > 0) {
-          L[35] = min(L[9], i.scheduleDLine19);
+          L[35] = min(L[9], i.scheduleDLine19ForLine35 ?? i.scheduleDLine19);
           L[36] = L[10] + L[21];
           L[37] = L[1];
           L[38] = pos(L[36] - L[37]);
@@ -2842,7 +2846,59 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const ordinaryTax = line16.ordinaryTax;
   const collectiblesTax = line16.collectiblesTax;
   const unrecaptured1250Tax = line16.unrecaptured1250Tax;
-  const tentativeTax = Math.round(line16.tax * 100) / 100;
+  // Form 8615 (WP-F8): the tax of a child with unearned income over $2,600 (2024) / $2,700, figured only when the
+  // parent's taxable income is entered. Who Must File: not a joint return, a parent alive at the end of the year, and
+  // under 18, or 18 or a full-time student 19-23 whose earned income was not more than half of their support (the age
+  // from the date of birth; a person is a year older the day before a birthday, so January 1 birthdays count the year
+  // before, as the instructions' chart shows).
+  const form8615Facts = state.dependents?.form8615Facts;
+  let form8615: Form8615Result | undefined;
+  const form8615Notes: string[] = [];
+  {
+    const dob = tpInfo.dateOfBirth;
+    let ageAtYearEnd: number | undefined;
+    if (dob && /^\d{4}-\d{2}-\d{2}$/.test(dob)) {
+      const [by, bm, bd] = dob.split('-').map(Number);
+      ageAtYearEnd = year - by + ((bm === 1 && bd === 1) ? 1 : 0);
+    }
+    const ageTestFails = ageAtYearEnd !== undefined && (ageAtYearEnd >= 24
+      || (ageAtYearEnd >= 19 && tpInfo.fullTimeStudent === false)
+      || (ageAtYearEnd >= 19 && ageAtYearEnd <= 23 && tpInfo.fullTimeStudent !== true)
+      || (ageAtYearEnd >= 18 && tpInfo.earnedLessThanHalfSupport === false));
+    const mayApply = !isJointReturn && tpInfo.parentAliveAtYearEnd !== false && !ageTestFails;
+    const earnedIncome = r2(incomeLines['1z'] + Math.max(0, schedule1Lines['3'] || 0) + Math.max(0, schedule1Lines['6'] || 0));
+    const childInput = {
+      year: year as TaxYear, childFilingStatus: filingStatus, adjustedGrossIncome: agi, totalIncome: incomeLines['9'], earnedIncome,
+      earlyWithdrawalPenalty,
+      alternateWorksheetAddBack: r2(Math.max(0, -(schedule1Lines['3'] || 0)) + Math.max(0, -(schedule1Lines['6'] || 0)) + foreignEarnedExclusion),
+      itemizes: chosenMethod === 'itemized', deduction: chosenDeduction, taxableIncome,
+      qualifiedDividends: qualifiedDividendsTotal,
+      netCapitalGain: scheduleDLine15 > 0 && scheduleDLine16 > 0 ? Math.min(scheduleDLine15, scheduleDLine16) : 0,
+      rate28Gain: collectiblesGain, unrecaptured1250Gain, regularTax: r2(line16.tax), regularTaxMethod: line16.method,
+    };
+    if (mayApply && hasForm8615ParentFacts(form8615Facts)) {
+      form8615 = computeForm8615(childInput, form8615Facts || {}, (status, t) => {
+        const core = normalizeFilingStatus(status);
+        const r = computeLine16Tax({
+          taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends,
+          scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain,
+          scheduleDLine18: t.rate28Gain, scheduleDLine19: t.unrecaptured1250Gain, scheduleDLine19ForLine35: t.scheduleDLine19ForLine35,
+          brackets: rules.brackets[core] || rules.brackets.single, ltcgBrackets: rules.ltcgBrackets[core] || rules.ltcgBrackets.single,
+        });
+        return { tax: r.tax, method: r.method };
+      });
+      form8615Notes.push(...form8615.notes);
+    } else if (hasForm8615ParentFacts(form8615Facts)) {
+      form8615Notes.push(`Form 8615: the parent's facts are entered but the form does not apply (${isJointReturn ? 'a joint return' : tpInfo.parentAliveAtYearEnd === false ? 'no parent was alive at the end of the year' : 'the age, student and support test is not met'}); the tax is figured the normal way.`);
+    } else if (mayApply && ageAtYearEnd !== undefined && ageAtYearEnd < 24) {
+      // Without the parent's facts the form can't be figured; say so when line 1 is over the threshold.
+      const probe = computeForm8615(childInput, {}, () => ({ tax: 0, method: 'tax_table' }));
+      if (probe.lines['3'] > 0 && probe.lines['5'] > 0) {
+        form8615Notes.push(`Form 8615: the unearned income (${formatCurrencyExact(probe.lines['1'])}) is over ${formatCurrency(FORM_8615_THRESHOLDS[year as TaxYear].threshold)}, so Form 8615 may be required; enter the parent's taxable income and tax to figure line 16 at the parent's rate. Line 16 is figured at the child's rate until then.`);
+      }
+    }
+  }
+  const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;
   // Shown as the part of line 16 above the tax on ordinary income (also when the worksheet's last line takes the regular
   // tax on all taxable income because it is smaller).
   const preferentialTax = Math.round(Math.max(0, tentativeTax - ordinaryTax) * 100) / 100;
@@ -2939,6 +2995,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     taxTableRow: ordinaryTableRow,
     capitalGainRateTax: line16.capitalGainRateTax
   };
+  if (form8615?.applies) {
+    const F = form8615.lines;
+    taxBeforeCreditsCalc.generalFormula = 'Line 16 = Form 8615 line 18: larger of (child\'s share of the tax at the parent\'s rate on net unearned income + tax on the rest at the child\'s rate) or the tax on all taxable income at the child\'s rate';
+    taxBeforeCreditsCalc.pluggedFormula = `Form 8615: line 13 ${formatCurrencyExact(F['13'])} + line 15 ${formatCurrencyExact(F['15'])} = ${formatCurrencyExact(F['16'])}; line 17 ${formatCurrencyExact(F['17'])}; line 18 = ${formatCurrencyExact(F['18'])}`;
+  }
 
   // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
   // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
@@ -4000,6 +4061,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   }
   // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
   form1040Notes.push(...form2210Notes);
+  form1040Notes.push(...form8615Notes);
 
   // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
   const ficaCalc: FicaCalculation = {
@@ -4101,6 +4163,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form5695,
     form8936,
     form2210,
+    form8615,
     amtForm1116,
     rentalProperties: rentalPropertyResults,
     form8582,
