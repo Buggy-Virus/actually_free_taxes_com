@@ -28,6 +28,7 @@ import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnd
 import { computeQbiDeduction } from './qbi.js';
 import { computeRentalProperty } from './schedule-e-rental-properties.js';
 import { computeForm8582 } from './form8582.js';
+import { computeForm4562 } from './form4562.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
@@ -1387,12 +1388,32 @@ function computeReturn(state, opts) {
     // those wages are already in the wage total, so only the difference is added.
     const statutoryInBusiness = { taxpayer: false, spouse: false };
     let statutoryScheduleCAdjustment = 0;
+    // Form 4562 (src/form4562.ts, WP-F8) for the assets entered: its line 22 for each business replaces the typed Schedule
+    // C line 13, and for each rental property the typed Schedule E line 18. The section 179 business income limit
+    // (line 11) is wages plus the net profit of each business figured with its other depreciation (Pub. 946).
+    const depreciableAssets = state.otherIncome?.depreciableAssets || [];
+    let form4562;
+    const businessHasAssets = (id) => depreciableAssets.some(a => a.usedIn === `business:${id}`);
+    if (depreciableAssets.length) {
+        const form4562Input = {
+            year, assets: depreciableAssets, section179Carryover: Number(state.otherIncome?.form4562Facts?.section179Carryover) || 0,
+            marriedFilingSeparately: effectiveStatus === 'married_separate',
+        };
+        const preliminary = computeForm4562(form4562Input);
+        const otherDepreciation = (id) => r2(preliminary.assets.filter(a => a.usedIn === `business:${id}`).reduce((t, a) => t + a.specialAllowance + a.macrsDepreciation, 0));
+        const businessIncome = r2(totalW2Wages + businesses.reduce((t, b) => {
+            const owner = isJointReturn && b.owner === 'spouse' ? 'spouse' : 'taxpayer';
+            return t + computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, 0, businessHasAssets(Number(b.id)) ? otherDepreciation(Number(b.id)) : undefined).netProfit;
+        }, 0));
+        form4562 = computeForm4562({ ...form4562Input, businessIncome });
+        scheduleOneNotes.push(...form4562.notes);
+    }
     const scheduleC = businesses.map(b => {
         const owner = isJointReturn && b.owner === 'spouse' ? 'spouse' : 'taxpayer';
         const wages = b.statutoryEmployee && !statutoryInBusiness[owner] ? w2Summary.statutoryWages[owner] : 0;
         if (b.statutoryEmployee)
             statutoryInBusiness[owner] = true;
-        const c = computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, wages);
+        const c = computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, wages, form4562 && businessHasAssets(Number(b.id)) ? (form4562.byActivity[`business:${b.id}`] || 0) : undefined);
         if (c.statutoryEmployee) {
             statutoryScheduleCAdjustment += c.netProfit - wages;
             nonSsaExtraSourcesTotal += c.netProfit - wages;
@@ -1790,7 +1811,16 @@ function computeReturn(state, opts) {
     const rentalNotes = [];
     if (useForm8582) {
         const separateReturnLivingTogether = effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear;
-        const rows = rentalPropertyRows.length ? rentalPropertyRows
+        // Form 4562 line 22 for a property's assets replaces its typed line 18.
+        const withForm4562 = rentalPropertyRows.map(r => {
+            if (!form4562 || !depreciableAssets.some(a => a.usedIn === `rental:${r.id}`))
+                return r;
+            const figured = form4562.byActivity[`rental:${r.id}`] || 0;
+            if ((Number(r.depreciation) || 0) > 0)
+                rentalNotes.push(`Schedule E line 18 for ${(r.address || '').trim() || `property ${r.id}`}: the depreciation typed (${(Number(r.depreciation) || 0).toFixed(2)}) is ignored; Form 4562 figures ${figured.toFixed(2)}.`);
+            return { ...r, depreciation: figured };
+        });
+        const rows = rentalPropertyRows.length ? withForm4562
             : (hasScheduleEInput ? [{ id: 1, address: 'Rental property', propertyState: rentalPropertyState, rentsReceived: rentalGross, otherExpenses: rentalExpenses, depreciation: rentalDepreciation }] : []);
         if (rentalPropertyRows.length && hasScheduleEInput) {
             rentalNotes.push('Schedule E: the rents, expenses and depreciation typed as single amounts are ignored, because rental properties are entered.');
@@ -3750,6 +3780,7 @@ function computeReturn(state, opts) {
         amtForm1116,
         rentalProperties: rentalPropertyResults,
         form8582,
+        form4562,
         form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
         form3903,
         excessElectiveDeferrals: excessDeferrals.results,

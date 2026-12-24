@@ -218,9 +218,9 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040",
       "status": "partial",
-      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number): ScheduleCResult {",
+      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number): ScheduleCResult {",
       "testAnchor": "FED.2025.schc_full_business",
-      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Form 4562 depreciation, Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
+      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 13 from Form 4562 when the business's assets are entered (WP-F8; otherwise the typed amount, with a note), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
@@ -1166,10 +1166,17 @@
       "form": "f4562",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4562",
-      "status": "passthrough",
-      "engineAnchor": "let rentalDepreciation = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);",
-      "gap": "Schedule E depreciation is a typed figure; no basis, placed-in-service date, 27.5-year SL, mid-month convention, land allocation, §179 limit or bonus depreciation (100% restored for property acquired after Jan 19, 2025 under OBBBA). No depreciation at all for Schedule C/F assets or vehicles.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm4562(input: Form4562Input): Form4562Result {",
+      "gap": "Built (WP-F8, src/form4562.ts) for assets entered row by row: Part I section 179 with the yearly limits (2024 $1,220,000 / $3,050,000; 2025 $2,500,000 / $4,000,000; 2026 $2,560,000 / $4,090,000), the separate return half, the business income limit (wages plus each business's profit before section 179) and the carryover; the special depreciation allowance (2024 60%; 2025 100% or 40% by election for property acquired after January 19, 2025, 40% before; 2026 100% after January 19, 2025, none before) with the election out; MACRS GDS for 5, 7, 27.5 and 39 years from the Pub. 946 tables, half-year, mid-quarter (the 40% test) and mid-month conventions, this year's and earlier years' assets; line 22 to Schedule C line 13 and Schedule E line 18, replacing the typed amounts (a business or property without assets keeps its typed figure, with a note). Open: other classes (3, 10, 15, 20 years, qualified improvement property), ADS and the 150% DB election; listed property (Part V) and the passenger automobile limits; dispositions in the year (half-year or mid-month in the year of sale), the short tax year, and assets whose basis changed (casualty); amortization (Part VI); section 179 for qualified real property and the SUV limit; Schedule F and Form 2106 assets; the business income limit leaves out section 1231 gains and K-1 business income; the 2026 rate for property acquired before January 20, 2025 rests on the 2025 instructions' words (owner_actions B24).",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i4562.pdf",
+        "finding": "Instructions for Form 4562 (2024, 2025) Part I lines 1-13, line 14, lines 17-22 and the mid-quarter convention; Rev. Proc. 2025-32 section 4.24 for the 2026 section 179 amounts; Pub. 946 (2024, 2025) Tables A-1 to A-7a, Business Income Limit and its examples; Pub. 527 (2025) residential rental example."
+      },
+      "engineFile": "src/form4562.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form4562_section_179_business_income_limit_and_39_year"
     },
     {
       "id": "FED.f4797.form",

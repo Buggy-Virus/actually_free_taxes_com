@@ -561,6 +561,24 @@ export const RENTAL_PROPERTY_FIELDS = [
     { key: 'priorYearOperatingExpenseCarryover', label: 'Vacation home: operating expenses carried from last year (Pub. 527 Worksheet 5-1 line 7a)', kind: 'money' },
     { key: 'priorYearDepreciationCarryover', label: 'Vacation home: depreciation and casualty losses carried from last year (Worksheet 5-1 line 7b)', kind: 'money' },
 ];
+/** Form 4562, one row per asset (WP-F8); the 'usedIn' select is added by the panel with the current businesses and properties. */
+export const DEPRECIABLE_ASSET_FIELDS = [
+    { key: 'description', label: 'What the asset is', kind: 'text' },
+    { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', options: [['5', '5 years (cars, computers, office machinery)'], ['7', '7 years (furniture, equipment)'], ['27.5', '27.5 years (residential rental building)'], ['39', '39 years (nonresidential building)']] },
+    { key: 'datePlacedInService', label: 'Date placed in service', kind: 'date' },
+    { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance)', kind: 'date', title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025.' },
+    { key: 'cost', label: 'Cost or other basis (buildings: without the land)', kind: 'money' },
+    { key: 'businessUsePercent', label: 'Business use % (empty: 100)', kind: 'number' },
+    { key: 'section179Elected', label: 'This year\'s assets: cost elected under section 179 (line 6)', kind: 'money' },
+    { key: 'electOutOfSpecialAllowance', label: 'Elect not to claim the special depreciation allowance', kind: 'check' },
+    { key: 'electFortyPercentSpecialAllowance', label: '2025: elect 40% instead of 100%', kind: 'check' },
+    { key: 'priorSection179', label: 'Earlier years\' assets: section 179 taken', kind: 'money' },
+    { key: 'priorSpecialAllowance', label: 'Earlier years\' assets: special allowance taken', kind: 'money' },
+    { key: 'convention', label: 'Earlier years\' 5- and 7-year assets: convention that year', kind: 'select', options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
+];
+export const FORM_4562_FACT_FIELDS = [
+    { key: 'section179Carryover', label: 'Line 10: section 179 carried over from last year (last year\'s line 13)', kind: 'money' },
+];
 export const FORM_1116_INCOME_FIELDS = [
     { key: 'category', label: 'Form 1116 category', kind: 'select', options: [['general', 'General (wages, business income)'], ['passive', 'Passive (interest, dividends, rents, royalties, gains)']] },
     { key: 'country', label: 'Foreign country', kind: 'text' },

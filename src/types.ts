@@ -810,6 +810,41 @@ export interface RentalPropertyRow {
   priorYearDepreciationCarryover?: number;
 }
 
+/**
+ * One depreciable asset on Form 4562 (WP-F8): MACRS GDS property of 5, 7, 27.5 or 39 years. Its depreciation goes to
+ * the Schedule C business or rental property named in usedIn, replacing the depreciation typed there.
+ */
+export interface DepreciableAssetRow {
+  id: number;
+  description?: string;
+  /** 'business:<Schedule C id>' or 'rental:<rental property id>'. */
+  usedIn?: string;
+  recoveryPeriod?: '5' | '7' | '27.5' | '39';
+  datePlacedInService?: string; // YYYY-MM-DD
+  /** Date acquired (bought or under a binding contract), for the special allowance; empty: the date placed in service. */
+  dateAcquired?: string;
+  cost?: number; // the whole cost or other basis, before the business use share
+  businessUsePercent?: number; // empty: 100
+  /** This year's assets: cost elected as a section 179 expense (Form 4562 line 6). */
+  section179Elected?: number;
+  /** Election not to claim the special depreciation allowance for this asset's class (IRC 168(k)(7)). */
+  electOutOfSpecialAllowance?: boolean;
+  /** 2025 only, property acquired after January 19, 2025: election of 40% instead of 100% (IRC 168(k)(10)). */
+  electFortyPercentSpecialAllowance?: boolean;
+  /** Earlier years' assets: section 179 and special allowance taken in the year placed in service. */
+  priorSection179?: number;
+  priorSpecialAllowance?: number;
+  /** Earlier years' 5- and 7-year assets: the convention that year (mid-quarter if more than 40% of that year's
+   * property was placed in service in October-December). Empty: half-year. */
+  convention?: 'half_year' | 'mid_quarter';
+}
+
+/** Form 4562 amounts from last year (WP-F8). */
+export interface Form4562Facts {
+  /** Line 10: section 179 deduction carried over from last year (last year's line 13). */
+  section179Carryover?: number;
+}
+
 /** One Form 1098, Mortgage Interest Statement (WP-F4). */
 export interface Form1098 {
   id: number;
@@ -1061,6 +1096,9 @@ export interface OtherIncome {
   /** Schedule E Part I, one row per rental property (WP-F8). When any row exists, the typed scheduleERental amounts are
    * ignored. */
   rentalProperties?: RentalPropertyRow[];
+  /** Form 4562, one row per depreciable asset of a Schedule C business or a rental property (WP-F8). */
+  depreciableAssets?: DepreciableAssetRow[];
+  form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
   /** Income from sources within Puerto Rico excluded from income (IRC 933): Schedule 1-A line 2a, Schedule A SALT
@@ -2493,6 +2531,8 @@ export interface TaxCalculationSummary {
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
   form8582?: import('./form8582.js').Form8582Result;
+  /** Form 4562, when depreciable assets are entered (WP-F8). */
+  form4562?: import('./form4562.js').Form4562Result;
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */

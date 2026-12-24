@@ -747,7 +747,7 @@ export const MILEAGE_RATE = {
  * and, except for a statutory employee, Schedule SE line 2) and line 32 (a loss with some investment not at risk needs
  * Form 6198).
  */
-export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages) {
+export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages, depreciationFromForm4562) {
     const L = {};
     const notes = [];
     L['1'] = r2(pos(b.otherReceipts) + linkedReceipts + (b.statutoryEmployee ? statutoryWages : 0));
@@ -771,7 +771,19 @@ export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages)
     L['9'] = r2(mileage + pos(e.carTruckActual));
     if (mileage > 0 && pos(e.carTruckActual) > 0)
         notes.push('Line 9 has both standard mileage and actual car expenses; use one method for each vehicle.');
-    const other = ['advertising', 'commissions', 'contractLabor', 'depletion', 'depreciation', 'employeeBenefits', 'insurance', 'mortgageInterest',
+    // Line 13: Form 4562 line 22 for the business's assets when any are entered (WP-F8), otherwise the typed amount.
+    const typedDepreciation = pos(e.depreciation);
+    if (depreciationFromForm4562 !== undefined) {
+        L['13'] = r2(depreciationFromForm4562);
+        if (typedDepreciation > 0)
+            notes.push(`Line 13: the depreciation typed (${typedDepreciation.toFixed(2)}) is ignored; Form 4562 figures ${L['13'].toFixed(2)} from the assets entered.`);
+    }
+    else {
+        L['13'] = r2(typedDepreciation);
+        if (typedDepreciation > 0)
+            notes.push('Line 13: depreciation is the amount typed; enter the assets on Form 4562 to have it figured.');
+    }
+    const other = L['13'] + ['advertising', 'commissions', 'contractLabor', 'depletion', 'employeeBenefits', 'insurance', 'mortgageInterest',
         'vehicleLoanInterest', 'otherInterest', 'legal', 'office', 'pensionPlans', 'rentVehicles', 'rentOther', 'repairs', 'supplies', 'taxesLicenses',
         'travel', 'meals', 'utilities', 'wages', 'energyEfficientBuildings', 'otherExpenses']
         .reduce((t, k) => t + pos(e[k]), 0);

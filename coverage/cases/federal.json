@@ -25759,6 +25759,357 @@
         "agiCalc.result": 32050,
         "creditsCalc.eitc": 0
       }
+    },
+    {
+      "id": "FED.2025.p946_macrs_worksheet_office_furniture",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, MACRS Worksheet example (read 2026-12-23): office furniture, 7-year property, $10,000, placed in service August 11, 2025, business use only, no section 179, not qualified for the special allowance (entered as an election out), half-year convention, Table A-1 14.29%: $1,429. The business's typed depreciation (999) is ignored in favour of Form 4562 line 22.",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.schC.net_profit"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000,
+              "expenses": {
+                "depreciation": 999
+              }
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Office furniture",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-08-11",
+              "cost": 10000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.19": 1429,
+        "form4562.lines.22": 1429,
+        "scheduleC.0.lines.13": 1429
+      }
+    },
+    {
+      "id": "FED.2025.p946_mid_quarter_example_2_first_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Examples, Example 2 (read 2026-12-23): machine (7-year) $4,000 in January, furniture (7-year) $1,000 in September, computer (5-year) $5,000 in October; no section 179 or special allowance. The computer is more than 40% of the $10,000 placed in service, so the mid-quarter convention applies: Table A-2 25.00% = $1,000, Table A-4 10.71% = $107, Table A-5 5.00% = $250.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-01-15",
+              "cost": 4000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Furniture",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-09-15",
+              "cost": 1000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 3,
+              "description": "Computer",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2025-10-15",
+              "cost": 5000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.midQuarterConvention": true,
+        "form4562.assets.0.macrsDepreciation": 1000,
+        "form4562.assets.1.macrsDepreciation": 107,
+        "form4562.assets.2.macrsDepreciation": 250
+      }
+    },
+    {
+      "id": "FED.2026.p946_mid_quarter_example_2_second_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Examples, Example 2, second year (read 2026-12-23): the same assets placed in service in 2025 under the mid-quarter convention; 2nd year machine 21.43% = $857, furniture 25.51% = $255, computer 38.00% = $1,900. On the 2026 Form 4562 they are line 17 (assets placed in service in earlier years).",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 50000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-01-15",
+              "cost": 4000,
+              "convention": "mid_quarter"
+            },
+            {
+              "id": 2,
+              "description": "Furniture",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-09-15",
+              "cost": 1000,
+              "convention": "mid_quarter"
+            },
+            {
+              "id": 3,
+              "description": "Computer",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2025-10-15",
+              "cost": 5000,
+              "convention": "mid_quarter"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.assets.0.macrsDepreciation": 857,
+        "form4562.assets.1.macrsDepreciation": 255,
+        "form4562.assets.2.macrsDepreciation": 1900
+      }
+    },
+    {
+      "id": "FED.2024.p946_section_179_elm_mid_quarter",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Figuring the Unadjusted Basis example (read 2026-12-23): on October 26, 2024, Sandra and Frank Elm placed in service 7-year property costing $39,000, elected a $24,000 section 179 deduction and elected out of the special allowance; unadjusted basis $15,000; 2024 MACRS depreciation $536 (the only property, placed in service in the fourth quarter: Table A-5 3.57%). Their business receipts are this case's own (100,000), so the business income limit does not bind.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 100000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Equipment",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2024-10-26",
+              "cost": 39000,
+              "section179Elected": 24000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 24000,
+        "form4562.midQuarterConvention": true,
+        "form4562.assets.0.macrsDepreciation": 536
+      }
+    },
+    {
+      "id": "FED.2025.p946_special_allowance_40_percent_acquired_before_january_20",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 3, How Much Can You Deduct, example (read 2026-12-23): qualified property costing $450,000 placed in service January 7, 2025 (acquired before January 20, 2025), no section 179: special depreciation allowance 40% = $180,000. Hand-calculated extension: as 7-year property the remaining $270,000 gets Table A-1 14.29% = $38,583.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Plant",
+              "otherReceipts": 1000000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Qualified property",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-01-07",
+              "cost": 450000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 180000,
+        "form4562.lines.19": 38583,
+        "scheduleC.0.lines.13": 218583
+      }
+    },
+    {
+      "id": "FED.2025.p527_residential_rental_house_february",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p527.pdf",
+      "sourceNote": "Pub. 527 (2025) chapter 2, Figuring MACRS depreciation example (read 2026-12-23): single family rental house, building $160,000 (land $25,000 not depreciated), placed in service February 8, GDS 27.5 years, February first-year percentage 3.182%: $5,091. The property's typed line 18 (4,000) is ignored; Schedule E line 18 is Form 4562's figure.",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.schE.rental"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Single family house",
+              "rentsReceived": 20000,
+              "otherExpenses": 6000,
+              "depreciation": 4000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "House (building only)",
+              "usedIn": "rental:1",
+              "recoveryPeriod": "27.5",
+              "datePlacedInService": "2025-02-08",
+              "cost": 160000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.19": 5091,
+        "rentalProperties.0.lines.18": 5091
+      }
+    },
+    {
+      "id": "FED.2026.form4562_section_179_business_income_limit_and_39_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "sourceNote": "Rev. Proc. 2025-32 section 4.24 (2026 section 179 limit $2,560,000 above $4,090,000); Pub. 946 (2025) Business Income Limit, Tables A-1 and A-7a (read 2026-12-23). Business: receipts 30,000, other expenses 10,000. Camera (5-year, June 2026, election out) 20,000 x 20% = 4,000; office building (39-year, March) 100,000 x 2.033% = 2,033; lighting rig (7-year, May) 30,000 elected under section 179. Line 11 business income = 30,000 - 10,000 - 4,000 - 2,033 = 13,967 (no wages); line 12 13,967; line 13 carryover 16,033; the rig's basis is reduced by the whole 30,000, so no MACRS. Line 22 = 13,967 + 6,033 = 20,000.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 30000,
+              "expenses": {
+                "otherExpenses": 10000
+              }
+            }
+          ],
+          "form4562Facts": {},
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Camera",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2026-06-10",
+              "cost": 20000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Lighting rig",
+              "usedIn": "business:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2026-05-01",
+              "cost": 30000,
+              "section179Elected": 30000
+            },
+            {
+              "id": 3,
+              "description": "Office building",
+              "usedIn": "business:1",
+              "recoveryPeriod": "39",
+              "datePlacedInService": "2026-03-08",
+              "cost": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.1": 2560000,
+        "form4562.lines.11": 13967,
+        "form4562.lines.12": 13967,
+        "form4562.lines.13": 16033,
+        "form4562.lines.22": 20000,
+        "scheduleC.0.lines.13": 20000
+      }
     }
   ]
 }

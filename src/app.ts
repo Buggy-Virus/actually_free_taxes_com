@@ -40,7 +40,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4570,6 +4570,7 @@ class TaxApp {
       (Number(this.state.otherIncome?.capitalGains?.collectiblesGain) || 0) !== 0 ||
       (Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0) !== 0
     ));
+    ensure('form-4562-depreciation', (this.state.otherIncome?.depreciableAssets || []).length > 0 || (Number(this.state.otherIncome?.form4562Facts?.section179Carryover) || 0) > 0);
     ensure('schedule-e-rental', Boolean(
       (this.state.otherIncome?.rentalProperties || []).length > 0 ||
       (Number(this.state.otherIncome?.scheduleERental?.grossRents) || 0) !== 0 ||
@@ -5087,6 +5088,18 @@ class TaxApp {
       <div class="w2-extra-hint">The single amounts above are used until a property is added below.</div>`}
         ${renderDocList('rentalproperty', 'Rental properties (Schedule E Part I)', properties as unknown as Record<string, unknown>[], RENTAL_PROPERTY_FIELDS, '+ Add rental property')}
         ${rentalSummary}`;
+    } else if (entry.key === 'form-4562-depreciation') {
+      // Form 4562 (WP-F8): each asset names the Schedule C business or rental property it serves.
+      const assets = this.state.otherIncome?.depreciableAssets || [];
+      const usedInOptions: [string, string][] = [['', 'Choose the business or rental property'],
+        ...(this.state.otherIncome?.scheduleCBusinesses || []).map(b => [`business:${b.id}`, `Schedule C: ${b.name || `business ${b.id}`}`] as [string, string]),
+        ...(this.state.otherIncome?.rentalProperties || []).map(r => [`rental:${r.id}`, `Schedule E: ${r.address || `property ${r.id}`}`] as [string, string])];
+      const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select' as const, options: usedInOptions }, ...DEPRECIABLE_ASSET_FIELDS];
+      const f4562 = calculateTaxes(this.state).form4562;
+      inputsHtml = `${renderDocList('depreciableasset', 'Depreciable assets (Form 4562)', assets as unknown as Record<string, unknown>[], assetFields, '+ Add asset')}
+        ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [(this.state.otherIncome.form4562Facts ??= {})] as unknown as Record<string, unknown>[], FORM_4562_FACT_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">Add the business (Business Expenses) or the rental property (Rental Real Estate) first. Its depreciation then comes from here and the amount typed there is ignored.</div>
+        ${f4562 ? `<div class="w2-extra-hint">Form 4562: section 179 ${formatCurrencyExact(f4562.lines['12'])} (carried to next year ${formatCurrencyExact(f4562.lines['13'])}), special allowance ${formatCurrencyExact(f4562.lines['14'])}, MACRS ${formatCurrencyExact(f4562.lines['17'] + f4562.lines['19'])}${f4562.midQuarterConvention ? ' (mid-quarter convention)' : ''}; line 22 ${formatCurrencyExact(f4562.lines['22'])}.${f4562.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
     } else if (entry.key === 's1a-tips') {
       const tips = calculateTaxes(this.state).additionalDeductionsCalc.tips;
       const typed = Number(this.state.additionalDeductions?.qualifiedTips) || 0;
@@ -5386,6 +5399,10 @@ class TaxApp {
       return this.state.adjustments.hsaAccounts as unknown as Record<string, unknown>[];
     }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('depreciableasset', () => (this.state.otherIncome.depreciableAssets ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, recoveryPeriod: '7', datePlacedInService: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form4562facts', () => [(this.state.otherIncome.form4562Facts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('rentalproperty', () => (this.state.otherIncome.rentalProperties ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, propertyType: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('form1116income', () => (this.state.dependents.form1116IncomeRows ??= []) as unknown as Record<string, unknown>[],
@@ -5620,6 +5637,7 @@ class TaxApp {
       case 'ssa-lump-sum': this.state.otherIncome.socialSecurityLumpSums = []; break;
       case 'prior-year-deductions': this.state.otherIncome.priorYearDeductions = undefined; this.state.otherIncome.otherItemizedRecoveries = 0; break;
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
+      case 'form-4562-depreciation': this.state.otherIncome.depreciableAssets = undefined; this.state.otherIncome.form4562Facts = undefined; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; this.state.otherIncome.rentalProperties = undefined; break;
       case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
       case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.form8606Facts = undefined; break;
