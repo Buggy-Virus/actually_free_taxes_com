@@ -1413,7 +1413,7 @@ function computeReturn(state, opts) {
         const wages = b.statutoryEmployee && !statutoryInBusiness[owner] ? w2Summary.statutoryWages[owner] : 0;
         if (b.statutoryEmployee)
             statutoryInBusiness[owner] = true;
-        const c = computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, wages, form4562 && businessHasAssets(Number(b.id)) ? (form4562.byActivity[`business:${b.id}`] || 0) : undefined);
+        const c = computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, wages, form4562 && businessHasAssets(Number(b.id)) ? (form4562.byActivity[`business:${b.id}`] || 0) : undefined, state.deductionMethod === 'itemized');
         if (c.statutoryEmployee) {
             statutoryScheduleCAdjustment += c.netProfit - wages;
             nonSsaExtraSourcesTotal += c.netProfit - wages;
@@ -2246,7 +2246,11 @@ function computeReturn(state, opts) {
     const incomeTaxesForLine5a = r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0)
         + payrollContributions.scheduleALine5aAddition - payrollContributions.scheduleALine5aRemoval);
     const scheduleALine5a = salesTaxElected ? Math.max(0, Number(itm?.generalSalesTax) || 0) : incomeTaxesForLine5a;
-    const realEstateTax = r2((Number(itm?.realEstateTax) || 0) + form1098.realEstateTaxes);
+    // Form 8829 lines 10 and 11 (WP-F8): the business part of mortgage interest and real estate taxes is deducted on
+    // Schedule C and left off Schedule A (Instructions for Form 8829, lines 10 and 11).
+    const form8829MortgageInterestRemoved = r2(scheduleC.reduce((t, c) => t + (c.form8829?.scheduleAMortgageInterestRemoved || 0), 0));
+    const form8829RealEstateTaxesRemoved = r2(scheduleC.reduce((t, c) => t + (c.form8829?.scheduleARealEstateTaxesRemoved || 0), 0));
+    const realEstateTax = r2(Math.max(0, (Number(itm?.realEstateTax) || 0) + form1098.realEstateTaxes - form8829RealEstateTaxesRemoved));
     const scheduleALine5c = Math.max(0, Number(itm?.personalPropertyTax) || 0);
     const totalSaltPaid = r2(scheduleALine5a + realEstateTax + scheduleALine5c);
     // Line 5e: $10,000 for 2024; for 2025 and 2026 the State and Local Tax Deduction Worksheet ($40,000 / $40,400 less 30%
@@ -2257,7 +2261,7 @@ function computeReturn(state, opts) {
     // Schedule A lines 8a-8e (src/itemized.ts): Forms 1098 with the Pub. 936 Table 1 qualified loan limit, the typed
     // amount, and the 2026 mortgage insurance premiums.
     const homeMortgage = computeHomeMortgageInterest(year, isMfs, agi, itm?.form1098s, Number(itm?.mortgageInterest) || 0);
-    const mortgageInterest = homeMortgage.line8e;
+    const mortgageInterest = r2(Math.max(0, homeMortgage.line8e - form8829MortgageInterestRemoved));
     // Schedule A lines 11-14: Pub. 526 Worksheet 2 by category, with carryovers from earlier years (src/itemized.ts).
     const charityCurrent = charityContributions(itm);
     const charityContributed = r2(charityCurrent.cash60 + charityCurrent.noncash50 + charityCurrent.capitalGain30 + charityCurrent.other30 + charityCurrent.capitalGain20);
@@ -2575,8 +2579,8 @@ function computeReturn(state, opts) {
         scheduleALines: {
             '1': medicalRaw, '2': agi, '3': r2(medicalThreshold), '4': r2(allowableMedical),
             '5a': scheduleALine5a, '5b': realEstateTax, '5c': scheduleALine5c, '5d': totalSaltPaid, '5e': allowableSalt, '6': 0, '7': allowableSalt,
-            '8a': homeMortgage.line8a, '8b': homeMortgage.line8b, '8d': homeMortgage.line8d, '8e': homeMortgage.line8e,
-            '9': allowableInvestmentInterest, '10': r2(homeMortgage.line8e + allowableInvestmentInterest),
+            '8a': homeMortgage.line8a, '8b': homeMortgage.line8b, '8d': homeMortgage.line8d, '8e': mortgageInterest,
+            '9': allowableInvestmentInterest, '10': r2(mortgageInterest + allowableInvestmentInterest),
             '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
             // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
             // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.

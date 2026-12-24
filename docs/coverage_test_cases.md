@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 645 | 0 | 155 | 42 | 448 | 226 | 10 |
+| Federal | 648 | 0 | 157 | 42 | 449 | 226 | 10 |
 | States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3290 | 22 | 355 | 449 | 2464 | 513 | 26 |
+| All | 3293 | 22 | 357 | 449 | 2465 | 513 | 26 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 975 | 6 | 117 | 196 | 656 |
-| 2025 | 1680 | 8 | 198 | 208 | 1266 |
-| 2026 | 635 | 8 | 40 | 45 | 542 |
+| 2025 | 1682 | 8 | 200 | 208 | 1266 |
+| 2026 | 636 | 8 | 40 | 45 | 543 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 645 | 0 | 155 | 42 | 448 | 226 | 10 |
+| Federal | 648 | 0 | 157 | 42 | 449 | 226 | 10 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |

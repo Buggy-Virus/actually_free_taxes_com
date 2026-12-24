@@ -218,9 +218,9 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040",
       "status": "partial",
-      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number): ScheduleCResult {",
+      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number, itemizes = false): ScheduleCResult {",
       "testAnchor": "FED.2025.schc_full_business",
-      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 13 from Form 4562 when the business's assets are entered (WP-F8; otherwise the typed amount, with a note), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
+      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 13 from Form 4562 when the business's assets are entered (WP-F8; otherwise the typed amount, with a note), line 30 from Form 8829 when its facts are entered (WP-F8), otherwise by the simplified method (up to 300 square feet, limited to line 29) or a typed Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Part IV vehicle detail; Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
@@ -1283,9 +1283,17 @@
       "form": "f8829",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8829",
-      "status": "not_modeled",
-      "gap": "No home-office inputs; must be folded into the Schedule C expense total by the user, with no gross-income limit or carryover.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form8829.ts) for each Schedule C business that enters its areas: the regular method with direct and indirect expenses, lines 10 and 11 when itemizing (the business part then leaves Schedule A lines 5b and 8e) or lines 16 and 17 with the standard deduction, the gross income limit in its three tiers, the carryovers in (lines 25, 31) and out (lines 43, 44), and home depreciation (lines 37-42, the line 41 table by month first used this year, 2.564% for earlier years after 1993), to Schedule C line 30. The simplified method ($5 a square foot up to 300, limited to line 29) and the typed Form 8829 amount are kept for businesses without the facts, with a note on the typed amount. Open: daycare (lines 4-6), casualty losses (lines 9, 29, 35), part-year use and more than one home, line 8 when part of the gross income is earned away from home (line 8 is Schedule C line 29), gains or losses from Form 4797 / 8949, improvements depreciated separately, a home first used before 1994; the Line 11 Worksheet that moves real estate taxes over the SALT limit to line 17 and the excess mortgage interest on line 16 are entered by hand; the simplified method's own carryover rule; one home shared by two businesses.",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
+        "finding": "Form 8829 (2026) and Instructions for Form 8829 (2024, 2025, 2026): lines 1-44, columns (a) and (b), lines 10-11 and 16-17 by deduction method, lines 25 and 31 carryovers, line 41 table; Pub. 587 (2025) Deduction Limit and Depreciating Your Home examples."
+      },
+      "engineFile": "src/form8829.ts",
+      "engineAnchor": "export function computeForm8829(year: TaxYear, f: Form8829Facts, tentativeProfit: number, itemizes: boolean): Form8829Result {",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.p587_deduction_limit_depreciation_carryover"
     },
     {
       "id": "FED.f8283.form",

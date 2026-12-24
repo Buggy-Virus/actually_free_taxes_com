@@ -1,3 +1,12 @@
+/**
+ * Income documents (WP-F4): what each box of an information return does on Form 1040 and its schedules. The engine
+ * (src/tax-engine.ts) calls these functions and adds their results into the lines of the return.
+ *
+ * Every rule here was read in the official source for tax years 2024, 2025 and 2026 before it was written; the source
+ * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
+ * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
+ */
+import { computeForm8829, hasForm8829Facts } from './form8829.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const pos = (v) => Math.max(0, Number(v) || 0);
 const byPerson = () => ({ taxpayer: 0, spouse: 0 });
@@ -747,7 +756,7 @@ export const MILEAGE_RATE = {
  * and, except for a statutory employee, Schedule SE line 2) and line 32 (a loss with some investment not at risk needs
  * Form 6198).
  */
-export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages, depreciationFromForm4562) {
+export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages, depreciationFromForm4562, itemizes = false) {
     const L = {};
     const notes = [];
     L['1'] = r2(pos(b.otherReceipts) + linkedReceipts + (b.statutoryEmployee ? statutoryWages : 0));
@@ -790,16 +799,29 @@ export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages,
     L['28'] = r2(L['9'] + other);
     L['29'] = r2(L['7'] - L['28']);
     const sqft = Math.min(300, pos(b.homeOfficeSquareFeet));
-    if (sqft > 0) {
+    let form8829;
+    if (hasForm8829Facts(b.homeOfficeFacts)) {
+        // Form 8829 regular method (src/form8829.ts, WP-F8).
+        form8829 = computeForm8829(year, b.homeOfficeFacts, L['29'], itemizes);
+        L['30'] = form8829.lines['36'];
+        notes.push(...form8829.notes);
+        if (sqft > 0)
+            notes.push('Line 30: Form 8829 is entered, so the simplified method square footage is ignored.');
+        if (pos(b.homeOfficeForm8829) > 0)
+            notes.push(`Line 30: the Form 8829 amount typed (${pos(b.homeOfficeForm8829).toFixed(2)}) is ignored; Form 8829 figures ${L['30'].toFixed(2)}.`);
+    }
+    else if (sqft > 0) {
         L['30'] = Math.max(0, Math.min(Math.max(0, L['29']), r2(5 * sqft)));
     }
     else {
         L['30'] = r2(pos(b.homeOfficeForm8829));
+        if (L['30'] > 0)
+            notes.push('Line 30: the Form 8829 amount is the one typed; enter the Form 8829 facts to have it figured.');
     }
     L['31'] = r2(L['29'] - L['30']);
     if (L['31'] < 0 && b.notAtRisk)
         notes.push('Some investment is not at risk: Form 6198 may limit the loss, which is not figured.');
-    return { id: b.id, name: b.name || 'Business', owner, statutoryEmployee: !!b.statutoryEmployee, lines: L, netProfit: L['31'], notes };
+    return { id: b.id, name: b.name || 'Business', owner, statutoryEmployee: !!b.statutoryEmployee, lines: L, netProfit: L['31'], notes, ...(form8829 ? { form8829 } : {}) };
 }
 /**
  * Last year's standard deduction as the State and Local Income Tax Refund Worksheet prints it (Schedule 1 line 1, Form

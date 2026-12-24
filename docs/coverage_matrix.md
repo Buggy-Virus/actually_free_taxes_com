@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 226 | 118 | 12 | 79 | 7 | 85 | 645 |
+| Federal | 442 | 0 | 226 | 119 | 12 | 78 | 7 | 84 | 648 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2487 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1725 | 0 | 513 | 782 | 81 | 153 | 196 | 330 | 3290 |
+| All | 1725 | 0 | 513 | 783 | 81 | 152 | 196 | 329 | 3293 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2024 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 975 |
-| 2025 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 1680 |
-| 2026 | 46 | 163 | 0 of 43 | 0 of 43 | 1 of 27 | 635 |
+| 2025 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 1682 |
+| 2026 | 46 | 163 | 0 of 43 | 0 of 43 | 1 of 27 | 636 |
 
 ## Federal forms
 
@@ -36,7 +36,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 19 | 11 | 0 | 2 | 1 | 0 | 13 | 45 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 3 | 5 | 1 | 0 | 0 | 3 | 3 | 46 |
 | Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
-| Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 9 |
+| Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 10 |
 | Schedule D (Capital Gains and Losses) | 4 | 0 | 2 | 2 | 0 | 0 | 0 | 1 | 1 | 19 |
 | Form 8949 (Sales and Other Dispositions of Capital Assets) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 7 |
 | Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 8 |
@@ -69,7 +69,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8283 (Noncash Charitable Contributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8839 (Qualified Adoption Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5695 (Residential Energy Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |

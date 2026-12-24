@@ -26110,6 +26110,146 @@
         "form4562.lines.22": 20000,
         "scheduleC.0.lines.13": 20000
       }
+    },
+    {
+      "id": "FED.2025.p587_deduction_limit_depreciation_carryover",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p587.pdf",
+      "sourceNote": "Pub. 587 (2025) Deduction Limit example (read 2026-12-23): 20% of the home used for business (240 of 1,200 square feet), itemizing; gross income 6,000; business part of mortgage interest and real estate taxes 3,000 (whole home 10,000 + 5,000); business expenses not related to the home 2,000 (supplies); maintenance, insurance and utilities 800 (20% of 4,000); depreciation 1,600. Deduction limit 1,000; operating expenses 800 allowed; depreciation 200 allowed and 1,400 carried to 2026. The example gives the depreciation as a figure, not a basis, so this case enters the 1,600 on line 31 (same sum on line 32). Line 36 = 3,000 + 800 + 200 = 4,000; Schedule A keeps the personal 80%: line 5b 4,000 and line 8e 8,000. The typed line 30 amount (2,500) is ignored.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.schC.net_profit"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "mortgageInterest": 10000,
+          "realEstateTax": 5000
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Consulting",
+              "otherReceipts": 6000,
+              "homeOfficeForm8829": 2500,
+              "expenses": {
+                "supplies": 2000
+              },
+              "homeOfficeFacts": {
+                "areaUsedForBusiness": 240,
+                "totalAreaOfHome": 1200,
+                "mortgageInterestIndirect": 10000,
+                "realEstateTaxesIndirect": 5000,
+                "insuranceIndirect": 1000,
+                "repairsIndirect": 1000,
+                "utilitiesIndirect": 2000,
+                "depreciationCarryover": 1600
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.15": 1000,
+        "scheduleC.0.form8829.lines.27": 800,
+        "scheduleC.0.form8829.lines.33": 200,
+        "scheduleC.0.form8829.lines.44": 1400,
+        "scheduleC.0.lines.30": 4000,
+        "scheduleC.0.lines.31": 0,
+        "itemizedCalc.scheduleALines.5b": 4000,
+        "itemizedCalc.scheduleALines.8e": 8000
+      }
+    },
+    {
+      "id": "FED.2025.p587_home_depreciation_frankie_may",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p587.pdf",
+      "sourceNote": "Pub. 587 (2025) Depreciating Your Home example (read 2026-12-23): Frankie began using one room (8% of the home) for business in May 2025; adjusted basis of the house without land 115,000 (less than its value); depreciable basis 9,200 x 1.605% (May, Table 2) = 147.66. Gross receipts (40,000) are this case's own, so the limit does not bind.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Law practice",
+              "otherReceipts": 40000,
+              "homeOfficeFacts": {
+                "areaUsedForBusiness": 8,
+                "totalAreaOfHome": 100,
+                "homeBasis": 115000,
+                "landValue": 0,
+                "dateFirstUsedForBusiness": "2025-05-01"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.40": 9200,
+        "scheduleC.0.form8829.lines.42": 147.66,
+        "scheduleC.0.lines.30": 147.66
+      }
+    },
+    {
+      "id": "FED.2026.form8829_standard_deduction_limit_and_carryovers",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
+      "sourceNote": "Instructions for Form 8829 (2026) lines 8, 16, 17, 25, 41-44 (read 2026-12-23). Standard deduction, so mortgage interest 9,000 and real estate taxes 4,000 go on lines 16 and 17. 300 of 1,500 square feet = 20%. Line 8 = 3,000 - 500 = 2,500; line 23 column (b) 9,000 + 4,000 + 1,500 + 3,000 = 17,500, line 24 3,500, line 23 column (a) 200 (repairs), line 25 100: line 26 3,800, line 27 2,500, line 43 1,300. Home 250,000 less land 50,000, 20% = 40,000 x 2.564% (first used 2020) = 1,025.60, all carried (line 44). The simplified square footage (200) is ignored.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Studio",
+              "otherReceipts": 3000,
+              "homeOfficeSquareFeet": 200,
+              "expenses": {
+                "supplies": 500
+              },
+              "homeOfficeFacts": {
+                "areaUsedForBusiness": 300,
+                "totalAreaOfHome": 1500,
+                "mortgageInterestIndirect": 9000,
+                "realEstateTaxesIndirect": 4000,
+                "insuranceIndirect": 1500,
+                "utilitiesIndirect": 3000,
+                "repairsDirect": 200,
+                "operatingExpenseCarryover": 100,
+                "homeBasis": 250000,
+                "landValue": 50000,
+                "dateFirstUsedForBusiness": "2020-03-01"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.24": 3500,
+        "scheduleC.0.form8829.lines.26": 3800,
+        "scheduleC.0.form8829.lines.27": 2500,
+        "scheduleC.0.form8829.lines.43": 1300,
+        "scheduleC.0.form8829.lines.42": 1025.6,
+        "scheduleC.0.form8829.lines.44": 1025.6,
+        "scheduleC.0.lines.30": 2500
+      }
     }
   ]
 }

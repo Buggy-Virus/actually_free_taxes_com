@@ -403,7 +403,7 @@ export const BUSINESS_FIELDS: DocListField[] = [
   { key: 'businessMiles', label: '9 Business miles (2026: Jan-Jun)', kind: 'number' },
   { key: 'businessMilesJulDec', label: '9 Business miles Jul-Dec (2026)', kind: 'number' },
   { key: 'homeOfficeSquareFeet', label: '30 Home office sq. ft. (simplified, max 300)', kind: 'number' },
-  { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829', kind: 'money' },
+  { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829 (typed; the 8829 fields below figure it)', kind: 'money' },
   { key: 'notAtRisk', label: '32b Some investment not at risk', kind: 'check' },
 ];
 
@@ -418,6 +418,26 @@ export const BUSINESS_EXPENSE_FIELDS: DocListField[] = [
   ['travel', '24a Travel'], ['meals', '24b Deductible meals (usually 50%)'], ['utilities', '25 Utilities'], ['wages', '26 Wages'],
   ['energyEfficientBuildings', '27a Energy efficient buildings'], ['otherExpenses', '27b Other expenses'],
 ].map(([key, label]) => ({ key: `expenses.${key}`, label, kind: 'money' as const }));
+
+/** Form 8829 regular method facts (WP-F8), stored under business.homeOfficeFacts. Direct expenses are for the business
+ * part only; indirect expenses are for the whole home. */
+export const FORM_8829_FIELDS: DocListField[] = [
+  { key: 'homeOfficeFacts.areaUsedForBusiness', label: '8829 line 1: area used for business (sq. ft.)', kind: 'number' },
+  { key: 'homeOfficeFacts.totalAreaOfHome', label: '8829 line 2: total area of home (sq. ft.)', kind: 'number' },
+  ...([
+    ['mortgageInterest', 'mortgage interest (home loans)'], ['realEstateTaxes', 'real estate taxes'], ['insurance', 'insurance'],
+    ['rent', 'rent'], ['repairs', 'repairs and maintenance'], ['utilities', 'utilities'], ['otherExpenses', 'other expenses'],
+  ] as const).flatMap(([key, label]) => [
+    { key: `homeOfficeFacts.${key}Direct`, label: `8829 direct (business part only): ${label}`, kind: 'money' as const },
+    { key: `homeOfficeFacts.${key}Indirect`, label: `8829 indirect (whole home): ${label}`, kind: 'money' as const },
+  ]),
+  { key: 'homeOfficeFacts.excessMortgageInterestIndirect', label: '8829 line 16 (itemizing): mortgage interest over the Schedule A limits', kind: 'money' },
+  { key: 'homeOfficeFacts.operatingExpenseCarryover', label: '8829 line 25: last year\'s line 43 carryover', kind: 'money' },
+  { key: 'homeOfficeFacts.depreciationCarryover', label: '8829 line 31: last year\'s line 44 carryover', kind: 'money' },
+  { key: 'homeOfficeFacts.homeBasis', label: '8829 line 37: smaller of home\'s basis or value when first used (with land)', kind: 'money' },
+  { key: 'homeOfficeFacts.landValue', label: '8829 line 38: land included on line 37', kind: 'money' },
+  { key: 'homeOfficeFacts.dateFirstUsedForBusiness', label: '8829 line 41: date home first used for business', kind: 'date' },
+];
 
 /** Last year's Schedule A figures (one record, edited as a one-row list). */
 export const PRIOR_YEAR_FIELDS: DocListField[] = [

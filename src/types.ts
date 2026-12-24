@@ -936,6 +936,33 @@ export type ScheduleCExpenseKey =
   | 'meals' | 'utilities' | 'wages' | 'energyEfficientBuildings' | 'otherExpenses';
 
 /** One Schedule C business (WP-F4). */
+/** The facts of Form 8829 for one business, entered on the Schedule C business row (WP-F8). */
+export interface Form8829Facts {
+  areaUsedForBusiness?: number; // line 1
+  totalAreaOfHome?: number; // line 2
+  mortgageInterestDirect?: number;
+  mortgageInterestIndirect?: number;
+  realEstateTaxesDirect?: number;
+  realEstateTaxesIndirect?: number;
+  /** Line 16 when itemizing: mortgage interest over the Schedule A limits, on loans for the home (indirect). */
+  excessMortgageInterestIndirect?: number;
+  insuranceDirect?: number;
+  insuranceIndirect?: number;
+  rentDirect?: number;
+  rentIndirect?: number;
+  repairsDirect?: number;
+  repairsIndirect?: number;
+  utilitiesDirect?: number;
+  utilitiesIndirect?: number;
+  otherExpensesDirect?: number;
+  otherExpensesIndirect?: number;
+  operatingExpenseCarryover?: number; // line 25 (last year's line 43)
+  depreciationCarryover?: number; // line 31 (last year's line 44)
+  homeBasis?: number; // line 37: smaller of adjusted basis or value when first used for business, with land
+  landValue?: number; // line 38
+  dateFirstUsedForBusiness?: string; // YYYY-MM-DD, for line 41
+}
+
 export interface ScheduleCBusiness {
   id: number;
   name: string;
@@ -967,6 +994,9 @@ export interface ScheduleCBusiness {
   /** Line 30: simplified method square footage (up to 300), or the Form 8829 amount. */
   homeOfficeSquareFeet?: number;
   homeOfficeForm8829?: number;
+  /** Form 8829 regular method facts (WP-F8): when the areas are entered, line 30 is figured from them, and the
+   * simplified square footage and the typed Form 8829 amount are ignored. */
+  homeOfficeFacts?: Form8829Facts;
   /** Line 32b: some investment is not at risk (Form 6198). */
   notAtRisk?: boolean;
   /** The net profit is not subject to self-employment tax, and why (Schedule SE instructions; WP-F7). */
@@ -2324,6 +2354,8 @@ export interface ScheduleCResult {
   /** Line 31: net profit or (loss). */
   netProfit: number;
   notes: string[];
+  /** Form 8829, when line 30 is figured by the regular method (WP-F8). */
+  form8829?: import('./form8829.js').Form8829Result;
 }
 
 /** Social Security Benefits Worksheet (Pub. 915 Worksheet 1) and, with an earlier-year lump sum, Worksheets 2 and 4. */
