@@ -725,6 +725,41 @@ export const PRIOR_YEAR_RETURN_FIELDS: DocListField[] = [
   { key: 'filingStatus', label: 'Last year\'s filing status', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
 ];
 
+/** Form 2210 (WP-F8): last year's tax for line 8, beside the fields above. */
+export const PRIOR_YEAR_TAX_FIELDS: DocListField[] = [
+  { key: 'totalTax', label: 'Last year\'s tax for Form 2210 line 8 (last year\'s line 22 plus the Schedule 2 taxes Form 2210 line 2 lists, less the line 3 refundable credits)', kind: 'money' },
+  { key: 'adjustedGrossIncome', label: 'Last year\'s adjusted gross income (last year\'s Form 1040 line 11; over $150,000, or $75,000 married filing separately, means 110%)', kind: 'money' },
+  { key: 'hasNoFullYearReturn', label: 'No return last year, or it covered less than 12 months', kind: 'check' },
+];
+
+export const ESTIMATED_TAX_PAYMENT_FIELDS: DocListField[] = [
+  { key: 'date', label: 'Date paid (postmark date if mailed; last year\'s overpayment applied: April 15)', kind: 'date' },
+  { key: 'amount', label: 'Amount', kind: 'money' },
+];
+
+export const FORM_2210_FACT_FIELDS: DocListField[] = [
+  { key: 'returnFilingDate', label: 'Date the return is filed with the rest of the tax (by January 31: no penalty for the last installment)', kind: 'date' },
+  { key: 'withholdingByPeriod.0', label: 'Box D: tax actually withheld January 1 - April 15', kind: 'money' },
+  { key: 'withholdingByPeriod.1', label: 'Box D: April 16 - June 15', kind: 'money' },
+  { key: 'withholdingByPeriod.2', label: 'Box D: June 16 - September 15', kind: 'money' },
+  { key: 'withholdingByPeriod.3', label: 'Box D: September 16 - December 31', kind: 'money' },
+  { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
+  { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
+];
+
+/** Schedule AI columns (a)-(c), each from January 1 to March 31, May 31 and August 31. */
+export const ANNUALIZED_INCOME_PERIOD_FIELDS: DocListField[] = [
+  { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income for the period', kind: 'signed' },
+  { key: 'itemizedDeductions', label: 'Line 4: itemized deductions for the period (when itemizing)', kind: 'money' },
+  { key: 'qualifiedBusinessIncomeDeduction', label: 'Line 9: qualified business income deduction for the period', kind: 'money' },
+  { key: 'qualifiedDividends', label: 'Qualified dividends for the period', kind: 'money' },
+  { key: 'netCapitalGain', label: 'Net capital gain for the period', kind: 'money' },
+  { key: 'selfEmploymentNetProfit', label: 'Line 28: net self-employment profit for the period (before 92.35%)', kind: 'money' },
+  { key: 'socialSecurityWages', label: 'Line 30: wages subject to social security tax for the period', kind: 'money' },
+  { key: 'otherTaxes', label: 'Line 16: other taxes for the period', kind: 'money' },
+  { key: 'credits', label: 'Line 18: credits for the period', kind: 'money' },
+];
+
 export const FORM_8606_FACT_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
   { key: 'traditionalBasisBeforeThisYear', label: 'Line 2: total basis in traditional IRAs (line 14 of your last Form 8606)', kind: 'money' },

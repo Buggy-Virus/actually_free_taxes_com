@@ -1424,9 +1424,15 @@
       "form": "f2210",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2210",
-      "status": "not_modeled",
-      "gap": "No penalty computation or safe-harbor test; balances due are shown without the underpayment penalty, and the annualized-income method is unavailable.",
-      "verified": null
+      "status": "partial",
+      "gap": "Figured only when last year's tax, dated estimated payments or Form 2210 inputs are entered (otherwise line 38 stays blank, with a note when $1,000 or more is owed). Not modeled: farmers and fishermen (Part I special rules), the 2026 instructions (not out; the 2025 rules with the 2026 dates and published rates are used, and April 1-15, 2027 is taken at 8%), a short tax year for last year beyond the 'no full-year return' check, spouses who filed separately last year and jointly now (enter the two taxes added), and Schedule AI line 12 (estates and trusts).",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2210.pdf",
+        "finding": "Forms 2210 for 2024 and 2025 and their instructions, and the 2026 draft form: Part I lines 1-9 (the $1,000 tests on lines 4 and 7, 90% of this year, 100% or 110% of last year when last year's AGI was over $150,000 or $75,000 married filing separately), Part II boxes A-E, Part III Section A lines 10-18, the Penalty Worksheet with each rate period (2024: 8%, 8%, 8% over 366 days then 7%; 2025: 7% throughout) and Schedule AI (factors 4, 2.4, 1.5, 1; 22.5%, 45%, 67.5%, 90%; Part II self-employment tax). No short method on the 2024-2026 forms. Rates for 2026: irs.gov quarterly interest rates (6%, 7%, 7%, then 8% for January-March 2027)."
+      },
+      "engineFile": "src/form2210.ts",
+      "engineAnchor": "export function computeForm2210(input: {"
     },
     {
       "id": "FED.f4868.form",
@@ -1458,8 +1464,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040-es",
       "status": "passthrough",
-      "engineAnchor": "const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);",
-      "gap": "Total payments are a typed figure credited as a payment. No quarterly detail, prior-year overpayment applied, or Form 1040-ES worksheet / vouchers for the next year.",
+      "engineAnchor": "const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);",
+      "gap": "Payments are a typed total or dated payments (WP-F8, used by Form 2210). No Form 1040-ES worksheet or vouchers for next year.",
       "verified": null
     },
     {

@@ -1111,8 +1111,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);",
-      "notes": "A single amount the user types; the prior-year overpayment applied must be included by the user.",
+      "engineAnchor": "const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);",
+      "notes": "Either one typed amount or dated payments (WP-F8, for Form 2210); when dated payments are entered their total is line 26 and the typed amount is ignored with a note. The prior-year overpayment applied must be included by the user (as a payment dated April 15).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1290,7 +1290,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;",
+      "engineAnchor": "const overpaymentLine34 = r2(Math.max(0, totalWithheld - totalTaxLiability));",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1306,8 +1306,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;",
-      "notes": "The whole overpayment is shown as refunded; Form 8888 split refunds are not relevant to the computation.",
+      "engineAnchor": "const overpaymentAfterPenalty = isRefund ? finalAmount : 0;",
+      "notes": "Line 34 less line 36 and the line 38 penalty; Form 8888 split refunds are not relevant to the computation.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1372,11 +1372,11 @@
       "status": "implemented",
       "tier": "situational",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 36: the amount, if any, of the overpayment on line 34 to apply to next year's estimated tax (\"can't be changed later\"); line 38: \"Lines 35a, 36, and 38 must equal line 34\". Line 36 is limited to line 34 and line 35a is the rest. The line 38 penalty (Form 2210, WP-F8) does not yet reduce line 35a or 36."
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, line 36: the amount, if any, of the overpayment on line 34 to apply to next year's estimated tax (\"can't be changed later\"); line 38: \"Lines 35a, 36, and 38 must equal line 34\". Line 36 is limited to line 34 less the line 38 penalty (Form 2210, WP-F8), and line 35a is the rest."
       },
-      "engineAnchor": "const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));",
+      "engineAnchor": "const overpaymentLine36 = r2(Math.min(overpaymentAfterPenalty, overpaymentLine36Typed));",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.line_36_applied_to_next_year_estimated_tax"
     },
@@ -1389,7 +1389,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;",
+      "engineAnchor": "const netDifference = Math.round((totalWithheld - totalTaxLiability - form1040Line38) * 100) / 100;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1403,14 +1403,14 @@
       "form": "f1040",
       "line": "38",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 2210 underpayment penalty is not computed, so the amount owed can be understated for filers who underpaid during the year.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 38: \"Estimated tax penalty\"."
-      }
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions (2024, 2025), line 38: enter the Form 2210 penalty; add it to the amount owed on line 37, or subtract it from the overpayment on line 34 (lines 35a, 36 and 38 must equal line 34). The penalty is figured when Form 2210's facts are entered; without them line 38 is blank, as a saved return without them was before."
+      },
+      "engineAnchor": "const form1040Line38 = form2210 ? form2210.penalty : 0;"
     },
     {
       "id": "FED.sch1.1099k_error",

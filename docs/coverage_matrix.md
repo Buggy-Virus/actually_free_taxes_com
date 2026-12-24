@@ -12,24 +12,24 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 231 | 116 | 10 | 78 | 7 | 82 | 659 |
+| Federal | 442 | 0 | 232 | 117 | 10 | 76 | 7 | 81 | 667 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2487 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1725 | 0 | 518 | 780 | 79 | 152 | 196 | 327 | 3304 |
+| All | 1725 | 0 | 519 | 781 | 79 | 150 | 196 | 326 | 3312 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 157 | 0 of 43 | 0 of 43 | 6 of 27 | 977 |
-| 2025 | 44 | 157 | 0 of 43 | 0 of 43 | 6 of 27 | 1689 |
-| 2026 | 46 | 157 | 0 of 43 | 0 of 43 | 1 of 27 | 638 |
+| 2024 | 44 | 156 | 0 of 43 | 0 of 43 | 6 of 27 | 978 |
+| 2025 | 44 | 156 | 0 of 43 | 0 of 43 | 6 of 27 | 1695 |
+| 2026 | 46 | 156 | 0 of 43 | 0 of 43 | 1 of 27 | 639 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 52 | 19 | 0 | 4 | 3 | 8 | 15 | 295 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 53 | 19 | 0 | 3 | 3 | 8 | 14 | 302 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 44 | 14 | 2 | 2 | 1 | 2 | 16 | 135 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 33 | 8 | 0 | 4 | 0 | 1 | 11 | 60 |
@@ -78,7 +78,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8801 (Credit for Prior Year Minimum Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 3800 (General Business Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8396 (Mortgage Interest Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 2210 (Underpayment of Estimated Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 2210 (Underpayment of Estimated Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Form 4868 (Extension of Time to File) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 1040-X (Amended Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 1040-ES (Estimated Tax) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |

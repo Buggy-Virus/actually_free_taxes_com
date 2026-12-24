@@ -20,6 +20,7 @@ import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-de
 import { computeForm5329 } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts } from './form8936.js';
+import { computeForm2210, hasForm2210Facts } from './form2210.js';
 import { computeForm1116, computeAmtForm1116 } from './form1116.js';
 import { computeForm8606 } from './form8606.js';
 import { computeForm8962 } from './form8962.js';
@@ -3662,7 +3663,16 @@ function computeReturn(state, opts) {
     // 10. Total Federal Income Tax Withheld & Payments (W-2 Box 2 + 1099 Box 4 Withholding + Estimated Tax Payments + Refundable Credits + Schedule 3 Line 11 Excess SS Tax Credit)
     const box2Values = w2List.map(w => Number(w.box2) || 0);
     const w2Box2Total = box2Values.reduce((sum, val) => sum + val, 0);
-    const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
+    // Form 1040 line 26. Dated payments (WP-F8, for Form 2210) replace the one typed amount when any is entered.
+    const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);
+    const estimatedTaxPaymentsTyped = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
+    const estimatedTaxPayments = estimatedTaxPaymentRows.length > 0
+        ? r2(estimatedTaxPaymentRows.reduce((t, p) => t + Math.max(0, Number(p.amount) || 0), 0))
+        : estimatedTaxPaymentsTyped;
+    const form2210Notes = [];
+    if (estimatedTaxPaymentRows.length > 0 && estimatedTaxPaymentsTyped > 0 && estimatedTaxPaymentsTyped !== estimatedTaxPayments) {
+        form2210Notes.push(`Line 26: the typed estimated tax payments (${formatCurrencyExact(estimatedTaxPaymentsTyped)}) are ignored; the payments entered with dates add up to ${formatCurrencyExact(estimatedTaxPayments)}.`);
+    }
     // Form 1040 line 25c (2024, 2025 and 2026 instructions): W-2G box 4, Schedule K-1 withholding, Form 8959 line 24, and
     // "Tax withheld that is shown on Form 1042-S, Form 8805, or Form 8288-A" (entered as one amount). Line 25b is the
     // Forms 1099 (and SSA-1099 / RRB-1099) withholding.
@@ -3704,8 +3714,45 @@ function computeReturn(state, opts) {
                 ? `Total Withholding = ${formatCurrencyExact(box2Values[0])}`
                 : `Total Withholding = ${box2Values.map(v => formatCurrencyExact(v)).join(' + ')} = ${formatCurrencyExact(totalWithheld)}`)
     };
+    // Form 2210 (WP-F8), figured only when its facts are entered: last year's tax, dated estimated payments or the Form 2210
+    // inputs. Part I line 2 is the Schedule 2 taxes listed in the instructions (line 8 only for the additional tax on
+    // distributions, Form 5329 lines 4, 8 and 63); line 3 the refundable credits; line 6 line 25d plus Schedule 3 line 11.
+    const form2210Facts = state.dependents?.form2210Facts || {};
+    let form2210;
+    if (hasForm2210Facts(state.dependents?.form2210Facts, estimatedTaxPaymentRows, state.priorYearReturn)) {
+        const partOneOtherTaxKeys = ['4', '10', '11', '12', '14', '15', '16', '17a', '17c', '17d', '17e', '17f', '17g', '17h', '17i', '17j', '17l', '17z', '19'];
+        const distributionTaxes = r2(form5329.reduce((t, f) => t + f.scheduleTwoLine5For2026, 0));
+        form2210 = computeForm2210({
+            year,
+            filingStatus: effectiveStatus,
+            taxAfterCredits: form1040Line22,
+            otherTaxes: r2(partOneOtherTaxKeys.reduce((t, k) => t + (scheduleTwo[k] || 0), 0) + distributionTaxes),
+            householdEmploymentTax: scheduleTwo['9'] || 0,
+            refundableCredits: totalRefundableCredits,
+            withholding: r2(withholdingLines.line25d + excessSSTaxCredit),
+            prior: state.priorYearReturn,
+            facts: form2210Facts,
+            payments: estimatedTaxPaymentRows,
+            standardDeduction: standardDeductionBase,
+            itemizes: chosenMethod === 'itemized',
+            taxOnTaxableIncome: t => computeLine16Tax({
+                taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends,
+                scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain, scheduleDLine18: 0, scheduleDLine19: 0,
+                brackets, ltcgBrackets,
+            }).tax,
+        });
+        form2210Notes.push(...form2210.notes);
+        if (form2210.penalty > 0)
+            form2210Notes.push(`Line 38: estimated tax penalty of ${formatCurrencyExact(form2210.penalty)} from Form 2210 line 19.`);
+    }
+    else if (r2(totalTaxLiability - totalWithheld) >= 1000) {
+        form2210Notes.push('Line 38: $1,000 or more is owed; enter last year\'s tax and the dates of any estimated payments to see whether Form 2210 gives an estimated tax penalty.');
+    }
+    // Form 1040 line 38: "If you are due a refund, subtract the penalty from the overpayment you show on line 34"; when tax
+    // is owed it is added to line 37.
+    const form1040Line38 = form2210 ? form2210.penalty : 0;
     // 11. Final Refund or Amount You Owe
-    const netDifference = Math.round((totalWithheld - totalTaxLiability) * 100) / 100;
+    const netDifference = Math.round((totalWithheld - totalTaxLiability - form1040Line38) * 100) / 100;
     const isRefund = netDifference >= 0;
     const finalAmount = Math.abs(netDifference);
     const finalResultCalc = {
@@ -3714,18 +3761,19 @@ function computeReturn(state, opts) {
         netDifference: netDifference,
         sourceFields: ['calc-total-withholding', 'calc-total-tax-liability'],
         generalFormula: isRefund
-            ? 'Refund = Total Payments (Withholding) − Total Tax Liability'
-            : 'Amount Owed = Total Tax Liability − Total Payments (Withholding)',
+            ? `Refund = Total Payments (Withholding) − Total Tax Liability${form1040Line38 > 0 ? ' − Line 38 Estimated Tax Penalty' : ''}`
+            : `Amount Owed = Total Tax Liability − Total Payments (Withholding)${form1040Line38 > 0 ? ' + Line 38 Estimated Tax Penalty' : ''}`,
         pluggedFormula: isRefund
-            ? `Refund = ${formatCurrencyExact(totalWithheld)} − ${formatCurrencyExact(totalTaxLiability)} = ${formatCurrencyExact(finalAmount)}`
-            : `Amount Owed = ${formatCurrencyExact(totalTaxLiability)} − ${formatCurrencyExact(totalWithheld)} = ${formatCurrencyExact(finalAmount)}`
+            ? `Refund = ${formatCurrencyExact(totalWithheld)} − ${formatCurrencyExact(totalTaxLiability)}${form1040Line38 > 0 ? ` − ${formatCurrencyExact(form1040Line38)}` : ''} = ${formatCurrencyExact(finalAmount)}`
+            : `Amount Owed = ${formatCurrencyExact(totalTaxLiability)} − ${formatCurrencyExact(totalWithheld)}${form1040Line38 > 0 ? ` + ${formatCurrencyExact(form1040Line38)}` : ''} = ${formatCurrencyExact(finalAmount)}`
     };
     // Form 1040 lines 34 to 36: "Enter on line 36 the amount, if any, of the overpayment on line 34 you want applied to
     // your [next year] estimated tax"; line 35a is the rest of line 34 ("Lines 35a, 36, and 38 must equal line 34").
-    const overpaymentLine34 = isRefund ? finalAmount : 0;
+    const overpaymentLine34 = r2(Math.max(0, totalWithheld - totalTaxLiability));
+    const overpaymentAfterPenalty = isRefund ? finalAmount : 0;
     const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
-    const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
-    const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
+    const overpaymentLine36 = r2(Math.min(overpaymentAfterPenalty, overpaymentLine36Typed));
+    const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentAfterPenalty - overpaymentLine36), line36: overpaymentLine36, line38: form1040Line38 };
     const form1040Notes = [...form8962TypedNotes, ...foreignTaxCreditNotes, ...form5695Notes, ...form8936Notes];
     form5329.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse, Form 5329: ' : 'Taxpayer, Form 5329: ') : 'Form 5329: ') + n)));
     form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
@@ -3746,6 +3794,8 @@ function computeReturn(state, opts) {
             ? 'Digital assets question: you answered No, but a digital asset sale (Form 1099-DA or marked as a digital asset) or a Schedule 1 line 8v amount is entered, so the answer should be Yes.'
             : 'Digital assets question: a digital asset sale or a Schedule 1 line 8v amount is entered, so answer Yes.');
     }
+    // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
+    form1040Notes.push(...form2210Notes);
     // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
     const ficaCalc = {
         result: totalFicaWithheld,
@@ -3843,6 +3893,7 @@ function computeReturn(state, opts) {
         form1116,
         form5695,
         form8936,
+        form2210,
         amtForm1116,
         rentalProperties: rentalPropertyResults,
         form8582,

@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 659 | 0 | 158 | 42 | 459 | 231 | 10 |
+| Federal | 667 | 0 | 159 | 42 | 466 | 232 | 6 |
 | States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3304 | 22 | 358 | 449 | 2475 | 518 | 26 |
+| All | 3312 | 22 | 359 | 449 | 2482 | 519 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 977 | 6 | 117 | 196 | 658 |
-| 2025 | 1689 | 8 | 201 | 208 | 1272 |
-| 2026 | 638 | 8 | 40 | 45 | 545 |
+| 2024 | 978 | 6 | 117 | 196 | 659 |
+| 2025 | 1695 | 8 | 202 | 208 | 1277 |
+| 2026 | 639 | 8 | 40 | 45 | 546 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 659 | 0 | 158 | 42 | 459 | 231 | 10 |
+| Federal | 667 | 0 | 159 | 42 | 466 | 232 | 6 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 
-## 1. Implemented entries with no case (26)
+## 1. Implemented entries with no case (22)
 
 `--strict-cases` fails on this list.
 
@@ -120,11 +120,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | --- | --- |
 | `FED.f1040.11b` | Form 1040 line 11b: Amount from line 11a (adjusted gross income) |
 | `FED.f1040.25a` | Form 1040 line 25a: Federal income tax withheld from Form(s) W-2 |
-| `FED.f1040.26` | Form 1040 line 26: Estimated tax payments and amount applied from prior-year return |
 | `FED.f1040.32` | Form 1040 line 32: Total other payments and refundable credits |
-| `FED.f1040.34` | Form 1040 line 34: Amount overpaid |
-| `FED.f1040.35a` | Form 1040 line 35a: Amount of line 34 you want refunded to you (Form 8888 checkbox) |
-| `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `FED.f3903.military_moving` | Form 3903 moving expenses (Armed Forces PCS only) |
@@ -145,7 +141,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (357)
+## 2. Implemented entries whose only cases are hand calculations (361)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -182,11 +178,15 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.25b` | Form 1040 line 25b: Federal income tax withheld from Form(s) 1099 | `FED.2026.b_box4_withholding` |
 | `FED.f1040.25c` | Form 1040 line 25c: Federal income tax withheld from other forms | `FED.2024.line_25c_other_forms_withholding`, `FED.2025.line_25c_other_forms_withholding`, `FED.2026.line_25c_other_forms_withholding` |
 | `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding`, `FED.2024.line_25c_other_forms_withholding`, `FED.2025.line_25c_other_forms_withholding`, `FED.2026.line_25c_other_forms_withholding` |
+| `FED.f1040.26` | Form 1040 line 26: Estimated tax payments and amount applied from prior-year return | `FED.2024.form2210_example3_payments_applied_to_earliest_installment` |
 | `FED.f1040.27c` | Form 1040 line 27c: Do not want to claim the EIC checkbox | `FED.2025.decline_eic_line_27c`, `FED.2026.decline_eic_line_27c` |
 | `FED.f1040.29` | Form 1040 line 29: American opportunity credit from Form 8863, line 8 | `FED.2025.single_aotc_one_student` |
 | `FED.f1040.30` | Form 1040 line 30: Refundable adoption credit from Form 8839, line 13 | `FED.2024.form8839_credit_phaseout_special_needs`, `FED.2025.form8839_credit_two_children_phaseout`, `FED.2026.form8839_benefits_over_limit_and_credit` |
 | `FED.f1040.33` | Form 1040 line 33: Total payments | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
+| `FED.f1040.34` | Form 1040 line 34: Amount overpaid | `FED.2025.form2210_penalty_reduces_refund_on_line_35a` |
+| `FED.f1040.35a` | Form 1040 line 35a: Amount of line 34 you want refunded to you (Form 8888 checkbox) | `FED.2025.form2210_penalty_reduces_refund_on_line_35a` |
 | `FED.f1040.36` | Form 1040 line 36: Amount of line 34 you want applied to next year's estimated tax | `FED.2024.line_36_applied_to_next_year_estimated_tax`, `FED.2025.line_36_applied_to_next_year_estimated_tax`, `FED.2026.line_36_applied_to_next_year_estimated_tax`, `FED.2025.line_36_limited_to_overpayment` |
+| `FED.f1040.37` | Form 1040 line 37: Amount you owe | `FED.2024.form2210_example3_payments_applied_to_earliest_installment`, `FED.2025.form2210_line7_exactly_1000_regular_method` |
 | `FED.sch1.1099k_error` | Schedule 1 line 1099k_error: Form 1099-K amounts included in error or for personal items sold at a loss | `FED.2024.sch1_1099k_personal_items_loss_and_gain`, `FED.2025.sch1_1099k_personal_items_loss_and_gain`, `FED.2026.sch1_1099k_personal_items_loss_and_gain`, `FED.2025.sch1_1099k_error_part_of_business_form` |
 | `FED.sch1.2a` | Schedule 1 line 2a: Alimony received | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
 | `FED.sch1.2b` | Schedule 1 line 2b: Date of original divorce or separation agreement | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |

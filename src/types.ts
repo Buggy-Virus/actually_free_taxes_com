@@ -1335,6 +1335,45 @@ export interface PriorYearReturnFacts {
   excludedIncomeAddedBackForModifiedAgi?: number;
   /** Last year's filing status (Form 8936 line 5). Missing means this year's. */
   filingStatus?: FilingStatus;
+  /** Last year's tax as Form 2210 line 8 instructions figure it (line 22 plus the listed Schedule 2 taxes, less refundable credits). */
+  totalTax?: number;
+  /** No return for last year, or one for less than 12 months (Form 2210 line 8 is then left blank). */
+  hasNoFullYearReturn?: boolean;
+}
+
+/** One estimated tax payment for the year (Form 2210 Table 1; WP-F8). */
+export interface EstimatedTaxPaymentRow {
+  id: number;
+  date?: string; // YYYY-MM-DD, the postmark date when mailed
+  amount?: number;
+}
+
+/** One period of Schedule AI (Form 2210), cumulative from January 1 (columns a-c; WP-F8). */
+export interface AnnualizedIncomePeriod {
+  id?: number;
+  adjustedGrossIncome?: number; // line 1
+  itemizedDeductions?: number; // line 4
+  qualifiedBusinessIncomeDeduction?: number; // line 9
+  qualifiedDividends?: number; // for the line 14 worksheet, before annualizing
+  netCapitalGain?: number; // for the line 14 worksheet, before annualizing
+  selfEmploymentNetProfit?: number; // line 28 before the 92.35%
+  socialSecurityWages?: number; // line 30
+  otherTaxes?: number; // line 16
+  credits?: number; // line 18
+}
+
+/** Form 2210 facts (WP-F8). */
+export interface Form2210Facts {
+  /** Box A: a waiver of the whole penalty is asked. */
+  waiverOfEntirePenaltyRequested?: boolean;
+  /** Box B: the part of the penalty asked to be waived. */
+  waiverAmountRequested?: number;
+  /** Box D: tax withheld in each period (through April 15, June 15, September 15, January 15), instead of a quarter on each due date. */
+  withholdingByPeriod?: number[];
+  /** The date the return is (or will be) filed, for the balance paid with it and the January 31 rule. */
+  returnFilingDate?: string;
+  /** Schedule AI columns (a), (b) and (c); column (d) is the return. */
+  annualizedIncomePeriods?: AnnualizedIncomePeriod[];
 }
 
 /** Form 1116 facts for the whole return (WP-F8). */
@@ -1647,6 +1686,10 @@ export interface Dependents {
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
   householdEmploymentTax?: number; // Schedule H Household Employment Taxes
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
+  /** Each estimated tax payment with its date (WP-F8). When any is entered, their total replaces `estimatedTaxPayments`. */
+  estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
+  /** Form 2210 facts (WP-F8). */
+  form2210Facts?: Form2210Facts;
   /** Form 1040 line 25c: tax withheld shown on Forms 1042-S, 8805 and 8288-A (the forms are attached to the return). */
   otherFormsWithholding?: number;
   /** Form 1040 line 36: the part of the overpayment (line 34) to apply to next year's estimated tax. */
@@ -2645,6 +2688,8 @@ export interface TaxCalculationSummary {
   form5695?: import('./form5695.js').Form5695Result;
   /** Form 8936 and its Schedules A when clean vehicles are entered (WP-F8). */
   form8936?: import('./form8936.js').Form8936Result;
+  /** Form 2210 when its facts are entered (WP-F8). */
+  form2210?: import('./form2210.js').Form2210Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
@@ -2658,7 +2703,7 @@ export interface TaxCalculationSummary {
   /** Form 1040 lines 25a to 25d: withholding from Forms W-2, from Forms 1099, from other forms, and the total. */
   withholdingLines?: { line25a: number; line25b: number; line25c: number; line25d: number };
   /** Form 1040 lines 34, 35a and 36: the overpayment, the part refunded and the part applied to next year's estimated tax. */
-  overpaymentLines?: { line34: number; line35a: number; line36: number };
+  overpaymentLines?: { line34: number; line35a: number; line36: number; /** Form 2210 penalty (WP-F8). */ line38?: number };
   /** The digital assets question as answered (null: not answered), and notes when the entries say otherwise. */
   digitalAssetsAnswer?: 'yes' | 'no' | null;
   form1040Notes?: string[];
