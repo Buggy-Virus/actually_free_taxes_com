@@ -663,6 +663,34 @@ export const FORM_5695_FACT_FIELDS = [
     { key: 'homeEnergyAuditDoesNotMeetRequirements', label: 'Line 26a: the audit was not of your main home by a qualified home energy auditor with a written report', kind: 'check' },
     { key: 'isMissingQualifiedManufacturerIds', label: '2025: some door, window or energy property item has no qualified manufacturer identification number (QMID)', kind: 'check', title: 'From 2025 an item without its QMID gets no credit. Insulation, air sealing and audits need none.' },
 ];
+/** Schedule A (Form 8936), one row for each clean vehicle (WP-F8). */
+export const CLEAN_VEHICLE_FIELDS = [
+    { key: 'kind', label: 'Kind of vehicle', kind: 'select', options: [['new', 'New clean vehicle'], ['previously_owned', 'Previously owned clean vehicle'], ['commercial', 'Qualified commercial clean vehicle']] },
+    { key: 'description', label: 'Line 1: year, make and model', kind: 'text' },
+    { key: 'vehicleIdentificationNumber', label: 'Line 2: vehicle identification number (VIN)', kind: 'text' },
+    { key: 'acquisitionDate', label: 'Date of the written binding contract and payment', kind: 'date', title: 'No credit for a vehicle acquired after September 30, 2025. Leave empty to use the date placed in service.' },
+    { key: 'placedInServiceDate', label: 'Line 3: date placed in service (possession taken)', kind: 'date' },
+    { key: 'creditTransferredToDealer', label: 'Line 4a: credit transferred to the dealer at the time of sale (seller\'s report)', kind: 'money' },
+    { key: 'wasResoldWithinThirtyDays', label: 'Resold within 30 days of being placed in service', kind: 'check' },
+    { key: 'isNotAcquiredForOwnUse', label: 'Not acquired for your own use (or to lease to others), or leased from someone else', kind: 'check' },
+    { key: 'tentativeCreditFromSellerReport', label: 'New: line 9 tentative credit from the seller\'s report', kind: 'money' },
+    { key: 'manufacturerSuggestedRetailPrice', label: 'New: manufacturer\'s suggested retail price (optional check of the price limit)', kind: 'money' },
+    { key: 'isVanSportUtilityOrPickup', label: 'New: van, sport utility vehicle or pickup ($80,000 price limit; others $55,000)', kind: 'check' },
+    { key: 'businessUsePercent', label: 'New: line 10 business/investment use percentage', kind: 'number' },
+    { key: 'salesPrice', label: 'Previously owned: line 14 sales price', kind: 'money' },
+    { key: 'claimedPreviouslyOwnedCreditInLastThreeYears', label: 'Previously owned: you claimed this credit for another vehicle bought in the 3 years before', kind: 'check' },
+    { key: 'costOrBasis', label: 'Commercial: line 19 cost or other basis', kind: 'money' },
+    { key: 'section179Deduction', label: 'Commercial: line 20 section 179 deduction', kind: 'money' },
+    { key: 'incrementalCost', label: 'Commercial: line 23 incremental cost', kind: 'money' },
+    { key: 'isAlsoPoweredByGasOrDiesel', label: 'Commercial: also powered by gas or diesel (15% instead of 30%)', kind: 'check' },
+    { key: 'grossVehicleWeightRatingPounds', label: 'Commercial: gross vehicle weight rating in pounds', kind: 'number' },
+];
+/** Figures from last year's return (WP-F8: Form 8936 Part I). */
+export const PRIOR_YEAR_RETURN_FIELDS = [
+    { key: 'adjustedGrossIncome', label: 'Last year\'s adjusted gross income (last year\'s Form 1040 line 11)', kind: 'money' },
+    { key: 'excludedIncomeAddedBackForModifiedAgi', label: 'Last year\'s excluded Puerto Rico income and Form 2555 and 4563 exclusions', kind: 'money' },
+    { key: 'filingStatus', label: 'Last year\'s filing status', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+];
 export const FORM_8606_FACT_FIELDS = [
     { key: 'owner', label: 'Whose Form 8606', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse (joint return)']] },
     { key: 'traditionalBasisBeforeThisYear', label: 'Line 2: total basis in traditional IRAs (line 14 of your last Form 8606)', kind: 'money' },

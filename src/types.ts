@@ -1300,6 +1300,43 @@ export interface Form5695Facts {
   isMissingQualifiedManufacturerIds?: boolean;
 }
 
+/** One clean vehicle placed in service this year: Schedule A (Form 8936) (WP-F8). */
+export interface CleanVehicle {
+  id: number;
+  kind: 'new' | 'previously_owned' | 'commercial';
+  /** Year, make and model (line 1). */
+  description?: string;
+  vehicleIdentificationNumber?: string; // line 2
+  /** Date of the written binding contract and payment (YYYY-MM-DD); missing means the date placed in service. */
+  acquisitionDate?: string;
+  placedInServiceDate?: string; // line 3, the date possession was taken
+  /** Line 4a: the credit transferred to the dealer at the time of sale, from the seller's report. */
+  creditTransferredToDealer?: number;
+  wasResoldWithinThirtyDays?: boolean; // lines 8a, 13a
+  isNotAcquiredForOwnUse?: boolean; // lines 8e, 13f, 18c "No"
+  tentativeCreditFromSellerReport?: number; // line 9
+  manufacturerSuggestedRetailPrice?: number;
+  isVanSportUtilityOrPickup?: boolean;
+  businessUsePercent?: number; // line 10
+  salesPrice?: number; // line 14
+  claimedPreviouslyOwnedCreditInLastThreeYears?: boolean; // line 13d
+  costOrBasis?: number; // line 19
+  section179Deduction?: number; // line 20
+  incrementalCost?: number; // line 23
+  isAlsoPoweredByGasOrDiesel?: boolean; // line 18d
+  grossVehicleWeightRatingPounds?: number; // line 18e
+}
+
+/** Figures from last year's return that this year's forms need (WP-F8). */
+export interface PriorYearReturnFacts {
+  /** Last year's Form 1040 line 11 (Form 8936 line 3a). */
+  adjustedGrossIncome?: number;
+  /** Last year's excluded Puerto Rico income and Form 2555 and 4563 exclusions (Form 8936 lines 3b-3e). */
+  excludedIncomeAddedBackForModifiedAgi?: number;
+  /** Last year's filing status (Form 8936 line 5). Missing means this year's. */
+  filingStatus?: FilingStatus;
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1588,6 +1625,8 @@ export interface Dependents {
   residentialCleanEnergyCredit?: number;
   /** Form 5695 facts (WP-F8). With any cost or carryforward entered, Form 5695 is figured and the typed amounts are not used for it. */
   form5695Facts?: Form5695Facts;
+  /** Schedule A (Form 8936), one row for each clean vehicle placed in service (WP-F8). With any row, Form 8936 is figured. */
+  cleanVehicles?: CleanVehicle[];
   adoptionCredit?: number; // Form 8839 Adoption Credit
   /**
    * Form 8839 Part I, one row for each eligible child (WP-F7). When present, Form 8839 Parts II and III are figured
@@ -1747,6 +1786,8 @@ export interface TaxAppState {
   deductionMethod?: DeductionMethod;
   stateSpecific?: Record<string, StateSpecificInputs>;
   statePanels?: StatePanelItem[];
+  /** Figures from last year's return (WP-F8: Form 8936 Part I). */
+  priorYearReturn?: PriorYearReturnFacts;
   showAllArrows: boolean;
 }
 
@@ -2602,6 +2643,8 @@ export interface TaxCalculationSummary {
   form1116?: import('./form1116.js').Form1116Result;
   /** Form 5695 lines when its facts are entered (WP-F8). */
   form5695?: import('./form5695.js').Form5695Result;
+  /** Form 8936 and its Schedules A when clean vehicles are entered (WP-F8). */
+  form8936?: import('./form8936.js').Form8936Result;
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];

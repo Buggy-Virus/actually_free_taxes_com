@@ -1355,10 +1355,17 @@
       "form": "f8936",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8936",
-      "status": "passthrough",
-      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Shares the single typed clean-energy amount. No VIN, MSRP cap, MAGI limit ($150,000/$300,000 new; $75,000/$150,000 used), dealer advance-payment reconciliation (excess must be repaid on Schedule 2), or the OBBBA end date (no credit for vehicles acquired after Sept 30, 2025).",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm8936(input: {",
+      "gap": "Built (WP-F8, src/form8936.ts) from a Schedule A row for each vehicle: Part I modified AGI of this year (AGI plus excluded Puerto Rico income and the Form 2555 and 4563 exclusions) and of last year (a new input, with last year's filing status), the credit lost only when both years are over the limit; the P.L. 119-21 end (acquired after September 30, 2025: written binding contract and payment) and the placed-in-service year; resale within 30 days; a credit transferred to the dealer, repaid on Schedule 2 line 1b or 1c when the vehicle fails the income or resale test; the seller report's tentative credit with the MSRP limits ($80,000 vans, SUVs and pickups, $55,000 others) when the MSRP is entered; business use (Schedule A lines 10-12); previously owned vehicles at 30% of the price up to $4,000, the $25,000 price limit, the 3-year rule and the dependent test; the commercial vehicle credit (Part V lines 19-26); the tax limits of lines 11-13 and 16-18 in Schedule 3 order (6m before 6f). The typed amounts are kept for returns without vehicles, with a note. Open: the business use part (line 8) and the commercial credit (line 21) go to Form 3800, which is not built (a note says so; the filer enters them as the typed Form 3800 credit); K-1 credits (lines 7 and 20); estates and trusts; a joint return whose spouses filed separately last year (the filer enters last year's figure as wanted); recapture.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8936.pdf",
+        "finding": "Form 8936 and Schedule A (2024, 2025), Instructions for Form 8936 (2024, 2025) and the 2026 drafts (form created 4/30/26, instructions): Part I chart, lines 1-21, Schedule A lines 1-26, the acquisition rule of P.L. 119-21, lines 11 and 16 personal credits, the special rule for a change in filing status with its example."
+      },
+      "engineFile": "src/form8936.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8936_change_in_filing_status_prior_year_magi"
     },
     {
       "id": "FED.f8853.form",

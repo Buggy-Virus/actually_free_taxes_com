@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -1100,6 +1100,7 @@ class TaxApp {
                 carLoanInterest: Number(parsed.additionalDeductions?.carLoanInterest) || 0,
                 seniorCount: Number(parsed.additionalDeductions?.seniorCount) || 0
             },
+            priorYearReturn: parsed.priorYearReturn && typeof parsed.priorYearReturn === 'object' ? parsed.priorYearReturn : undefined,
             deductionMethod: parsed.deductionMethod === 'standard' || parsed.deductionMethod === 'itemized' ? parsed.deductionMethod : 'auto',
             showAllArrows: typeof parsed.showAllArrows === 'boolean' ? parsed.showAllArrows : this.state.showAllArrows
         };
@@ -4455,7 +4456,7 @@ class TaxApp {
         ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0 || (this.state.dependents?.form1116IncomeRows || []).length > 0
             || (this.state.dependents?.foreignTaxCarryovers || []).length > 0 || Object.values(this.state.dependents?.form1116Facts || {}).some(v => Boolean(v)));
         ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0
-            || Object.values(this.state.dependents?.form5695Facts || {}).some(v => Boolean(v)));
+            || Object.values(this.state.dependents?.form5695Facts || {}).some(v => Boolean(v)) || (this.state.dependents?.cleanVehicles || []).length > 0);
         ensure('cred-adoption', (Number(this.state.dependents?.adoptionCredit) || 0) > 0 || (this.state.dependents?.adoptionChildren || []).length > 0 || (Number(this.state.dependents?.adoptionCreditCarryforward) || 0) > 0);
         ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.otherFormsWithholding) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
         ensure('itemized-medical', (Number(this.state.itemizedDeductions?.medicalExpenses) || 0) > 0);
@@ -4648,7 +4649,7 @@ class TaxApp {
         return this.createPanelShell(entry, `income-source-card-${src.id}`, inputsHtml, `data-close-source-id="${src.id}" data-close-panel="${entry.key}"`);
     }
     createSingleFieldPanelElement(entry) {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
         const val = (id) => {
             switch (id) {
                 case 'input-other-interest': return Number(this.state.otherIncome?.interest) || 0;
@@ -4796,9 +4797,14 @@ class TaxApp {
             const late = this.state.year >= 2026;
             const fields5695 = late ? FORM_5695_FACT_FIELDS.filter(f => f.key === 'residentialCleanEnergyCarryforwardFromLastYear') : FORM_5695_FACT_FIELDS;
             inputsHtml = `${!f5695 ? numBox('input-residential-energy-credit', 'Form 5695 Part I residential clean energy credit as one amount (Schedule 3 line 5a; used until Form 5695 costs are entered)') : ''}
-        ${numBox(entry.inputIds[0], late ? 'Other Form 5695 credit as one amount (not used once the carryforward is entered below)' : (f5695 ? 'Form 8936 clean vehicle credit as one amount (Schedule 3 line 6f)' : 'Form 5695 Part II and Form 8936 credits as one amount (Schedule 3 lines 5b and 6f)'))}
-        ${renderDocList('form5695facts', late ? 'Form 5695 (2026): only the carryforward from 2025 (no credit for costs paid after 2025)' : 'Form 5695 costs', [((_a = this.state.dependents).form5695Facts ?? (_a.form5695Facts = {}))], fields5695, '', undefined, true)}
-        <div class="w2-extra-hint">Each credit is limited to the tax left after the credits before it; the child tax credit comes after these.${s3 ? ` Allowed: line 5a ${formatCurrency(s3['5a'] || 0)}, line 5b ${formatCurrency(s3['5b'] || 0)}${s3['6f'] !== undefined ? `, line 6f ${formatCurrency(s3['6f'])}` : ''}.` : ''}${f5695 ? ` Form 5695: Part I before the tax limit ${formatCurrencyExact(f5695.residentialCleanEnergyBeforeLimit)}, carried to next year ${formatCurrencyExact(f5695.carryforwardToNextYear)}${late ? '' : `; Part II before the tax limit ${formatCurrencyExact(f5695.homeImprovementBeforeLimit)}`}.${f5695.notes.map(n => ' ' + escapeHtml(n)).join('')}` : ''}</div>`;
+        ${(f5695 && r.form8936 && !late ? '' : numBox(entry.inputIds[0], late ? 'Other Form 5695 credit as one amount (not used once the carryforward is entered below)' : (f5695 ? 'Form 8936 clean vehicle credit as one amount (Schedule 3 line 6f; not used once a vehicle is entered)' : r.form8936 ? 'Form 5695 Part II credit as one amount (Schedule 3 line 5b; not used once Form 5695 costs are entered)' : 'Form 5695 Part II and Form 8936 credits as one amount (Schedule 3 lines 5b and 6f)')))}
+        ${renderDocList('cleanvehicle', 'Clean vehicles placed in service this year (Schedule A (Form 8936))', (this.state.dependents.cleanVehicles || []), CLEAN_VEHICLE_FIELDS, '+ Add vehicle', i => {
+                const v = r.form8936?.vehicles[i];
+                return v ? `${v.kind === 'new' ? `Personal part ${formatCurrencyExact(v.lines['12'] || 0)}` : v.kind === 'previously_owned' ? `Credit ${formatCurrencyExact(v.lines['17'] || 0)}` : `Commercial (Form 3800) ${formatCurrencyExact(v.lines['26'] || 0)}`}${v.repayment > 0 ? `, repay ${formatCurrencyExact(v.repayment)}` : ''}.${v.notes.map(n => ' ' + escapeHtml(n)).join('')}` : '';
+            })}
+        ${(this.state.dependents.cleanVehicles || []).length ? renderDocList('prioryearreturn', 'Last year\'s return (Form 8936 lines 3-5: the credit is kept if either year is under the income limit)', [((_a = this.state).priorYearReturn ?? (_a.priorYearReturn = {}))], PRIOR_YEAR_RETURN_FIELDS, '', undefined, true) : ''}
+        ${renderDocList('form5695facts', late ? 'Form 5695 (2026): only the carryforward from 2025 (no credit for costs paid after 2025)' : 'Form 5695 costs', [((_b = this.state.dependents).form5695Facts ?? (_b.form5695Facts = {}))], fields5695, '', undefined, true)}
+        <div class="w2-extra-hint">Each credit is limited to the tax left after the credits before it; the child tax credit comes after these.${s3 ? ` Allowed: line 5a ${formatCurrency(s3['5a'] || 0)}, line 5b ${formatCurrency(s3['5b'] || 0)}${s3['6f'] !== undefined ? `, line 6f ${formatCurrency(s3['6f'])}` : ''}${s3['6m'] !== undefined ? `, line 6m ${formatCurrency(s3['6m'])}` : ''}.` : ''}${f5695 ? ` Form 5695: Part I before the tax limit ${formatCurrencyExact(f5695.residentialCleanEnergyBeforeLimit)}, carried to next year ${formatCurrencyExact(f5695.carryforwardToNextYear)}${late ? '' : `; Part II before the tax limit ${formatCurrencyExact(f5695.homeImprovementBeforeLimit)}`}.${f5695.notes.map(n => ' ' + escapeHtml(n)).join('')}` : ''}</div>`;
         }
         else if (entry.key === 'cred-aotc' || entry.key === 'cred-llc') {
             const rows = this.state.dependents.educationStudents;
@@ -4848,9 +4854,9 @@ class TaxApp {
             const wageResult = calculateTaxes(this.state);
             const I = wageResult.incomeLines || {};
             const jointDeferrals = this.state.filingStatus === 'married_joint';
-            const deferralPeople = [((_b = this.state).taxpayer ?? (_b.taxpayer = {}))];
+            const deferralPeople = [((_c = this.state).taxpayer ?? (_c.taxpayer = {}))];
             if (jointDeferrals)
-                deferralPeople.push(((_c = this.state).spouse ?? (_c.spouse = {})));
+                deferralPeople.push(((_d = this.state).spouse ?? (_d.spouse = {})));
             const deferralRows = deferralPeople.map(p => (p.electiveDeferralFacts ?? (p.electiveDeferralFacts = {})));
             const deferralShown = (wageResult.excessElectiveDeferrals || []).filter(d => d.totalDeferrals > 0)
                 .map(d => `${d.who === 'spouse' ? 'Spouse' : 'You'}: deferrals ${formatCurrency(d.totalDeferrals)}, limit ${formatCurrency(d.limit)}${d.catchUpLimit ? ` plus catch-up ${formatCurrency(d.catchUpLimit)}` : ''}, excess ${formatCurrency(d.excess)}${d.excessInBox1 ? ` (${formatCurrency(d.excessInBox1)} already in box 1)` : ''}.`).join(' ');
@@ -4861,9 +4867,9 @@ class TaxApp {
         }
         else if (entry.key === 'medicaid-waiver') {
             const joint = this.state.filingStatus === 'married_joint';
-            const people = [((_d = this.state).taxpayer ?? (_d.taxpayer = {}))];
+            const people = [((_e = this.state).taxpayer ?? (_e.taxpayer = {}))];
             if (joint)
-                people.push(((_e = this.state).spouse ?? (_e.spouse = {})));
+                people.push(((_f = this.state).spouse ?? (_f.spouse = {})));
             const rows = people.map(p => (p.medicaidWaiverPayments ?? (p.medicaidWaiverPayments = {})));
             const r = calculateTaxes(this.state);
             inputsHtml = `${renderDocList('medicaid', joint ? 'You (first row) and your spouse (second row)' : 'Your payments', rows, MEDICAID_WAIVER_FIELDS, '', undefined, true)}
@@ -4946,7 +4952,7 @@ class TaxApp {
             const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: usedInOptions }, ...DEPRECIABLE_ASSET_FIELDS];
             const f4562 = calculateTaxes(this.state).form4562;
             inputsHtml = `${renderDocList('depreciableasset', 'Depreciable assets (Form 4562)', assets, assetFields, '+ Add asset')}
-        ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [((_f = this.state.otherIncome).form4562Facts ?? (_f.form4562Facts = {}))], FORM_4562_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [((_g = this.state.otherIncome).form4562Facts ?? (_g.form4562Facts = {}))], FORM_4562_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Add the business (Business Expenses) or the rental property (Rental Real Estate) first. Its depreciation then comes from here and the amount typed there is ignored.</div>
         ${f4562 ? `<div class="w2-extra-hint">Form 4562: section 179 ${formatCurrencyExact(f4562.lines['12'])} (carried to next year ${formatCurrencyExact(f4562.lines['13'])}), special allowance ${formatCurrencyExact(f4562.lines['14'])}, MACRS ${formatCurrencyExact(f4562.lines['17'] + f4562.lines['19'])}${f4562.midQuarterConvention ? ' (mid-quarter convention)' : ''}; line 22 ${formatCurrencyExact(f4562.lines['22'])}.${f4562.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
@@ -5121,19 +5127,19 @@ class TaxApp {
             const repayLine = this.state.year >= 2026 ? '27' : '29';
             inputsHtml = `${statements.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit as one amount (older entry; used until a Form 1095-A is entered)')}${numBox(entry.inputIds[1], `Excess advance credit to repay as one amount (Form 8962 line ${repayLine}; older entry)`)}</div>` : ''}
         ${renderDocList('marketplacestatement', 'Forms 1095-A (Health Insurance Marketplace Statement)', statements, MARKETPLACE_STATEMENT_FIELDS, '+ Add Form 1095-A')}
-        ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [((_g = this.state.dependents).premiumTaxCreditFacts ?? (_g.premiumTaxCreditFacts = {}))], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [((_h = this.state.dependents).premiumTaxCreditFacts ?? (_h.premiumTaxCreditFacts = {}))], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
         ${f ? `<div class="w2-extra-hint">Form 8962: family size ${f.lines['1']}, household income ${formatCurrency(f.lines['3'])} = ${f.lines['5']}% of the poverty line (${formatCurrency(f.lines['4'])})${f.lines['7'] !== undefined ? `, applicable figure ${f.lines['7'].toFixed(4)}, contribution ${formatCurrency(f.lines['8a'])}` : ''}. Line 24 credit ${formatCurrency(f.lines['24'])}, line 25 advance payments ${formatCurrency(f.lines['25'])}: net credit ${formatCurrency(f.netPremiumTaxCredit)} (Schedule 3 line 9), repayment ${formatCurrency(f.excessAdvancePaymentRepayment)} (Schedule 2 line 1a).${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
         else if (entry.key === 'sched3-other-credits') {
             const lines = calculateTaxes(this.state).creditsCalc.schedule3;
-            inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [((_h = this.state.dependents).scheduleThreeOtherCredits ?? (_h.scheduleThreeOtherCredits = {}))], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
+            inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [((_j = this.state.dependents).scheduleThreeOtherCredits ?? (_j.scheduleThreeOtherCredits = {}))], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
         ${lines ? `<div class="w2-extra-hint">Schedule 3: line 7 ${formatCurrency(lines['7'] || 0)}, line 8 (Form 1040 line 20) ${formatCurrency(lines['8'] || 0)}, line 14 ${formatCurrency(lines['14'] || 0)}, line 15 (Form 1040 line 31) ${formatCurrency(lines['15'] || 0)}. A nonrefundable credit is limited to the tax left after the credits before it.</div>` : ''}`;
         }
         else if (entry.key === 'sched2-other-taxes') {
             const sched2Taxes = calculateTaxes(this.state);
             const lines = sched2Taxes.otherTaxesCalc.scheduleTwo;
             const form5329Summary = (sched2Taxes.form5329 || []).map(f => ` Form 5329 (${f.owner === 'spouse' ? 'spouse' : 'you'}): early distributions ${formatCurrencyExact(f.lines['1'] || 0)}, excepted ${formatCurrencyExact(f.lines['2'] || 0)}${f.exceptionNumber ? ` (exception ${f.exceptionNumber})` : ''}, total additional taxes ${formatCurrencyExact(f.total)}.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}`).join('');
-            inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [((_j = this.state.dependents).scheduleTwoOtherTaxes ?? (_j.scheduleTwoOtherTaxes = {}))], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
+            inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [((_k = this.state.dependents).scheduleTwoOtherTaxes ?? (_k.scheduleTwoOtherTaxes = {}))], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
         ${renderDocList('form5329facts', 'Form 5329, Additional Taxes on Qualified Plans and Other Tax-Favored Accounts (one row per person; Part I comes from your Forms 1099-R)', (this.state.dependents.form5329Facts || []), FORM_5329_FACT_FIELDS, '+ Add Form 5329')}
         ${form5329Summary ? `<div class="w2-extra-hint">${form5329Summary.trim()}</div>` : ''}
         ${lines ? `<div class="w2-extra-hint">Schedule 2: line 1z ${formatCurrency(lines['1z'])}, line 3 (Form 1040 line 17) ${formatCurrency(lines['3'])}, line 18 ${formatCurrency(lines['18'])}, line 21 (Form 1040 line 23) ${formatCurrency(lines['21'])}.</div>` : ''}`;
@@ -5256,6 +5262,8 @@ class TaxApp {
         bindDocList('rentalproperty', () => { var _a; return ((_a = this.state.otherIncome).rentalProperties ?? (_a.rentalProperties = [])); }, id => ({ id, propertyType: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form1116income', () => { var _a; return ((_a = this.state.dependents).form1116IncomeRows ?? (_a.form1116IncomeRows = [])); }, id => ({ id, category: 'general' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('foreigntaxcarryover', () => { var _a; return ((_a = this.state.dependents).foreignTaxCarryovers ?? (_a.foreignTaxCarryovers = [])); }, id => ({ id, category: 'passive', originYear: this.state.year - 1 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('cleanvehicle', () => { var _a; return ((_a = this.state.dependents).cleanVehicles ?? (_a.cleanVehicles = [])); }, id => ({ id, kind: 'new' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('prioryearreturn', () => { var _a; return [((_a = this.state).priorYearReturn ?? (_a.priorYearReturn = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form5695facts', () => { var _a; return [((_a = this.state.dependents).form5695Facts ?? (_a.form5695Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form1116facts', () => { var _a; return [((_a = this.state.dependents).form1116Facts ?? (_a.form1116Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form5329facts', () => { var _a; return ((_a = this.state.dependents).form5329Facts ?? (_a.form5329Facts = [])); }, id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5549,6 +5557,7 @@ class TaxApp {
                 this.state.dependents.cleanEnergyCredit = 0;
                 this.state.dependents.residentialCleanEnergyCredit = 0;
                 this.state.dependents.form5695Facts = undefined;
+                this.state.dependents.cleanVehicles = undefined;
                 break;
             case 'cred-estimated-payments':
                 this.state.dependents.estimatedTaxPayments = 0;

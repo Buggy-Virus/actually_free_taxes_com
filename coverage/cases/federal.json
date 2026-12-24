@@ -26437,6 +26437,249 @@
         "creditsCalc.schedule3.7": 400,
         "creditsCalc.schedule3.8": 700
       }
+    },
+    {
+      "id": "FED.2025.form8936_change_in_filing_status_prior_year_magi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8936.pdf",
+      "sourceNote": "Instructions for Form 8936 (2025), Part I, Special rule for change in filing status, example: the spouse on the seller report files married filing separately with modified AGI of $200,000 (over the $150,000 limit) but had $140,000 last year as single ($150,000 limit), so the spouse meets the modified AGI requirement. Here: W-2 200,000, a new clean vehicle acquired 2025-03-01 and placed in service 2025-03-15 with a tentative credit of 7,500 on the seller's report. Form 8936 line 2 200,000, line 4 140,000; Schedule A line 9 7,500, line 12 7,500; Form 8936 line 13 = 7,500 (tax on line 18 is 37,067: taxable income 184,250 at the 2025 married filing separately rates), Schedule 3 line 6f.",
+      "covers": [
+        "FED.f8936.clean_vehicle",
+        "FED.sch3.6f"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "priorYearReturn": {
+          "adjustedGrossIncome": 140000,
+          "filingStatus": "single"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "cleanVehicles": [
+            {
+              "id": 1,
+              "kind": "new",
+              "acquisitionDate": "2025-03-01",
+              "placedInServiceDate": "2025-03-15",
+              "tentativeCreditFromSellerReport": 7500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8936.lines.2": 200000,
+        "form8936.lines.4": 140000,
+        "form8936.lines.9": 7500,
+        "form8936.lines.13": 7500,
+        "creditsCalc.schedule3.6f": 7500,
+        "otherTaxesCalc.scheduleTwo.1b": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8936_transferred_credit_repaid_over_income_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8936sa--2025.pdf",
+      "sourceNote": "Schedule A (Form 8936) 2025 lines 4a, 8c and 8d: modified AGI over the Part II/III limit for 2025 (line 2) and for 2024 (line 4) stops the credit, and the amount transferred to the dealer (line 4a) goes on Schedule 2 line 1b. Married filing separately, W-2 200,000 (limit 150,000); last year single with AGI 160,000 (limit 150,000); 7,500 transferred. Schedule 2 line 1b 7,500, Schedule 3 line 6f 0; Form 1040 line 18 = 37,067 + 7,500 = 44,567.",
+      "covers": [
+        "FED.f8936.clean_vehicle",
+        "FED.sch2.1b"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "priorYearReturn": {
+          "adjustedGrossIncome": 160000,
+          "filingStatus": "single"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "cleanVehicles": [
+            {
+              "id": 1,
+              "kind": "new",
+              "acquisitionDate": "2025-03-01",
+              "placedInServiceDate": "2025-03-15",
+              "tentativeCreditFromSellerReport": 7500,
+              "creditTransferredToDealer": 7500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.1b": 7500,
+        "creditsCalc.schedule3.6f": 0,
+        "taxLines.line18": 44567
+      }
+    },
+    {
+      "id": "FED.2024.form8936_previously_owned_vehicle_4000_cap",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8936sa--2024.pdf",
+      "sourceNote": "Schedule A (Form 8936) 2024 Part IV and Form 8936 Part IV. Single, W-2 60,000 (under the 75,000 Part IV limit): taxable income 45,400, Tax Table 5,219. Sales price 18,000: line 15 5,400, line 16 4,000, line 17 4,000; Form 8936 line 14 4,000, line 17 5,219, line 18 4,000 to Schedule 3 line 6m.",
+      "covers": [
+        "FED.f8936.clean_vehicle",
+        "FED.sch3.6m"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "cleanVehicles": [
+            {
+              "id": 1,
+              "kind": "previously_owned",
+              "placedInServiceDate": "2024-06-01",
+              "salesPrice": 18000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8936.lines.14": 4000,
+        "form8936.lines.17": 5219,
+        "form8936.lines.18": 4000,
+        "creditsCalc.schedule3.6m": 4000
+      }
+    },
+    {
+      "id": "FED.2026.form8936_acquired_before_october_2025_business_use",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8936--dft.pdf",
+      "sourceNote": "2026 Instructions for Form 8936 (draft), What's New: a vehicle placed in service after September 30, 2025 qualifies only if acquired on or before September 30, 2025. Single, W-2 90,000, tax 10,976. Vehicle 1 acquired 2025-09-20, placed in service 2026-01-10, tentative credit 3,750, 40% business use: Schedule A line 11 1,500 (Form 3800, not built), line 12 2,250; Form 8936 line 13 2,250 to Schedule 3 line 6f. Vehicle 2 acquired 2025-11-01: no credit.",
+      "covers": [
+        "FED.f8936.clean_vehicle",
+        "FED.sch3.6f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "cleanVehicles": [
+            {
+              "id": 1,
+              "kind": "new",
+              "acquisitionDate": "2025-09-20",
+              "placedInServiceDate": "2026-01-10",
+              "tentativeCreditFromSellerReport": 3750,
+              "businessUsePercent": 40
+            },
+            {
+              "id": 2,
+              "kind": "new",
+              "acquisitionDate": "2025-11-01",
+              "placedInServiceDate": "2026-02-01",
+              "tentativeCreditFromSellerReport": 7500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8936.lines.6": 1500,
+        "form8936.lines.9": 2250,
+        "form8936.lines.13": 2250,
+        "creditsCalc.schedule3.6f": 2250
+      }
+    },
+    {
+      "id": "FED.2025.form8936_previously_owned_limited_by_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8936.pdf",
+      "sourceNote": "Form 8936 (2025) lines 14-18 and the instructions for line 18 (the unused credit is lost). Single, W-2 30,000: taxable income 14,250, Tax Table 1,475. Sales price 20,000: Schedule A line 17 4,000; Form 8936 line 17 1,475, line 18 1,475 to Schedule 3 line 6m.",
+      "covers": [
+        "FED.f8936.clean_vehicle",
+        "FED.sch3.6m"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "cleanVehicles": [
+            {
+              "id": 1,
+              "kind": "previously_owned",
+              "acquisitionDate": "2025-05-01",
+              "placedInServiceDate": "2025-05-02",
+              "salesPrice": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8936.lines.14": 4000,
+        "form8936.lines.18": 1475,
+        "creditsCalc.schedule3.6m": 1475,
+        "taxLines.line22": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8936_vehicles_keep_typed_amount_as_form5695_part2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8936.pdf",
+      "sourceNote": "A return saved with the shared typed Form 5695 Part II / Form 8936 amount (500) that then enters a new clean vehicle with a tentative credit of 3,750: the vehicle gives Form 8936 line 13 3,750 (Schedule 3 line 6f) and the typed 500 stays as Form 5695 Part II on line 5b, which Form 8936 line 11 subtracts first. Single, W-2 90,000, tax 11,255: line 11 500, line 12 10,755.",
+      "covers": [
+        "FED.f8936.clean_vehicle",
+        "FED.sch3.5b",
+        "FED.sch3.6f"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "cleanEnergyCredit": 500,
+          "cleanVehicles": [
+            {
+              "id": 1,
+              "kind": "new",
+              "acquisitionDate": "2025-03-01",
+              "placedInServiceDate": "2025-03-15",
+              "tentativeCreditFromSellerReport": 3750
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.5b": 500,
+        "form8936.lines.11": 500,
+        "form8936.lines.12": 10755,
+        "creditsCalc.schedule3.6f": 3750
+      }
     }
   ]
 }
