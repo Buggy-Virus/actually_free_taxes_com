@@ -27718,6 +27718,310 @@
         "creditsCalc.eic.investmentIncome": 11300,
         "creditsCalc.eitc": 3054
       }
+    },
+    {
+      "id": "FED.2024.schedule_h_pub926_mary_brown",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p926--2024.pdf",
+      "sourceNote": "Pub. 926 (2024), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (168,600 wage base, ,700 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "Jane A. Oak",
+              "cashWages": 3360
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.2": 416.64,
+        "scheduleH.lines.4": 97.44,
+        "scheduleH.lines.8": 514.08,
+        "scheduleH.total": 514.08,
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_pub926_mary_brown",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p926--2025.pdf",
+      "sourceNote": "Pub. 926 (2025), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (176,100 wage base, ,800 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "Jane A. Oak",
+              "cashWages": 3360
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.2": 416.64,
+        "scheduleH.lines.4": 97.44,
+        "scheduleH.lines.8": 514.08,
+        "scheduleH.total": 514.08,
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_pub926_mary_brown",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p926--2026.pdf",
+      "sourceNote": "Pub. 926 (2026), Mary Brown hires Jane A. Oak (unrelated, over 18) on January 31 for $70 every Friday, 48 weeks: cash wages $3,360, social security tax 6.2% x 2 = $208.32 each for Jane and Mary, Medicare 1.45% x 2 = $48.72 each. Schedule H (184,500 wage base, ,000 test): line 1 3,360, line 2 416.64, line 3 3,360, line 4 97.44, line 8 514.08. The example gives no FUTA; at $70 a week no calendar quarter reaches $1,000 (at most 13 weeks, $910), so line 9 is No and line 26 = 514.08 goes to Schedule 2 line 9.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "Jane A. Oak",
+              "cashWages": 3360
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.2": 416.64,
+        "scheduleH.lines.4": 97.44,
+        "scheduleH.lines.8": 514.08,
+        "scheduleH.total": 514.08,
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_futa_section_a_with_withholding",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Schedule H (2025): one employee paid 20,000 in cash wages with 1,000 of federal income tax withheld; a quarter reached $1,000; contributions to Texas only, on time, all wages taxable for the state. Line 2 2,480, line 4 580, line 7 1,000, line 8 4,060; Section A line 15 7,000 (first $7,000), line 16 42; line 26 4,102. Form 2210 line 2 includes the household employment taxes because tax was withheld (instructions, line 2): last year's tax 20,000 (AGI 140,000), line 4 = 15,898 + 4,102 = 20,000.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9",
+        "FED.f2210.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box2": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "cashWages": 20000,
+              "federalIncomeTaxWithheld": 1000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "TX",
+            "stateContributionsPaid": 243
+          }
+        },
+        "priorYearReturn": {
+          "totalTax": 20000,
+          "adjustedGrossIncome": 140000
+        }
+      },
+      "expect": {
+        "scheduleH.lines.8": 4060,
+        "scheduleH.futaSection": "A",
+        "scheduleH.lines.16": 42,
+        "scheduleH.total": 4102,
+        "otherTaxesCalc.scheduleTwo.9": 4102,
+        "form2210.lines.2": 4102,
+        "form2210.lines.4": 20000
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_california_credit_reduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Schedule H (2025) Section B and Worksheet 2: California is a credit reduction state (0.012), so line 10 is No. One employee paid 20,000 (Part I line 8 3,060); line 17 (b) 7,000, (d) 3.4%, (e) 378, (f) 238, (g) 140, (h) 238; line 19 378; line 20 7,000, line 21 420, line 22 378; Worksheet 2: 7,000 x 0.012 = 84, line 5 = 378 - 84 = 294 = line 23; line 24 126; line 26 3,186.",
+      "covers": [
+        "FED.schH.household_employment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box2": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "cashWages": 20000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "CA",
+            "stateContributionsPaid": 238,
+            "stateTaxableWages": 7000,
+            "stateExperienceRate": 0.034
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.futaSection": "B",
+        "scheduleH.worksheet2.4": 84,
+        "scheduleH.lines.23": 294,
+        "scheduleH.lines.24": 126,
+        "scheduleH.total": 3186
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_line_c_late_contributions_new_york",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Schedule H (2024): an employee paid 2,600 (under the $2,700 test) and the employer's child under 21 paid 5,000 (not counted); no tax withheld, a quarter reached $1,000, so line C sends the filer to Part II with line 25 = 0. New York (credit reduction 0.009), state contributions of 100 paid on time and 50 late, experience rate 4%: line 17 (e) 140.40, (f) 104, (g) 36.40, (h) 100; line 19 136.40; line 21 156, line 22 140.40; Worksheet 1: line 3 4, line 5 4, line 6 3.60, line 7 140, line 8 140; Worksheet 2: 2,600 x 0.009 = 23.40, line 23 116.60; line 24 = line 26 = 39.40. The typed amount of 999 is ignored, with a note.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box2": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmploymentTax": 999,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "cashWages": 2600
+            },
+            {
+              "id": 2,
+              "relationship": "child_under_21",
+              "cashWages": 5000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "NY",
+            "stateContributionsPaid": 100,
+            "stateTaxableWages": 2600,
+            "stateExperienceRate": 0.04,
+            "allContributionsPaidByDueDate": false,
+            "contributionsPaidAfterDueDate": 50
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lineA": false,
+        "scheduleH.lines.25": 0,
+        "scheduleH.worksheet1.8": 140,
+        "scheduleH.lines.23": 116.6,
+        "scheduleH.total": 39.4,
+        "otherTaxesCalc.scheduleTwo.9": 39.4
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_typed_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "A return saved before Schedule H was built, with only the typed household employment taxes (514.08): Schedule 2 line 9 keeps the typed amount, with a note that it was typed.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "box2": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmploymentTax": 514.08
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleTwo.9": 514.08
+      }
     }
   ]
 }

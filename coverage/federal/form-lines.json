@@ -3765,13 +3765,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);",
-      "gap": "Typed Schedule H total (Household Employment Tax panel). Open: Schedule H itself (social security, Medicare and FUTA on household wages) is built by WP-F8.",
+      "engineAnchor": "const householdEmploymentTax = scheduleH ? scheduleH.total : householdEmploymentTaxTyped;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
         "finding": "2025 Schedule 2 (form read) shows line 9: \"Household employment taxes (Schedule H)\"."
-      }
+      },
+      "testAnchor": "FED.2025.schedule_h_pub926_mary_brown",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Schedule H line 26 when household employees are entered (FED.schH.household_employment, WP-F8); the typed total otherwise, with a note. Open only as far as Schedule H is (noncash wages, state disability payments, more than one state)."
     },
     {
       "id": "FED.sch2.10",
@@ -4291,7 +4293,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "scheduleTwo['21'] = r2(['4', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '18', '19'].reduce((t, k) => t + scheduleTwo[k], 0));",
-      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are 8 (Form 5329, WP-F8), 9 (Schedule H, WP-F8), 12 (Form 8960 items, WP-F8), 18 (17o-17q owner decision; 17z Form 8978 worksheet) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
+      "gap": "Line 21 adds lines 4, 7 through 16, 18 and 19 (otherTaxesCalc.scheduleTwo). It is complete only when they are: open are 8 (Form 5329, WP-F8), 9 (Schedule H, built by WP-F8 with its own open items), 12 (Form 8960 items, WP-F8), 18 (17o-17q owner decision; 17z Form 8978 worksheet) and line 20 (section 965, owner decision). 2026 renumbers Part II with the same total (printing WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf",

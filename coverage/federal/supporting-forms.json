@@ -986,10 +986,17 @@
       "form": "schH",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-h-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);",
-      "gap": "User types the final tax. No cash-wage threshold test ($2,700 for 2024, $2,800 for 2025, $3,000 for 2026), 15.3% computation, $1,000-per-quarter FUTA test, 0.6% FUTA or credit-reduction states. Also counted in total tax but not in estimated-tax safe harbor logic (none exists).",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts: ScheduleHFacts): ScheduleHResult {",
+      "gap": "Built (WP-F8, src/schedule-h.ts) for 2024-2026 from household employee rows (Household Employment Tax panel): line A with the spouse, child under 21, parent (and the parent exception) and under-18 (and the principal occupation exception) rules, line B, line C / 9 (answered, or taken as yes when the year's counted cash wages reach $1,000, with a note), Part I with the wage base and the Additional Medicare Tax withholding over $200,000, Part II Section A or Section B for one state and one rate period with Worksheet 1 (late contributions) and Worksheet 2 (credit reduction states by year), and line 26 to Schedule 2 line 9. Form 2210 line 2 counts it under its own rule (withholding, or estimated tax required without it). The typed total is kept for returns without employees, with a note; once employees are entered it is ignored, with a note. Open: noncash wages and transportation benefits (enter the cash wages that are subject to the taxes), state disability payments, more than one state or rate period on line 17, fiscal year filers.",
+      "verified": {
+        "date": "2026-12-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+        "finding": "Schedule H and its instructions for 2024 and 2025 (irs-prior) and the final 2026 form (created 5/8/26) and instructions (irs-pdf): lines A-C with the family and under-18 exclusions and the parent exception, the cash wage tests ($2,700, $2,800, $3,000), wage bases ($168,600, $176,100, $184,500), 12.4% / 2.9% / 0.9% over $200,000, line 9, Section A (0.6%), Section B with Worksheet 1 (90% of late contributions) and Worksheet 2 (credit reduction: 2024 CA and NY 0.009, VI 0.042; 2025 CA 0.012, VI 0.045; 2026 CA 0.015). Pub. 926 for 2024, 2025 and 2026: the Mary Brown example, used as a case for each year."
+      },
+      "engineFile": "src/schedule-h.ts",
+      "testAnchor": "FED.2025.schedule_h_pub926_mary_brown",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schJ.form",

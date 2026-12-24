@@ -79,6 +79,7 @@ import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695F
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
 import { computeForm8814, Form8814Result } from './form8814.js';
+import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
 import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
@@ -3808,7 +3809,18 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form5329.push(result);
   });
   const earlyDistributionPenaltyTax = r2(form5329.reduce((t, f) => t + f.total, 0));
-  const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
+  // Schedule H (WP-F8): figured from the household employees when any is entered; otherwise the typed total is used.
+  const householdEmploymentTaxTyped = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
+  const scheduleHNotes: string[] = [];
+  let scheduleH: ScheduleHResult | undefined;
+  if (hasScheduleHFacts(state.dependents?.householdEmployees)) {
+    scheduleH = computeScheduleH(year as TaxYear, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {});
+    scheduleHNotes.push(...scheduleH.notes);
+    if (householdEmploymentTaxTyped > 0) scheduleHNotes.push(`Schedule 2 line 9: the typed household employment taxes (${formatCurrencyExact(householdEmploymentTaxTyped)}) are ignored; Schedule H line 26 from the employees entered is ${formatCurrencyExact(scheduleH.total)}.`);
+  } else if (householdEmploymentTaxTyped > 0) {
+    scheduleHNotes.push(`Schedule 2 line 9: household employment taxes of ${formatCurrencyExact(householdEmploymentTaxTyped)} are typed as figured on a Schedule H elsewhere; enter the household employees to figure Schedule H here.`);
+  }
+  const householdEmploymentTax = scheduleH ? scheduleH.total : householdEmploymentTaxTyped;
 
   // Schedule 2 line 13 (W-2 box 12 codes A, B, M, N), line 17h (20% of code Z; the section 409A interest is not
   // figured) and line 17k (code K, the excise tax itself).
@@ -4081,6 +4093,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   }
   // Form 2210 and line 26 notes last, so the notes above keep their places for returns that had them.
   form1040Notes.push(...form2210Notes);
+  form1040Notes.push(...scheduleHNotes);
   form1040Notes.push(...form8615Notes);
   if (form8814) {
     form1040Notes.push(...form8814.notes);
@@ -4189,6 +4202,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form2210,
     form8615,
     form8814,
+    scheduleH,
     amtForm1116,
     rentalProperties: rentalPropertyResults,
     form8582,
@@ -6008,7 +6022,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const ot = summary.otherTaxesCalc;
     // Form 4137 line 13 (6.2% of line 10, up to the wage base left, plus 1.45% of line 6).
     const unreportedTipsFica = ot.unreportedTipsFicaTax ?? ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
-    const householdTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
+    const householdTax = summary.scheduleH ? summary.scheduleH.total : Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
     const vars: Record<string, CalcVariableBreakdown> = {
       se_tax: makeVar('se_tax', 'Self-Employment Tax (Sched SE)', ot.selfEmploymentTax, [
         { label: 'SE Social Security (12.4%)', sign: '+', amount: ot.seSSPortion ?? 0, amountFormatted: formatCurrencyExact(ot.seSSPortion ?? 0), isSetUp: (ot.seSSPortion ?? 0) > 0, targetElementId: 'section-federal-other-income', panelKey: '1099-nec', panelSection: 'other-income' },

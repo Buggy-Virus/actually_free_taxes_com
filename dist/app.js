@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4437,6 +4437,7 @@ class TaxApp {
             || (this.state.otherIncome?.tipEmployers || []).length > 0
             || (this.state.w2s || []).some(w => (Number(w.box8) || 0) > 0));
         ensure('medicaid-waiver', [this.state.taxpayer, this.state.spouse].some(p => Object.values(p?.medicaidWaiverPayments || {}).some(v => Boolean(v))));
+        ensure('sched-h-household', (this.state.dependents?.householdEmployees || []).length > 0);
         ensure('tax-form-8814', (this.state.dependents?.form8814Children || []).length > 0);
         ensure('tax-form-8615', Object.values(this.state.dependents?.form8615Facts || {}).some(v => v !== undefined && v !== ''));
         ensure('sched3-other-credits', Object.values(this.state.dependents?.scheduleThreeOtherCredits || {}).some(v => Boolean(v)));
@@ -5137,6 +5138,17 @@ class TaxApp {
         ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [((_k = this.state.dependents).premiumTaxCreditFacts ?? (_k.premiumTaxCreditFacts = {}))], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
         ${f ? `<div class="w2-extra-hint">Form 8962: family size ${f.lines['1']}, household income ${formatCurrency(f.lines['3'])} = ${f.lines['5']}% of the poverty line (${formatCurrency(f.lines['4'])})${f.lines['7'] !== undefined ? `, applicable figure ${f.lines['7'].toFixed(4)}, contribution ${formatCurrency(f.lines['8a'])}` : ''}. Line 24 credit ${formatCurrency(f.lines['24'])}, line 25 advance payments ${formatCurrency(f.lines['25'])}: net credit ${formatCurrency(f.netPremiumTaxCredit)} (Schedule 3 line 9), repayment ${formatCurrency(f.excessAdvancePaymentRepayment)} (Schedule 2 line 1a).${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
+        else if (entry.key === 'sched-h-household') {
+            // Schedule H (WP-F8): employee rows and answers; the typed total stays for returns without employees.
+            const d = this.state.dependents;
+            const rows = d.householdEmployees || [];
+            const r = calculateTaxes(this.state);
+            const h = r.scheduleH;
+            inputsHtml = `${rows.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Household employment taxes as one amount (figured on a Schedule H elsewhere; used until employees are entered)')}</div>` : ''}
+        ${renderDocList('householdemployees', 'Household employees (Schedule H)', rows, HOUSEHOLD_EMPLOYEE_FIELDS, '+ Add employee')}
+        ${rows.length > 0 ? renderDocList('schedulehfacts', 'Schedule H answers', [(d.scheduleHFacts ?? (d.scheduleHFacts = {}))], SCHEDULE_H_FACT_FIELDS, '', undefined, true) : ''}
+        ${h ? `<div class="w2-extra-hint">Schedule H: social security and Medicare and withheld tax (line 8) ${formatCurrencyExact(h.lines['8'] || 0)}, FUTA ${formatCurrencyExact(h.lines['16'] ?? h.lines['24'] ?? 0)}, line 26 (Schedule 2 line 9) ${formatCurrencyExact(h.total)}.${h.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
+        }
         else if (entry.key === 'tax-form-8814') {
             // Form 8814 (WP-F8): one row for each child whose interest and dividends the parents report.
             const r = calculateTaxes(this.state);
@@ -5290,6 +5302,8 @@ class TaxApp {
         bindDocList('prioryeartax', () => { var _a; return [((_a = this.state).priorYearReturn ?? (_a.priorYearReturn = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form2210facts', () => { var _a; return [((_a = this.state.dependents).form2210Facts ?? (_a.form2210Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('annualizedincome', () => { var _a, _b; return ((_b = ((_a = this.state.dependents).form2210Facts ?? (_a.form2210Facts = {}))).annualizedIncomePeriods ?? (_b.annualizedIncomePeriods = [])); }, id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('householdemployees', () => { var _a; return ((_a = this.state.dependents).householdEmployees ?? (_a.householdEmployees = [])); }, id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('schedulehfacts', () => { var _a; return [((_a = this.state.dependents).scheduleHFacts ?? (_a.scheduleHFacts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form8814children', () => { var _a; return ((_a = this.state.dependents).form8814Children ?? (_a.form8814Children = [])); }, id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form8615facts', () => { var _a; return [((_a = this.state.dependents).form8615Facts ?? (_a.form8615Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form5695facts', () => { var _a; return [((_a = this.state.dependents).form5695Facts ?? (_a.form5695Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5726,6 +5740,8 @@ class TaxApp {
                 break;
             case 'sched-h-household':
                 this.state.dependents.householdEmploymentTax = 0;
+                this.state.dependents.householdEmployees = undefined;
+                this.state.dependents.scheduleHFacts = undefined;
                 break;
         }
     }

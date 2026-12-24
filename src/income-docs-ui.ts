@@ -747,6 +747,29 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
 
+/** Schedule H household employee rows (WP-F8). */
+export const HOUSEHOLD_EMPLOYEE_FIELDS: DocListField[] = [
+  { key: 'name', label: 'Employee\'s name', kind: 'text' },
+  { key: 'relationship', label: 'Who the employee is to you', kind: 'select', options: [['', 'Not your spouse, child under 21 or parent, and 18 or older'], ['spouse', 'Your spouse'], ['child_under_21', 'Your child under 21'], ['parent', 'Your parent'], ['under_18', 'Under 18 at any time in the year']] },
+  { key: 'parentExceptionApplies', label: 'Parent: cares for your child under 18 (or needing care) and you are divorced, widowed or your spouse can\'t care for the child', kind: 'check' },
+  { key: 'householdWorkIsPrincipalOccupation', label: 'Under 18: not a student, and household work is their principal occupation', kind: 'check' },
+  { key: 'cashWages', label: 'Cash wages paid this year', kind: 'money' },
+  { key: 'federalIncomeTaxWithheld', label: 'Federal income tax you withheld', kind: 'money' },
+];
+
+/** Schedule H answers (WP-F8). */
+export const SCHEDULE_H_FACT_FIELDS: DocListField[] = [
+  { key: 'paidThousandInAnyQuarter', label: 'Line C / 9: paid $1,000 or more in cash wages in any calendar quarter of this year or last (not counting your spouse, child under 21 or parent)', kind: 'select', options: [['', 'Not answered'], ['true', 'Yes'], ['false', 'No']] },
+  { key: 'unemploymentState', label: 'Line 13: state of your unemployment contributions (two letters)', kind: 'text' },
+  { key: 'contributionsToMoreThanOneState', label: 'Line 10: contributions to more than one state', kind: 'check' },
+  { key: 'allContributionsPaidByDueDate', label: 'Line 11: all state contributions paid by April 15 of next year', kind: 'select', options: [['', 'Yes'], ['false', 'No']] },
+  { key: 'allFutaWagesTaxableForState', label: 'Line 12: all FUTA wages also taxable for state unemployment tax', kind: 'select', options: [['', 'Yes'], ['false', 'No']] },
+  { key: 'stateContributionsPaid', label: 'Line 14 / 17(h): contributions paid to the state fund by the due date', kind: 'money' },
+  { key: 'stateTaxableWages', label: 'Line 17(b): state taxable wages (blank: the FUTA wages)', kind: 'money' },
+  { key: 'stateExperienceRate', label: 'Line 17(d): state experience rate as a decimal (0.027 for 2.7%)', kind: 'number' },
+  { key: 'contributionsPaidAfterDueDate', label: 'Worksheet 1 line 4: contributions paid after the due date', kind: 'money' },
+];
+
 /** Form 8814 rows: one child whose interest and dividends the parents report (WP-F8). */
 export const FORM_8814_CHILD_FIELDS: DocListField[] = [
   { key: 'childName', label: 'Child\'s name', kind: 'text' },

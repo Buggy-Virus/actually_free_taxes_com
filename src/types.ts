@@ -1423,6 +1423,44 @@ export interface Form8814Child {
   alaskaPermanentFundDividend?: number;
 }
 
+/** One household employee on Schedule H (WP-F8). */
+export interface HouseholdEmployee {
+  id: number;
+  name?: string;
+  /** Who the employee is to the employer: family members' wages are not counted for social security, Medicare or FUTA. */
+  relationship?: 'unrelated' | 'spouse' | 'child_under_21' | 'parent' | 'under_18';
+  /** A parent's wages count for social security and Medicare when the parent cares for the employer's child under 18 (or
+   * one needing care) and the employer is divorced and not remarried, widowed, or married to a spouse unable to care for the child. */
+  parentExceptionApplies?: boolean;
+  /** An employee under 18 who is not a student and whose principal occupation is household work. */
+  householdWorkIsPrincipalOccupation?: boolean;
+  /** Cash wages paid in the year (not noncash items; less excludable transportation reimbursements). */
+  cashWages?: number;
+  federalIncomeTaxWithheld?: number;
+}
+
+/** Schedule H answers for the return (WP-F8). */
+export interface ScheduleHFacts {
+  /** Line C / line 9: $1,000 or more of cash wages in any calendar quarter of this year or last (not counting the spouse, a child under 21 or a parent). */
+  paidThousandInAnyQuarter?: boolean;
+  /** Line 10 / 13: the state of the unemployment contributions (two letters; a credit reduction state uses Section B). */
+  unemploymentState?: string;
+  /** Line 10: contributions were paid to more than one state. */
+  contributionsToMoreThanOneState?: boolean;
+  /** Line 11: all state contributions paid by April 15 of next year. Missing: yes. */
+  allContributionsPaidByDueDate?: boolean;
+  /** Line 12: all FUTA wages also taxable for state unemployment tax. Missing: yes. */
+  allFutaWagesTaxableForState?: boolean;
+  /** Line 14 / column (h): contributions paid to the state fund by the due date. */
+  stateContributionsPaid?: number;
+  /** Column (b): state taxable wages (missing: the FUTA wages). */
+  stateTaxableWages?: number;
+  /** Column (d): the state experience rate, as a decimal (0.027 for 2.7%). */
+  stateExperienceRate?: number;
+  /** Worksheet 1 line 4: contributions paid after the due date. */
+  contributionsPaidAfterDueDate?: number;
+}
+
 /** Form 1116 facts for the whole return (WP-F8). */
 export interface Form1116Facts {
   /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
@@ -1731,7 +1769,10 @@ export interface Dependents {
   /** Form 8962 facts that are not on Form 1095-A (WP-F8). */
   premiumTaxCreditFacts?: PremiumTaxCreditFacts;
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
-  householdEmploymentTax?: number; // Schedule H Household Employment Taxes
+  householdEmploymentTax?: number; // Schedule H Household Employment Taxes (typed; replaced by the employees below when entered)
+  /** Schedule H employees and answers (WP-F8). */
+  householdEmployees?: HouseholdEmployee[];
+  scheduleHFacts?: ScheduleHFacts;
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
   /** Each estimated tax payment with its date (WP-F8). When any is entered, their total replaces `estimatedTaxPayments`. */
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
@@ -2741,6 +2782,8 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** Schedule H when household employees are entered (WP-F8). */
+  scheduleH?: import('./schedule-h.js').ScheduleHResult;
   /** Form 8814 when children are entered (WP-F8). */
   form8814?: import('./form8814.js').Form8814Result;
   /** Form 8615 when the child's return has the parent's facts (WP-F8). */
