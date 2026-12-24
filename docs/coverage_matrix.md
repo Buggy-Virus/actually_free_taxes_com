@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 226 | 114 | 15 | 80 | 7 | 89 | 625 |
+| Federal | 442 | 0 | 226 | 116 | 14 | 79 | 7 | 87 | 630 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2487 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1725 | 0 | 513 | 778 | 84 | 154 | 196 | 334 | 3270 |
+| All | 1725 | 0 | 513 | 780 | 83 | 153 | 196 | 332 | 3275 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 969 |
-| 2025 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 1670 |
-| 2026 | 46 | 163 | 0 of 43 | 0 of 43 | 1 of 27 | 631 |
+| 2024 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 970 |
+| 2025 | 44 | 162 | 0 of 43 | 0 of 43 | 6 of 27 | 1673 |
+| 2026 | 46 | 163 | 0 of 43 | 0 of 43 | 1 of 27 | 632 |
 
 ## Federal forms
 
@@ -32,8 +32,8 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 52 | 19 | 0 | 4 | 3 | 8 | 15 | 295 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 44 | 14 | 2 | 2 | 1 | 2 | 16 | 133 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
-| Schedule 2 (Additional Taxes) | 45 | 0 | 31 | 10 | 0 | 4 | 0 | 1 | 13 | 58 |
-| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 19 | 11 | 0 | 2 | 1 | 0 | 13 | 41 |
+| Schedule 2 (Additional Taxes) | 45 | 0 | 31 | 10 | 0 | 4 | 0 | 1 | 13 | 59 |
+| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 19 | 11 | 0 | 2 | 1 | 0 | 13 | 45 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 3 | 5 | 1 | 0 | 0 | 3 | 3 | 46 |
 | Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
 | Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 8 |
@@ -56,7 +56,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8962 (Premium Tax Credit) | 2 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Form 6251 (Alternative Minimum Tax) | 4 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 3 | 6 |
 | Form 8995 / 8995-A (Qualified Business Income Deduction) | 3 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 2 | 9 |
-| Form 1116 (Foreign Tax Credit) | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 | 0 |
+| Form 1116 (Foreign Tax Credit) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 6 |
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |

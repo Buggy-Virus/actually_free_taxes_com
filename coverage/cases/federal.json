@@ -5558,9 +5558,10 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 1: the exception needs total foreign taxes \"not more than $300\" for a single filer. Box 6 shows $400, so Form 1116 is required and the engine (which does not model Form 1116) claims no credit from the 1099.",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 1: the exception needs total foreign taxes \"not more than $300\" for a single filer. Box 6 shows $400, so Form 1116 is required (2025 Instructions for Form 1116, read 2026-12-23). Wages 50,000, interest 1,000 (all foreign, passive): AGI 51,000, standard deduction 15,750, line 15 35,250, line 16 3,995 (Tax Table row 35,250-35,300). Form 1116: line 1a 1,000; 3a 15,750 (standard deduction); 3d 1,000; 3e 51,000; 3f 0.0196 (four places); 3g 308.70; line 7 = 15 = 17 = 691.30; line 18 35,250; line 20 3,995; line 21 3,995 x 691.30 / 35,250 = 78.35; line 24 the smaller of 400 and 78.35. Changed 2026-12-23 from 0 (the engine did not model Form 1116 then); 321.65 carries over to 2026.",
       "covers": [
-        "FED.sch3.1"
+        "FED.sch3.1",
+        "FED.f1116.ftc"
       ],
       "input": {
         "w2s": [
@@ -5581,8 +5582,13 @@
         }
       },
       "expect": {
-        "creditsCalc.foreignTaxCredit": 0
-      }
+        "form1116.categories.0.lines.7": 691.3,
+        "form1116.categories.0.lines.21": 78.35,
+        "creditsCalc.foreignTaxCredit": 78.35,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 321.65,
+        "form1116.categories.0.lines.3g": 308.7
+      },
+      "rounding": "cent"
     },
     {
       "id": "FED.2026.int_foreign_tax_joint_600",
@@ -25097,6 +25103,264 @@
         "form5329.0.scheduleTwoLine5For2026": 520,
         "form5329.0.scheduleTwoLine18For2026": 36,
         "otherTaxesCalc.scheduleTwo.8": 556
+      }
+    },
+    {
+      "id": "FED.2025.form1116_pub514_why_choose_credit_example_2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p514.pdf",
+      "sourceNote": "Pub. 514 (2025), \"Why Choose the Credit\", Example 2 (read 2026-12-23): single; foreign investment income 5,000 with 1,500 of foreign tax; U.S. wages 56,000; an allowable partnership loss of 40,000 (partnership gross income 25,000, expenses 65,000); other itemized deductions 15,850. Credit case: taxable income 5,150, tax before credit 518, credit allowed 410, tax after credit 108, unused foreign tax 1,090. The Pub. does not show the Form 1116 lines; they follow the 2025 Form 1116 instructions: the 15,850 is on line 3a (entered here as real estate taxes 10,000 and personal property taxes 5,850), line 3e is gross income from all sources 86,000 (5,000 + 56,000 + the partnership's 25,000 gross income, entered because the K-1 shows only the net loss), 3f = 5,000 / 86,000 = 0.0581, 3g 920.89, line 17 4,079.11, line 21 = 518 x 4,079.11 / 5,150 = 410.29, carryover 1,089.71.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.f1116.ftc_carryover_amt",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 56000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Foreign fund",
+              "amount": 5000,
+              "foreignTaxPaid": 1500
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": -40000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "realEstateTax": 10000,
+          "personalPropertyTax": 5850
+        },
+        "dependents": {
+          "form1116Facts": {
+            "grossIncomeAllSources": 86000
+          }
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 5150,
+        "taxBeforeCreditsCalc.result": 518,
+        "form1116.categories.0.lines.3g": 920.89,
+        "form1116.categories.0.lines.17": 4079.11,
+        "form1116.categories.0.lines.21": 410.29,
+        "form1116.summary.35": 410.29,
+        "creditsCalc.foreignTaxCredit": 410.29,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 1089.71
+      }
+    },
+    {
+      "id": "FED.2025.form1116_qualified_dividends_adjusted_worksheet_line_18",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1116.pdf",
+      "sourceNote": "2025 Instructions for Form 1116 (read 2026-12-23), \"Qualified Dividends and Capital Gain Tax Worksheet (Individuals)\" and \"Worksheet for Line 18\". Single, wages 100,000, a fund's 30,000 of qualified dividends all foreign source with 3,000 foreign tax. Line 15 114,250; QDCG worksheet line 5 84,250 > 0 and line 23 17,955 < line 24 20,267, so the foreign qualified dividends are adjusted; the adjustment exception is not available (foreign qualified dividends 30,000 are not less than 20,000). All 30,000 are taxed at 15% (worksheet line 17), so line 1a = 30,000 x 0.4054 = 12,162; 3d 30,000 (unadjusted), 3e 130,000, 3f 0.2308, 3g 15,750 x 0.2308 = 3,635.10; line 7 8,526.90. Worksheet for Line 18: 114,250 - 30,000 x 0.5946 = 96,412. Line 21 = 17,955 x 8,526.90 / 96,412 = 1,587.98, less than the 3,000 of tax.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "International index fund",
+              "amount": 30000,
+              "qualifiedDividends": 30000,
+              "foreignTaxPaid": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1116.adjustedForCapitalGainRates": true,
+        "form1116.categories.0.lines.1a": 12162,
+        "form1116.categories.0.lines.3g": 3635.1,
+        "form1116.line18Worksheet.12": 96412,
+        "form1116.categories.0.lines.21": 1587.98,
+        "creditsCalc.foreignTaxCredit": 1587.98
+      }
+    },
+    {
+      "id": "FED.2024.form1116_adjustment_exception_gives_larger_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1116--2024.pdf",
+      "sourceNote": "2024 Instructions for Form 1116 (read 2026-12-23), adjustment exception: QDCG worksheet line 5 not over 191,950 (single) and foreign qualified dividends less than 20,000. Single, wages 100,000, foreign qualified dividends 10,000 with 1,000 tax. Line 15 95,400, line 16 15,347 (QDCG worksheet line 5 85,400). Without the adjustments: line 1a 10,000, 3f 10,000 / 110,000 = 0.0909, 3g 14,600 x 0.0909 = 1,327.14, line 7 8,672.86, line 18 95,400, line 21 = 15,347 x 8,672.86 / 95,400 = 1,395.20. With them: line 1a 4,054, line 7 2,726.86, line 18 89,454, line 21 467.83. The exception gives the larger credit: line 24 = the smaller of 1,000 and 1,395.20.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "International index fund",
+              "amount": 10000,
+              "qualifiedDividends": 10000,
+              "foreignTaxPaid": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form1116.adjustmentExceptionUsed": true,
+        "form1116.categories.0.lines.7": 8672.86,
+        "form1116.categories.0.lines.21": 1395.2,
+        "creditsCalc.foreignTaxCredit": 1000
+      }
+    },
+    {
+      "id": "FED.2026.form1116_general_wages_carryback_carryover_senior",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1116.pdf",
+      "sourceNote": "2026 Form 1116 (final, created 7/1/26) and the 2026 draft instructions (read 2026-12-23): line 18 is Form 1040 line 11b minus line 14 plus Schedule 1-A line 43; line 10 carryovers from Schedule B; Pub. 514 (2025) \"Carryback and Carryover\": 1 year back, 10 forward, earliest first. Single, born 1950, wages 80,000 of which 30,000 earned in Germany with 9,000 German tax (general category). Standard deduction 16,100 + 2,050 = 18,150; senior deduction 6,000 - 6% x 5,000 = 5,700; line 15 56,150; line 16 7,071. Form 1116: 3a 18,150, 3f 30,000 / 80,000 = 0.375, 3g 6,806.25, line 17 23,193.75, line 18 56,150 + 5,700 = 61,850, line 21 = 7,071 x 0.375 = 2,651.63. Carryovers in: 2015 300 (more than 10 years old, not counted), 2016 200, 2020 500: line 10 700, none used. Unused 2026 tax 6,348.37: 1,000 back to 2025 (its excess limit), 5,348.37 forward; the 2016 carryover expires; 2020's 500 carries on.",
+      "covers": [
+        "FED.f1116.ftc",
+        "FED.f1116.ftc_carryover_amt",
+        "FED.sch3.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "form1116IncomeRows": [
+            {
+              "id": 1,
+              "category": "general",
+              "country": "Germany",
+              "description": "Wages for work in Germany",
+              "grossIncome": 30000,
+              "foreignTaxPaid": 9000
+            }
+          ],
+          "foreignTaxCarryovers": [
+            {
+              "id": 1,
+              "category": "general",
+              "originYear": 2016,
+              "amount": 200
+            },
+            {
+              "id": 2,
+              "category": "general",
+              "originYear": 2020,
+              "amount": 500
+            },
+            {
+              "id": 3,
+              "category": "general",
+              "originYear": 2015,
+              "amount": 300
+            }
+          ],
+          "form1116Facts": {
+            "generalPriorYearExcessLimitation": 1000
+          }
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 56150,
+        "form1116.categories.0.lines.18": 61850,
+        "form1116.categories.0.lines.10": 700,
+        "form1116.categories.0.lines.21": 2651.63,
+        "creditsCalc.foreignTaxCredit": 2651.63,
+        "form1116.categories.0.carrybackToPriorYear": 1000,
+        "form1116.categories.0.expiredCarryovers": 200,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 500,
+        "form1116.categories.0.carryoversToNextYear.1.amount": 5348.37
+      }
+    },
+    {
+      "id": "FED.2025.form1116_amt_foreign_tax_credit_form_6251_line_8",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i6251.pdf",
+      "sourceNote": "2025 Instructions for Form 6251 (read 2026-12-23), line 8: an AMT Form 1116 with AMT amounts; line 18 is Form 6251 line 4 and line 20 is Form 6251 line 7. Single, wages 150,000, 300,000 of private activity bond exempt-interest dividends (Form 6251 line 2g), 10,000 foreign interest with 2,500 tax. Regular: 3a 15,750, 3f 10,000 / 160,000 = 0.0625, 3g 984.38, line 17 9,015.62, line 18 144,250, line 20 27,467, line 21 1,716.69 (Schedule 3 line 1). AMT: the standard deduction is not allowed, so 3a is 0 and line 17 is 10,000; line 18 460,000 (Form 6251 line 4), line 20 99,350 (line 7), line 21 = 99,350 x 10,000 / 460,000 = 2,159.78, line 24 2,159.78 (Form 6251 line 8). Line 10 = 27,467 - 1,716.69 = 25,750.31; line 11 = 99,350 - 2,159.78 - 25,750.31 = 71,439.91.",
+      "covers": [
+        "FED.f1116.ftc_carryover_amt",
+        "FED.sch2.2"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Muni fund",
+              "amount": 0,
+              "exemptInterestDividends": 300000,
+              "privateActivityBondInterest": 300000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Foreign bank",
+              "amount": 10000,
+              "foreignTaxPaid": 2500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.foreignTaxCredit": 1716.69,
+        "amtForm1116.categories.0.lines.3a": 0,
+        "amtForm1116.categories.0.lines.18": 460000,
+        "amtForm1116.credit": 2159.78,
+        "otherTaxesCalc.form6251.8": 2159.78,
+        "otherTaxesCalc.form6251.10": 25750.31,
+        "otherTaxesCalc.amt": 71439.91
       }
     }
   ]

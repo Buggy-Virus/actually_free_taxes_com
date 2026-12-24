@@ -74,6 +74,7 @@ import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII } from
 import { computeScheduleSEPerson, ScheduleSEPersonResult } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm5329, Form5329Result } from './form5329.js';
+import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
 import { computeForm8889PartsIIAndIII, Form8889PartsIIAndIII } from './form8889.js';
@@ -1283,6 +1284,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // 1099-INT box 2 (Schedule 1 line 18), box 6 / 1099-DIV box 7 (foreign tax), box 9 / 1099-DIV box 13 (Form 6251 2g).
   let form1099EarlyWithdrawalPenalty = 0;
   let form1099ForeignTax = 0;
+  // Form 1116 (src/form1116.ts): the foreign income and tax of each 1099-INT, 1099-DIV and K-1 with foreign tax, and the
+  // gross amounts of business forms and K-1s for line 3e (gross income from all sources).
+  const foreignIncomeItems: ForeignIncomeItem[] = [];
+  let k1ForeignTaxTotal = 0;
+  let businessFormGrossForForm1116 = 0;
+  let k1PositiveIncomeForForm1116 = 0;
   let privateActivityBondInterest = 0;
   let section199aDividendsTotal = 0;
   // Schedule K-1: passive income or loss (EIC investment income) and box 14 code A self-employment earnings.
@@ -1358,6 +1365,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       const expUsed = Math.min(Math.max(0, amt), remainingSchedCExpenses);
       remainingSchedCExpenses -= expUsed;
       amt = Math.max(0, amt - expUsed);
+      businessFormGrossForForm1116 += Math.max(0, amt + expUsed);
       if (s.type !== 'Schedule F') unlinkedFormNet.set(s.id, amt);
       else scheduleFNetBySource.set(s.id, amt);
       netScheduleCProfit += amt;
@@ -1373,6 +1381,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       taxExemptInterestTotal += f.taxExempt;
       form1099EarlyWithdrawalPenalty += f.earlyWithdrawalPenalty;
       form1099ForeignTax += f.foreignTax;
+      if (f.foreignTax > 0) {
+        foreignIncomeItems.push({
+          category: 'passive', label: `1099-INT: ${s.payer || 'payer'}`, country: s.foreignCountry,
+          ordinaryGrossIncome: (Number(s.foreignSourceIncome) || 0) > 0 ? Math.max(0, Number(s.foreignSourceIncome) || 0) : f.taxable,
+          qualifiedDividends: 0, longTermCapitalGain: 0, shortTermCapitalGain: 0, definitelyRelatedExpenses: 0, foreignTaxPaid: f.foreignTax, excludedOnForm2555: 0,
+        });
+      }
       privateActivityBondInterest += f.privateActivityBond;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === '1099-DIV') {
@@ -1383,12 +1398,39 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       qualifiedDividendsTotal += d.qualified;
       section199aDividendsTotal += d.section199a;
       form1099ForeignTax += d.foreignTax;
+      if (d.foreignTax > 0) {
+        // Without the foreign source amounts, the whole form is taken as foreign source; its qualified dividends are the
+        // same share of the foreign part.
+        const typedForeign = (Number(s.foreignSourceIncome) || 0) > 0;
+        const foreignOrdinary = typedForeign ? Math.min(d.ordinary, Math.max(0, Number(s.foreignSourceIncome) || 0)) : d.ordinary;
+        const foreignQualified = (Number(s.foreignSourceQualifiedDividends) || 0) > 0
+          ? Math.min(foreignOrdinary, Math.max(0, Number(s.foreignSourceQualifiedDividends) || 0))
+          : (d.ordinary > 0 ? r2(d.qualified * foreignOrdinary / d.ordinary) : 0);
+        foreignIncomeItems.push({
+          category: 'passive', label: `1099-DIV: ${s.payer || 'payer'}`, country: s.foreignCountry,
+          ordinaryGrossIncome: r2(foreignOrdinary - foreignQualified), qualifiedDividends: foreignQualified,
+          longTermCapitalGain: Math.min(d.capitalGainDistributions, Math.max(0, Number(s.foreignSourceCapitalGainDistributions) || 0)), shortTermCapitalGain: 0,
+          definitelyRelatedExpenses: 0, foreignTaxPaid: d.foreignTax, excludedOnForm2555: 0,
+        });
+      }
       taxExemptInterestTotal += d.exemptInterest;
       privateActivityBondInterest += d.privateActivityBond;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === 'Schedule K-1') {
       k1IncomeTotal += amt;
+      k1PositiveIncomeForForm1116 += Math.max(0, amt);
       if (s.k1Passive) k1PassiveNet += amt;
+      // Foreign taxes on a K-1 (Schedule K-3 Part III): passive unless the K-1 says general.
+      const k1ForeignTax = Math.max(0, Number(s.foreignTaxPaid) || 0);
+      if (k1ForeignTax > 0) {
+        k1ForeignTaxTotal += k1ForeignTax;
+        const typedForeign = (Number(s.foreignSourceIncome) || 0) > 0;
+        foreignIncomeItems.push({
+          category: s.foreignIncomeCategory === 'general' ? 'general' : 'passive', label: `Schedule K-1: ${s.payer || 'entity'}`, country: s.foreignCountry,
+          ordinaryGrossIncome: typedForeign ? Math.max(0, Number(s.foreignSourceIncome) || 0) : Math.max(0, amt),
+          qualifiedDividends: 0, longTermCapitalGain: 0, shortTermCapitalGain: 0, definitelyRelatedExpenses: 0, foreignTaxPaid: k1ForeignTax, excludedOnForm2555: 0,
+        });
+      }
       // Form 1065 K-1 box 14 code A goes on Schedule SE line 2 (Schedule SE instructions) for the K-1's owner.
       const seEarnings = Number(s.partnershipSeEarnings) || 0;
       k1SeEarnings += seEarnings;
@@ -2742,18 +2784,149 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     capitalGainRateTax: line16.capitalGainRateTax
   };
 
-  // Schedule 3 line 1, the foreign tax credit, is needed here for Form 6251 lines 8 and 10. The typed amount is a credit
-  // figured on Form 1116. Without one, foreign tax from 1099-INT box 6 and 1099-DIV box 7 is claimed directly when it is
-  // not more than $300 ($600 married filing jointly): "Enter on line 1 the smaller of (a) your total foreign taxes, or (b)
-  // the total of the amounts on Form 1040 line 16 and Schedule 2, line 1a" (Form 1040 instructions 2024, 2025, 2026
-  // draft). The other conditions of that exception (all foreign income is 1099 interest and dividends, the 16-day
-  // holding period, no treaty refund) are taken as met. Above the limit Form 1116 is required, which is not modeled.
+  // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
+  // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
+  // Schedule A (Form 8936) Part I line 4a, Form 4255 columns (l), (n)(1) and (n)(3), and the line 1y items).
+  // Form 8962 (src/form8962.ts), figured from the Forms 1095-A when any is entered: line 26 goes to Schedule 3 line 9 and
+  // line 29 (2026: line 27) to Schedule 2 line 1a. Without a Form 1095-A, the two typed amounts are used as before.
+  // Line 2a is Worksheet 1-1: AGI, tax-exempt interest, the Form 2555 exclusion and the social security not taxed.
+  const typedNetPremiumTaxCredit = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
+  const typedExcessAdvanceRepayment = Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0);
+  const form8962: Form8962Result | null = computeForm8962({
+    year: year as TaxYear,
+    filingStatus,
+    statements: state.dependents?.marketplaceStatements || [],
+    facts: state.dependents?.premiumTaxCreditFacts || {},
+    filerCanBeClaimedAsDependent: !!state.taxpayer?.canBeClaimedAsDependent,
+    spouseInTaxFamily: isJointReturn && !state.spouse?.canBeClaimedAsDependent,
+    dependentsClaimed: dependentsCalc.fromList ? dependentsCalc.people.filter(p => p.dependent).length : dependentsCalc.ctcChildren + dependentsCalc.odcDependents,
+    adjustedGrossIncome: agi,
+    taxExemptInterest: taxExemptInterestTotal,
+    foreignEarnedIncomeExclusion: foreignEarnedExclusion,
+    socialSecurityNotTaxed: ssaGrossTotal - taxableSocialSecurity,
+    residentState: state.residentState || '',
+  });
+  if (form8962) {
+    if (typedNetPremiumTaxCredit > 0 && Math.abs(typedNetPremiumTaxCredit - form8962.netPremiumTaxCredit) >= 0.005) {
+      form8962.notes.push(`Form 8962: the net premium tax credit typed earlier (${formatCurrency(typedNetPremiumTaxCredit)}) is not used; the form figures ${formatCurrency(form8962.netPremiumTaxCredit)} from the Forms 1095-A.`);
+    }
+    if (typedExcessAdvanceRepayment > 0 && Math.abs(typedExcessAdvanceRepayment - form8962.excessAdvancePaymentRepayment) >= 0.005) {
+      form8962.notes.push(`Form 8962: the excess advance credit repayment typed earlier (${formatCurrency(typedExcessAdvanceRepayment)}) is not used; the form figures ${formatCurrency(form8962.excessAdvancePaymentRepayment)} from the Forms 1095-A.`);
+    }
+    if (seHealthInsurance > 0) {
+      form8962.notes.push('Form 8962: with the self-employed health insurance deduction, Pub. 974 figures the deduction and the credit together (the iterative or simplified calculation of Rev. Proc. 2014-41); that calculation is not done here, the deduction is taken as entered.');
+    }
+  }
+  const form8962TypedNotes: string[] = [];
+  if (!form8962 && (typedNetPremiumTaxCredit > 0 || typedExcessAdvanceRepayment > 0)) {
+    form8962TypedNotes.push('Form 8962: the net premium tax credit and the excess advance credit repayment are the amounts typed, not figured; enter the Forms 1095-A to figure Form 8962.');
+  }
+  const scheduleTwoInput: ScheduleTwoOtherTaxesInput = state.dependents?.scheduleTwoOtherTaxes || {};
+  const scheduleTwoAmount = (key: keyof ScheduleTwoOtherTaxesInput) => r2(Math.max(0, Number(scheduleTwoInput[key]) || 0));
+  const scheduleTwo: Record<string, number> = {
+    '1a': r2(form8962 ? form8962.excessAdvancePaymentRepayment : typedExcessAdvanceRepayment),
+    '1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),
+    '1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
+    '1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),
+    '1e': scheduleTwoAmount('excessiveElectivePaymentsForm4255'),
+    '1f': scheduleTwoAmount('twentyPercentExcessivePaymentForm4255'),
+    '1y': scheduleTwoAmount('otherAdditionsToTax'),
+  };
+  scheduleTwo['1z'] = r2(['1a', '1b', '1c', '1d', '1e', '1f', '1y'].reduce((t, k) => t + scheduleTwo[k], 0));
+
+  // Schedule 3 line 1, the foreign tax credit, is needed here for Form 6251 lines 8 and 10.
+  // - Without Form 1116: foreign tax from 1099-INT box 6, 1099-DIV box 7 and K-1s, all passive and on payee statements,
+  //   not more than $300 ($600 married filing jointly): "Enter on line 1 the smaller of (a) your total foreign taxes, or
+  //   (b) the total of the amounts on Form 1040 line 16 and Schedule 2, line 1a" (Form 1040 instructions 2024, 2025, 2026
+  //   draft; Form 1116 instructions, "Election To Claim the Foreign Tax Credit Without Filing Form 1116"). The 16-day
+  //   holding period and the absence of a treaty refund are taken as met.
+  // - Otherwise Form 1116 (src/form1116.ts), from those forms, the foreign income rows, the carryovers and the facts.
+  // - A typed credit (the amount figured on a Form 1116 elsewhere) is used as before when no Form 1116 facts are entered.
   const typedForeignTaxCredit = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);
   const foreignTaxNo1116Limit = isJointReturn ? 600 : 300;
-  const foreignTaxCreditNo1116 = typedForeignTaxCredit === 0 && form1099ForeignTax > 0 && form1099ForeignTax <= foreignTaxNo1116Limit
-    ? Math.round(Math.min(form1099ForeignTax, taxBeforeCredits) * 100) / 100
-    : 0;
-  const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;
+  const form1116Rows = state.dependents?.form1116IncomeRows || [];
+  const foreignCarryoverRows = state.dependents?.foreignTaxCarryovers || [];
+  const form1116FactsInput = state.dependents?.form1116Facts || {};
+  form1116Rows.forEach(row => {
+    foreignIncomeItems.push({
+      category: row.category === 'passive' ? 'passive' : 'general',
+      label: row.description || row.country || 'Foreign income', country: row.country,
+      ordinaryGrossIncome: Math.max(0, Number(row.grossIncome) || 0), qualifiedDividends: Math.max(0, Number(row.qualifiedDividends) || 0),
+      longTermCapitalGain: Number(row.longTermCapitalGain) || 0, shortTermCapitalGain: Number(row.shortTermCapitalGain) || 0,
+      definitelyRelatedExpenses: Math.max(0, Number(row.definitelyRelatedExpenses) || 0), foreignTaxPaid: Math.max(0, Number(row.foreignTaxPaid) || 0),
+      excludedOnForm2555: Math.max(0, Number(row.excludedOnForm2555) || 0),
+    });
+  });
+  const hasForm1116Facts = form1116Rows.length > 0 || foreignCarryoverRows.length > 0 || k1ForeignTaxTotal > 0
+    || Object.values(form1116FactsInput).some(v => Boolean(v));
+  const foreignTaxTotal = r2(foreignIncomeItems.reduce((t, i) => t + i.foreignTaxPaid, 0));
+  const electionWithoutForm1116 = foreignTaxTotal > 0 && foreignTaxTotal <= foreignTaxNo1116Limit && form1116Rows.length === 0
+    && foreignCarryoverRows.length === 0 && !form1116FactsInput.fileForm1116 && foreignIncomeItems.every(i => i.category === 'passive');
+  const foreignTaxCreditNotes: string[] = [];
+  let form1116: Form1116Result | undefined;
+  let form1116Input: Parameters<typeof computeForm1116>[0] | undefined;
+  let foreignTaxCreditRaw = 0;
+  let foreignTaxCreditMethod: 'none' | 'typed' | 'without_form_1116' | 'form_1116' = 'none';
+  if (typedForeignTaxCredit > 0 && !hasForm1116Facts) {
+    foreignTaxCreditRaw = typedForeignTaxCredit;
+    foreignTaxCreditMethod = 'typed';
+    foreignTaxCreditNotes.push('Foreign tax credit: the amount typed is used, not figured; enter the Form 1116 facts (foreign income rows, carryovers) to figure Form 1116.');
+  } else if (electionWithoutForm1116) {
+    foreignTaxCreditRaw = r2(Math.min(foreignTaxTotal, taxBeforeCredits + scheduleTwo['1a']));
+    foreignTaxCreditMethod = 'without_form_1116';
+  } else if (foreignTaxTotal > 0 || foreignCarryoverRows.length > 0) {
+    const carryoversFor = (category: ForeignIncomeCategory, alternativeMinimumTax: boolean) => foreignCarryoverRows
+      .filter(row => (row.category === 'general' ? 'general' : 'passive') === category && !!row.isAlternativeMinimumTax === alternativeMinimumTax)
+      .map(row => ({ originYear: Number(row.originYear) || 0, amount: Math.max(0, Number(row.amount) || 0) }));
+    const factsFor = (category: ForeignIncomeCategory): Form1116CategoryFacts => {
+      const pick = (key: keyof typeof form1116FactsInput) => Math.max(0, Number(form1116FactsInput[key]) || 0);
+      return category === 'passive'
+        ? { stateIncomeTaxRelated: pick('passiveStateIncomeTax'), otherInterestExpense: pick('passiveOtherInterestExpense'), foreignTaxReduction: pick('passiveForeignTaxReduction'),
+            priorYearExcessLimitation: pick('passivePriorYearExcessLimitation'), carryovers: carryoversFor('passive', false), amtCarryovers: carryoversFor('passive', true) }
+        : { stateIncomeTaxRelated: pick('generalStateIncomeTax'), otherInterestExpense: pick('generalOtherInterestExpense'), foreignTaxReduction: pick('generalForeignTaxReduction'),
+            priorYearExcessLimitation: pick('generalPriorYearExcessLimitation'), carryovers: carryoversFor('general', false), amtCarryovers: carryoversFor('general', true) };
+    };
+    // Line 3a: the standard deduction, or Schedule A line 4 and the general sales, real estate and personal property
+    // taxes, which with line 2's state income taxes may not exceed line 5e. Line 3b: Schedule 1 Part II except student
+    // loan interest (an interest expense, line 4b).
+    const itemizingFor1116 = chosenMethod === 'itemized';
+    const line2StateTaxes = Math.max(0, Number(form1116FactsInput.passiveStateIncomeTax) || 0) + Math.max(0, Number(form1116FactsInput.generalStateIncomeTax) || 0);
+    const line3aTaxes = itemizingFor1116
+      ? Math.max(0, Math.min((salesTaxElected ? scheduleALine5a : 0) + realEstateTax + scheduleALine5c, allowableSalt - line2StateTaxes))
+      : 0;
+    const positiveCapitalGains = r2(scheduleD.form8949.reduce((t, row) => t + Math.max(0, row.gain), 0) + capitalGainDistributions
+      + (scheduleD.form8949.length === 0 ? Math.max(0, Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + Math.max(0, Number(state.otherIncome?.capitalGains?.longTerm) || 0) : 0));
+    const scheduleOnePositiveOtherIncome = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k) && k !== '8d').reduce((t, k) => t + Math.max(0, schedule1Lines[k]), 0));
+    const computedGrossIncomeAllSources = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b']
+      + positiveCapitalGains + Math.max(0, schedule1Lines['1']) + Math.max(0, schedule1Lines['2a'])
+      + scheduleC.reduce((t, c) => t + Math.max(0, c.lines['7'] || 0), 0) + businessFormGrossForForm1116 + rentalGross + k1PositiveIncomeForForm1116
+      + Math.max(0, schedule1Lines['7']) + scheduleOnePositiveOtherIncome + foreignEarnedExclusion);
+    const typedGrossIncome = Math.max(0, Number(form1116FactsInput.grossIncomeAllSources) || 0);
+    form1116Input = {
+      year: year as TaxYear, filingStatus, items: foreignIncomeItems,
+      facts: { passive: factsFor('passive'), general: factsFor('general') },
+      line3aRegular: itemizingFor1116 ? r2(allowableMedical + line3aTaxes) : chosenDeduction,
+      line3aAmt: itemizingFor1116 ? r2(allowableMedical) : 0,
+      line3b: r2(totalAdjustments - studentLoanInterest),
+      homeMortgageInterest: itemizingFor1116 ? mortgageInterest : 0,
+      grossIncomeAllSources: typedGrossIncome > 0 ? typedGrossIncome : computedGrossIncomeAllSources,
+      taxableIncomeForLimit: r2(agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal + seniorDeduction),
+      regularTaxForLimit: r2(taxBeforeCredits + scheduleTwo['1z']),
+      capitalGainNetIncome: netGainLoss,
+      worksheet: { method: line16.method, lines: line16.lines },
+      declineAdjustmentException: !!form1116FactsInput.declineAdjustmentException,
+    };
+    form1116 = computeForm1116(form1116Input);
+    foreignTaxCreditRaw = form1116.credit;
+    foreignTaxCreditMethod = 'form_1116';
+    if (typedForeignTaxCredit > 0 && Math.abs(typedForeignTaxCredit - form1116.credit) >= 0.005) {
+      foreignTaxCreditNotes.push(`Foreign tax credit: the amount typed earlier (${formatCurrency(typedForeignTaxCredit)}) is not used; Form 1116 figures ${formatCurrencyExact(form1116.credit)}.`);
+    }
+    if (foreignEarnedExclusion > 0 && !(Number(form1116FactsInput.generalForeignTaxReduction) > 0)) {
+      foreignTaxCreditNotes.push('Form 1116: with income excluded on Form 2555, the foreign taxes on that income are not creditable; enter the reduction on line 12 (Pub. 514, "Foreign earned income exclusion").');
+    }
+    foreignTaxCreditNotes.push(...form1116.notes);
+  }
 
   // Form 6251 (2024, 2025 and 2026 forms and instructions). Figured before the credits: it goes on Schedule 2 line 2 and
   // through line 3 to Form 1040 line 17, so line 18 (lines 16 + 17) is the tax the nonrefundable credits are limited to.
@@ -2842,63 +3015,26 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Line 10: Form 1040 line 16 less Schedule 3 line 1. Line 8: the AMT foreign tax credit, the same as Schedule 3 line 1
   // when that was claimed without Form 1116 (taken the same with a typed Form 1116 credit), used only when line 10 is
   // less than line 7.
-  form6251['10'] = r2(Math.max(0, taxBeforeCredits - foreignTaxCreditRaw));
-  form6251['8'] = form6251['10'] < form6251['7'] ? Math.min(foreignTaxCreditRaw, form6251['7']) : 0;
+  // Line 10 adds Schedule 2 line 1z to line 16 before subtracting Schedule 3 line 1 (Form 6251 instructions, line 10).
+  form6251['10'] = r2(Math.max(0, taxBeforeCredits + scheduleTwo['1z'] - foreignTaxCreditRaw));
+  let amtForm1116: AmtForm1116Result | undefined;
+  if (form1116 && form1116Input) {
+    // AMT Form 1116 (Form 6251 instructions, line 8): needed only when line 10 is less than line 7.
+    amtForm1116 = computeAmtForm1116(form1116Input, form1116, {
+      amtLine4: form6251['4'], amtLine7: form6251['7'], amtPartIII: form6251PartIII,
+      rate28Breakpoint: amt28Breakpoint, simplifiedLimitationElection: !!form1116FactsInput.amtSimplifiedLimitationElection,
+    });
+    form6251['8'] = form6251['10'] < form6251['7'] ? Math.min(amtForm1116.credit, form6251['7']) : 0;
+  } else {
+    form6251['8'] = form6251['10'] < form6251['7'] ? Math.min(foreignTaxCreditRaw, form6251['7']) : 0;
+  }
   form6251['9'] = r2(form6251['7'] - form6251['8']);
   const tentativeMinimumTax = form6251['9'];
   const amt = r2(Math.max(0, form6251['9'] - form6251['10']));
   form6251['11'] = amt;
   const amtAllowedDeductions = r2(agi - amti - qbiDeduction);
 
-  // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
-  // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
-  // Schedule A (Form 8936) Part I line 4a, Form 4255 columns (l), (n)(1) and (n)(3), and the line 1y items).
-  // Form 8962 (src/form8962.ts), figured from the Forms 1095-A when any is entered: line 26 goes to Schedule 3 line 9 and
-  // line 29 (2026: line 27) to Schedule 2 line 1a. Without a Form 1095-A, the two typed amounts are used as before.
-  // Line 2a is Worksheet 1-1: AGI, tax-exempt interest, the Form 2555 exclusion and the social security not taxed.
-  const typedNetPremiumTaxCredit = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
-  const typedExcessAdvanceRepayment = Math.max(0, Number(state.dependents?.excessAdvancePremiumTaxCreditRepayment) || 0);
-  const form8962: Form8962Result | null = computeForm8962({
-    year: year as TaxYear,
-    filingStatus,
-    statements: state.dependents?.marketplaceStatements || [],
-    facts: state.dependents?.premiumTaxCreditFacts || {},
-    filerCanBeClaimedAsDependent: !!state.taxpayer?.canBeClaimedAsDependent,
-    spouseInTaxFamily: isJointReturn && !state.spouse?.canBeClaimedAsDependent,
-    dependentsClaimed: dependentsCalc.fromList ? dependentsCalc.people.filter(p => p.dependent).length : dependentsCalc.ctcChildren + dependentsCalc.odcDependents,
-    adjustedGrossIncome: agi,
-    taxExemptInterest: taxExemptInterestTotal,
-    foreignEarnedIncomeExclusion: foreignEarnedExclusion,
-    socialSecurityNotTaxed: ssaGrossTotal - taxableSocialSecurity,
-    residentState: state.residentState || '',
-  });
-  if (form8962) {
-    if (typedNetPremiumTaxCredit > 0 && Math.abs(typedNetPremiumTaxCredit - form8962.netPremiumTaxCredit) >= 0.005) {
-      form8962.notes.push(`Form 8962: the net premium tax credit typed earlier (${formatCurrency(typedNetPremiumTaxCredit)}) is not used; the form figures ${formatCurrency(form8962.netPremiumTaxCredit)} from the Forms 1095-A.`);
-    }
-    if (typedExcessAdvanceRepayment > 0 && Math.abs(typedExcessAdvanceRepayment - form8962.excessAdvancePaymentRepayment) >= 0.005) {
-      form8962.notes.push(`Form 8962: the excess advance credit repayment typed earlier (${formatCurrency(typedExcessAdvanceRepayment)}) is not used; the form figures ${formatCurrency(form8962.excessAdvancePaymentRepayment)} from the Forms 1095-A.`);
-    }
-    if (seHealthInsurance > 0) {
-      form8962.notes.push('Form 8962: with the self-employed health insurance deduction, Pub. 974 figures the deduction and the credit together (the iterative or simplified calculation of Rev. Proc. 2014-41); that calculation is not done here, the deduction is taken as entered.');
-    }
-  }
-  const form8962TypedNotes: string[] = [];
-  if (!form8962 && (typedNetPremiumTaxCredit > 0 || typedExcessAdvanceRepayment > 0)) {
-    form8962TypedNotes.push('Form 8962: the net premium tax credit and the excess advance credit repayment are the amounts typed, not figured; enter the Forms 1095-A to figure Form 8962.');
-  }
-  const scheduleTwoInput: ScheduleTwoOtherTaxesInput = state.dependents?.scheduleTwoOtherTaxes || {};
-  const scheduleTwoAmount = (key: keyof ScheduleTwoOtherTaxesInput) => r2(Math.max(0, Number(scheduleTwoInput[key]) || 0));
-  const scheduleTwo: Record<string, number> = {
-    '1a': r2(form8962 ? form8962.excessAdvancePaymentRepayment : typedExcessAdvanceRepayment),
-    '1b': scheduleTwoAmount('newCleanVehicleCreditRepayment'),
-    '1c': scheduleTwoAmount('previouslyOwnedCleanVehicleCreditRepayment'),
-    '1d': scheduleTwoAmount('netElectivePaymentRecaptureForm4255'),
-    '1e': scheduleTwoAmount('excessiveElectivePaymentsForm4255'),
-    '1f': scheduleTwoAmount('twentyPercentExcessivePaymentForm4255'),
-    '1y': scheduleTwoAmount('otherAdditionsToTax'),
-  };
-  scheduleTwo['1z'] = r2(['1a', '1b', '1c', '1d', '1e', '1f', '1y'].reduce((t, k) => t + scheduleTwo[k], 0));
+  // Form 1040 lines 17 and 18 (Schedule 2 lines 1a-1z are figured above, before the foreign tax credit).
   scheduleTwo['2'] = amt;
   scheduleTwo['3'] = r2(scheduleTwo['1z'] + scheduleTwo['2']);
   const form1040Line17 = scheduleTwo['3'];
@@ -3590,7 +3726,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const overpaymentLine36Typed = Math.max(0, Number(state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0);
   const overpaymentLine36 = r2(Math.min(overpaymentLine34, overpaymentLine36Typed));
   const overpaymentLines = { line34: overpaymentLine34, line35a: r2(overpaymentLine34 - overpaymentLine36), line36: overpaymentLine36 };
-  const form1040Notes: string[] = [...form8962TypedNotes];
+  const form1040Notes: string[] = [...form8962TypedNotes, ...foreignTaxCreditNotes];
   form5329.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse, Form 5329: ' : 'Taxpayer, Form 5329: ') : 'Form 5329: ') + n)));
   form8606.forEach(f => f.notes.forEach(n => form1040Notes.push((iraRoles.length > 1 ? (f.owner === 'spouse' ? 'Spouse: ' : 'Taxpayer: ') : '') + n)));
   if (overpaymentLine36Typed > overpaymentLine36) {
@@ -3707,6 +3843,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8962: form8962 || undefined,
     form8606: form8606.length > 0 ? form8606 : undefined,
     form5329: form5329.some(f => f.total > 0 || f.notes.length > 0) ? form5329 : undefined,
+    form1116,
+    amtForm1116,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
     form3903,
     excessElectiveDeferrals: excessDeferrals.results,

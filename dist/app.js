@@ -9,7 +9,7 @@ import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4450,7 +4450,8 @@ class TaxApp {
         ensure('cred-child-care', (Number(this.state.dependents?.childCareExpenses) || 0) > 0 || (Number(this.state.dependents?.priorYearCareExpenses?.paidThisYear) || 0) > 0);
         ensure('cred-aotc', (Number(this.state.dependents?.educationExpensesAotc) || 0) > 0 || (this.state.dependents?.educationStudents || []).length > 0);
         ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
-        ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
+        ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0 || (this.state.dependents?.form1116IncomeRows || []).length > 0
+            || (this.state.dependents?.foreignTaxCarryovers || []).length > 0 || Object.values(this.state.dependents?.form1116Facts || {}).some(v => Boolean(v)));
         ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
         ensure('cred-adoption', (Number(this.state.dependents?.adoptionCredit) || 0) > 0 || (this.state.dependents?.adoptionChildren || []).length > 0 || (Number(this.state.dependents?.adoptionCreditCarryforward) || 0) > 0);
         ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0 || (Number(this.state.dependents?.otherFormsWithholding) || 0) > 0 || (Number(this.state.dependents?.overpaymentAppliedToNextYearEstimatedTax) || 0) > 0);
@@ -5063,6 +5064,20 @@ class TaxApp {
         else if (entry.key === 'itemized-casualty') {
             inputsHtml = `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty and theft loss from a federally declared disaster (Form 4684 line 18, Schedule A line 15)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss (Form 4684 line 15): added to the standard deduction, or Schedule A line 16 when itemizing')}</div>`;
         }
+        else if (entry.key === 'cred-foreign-tax') {
+            // Form 1116 (WP-F8): foreign income rows, carryovers and facts; the typed credit stays for returns without them.
+            const d = this.state.dependents;
+            const hasFacts = (d.form1116IncomeRows || []).length > 0 || (d.foreignTaxCarryovers || []).length > 0 || Object.values(d.form1116Facts || {}).some(v => Boolean(v));
+            const r = calculateTaxes(this.state);
+            const f = r.form1116;
+            const categorySummary = f ? f.categories.map(c => ` ${c.category === 'passive' ? 'Passive' : 'General'}: foreign taxable income ${formatCurrencyExact(c.lines['17'])}, limit ${formatCurrencyExact(c.lines['23'])}, taxes available ${formatCurrencyExact(c.lines['14'])}, credit ${formatCurrencyExact(c.lines['24'])}.`).join('') : '';
+            inputsHtml = `${!hasFacts ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Foreign tax credit as one amount (figured on a Form 1116 elsewhere; used until Form 1116 facts are entered)')}</div>` : ''}
+        <div class="w2-extra-hint">Foreign tax on Forms 1099-INT (box 6), 1099-DIV (box 7) and K-1s is picked up from those forms. Up to $300 ($600 joint), all passive, it is claimed without Form 1116.</div>
+        ${renderDocList('form1116income', 'Other foreign income already on the return (Form 1116 Part I)', (d.form1116IncomeRows || []), FORM_1116_INCOME_FIELDS, '+ Add foreign income')}
+        ${renderDocList('foreigntaxcarryover', 'Unused foreign tax carried from earlier years (Schedule B (Form 1116))', (d.foreignTaxCarryovers || []), FOREIGN_TAX_CARRYOVER_FIELDS, '+ Add carryover')}
+        ${renderDocList('form1116facts', 'Form 1116 facts', [(d.form1116Facts ?? (d.form1116Facts = {}))], FORM_1116_FACT_FIELDS, '', undefined, true)}
+        ${f ? `<div class="w2-extra-hint">Form 1116:${categorySummary} Line 35 (Schedule 3 line 1) ${formatCurrencyExact(f.credit)}.${r.amtForm1116 && (r.otherTaxesCalc.form6251?.['8'] || 0) > 0 ? ` AMT foreign tax credit (Form 6251 line 8) ${formatCurrencyExact(r.otherTaxesCalc.form6251?.['8'] || 0)}.` : ''}${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
+        }
         else if (entry.key === 'cred-ptc-8962') {
             // Form 8962 (WP-F8): Forms 1095-A and the facts not on them; the two typed amounts remain for returns without a 1095-A.
             const statements = this.state.dependents.marketplaceStatements || [];
@@ -5200,6 +5215,9 @@ class TaxApp {
             }
             return this.state.adjustments.hsaAccounts;
         }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('form1116income', () => { var _a; return ((_a = this.state.dependents).form1116IncomeRows ?? (_a.form1116IncomeRows = [])); }, id => ({ id, category: 'general' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('foreigntaxcarryover', () => { var _a; return ((_a = this.state.dependents).foreignTaxCarryovers ?? (_a.foreignTaxCarryovers = [])); }, id => ({ id, category: 'passive', originYear: this.state.year - 1 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('form1116facts', () => { var _a; return [((_a = this.state.dependents).form1116Facts ?? (_a.form1116Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form5329facts', () => { var _a; return ((_a = this.state.dependents).form5329Facts ?? (_a.form5329Facts = [])); }, id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form8606facts', () => { var _a; return ((_a = this.state.adjustments).form8606Facts ?? (_a.form8606Facts = [])); }, id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('hsadistribution', () => { var _a; return ((_a = this.state.adjustments).hsaDistributions ?? (_a.hsaDistributions = [])); }, id => ({ id, owner: 'taxpayer', distributionCode: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5478,6 +5496,9 @@ class TaxApp {
                 break;
             case 'cred-foreign-tax':
                 this.state.dependents.foreignTaxCredit = 0;
+                this.state.dependents.form1116IncomeRows = undefined;
+                this.state.dependents.foreignTaxCarryovers = undefined;
+                this.state.dependents.form1116Facts = undefined;
                 break;
             case 'cred-clean-energy':
                 this.state.dependents.cleanEnergyCredit = 0;

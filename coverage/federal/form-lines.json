@@ -3630,7 +3630,7 @@
       "tier": "situational",
       "engineAnchor": "const amt = r2(Math.max(0, form6251['9'] - form6251['10']));",
       "testAnchor": "FED.2025.amt_part_iii_qualified_dividends_pab_interest",
-      "gap": "Form 6251 line 11 (FED.f6251.amti, .exemption, .tentative_minimum_tax), figured line by line since WP-F6. Open: the adjustments and preferences without inputs (FED.f6251.preferences: ISOs, depreciation, NOLs), the Form 1116 AMT foreign tax credit and the Form 2555 worksheet (WP-F8).",
+      "gap": "Form 6251 line 11 (FED.f6251.amti, .exemption, .tentative_minimum_tax), figured line by line since WP-F6; line 8 is the AMT Form 1116 credit since WP-F8 (FED.f1116.ftc_carryover_amt) and line 10 adds Schedule 2 line 1z. Open: the adjustments and preferences without inputs (FED.f6251.preferences: ISOs, depreciation, NOLs) and the Form 2555 worksheet (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -4301,8 +4301,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const foreignTaxCreditNo1116 = typedForeignTaxCredit === 0 && form1099ForeignTax > 0 && form1099ForeignTax <= foreignTaxNo1116Limit",
-      "gap": "The exception without Form 1116 is implemented: foreign tax from 1099-INT box 6 and 1099-DIV box 7, not more than $300 ($600 married filing jointly), limited to line 16. Open (WP-F8): Form 1116 itself (the typed credit is used as entered, with no foreign-source limit, carryback or carryforward); the exception's other conditions (16-day holding period, no treaty refund) are taken as met.",
+      "engineAnchor": "foreignTaxCreditRaw = r2(Math.min(foreignTaxTotal, taxBeforeCredits + scheduleTwo['1a']));",
+      "gap": "Schedule 3 line 1 is Form 1116 line 35 (FED.f1116.ftc) or, when all foreign tax is passive, on payee statements (1099-INT box 6, 1099-DIV box 7, K-1) and not more than $300 ($600 married filing jointly), the smaller of the foreign taxes and line 16 plus Schedule 2 line 1a without the form. A typed credit is used as before when no Form 1116 facts are entered (with a note). Open: the election's 16-day holding period and treaty-refund conditions are taken as met; the open items of Form 1116.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -4684,7 +4684,7 @@
       },
       "testAnchor": "FED.2025.schedule_3_lines_6h_6i_6j",
       "testFile": "coverage/cases/federal.json",
-      "notes": "creditsCalc.schedule3 holds each line as allowed in that order. The amounts for lines 1 (Form 1116), 5a/5b/6f (Forms 5695, 8936), 6c (Form 8839) and 6d (Schedule R) are typed as figured on those forms (their own entries, WP-F8); carryforwards to next year are those forms' output."
+      "notes": "creditsCalc.schedule3 holds each line as allowed in that order. Line 1 is figured on Form 1116 (FED.f1116.ftc) since WP-F8 (a typed amount is still used when no Form 1116 facts are entered). The amounts for lines 5a/5b/6f (Forms 5695, 8936), 6c (Form 8839) and 6d (Schedule R) are typed as figured on those forms (their own entries, WP-F8); carryforwards to next year are those forms' output."
     },
     {
       "id": "FED.sch3.9",

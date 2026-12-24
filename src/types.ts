@@ -665,6 +665,17 @@ export interface IncomeSource {
   // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
   k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
   partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
+  /**
+   * Form 1116 (WP-F8). On a 1099-INT, 1099-DIV or Schedule K-1 with foreign tax (foreignTaxPaid; for a K-1, Schedule
+   * K-3 Part III): the foreign source part of the form's income, its qualified dividends and capital gain
+   * distributions, and the category (a 1099 is always passive; a K-1 says passive or general, passive by default).
+   * Without foreignSourceIncome the whole taxable amount of the form is taken as foreign source.
+   */
+  foreignSourceIncome?: number;
+  foreignSourceQualifiedDividends?: number;
+  foreignSourceCapitalGainDistributions?: number;
+  foreignIncomeCategory?: 'passive' | 'general';
+  foreignCountry?: string;
   // Schedule K-1 section 199A information (Form 1065 box 20 code Z / Form 1120-S box 17 code V). WP-F6.
   k1Qbi?: number; // qualified business income or (loss); empty: the K-1 amount, as before
   k1W2Wages?: number;
@@ -1086,6 +1097,66 @@ export interface Form8606Facts {
 }
 
 /**
+ * Form 1116 (WP-F8): foreign source income already on the return that no 1099-INT, 1099-DIV or K-1 shows (foreign
+ * wages, business income, rents, interest, dividends or capital gains), with the foreign tax paid on it in U.S.
+ * dollars. These rows only say where income comes from; they add nothing to income.
+ */
+export interface Form1116IncomeRow {
+  id: number;
+  /** Form 1116 category: general (wages, business income) by default, or passive (interest, dividends, rents, gains). */
+  category?: 'passive' | 'general';
+  country?: string;
+  description?: string;
+  /** Gross foreign income other than qualified dividends and capital gains. */
+  grossIncome?: number;
+  qualifiedDividends?: number;
+  /** Net long-term capital gain (with capital gain distributions) and net short-term gain; a loss is negative. */
+  longTermCapitalGain?: number;
+  shortTermCapitalGain?: number;
+  /** Line 2: expenses definitely related to this income. */
+  definitelyRelatedExpenses?: number;
+  /** Foreign taxes paid or accrued on this income, in U.S. dollars. */
+  foreignTaxPaid?: number;
+  /** Foreign earned income excluded on Form 2555 (counts on lines 3d and 3e only). */
+  excludedOnForm2555?: number;
+}
+
+/** An unused foreign tax carried to this year from an earlier year (Schedule B (Form 1116) line 3, column (xiv)). */
+export interface ForeignTaxCarryoverRow {
+  id: number;
+  category?: 'passive' | 'general';
+  /** The year the unused foreign tax arose (carryovers last ten years). */
+  originYear?: number;
+  amount?: number;
+  /** An AMT foreign tax credit carryover (Form 6251 line 8), not a regular one. */
+  isAlternativeMinimumTax?: boolean;
+}
+
+/** Form 1116 facts for the whole return (WP-F8). */
+export interface Form1116Facts {
+  /** Line 2: the part of state and local income taxes related to the foreign income, per category. */
+  passiveStateIncomeTax?: number;
+  generalStateIncomeTax?: number;
+  /** Line 4b: other interest expense apportioned to foreign income by the asset method, per category. */
+  passiveOtherInterestExpense?: number;
+  generalOtherInterestExpense?: number;
+  /** Line 12: reductions in foreign taxes, per category. */
+  passiveForeignTaxReduction?: number;
+  generalForeignTaxReduction?: number;
+  /** Last year's excess limit per category, which this year's unused foreign tax is carried back to first. */
+  passivePriorYearExcessLimitation?: number;
+  generalPriorYearExcessLimitation?: number;
+  /** Line 3e when the return's own items don't show the gross income (for example a K-1 that shows only a net loss). */
+  grossIncomeAllSources?: number;
+  /** Adjust foreign qualified dividends and capital gains even when the adjustment exception allows not to. */
+  declineAdjustmentException?: boolean;
+  /** Form 6251 line 8: the simplified limitation election (AMT Form 1116 line 17 = regular line 17). */
+  amtSimplifiedLimitationElection?: boolean;
+  /** File Form 1116 even when the $300 / $600 election to claim the credit without it would apply. */
+  fileForm1116?: boolean;
+}
+
+/**
  * Form 5329 amounts that come from the person's own records (WP-F8), one row per spouse. Part I comes from the Forms
  * 1099-R; Parts II to XI use these. Lines 10, 11, 15, 19, 20, 23, 36, 43, 44 and 47 are figured from the rest of the return.
  */
@@ -1339,7 +1410,11 @@ export interface Dependents {
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
   educationStudents?: EducationStudent[];
-  foreignTaxCredit?: number; // Form 1116 Foreign Tax Credit
+  foreignTaxCredit?: number; // Form 1116 Foreign Tax Credit, typed (used only when no Form 1116 facts are entered)
+  /** Form 1116 (WP-F8): foreign income rows, carryovers in and the facts. With any of them the form is figured. */
+  form1116IncomeRows?: Form1116IncomeRow[];
+  foreignTaxCarryovers?: ForeignTaxCarryoverRow[];
+  form1116Facts?: Form1116Facts;
   cleanEnergyCredit?: number; // Form 5695 Part II / Form 8936 credit (Schedule 3 lines 5b, 6f); for 2026, Form 5695
   /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
   residentialCleanEnergyCredit?: number;
@@ -2351,6 +2426,9 @@ export interface TaxCalculationSummary {
   form8962?: import('./form8962.js').Form8962Result;
   /** Form 5329 for each spouse who owes one of its taxes (WP-F8). */
   form5329?: import('./form5329.js').Form5329Result[];
+  /** Form 1116 and the AMT Form 1116, when the foreign tax credit is figured on the form (WP-F8). */
+  form1116?: import('./form1116.js').Form1116Result;
+  amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */

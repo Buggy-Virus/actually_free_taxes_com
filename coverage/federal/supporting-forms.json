@@ -879,7 +879,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "P['40'] = Math.min(P['38'], P['39']);",
-      "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII), line 10 is Form 1040 line 16 less Schedule 3 line 1, and line 8 is the foreign tax credit when it was claimed without Form 1116. Open: with a Form 1116 credit the AMT foreign tax credit is taken as the same typed amount (Form 1116 is not modeled, WP-F8); Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
+      "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII); line 10 is Form 1040 line 16 plus Schedule 2 line 1z less Schedule 3 line 1; line 8 is the foreign tax credit when it was claimed without Form 1116, the AMT Form 1116 credit when Form 1116 is figured (FED.f1116.ftc_carryover_amt), or the typed credit as before. Open: Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
@@ -1071,10 +1071,17 @@
       "form": "f1116",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
-      "status": "passthrough",
-      "engineAnchor": "const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;",
-      "gap": "Typed credit is allowed up to total regular tax. No 1099-DIV box 7 / 1099-INT box 6 linkage, no $300/$600 direct-credit election test, no limitation (U.S. tax × foreign-source taxable income ÷ worldwide taxable income) by category, no carryback/carryforward, no AMT FTC.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm1116(input: Form1116Input): Form1116Result {",
+      "gap": "Built (src/form1116.ts) for the passive and general categories: income and tax from 1099-INT box 6, 1099-DIV box 7 and K-1s (a foreign source amount on each form, else the whole form) and from rows for other foreign income already on the return; Part I with line 2, line 3a (standard deduction, or Schedule A medical, sales, real estate and personal property taxes within line 5e), line 3b (Schedule 1 Part II less student loan interest), 3d-3g, the line 4a home mortgage interest worksheet with the $5,000 rule, line 4b entered, line 5; the qualified dividend and capital gain adjustments (0.4054 / 0.5405, the 0% part left out, pro rata across the worksheet's rates), the adjustment exception by year (both ways are figured and the larger credit used unless declined), Worksheet A's U.S. capital loss adjustment and the Worksheet for Line 18; line 16 allocation of a foreign loss between the categories and of a U.S. loss; line 18 with the Schedule 1-A senior deduction (2025 line 37, 2026 line 43); line 20 = line 16 + Schedule 2 line 1z; Part IV to Schedule 3 line 1. The $300 / $600 election without the form is kept (now also for passive K-1 foreign tax, and limited to line 16 plus Schedule 2 line 1a). A typed credit is used as before until Form 1116 facts are entered. Open: the other categories (section 951A, foreign branch, 901(j), treaty re-sourced, lump-sum); the high-tax kickout (line 13); line 12 reductions are entered, not figured (Form 2555 taxes, the 16-day holding period, boycotts); section 904(f) recapture of overall foreign, separate limitation and overall domestic loss accounts; Pub. 514's rate-group netting of foreign capital losses against U.S. gains beyond Worksheet A, and 25% / 28% foreign gains; line 3e is figured from the return's gross amounts (or entered); line 4b's asset method is entered; tips, overtime and QBI deductions are treated as related to U.S. income.",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1116.pdf",
+        "finding": "Form 1116 for 2024 (irs-prior/f1116--2024.pdf) and 2026 (irs-pdf/f1116.pdf, created 7/1/26), instructions for 2024 (irs-prior/i1116--2024.pdf), 2025 (irs-pdf/i1116.pdf and the HTML page) and the 2026 draft (irs-dft/i1116--dft.pdf), Pub. 514 for 2024 and 2025, all read 2026-12-23. Line 18: 2024 Form 1040 line 15; 2025 line 11b - line 14 + Schedule 1-A line 37; 2026 + line 43. Adjustment exception line 5 limits $383,900 / $191,950 (2024), $394,600 / $197,300 (2025), $403,550 / $201,775 and $201,750 head of household (2026 draft); foreign qualified dividends and capital gain under $20,000. Multipliers 0.4054 / 0.5405 (line 1a) and 0.2432 / 0.3243 / 0.4595 / 0.5946 (Worksheet for Line 18). Line 20: line 16 + Schedule 2 line 1z less Form 4972 tax. Pub. 514 (2025) Why Choose the Credit Example 2 reproduces (credit 410)."
+      },
+      "engineFile": "src/form1116.ts",
+      "testAnchor": "FED.2025.form1116_pub514_why_choose_credit_example_2",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f2555.feie",
@@ -1095,9 +1102,17 @@
       "form": "f1116",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
-      "status": "not_modeled",
-      "gap": "No carryback/carryforward schedule (Schedule B of Form 1116) and no AMT FTC on Form 6251 line 8.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built: carryover rows by category and year (line 10, Schedule B line 3 column (xiv)), the 10-year limit, current-year taxes used first and then the earliest carryovers, this year's unused tax carried back to last year up to its excess limit (entered; a note says to amend last year) and the rest forward, carryovers that expire; the AMT foreign tax credit on Form 6251 line 8 from an AMT Form 1116 (standard deduction and line 3a taxes not allowed, multipliers 0.5357 / 0.7143, the AMT Worksheet for Line 18 with 0.1071 / 0.2857 / 0.4643, line 18 = Form 6251 line 4, line 20 = line 7, the simplified limitation election, separate AMT carryover rows). Form 6251 line 10 now adds Schedule 2 line 1z. Open: carrybacks into this year from next year (an amended return); the Schedule B reconciliation columns beyond the carryover by year; carryovers on returns that switch between joint and separate (Pub. 514 Allocations Between Spouses); AMT income items that differ from the regular tax have no inputs, so the AMT Form 1116 Part I differs only by the deductions.",
+      "verified": {
+        "date": "2026-12-23",
+        "source": "https://www.irs.gov/pub/irs-pdf/i6251.pdf",
+        "finding": "Instructions for Form 6251 for 2024, 2025 and the 2026 draft, line 8 (Step 1-6, simplified limitation election, AMT multipliers 0.5357 / 0.7143 / 0.8929, AMT Worksheet for Line 18 factors 0.1071 / 0.2857 / 0.4643); Form 1116 instructions line 10; Pub. 514 (2025) Carryback and Carryover Examples 1 and 2 and the 600 / 200 / 700 credit example (src/tests/test-form1116-carryovers.ts); Schedule B (Form 1116) Rev. December 2026. All read 2026-12-23."
+      },
+      "engineAnchor": "export function applyForeignTaxCarryovers(year: number, currentYearTax: number, limit: number, carryoversIn: ForeignTaxCarryoverIn[], priorYearExcessLimitation: number) {",
+      "engineFile": "src/form1116.ts",
+      "testAnchor": "FED.2026.form1116_general_wages_carryback_carryover_senior",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f5329.early_distribution",
@@ -1790,7 +1805,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-int",
       "status": "partial",
       "engineAnchor": "export function interestFromForm(s: IncomeSource): InterestForm {",
-      "gap": "Every box that reaches the federal return is used: box 1 and box 3 (taxable interest, Schedule B line 1), box 2 (Schedule 1 line 18), box 4 (line 25b), box 6 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint), box 8 less box 13 (line 2a), box 9 (Form 6251 line 2g), box 10 (accrued market discount, included because it is reported only after the election), boxes 11-12 (ABP Adjustment), plus accrued interest paid and nominee amounts. Open: foreign tax above $300 / $600 needs Form 1116 (WP-F8; the typed credit field remains); U.S. savings bond interest already reported in an earlier year has no adjustment (Pub. 550) (WP-F7); the box 3 exemption from state tax is for the state returns (WP-S0).",
+      "gap": "Every box that reaches the federal return is used: box 1 and box 3 (taxable interest, Schedule B line 1), box 2 (Schedule 1 line 18), box 4 (line 25b), box 6 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint, otherwise Form 1116 passive category with the form's foreign source interest, FED.f1116.ftc), box 8 less box 13 (line 2a), box 9 (Form 6251 line 2g), box 10 (accrued market discount, included because it is reported only after the election), boxes 11-12 (ABP Adjustment), plus accrued interest paid and nominee amounts. Open: U.S. savings bond interest already reported in an earlier year has no adjustment (Pub. 550) (WP-F7); the box 3 exemption from state tax is for the state returns (WP-S0).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1099int.pdf",
@@ -1820,7 +1835,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-div",
       "status": "partial",
       "engineAnchor": "export function dividendFromForm(s: IncomeSource): DividendForm {",
-      "gap": "Boxes used: 1a less nominee amounts (line 3b, Schedule B Part II), 1b capped at 1a (line 3a), 2a (Schedule D line 13), 2b and 2d (the 25% and 28% parts, Schedule D lines 19 and 18), 4 (line 25b), 5 (Form 8995 REIT component), 7 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint), 12 (line 2a), 13 (Form 6251 line 2g). Boxes 3, 9 and 10 reduce basis and are not income. Open: the section 1202 exclusion for box 2c (WP-F8); foreign tax above $300 / $600 needs Form 1116 (WP-F8); boxes 2e and 2f apply only to foreign persons (Form 1040-NR, WP-F9); qualified dividends that fail the holding period must be removed from box 1b by the user (the form shows the payer's figure).",
+      "gap": "Boxes used: 1a less nominee amounts (line 3b, Schedule B Part II), 1b capped at 1a (line 3a), 2a (Schedule D line 13), 2b and 2d (the 25% and 28% parts, Schedule D lines 19 and 18), 4 (line 25b), 5 (Form 8995 REIT component), 7 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint, otherwise Form 1116 passive category with the foreign source parts of boxes 1a, 1b and 2a, FED.f1116.ftc), 12 (line 2a), 13 (Form 6251 line 2g). Boxes 3, 9 and 10 reduce basis and are not income. Open: the section 1202 exclusion for box 2c (WP-F8); boxes 2e and 2f apply only to foreign persons (Form 1040-NR, WP-F9); qualified dividends that fail the holding period must be removed from box 1b by the user (the form shows the payer's figure).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1099div.pdf",
