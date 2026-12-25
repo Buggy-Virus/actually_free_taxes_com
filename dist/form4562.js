@@ -108,6 +108,47 @@ export function specialAllowanceRate(year, acquired, electFortyPercent) {
     // before January 1, 2026 (2025 Instructions for Form 4562), so it gets none.
     return afterJanuary19 ? 1 : 0;
 }
+/** The middle of the period in which the convention puts a date, as a fraction of the year. */
+function conventionPoint(convention, month) {
+    if (convention === 'half_year')
+        return 0.5;
+    if (convention === 'mid_quarter')
+        return (Math.floor((month - 1) / 3) + 0.5) / 4;
+    return (month - 0.5) / 12;
+}
+/** The part of the year's table depreciation allowed in the year of sale. */
+function yearOfSaleFraction(recoveryYears, convention, placed, sold) {
+    const year = yearOf(sold);
+    const end = yearOf(placed) + conventionPoint(convention, monthOf(placed)) + recoveryYears;
+    if (end <= year)
+        return 0;
+    const saleOrEnd = Math.min(year + conventionPoint(convention, monthOf(sold)), end);
+    return (saleOrEnd - year) / (Math.min(year + 1, end) - year);
+}
+/** Depreciation allowed on an asset from the year placed in service to the date of sale in `year` (Form 4797 line 22). */
+export function depreciationThroughSale(asset, year, dateSold) {
+    const period = asset.recoveryPeriod || '7';
+    const use = asset.businessUsePercent === undefined || asset.businessUsePercent === null || asset.businessUsePercent === '' ? 100 : Math.min(100, amount(asset.businessUsePercent));
+    const businessBasis = r2(amount(asset.cost) * use / 100);
+    const placed = asset.datePlacedInService || '';
+    if (!placed || yearOf(placed) >= year)
+        return { businessBasis, section179: 0, total: 0, additionalDepreciation: 0 };
+    const building = !PERSONAL_PROPERTY_PERIODS.includes(period);
+    const convention = building ? 'mid_month' : asset.convention === 'mid_quarter' ? 'mid_quarter' : 'half_year';
+    const section179 = Math.min(businessBasis, amount(asset.priorSection179));
+    const special = building ? 0 : Math.min(r2(businessBasis - section179), amount(asset.priorSpecialAllowance));
+    const macrsBasis = r2(businessBasis - section179 - special);
+    let macrs = 0;
+    for (let y = yearOf(placed); y <= year; y++) {
+        const percent = macrsTablePercent(period, y - yearOf(placed) + 1, monthOf(placed), convention === 'mid_quarter' ? 'mid_quarter' : 'half_year');
+        macrs += r2(r2(macrsBasis * percent / 100) * (y === year ? yearOfSaleFraction(Number(period), convention, placed, dateSold) : 1));
+    }
+    macrs = Math.min(r2(macrs), macrsBasis);
+    const start = yearOf(placed) + conventionPoint(convention, monthOf(placed));
+    const straightLineShare = Math.min(1, (year + conventionPoint(convention, monthOf(dateSold)) - start) / Number(period));
+    const additionalDepreciation = building ? 0 : r2(Math.max(0, special + macrs - (businessBasis - section179) * straightLineShare));
+    return { businessBasis, section179, total: r2(section179 + special + macrs), additionalDepreciation };
+}
 const yearOf = (d) => Number((d || '').slice(0, 4)) || 0;
 const monthOf = (d) => Number((d || '').slice(5, 7)) || 1;
 /** Figures Form 4562 for every asset entered. */
@@ -124,7 +165,9 @@ export function computeForm4562(input) {
         const use = a.businessUsePercent === undefined || a.businessUsePercent === null || a.businessUsePercent === '' ? 100 : Math.min(100, amount(a.businessUsePercent));
         return r2(amount(a.cost) * use / 100);
     };
-    const thisYear = rows.filter(a => yearOf(a.datePlacedInService) === year);
+    const dateSoldThisYear = (a) => { const d = input.datesSold?.[String(a.id)]; return d && yearOf(d) === year ? d : ''; };
+    const placedAndSoldThisYear = (a) => yearOf(a.datePlacedInService) === year && !!dateSoldThisYear(a);
+    const thisYear = rows.filter(a => yearOf(a.datePlacedInService) === year && !placedAndSoldThisYear(a));
     // Section 179 property: this year's 3- to 10-year property of a business or farm (not lodging such as a residential
     // rental, IRC 50(b)(2)) and a farm's 15-year property (drainage tile, Pub. 225), used more than 50% for business.
     const isTradeOrBusiness = (usedIn) => (usedIn || '').startsWith('business:') || (usedIn || '').startsWith('farm:');
@@ -194,7 +237,16 @@ export function computeForm4562(input) {
         const priorSpecial = current ? 0 : amount(a.priorSpecialAllowance);
         const macrsBasis = r2(Math.max(0, basis - section179Basis - (current ? specialAllowance : priorSpecial)));
         const tablePercent = macrsTablePercent(p, year - placedYear + 1, month, convention === 'mid_month' ? 'half_year' : convention);
-        const macrsDepreciation = r2(macrsBasis * tablePercent / 100);
+        let macrsDepreciation = r2(macrsBasis * tablePercent / 100);
+        const sold = dateSoldThisYear(a);
+        if (placedAndSoldThisYear(a)) {
+            specialAllowance = 0;
+            macrsDepreciation = 0;
+            notes.push(`Form 4562: ${a.description || `asset ${a.id}`} was placed in service and sold in the same year, so it has no depreciation.`);
+        }
+        else if (sold) {
+            macrsDepreciation = r2(macrsDepreciation * yearOfSaleFraction(Number(p), convention, a.datePlacedInService || '', sold));
+        }
         return {
             id: a.id, description: a.description || `Asset ${a.id}`, usedIn: a.usedIn || '', placedInServiceThisYear: current,
             businessBasis: basis, section179Elected: elected[a.id] || 0, section179Deduction: 0, specialAllowance, macrsBasis,

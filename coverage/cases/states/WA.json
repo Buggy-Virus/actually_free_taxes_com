@@ -1127,6 +1127,76 @@
         "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.totalUpToEachEmployersMaximum": 2317.42,
         "payrollContributions.people.wa_paid_family_medical_leave-taxpayer.excessAcrossEmployers": 0
       }
+    },
+    {
+      "id": "WA.2025.form_4797_sales_of_business_property",
+      "jurisdiction": "WA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.050",
+      "sourceNote": "Shop profit 40,000; press (5,000 gain, all depreciation recapture) and a lot (2,000 loss) of the shop, rental land (8,000 gain). Federal: Schedule D line 11 6,000 and Schedule 1 line 4 5,000. RCW 82.87.050(1) and (6): real estate and depreciable business property are exempt. Federal long-term gain 6,000, all of it on real estate: adjusted capital gain 0.",
+      "covers": [
+        "WA.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St"
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2018-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 5000,
+              "costOrOtherBasis": 30000,
+              "depreciation": 30000
+            },
+            {
+              "id": 2,
+              "description": "Lot",
+              "usedIn": "business:1",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 10000,
+              "costOrOtherBasis": 12000
+            },
+            {
+              "id": 3,
+              "description": "Rental land",
+              "usedIn": "rental:1",
+              "propertyType": "land",
+              "dateAcquired": "2015-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 30000,
+              "costOrOtherBasis": 22000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.A": 6000,
+        "stateReturnsCalc.WA.lines.C": 0
+      }
     }
   ]
 }

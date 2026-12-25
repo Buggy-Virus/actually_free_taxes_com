@@ -30,7 +30,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 
 const KYDOR = 'https://revenue.ky.gov/Forms';
 
@@ -327,6 +327,8 @@ export function kyEstimateSpouseAgi(ctx: StateContext): number {
   (ctx.input.otherIncome?.capitalSales || []).forEach(sale => {
     if (isSpouse(sale)) t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
   });
+  const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
+  t += spouseForm4797.ordinary + spouseForm4797.capital;
   return Math.min(dollars(t), dollars(num(fed.agiCalc.result)));
 }
 

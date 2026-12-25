@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 const PDF = 'https://www.tax.virginia.gov/sites/default/files/vatax-pdf';
 const FORMS = 'https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax';
@@ -888,6 +888,8 @@ export function estimateSpouseFagi(ctx) {
         if (isSpouse(sale))
             t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
     });
+    const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
+    t += spouseForm4797.ordinary + spouseForm4797.capital;
     return dollars(t);
 }
 /** Schedule OSC: residents claim no credit for these states' tax (AZ, CA, OR credit it on their nonresident return; DC refunds it). On Form 763 Virginia credits residents of these states. */

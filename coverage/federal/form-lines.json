@@ -1138,7 +1138,7 @@
       "tier": "core",
       "engineAnchor": "const eicCalc: EicResult = computeEic({",
       "testAnchor": "FED.2025.pub596_example2_grey",
-      "gap": "Steps 1 to 6 and the EIC Table (generated, matching every printed row) are implemented for 2024-2026 (src/family-credits.ts); the Pub. 596 detailed examples pass for all three years. Open, as listed in the FED.schEIC entries: royalties, Form 8814 and Form 4797 in investment income (FED.schEIC.investment_income_limit, WP-F8); clergy and church employee income and the optional methods (WP-F8) in earned income (FED.schEIC.earned_income); the age test after a spouse's death (FED.schEIC.age_and_child_tests, WP-F7). Medicaid waiver payments on Schedule 1 line 8s not chosen as earned income are subtracted (Step 5 line 2; FED.sch1.8s).",
+      "gap": "Steps 1 to 6 and the EIC Table (generated, matching every printed row) are implemented for 2024-2026 (src/family-credits.ts); the Pub. 596 detailed examples pass for all three years. Open, as listed in the FED.schEIC entries: royalties in investment income (FED.schEIC.investment_income_limit, WP-F8); clergy and church employee income and the optional methods (WP-F8) in earned income (FED.schEIC.earned_income); the age test after a spouse's death (FED.schEIC.age_and_child_tests, WP-F7). Medicaid waiver payments on Schedule 1 line 8s not chosen as earned income are subtracted (Step 5 line 2; FED.sch1.8s).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1521,14 +1521,18 @@
       "form": "sch1",
       "line": "4",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Form 4797 sales of business property, depreciation recapture and Form 4684 business casualty gains are not modeled.",
+      "gap": "Form 4797 line 18b (20b in 2026), from the sales entered (FED.f4797.form). Open: Form 4684 Section B gains and losses of business and income-producing property (WP-F8).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 4: \"Other gains or (losses) (Form 4797 / 4684)\"."
-      }
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",
+        "finding": "Form 4797 and its instructions (2024, 2025, 2026 drafts) with the line 8 example; Pub. 544 chapters 1 and 3 (2024, 2025) examples; Pub. 946 (2025) year-of-sale examples; Instructions for Form 8582 (2025) disposition example 1."
+      },
+      "engineAnchor": "export function computeForm4797(",
+      "engineFile": "src/form4797.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_4797_net_section_1231_loss_is_ordinary"
     },
     {
       "id": "FED.sch1.5",

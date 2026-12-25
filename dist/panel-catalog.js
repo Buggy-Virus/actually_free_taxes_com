@@ -89,6 +89,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-4797-business-property-sales',
+        section: 'other-income',
+        title: 'Sales of Business Property',
+        officialTitle: 'Form 4797 • Parts I-III (Schedule D line 11, Schedule 1 line 4)',
+        shortExplanation: 'Equipment, vehicles, buildings, land and breeding livestock sold from a business, farm or rental: the gain, its recapture as ordinary income and the capital gain are figured.',
+        ratingKey: 'sched-e-rental',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'form-4562-depreciation',
         section: 'other-income',
         title: 'Depreciation',

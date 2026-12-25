@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf, sourcedWhileResident } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf, sourcedWhileResident } from './common.js';
 import { formRatio } from './residency.js';
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
 // Booklet p. 6 (2024 and 2025) and the DOR exemption and deduction charts: exemption $12,000 married / $8,000 head of
@@ -115,6 +115,7 @@ function gatherFacts(ctx, rules) {
             spouseCap += num(s.proceeds) - num(s.costBasis) + num(s.adjustmentAmount); });
         sources.forEach(s => { if (s.owner === 'spouse' && s.type === '1099-DIV')
             spouseCap += pos(s.capitalGainDistributions); });
+        spouseCap += form4797Amounts(input, fed, { owner: 'spouse' }).capital;
         spouseCap = fedCap >= 0 ? Math.max(0, Math.min(spouseCap, fedCap)) : Math.min(0, Math.max(spouseCap, fedCap));
     }
     L['40'].spouse += spouseCap;
@@ -195,6 +196,9 @@ function gatherFacts(ctx, rules) {
     const nonMsGamb = Math.max(0, num(s1['8b']) - msWinnings);
     split('48', nonMsGamb, gamb);
     split('48', num(s1['8z']), other);
+    // Form 4797 (federal Schedule 1 line 4): the booklet names no line for it; Schedule N takes "other types of income
+    // (loss)".
+    WHO.forEach(w => { L['48'][w] += joint || w === 'taxpayer' ? form4797Amounts(input, fed, joint ? { owner: w } : {}).ordinary : 0; });
     L['48'].taxpayer += num(s1['8d']);
     panelRows(ctx, 'ms-schedule-n').forEach(r => { L['48'][ownerOf(r)] += String(r.kind || 'add') === 'subtract' ? -pos(r.amount) : pos(r.amount); });
     // Adjustments, lines 50-64.

@@ -559,7 +559,7 @@ export function computeScheduleD(inp) {
     L['8b'] = sum(r => (r.box === 'D' || r.box === 'J') && !onLine1a8a(r));
     L['9'] = sum(r => r.box === 'E' || r.box === 'K');
     L['10'] = sum(r => r.box === 'F' || r.box === 'L');
-    L['11'] = 0;
+    L['11'] = r2(inp.form4797LongTermGain || 0);
     L['12'] = 0;
     L['13'] = r2(inp.capitalGainDistributions);
     L['14'] = -r2(pos(inp.legacy?.longTermCarryover));
@@ -575,11 +575,11 @@ export function computeScheduleD(inp) {
     W['5'] = L['14'];
     W['6'] = Math.min(0, L['7']);
     W['7'] = r2(Math.max(0, W['1'] + W['2'] + W['3'] + W['4'] + W['5'] + W['6']));
-    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 (Form 4797) and 10 have no inputs.
-    const U = {};
+    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 are from Form 4797; line 10 has no input.
+    const U = { ...(inp.unrecaptured1250WorksheetLines1To9 || {}) };
     U['11'] = r2(inp.distributionUnrecaptured1250);
     U['12'] = r2(pos(inp.legacy?.unrecaptured1250Gain));
-    U['13'] = r2(U['11'] + U['12']);
+    U['13'] = r2((U['9'] || 0) + U['11'] + U['12']);
     const hasCollectibles = W['1'] !== 0 || W['4'] !== 0;
     U['14'] = hasCollectibles ? r2(W['1'] + W['2'] + W['3'] + W['4']) : 0;
     U['15'] = Math.min(0, L['7']);

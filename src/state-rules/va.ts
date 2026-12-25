@@ -41,7 +41,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 import type { NonresidentInfo } from './residency.js';
 
@@ -916,6 +916,8 @@ export function estimateSpouseFagi(ctx: StateContext): number {
   (ctx.input.otherIncome?.capitalSales || []).forEach(sale => {
     if (isSpouse(sale)) t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
   });
+  const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
+  t += spouseForm4797.ordinary + spouseForm4797.capital;
   return dollars(t);
 }
 

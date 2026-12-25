@@ -842,6 +842,62 @@ export interface DepreciableAssetRow {
   convention?: 'half_year' | 'mid_quarter';
 }
 
+/** One sale of business property on Form 4797 (WP-F8). */
+export interface BusinessPropertySale {
+  id: number;
+  description?: string;
+  /** 'business:<id>', 'farm:<id>' or 'rental:<id>', as for a depreciable asset; empty: the linked asset's. */
+  usedIn?: string;
+  /** The Form 4562 asset sold: gives the cost, the dates and the depreciation when they are not typed here. */
+  depreciableAssetId?: string;
+  /** Empty: from the linked asset, else depreciable property when depreciation is typed, else land. ordinaryOnly: an
+   * item always entered on Part II line 10 (de minimis safe harbor property, a trader's or section 1244 loss). */
+  propertyType?: '' | 'section1245' | 'section1250' | 'land' | 'cattleOrHorses' | 'otherLivestock' | 'ordinaryOnly';
+  dateAcquired?: string;
+  inherited?: boolean;
+  dateSold?: string;
+  grossSalesPrice?: number;
+  costOrOtherBasis?: number;
+  expenseOfSale?: number;
+  /** Depreciation allowed or allowable, section 179 and special allowance included. */
+  depreciation?: number;
+  /** Line 26a (28a in 2026): the part of the depreciation of real property over straight line. */
+  additionalDepreciation?: number;
+  /** Line 27a (29a in 2026): soil, water and land clearing expenses on farmland held less than 10 years. */
+  soilAndWaterExpenses?: number;
+  /** Line 28a (30a in 2026): intangible drilling, mining and depletion costs. */
+  section1254Costs?: number;
+  /** Line 29a (31a in 2026): cost-sharing payments excluded under section 126, and when they were received. */
+  excludedCostSharingPayments?: number;
+  costSharingPaymentsReceived?: string;
+  /** Section 121 exclusion on a home used for business. */
+  homeSaleExclusion?: number;
+}
+
+/** Form 4797 amounts that don't come from a sale row (WP-F8). */
+export interface Form4797Facts {
+  id?: number;
+  /** Net section 1231 gain, or loss with a minus, of each of the 5 years before (line 8; line 9 in 2026). */
+  netSection1231FiveYearsAgo?: number;
+  netSection1231FourYearsAgo?: number;
+  netSection1231ThreeYearsAgo?: number;
+  netSection1231TwoYearsAgo?: number;
+  netSection1231LastYear?: number;
+  /** Schedule K-1 (1065) box 10 or (1120-S) box 9. */
+  scheduleK1NetSection1231Gain?: number;
+  /** Schedule K-1 "unrecaptured section 1250 gain" of a partnership or S corporation. */
+  scheduleK1Unrecaptured1250Gain?: number;
+  /** Form 6252 line 26 or 37, its unrecaptured section 1250 part, and line 25 or 36. */
+  installmentSaleSection1231Gain?: number;
+  installmentSaleUnrecaptured1250Gain?: number;
+  installmentSaleOrdinaryGain?: number;
+  /** Form 8824, to lines 5 and 16 (5 and 17 in 2026). */
+  likeKindExchangeSection1231Gain?: number;
+  likeKindExchangeOrdinaryGain?: number;
+  /** Other line 10 (11 in 2026) amounts. */
+  otherOrdinaryGains?: number;
+}
+
 /** Schedule F Part II expense lines (WP-F8). Line 10 is actual car and truck expenses; line 14 the depreciation typed. */
 export type ScheduleFExpenseKey =
   | 'carTruckActual' | 'chemicals' | 'conservation' | 'customHire' | 'depreciation' | 'employeeBenefits' | 'feed'
@@ -1196,6 +1252,9 @@ export interface OtherIncome {
   depreciableAssets?: DepreciableAssetRow[];
   /** Schedule F, one row for each farm (WP-F8). When any holds something, the typed 'Schedule F' amounts are not used. */
   scheduleFFarms?: ScheduleFFarm[];
+  /** Form 4797 (WP-F8): sales of business property, and the amounts that come from elsewhere (one row). */
+  form4797Sales?: BusinessPropertySale[];
+  form4797Facts?: Form4797Facts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -2892,6 +2951,11 @@ export interface TaxCalculationSummary {
   form4562?: import('./form4562.js').Form4562Result;
   /** Schedule F for each farm entered (WP-F8). */
   scheduleF?: import('./schedule-f.js').ScheduleFResult[];
+  /** Form 4797, when a sale or one of its other amounts is entered (WP-F8). */
+  form4797?: import('./form4797.js').Form4797Result;
+  /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
+   * Parts I and II (WP-F8). */
+  form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */

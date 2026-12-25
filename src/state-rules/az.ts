@@ -237,6 +237,8 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
     const longTerm = s.term === 'long' || (!!acquired && !!sold && Number(sold.slice(0, 4)) * 372 + Number(sold.slice(5, 7)) * 31 + Number(sold.slice(8, 10)) - (Number(acquired.slice(0, 4)) * 372 + Number(acquired.slice(5, 7)) * 31 + Number(acquired.slice(8, 10))) > 372);
     if (longTerm && !s.inherited && acquired > '2011-12-31') post2011 += num(s.proceeds) - num(s.costBasis) + num(s.adjustmentAmount) + pos(s.washSaleLossDisallowed);
   });
+  // Form 4797 sales of property acquired after 2011: the part of the gain on Schedule D line 11.
+  (fed.form4797?.sales || []).forEach(sale => { if (sale.dateAcquired > '2011-12-31' && !sale.inherited) post2011 += sale.longTermCapitalGainPart; });
   post2011 += num(cg.post2011GainOther);
   const ws5 = dollars(post2011 + num(cg.legalTenderLossPost2011) - pos(cg.qsbGainPost2011) - pos(cg.legalTenderGainPost2011));
   L['23'] = Math.max(0, ws5);

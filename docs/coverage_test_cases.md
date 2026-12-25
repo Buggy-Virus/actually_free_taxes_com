@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 714 | 0 | 174 | 42 | 498 | 233 | 6 |
-| States + DC | 2487 | 22 | 181 | 402 | 1882 | 278 | 16 |
+| Federal | 734 | 0 | 183 | 42 | 509 | 233 | 6 |
+| States + DC | 2494 | 22 | 181 | 402 | 1889 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3359 | 22 | 374 | 449 | 2514 | 520 | 22 |
+| All | 3386 | 22 | 383 | 449 | 2532 | 520 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 991 | 6 | 121 | 196 | 668 |
-| 2025 | 1718 | 8 | 206 | 208 | 1296 |
-| 2026 | 650 | 8 | 47 | 45 | 550 |
+| 2024 | 994 | 6 | 122 | 196 | 670 |
+| 2025 | 1740 | 8 | 213 | 208 | 1311 |
+| 2026 | 652 | 8 | 48 | 45 | 551 |
 
 ## By jurisdiction
 
@@ -27,11 +27,11 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 714 | 0 | 174 | 42 | 498 | 233 | 6 |
+| Federal | 734 | 0 | 183 | 42 | 509 | 233 | 6 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 46 | 0 | 6 | 3 | 37 | 8 | 0 |
-| Arkansas (AR) | 66 | 0 | 6 | 18 | 42 | 2 | 0 |
+| Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
+| Arkansas (AR) | 67 | 0 | 6 | 18 | 43 | 2 | 0 |
 | California (CA) | 79 | 0 | 3 | 24 | 52 | 5 | 1 |
 | Colorado (CO) | 66 | 0 | 0 | 10 | 56 | 6 | 0 |
 | Connecticut (CT) | 88 | 0 | 19 | 20 | 49 | 9 | 0 |
@@ -52,13 +52,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
 | Minnesota (MN) | 73 | 0 | 0 | 10 | 63 | 3 | 1 |
-| Mississippi (MS) | 62 | 0 | 3 | 0 | 59 | 7 | 0 |
-| Missouri (MO) | 31 | 0 | 4 | 0 | 27 | 2 | 0 |
+| Mississippi (MS) | 63 | 0 | 3 | 0 | 60 | 7 | 0 |
+| Missouri (MO) | 32 | 0 | 4 | 0 | 28 | 2 | 0 |
 | Montana (MT) | 39 | 0 | 3 | 0 | 36 | 2 | 0 |
 | Nebraska (NE) | 35 | 0 | 0 | 0 | 35 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 59 | 0 | 3 | 10 | 46 | 10 | 0 |
+| New Jersey (NJ) | 60 | 0 | 3 | 10 | 47 | 10 | 0 |
 | New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
 | New York (NY) | 73 | 0 | 2 | 18 | 53 | 10 | 1 |
 | North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 67 | 0 | 11 | 0 | 56 | 2 | 0 |
 | Oklahoma (OK) | 48 | 0 | 3 | 12 | 33 | 6 | 0 |
 | Oregon (OR) | 59 | 0 | 7 | 9 | 43 | 4 | 1 |
-| Pennsylvania (PA) | 135 | 0 | 5 | 20 | 110 | 5 | 0 |
+| Pennsylvania (PA) | 136 | 0 | 5 | 20 | 111 | 5 | 0 |
 | Rhode Island (RI) | 49 | 1 | 2 | 13 | 33 | 7 | 0 |
 | South Carolina (SC) | 74 | 2 | 18 | 23 | 31 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -75,7 +75,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Utah (UT) | 58 | 0 | 0 | 0 | 58 | 8 | 0 |
 | Vermont (VT) | 89 | 0 | 2 | 16 | 71 | 7 | 0 |
 | Virginia (VA) | 57 | 0 | 8 | 6 | 43 | 12 | 0 |
-| Washington (WA) | 26 | 0 | 1 | 0 | 25 | 7 | 0 |
+| Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 70 | 0 | 8 | 18 | 44 | 6 | 0 |
 | Wisconsin (WI) | 84 | 0 | 5 | 21 | 58 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -327,7 +327,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest` |
 | `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
 | `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
-| `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011` |
+| `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011`, `AZ.2025.form_4797_sales_of_business_property` |
 | `AZ.reciprocity` | No wage reciprocity; credit arrangement with CA, IN, OR and VA (Form 309) | `AZ.2025.nonresident_ca_resident_form_309` |
 | `AZ.other_lines` | Use tax, voluntary gifts and refund to next year's estimate | `AZ.2025.payments_gifts_apply_next_year` |
 | `AR.retirement_income` | Social Security exempt; military retirement exempt; first $6,000 of other retirement income exempt | `AR.2024.retiree_pension_social_security`, `AR.2024.military_retirement_and_ira`, `AR.2024.early_ira_distribution`, `AR.2025.retiree_pension_social_security`, `AR.2025.military_retirement_and_ira`, `AR.2025.early_ira_distribution` |
@@ -418,7 +418,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
-| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted` |
+| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
 | `NJ.education_529` | NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000) | `NJ.2025.njbest_deduction_limit` |
 | `NJ.payroll_contributions` | Excess UI/WF/SWF, disability (DI) and family leave (FLI) contributions | `NJ.2025.nj2450_two_employers_over_maximum`, `NJ.2025.nj2450_two_employers_cents`, `NJ.2024.single_employer_over_maximum_no_credit`, `NJ.2024.nj2450_two_employers_ui_only`, `NJ.2026.two_employers_under_maximum`, `NJ.2026.joint_each_spouse_own_nj2450`, `NJ.2025.nonresident_nj2450_lines_53_55` |

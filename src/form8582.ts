@@ -60,6 +60,20 @@ export interface Form8582Result {
   notes: string[];
 }
 
+/**
+ * Part IX: the unallowed loss of an activity whose losses are reported on more than one form or part, shared by each
+ * one's net loss (column (b): the loss less any income of the activity on the same form or part).
+ */
+export function form8582PartIXUnallowedLosses(unallowedLoss: number, netLosses: number[]): number[] {
+  const total = netLosses.reduce((t, loss) => t + Math.max(0, loss), 0);
+  if (total <= 0 || unallowedLoss <= 0) return netLosses.map(() => 0);
+  const shares = netLosses.map(loss => r2(unallowedLoss * Math.max(0, loss) / total));
+  const difference = r2(unallowedLoss - shares.reduce((t, v) => t + v, 0));
+  const largest = shares.indexOf(Math.max(...shares));
+  shares[largest] = r2(shares[largest] + difference);
+  return shares;
+}
+
 /** Figures Form 8582 Parts I-VIII. Losses are positive amounts, as the form enters them in Parts II and IV-VIII. */
 export function computeForm8582(input: Form8582Input): Form8582Result {
   const notes: string[] = [];

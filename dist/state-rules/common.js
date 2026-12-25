@@ -7,6 +7,44 @@ export const dollars = (n) => Math.sign(n) * Math.round(Math.abs(n) + 1e-9);
 export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
+/**
+ * Form 4797 by the return's own rows: `owner` picks a spouse's businesses and farms (a rental property, a sale linked to
+ * nothing and amounts typed on the form are the taxpayer's); `activity` picks businesses and farms, or everything else.
+ */
+export function form4797Amounts(input, federal, pick = {}) {
+    const form = federal.form4797;
+    const total = { ordinary: 0, capital: 0, wholeGain: 0 };
+    if (!form)
+        return total;
+    const ownerOfActivity = (key) => {
+        const [kind, id] = key.split(':');
+        const row = kind === 'business' ? (input.otherIncome?.scheduleCBusinesses || []).find(b => String(b.id) === id)
+            : kind === 'farm' ? (input.otherIncome?.scheduleFFarms || []).find(f => String(f.id) === id) : undefined;
+        return row?.owner === 'spouse' ? 'spouse' : 'taxpayer';
+    };
+    let linkedOrdinary = 0;
+    let linkedCapital = 0;
+    Object.keys(form.activities).forEach(key => {
+        const a = form.activities[key];
+        linkedOrdinary += a.ordinary;
+        linkedCapital += a.capital;
+        if (pick.owner && ownerOfActivity(key) !== pick.owner)
+            return;
+        if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity)
+            return;
+        total.ordinary += a.ordinary;
+        total.capital += a.capital;
+        total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit;
+    });
+    if (pick.owner !== 'spouse' && pick.activity !== 'businessOrFarm') {
+        const ordinary = form.scheduleOneLine4 - linkedOrdinary;
+        const capital = form.longTermCapitalGain - linkedCapital;
+        total.ordinary += ordinary;
+        total.capital += capital;
+        total.wholeGain += ordinary + capital;
+    }
+    return { ordinary: r2(total.ordinary), capital: r2(total.capital), wholeGain: r2(total.wholeGain) };
+}
 /** Tax on taxable income from a rate schedule (each bracket's rate applies to the part of income inside it). */
 export function bracketTax(taxable, brackets) {
     if (taxable <= 0)

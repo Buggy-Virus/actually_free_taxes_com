@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
 /** Low Income Tax Tables 2024 (booklet pp. 24-25), every row as printed. */
@@ -277,6 +277,8 @@ function gatherFacts(ctx, rules) {
     const seShare = { taxpayer: num(fed.personIncome?.taxpayer?.selfEmploymentProfit), spouse: num(fed.personIncome?.spouse?.selfEmploymentProfit) };
     split('13', num(s1['3']), seShare);
     split('20', num(s1['6']), seShare);
+    // Line 15: the ordinary gain or loss from Part II of federal Form 4797.
+    WHO.forEach(who => { L['15'][who] += joint || who === 'taxpayer' ? form4797Amounts(ctx.input, fed, joint ? { owner: who } : {}).ordinary : 0; });
     const k1 = both();
     sources.forEach(s => { if (s.type === 'Schedule K-1')
         k1[ownerOf(s)] += num(s.amount); });
@@ -440,6 +442,8 @@ function arSpouseCapital(ctx, term) {
     if (term === 'long')
         (ctx.input.otherIncome?.sources || []).forEach(s => { if (s.owner === 'spouse' && s.type === '1099-DIV')
             t += pos(s.capitalGainDistributions); });
+    if (term === 'long')
+        t += form4797Amounts(ctx.input, ctx.federal, { owner: 'spouse' }).capital;
     return t;
 }
 function arMoreThanAYear(acquired, sold) {

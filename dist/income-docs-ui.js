@@ -575,7 +575,7 @@ export const RENTAL_PROPERTY_FIELDS = [
     { key: 'materiallyParticipates', label: 'You materially participate in this rental', kind: 'check' },
     { key: 'averageStaySevenDaysOrLess', label: 'The average customer stay is 7 days or less', kind: 'check' },
     { key: 'disposedOfEntireInterest', label: 'You sold or disposed of your entire interest this year (fully taxable, to an unrelated person)', kind: 'check' },
-    { key: 'dispositionGain', label: 'Gain on that sale (minus for a loss), as reported on Form 4797 or 8949', kind: 'signed', title: 'Used only to see whether the activity has an overall gain or loss on Form 8582. Enter the sale itself where it is reported.' },
+    { key: 'dispositionGain', label: 'Gain on that sale (minus for a loss), as reported on Form 4797 or 8949', kind: 'signed', title: 'Used only to see whether the activity has an overall gain or loss on Form 8582. Not used when the sale is in the Sales of Business Property panel and names this property.' },
     { key: 'priorYearUnallowedLoss', label: 'Unallowed loss from earlier years (last year\'s Form 8582 Part VIII column (b))', kind: 'money' },
     { key: 'priorYearOperatingExpenseCarryover', label: 'Vacation home: operating expenses carried from last year (Pub. 527 Worksheet 5-1 line 7a)', kind: 'money' },
     { key: 'priorYearDepreciationCarryover', label: 'Vacation home: depreciation and casualty losses carried from last year (Worksheet 5-1 line 7b)', kind: 'money' },
@@ -594,6 +594,40 @@ export const DEPRECIABLE_ASSET_FIELDS = [
     { key: 'priorSection179', label: 'Earlier years\' assets: section 179 taken', kind: 'money' },
     { key: 'priorSpecialAllowance', label: 'Earlier years\' assets: special allowance taken', kind: 'money' },
     { key: 'convention', label: 'Earlier years\' assets other than buildings: convention that year', kind: 'select', options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
+];
+/** Form 4797, one row per sale (WP-F8); the 'usedIn' and 'depreciableAssetId' selects are added by the panel. */
+export const BUSINESS_PROPERTY_SALE_FIELDS = [
+    { key: 'description', label: 'What was sold', kind: 'text' },
+    { key: 'propertyType', label: 'Kind of property', kind: 'select', options: [['', 'From the Depreciation asset (else land)'], ['section1245', 'Equipment, vehicles and other depreciable personal property (section 1245)'], ['section1250', 'Building or other depreciable real property (section 1250)'], ['land', 'Land, or property with nothing to depreciate'], ['cattleOrHorses', 'Cattle or horses for draft, breeding, dairy or sport'], ['otherLivestock', 'Other livestock for draft, breeding, dairy or sport'], ['ordinaryOnly', 'Always ordinary (de minimis safe harbor items)']] },
+    { key: 'dateAcquired', label: 'Date acquired (empty: the asset\'s)', kind: 'date' },
+    { key: 'inherited', label: 'Inherited', kind: 'check' },
+    { key: 'dateSold', label: 'Date sold', kind: 'date' },
+    { key: 'grossSalesPrice', label: 'Gross sales price (business part)', kind: 'money' },
+    { key: 'costOrOtherBasis', label: 'Cost or other basis (empty: the asset\'s)', kind: 'money' },
+    { key: 'expenseOfSale', label: 'Expense of sale', kind: 'money' },
+    { key: 'depreciation', label: 'All depreciation allowed or allowable, section 179 and special allowance included (empty: figured from the asset)', kind: 'money' },
+    { key: 'additionalDepreciation', label: 'Real property: part of the depreciation over straight line', kind: 'money', title: 'None for a residential rental or nonresidential building placed in service after 1986. It includes a special allowance on land improvements.' },
+    { key: 'soilAndWaterExpenses', label: 'Farmland held less than 10 years: soil, water and land clearing expenses deducted', kind: 'money' },
+    { key: 'section1254Costs', label: 'Oil, gas, mineral property: intangible drilling, mining and depletion costs deducted', kind: 'money' },
+    { key: 'excludedCostSharingPayments', label: 'Conservation cost-sharing payments excluded from income (section 126)', kind: 'money' },
+    { key: 'costSharingPaymentsReceived', label: 'Date those payments were received', kind: 'date' },
+    { key: 'homeSaleExclusion', label: 'Home used for business: section 121 exclusion on this part', kind: 'money' },
+];
+/** Form 4797 amounts that come from last years' returns and other forms (WP-F8). */
+export const FORM_4797_FACT_FIELDS = [
+    { key: 'netSection1231FiveYearsAgo', label: 'Net section 1231 gain (minus for a loss) 5 years ago (Form 4797 line 7)', kind: 'signed' },
+    { key: 'netSection1231FourYearsAgo', label: '4 years ago', kind: 'signed' },
+    { key: 'netSection1231ThreeYearsAgo', label: '3 years ago', kind: 'signed' },
+    { key: 'netSection1231TwoYearsAgo', label: '2 years ago', kind: 'signed' },
+    { key: 'netSection1231LastYear', label: 'Last year', kind: 'signed' },
+    { key: 'scheduleK1NetSection1231Gain', label: 'Schedule K-1 net section 1231 gain (1065 box 10, 1120-S box 9)', kind: 'signed' },
+    { key: 'scheduleK1Unrecaptured1250Gain', label: 'Schedule K-1 unrecaptured section 1250 gain', kind: 'money' },
+    { key: 'installmentSaleSection1231Gain', label: 'Form 6252 section 1231 gain (line 26 or 37)', kind: 'money' },
+    { key: 'installmentSaleUnrecaptured1250Gain', label: 'Unrecaptured section 1250 part of it', kind: 'money' },
+    { key: 'installmentSaleOrdinaryGain', label: 'Form 6252 ordinary income (line 25 or 36)', kind: 'money' },
+    { key: 'likeKindExchangeSection1231Gain', label: 'Form 8824 section 1231 gain', kind: 'signed' },
+    { key: 'likeKindExchangeOrdinaryGain', label: 'Form 8824 ordinary gain', kind: 'signed' },
+    { key: 'otherOrdinaryGains', label: 'Other ordinary gain or loss (Part II line 10; 2026 line 11)', kind: 'signed' },
 ];
 /** Schedule F farm rows (WP-F8). */
 export const SCHEDULE_F_FARM_FIELDS = [

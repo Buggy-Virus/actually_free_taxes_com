@@ -23,7 +23,7 @@
  */
 import type { FilingStatus, IncomeSource, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -486,6 +486,12 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   });
   const cg = ctx.input.otherIncome?.capitalGains;
   if (cg) c.taxpayer.gains += num(cg.shortTerm) + num(cg.longTerm);
+  // Sales of business, farm and rental property (federal Form 4797): PA Schedule D, the whole gain or loss, without the
+  // federal split into ordinary income and capital gain and before the federal passive loss limit.
+  if (ctx.federal.form4797) {
+    people.forEach(p => { c[p].gains += form4797Amounts(ctx.input, ctx.federal, joint || p === 'spouse' ? { owner: p } : {}).wholeGain; });
+    notes.push('Form 4797 sales are on PA Schedule D with the federal gain. The PA gain differs when special depreciation was deducted (PA allows none); and a sale of operational assets in the normal course of the business belongs in business income (Line 4). Enter the difference under "PA income by class".');
+  }
   // Rents: the federal Schedule E before the passive loss limit (PA reports a passive loss in full, booklet p. 19).
   if (ctx.federal.scheduleECalc && (ctx.federal.scheduleECalc.grossRents || ctx.federal.scheduleECalc.netBeforePal)) c.taxpayer.rents += num(ctx.federal.scheduleECalc.netBeforePal);
   // Gambling: winnings less the cost of wagers, never below zero for a person (Schedule T).
