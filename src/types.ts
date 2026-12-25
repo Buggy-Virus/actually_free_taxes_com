@@ -874,6 +874,21 @@ export interface BusinessPropertySale {
   homeSaleExclusion?: number;
 }
 
+/** Form 8815 (WP-F8): U.S. savings bonds cashed in a year you paid higher education expenses. */
+export interface SavingsBondFacts {
+  /** 'no': not issued after 1989 in your or your spouse's name when the owner was 24 or older. */
+  bondsQualify?: 'yes' | 'no';
+  studentAndSchool?: string; // line 1
+  qualifiedExpenses?: number; // line 2
+  nontaxableBenefits?: number; // line 3
+  bondProceeds?: number; // line 5
+  /** Line 6. Left empty, it is figured from the face values below. */
+  bondInterest?: number;
+  paperEEFaceValue?: number; // Line 6 Worksheet line 2
+  electronicEEAndIFaceValue?: number; // line 4
+  interestReportedInEarlierYears?: number; // line 7
+}
+
 /** One property lost, damaged or stolen, on Form 4684 (WP-F8). Rows with the same event number are one casualty or theft. */
 export interface CasualtyPropertyRow {
   id: number;
@@ -1289,6 +1304,7 @@ export interface OtherIncome {
   form4797Facts?: Form4797Facts;
   /** Form 4684 (WP-F8): when any row is personal-use property, the typed casualty loss and disaster loss are not used. */
   casualtyProperties?: CasualtyPropertyRow[];
+  savingsBondFacts?: SavingsBondFacts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -2728,7 +2744,7 @@ export interface ScheduleBResult {
   line1Subtotal: number;
   line1Adjustments: ScheduleBRow[];
   line2: number;
-  line3: number; // Form 8815 exclusion (no input)
+  line3: number; // Form 8815 exclusion
   line4: number; // Form 1040 line 2b
   /** Line 5: each payer's ordinary dividends, then the nominee subtraction. */
   line5: ScheduleBRow[];
@@ -2990,6 +3006,7 @@ export interface TaxCalculationSummary {
   /** Form 4684, when a casualty or theft is entered (WP-F8). */
   form4684?: import('./form4684.js').Form4684Result;
   casualtyNotes?: string[];
+  form8815?: import('./form8815.js').Form8815Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

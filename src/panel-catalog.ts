@@ -105,6 +105,16 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: []
   },
   {
+    key: 'form-8815-savings-bonds',
+    section: 'other-income',
+    title: 'Savings Bonds Used for Education',
+    officialTitle: 'Form 8815 • Schedule B Line 3',
+    shortExplanation: 'Interest on series EE and I savings bonds cashed in a year you paid tuition can be left out of your income, up to an income limit.',
+    ratingKey: '1099-int',
+    size: 'full',
+    inputIds: []
+  },
+  {
     key: 'form-4797-business-property-sales',
     section: 'other-income',
     title: 'Sales of Business Property',

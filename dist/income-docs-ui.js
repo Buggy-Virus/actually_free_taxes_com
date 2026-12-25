@@ -613,6 +613,18 @@ export const BUSINESS_PROPERTY_SALE_FIELDS = [
     { key: 'costSharingPaymentsReceived', label: 'Date those payments were received', kind: 'date' },
     { key: 'homeSaleExclusion', label: 'Home used for business: section 121 exclusion on this part', kind: 'money' },
 ];
+/** Form 8815, savings bonds cashed to pay for higher education (WP-F8). */
+export const SAVINGS_BOND_FIELDS = [
+    { key: 'bondsQualify', label: 'Bonds issued after 1989 in your or your spouse\'s name, to an owner at least 24 years old', kind: 'select', options: [['yes', 'Yes'], ['no', 'No']] },
+    { key: 'studentAndSchool', label: 'Student (you, your spouse or your dependent) and school', kind: 'text' },
+    { key: 'qualifiedExpenses', label: 'Tuition and fees you paid this year (also 529 plan and Coverdell contributions)', kind: 'money', title: 'Not room and board, expenses used for an education credit or a tax-free 529 or Coverdell distribution, or expenses covered by benefits paid straight to the school.' },
+    { key: 'nontaxableBenefits', label: 'Part of it covered by tax-free scholarships or other benefits', kind: 'money' },
+    { key: 'bondProceeds', label: 'Total you received for the bonds (principal and interest)', kind: 'money' },
+    { key: 'bondInterest', label: 'Interest in it, less interest you reported in earlier years', kind: 'money' },
+    { key: 'paperEEFaceValue', label: 'If you don\'t know the interest: face value of paper series EE bonds', kind: 'money' },
+    { key: 'electronicEEAndIFaceValue', label: 'and of electronic series EE bonds and all series I bonds', kind: 'money' },
+    { key: 'interestReportedInEarlierYears', label: 'and the interest you reported in earlier years', kind: 'money' },
+];
 /** Form 4684, one row per property (WP-F8); the 'usedIn' select is added by the panel. */
 export const CASUALTY_PROPERTY_FIELDS = [
     { key: 'description', label: 'Property lost, damaged or stolen (a home with its land and trees is one property)', kind: 'text' },

@@ -10,7 +10,8 @@ import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
 import { hasForm4797Facts } from './form4797.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { hasSavingsBondFacts } from './form8815.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4401,6 +4402,7 @@ class TaxApp {
             (Number(this.state.otherIncome?.capitalGains?.collectiblesGain) || 0) !== 0 ||
             (Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0) !== 0));
         ensure('schedule-f-farms', (this.state.otherIncome?.scheduleFFarms || []).length > 0);
+        ensure('form-8815-savings-bonds', hasSavingsBondFacts(this.state.otherIncome?.savingsBondFacts));
         ensure('form-4797-business-property-sales', (this.state.otherIncome?.form4797Sales || []).length > 0 || hasForm4797Facts(this.state.otherIncome?.form4797Facts));
         ensure('itemized-casualty', (this.state.otherIncome?.casualtyProperties || []).length > 0);
         ensure('form-4562-depreciation', (this.state.otherIncome?.depreciableAssets || []).length > 0 || (Number(this.state.otherIncome?.form4562Facts?.section179Carryover) || 0) > 0);
@@ -4657,7 +4659,7 @@ class TaxApp {
         return this.createPanelShell(entry, `income-source-card-${src.id}`, inputsHtml, `data-close-source-id="${src.id}" data-close-panel="${entry.key}"`);
     }
     createSingleFieldPanelElement(entry) {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q;
         const val = (id) => {
             switch (id) {
                 case 'input-other-interest': return Number(this.state.otherIncome?.interest) || 0;
@@ -4963,6 +4965,12 @@ class TaxApp {
         <div class="w2-extra-hint">Farm machinery, buildings and breeding stock: enter each asset in the Depreciation panel and choose this farm.</div>
         ${figured.map(f => `<div class="w2-extra-hint">${escapeHtml(f.name)}: gross income (line 9) ${formatCurrencyExact(f.lines['9'])}, expenses (line 33) ${formatCurrencyExact(f.lines['33'])}, line 34 ${formatCurrencyExact(f.netProfit)} to Schedule 1 line 6 and Schedule SE line 1a.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>`).join('')}`;
         }
+        else if (entry.key === 'form-8815-savings-bonds') {
+            const f = calculateTaxes(this.state).form8815;
+            inputsHtml = `${renderDocList('savingsbondfacts', 'Bonds and education expenses (Form 8815)', [((_g = this.state.otherIncome).savingsBondFacts ?? (_g.savingsBondFacts = {}))], SAVINGS_BOND_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">Also enter the bond interest on a Form 1099-INT (box 3) with the whole amount.${f ? ` Interest left out of income (line 14): ${formatCurrencyExact(f.exclusion)}${f.lines['9'] !== undefined ? `; modified AGI (line 9) ${formatCurrencyExact(f.lines['9'])}` : ''}.` : ''}</div>
+        ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+        }
         else if (entry.key === 'form-4797-business-property-sales') {
             // Form 4797 (WP-F8): one row for each sale; a sold Form 4562 asset gives its cost, dates and depreciation.
             const sales = this.state.otherIncome?.form4797Sales || [];
@@ -4972,7 +4980,7 @@ class TaxApp {
                 { key: 'depreciableAssetId', label: 'Asset in the Depreciation panel', kind: 'select', options: assetOptions }, ...BUSINESS_PROPERTY_SALE_FIELDS];
             const f4797 = calculateTaxes(this.state).form4797;
             inputsHtml = `${renderDocList('form4797sale', 'Sales of business property (Form 4797)', sales, saleFields, '+ Add sale')}
-        ${renderDocList('form4797facts', 'Form 4797 amounts from earlier years and other forms', [((_g = this.state.otherIncome).form4797Facts ?? (_g.form4797Facts = {}))], FORM_4797_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('form4797facts', 'Form 4797 amounts from earlier years and other forms', [((_h = this.state.otherIncome).form4797Facts ?? (_h.form4797Facts = {}))], FORM_4797_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Sell a building and its land as two rows, each with its part of the price. If a rental or farm was sold whole, mark that on the rental property too, so its earlier unallowed losses are released.</div>
         ${f4797 ? `<div class="w2-extra-hint">Form 4797: ${formatCurrencyExact(f4797.longTermCapitalGain)} to Schedule D line 11, ${formatCurrencyExact(f4797.scheduleOneLine4)} to Schedule 1 line 4, unrecaptured section 1250 gain ${formatCurrencyExact(f4797.unrecaptured1250Worksheet['9'] || 0)}.${f4797.sales.map(s => ` ${escapeHtml(s.description)}: gain or loss ${formatCurrencyExact(s.gain)}, ${formatCurrencyExact(s.ordinaryRecapture + s.ordinaryGainOrLoss)} of it ordinary (${s.firstEntry}).`).join('')}${f4797.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
@@ -4983,7 +4991,7 @@ class TaxApp {
             const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: usedInOptions }, ...DEPRECIABLE_ASSET_FIELDS];
             const f4562 = calculateTaxes(this.state).form4562;
             inputsHtml = `${renderDocList('depreciableasset', 'Depreciable assets (Form 4562)', assets, assetFields, '+ Add asset')}
-        ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [((_h = this.state.otherIncome).form4562Facts ?? (_h.form4562Facts = {}))], FORM_4562_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [((_j = this.state.otherIncome).form4562Facts ?? (_j.form4562Facts = {}))], FORM_4562_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Add the business (Business Expenses), the farm (Farm by Line) or the rental property (Rental Real Estate) first. Its depreciation then comes from here and the amount typed there is ignored.</div>
         ${f4562 ? `<div class="w2-extra-hint">Form 4562: section 179 ${formatCurrencyExact(f4562.lines['12'])} (carried to next year ${formatCurrencyExact(f4562.lines['13'])}), special allowance ${formatCurrencyExact(f4562.lines['14'])}, MACRS ${formatCurrencyExact(f4562.lines['17'] + f4562.lines['19'])}${f4562.midQuarterConvention ? ' (mid-quarter convention)' : ''}; line 22 ${formatCurrencyExact(f4562.lines['22'])}.${f4562.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
@@ -5134,8 +5142,8 @@ class TaxApp {
         </div>
         ${o && o.line36 > 0 ? `<div class="w2-extra-hint">Line 34 ${formatCurrencyExact(o.line34)}: line 35a refund ${formatCurrencyExact(o.line35a)}, line 36 applied ${formatCurrencyExact(o.line36)}. This choice can't be changed later.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Line 36')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}
         ${renderDocList('estimatedpayment', 'Estimated tax payments with dates (Form 2210; when entered, their total replaces the amount above)', (this.state.dependents.estimatedTaxPaymentRows || []), ESTIMATED_TAX_PAYMENT_FIELDS, '+ Add payment')}
-        ${renderDocList('prioryeartax', 'Last year\'s return (Form 2210 line 8)', [((_j = this.state).priorYearReturn ?? (_j.priorYearReturn = {}))], PRIOR_YEAR_TAX_FIELDS, '', undefined, true)}
-        ${renderDocList('form2210facts', 'Form 2210 (optional)', [((_k = this.state.dependents).form2210Facts ?? (_k.form2210Facts = {}))], FORM_2210_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('prioryeartax', 'Last year\'s return (Form 2210 line 8)', [((_k = this.state).priorYearReturn ?? (_k.priorYearReturn = {}))], PRIOR_YEAR_TAX_FIELDS, '', undefined, true)}
+        ${renderDocList('form2210facts', 'Form 2210 (optional)', [((_l = this.state.dependents).form2210Facts ?? (_l.form2210Facts = {}))], FORM_2210_FACT_FIELDS, '', undefined, true)}
         ${renderDocList('annualizedincome', 'Schedule AI: income from January 1 to March 31, May 31 and August 31 (enter all three to try the annualized method)', (this.state.dependents.form2210Facts?.annualizedIncomePeriods || []), ANNUALIZED_INCOME_PERIOD_FIELDS, (this.state.dependents.form2210Facts?.annualizedIncomePeriods || []).length < 3 ? '+ Add period' : '')}
         ${r.form2210 ? `<div class="w2-extra-hint">Form 2210: line 9 required annual payment ${formatCurrencyExact(r.form2210.lines['9'] ?? 0)}; penalty ${formatCurrencyExact(r.form2210.penalty)}${r.form2210.mustFile === 'no' ? '' : r.form2210.mustFile === 'page1' ? ' (file page 1 of Form 2210)' : ' (file Form 2210)'}.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Form 2210') || n.startsWith('Line 38') || n.startsWith('Line 26')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
         }
@@ -5172,7 +5180,7 @@ class TaxApp {
             const repayLine = this.state.year >= 2026 ? '27' : '29';
             inputsHtml = `${statements.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit as one amount (older entry; used until a Form 1095-A is entered)')}${numBox(entry.inputIds[1], `Excess advance credit to repay as one amount (Form 8962 line ${repayLine}; older entry)`)}</div>` : ''}
         ${renderDocList('marketplacestatement', 'Forms 1095-A (Health Insurance Marketplace Statement)', statements, MARKETPLACE_STATEMENT_FIELDS, '+ Add Form 1095-A')}
-        ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [((_l = this.state.dependents).premiumTaxCreditFacts ?? (_l.premiumTaxCreditFacts = {}))], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('premiumtaxcreditfacts', 'Form 8962 facts', [((_m = this.state.dependents).premiumTaxCreditFacts ?? (_m.premiumTaxCreditFacts = {}))], PREMIUM_TAX_CREDIT_FACT_FIELDS, '', undefined, true)}
         ${f ? `<div class="w2-extra-hint">Form 8962: family size ${f.lines['1']}, household income ${formatCurrency(f.lines['3'])} = ${f.lines['5']}% of the poverty line (${formatCurrency(f.lines['4'])})${f.lines['7'] !== undefined ? `, applicable figure ${f.lines['7'].toFixed(4)}, contribution ${formatCurrency(f.lines['8a'])}` : ''}. Line 24 credit ${formatCurrency(f.lines['24'])}, line 25 advance payments ${formatCurrency(f.lines['25'])}: net credit ${formatCurrency(f.netPremiumTaxCredit)} (Schedule 3 line 9), repayment ${formatCurrency(f.excessAdvancePaymentRepayment)} (Schedule 2 line 1a).${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
         else if (entry.key === 'cred-elderly-sched-r') {
@@ -5208,19 +5216,19 @@ class TaxApp {
             const r = calculateTaxes(this.state);
             const f = r.form8615;
             inputsHtml = `<div class="w2-extra-hint">For a child under 18 at the end of the year, or 18, or a full-time student 19-23, whose earned income was not more than half of their support, with a parent alive at the end of the year and not filing jointly. The date of birth, full-time student and support answers are in the household section.</div>
-        ${renderDocList('form8615facts', 'Form 8615: the parent\'s return', [((_m = this.state.dependents).form8615Facts ?? (_m.form8615Facts = {}))], FORM_8615_FACT_FIELDS, '', undefined, true)}
+        ${renderDocList('form8615facts', 'Form 8615: the parent\'s return', [((_o = this.state.dependents).form8615Facts ?? (_o.form8615Facts = {}))], FORM_8615_FACT_FIELDS, '', undefined, true)}
         ${f ? `<div class="w2-extra-hint">Form 8615: line 1 ${formatCurrencyExact(f.lines['1'])}, line 5 ${formatCurrencyExact(f.lines['5'])}${f.applies ? `, line 13 ${formatCurrencyExact(f.lines['13'])}, line 16 ${formatCurrencyExact(f.lines['16'])}, line 17 ${formatCurrencyExact(f.lines['17'])}, line 18 (Form 1040 line 16) ${formatCurrencyExact(f.lines['18'])}` : ''}.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Form 8615')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
         }
         else if (entry.key === 'sched3-other-credits') {
             const lines = calculateTaxes(this.state).creditsCalc.schedule3;
-            inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [((_o = this.state.dependents).scheduleThreeOtherCredits ?? (_o.scheduleThreeOtherCredits = {}))], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
+            inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [((_p = this.state.dependents).scheduleThreeOtherCredits ?? (_p.scheduleThreeOtherCredits = {}))], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
         ${lines ? `<div class="w2-extra-hint">Schedule 3: line 7 ${formatCurrency(lines['7'] || 0)}, line 8 (Form 1040 line 20) ${formatCurrency(lines['8'] || 0)}, line 14 ${formatCurrency(lines['14'] || 0)}, line 15 (Form 1040 line 31) ${formatCurrency(lines['15'] || 0)}. A nonrefundable credit is limited to the tax left after the credits before it.</div>` : ''}`;
         }
         else if (entry.key === 'sched2-other-taxes') {
             const sched2Taxes = calculateTaxes(this.state);
             const lines = sched2Taxes.otherTaxesCalc.scheduleTwo;
             const form5329Summary = (sched2Taxes.form5329 || []).map(f => ` Form 5329 (${f.owner === 'spouse' ? 'spouse' : 'you'}): early distributions ${formatCurrencyExact(f.lines['1'] || 0)}, excepted ${formatCurrencyExact(f.lines['2'] || 0)}${f.exceptionNumber ? ` (exception ${f.exceptionNumber})` : ''}, total additional taxes ${formatCurrencyExact(f.total)}.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}`).join('');
-            inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [((_p = this.state.dependents).scheduleTwoOtherTaxes ?? (_p.scheduleTwoOtherTaxes = {}))], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
+            inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [((_q = this.state.dependents).scheduleTwoOtherTaxes ?? (_q.scheduleTwoOtherTaxes = {}))], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
         ${renderDocList('form5329facts', 'Form 5329, Additional Taxes on Qualified Plans and Other Tax-Favored Accounts (one row per person; Part I comes from your Forms 1099-R)', (this.state.dependents.form5329Facts || []), FORM_5329_FACT_FIELDS, '+ Add Form 5329')}
         ${form5329Summary ? `<div class="w2-extra-hint">${form5329Summary.trim()}</div>` : ''}
         ${lines ? `<div class="w2-extra-hint">Schedule 2: line 1z ${formatCurrency(lines['1z'])}, line 3 (Form 1040 line 17) ${formatCurrency(lines['3'])}, line 18 ${formatCurrency(lines['18'])}, line 21 (Form 1040 line 23) ${formatCurrency(lines['21'])}.</div>` : ''}`;
@@ -5339,6 +5347,7 @@ class TaxApp {
             return this.state.adjustments.hsaAccounts;
         }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('schedulef', () => { var _a; return ((_a = this.state.otherIncome).scheduleFFarms ?? (_a.scheduleFFarms = [])); }, id => ({ id, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('savingsbondfacts', () => { var _a; return [((_a = this.state.otherIncome).savingsBondFacts ?? (_a.savingsBondFacts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('casualtyproperty', () => { var _a; return ((_a = this.state.otherIncome).casualtyProperties ?? (_a.casualtyProperties = [])); }, id => ({ id, eventNumber: 1, propertyUse: 'personal', disaster: 'none', dateOfCasualty: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form4797sale', () => { var _a; return ((_a = this.state.otherIncome).form4797Sales ?? (_a.form4797Sales = [])); }, id => ({ id, dateSold: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form4797facts', () => { var _a; return [((_a = this.state.otherIncome).form4797Facts ?? (_a.form4797Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5590,6 +5599,9 @@ class TaxApp {
                 break;
             case 'schedule-f-farms':
                 this.state.otherIncome.scheduleFFarms = undefined;
+                break;
+            case 'form-8815-savings-bonds':
+                this.state.otherIncome.savingsBondFacts = undefined;
                 break;
             case 'form-4797-business-property-sales':
                 this.state.otherIncome.form4797Sales = undefined;

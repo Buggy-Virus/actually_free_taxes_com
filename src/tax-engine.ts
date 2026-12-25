@@ -93,6 +93,7 @@ import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { computeRentalProperty, RentalPropertyResult } from './schedule-e-rental-properties.js';
 import { computeForm8582, form8582PartIXUnallowedLosses, Form8582Result, PassiveActivity } from './form8582.js';
 import { computeForm4562, Form4562Result } from './form4562.js';
+import { Form8815Result, computeForm8815, hasSavingsBondFacts } from './form8815.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
@@ -1061,6 +1062,8 @@ interface ComputeOptions {
   passiveFarmLossAllowed?: Record<number, number>;
   /** Form 4797 losses of passive activities Form 8582 Part IX does not allow, by activity, from the first figuring. */
   passiveForm4797LossNotAllowed?: Record<string, { partI: number; partII: number }>;
+  /** Form 8815 (savings bond interest exclusion), from the first figuring of the return, which has no exclusion. */
+  form8815?: Form8815Result;
   /** Form 8839 line 25 (modified AGI for the benefits exclusion) from the first figuring of the return. */
   adoptionBenefitsMagi?: number;
 }
@@ -1074,6 +1077,19 @@ interface ComputeOptions {
  * reported; a case where the tiebreaker outcome changes that AGI again is not iterated further.
  */
 const r2Cents = (n: number) => Math.round(n * 100) / 100;
+
+/** The same input with the interest excluded on Form 8815 taken out of Form 1099-INT box 3, first form first. */
+function withoutExcludedSavingsBondInterest(state: TaxAppState, exclusion: number): TaxAppState {
+  if (!(exclusion > 0)) return state;
+  let left = exclusion;
+  const sources = (state.otherIncome?.sources || []).map(s => {
+    if (s.type !== '1099-INT') return s;
+    const taken = Math.min(left, Math.max(0, Number(s.treasuryInterest) || 0));
+    left = r2Cents(left - taken);
+    return taken > 0 ? { ...s, treasuryInterest: r2Cents((Number(s.treasuryInterest) || 0) - taken) } : s;
+  });
+  return { ...state, otherIncome: { ...state.otherIncome, sources } };
+}
 
 export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let opts: ComputeOptions = {};
@@ -1091,6 +1107,18 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     const passiveFarmLossAllowed: Record<number, number> = {};
     passiveFarms.forEach(f => { passiveFarmLossAllowed[f.id] = r2Cents(f.passiveNetLoss + f.priorYearUnallowedPassiveLoss - (partIX[`farm:${f.id}`]?.schedule || 0)); });
     opts = { passiveFarmLossAllowed, passiveForm4797LossNotAllowed };
+    result = computeReturn(state, opts);
+  }
+  // Form 8815 line 9 is the AGI without the exclusion and the student loan interest deduction, plus the other exclusions.
+  // It comes before Form 8839, because it adds back the adoption benefits that form excludes.
+  const savingsBondFacts = state.otherIncome?.savingsBondFacts;
+  if (hasSavingsBondFacts(savingsBondFacts)) {
+    const form8815 = computeForm8815({
+      year: state.year as TaxYear, filingStatus: state.filingStatus, facts: savingsBondFacts!,
+      modifiedAgi: r2Cents((result.additionalDeductionsCalc.partI?.['3'] ?? result.agiCalc.result) + (result.schedule1AdjustmentLines?.['21'] || 0) + (result.form8839?.partIII['30'] || 0)),
+      taxableInterestBeforeExclusion: result.scheduleB?.line2 || 0,
+    });
+    opts = { ...opts, form8815 };
     result = computeReturn(state, opts);
   }
   // Form 8839 Part III: line 1f depends on the line 25 modified AGI, which is AGI figured with every benefit included.
@@ -2104,10 +2132,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const form8606Preliminary = iraRoles.map((who, i) => form8606For(who, i, 0));
   applyForm8606RowTaxable(form8606Preliminary, f => f.modifiedAgiRowTaxable);
 
+  // Schedule B line 3 (Form 8815): out of taxable interest, and added back below in the modified AGIs that name it.
+  const savingsBondExclusion = opts.form8815?.exclusion || 0;
+  nonSsaExtraSourcesTotal = r2(nonSsaExtraSourcesTotal - savingsBondExclusion);
+  net1099InterestTotal = r2(net1099InterestTotal - savingsBondExclusion);
+
   // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
   // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
   // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
-  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction));
+  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction) + savingsBondExclusion);
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
   let rentalPropertyResults: RentalPropertyResult[] | undefined;
@@ -2213,7 +2246,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     const adoptionBenefitsExcludedForForm8582 = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
     const modifiedAgiForForm8582 = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal - k1PassiveOriginalTotal - passiveFarmNetInIncome - passiveForm4797InIncome + allowableCapitalNet
       + alimonyReceived + unreportedTips - foreignEarnedExclusion - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction)
-      + adoptionBenefitsExcludedForForm8582 + rentalAmountsInModifiedAgi);
+      + adoptionBenefitsExcludedForForm8582 + savingsBondExclusion + rentalAmountsInModifiedAgi);
     if (activities.length) {
       form8582 = computeForm8582({ activities, modifiedAgi: modifiedAgiForForm8582, marriedFilingSeparately: effectiveStatus === 'married_separate', livedApartFromSpouseAllYear: !!state.household?.livedApartFromSpouseAllYear });
       rentalNotes.push(...form8582.notes);
@@ -2281,7 +2314,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ? 'joint'
     : (effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');
   const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
-  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: foreignEarnedExclusion, base: ssBase };
+  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: r2(foreignEarnedExclusion + savingsBondExclusion), base: ssBase };
 
   // Schedule 1 line 24c: "first figure your adjusted gross income, including the amount of your medals and prize money.
   // If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are
@@ -2307,7 +2340,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const ssForIraMagi = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIra, lumpSums: [] }).taxable : 0;
   // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
   const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
-  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded) * 100) / 100;
+  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded + savingsBondExclusion) * 100) / 100;
   const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
   const iraDeduction = iraCalc.deduction;
   // Form 8606, second pass: line 1 is the worksheet's nondeductible amount. A person files it with a Form 8606 panel
@@ -2412,7 +2445,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   incomeLines['9'] = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b'] + incomeLines['7'] + incomeLines['8']);
 
   // Schedule B Parts I and II (line 4 = Form 1040 line 2b, line 6 = line 3b).
-  const scheduleB = buildScheduleB(extraSources, interestIncome, dividendFromForm);
+  const scheduleB = buildScheduleB(extraSources, interestIncome, dividendFromForm, savingsBondExclusion);
 
   // 2. Total Gross Income
   const grossIncome = Math.round(Math.max(0, wageIncome + otherIncomeTotal) * 100) / 100;
@@ -4403,6 +4436,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     scheduleF: scheduleF.length > 0 ? scheduleF : undefined,
     form4797,
     form4684,
+    form8815: opts.form8815,
     casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
     form8582PartIX,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
@@ -4515,8 +4549,11 @@ export function calculateStateReturnsAndUnifiedSummary(
   // WP-M2: every income item split between the states lived in and the states it is sourced to (W-2 state lines, a
   // rental's property state, a business form's state, the user's assignment rows). Nonresident returns read their
   // state's part; credits for tax paid to other states read the income taxed by both.
+  // Interest excluded on Form 8815 is not in federal AGI, so the state modules must not subtract it again as interest on
+  // U.S. obligations (1099-INT box 3). Pennsylvania and New Jersey start from their own income and read the whole box.
+  const stateInput = withoutExcludedSavingsBondInterest(state, federal?.form8815?.exclusion || 0);
   const sPlan = federal ? sourcingPlan(state, residentState) : null;
-  const sItems = federal && sPlan ? allocateIncome(state, federal, sPlan) : [];
+  const sItems = federal && sPlan ? allocateIncome(stateInput, federal, sPlan) : [];
   const homeStates = sPlan ? sPlan.periods.map(p => p.state).filter((c, i, a) => a.indexOf(c) === i) : [residentState];
   if (!homeStates.includes(residentState)) homeStates.push(residentState);
   /** The home state whose residents' wages `code` does not tax (a reciprocal agreement on either state's list), if any. */
@@ -4527,7 +4564,7 @@ export function calculateStateReturnsAndUnifiedSummary(
       code,
       year: (state.year || year) as TaxYear,
       residency,
-      input: state,
+      input: code === 'PA' || code === 'NJ' ? state : stateInput,
       federal,
       documents: collectStateDocuments(state, code, residentState),
       panels: (state.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),

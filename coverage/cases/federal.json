@@ -31061,6 +31061,436 @@
         "itemizedCalc.scheduleALines.15": 5000,
         "itemizedCalc.totalItemized": 5000
       }
+    },
+    {
+      "id": "FED.2024.form_8815_pub970_tuition_less_than_proceeds",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024), Education Savings Bond Program, example: a couple cash a bond for 9,000 (3,000 interest) and pay 7,650 of tuition; MAGI 90,000 (wages of 87,000 entered). They exclude 2,550 and pay tax on 450.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 87000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 7650,
+            "bondProceeds": 9000,
+            "bondInterest": 3000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.7": 0.85,
+        "form8815.lines.9": 90000,
+        "form8815.lines.14": 2550,
+        "scheduleB.line2": 3000,
+        "scheduleB.line3": 2550,
+        "incomeLines.2b": 450,
+        "agiCalc.result": 87450
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_pub970_tuition_less_than_proceeds",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2025.pdf",
+      "sourceNote": "Pub. 970 (2025), Education Savings Bond Program, example: a couple cash a bond for 9,000 (3,000 interest) and pay 7,650 of tuition; MAGI 90,000 (wages of 87,000 entered). They exclude 2,550 and pay tax on 450.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 87000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 7650,
+            "bondProceeds": 9000,
+            "bondInterest": 3000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.7": 0.85,
+        "form8815.lines.9": 90000,
+        "form8815.lines.14": 2550,
+        "scheduleB.line2": 3000,
+        "scheduleB.line3": 2550,
+        "incomeLines.2b": 450,
+        "agiCalc.result": 87450
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_pub550_bond_and_tuition",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p550--2025.pdf",
+      "sourceNote": "Pub. 550 (2025), Education Savings Bond Program, example: a bond cashed for 6,148 with 1,148 of interest and 4,000 of tuition: 1,148 x (4,000 / 6,148) = 746.91; the example prints 746.90, cut off instead of rounded.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 1148
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 4000,
+            "bondProceeds": 6148,
+            "bondInterest": 1148
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.14": 746.91
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_scholarship_and_line_6_worksheet",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
+      "sourceNote": "Instructions, line 3 example (10,000 of expenses, a 2,000 scholarship paid to the son) with the Line 6 Worksheet: proceeds 16,000; paper EE bonds of 10,000 face (5,000) and I bonds of 5,000; 1,000 of interest reported earlier: line 6 = 16,000 - 10,000 - 1,000 = 5,000. Line 7 = 8,000 / 16,000; line 14 = 2,500.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 5000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 10000,
+            "nontaxableBenefits": 2000,
+            "bondProceeds": 16000,
+            "paperEEFaceValue": 10000,
+            "electronicEEAndIFaceValue": 5000,
+            "interestReportedInEarlierYears": 1000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.4": 8000,
+        "form8815.lines.6": 5000,
+        "form8815.lines.7": 0.5,
+        "form8815.lines.14": 2500,
+        "agiCalc.result": 52500
+      }
+    },
+    {
+      "id": "FED.2024.form_8815_phaseout_single",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2024.pdf",
+      "sourceNote": "Lines 9-14 (2024): wages 100,300 + 4,000 = 104,300; (104,300 - 96,800) / 15,000 = 0.5; 4,000 x 0.5 = 2,000.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100300
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.9": 104300,
+        "form8815.lines.10": 96800,
+        "form8815.lines.12": 0.5,
+        "form8815.lines.14": 2000,
+        "agiCalc.result": 102300
+      }
+    },
+    {
+      "id": "FED.2026.form_8815_phaseout_joint",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8815.pdf",
+      "sourceNote": "Lines 9-14 (2026 form): wages 154,150 + 6,000 = 160,150; (160,150 - 152,650) / 30,000 = 0.25; 6,000 x 0.75 = 4,500.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 154150
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 6000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.9": 160150,
+        "form8815.lines.10": 152650,
+        "form8815.lines.12": 0.25,
+        "form8815.lines.14": 4500,
+        "agiCalc.result": 155650
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_modified_agi_at_the_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
+      "sourceNote": "Line 9 note (2025): at 114,500 or more, single, there is no exclusion.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 110500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          }
+        }
+      },
+      "expect": {
+        "form8815.exclusion": 0,
+        "agiCalc.result": 114500
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_married_filing_separately",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
+      "sourceNote": "Who Can Take the Exclusion, item 3: any filing status except married filing separately.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 7650,
+            "bondProceeds": 9000,
+            "bondInterest": 3000
+          }
+        }
+      },
+      "expect": {
+        "form8815.exclusion": 0,
+        "agiCalc.result": 53000
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_social_security_worksheet_adds_it_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 Worksheet 1: with Form 8815 the interest before the exclusion (Schedule B line 2) counts. Benefits 20,000, wages 20,000, bond interest 4,000, all excluded: 10,000 + 24,000 = 34,000, less 25,000 = 9,000; taxable benefits 4,500. AGI = 20,000 + 0 + 4,500. Line 9 of Form 8815 = 28,500.",
+      "covers": [
+        "FED.f8815.form",
+        "FED.cross_cutting.ss_worksheet"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "amount": 20000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.9": 28500,
+        "form8815.lines.14": 4000,
+        "incomeLines.6b": 4500,
+        "agiCalc.result": 24500
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_form_8582_modified_agi_adds_it_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2025.pdf",
+      "sourceNote": "Form 8582 line 6 (2025 instructions): modified AGI is figured without the savings bond exclusion. Wages 106,000 + 4,000 interest = 110,000; allowance (150,000 - 110,000) / 2 = 20,000 of a 24,000 rental loss. Form 8815 line 9 = 110,000 - 20,000 = 90,000; all 4,000 is excluded; AGI = 86,000.",
+      "covers": [
+        "FED.f8815.form",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 106000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          },
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "rentsReceived": 10000,
+              "otherExpenses": 34000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.6": 110000,
+        "form8815.lines.9": 90000,
+        "form8815.lines.14": 4000,
+        "agiCalc.result": 86000
+      }
     }
   ]
 }

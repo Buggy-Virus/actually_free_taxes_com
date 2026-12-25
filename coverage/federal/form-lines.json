@@ -326,7 +326,7 @@
       "status": "implemented",
       "tier": "core",
       "engineAnchor": "const f = interestFromForm(s);",
-      "notes": "Sum of 1099-INT amounts less accrued interest paid, plus a direct interest field. Savings-bond education exclusion (Form 8815) is tracked with Schedule B in forms-universe.",
+      "notes": "Sum of 1099-INT amounts less accrued interest paid, plus a direct interest field, less the savings bond interest excluded on Form 8815 (Schedule B line 3).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sb.pdf",
@@ -536,7 +536,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const taxableSocialSecurity = socialSecurity.taxable;",
-      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet for what remains (Form 8815 WP-F8, pre-1994 lump sums WP-F9).",
+      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet for what remains (excluded adoption benefits WP-F8, pre-1994 lump sums WP-F9).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
