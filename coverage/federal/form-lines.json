@@ -1597,16 +1597,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "The net operating loss deduction is entered as one amount (Schedule 1 panel, line 8a) and subtracted on line 9. The amount itself is not figured: the carryforward and the limit to 80% of taxable income for losses arising after 2017 (Instructions for Form 172, not built; waits for an owner decision on Form 172).",
+      "gap": "Built (WP-F8, src/form172.ts): one row for each loss year gives the deduction, the 80% limit and the carryforward by year, with Form 6251 lines 2e and 2f, Form 8960 line 7, the Form 8615 Alternate Worksheet and qualified business income. An amount typed on line 8a of a return saved earlier is kept, with a note, until a loss row is entered. Open: refunds from carrying a farming loss back (Form 1045, Form 1040-X); splitting a joint loss between spouses who now file separately (typed amounts); the deduction on Form 1116; the loss carried forward for the AMT is not reported.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8a, \"Enter any deduction for an NOL from an earlier year ... (as a negative number). See the Instructions for Form 172\"."
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+        "finding": "Form 172 and instructions (Rev. December 2024, used for 2024 and 2025) and the draft instructions Rev. December 2026 (September 29, 2026; no 2026 form yet): losses from before 2018 in full plus the lesser of later losses or 80% of taxable income without the NOL and QBI deductions over the earlier ones; earliest loss first; Part II line 9 with the 20% change; Schedule 1 line 8a as a negative number. 20-year limit and AMT lines 2e and 2f: Instructions for Form 6251."
       },
-      "engineFile": "src/schedule1-other-lines.ts",
-      "engineAnchor": "const signed = item.line === '8a' ? -amount : amount;",
+      "engineFile": "src/form172.ts",
+      "engineAnchor": "const eightyPercentLimit = r2(excess * 0.8);",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2025.form_172_losses_before_and_after_2018"
     },
     {
       "id": "FED.sch1.8b",

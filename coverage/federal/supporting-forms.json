@@ -905,7 +905,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "not_modeled",
-      "gap": "No input for incentive stock option bargain element (Form 3921), private activity bond interest (1099-INT box 9 / 1099-DIV box 13), AMT depreciation, passive activity or NOL adjustments, or state refund subtraction. ISO exercisers, the main AMT population, are not covered.",
+      "gap": "No input for incentive stock option bargain element (Form 3921), private activity bond interest (1099-INT box 9 / 1099-DIV box 13), AMT depreciation, passive activity adjustments, or state refund subtraction. ISO exercisers, the main AMT population, are not covered. The net operating loss lines (2e and 2f) are figured since WP-F8 when losses are entered by year (FED.sch1.8a).",
       "verified": null
     },
     {
@@ -1249,6 +1249,25 @@
       "status": "not_modeled",
       "gap": "No at-risk computation for Schedule C, E or K-1 losses.",
       "verified": null
+    },
+    {
+      "id": "FED.f172.nol_of_year",
+      "category": "f172",
+      "title": "Form 172 Part I: this year's net operating loss, farming loss and carryforward",
+      "form": "f172",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "status": "partial",
+      "gap": "Figured from the finished return: lines 1 to 24, the farming loss (after the Form 461 threshold, which goes to farming first), the part used in a carryback (typed) and the excess business loss added to the carryforward. Open: Form 1045 and the amended returns of a carryback; farm income outside Schedule F (Form 4797 sales, farm partnerships) is not in the farming loss; the loss for the AMT and the section 1411 part are not figured for the filer to carry forward.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+        "finding": "Form 172 Part I lines 1 to 24, the lists of nonbusiness deductions and income, the farming loss and the NOL Carryover with an Excess Business Loss Worksheet (Rev. December 2024 and the December 2026 draft); Pub. 536 (2023) Worksheet 1 example."
+      },
+      "engineFile": "src/form172.ts",
+      "engineAnchor": "const line24 = r2(L['1'] + L['9'] + L['17'] + L['21'] + L['22'] + L['23']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_172_pub_536_worksheet_1_example"
     },
     {
       "id": "FED.f461.form",

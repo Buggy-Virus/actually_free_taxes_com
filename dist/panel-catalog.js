@@ -99,6 +99,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-172-net-operating-losses',
+        section: 'other-income',
+        title: 'Net Operating Losses',
+        officialTitle: 'Form 172 • Schedule 1 Line 8a',
+        shortExplanation: 'A business loss from an earlier year that was more than that year\'s income lowers this year\'s income. The app figures how much you can deduct and what is left for next year, and this year\'s own loss if you have one.',
+        ratingKey: '1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'form-8815-savings-bonds',
         section: 'other-income',
         title: 'Savings Bonds Used for Education',

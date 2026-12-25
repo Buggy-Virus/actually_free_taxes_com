@@ -664,6 +664,28 @@ export const FORM_461_FACT_FIELDS: DocListField[] = [
   { key: 'nonbusinessLossOnOtherLines', label: 'Losses there that are not from a business, as a positive number', kind: 'money' },
 ];
 
+/** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
+export const NET_OPERATING_LOSS_FIELDS: DocListField[] = [
+  { key: 'lossYear', label: 'Year of the loss', kind: 'number' },
+  { key: 'amount', label: 'What was left of it at the start of this year', kind: 'money', title: 'A positive number: last year\'s Form 172 or your own record. Include an excess business loss (Form 461) of that year.' },
+  { key: 'alternativeTaxAmount', label: 'What was left for the alternative minimum tax (blank: the same)', kind: 'money' },
+  { key: 'excessBusinessLossPart', label: 'Part that was an excess business loss (Form 461)', kind: 'money', title: 'It lowers the qualified business income deduction in the year it is deducted.' },
+  { key: 'netInvestmentIncomePercent', label: 'Percent of it that comes from investments (Form 8960)', kind: 'number' },
+  { key: 'incomeOfSpouseWithLoss', label: 'Only if you were not married to each other in the year of the loss: this year\'s taxable income of the spouse who had it', kind: 'money' },
+];
+
+/** Form 172 Part I (WP-F8): what the rest of the return does not show about this year's own loss. */
+export const FORM_172_FACT_FIELDS: DocListField[] = [
+  { key: 'businessCapitalGainsNotOnForm4797', label: 'Capital gains of a business that are not on Form 4797', kind: 'money' },
+  { key: 'businessCapitalLosses', label: 'Capital losses of a business (positive number)', kind: 'money' },
+  { key: 'businessPartOfItemizedDeductions', label: 'Itemized deductions tied to a business or job, such as state income tax on that income (not casualty losses)', kind: 'money' },
+  { key: 'otherNonbusinessIncome', label: 'Other income not from a business or job (besides interest, dividends, retirement, social security, alimony, gambling)', kind: 'money' },
+  { key: 'otherNonbusinessDeductions', label: 'Other deductions not from a business or job', kind: 'money' },
+  { key: 'section1202Exclusion', label: 'Gain on qualified small business stock left out of income (section 1202)', kind: 'money' },
+  { key: 'farmingLossCarriedBackAndUsed', label: 'Farming loss of this year used in the two earlier years', kind: 'money' },
+  { key: 'waivesFarmingLossCarryback', label: 'I give up the 2-year carryback of the farming loss', kind: 'check' },
+];
+
 /** Form 4684, one row per property (WP-F8); the 'usedIn' select is added by the panel. */
 export const CASUALTY_PROPERTY_FIELDS: DocListField[] = [
   { key: 'description', label: 'Property lost, damaged or stolen (a home with its land and trees is one property)', kind: 'text' },
@@ -1122,7 +1144,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
 export const OTHER_INCOME_LINE_FIELDS: DocListField[] = [
   { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
-    ['8a', '8a Net operating loss deduction from an earlier year (subtracted)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
+    ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
     ['8e', '8e Income from Form 8853 (lines 8, 12 and 26)'], ['8f', '8f Income from Form 8889 (lines 16 and 20)'],
     ['8g', '8g Alaska Permanent Fund dividends'], ['8h', '8h Jury duty pay'], ['8i', '8i Prizes and awards'],
     ['8j', '8j Activity not engaged in for profit (hobby) income'], ['8k', '8k Stock options not on line 1a or 1h'],

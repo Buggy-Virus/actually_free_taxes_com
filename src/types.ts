@@ -890,6 +890,36 @@ export interface Form461Facts {
   nonbusinessLossOnOtherLines?: number;
 }
 
+/** One net operating loss of an earlier year (WP-F8, Form 172). With any row, the amount typed on Schedule 1 line 8a is not used. */
+export interface NetOperatingLossRow {
+  id: number;
+  /** The year the loss comes from. */
+  lossYear?: number;
+  /** What is left of it at the start of this year, as a positive number. */
+  amount?: number;
+  /** What is left of the loss figured for the alternative minimum tax; blank uses `amount`. */
+  alternativeTaxAmount?: number;
+  /** Percent of the loss that comes from investment income and deductions (Form 8960, section 1411 NOL). */
+  netInvestmentIncomePercent?: number;
+  /** The part that was an excess business loss (Form 461) of a qualified business: it lowers this year's QBI. */
+  excessBusinessLossPart?: number;
+  /** Only when the spouses were not married to each other in every year of the loss: this year's income of the one who had it. */
+  incomeOfSpouseWithLoss?: number;
+}
+
+/** Form 172 Part I (WP-F8): what the return does not show about this year's own net operating loss. */
+export interface Form172Facts {
+  section1202Exclusion?: number;
+  businessCapitalGainsNotOnForm4797?: number;
+  businessCapitalLosses?: number;
+  /** Itemized deductions tied to a business or job, such as state income tax on wages; casualty losses are added by the app. */
+  businessPartOfItemizedDeductions?: number;
+  otherNonbusinessIncome?: number;
+  otherNonbusinessDeductions?: number;
+  farmingLossCarriedBackAndUsed?: number;
+  waivesFarmingLossCarryback?: boolean;
+}
+
 /** Form 8815 (WP-F8): U.S. savings bonds cashed in a year you paid higher education expenses. */
 export interface SavingsBondFacts {
   /** 'no': not issued after 1989 in your or your spouse's name when the owner was 24 or older. */
@@ -1322,6 +1352,8 @@ export interface OtherIncome {
   casualtyProperties?: CasualtyPropertyRow[];
   savingsBondFacts?: SavingsBondFacts;
   form461Facts?: Form461Facts;
+  netOperatingLosses?: NetOperatingLossRow[];
+  form172Facts?: Form172Facts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -2681,6 +2713,8 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
   dependentEarnedIncome?: number;
   /** Schedule A lines by number (1-18; 2025 numbering) and the worksheets behind them. WP-F6. */
   scheduleALines?: Record<string, number>;
+  /** The net qualified disaster loss that is part of the standard deduction taken. */
+  netQualifiedDisasterLossInStandardDeduction?: number;
   saltWorksheet?: import('./itemized.js').SaltWorksheet;
   homeMortgage?: import('./itemized.js').HomeMortgageInterestResult;
   charityWorksheet?: import('./itemized.js').CharityWorksheetResult;
@@ -3026,6 +3060,9 @@ export interface TaxCalculationSummary {
   form8815?: import('./form8815.js').Form8815Result;
   /** Form 461, when a business loss makes it required or an amount is typed on Schedule 1 line 8p (WP-F8). */
   form461?: import('./form461.js').Form461Result;
+  /** Schedule K-1 amounts marked as not from a trade or business. */
+  nonbusinessK1Amounts?: number[];
+  form172?: import('./form172.js').Form172Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

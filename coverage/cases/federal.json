@@ -32106,6 +32106,790 @@
         "form461.excessBusinessLoss": 0,
         "agiCalc.result": 200000
       }
+    },
+    {
+      "id": "FED.2025.form_172_eighty_percent_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Taxable income without the loss is 115,750 - 15,750 = 100,000, so a 2022 loss of 150,000 is limited to 80,000. Part II line 9 = 100,000 - 20% x 100,000 = 80,000, so 70,000 is carried to 2026.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 115750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 150000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -80000,
+        "agiCalc.result": 35750,
+        "taxableIncomeCalc.result": 20000,
+        "form172.carriedToYear.eightyPercentLimit": 80000,
+        "form172.carriedToYear.carriedForward": 70000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_losses_before_and_after_2018",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "The 2015 loss of 30,000 is deducted in full, first; the 2021 loss of 90,000 is limited to 80% x (100,000 - 30,000) = 56,000. Deduction 86,000. Line 9 for the 2021 loss: 70,000 - 14,000 = 56,000, so 34,000 is carried forward.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 115750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 2,
+              "lossYear": 2021,
+              "amount": 90000
+            },
+            {
+              "id": 1,
+              "lossYear": 2015,
+              "amount": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -86000,
+        "taxableIncomeCalc.result": 14000,
+        "form172.carriedToYear.losses.0.carriedForward": 0,
+        "form172.carriedToYear.losses.1.deducted": 56000,
+        "form172.carriedToYear.carriedForward": 34000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_loss_before_2018_over_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "A 2010 loss of 120,000 has no 80% limit: the whole loss is on line 8a and AGI is zero. Modified taxable income of 100,000 uses that much, so 20,000 is carried forward. A second loss, from 2022, gets no deduction.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 115750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 120000
+            },
+            {
+              "id": 2,
+              "lossYear": 2022,
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -120000,
+        "agiCalc.result": 0,
+        "taxableIncomeCalc.result": 0,
+        "form172.carriedToYear.losses.0.carriedForward": 20000,
+        "form172.carriedToYear.losses.1.carriedForward": 5000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_capital_loss_modification",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Modified taxable income has no deduction for the net capital loss: 118,750 - 3,000 - 15,750 = 100,000 becomes 103,000. The deduction is 80,000, but line 9 is 103,000 - 20,000 = 83,000, so 67,000 of the 150,000 is carried forward.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 118750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2020,
+              "amount": 150000
+            }
+          ],
+          "capitalGains": {
+            "shortTerm": -10000,
+            "longTerm": 0
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -80000,
+        "form172.carriedToYear.modifiedTaxableIncome": 103000,
+        "form172.carriedToYear.losses.0.absorbed": 83000,
+        "form172.carriedToYear.carriedForward": 67000
+      }
+    },
+    {
+      "id": "FED.2024.form_172_twenty_year_carryforward",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Losses from before 2018 are carried forward 20 years: a 2003 loss is no longer deductible in 2024. The 2004 loss of 50,000 is deducted for the last time: taxable income 40,000 uses 40,000 and the other 10,000 expires.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 54600
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2003,
+              "amount": 9000
+            },
+            {
+              "id": 2,
+              "lossYear": 2004,
+              "amount": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -50000,
+        "form172.carriedToYear.losses.0.lossYear": 2004,
+        "form172.carriedToYear.losses.0.absorbed": 40000,
+        "form172.carriedToYear.carriedForward": 0
+      }
+    },
+    {
+      "id": "FED.2025.form_172_amt_loss_limited_to_90_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i6251--2025.pdf",
+      "sourceNote": "Form 6251: line 1b 20,000, line 2a 15,750, line 2e adds back the 80,000 on Schedule 1 line 8a = 115,750. The loss for the AMT (150,000, the same as the regular loss) is limited to 90% = 104,175 on line 2f. Line 4 = 11,575.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 115750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 150000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form6251.2e": 80000,
+        "otherTaxesCalc.form6251.2f": -104175,
+        "otherTaxesCalc.form6251.4": 11575
+      }
+    },
+    {
+      "id": "FED.2025.form_172_different_amt_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i6251--2025.pdf",
+      "sourceNote": "A 2022 loss of 150,000 that is only 50,000 for the AMT: line 2f = -50,000 and line 4 = 115,750 - 50,000 = 65,750.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 115750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 150000,
+              "alternativeTaxAmount": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form6251.2f": -50000,
+        "otherTaxesCalc.form6251.4": 65750
+      }
+    },
+    {
+      "id": "FED.2025.form_172_section_1411_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+      "sourceNote": "Instructions for Form 8960 (2025), Calculation of Section 1411 NOL for NIIT, 2025 tax year: income of 600,000, the 110,000 left of the 2023 loss, 50% of it from investments: income 490,000 and -55,000 on line 7. Here 100,000 of the income is interest: 45,000 x 3.8% = 1,710.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 110000,
+              "netInvestmentIncomePercent": 50
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 490000,
+        "otherTaxesCalc.form8960.7": -55000,
+        "otherTaxesCalc.form8960.12": 45000,
+        "otherTaxesCalc.niit": 1710
+      }
+    },
+    {
+      "id": "FED.2025.form_172_senior_deduction_is_an_exemption",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.law.cornell.edu/uscode/text/26/151",
+      "sourceNote": "The deduction for seniors is in section 151(d)(5)(C), and modified taxable income has no deduction for exemptions. Age 66, wages 60,000: 60,000 - 17,750 - 6,000 = 36,250, 80% = 29,000. Modified: 42,250 - 7,250 = 35,000, so 65,000 of the 100,000 is carried forward.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1959-05-01",
+          "ssnValidForWork": true
+        },
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2021,
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -29000,
+        "form172.carriedToYear.modifiedTaxableIncome": 42250,
+        "form172.carriedToYear.carriedForward": 65000
+      }
+    },
+    {
+      "id": "FED.2026.form_172_excess_business_loss_in_qbi",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i172--dft.pdf",
+      "sourceNote": "Instructions for Form 8995-A: an excess business loss carried forward counts in QBI in the year it is deducted. Schedule C profit 100,000 less half the self-employment tax (92,350 x 15.3% / 2 = 7,064.775) = 92,935.225; less the 50,000 deducted = 42,935.225; 20% = 8,587.045, rounded to 8,587.05.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2025,
+              "amount": 50000,
+              "excessBusinessLossPart": 50000
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 100000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -50000,
+        "qbi.deduction": 8587.05
+      }
+    },
+    {
+      "id": "FED.2025.form_172_limited_to_spouse_with_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Change in Marital Status: on a joint return the deduction is limited to the income of the spouse who had the loss: 25,000 of 60,000. The other 35,000 is carried forward.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 131500
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 60000,
+              "incomeOfSpouseWithLoss": 25000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -25000,
+        "agiCalc.result": 106500,
+        "form172.carriedToYear.carriedForward": 35000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_rows_replace_typed_line_8a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "10,000 typed on Schedule 1 line 8a is ignored once a loss is entered by year: 5,000 from 2023.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 115750
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 5000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -5000,
+        "agiCalc.result": 110750
+      }
+    },
+    {
+      "id": "FED.2025.form_172_typed_line_8a_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "A return saved with 10,000 typed on Schedule 1 line 8a and no losses by year keeps the typed amount, with no 80% limit.",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -10000,
+        "agiCalc.result": 10000
+      }
+    },
+    {
+      "id": "FED.2024.form_172_pub_536_worksheet_1_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p536--2023.pdf",
+      "sourceNote": "Pub. 536 (2023), Worksheet 1 example: wages 1,225, interest 425, a 2,000 gain on business real estate, a 5,000 business loss, a 1,000 short-term loss on stock and the standard deduction give a net operating loss of 1,775. On the 2024 return the standard deduction is 14,600 instead of 13,850; it is a nonbusiness deduction, so the result is the same.",
+      "covers": [
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 1225
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 425
+            }
+          ],
+          "capitalGains": {
+            "shortTerm": -1000,
+            "longTerm": 0
+          },
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Records",
+              "otherReceipts": 67000,
+              "expenses": {
+                "supplies": 72000
+              }
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "usedIn": "business:1",
+              "dateAcquired": "2015-01-01",
+              "dateSold": "2024-05-01",
+              "grossSalesPrice": 12000,
+              "costOrOtherBasis": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form172.ofYear.lines.1": -16950,
+        "form172.ofYear.lines.4": 1000,
+        "form172.ofYear.lines.9": 14175,
+        "form172.ofYear.lines.12": 2000,
+        "form172.ofYear.lines.22": 1000,
+        "form172.ofYear.lines.24": -1775,
+        "form172.ofYear.netOperatingLoss": 1775
+      }
+    },
+    {
+      "id": "FED.2024.form_172_with_excess_business_loss",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "NOL Carryover with an Excess Business Loss Worksheet: a 500,000 Schedule C loss has a 195,000 excess (over 305,000). The net operating loss is 305,000 and the carryover is the two together, 500,000.",
+      "covers": [
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form172.ofYear.netOperatingLoss": 305000,
+        "form172.ofYear.excessBusinessLoss": 195000,
+        "form172.ofYear.carriedForward": 500000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_farming_loss_carried_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Farm loss 60,000 and wages 20,000: the net operating loss is 40,000, all of it a farming loss (the smaller of 60,000 and 40,000). 15,000 was used in the two earlier years, so 25,000 is carried to 2026.",
+      "covers": [
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "expenses": {
+                "feed": 60000
+              }
+            }
+          ],
+          "form172Facts": {
+            "farmingLossCarriedBackAndUsed": 15000
+          }
+        }
+      },
+      "expect": {
+        "form172.ofYear.netOperatingLoss": 40000,
+        "form172.ofYear.farmingLoss": 40000,
+        "form172.ofYear.carriedForward": 25000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_carryback_waived",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "The same farm, with the carryback given up: the whole 40,000 is carried forward and the part entered as used in earlier years is not counted.",
+      "covers": [
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "expenses": {
+                "feed": 60000
+              }
+            }
+          ],
+          "form172Facts": {
+            "farmingLossCarriedBackAndUsed": 15000,
+            "waivesFarmingLossCarryback": true
+          }
+        }
+      },
+      "expect": {
+        "form172.ofYear.carriedForward": 40000
+      }
+    },
+    {
+      "id": "FED.2024.form_172_itemized_business_part",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Business loss 50,000, wages 10,000, interest 2,000, itemized deductions 25,000 of which 1,000 is state income tax on the wages. Line 1 = -63,000, line 6 = 24,000, line 7 = 2,000, line 9 = 22,000: the loss is 41,000 = 50,000 + 1,000 - 10,000.",
+      "covers": [
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000,
+          "stateLocalTaxes": 0,
+          "realEstateTax": 5000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 50000
+              }
+            }
+          ],
+          "form172Facts": {
+            "businessPartOfItemizedDeductions": 1000
+          }
+        }
+      },
+      "expect": {
+        "form172.ofYear.lines.1": -63000,
+        "form172.ofYear.lines.6": 24000,
+        "form172.ofYear.lines.9": 22000,
+        "form172.ofYear.netOperatingLoss": 41000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_business_capital_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Business loss 20,000 and a business capital loss of 5,000 with no gains: 3,000 is on Form 1040. Lines 11 and 15 = 5,000, line 19 = 3,000, line 20 = 2,000, line 22 = 3,000: no capital loss counts, and the net operating loss is 20,000.",
+      "covers": [
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 20000
+              }
+            }
+          ],
+          "capitalGains": {
+            "shortTerm": -5000,
+            "longTerm": 0
+          },
+          "form172Facts": {
+            "businessCapitalLosses": 5000
+          }
+        }
+      },
+      "expect": {
+        "form172.ofYear.lines.1": -38750,
+        "form172.ofYear.lines.15": 5000,
+        "form172.ofYear.lines.20": 2000,
+        "form172.ofYear.lines.22": 3000,
+        "form172.ofYear.netOperatingLoss": 20000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_other_year_deduction_added_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Line 23: a deduction for a loss of another year is not part of this year's loss. A business loss of 20,000 leaves no taxable income for the 2015 loss of 8,000; it is on line 8a and added back, so this year's loss is 20,000 and all 8,000 is still carried forward.",
+      "covers": [
+        "FED.sch1.8a",
+        "FED.f172.nol_of_year"
+      ],
+      "input": {
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2015,
+              "amount": 8000
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 20000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -8000,
+        "form172.ofYear.lines.23": 8000,
+        "form172.ofYear.netOperatingLoss": 20000,
+        "form172.carriedToYear.carriedForward": 8000
+      }
     }
   ]
 }

@@ -38,6 +38,7 @@ import { computeForm8582, form8582PartIXUnallowedLosses } from './form8582.js';
 import { computeForm4562 } from './form4562.js';
 import { computeForm8815, hasSavingsBondFacts } from './form8815.js';
 import { computeForm461, hasForm461Facts } from './form461.js';
+import { adjustedGrossIncomeWithoutFloor, computeNetOperatingLossDeduction, computeNetOperatingLossOfYear, enteredNetOperatingLosses } from './form172.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts } from './schedule-f.js';
@@ -876,7 +877,52 @@ function withoutExcludedSavingsBondInterest(state, exclusion) {
     return { ...state, otherIncome: { ...state.otherIncome, sources } };
 }
 export function calculateTaxes(state) {
-    let opts = {};
+    const enteredLosses = enteredNetOperatingLosses(state.otherIncome?.netOperatingLosses);
+    const otherIncomeItems = state.otherIncome?.otherIncomeItems || [];
+    const typedDeduction = r2Cents(otherIncomeItems.filter(i => i.line === '8a').reduce((t, i) => t + Math.max(0, Number(i.amount) || 0), 0));
+    let result;
+    let carriedToYear;
+    if (enteredLosses.length === 0) {
+        result = figureReturn(state, {});
+        if (typedDeduction > 0)
+            (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(`Schedule 1 line 8a: the net operating loss deduction is the amount typed (${formatCurrencyExact(typedDeduction)}); the 80% limit and the carryforward are not figured.`);
+    }
+    else {
+        // Form 172 (src/form172.ts): the 80% limit is on taxable income without the deduction, so the return is figured once
+        // without it. Modified taxable income also leaves out a net capital loss, which can change items that depend on AGI.
+        const withLine8a = (amount) => ({
+            ...state,
+            otherIncome: { ...state.otherIncome, otherIncomeItems: [...otherIncomeItems.filter(i => i.line !== '8a'), ...(amount > 0 ? [{ id: -1, line: '8a', amount }] : [])] },
+        });
+        const taxableIncomeWithoutFloor = (r) => r2Cents(adjustedGrossIncomeWithoutFloor(r) - r.itemizedCalc.chosenDeduction - r.additionalDeductionsCalc.total);
+        const withoutDeduction = figureReturn(withLine8a(0), {});
+        const section1202Exclusion = Math.max(0, Number(state.otherIncome?.form172Facts?.section1202Exclusion) || 0);
+        const forModifiedIncome = (withoutDeduction.incomeLines?.['7'] || 0) < 0 || section1202Exclusion > 0
+            ? figureReturn(withLine8a(0), { withoutNetCapitalLossDeduction: { section1202Exclusion } }) : withoutDeduction;
+        carriedToYear = computeNetOperatingLossDeduction({
+            year: state.year, rows: enteredLosses,
+            taxableIncomeBeforeDeduction: taxableIncomeWithoutFloor(withoutDeduction),
+            modifiedTaxableIncome: r2Cents(taxableIncomeWithoutFloor(forModifiedIncome) + forModifiedIncome.additionalDeductionsCalc.seniorDeduction),
+        });
+        result = figureReturn(withLine8a(carriedToYear.deduction), { netOperatingLossDeduction: carriedToYear });
+        const notes = [`Schedule 1 line 8a: net operating loss deduction ${formatCurrencyExact(carriedToYear.deduction)} (Form 172).`, ...carriedToYear.notes];
+        if (typedDeduction > 0)
+            notes.push(`Schedule 1 line 8a: the amount typed (${formatCurrencyExact(typedDeduction)}) is ignored, because the losses are entered year by year.`);
+        (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(...notes);
+    }
+    const ofYear = computeNetOperatingLossOfYear({
+        result, facts: state.otherIncome?.form172Facts, filesSeparately: state.filingStatus === 'married_separate',
+        nonbusinessK1Amounts: result.nonbusinessK1Amounts || [],
+    });
+    if (carriedToYear || ofYear)
+        result.form172 = { carriedToYear, ofYear };
+    if (ofYear)
+        (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(...ofYear.notes);
+    return result;
+}
+/** The return with every rule that needs a finished figure, for one amount on Schedule 1 line 8a. */
+function figureReturn(state, startingOptions) {
+    let opts = startingOptions;
     let result = computeReturn(state, opts);
     // Schedule F line 34 of a farm without material participation is its income less the loss Form 8582 allows, and Form
     // 8582 needs the rest of the return. The first figuring allows no loss (Form 8582 line 6 leaves passive amounts and the
@@ -891,7 +937,7 @@ export function calculateTaxes(state) {
     if (result.form8582 && (farmHasPassiveLoss || Object.keys(passiveForm4797LossNotAllowed).length)) {
         const passiveFarmLossAllowed = {};
         passiveFarms.forEach(f => { passiveFarmLossAllowed[f.id] = r2Cents(f.passiveNetLoss + f.priorYearUnallowedPassiveLoss - (partIX[`farm:${f.id}`]?.schedule || 0)); });
-        opts = { passiveFarmLossAllowed, passiveForm4797LossNotAllowed };
+        opts = { ...opts, passiveFarmLossAllowed, passiveForm4797LossNotAllowed };
         result = computeReturn(state, opts);
     }
     // Form 8815 line 9 is the AGI without the exclusion and the student loan interest deduction, plus the other exclusions.
@@ -1064,7 +1110,8 @@ function computeReturn(state, opts) {
     const unrecaptured1250Gain = scheduleD.lines['19'];
     const netGainLoss = scheduleD.lines['16'];
     const maxLoss = effectiveStatus === 'married_separate' ? -1500 : -3000;
-    const allowableCapitalNet = netGainLoss < 0 ? Math.max(maxLoss, netGainLoss) : netGainLoss;
+    const allowableCapitalNet = opts.withoutNetCapitalLossDeduction ? Math.max(0, netGainLoss) + opts.withoutNetCapitalLossDeduction.section1202Exclusion
+        : netGainLoss < 0 ? Math.max(maxLoss, netGainLoss) : netGainLoss;
     // Schedule D line 21: a net loss is limited to $3,000 ($1,500 married filing separately).
     if (netGainLoss < 0)
         scheduleD.lines['21'] = allowableCapitalNet;
@@ -2804,7 +2851,8 @@ function computeReturn(state, opts) {
         status: isJointReturn ? 'joint' : (effectiveStatus === 'married_separate' ? 'mfs' : 'other'),
         businesses: qbiBusinesses,
         reitPtp: section199aDividendsTotal,
-        priorQbiLoss: Math.max(0, Number(state.otherIncome?.qbiLossCarryforward) || 0),
+        // Instructions for Form 8995-A: an excess business loss of an earlier year counts in QBI in the year it is deducted.
+        priorQbiLoss: r2(Math.max(0, Number(state.otherIncome?.qbiLossCarryforward) || 0) + (opts.netOperatingLossDeduction?.losses || []).reduce((t, loss) => t + loss.qualifiedBusinessLossDeducted, 0)),
         priorReitPtpLoss: Math.max(0, Number(state.otherIncome?.reitPtpLossCarryforward) || 0),
         taxableIncomeBeforeQbi,
         netCapitalGainPlusQd: qualifiedDividendsTotal + netLtcgEligible,
@@ -2847,6 +2895,7 @@ function computeReturn(state, opts) {
         standardDeductionRule,
         basicStandardDeduction,
         dependentEarnedIncome,
+        netQualifiedDisasterLossInStandardDeduction: chosenMethod === 'standard' && netQualifiedDisasterLoss > 0 && standardDeductionBase > 0 ? netQualifiedDisasterLoss : undefined,
         scheduleALines: {
             '1': medicalRaw, '2': agi, '3': r2(medicalThreshold), '4': r2(allowableMedical),
             '5a': scheduleALine5a, '5b': realEstateTax, '5c': scheduleALine5c, '5d': totalSaltPaid, '5e': allowableSalt, '6': 0, '7': allowableSalt,
@@ -2939,7 +2988,7 @@ function computeReturn(state, opts) {
         const childInput = {
             year: year, childFilingStatus: filingStatus, adjustedGrossIncome: agi, totalIncome: incomeLines['9'], earnedIncome,
             earlyWithdrawalPenalty,
-            alternateWorksheetAddBack: r2(Math.max(0, -(schedule1Lines['3'] || 0)) + Math.max(0, -(schedule1Lines['6'] || 0)) + foreignEarnedExclusion),
+            alternateWorksheetAddBack: r2(Math.max(0, -(schedule1Lines['3'] || 0)) + Math.max(0, -(schedule1Lines['6'] || 0)) + (opts.netOperatingLossDeduction?.deduction || 0) + foreignEarnedExclusion),
             itemizes: chosenMethod === 'itemized', deduction: chosenDeduction, taxableIncome,
             qualifiedDividends: qualifiedDividendsTotal,
             netCapitalGain: scheduleDLine15 > 0 && scheduleDLine16 > 0 ? Math.min(scheduleDLine15, scheduleDLine16) : 0,
@@ -3255,6 +3304,16 @@ function computeReturn(state, opts) {
     form6251['2b'] = -recoveries.scheduleLine1;
     form6251['2g'] = r2(privateActivityBondInterest);
     let amtLine4 = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2g'] + form6251['3']);
+    if (opts.netOperatingLossDeduction) {
+        // Line 1b can be negative. Line 2e adds back Schedule 1 line 8a; line 2f takes the loss figured for the AMT, at most
+        // 90% of lines 1 through 3 without it.
+        form6251['1b'] = r2(incomeLines['9'] - totalAdjustments - form6251['1a']);
+        form6251['2e'] = opts.netOperatingLossDeduction.deduction;
+        const withoutAlternativeTaxLoss = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2e'] + form6251['2g'] + form6251['3']);
+        const alternativeTaxLosses = opts.netOperatingLossDeduction.losses.reduce((t, loss) => t + loss.alternativeTaxAmount, 0);
+        form6251['2f'] = r2(-Math.min(alternativeTaxLosses, Math.max(0, withoutAlternativeTaxLoss) * 0.9)) || 0;
+        amtLine4 = r2(withoutAlternativeTaxLoss + form6251['2f']);
+    }
     const amtExemptionBase = rules.amt.exemption[effectiveStatus];
     const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
     // Line 4, married filing separately: above the point where the exemption is gone, add 25% (50% from 2026) of the
@@ -3843,7 +3902,11 @@ function computeReturn(state, opts) {
         || scheduleF.some(f => key === `farm:${f.id}` && !f.isPassive);
     form8960['5b'] = form4797 ? r2(-Object.keys({ ...form4797.activities, ...form4797.casualtyActivities }).filter(isActiveTradeOrBusiness).reduce((t, key) => t + form4797OrdinaryAndCapital(key).ordinary + form4797OrdinaryAndCapital(key).capital, 0)) : 0;
     form8960['5d'] = form8960['5b'] !== 0 ? r2(Math.max(form8960['5a'] + form8960['5b'], Math.min(0, allowableCapitalNet, form8960['5a']))) : form8960['5a'];
-    form8960['8'] = r2(form8960['1'] + form8960['2'] + form8960['4a'] + form8960['5d']);
+    // Line 7: the section 1411 part of the net operating losses deducted (Instructions for Form 8960, Section 1411 NOL).
+    const netInvestmentIncomeNol = r2((opts.netOperatingLossDeduction?.losses || []).reduce((t, loss) => t + loss.netInvestmentIncomeDeduction, 0));
+    if (netInvestmentIncomeNol > 0)
+        form8960['7'] = -netInvestmentIncomeNol;
+    form8960['8'] = r2(form8960['1'] + form8960['2'] + form8960['4a'] + form8960['5d'] + (form8960['7'] || 0));
     form8960['9a'] = itemizing ? r2(allowableInvestmentInterest) : 0;
     const taxesFor9b = itemizing ? (salesTaxElected ? Math.min(allowableSalt, r2(realEstateTax + scheduleALine5c)) : allowableSalt) : 0;
     const ratio9b = agi > 0 && form8960['8'] > 0 ? Math.min(1, Math.round((form8960['8'] / agi) * 100) / 100) : 0;
@@ -4306,6 +4369,7 @@ function computeReturn(state, opts) {
         form4684,
         form8815: opts.form8815,
         form461,
+        nonbusinessK1Amounts: k1NonbusinessAmounts(true),
         casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
         form8582PartIX,
         form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
