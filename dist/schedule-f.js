@@ -136,8 +136,6 @@ export function computeScheduleFs(farms, options) {
                 notes.push(`you did not materially participate: Form 8582 allows ${allowed.toFixed(2)} of the farm's losses this year; ${unallowed.toFixed(2)} is carried to next year.`);
         }
         L['34'] = netProfit;
-        if (netProfit < -250000)
-            notes.push('a loss this large may be limited by Form 461 (excess business losses), which is not figured.');
         return {
             id: farm.id, name, owner, lines: L, netProfit, isPassive,
             passiveNetIncome: isPassive ? Math.max(0, afterAtRisk) : 0, passiveNetLoss: isPassive ? Math.max(0, -afterAtRisk) : 0,

@@ -682,6 +682,8 @@ export interface IncomeSource {
   k1RentalRealEstateActiveParticipation?: boolean;
   /** Form 8582 column (c) for this K-1's passive activity: its unallowed loss from earlier years. */
   k1PriorYearUnallowedLoss?: number;
+  /** Schedule K-1: the income or loss is not from a trade or business (Form 461 lines 10 and 11). */
+  k1NotTradeOrBusiness?: boolean;
   foreignCountry?: string;
   // Schedule K-1 section 199A information (Form 1065 box 20 code Z / Form 1120-S box 17 code V). WP-F6.
   k1Qbi?: number; // qualified business income or (loss); empty: the K-1 amount, as before
@@ -805,6 +807,8 @@ export interface RentalPropertyRow {
   /** Gain (minus for a loss) on that disposition, reported on Form 4797 or Form 8949. Used only to see whether the
    * activity has an overall gain or loss; enter the sale itself where it is reported. */
   dispositionGain?: number;
+  /** This rental is not a trade or business (no continuity and regularity): Form 461 lines 10 and 11. */
+  notTradeOrBusiness?: boolean;
   /** Form 8582 column (c): this property's unallowed loss from earlier years (last year's Form 8582 Part VIII column (b)). */
   priorYearUnallowedLoss?: number;
   /** Pub. 527 Worksheet 5-1 line 4d: operating expenses carried from last year's worksheet. */
@@ -872,6 +876,122 @@ export interface BusinessPropertySale {
   costSharingPaymentsReceived?: string;
   /** Section 121 exclusion on a home used for business. */
   homeSaleExclusion?: number;
+}
+
+/** Form 461 (WP-F8): what the rest of the return does not show. The form itself is figured from the return. */
+export interface Form461Facts {
+  /** Line 8: other trade or business income, gain or loss (minus for a loss) reported on this return. */
+  otherBusinessIncomeOrLoss?: number;
+  /** Capital gains, less losses, of a trade or business not on Form 4797 (for example from a Schedule K-1). */
+  businessCapitalGainNotOnForm4797?: number;
+  /** Line 10: income on Schedule 1 lines 3 to 6 that is not from a trade or business. */
+  nonbusinessIncomeOnOtherLines?: number;
+  /** Line 11: losses on those lines that are not from a trade or business, as a positive number. */
+  nonbusinessLossOnOtherLines?: number;
+}
+
+/** One net operating loss of an earlier year (WP-F8, Form 172). With any row, the amount typed on Schedule 1 line 8a is not used. */
+export interface NetOperatingLossRow {
+  id: number;
+  /** The year the loss comes from. */
+  lossYear?: number;
+  /** What is left of it at the start of this year, as a positive number. */
+  amount?: number;
+  /** What is left of the loss figured for the alternative minimum tax; blank uses `amount`. */
+  alternativeTaxAmount?: number;
+  /** Percent of the loss that comes from investment income and deductions (Form 8960, section 1411 NOL). */
+  netInvestmentIncomePercent?: number;
+  /** The part that was an excess business loss (Form 461) of a qualified business: it lowers this year's QBI. */
+  excessBusinessLossPart?: number;
+  /** Only when the spouses were not married to each other in every year of the loss: this year's income of the one who had it. */
+  incomeOfSpouseWithLoss?: number;
+}
+
+/** Form 172 Part I (WP-F8): what the return does not show about this year's own net operating loss. */
+export interface Form172Facts {
+  section1202Exclusion?: number;
+  businessCapitalGainsNotOnForm4797?: number;
+  businessCapitalLosses?: number;
+  /** Itemized deductions tied to a business or job, such as state income tax on wages; casualty losses are added by the app. */
+  businessPartOfItemizedDeductions?: number;
+  otherNonbusinessIncome?: number;
+  otherNonbusinessDeductions?: number;
+  farmingLossCarriedBackAndUsed?: number;
+  waivesFarmingLossCarryback?: boolean;
+}
+
+/** One of the three years before this one, for Schedule J (WP-F8). */
+export interface ScheduleJBaseYear {
+  year: number;
+  /** That year's filing status. Missing: this year's. */
+  filingStatus?: FilingStatus;
+  /** Form 1040 line 15 of that year, or the line of an earlier Schedule J that the form names (it can be negative). */
+  taxableIncome?: number;
+  /** Form 1040 line 16 of that year (section 1 tax only), or the line of an earlier Schedule J. */
+  tax?: number;
+  qualifiedDividends?: number;
+  /** The smaller of Schedule D lines 15 and 16 when both are gains, or capital gain distributions without Schedule D. */
+  netCapitalGain?: number;
+  /** Schedule D lines 18 and 19. */
+  rate28Gain?: number;
+  unrecaptured1250Gain?: number;
+  /** Taxable Income Worksheet, when that year's taxable income was zero: line 1, a positive amount. */
+  amountBelowZero?: number;
+  /** Line 2: Schedule D line 21, the loss carried to the next year, and Schedule D line 16, all as positive amounts. */
+  capitalLossDeducted?: number;
+  capitalLossCarriedToNextYear?: number;
+  scheduleDLine16Loss?: number;
+  /** Line 3. */
+  netOperatingLoss?: number;
+}
+
+/** Schedule J, farm and fishing income averaging (WP-F8). */
+export interface ScheduleJFacts {
+  /** Line 2a. Entering it turns the form on. */
+  electedFarmIncome?: number;
+  /** Lines 2b and 2c. */
+  electedNetCapitalGain?: number;
+  electedUnrecaptured1250Gain?: number;
+  baseYears?: ScheduleJBaseYear[];
+}
+
+/** A health plan established under a business (WP-F8, Form 7206). */
+export interface SelfEmployedHealthPlan {
+  id: number;
+  /** 'business:1', 'farm:2', 'k1:3', 's_corporation', or empty for self-employment income not linked to a business. */
+  businessKey?: string;
+  /** Used for an S corporation and for income not linked to a business; otherwise the business has its owner. */
+  owner?: PersonRole;
+  /** Paid in the year, without long-term care insurance. For a Marketplace plan, the whole premium; blank takes the Forms 1095-A. */
+  premiums?: number;
+  /** The part of `premiums` for months in which you could join a plan an employer helps pay for. */
+  premiumsForMonthsWithEmployerPlan?: number;
+  /** Bought through the Marketplace, with a Form 1095-A on this return (Pub. 974 specified premiums). */
+  isMarketplacePlan?: boolean;
+  /** Months (1-12) with self-employment income, for a Marketplace plan; blank is the whole year. */
+  firstMonthSelfEmployed?: number;
+  lastMonthSelfEmployed?: number;
+  /** Line 11: Medicare wages (W-2 box 5) from the S corporation. */
+  sCorporationMedicareWages?: number;
+  /** Line 4: earned income of the business besides its net profit. */
+  otherEarnedIncome?: number;
+  /** Line 9, when the owner's plan contributions are not shared by profit. */
+  retirementPlanDeduction?: number;
+  /** Line 12: Form 2555 line 45 amount from this business. */
+  foreignEarnedIncomeExcluded?: number;
+}
+
+/** One person covered by qualified long-term care insurance (Form 7206 line 2). */
+export interface LongTermCareInsuredPerson {
+  id: number;
+  person?: 'taxpayer' | 'spouse' | 'other';
+  name?: string;
+  /** Blank for you and your spouse: from the date of birth. */
+  ageAtYearEnd?: number;
+  /** Without months in which the person could join a long-term care plan an employer helps pay for. */
+  premiumsPaid?: number;
+  /** The plan row whose business this insurance is established under; blank: the first one. */
+  planId?: number;
 }
 
 /** Form 8815 (WP-F8): U.S. savings bonds cashed in a year you paid higher education expenses. */
@@ -1305,6 +1425,10 @@ export interface OtherIncome {
   /** Form 4684 (WP-F8): when any row is personal-use property, the typed casualty loss and disaster loss are not used. */
   casualtyProperties?: CasualtyPropertyRow[];
   savingsBondFacts?: SavingsBondFacts;
+  form461Facts?: Form461Facts;
+  scheduleJFacts?: ScheduleJFacts;
+  netOperatingLosses?: NetOperatingLossRow[];
+  form172Facts?: Form172Facts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -1567,6 +1691,12 @@ export interface Form8615Facts {
   /** The parent's Schedule D lines 18 and 19. */
   parentRate28Gain?: number;
   parentUnrecaptured1250Gain?: number;
+  /** Line 9 when the parent used Schedule J: its lines 2a, 2b and 2c, the total of lines 8, 12 and 16, and line 22. */
+  parentScheduleJElectedFarmIncome?: number;
+  parentScheduleJElectedNetCapitalGain?: number;
+  parentScheduleJElectedUnrecaptured1250Gain?: number;
+  parentScheduleJBaseYearTaxes?: number;
+  parentScheduleJLine22?: number;
   /** Line 7: the total of line 5 of the other children's Forms 8615 that use this parent, and what those include. */
   otherChildrenNetUnearnedIncome?: number;
   otherChildrenQualifiedDividends?: number;
@@ -1829,6 +1959,11 @@ export interface Adjustments {
    * corporation under which the plan is established. Empty: the owner's net profit is used.
    */
   seHealthInsuranceSCorpMedicareWages?: number;
+  /** Form 7206 (WP-F8). With any row, the four worksheet fields above are not used. */
+  selfEmployedHealthPlans?: SelfEmployedHealthPlan[];
+  longTermCareInsured?: LongTermCareInsuredPerson[];
+  /** Pub. 974: how the deduction and the premium tax credit are figured together. */
+  healthDeductionWithPremiumTaxCreditMethod?: 'iterative' | 'simplified';
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
   /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
@@ -2664,6 +2799,8 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
   dependentEarnedIncome?: number;
   /** Schedule A lines by number (1-18; 2025 numbering) and the worksheets behind them. WP-F6. */
   scheduleALines?: Record<string, number>;
+  /** The net qualified disaster loss that is part of the standard deduction taken. */
+  netQualifiedDisasterLossInStandardDeduction?: number;
   saltWorksheet?: import('./itemized.js').SaltWorksheet;
   homeMortgage?: import('./itemized.js').HomeMortgageInterestResult;
   charityWorksheet?: import('./itemized.js').CharityWorksheetResult;
@@ -2993,6 +3130,8 @@ export interface TaxCalculationSummary {
   form8814?: import('./form8814.js').Form8814Result;
   /** Form 8615 when the child's return has the parent's facts (WP-F8). */
   form8615?: import('./form8615.js').Form8615Result;
+  /** Schedule J (WP-F8), when the facts are complete; `used` is false when averaging does not lower the tax. */
+  scheduleJ?: import('./schedule-j.js').ScheduleJResult & { used: boolean; taxWithoutAveraging: number };
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
@@ -3007,6 +3146,14 @@ export interface TaxCalculationSummary {
   form4684?: import('./form4684.js').Form4684Result;
   casualtyNotes?: string[];
   form8815?: import('./form8815.js').Form8815Result;
+  /** Form 461, when a business loss makes it required or an amount is typed on Schedule 1 line 8p (WP-F8). */
+  form461?: import('./form461.js').Form461Result;
+  /** Schedule K-1 amounts marked as not from a trade or business. */
+  nonbusinessK1Amounts?: number[];
+  form7206?: import('./form7206.js').Form7206Result;
+  /** Pub. 974 Worksheets W and X, when a Marketplace plan is under a business. */
+  marketplaceDeductionLimits?: import('./form7206.js').MarketplaceDeductionLimits;
+  form172?: import('./form172.js').Form172Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

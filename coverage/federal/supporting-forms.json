@@ -905,7 +905,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "not_modeled",
-      "gap": "No input for incentive stock option bargain element (Form 3921), private activity bond interest (1099-INT box 9 / 1099-DIV box 13), AMT depreciation, passive activity or NOL adjustments, or state refund subtraction. ISO exercisers, the main AMT population, are not covered.",
+      "gap": "No input for incentive stock option bargain element (Form 3921), private activity bond interest (1099-INT box 9 / 1099-DIV box 13), AMT depreciation, passive activity adjustments, or state refund subtraction. ISO exercisers, the main AMT population, are not covered. The net operating loss lines (2e and 2f) are figured since WP-F8 when losses are entered by year (FED.sch1.8a).",
       "verified": null
     },
     {
@@ -978,7 +978,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-f-form-1040",
       "status": "partial",
       "engineAnchor": "export function computeScheduleFs(",
-      "gap": "Built (WP-F8, src/schedule-f.ts), one row for each farm, by the cash method: Part I with purchased and raised items, cooperative distributions, program payments, CCC loans (election or forfeiture), crop insurance with the deferral to next year, custom hire and other income; every Part II line with the mileage rate of each year, line 14 from Form 4562, the 25% limit and carryover of conservation expenses, the 50% limit on prepaid farm supplies and capitalized preproductive expenses; a net loss allowed in full, up to the typed Form 6198 amount when some investment is not at risk, or through Form 8582 for a passive farm. Line 34 feeds Schedule 1 line 6, Schedule SE line 1a, QBI and Form 8995-A; line 9 the farm optional method. A saved return with one typed farm amount is figured as before, with a note. Open: the accrual method (Part III); Form 4835 (farm rental without material participation); Schedule J; Forms 6198 and 461 (the excess business loss limit); a net operating loss and its 2-year farm carryback; the Form 2210 rule for farmers and fishermen (Form 2210-F); the livestock weather deferral and the crop insurance deferral conditions are the user's answer; city and county net profits taxes do not read a farm.",
+      "gap": "Built (WP-F8, src/schedule-f.ts), one row for each farm, by the cash method: Part I with purchased and raised items, cooperative distributions, program payments, CCC loans (election or forfeiture), crop insurance with the deferral to next year, custom hire and other income; every Part II line with the mileage rate of each year, line 14 from Form 4562, the 25% limit and carryover of conservation expenses, the 50% limit on prepaid farm supplies and capitalized preproductive expenses; a net loss allowed in full, up to the typed Form 6198 amount when some investment is not at risk, or through Form 8582 for a passive farm. Line 34 feeds Schedule 1 line 6, Schedule SE line 1a, QBI and Form 8995-A; line 9 the farm optional method. A saved return with one typed farm amount is figured as before, with a note. Open: the accrual method (Part III); Form 4835 (farm rental without material participation); Form 6198; a net operating loss and its 2-year farm carryback; the Form 2210 rule for farmers and fishermen (Form 2210-F); the livestock weather deferral and the crop insurance deferral conditions are the user's answer; city and county net profits taxes do not read a farm.",
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
@@ -1014,9 +1014,17 @@
       "form": "schJ",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-j-form-1040",
-      "status": "not_modeled",
-      "gap": "No elected farm income or prior-three-year taxable income inputs; the tax is never recomputed with base-year brackets.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/schedule-j.ts) for 2024-2026: lines 1 to 23 with the elected capital gain, the three base years as inputs (taxable income, tax, filing status, dividends and gains, or the lines of an earlier Schedule J), the Taxable Income Worksheets, the Tax Rate Schedules of 2021 to 2025, Form 8615 lines 9, 15 and 17, and Form 6251 line 10 without averaging. Used only when it lowers the tax. Open: a base year or this year with Form 2555 (Foreign Earned Income Tax Worksheet) or Form 4952 line 4g; the elected farm income is typed, and only compared with the farms on the return; the best amount to elect is not searched for.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sj.pdf",
+        "finding": "Schedule J and instructions 2024 and 2025 (irs-prior/f1040sj, i1040sj) and 2026 (irs-pdf/f1040sj.pdf, i1040sj.pdf): lines 1 to 23, base-year Tax Rate Schedules and capital gain worksheets, Taxable Income Worksheets. Every coded bracket start, base amount and gain amount of 2021 to 2025 matches the printed schedules except one misprint: the 2025 instructions print $32,528 for 2023 joint income over $190,750, where the 2024 and 2026 instructions print $32,580. Schedule D Tax Worksheet of the 2021, 2022 and 2023 Schedule D instructions: same lines, other amounts."
+      },
+      "engineFile": "src/schedule-j.ts",
+      "engineAnchor": "L['23'] = r2(Math.max(0, L['18'] - L['22']));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.schedule_j_taxable_income_worksheets"
     },
     {
       "id": "FED.schR.credit",
@@ -1065,7 +1073,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
       "status": "partial",
       "engineAnchor": "export function computeForm8962(input: Form8962Input): Form8962Result | null {",
-      "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); the self-employed health insurance deduction figured together with the credit (Pub. 974 iterative or Rev. Proc. 2014-41 simplified method; the deduction is taken as entered and a note says so); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup).",
+      "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup). The self-employed health insurance deduction is figured together with the credit (Pub. 974) when the plan is entered for Form 7206; with only a typed premium it is taken as entered and a note says so.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
@@ -1251,15 +1259,42 @@
       "verified": null
     },
     {
+      "id": "FED.f172.nol_of_year",
+      "category": "f172",
+      "title": "Form 172 Part I: this year's net operating loss, farming loss and carryforward",
+      "form": "f172",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "status": "partial",
+      "gap": "Figured from the finished return: lines 1 to 24, the farming loss (after the Form 461 threshold, which goes to farming first), the part used in a carryback (typed) and the excess business loss added to the carryforward. Open: Form 1045 and the amended returns of a carryback; farm income outside Schedule F (Form 4797 sales, farm partnerships) is not in the farming loss; the loss for the AMT and the section 1411 part are not figured for the filer to carry forward.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+        "finding": "Form 172 Part I lines 1 to 24, the lists of nonbusiness deductions and income, the farming loss and the NOL Carryover with an Excess Business Loss Worksheet (Rev. December 2024 and the December 2026 draft); Pub. 536 (2023) Worksheet 1 example."
+      },
+      "engineFile": "src/form172.ts",
+      "engineAnchor": "const line24 = r2(L['1'] + L['9'] + L['17'] + L['21'] + L['22'] + L['23']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_172_pub_536_worksheet_1_example"
+    },
+    {
       "id": "FED.f461.form",
       "category": "f461",
-      "title": "Form 461 excess business loss limitation ($305,000/$610,000 2024; $313,000/$626,000 2025)",
+      "title": "Form 461 excess business loss limitation ($305,000/$610,000 2024; $313,000/$626,000 2025; $256,000/$512,000 2026)",
       "form": "f461",
       "tier": "situational",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-461",
-      "status": "not_modeled",
-      "gap": "Not computed. Business losses cannot currently be produced (Schedule C floors at zero), so the rule never triggers, but K-1 losses typed as negative amounts are not limited.",
-      "verified": null
+      "authority": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+        "finding": "Form 461 and instructions for 2024, 2025 and 2026 (final, September 28, 2026): line 15 thresholds 305,000 / 313,000 / 256,000 and twice that on a joint return; capital losses left out and business gains limited to the lesser of business and total capital gain net income; employee services left out; at-risk and passive limits first; line 16 to Schedule 1 line 8p and a net operating loss carryover to next year. P.L. 119-21 made the limit permanent."
+      },
+      "engineFile": "src/form461.ts",
+      "engineAnchor": "const excessBusinessLoss = Math.max(0, -L['16']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form_461_instructions_example",
+      "notes": "Figured from the return after Forms 6198 (typed), 4797 and 8582, whether or not anything is typed. Rentals and K-1s count as a trade or business unless marked otherwise. Which part of the self-employment tax, retirement and health insurance deductions is a business deduction is not asked by the form, so they are not on it (owner_actions B37). The part of the loss not allowed leaves qualified business income."
     },
     {
       "id": "FED.f4684.casualty",
@@ -1300,7 +1335,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8615",
       "status": "partial",
-      "gap": "Built (WP-F8, src/form8615.ts) for 2024-2026 on the child's return, figured when the parent's taxable income is entered (Form 8615 panel): Who Must File (not a joint return, a parent alive, and the age test from the date of birth with the January 1 rule, the full-time student and support answers), line 1 by AGI, the Child's Unearned Income Worksheet or the Alternate Worksheet (net self-employment loss and the foreign earned income exclusion added back), line 2 for itemizers, Line 5 Worksheets #1-#3, the parent's and the other children's qualified dividends, net capital gain, 28% rate gain and unrecaptured section 1250 gain on line 8, lines 9, 15 and 17 by the Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet or Schedule D Tax Worksheet, lines 12a-13 and line 18 to Form 1040 line 16. Without the parent's facts the tax stays at the child's rate with a note when line 1 is over the threshold. Open: Schedule J for line 9 or 15, the Foreign Earned Income Tax Worksheet steps (line 8 and line 14 capital gain excess, line 4 from that worksheet), Form 4952 line 4g / 4e on the line 9 Schedule D Tax Worksheet, a qualified disability trust's distributions as earned income, an NOL deduction on the Alternate Worksheet (no input), and Form 6251 for a child who files Form 8615 (the exemption limited to earned income plus the year's amount). The parent's return is typed, not linked.",
+      "gap": "Built (WP-F8, src/form8615.ts) for 2024-2026 on the child's return, figured when the parent's taxable income is entered (Form 8615 panel): Who Must File (not a joint return, a parent alive, and the age test from the date of birth with the January 1 rule, the full-time student and support answers), line 1 by AGI, the Child's Unearned Income Worksheet or the Alternate Worksheet (net self-employment loss and the foreign earned income exclusion added back), line 2 for itemizers, Line 5 Worksheets #1-#3, the parent's and the other children's qualified dividends, net capital gain, 28% rate gain and unrecaptured section 1250 gain on line 8, lines 9, 15 and 17 by the Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet or Schedule D Tax Worksheet, lines 12a-13 and line 18 to Form 1040 line 16. Without the parent's facts the tax stays at the child's rate with a note when line 1 is over the threshold. Schedule J is used for lines 9, 15 and 17 (FED.schJ.form). Open: the Foreign Earned Income Tax Worksheet steps (line 8 and line 14 capital gain excess, line 4 from that worksheet), Form 4952 line 4g / 4e on the line 9 Schedule D Tax Worksheet, a qualified disability trust's distributions as earned income, an NOL deduction on the Alternate Worksheet (no input), and Form 6251 for a child who files Form 8615 (the exemption limited to earned income plus the year's amount). The parent's return is typed, not linked.",
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
@@ -1684,15 +1719,16 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-7206",
       "status": "partial",
-      "engineAnchor": "const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));",
-      "gap": "The Form 1040 instructions' Self-Employed Health Insurance Deduction Worksheet is used for every return (premiums limited to the owner's net profit less Schedule 1 lines 15 and 16, or S corporation Medicare wages; see FED.sch1.17). Form 7206 itself is not built: more than one self-employment source, qualified long-term care premium age limits, Form 2555, and the premium tax credit interaction (Pub. 974).",
+      "engineAnchor": "L['14'] = r2(Math.min(L['3'], L['13']));",
+      "gap": "Built (WP-F8, src/form7206.ts): one form for each business with a plan, more than one self-employment source, S corporation wages, long-term care premiums with the age limit for each person, months with an employer plan left out by amount, Form 2555 income typed, the optional methods of Schedule SE, and the Pub. 974 calculation with the premium tax credit. Open: Pub. 974 for 2026 is not out, so its 2025 method is used with no repayment limit; Worksheet X Part II (income of dependents who must file) uses the household income already on Form 8962; Form 8962 Part V (year of marriage) is not built; one range of self-employment months covers all Marketplace plans on the return.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions (2025), Schedule 1 line 17 Exceptions: use Form 7206 instead of the worksheet with more than one source of self-employment income, Form 2555, or long-term care premiums; Pub. 974 with the premium tax credit."
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+        "finding": "Form 7206 and instructions 2024 and 2025, the final 2026 form (irs-pdf/f7206.pdf, April 15, 2026) and the draft 2026 instructions (May 26, 2026): lines 1 to 14 are the same in all three years; the long-term care limits by age change each year. Pub. 974 (2024) and (2025): Worksheets W and X, the iterative and simplified methods. No 2026 Pub. 974 exists yet."
       },
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_17_limited_to_net_profit"
+      "testAnchor": "FED.2025.form_7206_with_pub_974_simplified_example",
+      "engineFile": "src/form7206.ts"
     },
     {
       "id": "FED.f8379.form",
@@ -2366,7 +2402,7 @@
         "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
         "finding": "Form 8615 and its instructions for 2024 (irs-prior/i8615--2024.pdf: $2,600 and $1,300) and 2025 (irs-pdf/i8615.pdf: $2,700 and $1,350), the 2026 draft form (created 5/7/26) and draft instructions ($2,700 and $1,350): Who Must File and the January 1 birthday chart, line 1 (AGI, the Child's Unearned Income Worksheet, the Alternate Worksheet), line 2 for itemizers, Line 5 Worksheets #1-#3, line 8 net capital gain and qualified dividends, lines 9, 15 and 17 by the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax Worksheet (Worksheets 1 and 2 for its line 11), lines 12a-13 and 18. Examples run as cases: Amanda Black, Roger/Eleanor (line 2), Persimmon (lines 7 and 12b). Pub. 929 was last issued for 2021."
       },
-      "engineAnchor": "const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;",
+      "engineAnchor": "const taxWithoutAveraging = form8615?.applies ? form8615.tax : r2(line16.tax);",
       "testAnchor": "FED.2025.form8615_persimmon_other_children_line12b",
       "testFile": "coverage/cases/federal.json"
     },

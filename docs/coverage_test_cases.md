@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 763 | 0 | 196 | 42 | 525 | 234 | 6 |
-| States + DC | 2498 | 22 | 181 | 402 | 1893 | 278 | 16 |
+| Federal | 819 | 0 | 202 | 42 | 575 | 236 | 6 |
+| States + DC | 2500 | 22 | 181 | 402 | 1895 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3419 | 22 | 396 | 449 | 2552 | 521 | 22 |
+| All | 3477 | 22 | 402 | 449 | 2604 | 523 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 999 | 6 | 124 | 196 | 673 |
-| 2025 | 1765 | 8 | 224 | 208 | 1325 |
-| 2026 | 655 | 8 | 48 | 45 | 554 |
+| 2024 | 1010 | 6 | 126 | 196 | 682 |
+| 2025 | 1802 | 8 | 227 | 208 | 1359 |
+| 2026 | 665 | 8 | 49 | 45 | 563 |
 
 ## By jurisdiction
 
@@ -27,12 +27,12 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 763 | 0 | 196 | 42 | 525 | 234 | 6 |
+| Federal | 819 | 0 | 202 | 42 | 575 | 236 | 6 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
 | Arkansas (AR) | 67 | 0 | 6 | 18 | 43 | 2 | 0 |
-| California (CA) | 79 | 0 | 3 | 24 | 52 | 5 | 1 |
+| California (CA) | 80 | 0 | 3 | 24 | 53 | 5 | 1 |
 | Colorado (CO) | 66 | 0 | 0 | 10 | 56 | 6 | 0 |
 | Connecticut (CT) | 88 | 0 | 19 | 20 | 49 | 9 | 0 |
 | Delaware (DE) | 44 | 0 | 7 | 4 | 33 | 9 | 0 |
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 35 | 0 | 0 | 0 | 35 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 62 | 0 | 3 | 10 | 49 | 10 | 0 |
+| New Jersey (NJ) | 63 | 0 | 3 | 10 | 50 | 10 | 0 |
 | New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
 | New York (NY) | 73 | 0 | 2 | 18 | 53 | 10 | 1 |
 | North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |

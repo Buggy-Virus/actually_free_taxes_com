@@ -133,6 +133,7 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'foreignIncomeCategory', label: 'Form 1116 category of that income', kind: 'select', options: [['passive', 'Passive (interest, dividends, rents, royalties)'], ['general', 'General (business income)']] },
         { field: 'foreignCountry', label: 'Foreign country', kind: 'text' },
         { field: 'k1RentalRealEstateActiveParticipation', label: 'Passive: rental real estate in which you actively participated (Form 8582 Part IV)', kind: 'check' },
+        { field: 'k1NotTradeOrBusiness', label: 'Not from a trade or business (Form 461)', kind: 'check' },
         { field: 'k1PriorYearUnallowedLoss', label: 'Passive: unallowed loss from earlier years (last year\'s Form 8582)', kind: 'money' },
     ],
     'SSA-1099': [
@@ -570,6 +571,7 @@ export const RENTAL_PROPERTY_FIELDS = [
     { key: 'utilities', label: 'Line 17: utilities', kind: 'money' },
     { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money' },
     { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money' },
+    { key: 'notTradeOrBusiness', label: 'This rental is not a business (you do not run it regularly and continuously; Form 461)', kind: 'check' },
     { key: 'didNotActivelyParticipate', label: 'You did not actively participate (less than 10% owned, or a limited partner)', kind: 'check' },
     { key: 'realEstateProfessional', label: 'You or your spouse qualify as a real estate professional this year', kind: 'check', title: 'More than half of your personal services, and more than 750 hours, in real property trades or businesses in which you materially participated (IRC 469(c)(7)).' },
     { key: 'materiallyParticipates', label: 'You materially participate in this rental', kind: 'check' },
@@ -624,6 +626,75 @@ export const SAVINGS_BOND_FIELDS = [
     { key: 'paperEEFaceValue', label: 'If you don\'t know the interest: face value of paper series EE bonds', kind: 'money' },
     { key: 'electronicEEAndIFaceValue', label: 'and of electronic series EE bonds and all series I bonds', kind: 'money' },
     { key: 'interestReportedInEarlierYears', label: 'and the interest you reported in earlier years', kind: 'money' },
+];
+/** Form 461, what the rest of the return does not show (WP-F8). */
+export const FORM_461_FACT_FIELDS = [
+    { key: 'otherBusinessIncomeOrLoss', label: 'Other business income or loss on this return, not on Schedule C, E or F or Form 4797 (minus for a loss)', kind: 'money' },
+    { key: 'businessCapitalGainNotOnForm4797', label: 'Capital gains, less losses, of a business that are not on Form 4797 (for example from a K-1)', kind: 'money' },
+    { key: 'nonbusinessIncomeOnOtherLines', label: 'Income on Schedule C, E or F that is not from a business (for example royalties from an investment)', kind: 'money' },
+    { key: 'nonbusinessLossOnOtherLines', label: 'Losses there that are not from a business, as a positive number', kind: 'money' },
+];
+/** Schedule J (WP-F8), lines 2a to 2c. */
+export const SCHEDULE_J_FACT_FIELDS = [
+    { key: 'electedFarmIncome', label: 'Line 2a: farm or fishing income you choose to average (up to your taxable income from it)', kind: 'money', title: 'Income less expenses of the farm or fishing business, its part of the self-employment tax deduction, and gains on its equipment and animals. Leave out gains on land.' },
+    { key: 'electedNetCapitalGain', label: 'Line 2b: net long-term capital gain included in it', kind: 'money' },
+    { key: 'electedUnrecaptured1250Gain', label: 'Line 2c: unrecaptured section 1250 gain included in it', kind: 'money' },
+];
+/** Schedule J, one base year; `incomeLabel` and `taxLabel` name the lines to copy (scheduleJBaseYearSources). */
+export function scheduleJBaseYearFields(incomeLabel, taxLabel) {
+    return [
+        { key: 'filingStatus', label: 'Filing status that year', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+        { key: 'taxableIncome', label: incomeLabel, kind: 'signed' },
+        { key: 'tax', label: taxLabel, kind: 'money', title: 'Leave out tax from Forms 8814 and 4972 and from recapture of an education credit.' },
+        { key: 'qualifiedDividends', label: 'Qualified dividends (line 3a)', kind: 'money' },
+        { key: 'netCapitalGain', label: 'Net capital gain (smaller of Schedule D lines 15 and 16, if both are gains)', kind: 'money' },
+        { key: 'rate28Gain', label: 'Schedule D line 18 (28% rate gain)', kind: 'money' },
+        { key: 'unrecaptured1250Gain', label: 'Schedule D line 19 (unrecaptured section 1250 gain)', kind: 'money' },
+        { key: 'amountBelowZero', label: 'If taxable income was zero: how far below zero it would have been', kind: 'money', title: 'If that year had its own net operating loss, leave out losses carried to it from other years.' },
+        { key: 'capitalLossDeducted', label: 'If zero: capital loss deducted (Schedule D line 21)', kind: 'money' },
+        { key: 'capitalLossCarriedToNextYear', label: 'If zero: capital loss carried to the next year', kind: 'money' },
+        { key: 'scheduleDLine16Loss', label: 'If zero: loss on Schedule D line 16', kind: 'money' },
+        { key: 'netOperatingLoss', label: 'If zero: net operating loss of that year, or the part of other years\' losses not used in it', kind: 'money' },
+    ];
+}
+/** Form 7206 (WP-F8), one row per health plan; the business select is added by the panel. */
+export const SELF_EMPLOYED_HEALTH_PLAN_FIELDS = [
+    { key: 'premiums', label: 'Premiums paid this year, without long-term care (Marketplace plan: the whole premium, or blank to use Form 1095-A)', kind: 'money', title: 'Leave out premiums paid tax-free from the pension of a retired public safety officer.' },
+    { key: 'premiumsForMonthsWithEmployerPlan', label: 'Part of it for months you or your spouse could join a plan an employer helps pay for', kind: 'money' },
+    { key: 'isMarketplacePlan', label: 'Bought through the Marketplace (Form 1095-A entered on this return)', kind: 'check' },
+    { key: 'firstMonthSelfEmployed', label: 'Marketplace plan: first month self-employed (1-12; blank: all year)', kind: 'number' },
+    { key: 'lastMonthSelfEmployed', label: 'Last month self-employed (1-12)', kind: 'number' },
+    { key: 'sCorporationMedicareWages', label: 'S corporation: your Medicare wages from it (W-2 box 5)', kind: 'money' },
+    { key: 'otherEarnedIncome', label: 'Other earned income of the business, besides its net profit', kind: 'money' },
+    { key: 'retirementPlanDeduction', label: 'Your retirement plan deduction from this business (blank: shared by profit)', kind: 'money' },
+    { key: 'foreignEarnedIncomeExcluded', label: 'Income of this business excluded on Form 2555', kind: 'money' },
+];
+/** Form 7206 line 2 (WP-F8); the plan select is added by the panel. */
+export const LONG_TERM_CARE_INSURED_FIELDS = [
+    { key: 'person', label: 'Person covered', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Your spouse'], ['other', 'Dependent, or child under 27']] },
+    { key: 'name', label: 'Name', kind: 'text' },
+    { key: 'ageAtYearEnd', label: 'Age on December 31 (blank for you and your spouse: from the date of birth)', kind: 'number' },
+    { key: 'premiumsPaid', label: 'Long-term care premiums paid for this person', kind: 'money', title: 'Leave out months in which the person could join a long-term care plan an employer helps pay for.' },
+];
+/** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
+export const NET_OPERATING_LOSS_FIELDS = [
+    { key: 'lossYear', label: 'Year of the loss', kind: 'number' },
+    { key: 'amount', label: 'What was left of it at the start of this year', kind: 'money', title: 'A positive number: last year\'s Form 172 or your own record. Include an excess business loss (Form 461) of that year.' },
+    { key: 'alternativeTaxAmount', label: 'What was left for the alternative minimum tax (blank: the same)', kind: 'money' },
+    { key: 'excessBusinessLossPart', label: 'Part that was an excess business loss (Form 461)', kind: 'money', title: 'It lowers the qualified business income deduction in the year it is deducted.' },
+    { key: 'netInvestmentIncomePercent', label: 'Percent of it that comes from investments (Form 8960)', kind: 'number' },
+    { key: 'incomeOfSpouseWithLoss', label: 'Only if you were not married to each other in the year of the loss: this year\'s taxable income of the spouse who had it', kind: 'money' },
+];
+/** Form 172 Part I (WP-F8): what the rest of the return does not show about this year's own loss. */
+export const FORM_172_FACT_FIELDS = [
+    { key: 'businessCapitalGainsNotOnForm4797', label: 'Capital gains of a business that are not on Form 4797', kind: 'money' },
+    { key: 'businessCapitalLosses', label: 'Capital losses of a business (positive number)', kind: 'money' },
+    { key: 'businessPartOfItemizedDeductions', label: 'Itemized deductions tied to a business or job, such as state income tax on that income (not casualty losses)', kind: 'money' },
+    { key: 'otherNonbusinessIncome', label: 'Other income not from a business or job (besides interest, dividends, retirement, social security, alimony, gambling)', kind: 'money' },
+    { key: 'otherNonbusinessDeductions', label: 'Other deductions not from a business or job', kind: 'money' },
+    { key: 'section1202Exclusion', label: 'Gain on qualified small business stock left out of income (section 1202)', kind: 'money' },
+    { key: 'farmingLossCarriedBackAndUsed', label: 'Farming loss of this year used in the two earlier years', kind: 'money' },
+    { key: 'waivesFarmingLossCarryback', label: 'I give up the 2-year carryback of the farming loss', kind: 'check' },
 ];
 /** Form 4684, one row per property (WP-F8); the 'usedIn' select is added by the panel. */
 export const CASUALTY_PROPERTY_FIELDS = [
@@ -878,6 +949,11 @@ export const FORM_8615_FACT_FIELDS = [
     { key: 'parentNetCapitalGain', label: 'Parent\'s net capital gain (smaller of Schedule D lines 15 and 16, or line 7a)', kind: 'money' },
     { key: 'parentRate28Gain', label: 'Parent\'s 28% rate gain (Schedule D line 18)', kind: 'money' },
     { key: 'parentUnrecaptured1250Gain', label: 'Parent\'s unrecaptured section 1250 gain (Schedule D line 19)', kind: 'money' },
+    { key: 'parentScheduleJElectedFarmIncome', label: 'If the parent used Schedule J: its line 2a (elected farm income)', kind: 'money' },
+    { key: 'parentScheduleJElectedNetCapitalGain', label: 'Parent\'s Schedule J line 2b', kind: 'money' },
+    { key: 'parentScheduleJElectedUnrecaptured1250Gain', label: 'Parent\'s Schedule J line 2c', kind: 'money' },
+    { key: 'parentScheduleJBaseYearTaxes', label: 'Parent\'s Schedule J: lines 8, 12 and 16 added together', kind: 'money' },
+    { key: 'parentScheduleJLine22', label: 'Parent\'s Schedule J line 22', kind: 'money' },
     { key: 'otherChildrenNetUnearnedIncome', label: 'Line 7: total of line 5 of the parent\'s other children\'s Forms 8615', kind: 'money' },
     { key: 'otherChildrenQualifiedDividends', label: 'Qualified dividends included in those line 5 amounts', kind: 'money' },
     { key: 'otherChildrenNetCapitalGain', label: 'Net capital gain included in those line 5 amounts', kind: 'money' },
@@ -1057,7 +1133,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS = [
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
 export const OTHER_INCOME_LINE_FIELDS = [
     { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
-            ['8a', '8a Net operating loss deduction from an earlier year (subtracted)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
+            ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
             ['8e', '8e Income from Form 8853 (lines 8, 12 and 26)'], ['8f', '8f Income from Form 8889 (lines 16 and 20)'],
             ['8g', '8g Alaska Permanent Fund dividends'], ['8h', '8h Jury duty pay'], ['8i', '8i Prizes and awards'],
             ['8j', '8j Activity not engaged in for profit (hobby) income'], ['8k', '8k Stock options not on line 1a or 1h'],

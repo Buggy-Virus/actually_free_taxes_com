@@ -89,6 +89,36 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-461-business-loss-limit',
+        section: 'other-income',
+        title: 'Limit on Large Business Losses',
+        officialTitle: 'Form 461 • Schedule 1 Line 8p',
+        shortExplanation: 'Business losses over a yearly limit are added back to your income and carried to next year. The app figures this from your businesses, farms, rentals and K-1s; add here only what those do not show.',
+        ratingKey: '1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
+        key: 'form-172-net-operating-losses',
+        section: 'other-income',
+        title: 'Net Operating Losses',
+        officialTitle: 'Form 172 • Schedule 1 Line 8a',
+        shortExplanation: 'A business loss from an earlier year that was more than that year\'s income lowers this year\'s income. The app figures how much you can deduct and what is left for next year, and this year\'s own loss if you have one.',
+        ratingKey: '1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
+        key: 'schedule-j-farm-income-averaging',
+        section: 'other-income',
+        title: 'Farm and Fishing Income Averaging',
+        officialTitle: 'Schedule J • Form 1040 Line 16',
+        shortExplanation: 'If you had a good year in farming or fishing after lower ones, you can figure part of the tax at the rates of the three years before. The app uses it only when it lowers your tax.',
+        ratingKey: 'income-1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'form-8815-savings-bonds',
         section: 'other-income',
         title: 'Savings Bonds Used for Education',

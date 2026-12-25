@@ -30,7 +30,8 @@ import {
   FilerInfo,
   HouseholdInfo,
   IdType,
-  PersonRole
+  PersonRole,
+  ScheduleJBaseYear
 } from './types.js';
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
@@ -41,8 +42,11 @@ import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
 import { hasForm4797Facts } from './form4797.js';
+import { hasForm461Facts } from './form461.js';
+import { enteredNetOperatingLosses, hasForm172Facts } from './form172.js';
+import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -357,6 +361,14 @@ function getOfficialIrsMailingAddress(stateCode: string, isRefund: boolean): Irs
       };
     }
   }
+}
+
+/** The Schedule J row of one base year, added when it is not there yet. */
+function scheduleJBaseYearRow(state: TaxAppState, baseYear: number): ScheduleJBaseYear {
+  const rows = ((state.otherIncome.scheduleJFacts ??= {}).baseYears ??= []);
+  let row = rows.find(r => Number(r.year) === baseYear);
+  if (!row) rows.push(row = { year: baseYear });
+  return row;
 }
 
 class TaxApp {
@@ -4574,6 +4586,9 @@ class TaxApp {
       (Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0) !== 0
     ));
     ensure('schedule-f-farms', (this.state.otherIncome?.scheduleFFarms || []).length > 0);
+    ensure('form-461-business-loss-limit', hasForm461Facts(this.state.otherIncome?.form461Facts));
+    ensure('form-172-net-operating-losses', enteredNetOperatingLosses(this.state.otherIncome?.netOperatingLosses).length > 0 || hasForm172Facts(this.state.otherIncome?.form172Facts));
+    ensure('schedule-j-farm-income-averaging', hasScheduleJFacts(this.state.otherIncome?.scheduleJFacts) || (this.state.otherIncome?.scheduleJFacts?.baseYears || []).some(b => b.taxableIncome !== undefined));
     ensure('form-8815-savings-bonds', hasSavingsBondFacts(this.state.otherIncome?.savingsBondFacts));
     ensure('form-4797-business-property-sales', (this.state.otherIncome?.form4797Sales || []).length > 0 || hasForm4797Facts(this.state.otherIncome?.form4797Facts));
     ensure('itemized-casualty', (this.state.otherIncome?.casualtyProperties || []).length > 0);
@@ -4605,7 +4620,7 @@ class TaxApp {
     ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
       || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
     ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
-    ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0 || (Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0) !== 0);
+    ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0 || (Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0) !== 0 || (this.state.adjustments?.selfEmployedHealthPlans || []).length > 0);
     ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0 || (this.state.adjustments?.alimonyPaidAgreements || []).length > 0);
     ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
     ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
@@ -5126,6 +5141,30 @@ class TaxApp {
       inputsHtml = `${renderDocList('schedulef', 'Farms (Schedule F, cash method)', farms as unknown as Record<string, unknown>[], SCHEDULE_F_FARM_FIELDS, '+ Add farm')}
         <div class="w2-extra-hint">Farm machinery, buildings and breeding stock: enter each asset in the Depreciation panel and choose this farm.</div>
         ${figured.map(f => `<div class="w2-extra-hint">${escapeHtml(f.name)}: gross income (line 9) ${formatCurrencyExact(f.lines['9'])}, expenses (line 33) ${formatCurrencyExact(f.lines['33'])}, line 34 ${formatCurrencyExact(f.netProfit)} to Schedule 1 line 6 and Schedule SE line 1a.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>`).join('')}`;
+    } else if (entry.key === 'form-461-business-loss-limit') {
+      const f = calculateTaxes(this.state).form461;
+      inputsHtml = `${renderDocList('form461facts', 'Limit on business losses (Form 461)', [(this.state.otherIncome.form461Facts ??= {})] as unknown as Record<string, unknown>[], FORM_461_FACT_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">${f ? `Net business income or loss (line 14) ${formatCurrencyExact(f.lines['14'])}; limit (line 15) ${formatCurrency(f.threshold)}; excess business loss (line 16) ${formatCurrencyExact(f.excessBusinessLoss)}.` : 'Your business losses are under the limit, so this form is not needed.'}</div>
+        ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+    } else if (entry.key === 'schedule-j-farm-income-averaging') {
+      const averaging = calculateTaxes(this.state);
+      const j = averaging.scheduleJ;
+      const taxYear = Number(this.state.year);
+      inputsHtml = `${renderDocList('schedulejfacts', 'Farm or fishing income to average', [(this.state.otherIncome.scheduleJFacts ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_J_FACT_FIELDS, '', undefined, true)}
+        ${[taxYear - 3, taxYear - 2, taxYear - 1].map(baseYear => {
+          const sources = scheduleJBaseYearSources(taxYear, baseYear);
+          return renderDocList(`schedulejbaseyear${taxYear - baseYear}`, `${baseYear} return`, [scheduleJBaseYearRow(this.state, baseYear)] as unknown as Record<string, unknown>[], scheduleJBaseYearFields(sources.incomeLabel, sources.taxLabel), '', undefined, true);
+        }).join('')}
+        ${j ? `<div class="w2-extra-hint">Schedule J: line 4 ${formatCurrencyExact(j.lines['4'])}, line 8 ${formatCurrencyExact(j.lines['8'])}, line 12 ${formatCurrencyExact(j.lines['12'])}, line 16 ${formatCurrencyExact(j.lines['16'])}, line 22 ${formatCurrencyExact(j.lines['22'])}, tax on line 23 ${formatCurrencyExact(j.lines['23'])}.</div>` : ''}
+        ${(averaging.form1040Notes || []).filter(n => n.startsWith('Schedule J')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+    } else if (entry.key === 'form-172-net-operating-losses') {
+      const f = calculateTaxes(this.state).form172;
+      const losses = this.state.otherIncome?.netOperatingLosses || [];
+      inputsHtml = `${renderDocList('netoperatinglosses', 'Losses from earlier years', losses as unknown as Record<string, unknown>[], NET_OPERATING_LOSS_FIELDS, '+ Add year')}
+        ${f?.carriedToYear ? `<div class="w2-extra-hint">Deduction on Schedule 1 line 8a: ${formatCurrencyExact(f.carriedToYear.deduction)}. Taxable income without it: ${formatCurrencyExact(f.carriedToYear.taxableIncomeBeforeDeduction)}. Left to carry to next year: ${formatCurrencyExact(f.carriedToYear.carriedForward)}.</div>` : ''}
+        ${(f?.carriedToYear?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}
+        ${renderDocList('form172facts', 'This year\'s own loss (Form 172 Part I)', [(this.state.otherIncome.form172Facts ??= {})] as unknown as Record<string, unknown>[], FORM_172_FACT_FIELDS, '', undefined, true)}
+        ${(f?.ofYear?.notes || ['This year\'s return has no net operating loss.']).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'form-8815-savings-bonds') {
       const f = calculateTaxes(this.state).form8815;
       inputsHtml = `${renderDocList('savingsbondfacts', 'Bonds and education expenses (Form 8815)', [(this.state.otherIncome.savingsBondFacts ??= {})] as unknown as Record<string, unknown>[], SAVINGS_BOND_FIELDS, '', undefined, true)}
@@ -5267,7 +5306,16 @@ class TaxApp {
       // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet.
       const adj = this.state.adjustments;
       const joint = this.state.filingStatus === 'married_joint';
-      const ws = calculateTaxes(this.state).selfEmployedHealthInsuranceWorksheet;
+      const seHealthResult = calculateTaxes(this.state);
+      const ws = seHealthResult.selfEmployedHealthInsuranceWorksheet;
+      const healthPlans = adj.selfEmployedHealthPlans || [];
+      const planBusinessOptions: [string, string][] = [...businessFarmAndRentalOptions('Self-employment income not linked to a business').filter(([key]) => !key.startsWith('rental:')),
+        ...(this.state.otherIncome?.sources || []).filter(s => s.type === 'Schedule K-1').map(s => [`k1:${s.id}`, `Schedule K-1: ${s.payer || s.id}`] as [string, string]),
+        ['s_corporation', 'S corporation in which you own more than 2%']];
+      const planFields = [{ key: 'businessKey', label: 'Plan established under', kind: 'select' as const, options: planBusinessOptions },
+        ...(joint ? [{ key: 'owner', label: 'Whose (S corporation or income not linked to a business)', kind: 'select' as const, options: [['taxpayer', 'You'], ['spouse', 'Your spouse']] as [string, string][] }] : []), ...SELF_EMPLOYED_HEALTH_PLAN_FIELDS];
+      const insuredFields = [...LONG_TERM_CARE_INSURED_FIELDS, { key: 'planId', label: 'Under the plan', kind: 'select' as const, options: healthPlans.map((p, i) => [String(p.id), `Plan ${i + 1}`] as [string, string]) }];
+      const f7206 = seHealthResult.form7206;
       inputsHtml = `<div class="panel-multi-inputs">
           ${numBox(entry.inputIds[0], 'Premiums for coverage under the business (not for months you or your spouse could join an employer\'s subsidized plan)')}
           ${numBox('input-adj-se-health-scorp-wages', 'More-than-2% S corporation shareholder: Medicare wages (W-2 box 5) from that corporation')}
@@ -5276,7 +5324,12 @@ class TaxApp {
           <option value="taxpayer"${adj.seHealthInsuranceOwner === 'spouse' ? '' : ' selected'}>You</option>
           <option value="spouse"${adj.seHealthInsuranceOwner === 'spouse' ? ' selected' : ''}>Your spouse</option>
         </select></label>` : ''}
-        ${ws && ws.line1 > 0 ? `<div class="w2-extra-hint">Worksheet: line 1 ${formatCurrencyExact(ws.line1)}; line 2 (net profit less Schedule 1 lines 15 and 16, or the S corporation wages) ${formatCurrencyExact(ws.line2)}; line 17 ${formatCurrencyExact(ws.line3)}. Use Form 7206 instead with more than one self-employment source, long-term care premiums or Form 2555.</div>` : ''}`;
+        ${ws && ws.line1 > 0 ? `<div class="w2-extra-hint">Worksheet: line 1 ${formatCurrencyExact(ws.line1)}; line 2 (net profit less Schedule 1 lines 15 and 16, or the S corporation wages) ${formatCurrencyExact(ws.line2)}; line 17 ${formatCurrencyExact(ws.line3)}. Add a plan below instead with more than one self-employment source, long-term care premiums, Form 2555 or a Marketplace plan with the premium tax credit.</div>` : ''}
+        ${renderDocList('sehealthplan', 'Health plans by business (Form 7206; used instead of the amounts above)', healthPlans as unknown as Record<string, unknown>[], planFields, '+ Add plan')}
+        ${healthPlans.length ? renderDocList('longtermcareinsured', 'Long-term care insurance, one row per person', (adj.longTermCareInsured || []) as unknown as Record<string, unknown>[], insuredFields, '+ Add person') : ''}
+        ${healthPlans.some(p => p.isMarketplacePlan) ? renderDocList('healthdeductionmethod', 'With the premium tax credit (Pub. 974)', [adj] as unknown as Record<string, unknown>[], [{ key: 'healthDeductionWithPremiumTaxCreditMethod', label: 'Method', kind: 'select', options: [['iterative', 'Iterative (usually the larger benefit)'], ['simplified', 'Simplified']] }], '', undefined, true) : ''}
+        ${(f7206?.forms || []).map(f => `<div class="w2-extra-hint">Form 7206, ${escapeHtml(planBusinessOptions.find(([key]) => key === f.businessKey)?.[1] || (f.businessKey.startsWith('s_corporation') ? 'S corporation' : 'self-employment'))}: premiums (line 3) ${formatCurrencyExact(f.lines['3'])}, income limit (line 13) ${formatCurrencyExact(f.lines['13'])}, deduction ${formatCurrencyExact(f.deduction)}.</div>`).join('')}
+        ${(seHealthResult.scheduleOneNotes || []).filter(n => n.startsWith('Schedule 1 line 17') || n.startsWith('Form 7206')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'cred-estimated-payments') {
       // Form 1040 line 26, and line 36 (the part of the overpayment applied to next year's estimated tax).
       const r = calculateTaxes(this.state);
@@ -5500,6 +5553,22 @@ class TaxApp {
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('schedulef', () => (this.state.otherIncome.scheduleFFarms ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('sehealthplan', () => (this.state.adjustments.selfEmployedHealthPlans ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, businessKey: this.state.otherIncome?.scheduleCBusinesses?.length ? `business:${this.state.otherIncome.scheduleCBusinesses[0].id}` : this.state.otherIncome?.scheduleFFarms?.length ? `farm:${this.state.otherIncome.scheduleFFarms[0].id}` : '' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('longtermcareinsured', () => (this.state.adjustments.longTermCareInsured ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, person: 'taxpayer', planId: this.state.adjustments.selfEmployedHealthPlans?.[0]?.id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('healthdeductionmethod', () => [this.state.adjustments] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('schedulejfacts', () => [(this.state.otherIncome.scheduleJFacts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    [1, 2, 3].forEach(yearsBefore => bindDocList(`schedulejbaseyear${yearsBefore}`, () => [scheduleJBaseYearRow(this.state, Number(this.state.year) - yearsBefore)] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections()));
+    bindDocList('netoperatinglosses', () => (this.state.otherIncome.netOperatingLosses ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, lossYear: this.state.year - 1 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form172facts', () => [(this.state.otherIncome.form172Facts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form461facts', () => [(this.state.otherIncome.form461Facts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('savingsbondfacts', () => [(this.state.otherIncome.savingsBondFacts ??= {})] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('casualtyproperty', () => (this.state.otherIncome.casualtyProperties ??= []) as unknown as Record<string, unknown>[],
@@ -5771,6 +5840,9 @@ class TaxApp {
       case 'prior-year-deductions': this.state.otherIncome.priorYearDeductions = undefined; this.state.otherIncome.otherItemizedRecoveries = 0; break;
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
       case 'schedule-f-farms': this.state.otherIncome.scheduleFFarms = undefined; break;
+      case 'form-461-business-loss-limit': this.state.otherIncome.form461Facts = undefined; break;
+      case 'form-172-net-operating-losses': this.state.otherIncome.netOperatingLosses = undefined; this.state.otherIncome.form172Facts = undefined; break;
+      case 'schedule-j-farm-income-averaging': this.state.otherIncome.scheduleJFacts = undefined; break;
       case 'form-8815-savings-bonds': this.state.otherIncome.savingsBondFacts = undefined; break;
       case 'form-4797-business-property-sales': this.state.otherIncome.form4797Sales = undefined; this.state.otherIncome.form4797Facts = undefined; break;
       case 'form-4562-depreciation': this.state.otherIncome.depreciableAssets = undefined; this.state.otherIncome.form4562Facts = undefined; break;
@@ -5780,7 +5852,7 @@ class TaxApp {
       case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaDistributions = undefined; break;
       case 'adj-educator': this.state.adjustments.educatorExpenses = 0; delete this.state.adjustments.educatorExpensesByPerson; break;
       case 'adj-se-retirement': this.state.adjustments.seRetirement = 0; break;
-      case 'adj-se-health': this.state.adjustments.seHealthInsurance = 0; delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages; delete this.state.adjustments.seHealthInsuranceOwner; break;
+      case 'adj-se-health': this.state.adjustments.seHealthInsurance = 0; delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages; delete this.state.adjustments.seHealthInsuranceOwner; delete this.state.adjustments.selfEmployedHealthPlans; delete this.state.adjustments.longTermCareInsured; delete this.state.adjustments.healthDeductionWithPremiumTaxCreditMethod; break;
       case 'adj-alimony': this.state.adjustments.alimonyPaid = 0; this.state.adjustments.alimonyPaidAgreements = undefined; break;
       case 'cred-children': this.state.dependents.childrenCount = 0; break;
       case 'cred-other-dependents': this.state.dependents.otherDependentsCount = 0; break;

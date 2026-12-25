@@ -182,6 +182,12 @@
       "lines": []
     },
     {
+      "id": "f172",
+      "name": "Form 172 (Net Operating Losses)",
+      "authority": "https://www.irs.gov/pub/irs-pdf/f172.pdf",
+      "lines": []
+    },
+    {
       "id": "f461",
       "name": "Form 461 (Limitation on Business Losses)",
       "authority": "https://www.irs.gov/forms-pubs/about-form-461",
