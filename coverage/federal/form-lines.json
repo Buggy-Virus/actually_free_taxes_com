@@ -1632,18 +1632,18 @@
       "form": "sch1",
       "line": "8c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
-      "gap": "Canceled debt is entered as the taxable amount (line 8c item). The Form 982 exclusions (insolvency, bankruptcy, qualified principal residence, qualified farm and real property business debt; Pub. 4681) are not figured: Form 982 is not built.",
+      "engineAnchor": "...scheduleOneDebts.map((d, i) => ({ id: -1000 - i, line: '8c' as const, amount: d.taxable, owner: ownerOf(d.id) })),",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8c, \"Canceled debt may be shown in box 2 of Form 1099-C. However, part or all of your income from cancellation of debt may be nontaxable. See Pub. 4681.\""
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8c, \"Canceled debt may be shown in box 2 of Form 1099-C. However, part or all of your income from cancellation of debt may be nontaxable. See Pub. 4681.\" Pub. 4681 (2024, 2025, 2026 draft): the taxable part of nonbusiness debt goes on line 8c."
       },
-      "engineFile": "src/schedule1-other-lines.ts",
+      "engineFile": "src/tax-engine.ts",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2025.form_982_pub_4681_insolvency_example_2_typed_8c_ignored",
+      "notes": "The taxable part of each personal or main home debt entered (FED.input_docs.1099_c, FED.f982.form). A typed line 8c amount is used only when no such debt is entered."
     },
     {
       "id": "FED.sch1.8d",

@@ -920,6 +920,71 @@ export interface Form172Facts {
   waivesFarmingLossCarryback?: boolean;
 }
 
+/** One canceled debt (Form 1099-C), for Form 982 (WP-F8). With any row, taxable debt goes to its own line. */
+export interface CanceledDebtRow {
+  id: number;
+  creditor?: string;
+  owner?: PersonRole;
+  /** Form 1099-C box 1. */
+  dateCanceled?: string;
+  /** Box 2 (the filer's own share of a joint debt). */
+  amountCanceled?: number;
+  /** The part that is not income to begin with: a gift, an exempt student loan discharge, interest that would have been
+   * deductible, or a price reduction by the seller. */
+  amountNotIncome?: number;
+  /** Box 6 code A, or granted by the court in a title 11 case. */
+  isInBankruptcy?: boolean;
+  /** business: also farm and rental debt, with usedIn. */
+  kind?: 'personal' | 'mainHome' | 'business';
+  /** 'business:<id>', 'farm:<id>' or 'rental:<id>'. */
+  usedIn?: string;
+  /** Insolvency right before this cancellation, when a worksheet was filled in for it; blank uses the one entered. */
+  insolvencyBeforeCancellation?: number;
+  loanBalanceBefore?: number;
+  /** Main home: the part of the balance used to buy, build or substantially improve it. */
+  qualifiedPartOfLoan?: number;
+  /** Main home: apply the insolvency rules instead of the main home exclusion. */
+  useInsolvencyForMainHome?: boolean;
+  wasAgreedInWritingBefore2026?: boolean;
+  /** The farm debt tests (use, half of gross receipts of the three years before, lender) are met. */
+  isQualifiedFarmDebt?: boolean;
+  electsRealPropertyDebtExclusion?: boolean;
+  propertyFairMarketValue?: number;
+  otherQualifiedDebtOnProperty?: number;
+}
+
+/** What Form 982 needs besides the debts (WP-F8). */
+export interface Form982Facts {
+  /** Insolvency Worksheet of Pub. 4681 by line: 1 to 14 what was owed, 16 to 36 what was owned. */
+  insolvencyWorksheetLines?: Record<string, number | undefined>;
+  /** Blank: worksheet line 15 less the canceled debts. */
+  liabilitiesAfterCancellation?: number;
+  /** Blank: worksheet line 16. */
+  moneyAfterCancellation?: number;
+  /** Line 5. */
+  depreciableBasisReductionElected?: number;
+  /** Line 3. */
+  treatsRealPropertyForSaleAsDepreciable?: boolean;
+  stillOwnsMainHome?: boolean;
+  mainHomeBasis?: number;
+  generalBusinessCreditCarryover?: number;
+  minimumTaxCreditCarryover?: number;
+  passiveCreditCarryover?: number;
+}
+
+/** One property held on the first day of next year, whose basis Form 982 can lower (WP-F8). */
+export interface Form982PropertyRow {
+  id: number;
+  description?: string;
+  /** business: also held for investment. heldForSale: inventory, receivables, property for sale to customers. */
+  use?: 'business' | 'heldForSale' | 'personalUse';
+  adjustedBasis?: number;
+  isRealProperty?: boolean;
+  isDepreciable?: boolean;
+  isFarmLand?: boolean;
+  securesCanceledDebt?: boolean;
+}
+
 /** One of the three years before this one, for Schedule J (WP-F8). */
 export interface ScheduleJBaseYear {
   year: number;
@@ -1428,6 +1493,9 @@ export interface OtherIncome {
   form461Facts?: Form461Facts;
   scheduleJFacts?: ScheduleJFacts;
   netOperatingLosses?: NetOperatingLossRow[];
+  canceledDebts?: CanceledDebtRow[];
+  form982Facts?: Form982Facts;
+  form982Properties?: Form982PropertyRow[];
   form172Facts?: Form172Facts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
@@ -3158,6 +3226,7 @@ export interface TaxCalculationSummary {
   /** Pub. 974 Worksheets W and X, when a Marketplace plan is under a business. */
   marketplaceDeductionLimits?: import('./form7206.js').MarketplaceDeductionLimits;
   form172?: import('./form172.js').Form172Result;
+  form982?: import('./form982.js').Form982Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

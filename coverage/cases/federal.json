@@ -34272,6 +34272,945 @@
         "form8615.lines.13": 1606,
         "taxBeforeCreditsCalc.result": 3405
       }
+    },
+    {
+      "id": "FED.2024.form_982_pub_4681_insolvency_example_1",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p4681--2024.pdf",
+      "sourceNote": "Pub. 4681 (2024), Insolvency, Example 1: credit card debt of 5,000 canceled, liabilities 15,000, assets 7,000: insolvent by 8,000, so all of it is excluded (box 1b, line 2 = 5,000).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 5000,
+              "3": 10000,
+              "16": 1000,
+              "18": 6000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.insolvencyWorksheet.15": 15000,
+        "form982.insolvencyWorksheet.37": 7000,
+        "form982.insolvencyWorksheet.38": 8000,
+        "form982.lines.2": 5000,
+        "form982.debts.0.excludedByBox.1b": 5000,
+        "form982.taxable": 0,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_pub_4681_insolvency_example_2_typed_8c_ignored",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Insolvency, Example 2: liabilities 10,000, assets 7,000, debt 5,000: 3,000 excluded and 2,000 on Schedule 1 line 8c. The amount typed on line 8c (4,000) is not used.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c",
+        "FED.sch1.8c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 4000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 10000,
+              "18": 7000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.lines.2": 3000,
+        "schedule1Lines.8c": 2000,
+        "agiCalc.result": 42000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_joint_debt_separate_returns_you",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Insolvency, Example 3: your share of the debt is 7,500, you are insolvent by 5,000 (15,000 less 10,000): 5,000 excluded, 2,500 on line 8c.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c",
+        "FED.sch1.8c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 7500,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "14": 15000,
+              "36": 10000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.lines.2": 5000,
+        "schedule1Lines.8c": 2500,
+        "agiCalc.result": 42500
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_joint_debt_separate_returns_spouse",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Insolvency, Example 3: the spouse has 2,500 of the debt and is insolvent by 4,000 (9,000 less 5,000): all of it is excluded.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 2500,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "14": 9000,
+              "36": 5000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.insolvencyWorksheet.38": 4000,
+        "form982.lines.2": 2500,
+        "form982.taxable": 0,
+        "agiCalc.result": 30000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_pub_4681_car_repossession_basis_reduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Reduction of Tax Attributes, nonbusiness debt example: 1,500 of a car loan canceled, insolvent by 2,400 (14,500 less 12,100). Line 10a is 100: basis 5,000 plus money 1,100 less liabilities 6,000 after the cancellation; the furniture (4,500) goes down by 90 and the jewelry (500) by 10.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 1500,
+              "kind": "personal",
+              "dateCanceled": "2025-12-08"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "3": 8500,
+              "5": 6000,
+              "16": 1100,
+              "18": 7000,
+              "20": 3000,
+              "22": 1000
+            },
+            "liabilitiesAfterCancellation": 6000
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Furniture",
+              "use": "personalUse",
+              "adjustedBasis": 4500
+            },
+            {
+              "id": 2,
+              "description": "Jewelry",
+              "use": "personalUse",
+              "adjustedBasis": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.insolvencyWorksheet.15": 14500,
+        "form982.insolvencyWorksheet.37": 12100,
+        "form982.insolvencyWorksheet.38": 2400,
+        "form982.lines.2": 1500,
+        "form982.lines.10a": 100,
+        "form982.properties.0.basisAfter": 4410,
+        "form982.properties.1.basisAfter": 490,
+        "form982.taxable": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_982_pub_4681_farm_debt_example_1_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p4681--2024.pdf",
+      "sourceNote": "Pub. 4681 (2024), Qualified Farm Indebtedness, Example 1: 10,000 canceled, not insolvent, tax attributes 5,000 (here a 2023 net operating loss) and basis of qualified property 3,000: 8,000 excluded, 2,000 on Schedule F line 8.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn"
+            }
+          ],
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 5000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "farm:1",
+              "isQualifiedFarmDebt": true
+            }
+          ],
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Tractor",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 8000,
+        "form982.lines.6": 5000,
+        "form982.lines.11a": 3000,
+        "form982.taxable": 2000,
+        "scheduleF.0.lines.8": 2000,
+        "form172.carriedToYear.carriedForward": 0,
+        "form982.properties.0.basisAfter": 0
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_farm_debt_example_2_with_insolvency",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Qualified Farm Indebtedness, Example 2: 10,000 canceled, insolvent by 4,000 (11,000 less 7,000), a 2026 net operating loss of 7,000 and 4,000 of basis: 4,000 excluded for insolvency and 6,000 as farm debt (limit 3,000 + 4,000 = 7,000). Line 2 = 10,000; 7,000 from the loss and the other 3,000 from basis.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn",
+              "salesOfRaisedProducts": 20000,
+              "expenses": {
+                "feed": 27000
+              }
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "farm:1",
+              "isQualifiedFarmDebt": true,
+              "dateCanceled": "2026-03-02"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "12": 11000,
+              "36": 7000
+            }
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Tractor",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form172.ofYear.netOperatingLoss": 7000,
+        "form172.ofYear.carriedForward": 0,
+        "form982.debts.0.excludedByBox.1b": 4000,
+        "form982.debts.0.excludedByBox.1c": 6000,
+        "form982.lines.2": 10000,
+        "form982.lines.6": 7000,
+        "form982.lines.11a": 3000,
+        "form982.taxable": 0,
+        "form982.properties.0.basisAfter": 1000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_real_property_debt_example_1_line_5_election",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Reduction of Tax Attributes, real property business debt Example 1: 20,000 canceled on a store (principal 185,000, value 165,000, basis 210,000), insolvent by 12,000, line 5 elected: 12,000 on line 5 and 8,000 on line 4, basis 190,000 after both; the equipment (50,000) is not touched.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Store",
+              "otherReceipts": 30000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 20000,
+              "kind": "business",
+              "usedIn": "business:1",
+              "electsRealPropertyDebtExclusion": true,
+              "loanBalanceBefore": 185000,
+              "propertyFairMarketValue": 165000,
+              "insolvencyBeforeCancellation": 12000,
+              "dateCanceled": "2026-09-21"
+            }
+          ],
+          "form982Facts": {
+            "depreciableBasisReductionElected": 12000
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Equipment",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 50000
+            },
+            {
+              "id": 2,
+              "description": "Store",
+              "use": "business",
+              "isDepreciable": true,
+              "isRealProperty": true,
+              "securesCanceledDebt": true,
+              "adjustedBasis": 210000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 20000,
+        "form982.lines.4": 8000,
+        "form982.lines.5": 12000,
+        "form982.taxable": 0,
+        "form982.properties.0.basisAfter": 50000,
+        "form982.properties.1.basisAfter": 190000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_real_property_debt_example_2_nol",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), same section, Example 2: 14,000 canceled on business real property (134,000 of debt, value 120,000, basis 145,000), insolvent by 10,000, a 2025 net operating loss of 15,000: line 6 = 10,000 and line 4 = 4,000, so 5,000 of the loss is left.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Store",
+              "otherReceipts": 5000
+            }
+          ],
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2025,
+              "amount": 15000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 14000,
+              "kind": "business",
+              "usedIn": "business:1",
+              "electsRealPropertyDebtExclusion": true,
+              "loanBalanceBefore": 134000,
+              "propertyFairMarketValue": 120000,
+              "insolvencyBeforeCancellation": 10000
+            }
+          ],
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Store",
+              "use": "business",
+              "isDepreciable": true,
+              "isRealProperty": true,
+              "securesCanceledDebt": true,
+              "adjustedBasis": 145000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 14000,
+        "form982.lines.4": 4000,
+        "form982.lines.6": 10000,
+        "form982.taxable": 0,
+        "form172.carriedToYear.losses.0.carriedForward": 5000,
+        "form982.properties.0.basisAfter": 141000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_pub_4681_main_home_ordering_rule_example_3",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Qualified Principal Residence Indebtedness, Example 3: 115,000 canceled of a 735,000 loan, of which 110,000 went for other things: only 5,000 is excluded, and 110,000 is on Schedule 1 line 8c.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c",
+        "FED.sch1.8c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 115000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 735000,
+              "qualifiedPartOfLoan": 625000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.debts.0.excludedByBox.1e": 5000,
+        "form982.lines.2": 5000,
+        "form982.lines.10b": 0,
+        "schedule1Lines.8c": 110000,
+        "agiCalc.result": 140000
+      }
+    },
+    {
+      "id": "FED.2024.form_982_main_home_375000_limit_then_insolvency",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982 (line 1e): a married person filing separately can treat at most 375,000 as main home debt. Loan 500,000, all for the home, 200,000 canceled: 125,000 is over the limit, so 200,000 - 125,000 = 75,000 is excluded in box 1e. Insolvent by 50,000: box 1b excludes 50,000 of the rest, and 75,000 is income. Line 10b: the smaller of 75,000 and the basis of the home, 60,000.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 200000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 500000
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "2": 500000,
+              "17": 450000
+            },
+            "stillOwnsMainHome": true,
+            "mainHomeBasis": 60000
+          }
+        }
+      },
+      "expect": {
+        "form982.debts.0.excludedByBox.1e": 75000,
+        "form982.debts.0.excludedByBox.1b": 50000,
+        "form982.lines.2": 125000,
+        "form982.lines.10b": 60000,
+        "schedule1Lines.8c": 75000,
+        "agiCalc.result": 105000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_main_home_only_with_arrangement_before_2026",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982 (line 1e): the exclusion applies to debt \"discharged before 2026 or discharged subject to an arrangement that was entered into and evidenced in writing before January 1, 2026\". Of two 2026 cancellations, 40,000 has such an arrangement and is excluded; 10,000 has none and is income.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 40000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.debts.0.excluded": 40000,
+        "form982.debts.1.excluded": 0,
+        "schedule1Lines.8c": 10000,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2024.form_982_bankruptcy_credits_then_capital_loss",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982, order of the reductions, for 8,000 canceled in bankruptcy (box 1a, all of it excluded): a general business credit of 1,000 takes 3,000 (33 1/3 cents per dollar), a minimum tax credit of 500 takes 1,500, and 3,500 comes off the capital loss carried to 2025. That loss is 7,000 (short-term 4,000 and long-term 6,000, less the 3,000 deducted: 1,000 and 6,000), so 3,500 is left (500 and 3,000 in the same shares). This year's 3,000 deduction does not change.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -4000,
+            "longTerm": -6000
+          },
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 8000,
+              "kind": "personal",
+              "isInBankruptcy": true
+            }
+          ],
+          "form982Facts": {
+            "generalBusinessCreditCarryover": 1000,
+            "minimumTaxCreditCarryover": 500
+          }
+        }
+      },
+      "expect": {
+        "form982.lines.2": 8000,
+        "form982.debts.0.excludedByBox.1a": 8000,
+        "form982.lines.7": 3000,
+        "form982.lines.8": 1500,
+        "form982.lines.9": 3500,
+        "form982.attributesAfter.generalBusinessCredit": 0,
+        "scheduleD.carryoverToNextYear.8": 500,
+        "scheduleD.carryoverToNextYear.13": 3000,
+        "agiCalc.result": 37000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_basis_then_passive_loss_and_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982, order of the reductions, for 40,000 canceled in bankruptcy: 5,000 off the basis of property (line 10a), then line 12: the 30,000 rental loss not allowed this year (AGI over 150,000), and the last 5,000 off a passive activity credit of 2,000 (5,000 / 3 = 1,666.67, so 333.33 is left).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 10000,
+              "repairs": 40000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 40000,
+              "kind": "personal",
+              "isInBankruptcy": true
+            }
+          ],
+          "form982Facts": {
+            "passiveCreditCarryover": 2000
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Truck",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.10a": 5000,
+        "form982.lines.12": 35000,
+        "form982.attributesAfter.passiveCredit": 333.33,
+        "form8582.totalUnallowedLoss": 0,
+        "agiCalc.result": 200000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_business_debt_schedule_c_line_6",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025): the taxable part of a sole proprietor's business debt goes on Schedule C line 6. 10,000 canceled, insolvent by 4,000: 6,000 is added to receipts of 20,000. The amount typed on line 8c for another debt (700) is kept.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 700
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 20000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "business:1"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "12": 14000,
+              "34": 10000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.debts.0.taxable": 6000,
+        "schedule1Lines.3": 26000,
+        "schedule1Lines.8c": 700
+      }
+    },
+    {
+      "id": "FED.2024.form_982_rental_debt_schedule_e_line_3",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p4681--2024.pdf",
+      "sourceNote": "Pub. 4681 (2024): the taxable part of rental debt goes on Schedule E line 3. No exclusion applies: rent 12,000 plus 3,000 less expenses of 5,000 = 10,000 of rental income.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 12000,
+              "repairs": 5000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 3000,
+              "kind": "business",
+              "usedIn": "rental:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 0,
+        "form982.taxable": 3000,
+        "schedule1Lines.5": 10000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_two_cancellations_share_the_insolvency",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Insolvency: the exclusion is limited to the insolvency \"immediately before the cancellation\". Insolvent by 10,000 before the first cancellation: 6,000 canceled in March is excluded and lowers what is owed, so 4,000 of insolvency is left in September; of the 8,000 canceled then, 4,000 is excluded and 4,000 is income. 500 of interest that would have been deductible is not income at all.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 8500,
+              "kind": "personal",
+              "dateCanceled": "2025-09-10",
+              "amountNotIncome": 500
+            },
+            {
+              "id": 2,
+              "creditor": "Bank",
+              "amountCanceled": 6000,
+              "kind": "personal",
+              "dateCanceled": "2025-03-10"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 25000,
+              "16": 15000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.debts.0.id": 2,
+        "form982.debts.0.excluded": 6000,
+        "form982.debts.1.excluded": 4000,
+        "form982.debts.1.notIncomeByException": 500,
+        "schedule1Lines.8c": 4000,
+        "form982.lines.2": 10000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_farm_limit_with_loss_used_this_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982 (line 1c) with 26 U.S.C. 108(b)(4)(A), attributes counted after this year's tax: wages 50,000, a 60,000 loss from 2023, 40,000 of farm debt, no other property. With x of the debt in income, half of the self-employment tax is 0.0706478x, taxable income before the loss is 34,250 + 0.9293522x, 80% of it is deducted, and 60,000 - 27,400 - 0.7434818x is left as the limit; x = 40,000 - 32,600 + 0.7434818x gives x = 28,847.8. The 11,152.2 left out uses up what is left of the loss.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn"
+            }
+          ],
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 60000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 40000,
+              "kind": "business",
+              "usedIn": "farm:1",
+              "isQualifiedFarmDebt": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.taxable": 28847.8,
+        "form982.lines.2": 11152.2,
+        "form982.lines.6": 11152.2,
+        "form172.carriedToYear.carriedForward": 0
+      }
     }
   ]
 }

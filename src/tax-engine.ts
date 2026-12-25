@@ -98,6 +98,7 @@ import { Form8815Result, computeForm8815, hasSavingsBondFacts } from './form8815
 import { Form461Result, computeForm461, hasForm461Facts } from './form461.js';
 import { Form7206Result, SelfEmploymentSource, computeForm7206, enteredSelfEmployedHealthPlans, marketplaceDeductionLimits, marketplacePremiums, premiumTaxCreditOverMonths } from './form7206.js';
 import { NetOperatingLossDeduction, adjustedGrossIncomeWithoutFloor, computeNetOperatingLossDeduction, computeNetOperatingLossOfYear, enteredNetOperatingLosses } from './form172.js';
+import { Form982Result, TaxAttributes, canceledDebtIncomeLine, computeForm982, enteredCanceledDebts } from './form982.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
@@ -1081,6 +1082,8 @@ interface ComputeOptions {
   withoutNetCapitalLossDeduction?: { section1202Exclusion: number };
   /** Pub. 974: the deduction for Marketplace premiums, found together with the premium tax credit. */
   marketplaceHealthDeduction?: number;
+  /** Form 982, already figured: its taxable debts are in the state passed. State modules read the exclusion. */
+  form982?: Form982Result;
 }
 
 /**
@@ -1106,14 +1109,160 @@ function withoutExcludedSavingsBondInterest(state: TaxAppState, exclusion: numbe
   return { ...state, otherIncome: { ...state.otherIncome, sources } };
 }
 
+/** The input with the taxable part of each canceled debt on its own line; the typed line 8c amounts leave it. */
+function withTaxableCanceledDebts(state: TaxAppState, form982: Form982Result, replacesTypedLine8c: boolean): TaxAppState {
+  const otherIncome = { ...state.otherIncome };
+  const scheduleOneDebts = form982.debts.filter(d => d.incomeLine === 'schedule1_8c' && d.taxable > 0);
+  const ownerOf = (id: number) => state.otherIncome?.canceledDebts?.find(row => row.id === id)?.owner;
+  otherIncome.otherIncomeItems = [
+    ...(otherIncome.otherIncomeItems || []).filter(i => !replacesTypedLine8c || i.line !== '8c'),
+    ...scheduleOneDebts.map((d, i) => ({ id: -1000 - i, line: '8c' as const, amount: d.taxable, owner: ownerOf(d.id) })),
+  ];
+  const taxableIn = (activity: string) => r2Cents(form982.debts.filter(d => d.usedIn === activity).reduce((t, d) => t + d.taxable, 0));
+  otherIncome.scheduleCBusinesses = otherIncome.scheduleCBusinesses?.map(b => ({ ...b, otherIncome: (Number(b.otherIncome) || 0) + taxableIn(`business:${b.id}`) }));
+  otherIncome.scheduleFFarms = otherIncome.scheduleFFarms?.map(f => ({ ...f, otherFarmIncome: (Number(f.otherFarmIncome) || 0) + taxableIn(`farm:${f.id}`) }));
+  otherIncome.rentalProperties = otherIncome.rentalProperties?.map(p => ({ ...p, rentsReceived: (Number(p.rentsReceived) || 0) + taxableIn(`rental:${p.id}`) }));
+  return { ...state, otherIncome };
+}
+
+/** The attributes Form 982 lowers, as this return leaves them for next year; this year's net operating loss comes first. */
+function taxAttributesAfterTax(state: TaxAppState, result: TaxCalculationSummary): TaxAttributes {
+  const facts = state.otherIncome?.form982Facts;
+  const entered = (v: unknown) => Math.max(0, Number(v) || 0);
+  const ofYear = result.form172?.ofYear?.carriedForward || 0;
+  const capitalLoss = result.scheduleD?.carryoverToNextYear;
+  return {
+    netOperatingLosses: [
+      ...(ofYear > 0 ? [{ lossYear: Number(state.year), amount: ofYear }] : []),
+      ...(result.form172?.carriedToYear?.losses || []).filter(l => l.carriedForward > 0).map(l => ({ lossYear: l.lossYear, amount: l.carriedForward })),
+    ],
+    generalBusinessCredit: entered(facts?.generalBusinessCreditCarryover),
+    minimumTaxCredit: entered(facts?.minimumTaxCreditCarryover),
+    capitalLoss: r2Cents(entered(capitalLoss?.['8']) + entered(capitalLoss?.['13'])),
+    passiveLoss: result.form8582?.totalUnallowedLoss || 0,
+    passiveCredit: entered(facts?.passiveCreditCarryover),
+    foreignTaxCredit: r2Cents((result.form1116?.categories || []).reduce((t, c) => t + c.carryoversToNextYear.reduce((s, x) => s + entered(x.amount), 0), 0)),
+  };
+}
+
+/** Lowers the amounts the finished return carries to next year to what Form 982 leaves, and says so in the notes. */
+function lowerAmountsCarriedToNextYear(result: TaxCalculationSummary, form982: Form982Result): void {
+  const before = form982.attributesBefore;
+  const after = form982.attributesAfter;
+  const notes: string[] = [];
+  const say = (what: string, from: number, to: number) => {
+    if (to < from) notes.push(`Form 982: ${what} carried to next year goes down from ${formatCurrencyExact(from)} to ${formatCurrencyExact(to)}. Use the lower amount next year.`);
+  };
+  const ofYear = result.form172?.ofYear;
+  const hasLossOfYear = !!ofYear && ofYear.carriedForward > 0;
+  after.netOperatingLosses.forEach((loss, i) => {
+    say(`the ${loss.lossYear} net operating loss`, before.netOperatingLosses[i].amount, loss.amount);
+    if (i === 0 && ofYear && hasLossOfYear) result.form172 = { ...result.form172, ofYear: { ...ofYear, carriedForward: loss.amount } };
+  });
+  const carriedToYear = result.form172?.carriedToYear;
+  if (carriedToYear) {
+    // The attributes list the earlier losses in the order the deduction has them, without the used-up ones.
+    const lowered = after.netOperatingLosses.slice(hasLossOfYear ? 1 : 0).map(loss => loss.amount);
+    const losses = carriedToYear.losses.map(l => (l.carriedForward > 0 ? { ...l, carriedForward: lowered.shift() ?? 0 } : l));
+    result.form172 = { ...result.form172, carriedToYear: { ...carriedToYear, losses, carriedForward: r2Cents(losses.reduce((t, l) => t + l.carriedForward, 0)) } };
+  }
+  const capitalLoss = result.scheduleD?.carryoverToNextYear;
+  if (capitalLoss && after.capitalLoss < before.capitalLoss) {
+    say('the capital loss', before.capitalLoss, after.capitalLoss);
+    const shortTerm = r2Cents((Number(capitalLoss['8']) || 0) * after.capitalLoss / before.capitalLoss);
+    result.scheduleD!.carryoverToNextYear = { ...capitalLoss, '8': shortTerm, '13': r2Cents(after.capitalLoss - shortTerm) };
+  }
+  if (result.form8582 && after.passiveLoss < before.passiveLoss) {
+    say('the passive activity loss', before.passiveLoss, after.passiveLoss);
+    const withLoss = result.form8582.activities.filter(a => a.unallowedLoss > 0);
+    let left = after.passiveLoss;
+    const activities = result.form8582.activities.map(a => {
+      if (!(a.unallowedLoss > 0)) return a;
+      const unallowedLoss = a === withLoss[withLoss.length - 1] ? left : r2Cents(a.unallowedLoss * after.passiveLoss / before.passiveLoss);
+      left = r2Cents(left - unallowedLoss);
+      return { ...a, unallowedLoss };
+    });
+    result.form8582 = { ...result.form8582, totalUnallowedLoss: after.passiveLoss, activities };
+  }
+  if (result.form1116 && after.foreignTaxCredit < before.foreignTaxCredit) {
+    say('the foreign tax credit', before.foreignTaxCredit, after.foreignTaxCredit);
+    let toTake = r2Cents(before.foreignTaxCredit - after.foreignTaxCredit);
+    const categories = result.form1116.categories.map(c => ({ ...c, carryoversToNextYear: c.carryoversToNextYear.map(x => ({ ...x })) }));
+    const carryovers = categories.reduce((all, c) => all.concat(c.carryoversToNextYear), [] as { originYear: number; amount: number }[]);
+    carryovers.sort((a, b) => a.originYear - b.originYear).forEach(x => {
+      const taken = Math.min(toTake, x.amount);
+      x.amount = r2Cents(x.amount - taken);
+      toTake = r2Cents(toTake - taken);
+    });
+    result.form1116 = { ...result.form1116, categories };
+  }
+  say('the general business credit', before.generalBusinessCredit, after.generalBusinessCredit);
+  say('the minimum tax credit', before.minimumTaxCredit, after.minimumTaxCredit);
+  say('the passive activity credit', before.passiveCredit, after.passiveCredit);
+  (result.scheduleOneNotes ??= []).push(...notes);
+}
+
+/**
+ * The return, with canceled debt (Form 982) around it: the form decides how much of each debt is income. The farm and real
+ * property limits count the losses and basis left after this year's tax, and more taxable debt uses up more of a loss. So
+ * the return is first figured with none of those debts in income, then again until the taxable part no longer changes.
+ */
 export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
+  const rows = enteredCanceledDebts(state.otherIncome?.canceledDebts);
+  const typedLine8c = r2Cents((state.otherIncome?.otherIncomeItems || []).filter(i => i.line === '8c').reduce((t, i) => t + Math.max(0, Number(i.amount) || 0), 0));
+  if (rows.length === 0) {
+    const result = figureWithNetOperatingLosses(state, {});
+    if (typedLine8c > 0) (result.scheduleOneNotes ??= []).push(`Schedule 1 line 8c: the canceled debt in income is the amount typed (${formatCurrencyExact(typedLine8c)}); the Form 982 exclusions are not figured.`);
+    return result;
+  }
+  const replacesTypedLine8c = rows.some(row => canceledDebtIncomeLine(row) === 'schedule1_8c');
+  const figureForm982 = (attributes?: TaxAttributes) => computeForm982({
+    year: state.year as TaxYear, filingStatus: state.filingStatus, rows, facts: state.otherIncome?.form982Facts,
+    properties: state.otherIncome?.form982Properties, attributes,
+  });
+  const isLimitedByAttributes = (id: number) => rows.some(row => row.id === id && (row.isQualifiedFarmDebt || row.electsRealPropertyDebtExclusion));
+  let form982 = figureForm982();
+  form982 = { ...form982, debts: form982.debts.map(d => (isLimitedByAttributes(d.id) ? { ...d, taxable: 0 } : d)) };
+  let result: TaxCalculationSummary;
+  let taxableRoundBefore: number[] = [];
+  for (let round = 1; ; round++) {
+    const taxableFigured = form982.debts.map(d => d.taxable);
+    result = figureWithNetOperatingLosses(withTaxableCanceledDebts(state, form982, replacesTypedLine8c), { form982 });
+    form982 = figureForm982(taxAttributesAfterTax(state, result));
+    if (round >= 60 || form982.debts.every((d, i) => Math.abs(d.taxable - taxableFigured[i]) < 0.01)) break;
+    if (round % 5 === 0) {
+      // Each step is about the same share of the one before (0.8 with the 80% limit on losses), so go to where they add up.
+      form982 = { ...form982, debts: form982.debts.map((d, i) => {
+        const step = d.taxable - taxableFigured[i];
+        const shareOfStepBefore = step / (taxableFigured[i] - taxableRoundBefore[i]);
+        if (Math.abs(step) < 0.01 || !(shareOfStepBefore > 0)) return d;
+        const most = r2Cents(d.taxable + d.excludedByBox['1c'] + d.excludedByBox['1d']);
+        return { ...d, taxable: shareOfStepBefore < 1 ? r2Cents(Math.min(most, d.taxable + step * shareOfStepBefore / (1 - shareOfStepBefore))) : most };
+      }) };
+    }
+    taxableRoundBefore = taxableFigured;
+  }
+  result.form982 = form982;
+  const notes = [`Form 982: ${formatCurrencyExact(form982.lines['2'])} of canceled debt is left out of income and ${formatCurrencyExact(form982.taxable)} is income${form982.taxableOnScheduleOne > 0 ? ` (${formatCurrencyExact(form982.taxableOnScheduleOne)} on Schedule 1 line 8c)` : ''}.`, ...form982.notes];
+  if (typedLine8c > 0) {
+    notes.push(replacesTypedLine8c
+      ? `Schedule 1 line 8c: the amount typed (${formatCurrencyExact(typedLine8c)}) is ignored, because the canceled debts are entered one by one.`
+      : `Schedule 1 line 8c: the amount typed (${formatCurrencyExact(typedLine8c)}) is kept, because the canceled debts entered are income of a business, farm or rental.`);
+  }
+  (result.scheduleOneNotes ??= []).push(...notes);
+  lowerAmountsCarriedToNextYear(result, form982);
+  return result;
+}
+
+/** The return with the deduction for net operating losses of earlier years (Form 172) and this year's own loss. */
+function figureWithNetOperatingLosses(state: TaxAppState, startingOptions: ComputeOptions): TaxCalculationSummary {
   const enteredLosses = enteredNetOperatingLosses(state.otherIncome?.netOperatingLosses);
   const otherIncomeItems = state.otherIncome?.otherIncomeItems || [];
   const typedDeduction = r2Cents(otherIncomeItems.filter(i => i.line === '8a').reduce((t, i) => t + Math.max(0, Number(i.amount) || 0), 0));
   let result: TaxCalculationSummary;
   let carriedToYear: NetOperatingLossDeduction | undefined;
   if (enteredLosses.length === 0) {
-    result = figureReturn(state, {});
+    result = figureReturn(state, startingOptions);
     if (typedDeduction > 0) (result.scheduleOneNotes ??= []).push(`Schedule 1 line 8a: the net operating loss deduction is the amount typed (${formatCurrencyExact(typedDeduction)}); the 80% limit and the carryforward are not figured.`);
   } else {
     // Form 172 (src/form172.ts): the 80% limit is on taxable income without the deduction, so the return is figured once
@@ -1123,16 +1272,16 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       otherIncome: { ...state.otherIncome, otherIncomeItems: [...otherIncomeItems.filter(i => i.line !== '8a'), ...(amount > 0 ? [{ id: -1, line: '8a' as const, amount }] : [])] },
     });
     const taxableIncomeWithoutFloor = (r: TaxCalculationSummary) => r2Cents(adjustedGrossIncomeWithoutFloor(r) - r.itemizedCalc.chosenDeduction - r.additionalDeductionsCalc.total);
-    const withoutDeduction = figureReturn(withLine8a(0), {});
+    const withoutDeduction = figureReturn(withLine8a(0), startingOptions);
     const section1202Exclusion = Math.max(0, Number(state.otherIncome?.form172Facts?.section1202Exclusion) || 0);
     const forModifiedIncome = (withoutDeduction.incomeLines?.['7'] || 0) < 0 || section1202Exclusion > 0
-      ? figureReturn(withLine8a(0), { withoutNetCapitalLossDeduction: { section1202Exclusion } }) : withoutDeduction;
+      ? figureReturn(withLine8a(0), { ...startingOptions, withoutNetCapitalLossDeduction: { section1202Exclusion } }) : withoutDeduction;
     carriedToYear = computeNetOperatingLossDeduction({
       year: state.year as TaxYear, rows: enteredLosses,
       taxableIncomeBeforeDeduction: taxableIncomeWithoutFloor(withoutDeduction),
       modifiedTaxableIncome: r2Cents(taxableIncomeWithoutFloor(forModifiedIncome) + forModifiedIncome.additionalDeductionsCalc.seniorDeduction),
     });
-    result = figureReturn(withLine8a(carriedToYear.deduction), { netOperatingLossDeduction: carriedToYear });
+    result = figureReturn(withLine8a(carriedToYear.deduction), { ...startingOptions, netOperatingLossDeduction: carriedToYear });
     const notes = [`Schedule 1 line 8a: net operating loss deduction ${formatCurrencyExact(carriedToYear.deduction)} (Form 172).`, ...carriedToYear.notes];
     if (typedDeduction > 0) notes.push(`Schedule 1 line 8a: the amount typed (${formatCurrencyExact(typedDeduction)}) is ignored, because the losses are entered year by year.`);
     (result.scheduleOneNotes ??= []).push(...notes);
@@ -4723,6 +4872,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8815: opts.form8815,
     form461,
     form7206,
+    form982: opts.form982,
     nonbusinessK1Amounts: k1NonbusinessAmounts(true),
     casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
     form8582PartIX,

@@ -2112,9 +2112,17 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-c",
-      "status": "not_modeled",
-      "gap": "No source type (\"Other\" adds it as income with no exclusion path for insolvency, bankruptcy, qualified principal residence debt, or student loan discharge excluded through 2025).",
-      "verified": null
+      "status": "partial",
+      "gap": "Each canceled debt is a row with box 1 (date), box 2 (amount), box 6 code A (bankruptcy), the part that is not income by an exception (typed: gifts, exempt student loans, deductible interest from box 3, price reductions), the kind of debt and Form 982 facts. The taxable part goes to Schedule 1 line 8c, Schedule C line 6, Schedule E line 3 or Schedule F line 8. Open: whether a student loan discharge is exempt is the filer's answer (the exception of the American Rescue Plan Act ends with 2025); box 5 (personally liable) and box 7 (value of the property) are not used, and the gain or loss on property the lender took (Pub. 4681 Worksheet for Foreclosures and Repossessions, Form 1099-A) is entered as a sale; Form 4835 line 6 is not built.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+        "finding": "Form 982 (Rev. March 2018) and instructions (Rev. December 2021, updated for discharges before 2026 or under a written arrangement before 2026), their drafts, and Pub. 4681 for 2024 (irs-prior/p4681--2024.pdf), 2025 (irs-pdf/p4681.pdf) and the 2026 draft (irs-dft/p4681--dft.pdf, August 5, 2026): chapter 1, exceptions, exclusions, and the line for each kind of debt."
+      },
+      "engineFile": "src/tax-engine.ts",
+      "engineAnchor": "const replacesTypedLine8c = rows.some(row => canceledDebtIncomeLine(row) === 'schedule1_8c');",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form_982_pub_4681_insolvency_example_2_typed_8c_ignored"
     },
     {
       "id": "FED.input_docs.1099_ltc",
@@ -2757,9 +2765,17 @@
       "form": "f982",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-982",
-      "status": "not_modeled",
-      "gap": "No insolvency, bankruptcy, qualified principal residence or farm debt exclusion for cancelled debt (1099-C).",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form982.ts) debt by debt: bankruptcy, main home debt (limit $750,000 / $375,000, ordering rule, written arrangement for 2026), insolvency from the Pub. 4681 worksheet, qualified farm debt and qualified real property business debt with their limits, and lines 2 and 4 to 13 in the form's order. The reductions are taken off the net operating losses, capital loss, passive losses and foreign tax credit the return carries to next year; this year's tax does not change. Open: the lower basis is listed but not put into Form 4562 or a sale; general business, minimum tax and passive credits to carry are typed; a loss typed on Schedule 1 line 8a (not on Form 172) and the loss for the alternative minimum tax are not lowered; property exempt in bankruptcy (section 1017(c)(1)) must be left out of the property list by the filer; partnership and S corporation debt, section 1245 / 1250 recapture on lowered basis, and Part III (corporations) are not built.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+        "finding": "Form 982 (Rev. March 2018) and instructions (Rev. December 2021, updated for discharges before 2026 or under a written arrangement before 2026), their drafts, and Pub. 4681 for 2024 (irs-prior/p4681--2024.pdf), 2025 (irs-pdf/p4681.pdf) and the 2026 draft (irs-dft/p4681--dft.pdf, August 5, 2026): order of exclusions and reductions, 33 1/3 cents per dollar for credits, line 10a limit (basis plus money less liabilities after the cancellation), farm limit (attributes, credits times three, plus basis of qualified property), real property limit, and the worked examples used as cases. The 2024 and 2025 publications and the 2026 draft have the same rules; only the main home and student loan end dates differ. The line 1e example in the instructions ($1 million loan, $800,000 qualified, $100,000 excluded) predates the $750,000 limit and is not used as a case."
+      },
+      "engineFile": "src/form982.ts",
+      "engineAnchor": "applyToAttributes(r2(totalOf('1a') + totalOf('1b')), false);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form_982_pub_4681_real_property_debt_example_1_line_5_election"
     },
     {
       "id": "FED.f2350.form",

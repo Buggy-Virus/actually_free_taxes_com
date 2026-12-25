@@ -109,6 +109,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-982-canceled-debt',
+        section: 'other-income',
+        title: 'Canceled Debt',
+        officialTitle: 'Form 1099-C • Form 982 • Schedule 1 Line 8c',
+        shortExplanation: 'A debt a lender forgives is usually income. It can be left out when you were bankrupt or owed more than you owned, and for some home, farm and business loans. The app figures how much, and what that takes from the losses, credits and basis you carry to later years.',
+        ratingKey: '1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'schedule-j-farm-income-averaging',
         section: 'other-income',
         title: 'Farm and Fishing Income Averaging',

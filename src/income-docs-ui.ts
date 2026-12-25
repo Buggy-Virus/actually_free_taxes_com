@@ -710,6 +710,60 @@ export const LONG_TERM_CARE_INSURED_FIELDS: DocListField[] = [
   { key: 'premiumsPaid', label: 'Long-term care premiums paid for this person', kind: 'money', title: 'Leave out months in which the person could join a long-term care plan an employer helps pay for.' },
 ];
 
+/** Form 982 (WP-F8): one row for each Form 1099-C or other canceled debt; the 'usedIn' select is added by the panel. */
+export const CANCELED_DEBT_FIELDS: DocListField[] = [
+  { key: 'creditor', label: 'Lender', kind: 'text' },
+  { key: 'owner', label: 'Whose debt', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Your spouse']] },
+  { key: 'dateCanceled', label: 'Date canceled (Form 1099-C box 1)', kind: 'date' },
+  { key: 'amountCanceled', label: 'Amount canceled (box 2); for a joint debt, your share', kind: 'money' },
+  { key: 'amountNotIncome', label: 'Part that is not income to begin with', kind: 'money', title: 'A gift; a student loan canceled under an exception (through 2025 most of them; from 2026 only for death, disability, work requirements or a repayment program); interest you could have deducted if you had paid it; a price cut by the seller. See Pub. 4681.' },
+  { key: 'isInBankruptcy', label: 'Canceled in a bankruptcy case (box 6 code A)', kind: 'check' },
+  { key: 'kind', label: 'Kind of debt', kind: 'select', options: [['personal', 'Personal (credit card, car, student loan)'], ['mainHome', 'Loan on your main home'], ['business', 'Business, farm or rental']] },
+  { key: 'loanBalanceBefore', label: 'Loan balance right before (home and real property loans)', kind: 'money' },
+  { key: 'qualifiedPartOfLoan', label: 'Main home: part of the balance used to buy, build or improve it (blank: all)', kind: 'money' },
+  { key: 'wasAgreedInWritingBefore2026', label: 'Main home, canceled in 2026: the arrangement was made in writing before 2026', kind: 'check' },
+  { key: 'useInsolvencyForMainHome', label: 'Main home: use the insolvency rules instead', kind: 'check' },
+  { key: 'isQualifiedFarmDebt', label: 'Farm debt: from running the farm, owed to a regular lender or the government, and at least half of your gross receipts of the 3 years before came from farming', kind: 'check' },
+  { key: 'electsRealPropertyDebtExclusion', label: 'Loan to buy, build or improve real property used in a business and secured by it: leave it out of income and lower the property\'s basis', kind: 'check' },
+  { key: 'propertyFairMarketValue', label: 'and the value of that property right before', kind: 'money' },
+  { key: 'otherQualifiedDebtOnProperty', label: 'and other such loans on it', kind: 'money' },
+  { key: 'insolvencyBeforeCancellation', label: 'Insolvency right before this cancellation (blank: from the worksheet below)', kind: 'money', title: 'What you owed less what you owned. Use this when you filled in a separate worksheet for this debt, or when it is your spouse\'s debt.' },
+];
+
+const insolvencyLine = (line: number, label: string): DocListField => ({ key: `insolvencyWorksheetLines.${line}`, label: `${line}. ${label}`, kind: 'money' });
+
+/** The Insolvency Worksheet of Pub. 4681: everything owed and owned right before the first cancellation. */
+export const INSOLVENCY_WORKSHEET_FIELDS: DocListField[] = [
+  ...['Owed: credit cards', 'Mortgages and home equity loans', 'Car loans', 'Medical bills', 'Student loans', 'Past-due mortgage interest', 'Past-due real estate taxes', 'Past-due utilities', 'Past-due childcare',
+    'Income taxes of earlier years', 'Judgments', 'Business debts', 'Margin and other investment debt', 'Other debts'].map((label, i) => insolvencyLine(i + 1, label)),
+  ...['Owned (market value): cash and bank accounts', 'Homes and land', 'Cars', 'Computers', 'Household goods', 'Tools', 'Jewelry', 'Clothing', 'Books', 'Stocks and bonds', 'Collectibles', 'Sports, photo and hobby equipment',
+    'Retirement accounts', 'Pension', 'Education accounts', 'Cash value of life insurance', 'Security deposits', 'Partnership interests', 'Your business', 'Other investments', 'Other assets'].map((label, i) => insolvencyLine(i + 16, label)),
+];
+
+/** Form 982, besides the debts and the worksheet. */
+export const FORM_982_FACT_FIELDS: DocListField[] = [
+  { key: 'stillOwnsMainHome', label: 'You still own the main home', kind: 'check' },
+  { key: 'mainHomeBasis', label: 'and its basis (cost plus improvements)', kind: 'money' },
+  { key: 'moneyAfterCancellation', label: 'Money you held right after the cancellation (blank: worksheet line 16)', kind: 'money' },
+  { key: 'liabilitiesAfterCancellation', label: 'What you owed right after (blank: worksheet line 15 less the canceled debts)', kind: 'money' },
+  { key: 'depreciableBasisReductionElected', label: 'Line 5: amount you choose to take first from the basis of depreciable property', kind: 'money' },
+  { key: 'treatsRealPropertyForSaleAsDepreciable', label: 'Line 3: treat real property held for sale to customers as depreciable', kind: 'check' },
+  { key: 'generalBusinessCreditCarryover', label: 'General business credit left to carry over (Form 3800)', kind: 'money' },
+  { key: 'minimumTaxCreditCarryover', label: 'Minimum tax credit left for next year (Form 8801)', kind: 'money' },
+  { key: 'passiveCreditCarryover', label: 'Passive activity credits left to carry over (Form 8582-CR)', kind: 'money' },
+];
+
+/** Form 982: property held on the first day of next year, whose basis can go down. */
+export const FORM_982_PROPERTY_FIELDS: DocListField[] = [
+  { key: 'description', label: 'Property', kind: 'text' },
+  { key: 'adjustedBasis', label: 'Its basis (cost plus improvements, less depreciation)', kind: 'money' },
+  { key: 'use', label: 'Held for', kind: 'select', options: [['business', 'Business, rental or investment'], ['heldForSale', 'Sale to customers (inventory), or money customers owe you'], ['personalUse', 'Personal use']] },
+  { key: 'isRealProperty', label: 'Land or building', kind: 'check' },
+  { key: 'isDepreciable', label: 'Depreciable', kind: 'check' },
+  { key: 'isFarmLand', label: 'Farm land', kind: 'check' },
+  { key: 'securesCanceledDebt', label: 'Secured the canceled debt', kind: 'check' },
+];
+
 /** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
 export const NET_OPERATING_LOSS_FIELDS: DocListField[] = [
   { key: 'lossYear', label: 'Year of the loss', kind: 'number' },
@@ -1195,7 +1249,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
 export const OTHER_INCOME_LINE_FIELDS: DocListField[] = [
   { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
-    ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
+    ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part; use the Canceled Debt panel to have it figured)'],
     ['8e', '8e Income from Form 8853 (lines 8, 12 and 26)'], ['8f', '8f Income from Form 8889 (lines 16 and 20)'],
     ['8g', '8g Alaska Permanent Fund dividends'], ['8h', '8h Jury duty pay'], ['8i', '8i Prizes and awards'],
     ['8j', '8j Activity not engaged in for profit (hobby) income'], ['8k', '8k Stock options not on line 1a or 1h'],
