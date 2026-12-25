@@ -2919,6 +2919,149 @@
         "stateReturnsCalc.MS.lines.40": 6000,
         "stateReturnsCalc.MS.lines.48": 5000
       }
+    },
+    {
+      "id": "MS.2025.self_employed_health_premiums_above_net_profit",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Schedule C net profit 10,000 and 14,000 of premiums typed: Schedule SE 10,000 x 0.9235 x 15.3% = 1,412.96, half 706.48; Schedule 1 line 17 = the smaller of 14,000 and 10,000 - 706.48 = 9,293.52. Booklet, line 58: \"Enter the amount of the Self-Employed Health Insurance Deduction you claimed on your federal income tax return\": 9,294.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seHealthInsurance": 14000
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9294,
+        "stateReturnsCalc.MS.lines.58": 9294
+      }
+    },
+    {
+      "id": "MS.2025.spouse_self_employed_health_insurance_in_column_b",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Schedule C net profit 10,000 and 14,000 of premiums typed: Schedule SE 10,000 x 0.9235 x 15.3% = 1,412.96, half 706.48; Schedule 1 line 17 = the smaller of 14,000 and 10,000 - 706.48 = 9,293.52. The business is the spouse's, so on a combined return line 58 is in the spouse's column.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "spouse",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seHealthInsurance": 14000,
+          "seHealthInsuranceOwner": "spouse"
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9294,
+        "stateReturnsCalc.MS.lines.58": 0,
+        "stateReturnsCalc.MS.lines.58-B": 9294
+      }
+    },
+    {
+      "id": "MS.2025.corrective_distribution_taxable_line_46",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "rounding": "dollar",
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 booklet, line 46: pensions \"taxable as early or excess distributions under the Federal Internal Revenue Code ... do not qualify for exemption\". Code 8, 2,000 (no excess of this year): 2,000 x 4.4% = 88 more than the 1,835 without it.",
+      "covers": [
+        "MS.retirement_income"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2000,
+              "grossDistribution": 2000,
+              "distributionCode": "8"
+            }
+          ]
+        },
+        "residentState": "MS",
+        "taxpayer": {
+          "dateOfBirth": "1980-05-05"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.0.stateTaxLiability": 1923
+      }
     }
   ]
 }

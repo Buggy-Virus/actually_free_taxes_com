@@ -107,7 +107,7 @@ export function computeNetOperatingLossOfYear(input) {
     // Casualty losses, and the itemized deductions entered as business ones, are not on line 6.
     const disasterLoss = isItemizing ? 0 : positive(result.itemizedCalc.netQualifiedDisasterLossInStandardDeduction);
     const businessItemized = isItemizing
-        ? positive(itemized['15']) + positive(itemized['line16_disaster']) + positive(itemized['line16_income_producing_casualty']) + positive(facts?.businessPartOfItemizedDeductions) : disasterLoss;
+        ? positive(itemized['15']) + positive(itemized['line16_disaster']) + positive(itemized['line16_income_producing_casualty']) + positive(itemized['line16_impairment_related_work_expenses']) + positive(facts?.businessPartOfItemizedDeductions) : disasterLoss;
     const nonbusinessAdjustments = ['13', '16', '18', '19a', '20', '21', '23', ...NONBUSINESS_LINE_24_ADJUSTMENTS].reduce((t, line) => t + positive(adjustments[line]), 0);
     const nonbusinessK1 = (sign) => input.nonbusinessK1Amounts.reduce((t, v) => t + Math.max(0, v * sign), 0);
     L['6'] = r2(nonbusinessAdjustments + Math.max(0, deduction - businessItemized) + nonbusinessK1(-1) + positive(facts?.otherNonbusinessDeductions));

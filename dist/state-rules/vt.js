@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
 const VTD = 'https://tax.vermont.gov/sites/tax/files/documents';
 const LINES_2024 = { military: null, railroad: '13', bond: '14', slA: '15a', slB: '15b', slC: '15c', total: '17', net: '18', creditTotal: '8' };
 const LINES_2025 = { military: '13', railroad: '14', bond: '15', slA: '16a', slB: '16b', slC: '16c', total: '18', net: '19', creditTotal: '13' };
@@ -271,7 +271,7 @@ function computeVt(ctx, rules) {
     // The federal 10% additional tax on each 1099-R (Schedule 2 line 8) plus HSA / MSA additional taxes typed.
     T['1'] = dollars((fed.retirementDistributions || []).reduce((s, d) => s + pos(d.additionalTax), 0) + pos(adj.otherQualifiedPlanTax));
     T['2'] = dollars(pos(adj.itcRecapture));
-    T['3'] = dollars(pos(adj.lumpSumTax));
+    T['3'] = dollars(lumpSumFigure(adj.lumpSumTax, fed, 'tax'));
     T['4'] = T['1'] + T['2'] + T['3'];
     T['5'] = dollars(T['4'] * rules.in119Rate);
     T['6'] = dollars(pos(adj.vermontCreditRecapture));
@@ -699,7 +699,7 @@ const PANELS = [
         fields: [
             { key: 'otherQualifiedPlanTax', label: 'Federal additional tax on HSA, MSA or other tax-favored accounts', kind: 'money' },
             { key: 'itcRecapture', label: 'Recapture of federal investment tax credit (Form 4255)', kind: 'money' },
-            { key: 'lumpSumTax', label: 'Federal tax on a lump-sum distribution (Form 4972)', kind: 'money' },
+            { key: 'lumpSumTax', label: 'Federal tax on a lump-sum distribution (Form 4972; blank: from the federal form)', kind: 'money' },
             { key: 'vermontCreditRecapture', label: 'Recapture of Vermont credits', kind: 'money' },
             { key: 'elderlyCredit', label: 'Federal credit for the elderly or the disabled (Schedule R)', kind: 'money' },
             { key: 'investmentTaxCredit', label: 'Investment tax credit, Vermont-based portion', kind: 'money' },

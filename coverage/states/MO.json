@@ -266,7 +266,7 @@
         "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
         "finding": "Line 34: lump sum distributions 10% of the federal Form 4972 tax; recapture of Missouri low income housing credits."
       },
-      "engineAnchor": "lines['34Y'] = dollars(pos(ot.lumpSumFederalTax) * 0.1 + pos(ot.housingRecapture));",
+      "engineAnchor": "lines['34Y'] = dollars(lumpSumFigure(ot.lumpSumFederalTax, ctx.federal, 'tax') * 0.1 + pos(ot.housingRecapture));",
       "engineFile": "src/state-rules/mo.ts"
     },
     {

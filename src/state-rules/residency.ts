@@ -203,6 +203,8 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
       case '1099-DIV': line = '3b'; break;
       case '1099-R': {
         const r = retire.find(x => String(x.id) === String(s.id));
+        const corrective = (federal.correctiveDistributions || []).find(d => String(d.id) === String(s.id));
+        if (corrective) { line = '1z'; amount = corrective.line1h; break; }
         line = r && r.line === 'ira' ? '4b' : '5b';
         amount = r ? (r.line === 'none' ? 0 : r.taxable) : amount;
         break;

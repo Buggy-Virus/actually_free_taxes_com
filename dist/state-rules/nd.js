@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
 import { formRatio } from './residency.js';
 const NDT = 'https://www.tax.nd.gov/sites/www/files/documents/forms/individual';
 const BASE = {
@@ -136,7 +136,7 @@ function computeNd(ctx, rules) {
     // ---- Additions: line 2 (Schedules ND-1PG / ND-1QEC), line 3 (Schedule ND-1SA lines 1-3).
     lines['2'] = dollars(pos(sa.plannedGiftAdjustment));
     const SA = {};
-    SA['1'] = dollars(pos(sa.lumpSum4972));
+    SA['1'] = dollars(lumpSumFigure(sa.lumpSum4972, ctx.federal, 'taxedAmount'));
     SA['2'] = dollars(pos(sa.sCorpLoss));
     SA['3'] = SA['1'] + SA['2'];
     lines['3'] = SA['3'];
@@ -581,7 +581,7 @@ const PANELS = [
         ratingKey: 'adj-ira', size: 'lg',
         fields: [
             { key: 'plannedGiftAdjustment', label: 'Line 2: planned gift or endowment credit adjustment (Schedule ND-1PG line 15 / ND-1QEC line 16)', kind: 'money' },
-            { key: 'lumpSum4972', label: 'ND-1SA line 1: lump sum distribution (Form 4972 line 6 plus line 10)', kind: 'money' },
+            { key: 'lumpSum4972', label: 'ND-1SA line 1: lump sum distribution (Form 4972 line 6 plus line 10; blank: from the federal form)', kind: 'money' },
             { key: 'sCorpLoss', label: 'ND-1SA line 2: loss from an S corporation taxed as a C corporation', kind: 'money' },
             { key: 'renaissanceZone', label: 'ND-1SA line 4: renaissance zone income exemption (Schedule RZ)', kind: 'money' },
             { key: 'newBusiness', label: 'ND-1SA line 5: new or expanding business income exemption', kind: 'money' },

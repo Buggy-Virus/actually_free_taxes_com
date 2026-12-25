@@ -249,11 +249,11 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Line 1h items are entered with their kind, and the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limit, the only-SIMPLE and higher SIMPLE limits, the 403(b) 15-year increase and the catch-up limits at 50 and at 60-63; the Roth part is left out (Treas. Reg. 1.402(g)-1(a)). Missing: a Form 1099-R entered as a source with code 8 (corrective distribution of an excess deferral, its income or excess contributions) or codes B and 8 still goes on line 5b instead of line 1h, and code P is not taken out of this year (Pub. 525, Excess Deferrals); a note warns when a code 8 form may repeat the excess figured from box 12. Section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only.",
+      "gap": "Line 1h items are entered with their kind; the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limits, with the Roth part left out (Treas. Reg. 1.402(g)-1(a)); and Forms 1099-R with code 8 or P from an employer plan go here (src/corrective-distributions.ts), less the part that pays back this year's excess, which is here already. Open: section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only; for 2026, employer contributions to a Trump account over $2,500 (W-2 box 12 code TA) are not added (Form 1040 instructions, 2026 draft) and must be typed.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and the 2026 draft (irs-dft/i1040gi--dft.pdf): limits $23,000 / $23,500 / $24,500; only SIMPLE plans $16,000 / $16,500 / $17,000, higher SIMPLE $17,600 / $17,600 / $18,100; 403(b) 15-year rule $26,000 / $26,500 / $27,500; catch-up $7,500 / $7,500 / $8,000 (SIMPLE $3,500 / $3,500 / $4,000), at 60-63 $11,250 (SIMPLE $5,250) from 2025, $3,850 for certain SIMPLE plans; Roth excess left out. Pub. 525 (2024, 2025) Elective Deferrals and Excess Deferrals. Treas. Reg. 1.402(g)-1(a) and (e)(2)(i) (https://www.ecfr.gov/current/title-26/section-1.402(g)-1): Roth contributions are excess deferrals only to the extent they exceed the limit by themselves or are identified and distributed."
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior), 2025 and the 2026 draft (irs-dft): corrective distributions of excess elective deferrals and excess contributions (plus earnings) go on line 1h, IRA ones on lines 4a and 4b. Pub. 525 (2024, 2025; no 2026 edition read), Excess Deferrals, Excess Contributions and Excess Annual Additions: the excess is income of the year of the deferral, and again of the year received if after April 15; its income is taxed when paid out; code 8, codes B and 8, code P; loss on Schedule 1 line 8z; no 10% tax, no rollover; code E stays on lines 5a and 5b. Instructions for Forms 1099-R and 5498 (2024, 2025, 2026), Corrective Distributions and Table 1. Limits and catch-up amounts of line 1h: read 2026-12-10 in the Form 1040 instructions ($23,000 / $23,500 / $24,500) and Treas. Reg. 1.402(g)-1."
       },
       "engineFile": "src/excess-elective-deferrals.ts",
       "engineAnchor": "const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));",
@@ -288,7 +288,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);",
-      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h (excess deferrals from W-2 box 12). Open only through line 1h: a Form 1099-R corrective distribution (code 8) entered as a source goes on line 5b instead of line 1h (FED.f1040.1h).",
+      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h (excess deferrals from W-2 box 12 and corrective distributions on Form 1099-R). Open only through line 1h: 457(b) deferrals over the limit and 2026 Trump account contributions over $2,500 (FED.f1040.1h).",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -478,7 +478,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "'5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),",
-      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover, and Form 4972 (WP-F8).",
+      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover. A lump sum taxed on Form 4972 is left out (FED.f4972.form).",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -884,7 +884,7 @@
       "engineAnchor": "const taxWithoutAveraging = form8615?.applies ? form8615.tax : r2(line16.tax);",
       "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Form 8814 line 15 is added with box 1 (FED.f8814.form). Schedule J line 23 replaces the tax when farm or fishing income is averaged and that is lower (FED.schJ.form). Still open: the Form 4972 addition and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
+      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Form 8814 line 15 is added with box 1 (FED.f8814.form). Schedule J line 23 replaces the tax when farm or fishing income is averaged and that is lower (FED.schJ.form). Form 4972 line 30 is added with box 2 (FED.f4972.form). Still open: the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1632,18 +1632,18 @@
       "form": "sch1",
       "line": "8c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
-      "gap": "Canceled debt is entered as the taxable amount (line 8c item). The Form 982 exclusions (insolvency, bankruptcy, qualified principal residence, qualified farm and real property business debt; Pub. 4681) are not figured: Form 982 is not built.",
+      "engineAnchor": "...scheduleOneDebts.map((d, i) => ({ id: -1000 - i, line: '8c' as const, amount: d.taxable, owner: ownerOf(d.id) })),",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8c, \"Canceled debt may be shown in box 2 of Form 1099-C. However, part or all of your income from cancellation of debt may be nontaxable. See Pub. 4681.\""
+        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8c, \"Canceled debt may be shown in box 2 of Form 1099-C. However, part or all of your income from cancellation of debt may be nontaxable. See Pub. 4681.\" Pub. 4681 (2024, 2025, 2026 draft): the taxable part of nonbusiness debt goes on line 8c."
       },
-      "engineFile": "src/schedule1-other-lines.ts",
+      "engineFile": "src/tax-engine.ts",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2025.form_982_pub_4681_insolvency_example_2_typed_8c_ignored",
+      "notes": "The taxable part of each personal or main home debt entered (FED.input_docs.1099_c, FED.f982.form). A typed line 8c amount is used only when no such debt is entered."
     },
     {
       "id": "FED.sch1.8d",
@@ -2017,7 +2017,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "'8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),",
+      "engineAnchor": "'8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0) - lossOnCorrectiveDistributions),",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2088,14 +2088,18 @@
       "form": "sch1",
       "line": "12",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 2106 is not modeled. Building it needs Part II Section C (actual vehicle expenses with depreciation and the lease inclusion amount), the line 7 reimbursement allocation between the two columns, and the qualified performing artist tests (two employers paying $200 or more each, expenses over 10% of performing-arts income, AGI of $16,000 or less before the deduction); more than the time set for one small form in WP-F7.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
-        "finding": "Form 2106 (2024, 2025, 2026) and instructions (2024, 2025): Part I lines 1-10 to Schedule 1 line 12 for Armed Forces reservists (travel more than 100 miles), qualified performing artists and fee-basis officials, impairment-related work expenses to Schedule A line 16; line 22 standard mileage 67 cents (2024), 70 cents (2025), 72.5 / 76 cents (2026, before / after July 1); meals 50%."
-      }
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+        "finding": "Form 2106 and instructions 2024, 2025 (irs-prior) and 2026 (final: form created 8/18/26, instructions Aug 28, 2026), Pub. 463 (2024, 2025) chapters 4 and 6: same lines and tests in the three years; mileage 67 cents, 70 cents, 72.5 / 76 cents before / after July 1, 2026; meals 50% (80% under hours of service limits); car limits by year placed in service; special allowance 60% (2024), 40% or 100% (2025), 20% or 100% (2026). Section 67(h) (P.L. 119-21) makes the end of 2% deductions permanent, so the same four kinds of employee use the form in 2026. Pub. 463 (2025) Example 2 (Ari, meals 380 less 320 given as 96) does not add up and is not used; Example 3 still says itemized deduction for a fee-basis official."
+      },
+      "engineFile": "src/tax-engine.ts",
+      "engineAnchor": "const employeeExpensesLine12 = form2106?.scheduleOneLine12 || 0;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_2106_qualified_performing_artist",
+      "notes": "Form 2106 line 10 for reservists (travel over 100 miles, at the federal rates), qualified performing artists and fee-basis officials. What Part II leaves open is in FED.f2106.form."
     },
     {
       "id": "FED.sch1.13",

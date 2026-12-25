@@ -3694,6 +3694,92 @@
         "agiCalc.result": 287000,
         "stateReturnsCalc.CA.lines.17": 287000
       }
+    },
+    {
+      "id": "CA.2024.schedule_ca_8c_main_home_debt_excluded_federally",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html",
+      "sourceNote": "Schedule CA (540) instructions 2024, Part I Section B line 8c: California does not conform to the federal exclusion of canceled main home debt after December 31, 2017; \"Enter the amount of discharge on line 8c, column C\". Wages 60,000 and 30,000 of main home debt left out on Form 982: federal AGI 60,000, California additions 30,000, California AGI 90,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.CA.lines.16": 30000,
+        "stateReturnsCalc.CA.lines.17": 90000
+      }
+    },
+    {
+      "id": "CA.2025.schedule_ca_8c_main_home_debt_excluded_federally",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+      "sourceNote": "Schedule CA (540) instructions 2025, Part I Section B line 8c: California does not conform to the federal exclusion of canceled main home debt after December 31, 2017; \"Enter the amount of discharge on line 8c, column C\". Wages 60,000 and 30,000 of main home debt left out on Form 982: federal AGI 60,000, California additions 30,000, California AGI 90,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.CA.lines.16": 30000,
+        "stateReturnsCalc.CA.lines.17": 90000
+      }
     }
   ]
 }

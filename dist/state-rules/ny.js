@@ -185,7 +185,9 @@ function computeNy(ctx, rules) {
     // (IRA, 401(k), private pensions) up to $20,000 per person 59 1/2 or older.
     let gov = 0;
     const pens = { taxpayer: 0, spouse: 0 };
-    sources.filter(s => s.type === '1099-R').forEach(s => {
+    // Corrective distributions (codes 8 and P) are federal wages (line 1h), not a pension.
+    const correctiveIds = (ctx.federal.correctiveDistributions || []).map(d => d.id);
+    sources.filter(s => s.type === '1099-R' && !correctiveIds.includes(s.id)).forEach(s => {
         const f = factsFor('ny-retirement-facts', s.id);
         const who = joint && s.owner === 'spouse' ? 'spouse' : 'taxpayer';
         if (f.governmentPension)

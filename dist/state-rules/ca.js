@@ -244,6 +244,13 @@ function computeCa(ctx, rules) {
     // Section B line 1: state income tax refund; line 7: unemployment compensation (and Paid Family Leave).
     add(B, 's1-1', pos(s1['1']));
     add(B, 's1-7', pos(s1['7']));
+    // Section B line 8c: "California law does not conform to federal law regarding the exclusion of income from discharge of
+    // indebtedness from the disposition of your principal residence occurring after December 31, 2017" (Schedule CA (540)
+    // instructions 2024 and 2025): the debt excluded only as main home debt (Form 982 box 1e) goes back in, in column C.
+    const homeDebtExcluded = pos(fed.form982?.principalResidenceExclusion);
+    add(Cc, 's1-8c', homeDebtExcluded);
+    if (homeDebtExcluded > 0)
+        notes.push('California taxes the canceled main home debt that federal law leaves out (Schedule CA line 8c, column C). If you were insolvent or in bankruptcy, that part may still be left out: enter it as an other subtraction.');
     // Section B line 8b: California lottery winnings are not taxed.
     add(B, 's1-8b', pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLottery')));
     // Section B line 2a: alimony received under an agreement executed after 2018 (not in federal income) is taxed.

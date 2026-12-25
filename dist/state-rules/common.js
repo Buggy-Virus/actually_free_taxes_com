@@ -8,6 +8,30 @@ export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
 /**
+ * The retirement distributions for a state that adds up its income from the Forms 1099-R and not from federal AGI, with
+ * the corrective distributions (codes 8 and P, federal line 1h) as pension rows. The amount is what box 2a adds this year,
+ * with the part that pays back this year's excess deferral: these states take wages from the W-2, without that excess.
+ */
+export function retirementDistributionsWithCorrective(federal) {
+    return [...(federal.retirementDistributions || []), ...(federal.correctiveDistributions || []).map(d => {
+            const taxable = r2(d.line1h + d.excessAlreadyOnLine1h);
+            return { id: d.id, payer: d.payer, owner: d.owner, line: 'pension', gross: taxable, taxable, codes: d.codes, rolledOver: 0, qcd: 0, additionalTax: 0, notes: [] };
+        })];
+}
+/** The amount typed on the state panel, or when none is typed the figure from the federal Form 4972 (WP-F8). */
+export function lumpSumFigure(typed, federal, figure) {
+    return pos(typed) || pos(federal.form4972?.[figure]);
+}
+/** Federal Schedule 1 line 17 (the worksheet, or Form 7206 by business), by the spouse whose business has the plan. */
+export function selfEmployedHealthInsuranceDeductionBy(federal) {
+    const deduction = { taxpayer: 0, spouse: 0 };
+    const worksheet = federal.selfEmployedHealthInsuranceWorksheet;
+    if (worksheet)
+        deduction[worksheet.owner] += worksheet.line3;
+    (federal.form7206?.forms || []).forEach(f => { deduction[f.owner] += f.deduction; });
+    return deduction;
+}
+/**
  * Form 4797 by the return's own rows: `owner` picks a spouse's businesses and farms (a rental property, a sale linked to
  * nothing and amounts typed on the form are the taxpayer's); `activity` picks businesses and farms, or everything else.
  */

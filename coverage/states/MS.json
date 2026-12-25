@@ -71,7 +71,7 @@
         "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
         "finding": "P. 11 line 46: \"Pensions and annuities that are taxable as early or excess distributions under the Federal Internal Revenue Code ... do not qualify for exemption\"; \"Social Security benefits, Railroad Retirement benefits, and retirement income from federal, state, and private retirement systems are exempt in total\"."
       },
-      "engineAnchor": "if (kind === 'taxable' || (kind === 'auto' && pos(d.additionalTax) > 0)) L['46'][w] += taxable;",
+      "engineAnchor": "if (kind === 'taxable' || (kind === 'auto' && (isExcess || pos(d.additionalTax) > 0))) L['46'][w] += taxable;",
       "testAnchor": "MS.2025.retiree_pension_social_security_exempt",
       "engineFile": "src/state-rules/ms.ts",
       "testFile": "coverage/cases/states/MS.json"

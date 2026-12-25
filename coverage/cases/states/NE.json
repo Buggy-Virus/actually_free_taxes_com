@@ -1705,6 +1705,122 @@
         "stateReturnsCalc.NE.totalTax": 1181,
         "stateReturnsCalc.NE.amountOwed": 181
       }
+    },
+    {
+      "id": "NE.2025.part_year_self_employed_health_premiums_above_net_profit",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Schedule C net profit 10,000 and 14,000 of premiums typed: Schedule SE 10,000 x 0.9235 x 15.3% = 1,412.96, half 706.48; Schedule 1 line 17 = the smaller of 14,000 and 10,000 - 706.48 = 9,293.52. Resident January 1 to June 30 (181 of 365 days); the business is shared by days: 10,000 x 181 / 365 = 4,958.90. Also 1,000 of student loan interest and 300 of educator expenses. Schedule III line 2 (federal line 17 by the Nebraska share of self-employment income): 9,294 x 4,959 / 10,000 = 4,609; student loan interest 1,000 x 34,959 / 48,700 = 718; educator expenses 300 x 34,959 / 60,000 = 175.",
+      "covers": [
+        "NE.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NE",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seHealthInsurance": 14000,
+          "studentLoan": 1000,
+          "educatorExpenses": 300
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9294,
+        "stateReturnsCalc.NE.lines.III-2-seHealth": 4609,
+        "stateReturnsCalc.NE.lines.III-2-studentLoan": 718,
+        "stateReturnsCalc.NE.lines.III-2-other": 175
+      }
+    },
+    {
+      "id": "NE.2024.lump_sum_from_federal_form_4972",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Form 1040N line 16a is the federal tax on lump-sum distributions, taxed at the line 16 rate. The federal Form 4972 is Example 1 of Pub. 575 (2024): line 6 = 10,000, line 10 = 140,000, tax 24,270. Nothing is typed on the state panel.",
+      "covers": [
+        "NE.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Crabtree Corporation",
+              "owner": "taxpayer",
+              "amount": 150000,
+              "grossDistribution": 175000,
+              "federalTaxWithheld": 30000,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 10000
+            }
+          ]
+        },
+        "residentState": "NE"
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.16a": 24270
+      }
     }
   ]
 }

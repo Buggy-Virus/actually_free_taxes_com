@@ -34272,6 +34272,2710 @@
         "form8615.lines.13": 1606,
         "taxBeforeCreditsCalc.result": 3405
       }
+    },
+    {
+      "id": "FED.2024.form_982_pub_4681_insolvency_example_1",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p4681--2024.pdf",
+      "sourceNote": "Pub. 4681 (2024), Insolvency, Example 1: credit card debt of 5,000 canceled, liabilities 15,000, assets 7,000: insolvent by 8,000, so all of it is excluded (box 1b, line 2 = 5,000).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 5000,
+              "3": 10000,
+              "16": 1000,
+              "18": 6000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.insolvencyWorksheet.15": 15000,
+        "form982.insolvencyWorksheet.37": 7000,
+        "form982.insolvencyWorksheet.38": 8000,
+        "form982.lines.2": 5000,
+        "form982.debts.0.excludedByBox.1b": 5000,
+        "form982.taxable": 0,
+        "agiCalc.result": 40000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_pub_4681_insolvency_example_2_typed_8c_ignored",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Insolvency, Example 2: liabilities 10,000, assets 7,000, debt 5,000: 3,000 excluded and 2,000 on Schedule 1 line 8c. The amount typed on line 8c (4,000) is not used.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c",
+        "FED.sch1.8c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 4000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 10000,
+              "18": 7000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.lines.2": 3000,
+        "schedule1Lines.8c": 2000,
+        "agiCalc.result": 42000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_joint_debt_separate_returns_you",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Insolvency, Example 3: your share of the debt is 7,500, you are insolvent by 5,000 (15,000 less 10,000): 5,000 excluded, 2,500 on line 8c.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c",
+        "FED.sch1.8c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 7500,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "14": 15000,
+              "36": 10000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.lines.2": 5000,
+        "schedule1Lines.8c": 2500,
+        "agiCalc.result": 42500
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_joint_debt_separate_returns_spouse",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Insolvency, Example 3: the spouse has 2,500 of the debt and is insolvent by 4,000 (9,000 less 5,000): all of it is excluded.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 2500,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "14": 9000,
+              "36": 5000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.insolvencyWorksheet.38": 4000,
+        "form982.lines.2": 2500,
+        "form982.taxable": 0,
+        "agiCalc.result": 30000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_pub_4681_car_repossession_basis_reduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Reduction of Tax Attributes, nonbusiness debt example: 1,500 of a car loan canceled, insolvent by 2,400 (14,500 less 12,100). Line 10a is 100: basis 5,000 plus money 1,100 less liabilities 6,000 after the cancellation; the furniture (4,500) goes down by 90 and the jewelry (500) by 10.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 1500,
+              "kind": "personal",
+              "dateCanceled": "2025-12-08"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "3": 8500,
+              "5": 6000,
+              "16": 1100,
+              "18": 7000,
+              "20": 3000,
+              "22": 1000
+            },
+            "liabilitiesAfterCancellation": 6000
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Furniture",
+              "use": "personalUse",
+              "adjustedBasis": 4500
+            },
+            {
+              "id": 2,
+              "description": "Jewelry",
+              "use": "personalUse",
+              "adjustedBasis": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.insolvencyWorksheet.15": 14500,
+        "form982.insolvencyWorksheet.37": 12100,
+        "form982.insolvencyWorksheet.38": 2400,
+        "form982.lines.2": 1500,
+        "form982.lines.10a": 100,
+        "form982.properties.0.basisAfter": 4410,
+        "form982.properties.1.basisAfter": 490,
+        "form982.taxable": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_982_pub_4681_farm_debt_example_1_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p4681--2024.pdf",
+      "sourceNote": "Pub. 4681 (2024), Qualified Farm Indebtedness, Example 1: 10,000 canceled, not insolvent, tax attributes 5,000 (here a 2023 net operating loss) and basis of qualified property 3,000: 8,000 excluded, 2,000 on Schedule F line 8.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn"
+            }
+          ],
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 5000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "farm:1",
+              "isQualifiedFarmDebt": true
+            }
+          ],
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Tractor",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 8000,
+        "form982.lines.6": 5000,
+        "form982.lines.11a": 3000,
+        "form982.taxable": 2000,
+        "scheduleF.0.lines.8": 2000,
+        "form172.carriedToYear.carriedForward": 0,
+        "form982.properties.0.basisAfter": 0
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_farm_debt_example_2_with_insolvency",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Qualified Farm Indebtedness, Example 2: 10,000 canceled, insolvent by 4,000 (11,000 less 7,000), a 2026 net operating loss of 7,000 and 4,000 of basis: 4,000 excluded for insolvency and 6,000 as farm debt (limit 3,000 + 4,000 = 7,000). Line 2 = 10,000; 7,000 from the loss and the other 3,000 from basis.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn",
+              "salesOfRaisedProducts": 20000,
+              "expenses": {
+                "feed": 27000
+              }
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "farm:1",
+              "isQualifiedFarmDebt": true,
+              "dateCanceled": "2026-03-02"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "12": 11000,
+              "36": 7000
+            }
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Tractor",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form172.ofYear.netOperatingLoss": 7000,
+        "form172.ofYear.carriedForward": 0,
+        "form982.debts.0.excludedByBox.1b": 4000,
+        "form982.debts.0.excludedByBox.1c": 6000,
+        "form982.lines.2": 10000,
+        "form982.lines.6": 7000,
+        "form982.lines.11a": 3000,
+        "form982.taxable": 0,
+        "form982.properties.0.basisAfter": 1000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_real_property_debt_example_1_line_5_election",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), Reduction of Tax Attributes, real property business debt Example 1: 20,000 canceled on a store (principal 185,000, value 165,000, basis 210,000), insolvent by 12,000, line 5 elected: 12,000 on line 5 and 8,000 on line 4, basis 190,000 after both; the equipment (50,000) is not touched.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Store",
+              "otherReceipts": 30000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 20000,
+              "kind": "business",
+              "usedIn": "business:1",
+              "electsRealPropertyDebtExclusion": true,
+              "loanBalanceBefore": 185000,
+              "propertyFairMarketValue": 165000,
+              "insolvencyBeforeCancellation": 12000,
+              "dateCanceled": "2026-09-21"
+            }
+          ],
+          "form982Facts": {
+            "depreciableBasisReductionElected": 12000
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Equipment",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 50000
+            },
+            {
+              "id": 2,
+              "description": "Store",
+              "use": "business",
+              "isDepreciable": true,
+              "isRealProperty": true,
+              "securesCanceledDebt": true,
+              "adjustedBasis": 210000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 20000,
+        "form982.lines.4": 8000,
+        "form982.lines.5": 12000,
+        "form982.taxable": 0,
+        "form982.properties.0.basisAfter": 50000,
+        "form982.properties.1.basisAfter": 190000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_pub_4681_real_property_debt_example_2_nol",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p4681--dft.pdf",
+      "sourceNote": "Pub. 4681 (2026 draft), same section, Example 2: 14,000 canceled on business real property (134,000 of debt, value 120,000, basis 145,000), insolvent by 10,000, a 2025 net operating loss of 15,000: line 6 = 10,000 and line 4 = 4,000, so 5,000 of the loss is left.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Store",
+              "otherReceipts": 5000
+            }
+          ],
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2025,
+              "amount": 15000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 14000,
+              "kind": "business",
+              "usedIn": "business:1",
+              "electsRealPropertyDebtExclusion": true,
+              "loanBalanceBefore": 134000,
+              "propertyFairMarketValue": 120000,
+              "insolvencyBeforeCancellation": 10000
+            }
+          ],
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Store",
+              "use": "business",
+              "isDepreciable": true,
+              "isRealProperty": true,
+              "securesCanceledDebt": true,
+              "adjustedBasis": 145000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 14000,
+        "form982.lines.4": 4000,
+        "form982.lines.6": 10000,
+        "form982.taxable": 0,
+        "form172.carriedToYear.losses.0.carriedForward": 5000,
+        "form982.properties.0.basisAfter": 141000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_pub_4681_main_home_ordering_rule_example_3",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Qualified Principal Residence Indebtedness, Example 3: 115,000 canceled of a 735,000 loan, of which 110,000 went for other things: only 5,000 is excluded, and 110,000 is on Schedule 1 line 8c.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c",
+        "FED.sch1.8c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 115000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 735000,
+              "qualifiedPartOfLoan": 625000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.debts.0.excludedByBox.1e": 5000,
+        "form982.lines.2": 5000,
+        "form982.lines.10b": 0,
+        "schedule1Lines.8c": 110000,
+        "agiCalc.result": 140000
+      }
+    },
+    {
+      "id": "FED.2024.form_982_main_home_375000_limit_then_insolvency",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982 (line 1e): a married person filing separately can treat at most 375,000 as main home debt. Loan 500,000, all for the home, 200,000 canceled: 125,000 is over the limit, so 200,000 - 125,000 = 75,000 is excluded in box 1e. Insolvent by 50,000: box 1b excludes 50,000 of the rest, and 75,000 is income. Line 10b: the smaller of 75,000 and the basis of the home, 60,000.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 200000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 500000
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "2": 500000,
+              "17": 450000
+            },
+            "stillOwnsMainHome": true,
+            "mainHomeBasis": 60000
+          }
+        }
+      },
+      "expect": {
+        "form982.debts.0.excludedByBox.1e": 75000,
+        "form982.debts.0.excludedByBox.1b": 50000,
+        "form982.lines.2": 125000,
+        "form982.lines.10b": 60000,
+        "schedule1Lines.8c": 75000,
+        "agiCalc.result": 105000
+      }
+    },
+    {
+      "id": "FED.2026.form_982_main_home_only_with_arrangement_before_2026",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982 (line 1e): the exclusion applies to debt \"discharged before 2026 or discharged subject to an arrangement that was entered into and evidenced in writing before January 1, 2026\". Of two 2026 cancellations, 40,000 has such an arrangement and is excluded; 10,000 has none and is income.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 40000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.debts.0.excluded": 40000,
+        "form982.debts.1.excluded": 0,
+        "schedule1Lines.8c": 10000,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2024.form_982_bankruptcy_credits_then_capital_loss",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982, order of the reductions, for 8,000 canceled in bankruptcy (box 1a, all of it excluded): a general business credit of 1,000 takes 3,000 (33 1/3 cents per dollar), a minimum tax credit of 500 takes 1,500, and 3,500 comes off the capital loss carried to 2025. That loss is 7,000 (short-term 4,000 and long-term 6,000, less the 3,000 deducted: 1,000 and 6,000), so 3,500 is left (500 and 3,000 in the same shares). This year's 3,000 deduction does not change.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -4000,
+            "longTerm": -6000
+          },
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 8000,
+              "kind": "personal",
+              "isInBankruptcy": true
+            }
+          ],
+          "form982Facts": {
+            "generalBusinessCreditCarryover": 1000,
+            "minimumTaxCreditCarryover": 500
+          }
+        }
+      },
+      "expect": {
+        "form982.lines.2": 8000,
+        "form982.debts.0.excludedByBox.1a": 8000,
+        "form982.lines.7": 3000,
+        "form982.lines.8": 1500,
+        "form982.lines.9": 3500,
+        "form982.attributesAfter.generalBusinessCredit": 0,
+        "scheduleD.carryoverToNextYear.8": 500,
+        "scheduleD.carryoverToNextYear.13": 3000,
+        "agiCalc.result": 37000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_basis_then_passive_loss_and_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982, order of the reductions, for 40,000 canceled in bankruptcy: 5,000 off the basis of property (line 10a), then line 12: the 30,000 rental loss not allowed this year (AGI over 150,000), and the last 5,000 off a passive activity credit of 2,000 (5,000 / 3 = 1,666.67, so 333.33 is left).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 10000,
+              "repairs": 40000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 40000,
+              "kind": "personal",
+              "isInBankruptcy": true
+            }
+          ],
+          "form982Facts": {
+            "passiveCreditCarryover": 2000
+          },
+          "form982Properties": [
+            {
+              "id": 1,
+              "description": "Truck",
+              "use": "business",
+              "isDepreciable": true,
+              "adjustedBasis": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.10a": 5000,
+        "form982.lines.12": 35000,
+        "form982.attributesAfter.passiveCredit": 333.33,
+        "form8582.totalUnallowedLoss": 0,
+        "agiCalc.result": 200000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_business_debt_schedule_c_line_6",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025): the taxable part of a sole proprietor's business debt goes on Schedule C line 6. 10,000 canceled, insolvent by 4,000: 6,000 is added to receipts of 20,000. The amount typed on line 8c for another debt (700) is kept.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 700
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 20000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "business:1"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "12": 14000,
+              "34": 10000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.debts.0.taxable": 6000,
+        "schedule1Lines.3": 26000,
+        "schedule1Lines.8c": 700
+      }
+    },
+    {
+      "id": "FED.2024.form_982_rental_debt_schedule_e_line_3",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p4681--2024.pdf",
+      "sourceNote": "Pub. 4681 (2024): the taxable part of rental debt goes on Schedule E line 3. No exclusion applies: rent 12,000 plus 3,000 less expenses of 5,000 = 10,000 of rental income.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 12000,
+              "repairs": 5000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 3000,
+              "kind": "business",
+              "usedIn": "rental:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.lines.2": 0,
+        "form982.taxable": 3000,
+        "schedule1Lines.5": 10000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_two_cancellations_share_the_insolvency",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+      "sourceNote": "Pub. 4681 (2025), Insolvency: the exclusion is limited to the insolvency \"immediately before the cancellation\". Insolvent by 10,000 before the first cancellation: 6,000 canceled in March is excluded and lowers what is owed, so 4,000 of insolvency is left in September; of the 8,000 canceled then, 4,000 is excluded and 4,000 is income. 500 of interest that would have been deductible is not income at all.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 8500,
+              "kind": "personal",
+              "dateCanceled": "2025-09-10",
+              "amountNotIncome": 500
+            },
+            {
+              "id": 2,
+              "creditor": "Bank",
+              "amountCanceled": 6000,
+              "kind": "personal",
+              "dateCanceled": "2025-03-10"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 25000,
+              "16": 15000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form982.debts.0.id": 2,
+        "form982.debts.0.excluded": 6000,
+        "form982.debts.1.excluded": 4000,
+        "form982.debts.1.notIncomeByException": 500,
+        "schedule1Lines.8c": 4000,
+        "form982.lines.2": 10000
+      }
+    },
+    {
+      "id": "FED.2025.form_982_farm_limit_with_loss_used_this_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+      "sourceNote": "Instructions for Form 982 (line 1c) with 26 U.S.C. 108(b)(4)(A), attributes counted after this year's tax: wages 50,000, a 60,000 loss from 2023, 40,000 of farm debt, no other property. With x of the debt in income, half of the self-employment tax is 0.0706478x, taxable income before the loss is 34,250 + 0.9293522x, 80% of it is deducted, and 60,000 - 27,400 - 0.7434818x is left as the limit; x = 40,000 - 32,600 + 0.7434818x gives x = 28,847.8. The 11,152.2 left out uses up what is left of the loss.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn"
+            }
+          ],
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 60000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 40000,
+              "kind": "business",
+              "usedIn": "farm:1",
+              "isQualifiedFarmDebt": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form982.taxable": 28847.8,
+        "form982.lines.2": 11152.2,
+        "form982.lines.6": 11152.2,
+        "form172.carriedToYear.carriedForward": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4972_pub_575_example_1_capital_gain_and_ten_year_option",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p575--2024.pdf",
+      "sourceNote": "Pub. 575 (2024), Lump-Sum Distributions, Example 1 (Robert C. Smith, born in 1935): 175,000 distributed, 150,000 taxable, 10,000 of it capital gain. Line 7 = 2,000; line 24 = 2,227 on 14,000; line 25 = 22,270; line 30 = 24,270 on Form 1040 line 16, and nothing on lines 5a and 5b. The 30,000 withheld stays on line 25b.",
+      "covers": [
+        "FED.f4972.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Crabtree Corporation",
+              "owner": "taxpayer",
+              "amount": 150000,
+              "grossDistribution": 175000,
+              "federalTaxWithheld": 30000,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.6": 10000,
+        "form4972.forms.0.lines.7": 2000,
+        "form4972.forms.0.lines.8": 140000,
+        "form4972.forms.0.lines.12": 140000,
+        "form4972.forms.0.lines.23": 14000,
+        "form4972.forms.0.lines.24": 2227,
+        "form4972.forms.0.lines.25": 22270,
+        "form4972.forms.0.lines.30": 24270,
+        "taxBeforeCreditsCalc.result": 24270,
+        "incomeLines.5a": 0,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 0,
+        "withholdingLines.line25b": 30000,
+        "otherTaxesCalc.form6251.10": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4972_pub_575_example_2_annuity_contract",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p575--2024.pdf",
+      "sourceNote": "Pub. 575 (2024), Lump-Sum Distributions, Example 2 (Mary Brown, born in 1935): 160,000 of cash taxed by the 10-year option and an annuity contract worth 10,000. Line 12 = 170,000, line 24 = 2,917, line 25 = 29,170, lines 26 to 28 = 1,000, 110 and 1,100, line 30 = 28,070. (The filled-in form prints 140,000 on line 10; 160,000 is what its own line 12 needs, so line 10 is not checked here.)",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 160000,
+              "grossDistribution": 160000,
+              "federalTaxWithheld": 32000,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "annuityValueBox8": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.8": 160000,
+        "form4972.forms.0.lines.11": 10000,
+        "form4972.forms.0.lines.12": 170000,
+        "form4972.forms.0.lines.23": 17000,
+        "form4972.forms.0.lines.24": 2917,
+        "form4972.forms.0.lines.25": 29170,
+        "form4972.forms.0.lines.26": 1000,
+        "form4972.forms.0.lines.27": 110,
+        "form4972.forms.0.lines.28": 1100,
+        "form4972.forms.0.lines.30": 28070,
+        "taxBeforeCreditsCalc.result": 28070
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_capital_gain_election_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), How To Report the Distribution, item 2: with Part II alone, only the ordinary income part (box 2a less box 3) is on line 5b. 150,000 taxable with 10,000 of capital gain: line 5b = 140,000, line 5a = 175,000 - 10,000, and 2,000 of Form 4972 tax. AGI 140,000 less the standard deduction of 17,750 and 2,100 of the deduction for seniors (6,000 - 6% of 65,000) = 120,150; tax 17,651 + 24% of 16,800 = 21,683, plus 2,000 = 23,683.",
+      "covers": [
+        "FED.f4972.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 150000,
+              "grossDistribution": 175000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.7": 2000,
+        "form4972.tax": 2000,
+        "incomeLines.5a": 165000,
+        "incomeLines.5b": 140000,
+        "taxableIncomeCalc.result": 120150,
+        "taxBeforeCreditsCalc.result": 23683
+      }
+    },
+    {
+      "id": "FED.2026.form_4972_two_recipients_minimum_distribution_allowance",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4972.pdf",
+      "sourceNote": "Form 4972 (2026), Multiple recipients: a beneficiary has 50% of a lump sum, 20,000 in box 2a. Line 8 = 20,000 / 50% = 40,000; line 13 = 10,000, line 15 = 20% of 20,000 = 4,000, line 16 = 6,000, line 17 = 34,000; line 24 = 260.50 + 14% of 1,130 = 418.70; line 25 = 4,187; line 29 = half of it, 2,093.50.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "4A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "beneficiary",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": false,
+              "participantName": "Ann",
+              "participantBirthDate": "1930-03-01",
+              "participantDeathDate": "2025-12-01",
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.8": 40000,
+        "form4972.forms.0.lines.13": 10000,
+        "form4972.forms.0.lines.15": 4000,
+        "form4972.forms.0.lines.16": 6000,
+        "form4972.forms.0.lines.17": 34000,
+        "form4972.forms.0.lines.24": 418.7,
+        "form4972.forms.0.lines.25": 4187,
+        "form4972.forms.0.lines.29": 2093.5,
+        "form4972.tax": 2093.5
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_death_benefit_exclusion_and_estate_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), Death Benefit Worksheet and the line 6 and 18 instructions: 30,000 taxable, 6,000 of it capital gain (line C = 0.2), a 5,000 exclusion and 1,000 of estate tax. Line 6 = 6,000 - 1,000 - 200 = 4,800, line 7 = 960; line 8 = 24,000, line 9 = 4,000, line 10 = 20,000; line 16 = 10,000; line 18 = 800, line 19 = 9,200; line 24 = 11% of 920 = 101.20; line 30 = 1,012 + 960 = 1,972.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "4A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "beneficiary",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "participantName": "Ann",
+              "participantBirthDate": "1930-03-01",
+              "participantDeathDate": "1996-05-01",
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 6000,
+              "deathBenefitExclusion": 5000,
+              "estateTaxOnLumpSum": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.6": 4800,
+        "form4972.forms.0.lines.7": 960,
+        "form4972.forms.0.lines.8": 24000,
+        "form4972.forms.0.lines.9": 4000,
+        "form4972.forms.0.lines.10": 20000,
+        "form4972.forms.0.lines.16": 10000,
+        "form4972.forms.0.lines.18": 800,
+        "form4972.forms.0.lines.19": 9200,
+        "form4972.forms.0.lines.24": 101.2,
+        "form4972.forms.0.lines.30": 1972
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_net_unrealized_appreciation_worksheet",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), NUA Worksheet: box 2a 50,000, box 3 10,000, box 6 20,000, taxed now. Line C = 0.2, line E = 4,000, line F = 16,000, line G (line 6) = 14,000; line 7 = 2,800; line 8 = 40,000 + 16,000 = 56,000; line 16 = 10,000 - 7,200 = 2,800; line 24 on 5,320 = 576.90 + 15% of 790 = 695.40; line 30 = 6,954 + 2,800 = 9,754.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 50000,
+              "grossDistribution": 70000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 10000,
+              "unrealizedAppreciationBox6": 20000,
+              "includesUnrealizedAppreciation": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.6": 14000,
+        "form4972.forms.0.lines.7": 2800,
+        "form4972.forms.0.lines.8": 56000,
+        "form4972.forms.0.lines.16": 2800,
+        "form4972.forms.0.lines.17": 53200,
+        "form4972.forms.0.lines.24": 695.4,
+        "form4972.forms.0.lines.30": 9754
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_participant_born_january_2_1936_not_allowed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), lines 3 and 4: the participant must be born before January 2, 1936. Born on that day, the distribution stays on line 5b and there is no Form 4972 tax.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1936-01-02"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.tax": 0,
+        "incomeLines.5b": 100000
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_both_spouses_not_on_form_6251_line_10",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025): \"complete and file a separate Form 4972 for each spouse, combine the tax\". 100,000 gives (1,297.70 + 18% of 830) x 10 = 14,471 and 80,000 gives (900.90 + 16% of 1,310) x 10 = 11,105, together 25,576. The other income is 100,000 of interest: taxable income 100,000 - 34,700 - 12,000 = 53,300, Tax Table 5,922; line 16 = 31,498. Form 6251 line 10 is line 16 \"minus any tax from Form 4972\" = 5,922.",
+      "covers": [
+        "FED.f4972.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1934-05-05"
+        },
+        "otherIncome": {
+          "interest": 100000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "spouse",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            },
+            {
+              "id": 2,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.tax": 14471,
+        "form4972.forms.1.tax": 11105,
+        "form4972.tax": 25576,
+        "taxableIncomeCalc.result": 53300,
+        "taxBeforeCreditsCalc.result": 31498,
+        "otherTaxesCalc.form6251.10": 5922
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_tax_not_on_form_1116_line_20",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1116--2025.pdf",
+      "sourceNote": "Instructions for Form 1116 (2025), line 20: line 16 \"less any tax included on line 16 from Form 4972\". The return of FED.2025.form1116_pub514_why_choose_credit_example_2 with a 100,000 lump sum taxed at 14,471 on Form 4972 added keeps every foreign tax credit amount of that case.",
+      "covers": [
+        "FED.f4972.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 56000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Foreign fund",
+              "amount": 5000,
+              "foreignTaxPaid": 1500
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": -40000
+            },
+            {
+              "id": 52,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "amount": 100000,
+              "grossDistribution": 100000,
+              "distributionCode": "4A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 52,
+              "receivedAs": "beneficiary",
+              "participantName": "Ann",
+              "participantBirthDate": "1930-03-01",
+              "isWholeBalance": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "realEstateTax": 10000,
+          "personalPropertyTax": 5850
+        },
+        "dependents": {
+          "form1116Facts": {
+            "grossIncomeAllSources": 86000
+          }
+        }
+      },
+      "expect": {
+        "form1116.categories.0.lines.3g": 920.89,
+        "form1116.categories.0.lines.17": 4079.11,
+        "form1116.categories.0.lines.21": 410.29,
+        "form1116.summary.35": 410.29,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 1089.71,
+        "form4972.tax": 14471
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_fee_basis_official_mileage",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 6, Allowance less than or equal to the federal rate, Example 3: a fee-basis official drives 10,000 miles and is paid 40 cents a mile. 7,000 - 4,000 = 3,000. (The example still calls it an itemized deduction; the Form 2106 instructions, line 10, put it on Schedule 1 line 12.)",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "reimbursementOtherThanMeals": 4000
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.22": 7000,
+        "form2106.forms.0.lines.8A": 3000,
+        "form2106.forms.0.lines.10": 3000,
+        "schedule1AdjustmentLines.12": 3000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_reimbursement_allocation_worksheet",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 6, Allocating your reimbursement: 12,000 paid, 5,000 of it for airfare; the other 7,000 covers 4,500 of meals and 4,000 of car expenses. Line 4 = 0.529; line 7 = 8,297 and 3,703. Expenses were 5,500 airfare, 4,500 meals and 4,000 car: line 8 = 1,203 and 797, line 10 = 1,203 + 398.50.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherTravel": 5500,
+              "meals": 4500,
+              "reimbursementOtherThanMeals": 5000,
+              "reimbursementForMealsAndOthers": 7000,
+              "expensesCoveredByThatReimbursement": 8500,
+              "mealsCoveredByThatReimbursement": 4500
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "gasRepairsInsurance": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.1": 4000,
+        "form2106.forms.0.lines.7A": 8297,
+        "form2106.forms.0.lines.7B": 3703,
+        "form2106.forms.0.lines.8A": 1203,
+        "form2106.forms.0.lines.8B": 797,
+        "form2106.forms.0.lines.10": 1601.5,
+        "schedule1AdjustmentLines.12": 1601.5
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_line_31_section_179_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2024.pdf",
+      "sourceNote": "Instructions for Form 2106 (2024), line 31 example: 25,000 chosen for section 179, limit 20,400, 75% business use: 15,300. Line 37 is the same amount, so line 38 is too.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 7500,
+              "datePlacedInService": "2024-03-01",
+              "cost": 25000,
+              "section179CostChosen": 25000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.14": 75,
+        "form2106.forms.0.vehicles.0.lines.31": 15300,
+        "form2106.forms.0.vehicles.0.lines.36": 20400,
+        "form2106.forms.0.vehicles.0.lines.38": 15300
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_line_31_section_179_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 31 example: 25,000 chosen for section 179, limit 20,200, 75% business use: 15,150. Line 37 is the same amount, so line 38 is too.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 7500,
+              "datePlacedInService": "2025-03-01",
+              "cost": 25000,
+              "section179CostChosen": 25000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.14": 75,
+        "form2106.forms.0.vehicles.0.lines.31": 15150,
+        "form2106.forms.0.vehicles.0.lines.36": 20200,
+        "form2106.forms.0.vehicles.0.lines.38": 15150
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_line_31_section_179_example",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Instructions for Form 2106 (2026), line 31 example: 25,000 chosen for section 179, limit 20,300, 75% business use: 15,225. Line 37 is the same amount, so line 38 is too.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 7500,
+              "datePlacedInService": "2026-03-01",
+              "cost": 25000,
+              "section179CostChosen": 25000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.14": 75,
+        "form2106.forms.0.vehicles.0.lines.31": 15225,
+        "form2106.forms.0.vehicles.0.lines.36": 20300,
+        "form2106.forms.0.vehicles.0.lines.38": 15225
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_car_40_percent_business_use",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, Qualified business use 50% or less in year placed in service: a 17,500 car used 40% for business has straight line depreciation of 10%: 700 (limit 12,200 x 40% = 4,880).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 4000,
+              "datePlacedInService": "2025-05-10",
+              "cost": 17500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.33": 10,
+        "form2106.forms.0.vehicles.0.lines.34": 700,
+        "form2106.forms.0.vehicles.0.lines.37": 4880,
+        "form2106.forms.0.vehicles.0.lines.38": 700
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_section_179_limited_to_7320",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, Section 179 deduction example: a used car for 15,000, 60% business use, no special allowance: the section 179 deduction is 60% of 12,200 = 7,320, which is all the depreciation of the year; the basis left is 1,680.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 6000,
+              "datePlacedInService": "2025-09-04",
+              "cost": 15000,
+              "section179CostChosen": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 7320,
+        "form2106.forms.0.vehicles.0.lines.32": 1680,
+        "form2106.forms.0.vehicles.0.lines.38": 7320
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_truck_second_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, example under Using the MACRS Depreciation Chart: a 9,200 truck bought in February 2024 and used 90% for business in 2025: 8,280 x 32% = 2,650 (2,649.60 to the cent).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 9000,
+              "datePlacedInService": "2024-02-15",
+              "cost": 9200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.32": 8280,
+        "form2106.forms.0.vehicles.0.lines.33": 32,
+        "form2106.forms.0.vehicles.0.lines.34": 2649.6,
+        "form2106.forms.0.vehicles.0.lines.38": 2649.6
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_business_use_falls_to_30_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, Excess depreciation example: a 61,500 car of September 2021, 30% business use in 2025: straight line 61,500 x 30% x 20% = 3,690, limited to 5,860 x 30% = 1,758.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 3000,
+              "datePlacedInService": "2021-09-10",
+              "cost": 61500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.33": 20,
+        "form2106.forms.0.vehicles.0.lines.34": 3690,
+        "form2106.forms.0.vehicles.0.lines.37": 1758,
+        "form2106.forms.0.vehicles.0.lines.38": 1758
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_unrecovered_basis_after_recovery_period",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, How to treat unrecovered basis: a car of April 2019 with 10,538 not recovered: in 2025 the smaller of 5,760 or the remaining basis.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2019-04-10",
+              "cost": 61500,
+              "unrecoveredBasis": 10538
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.36": 5760,
+        "form2106.forms.0.vehicles.0.lines.38": 5760
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_qualified_performing_artist",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2024.pdf",
+      "sourceNote": "Instructions for Form 2106 (2024), line 10: three employers paid 200 or more, expenses 2,000 are more than 10% of 12,000, and AGI before them is 15,000 (not over 16,000): Schedule 1 line 12 = 2,000, AGI = 13,000.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "performingArtist",
+              "otherExpenses": 2000,
+              "performingArtsEmployersPaying200OrMore": 3,
+              "performingArtsIncome": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.10": 2000,
+        "schedule1AdjustmentLines.12": 2000,
+        "agiCalc.result": 13000
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_performing_artist_agi_over_16000",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 10, test 4: AGI before the deduction is 16,500, over 16,000, although it would be 14,500 after it: nothing is deducted.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 16500
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "performingArtist",
+              "otherExpenses": 2000,
+              "performingArtsEmployersPaying200OrMore": 2,
+              "performingArtsIncome": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 16500
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_performing_artist_married_separate_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 10: \"if you are married, you must file a joint return unless you lived apart from your spouse for all of 2025\".",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 14000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "performingArtist",
+              "otherExpenses": 2000,
+              "performingArtsEmployersPaying200OrMore": 2,
+              "performingArtsIncome": 12000
+            }
+          ]
+        },
+        "filingStatus": "married_separate"
+      },
+      "expect": {
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 14000
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_reservist_limited_to_federal_rates",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 10: travel of a reservist more than 100 miles from home. 600 miles x 70 cents = 420, tolls 20, lodging 900 (federal rate 700), meals 400 (federal rate 300). Line 10 = 420 + 20 + 900 + 200 = 1,540; at the federal rates 420 + 20 + 700 + 150 = 1,290 on Schedule 1 line 12.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "parkingTollsAndLocalTransportation": 20,
+              "lodging": 900,
+              "meals": 400,
+              "federalLodgingRateForTheTravel": 700,
+              "federalMealsRateForTheTravel": 300
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.10": 1540,
+        "form2106.forms.0.deduction": 1290,
+        "schedule1AdjustmentLines.12": 1290,
+        "agiCalc.result": 48710
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_impairment_related_work_expenses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), Impairment-Related Work Expenses, Example 1: a blind employee pays a reader for work, here 5,000. Schedule A line 16 = 5,000; with 14,000 of mortgage interest the itemized deductions are 19,000 (standard deduction for a blind single filer 17,750): taxable income 81,000.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 5000
+            }
+          ]
+        },
+        "taxpayer": {
+          "blind": true
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "charity": 0,
+          "mortgageInterest": 14000
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.line16_impairment_related_work_expenses": 5000,
+        "itemizedCalc.totalItemized": 19000,
+        "taxableIncomeCalc.result": 81000,
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_two_mileage_rates_impairment_related",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Form 2106 (2026), line 22: 1,000 miles before July 1 at 72.5 cents and 1,000 after June 30 at 76 cents: 725 + 760 = 1,485, on Schedule A (line 17j of the draft 2026 form) for impairment-related work.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 1000,
+              "businessMilesJulyToDecember": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.13": 2000,
+        "form2106.forms.0.vehicles.0.lines.22": 1485,
+        "form2106.forms.0.lines.10": 1485,
+        "form2106.impairmentRelatedWorkExpenses": 1485,
+        "itemizedCalc.scheduleALines.line16_impairment_related_work_expenses": 1485
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_reimbursements_over_expenses_line_1a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Form 2106 (2025), line 8: line 7 (1,000) is more than line 6 (1,000 miles x 70 cents = 700) in column A: the 300 is income on Form 1040 line 1a and there is no deduction.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "reimbursementOtherThanMeals": 1000
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.8A": 0,
+        "form2106.excessReimbursement": 300,
+        "incomeLines.1a": 50300,
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 50300
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_hours_of_service_meals",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p463--2024.pdf",
+      "sourceNote": "Pub. 463 (2024), chapter 6, \"Hours of service\" limits: 80% instead of 50% of meals: 1,000 x 80% = 800.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "meals": 1000,
+              "isUnderHoursOfServiceLimits": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.9B": 800,
+        "schedule1AdjustmentLines.12": 800
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_special_allowance_20_percent",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Instructions for Form 2106 (2026), line 31 note: property acquired before January 20, 2025 and placed in service in 2026 has a 20% special allowance. 30,000 x 20% = 6,000; (30,000 - 6,000) x 20% = 4,800; line 38 = 10,800 (limit 20,300).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2026-02-01",
+              "dateAcquired": "2024-12-01",
+              "cost": 30000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 6000,
+        "form2106.forms.0.vehicles.0.lines.34": 4800,
+        "form2106.forms.0.vehicles.0.lines.38": 10800
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_vehicle_sold_in_second_quarter",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 34: a car placed in service in November 2024 (38% for 2025) and sold in May 2025 has 37.5% of the year: 10,000 x 38% x 37.5% = 1,425.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2024-11-05",
+              "cost": 10000,
+              "dateSold": "2025-05-20"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.33": 38,
+        "form2106.forms.0.vehicles.0.lines.34": 1425,
+        "form2106.forms.0.vehicles.0.lines.38": 1425
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_code_8_earnings",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: income on an excess deferral, code 8, goes on line 1h of the year it is paid out, \"regardless of when the excess deferral was made\": 500. It is not a pension (line 5b 0) and has no 10% tax.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 500,
+              "grossDistribution": 500,
+              "distributionCode": "8",
+              "correctiveHasNoExcessDeferralOfThisYear": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 500,
+        "incomeLines.1z": 60500,
+        "incomeLines.5a": 0,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 60500
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_code_8_excess_not_taxed_twice",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: deferrals 25,500 less the limit 23,500 = 2,000, on line 1h from W-2 box 12. The plan pays back 2,000 and 100 of income on a code 8 form (2,100): line 1h is 2,000 + 100.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 25500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2100,
+              "grossDistribution": 2100,
+              "distributionCode": "8"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.excessAlreadyOnLine1h": 2000,
+        "correctiveDistributions.0.line1h": 100,
+        "incomeLines.1h": 2100,
+        "agiCalc.result": 62100
+      }
+    },
+    {
+      "id": "FED.2024.corrective_distribution_part_of_excess",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Excess Deferrals: deferrals 24,000 less 23,000 = 1,000 excess. Half is paid back with its income, 540, divided in proportion: 500 excess and 40 income. Line 1h = 1,000 + 40.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 24000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 540,
+              "grossDistribution": 540,
+              "distributionCode": "8",
+              "correctiveExcessDeferralOfThisYear": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.excessAlreadyOnLine1h": 500,
+        "correctiveDistributions.0.line1h": 40,
+        "incomeLines.1h": 1040,
+        "agiCalc.result": 61040
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_codes_b_and_8",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: codes B and 8, a designated Roth excess is not added to wages. Box 1 is 1,060 and box 2a 60 (the income), so line 1h is the pre-tax excess of another plan (2,000) + 60; the Roth form does not lower that excess.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 25500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 60,
+              "grossDistribution": 1060,
+              "distributionCode": "B8"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.excessAlreadyOnLine1h": 0,
+        "incomeLines.1h": 2060,
+        "incomeLines.5a": 0,
+        "agiCalc.result": 62060
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_code_p_by_april_15",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: code P, a 2024 excess of 1,500 received by April 15, 2025 is income of 2024 only. Nothing on this return; the 100 withheld still counts.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 1500,
+              "grossDistribution": 1500,
+              "distributionCode": "P",
+              "federalTaxWithheld": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 0,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 60000,
+        "withholdingCalc.result": 100
+      }
+    },
+    {
+      "id": "FED.2024.corrective_distribution_code_p_after_april_15",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Excess Deferrals: code P, a 2023 excess of 1,500: \"If you didn't receive the distribution by April 15, 2024, you must also add it to your wages on your 2024 tax return\".",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 1500,
+              "grossDistribution": 1500,
+              "distributionCode": "P",
+              "correctiveReceivedAfterApril15": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 1500,
+        "agiCalc.result": 61500
+      }
+    },
+    {
+      "id": "FED.2026.corrective_distribution_joint_return",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "Form 1040 instructions (2026 draft), line 1h: the spouse deferred 26,500, 2,000 over 24,500, and gets 2,050 back (code 8): 50 is added. The taxpayer's own code 8 form (300, no excess) is added whole and does not use the spouse's excess: 2,000 + 50 + 300.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "box12aCode": "D",
+            "box12aAmount": 26500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 300,
+              "grossDistribution": 300,
+              "distributionCode": "8"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2050,
+              "grossDistribution": 2050,
+              "distributionCode": "8",
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.line1h": 300,
+        "correctiveDistributions.1.line1h": 50,
+        "incomeLines.1h": 2350,
+        "agiCalc.result": 112350
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_from_ira_line_4b",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025), line 1h: \"don't include distributions from an IRA on line 1h. Instead, report distributions from an IRA on lines 4a and 4b\": code 8 with the IRA box, 70 of 1,070 taxable.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 70,
+              "grossDistribution": 1070,
+              "distributionCode": "8",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 0,
+        "incomeLines.4b": 70,
+        "agiCalc.result": 60070
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_loss_schedule_1_line_8z",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: a 2024 excess of 1,000 lost 100 before 900 was paid by April 15, 2025 (code P). The loss is a negative amount on Schedule 1 line 8z.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r",
+        "FED.sch1.8z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 900,
+              "grossDistribution": 900,
+              "distributionCode": "P",
+              "correctiveDistributionLoss": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 0,
+        "schedule1Lines.8z": -100,
+        "agiCalc.result": 59900
+      }
     }
   ]
 }

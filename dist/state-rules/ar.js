@@ -1,4 +1,4 @@
-import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
 /** Low Income Tax Tables 2024 (booklet pp. 24-25), every row as printed. */
@@ -210,6 +210,25 @@ function is65(dateOfBirth, year) {
     return !!dateOfBirth && dateOfBirth <= `${year - 64}-01-01`;
 }
 const ADJ_LINES = ['1', '2', '3', '4', '5', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
+/**
+ * AR1000ADJ line 9, Self-Employed Health Insurance Deduction Worksheet (2024 and 2025 booklets, p. 20): the smaller of the
+ * premiums paid and "your net profit and any other earned income from the business under which the insurance plan was
+ * established, less any deductions on Form AR1000ADJ, line 10" (retirement plans). The federal limit also takes off half of
+ * the self-employment tax, which Arkansas does not deduct, so the Arkansas amount can be the larger one.
+ */
+function arkansasSelfEmployedHealthInsurance(fed) {
+    const deduction = both();
+    const worksheet = fed.selfEmployedHealthInsuranceWorksheet;
+    if (worksheet)
+        deduction[worksheet.owner] = Math.min(worksheet.line1, pos(worksheet.line2BeforeSelfEmploymentTax));
+    (fed.form7206?.forms || []).forEach(f => {
+        const F = f.lines;
+        const earnedIncome = F['11'] ?? num(F['4']) - num(F['9']);
+        // A Marketplace plan with the premium tax credit keeps the federal deduction for its premiums (deduction less line 14).
+        deduction[f.owner] += Math.min(num(F['3']), pos(earnedIncome - num(F['12']))) + pos(f.deduction - num(F['14']));
+    });
+    return deduction;
+}
 const OI_ADD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 const OI_SUB = ['12', '13', '14', '15', '16', '17', '18'];
 function gatherFacts(ctx, rules) {
@@ -334,7 +353,7 @@ function gatherFacts(ctx, rules) {
     const militaryRetirement = both();
     const line18Taxable = both();
     let exemptIncome = 0;
-    (fed.retirementDistributions || []).forEach(d => {
+    retirementDistributionsWithCorrective(fed).forEach(d => {
         if (d.line === 'none')
             return;
         const who = joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer';
@@ -383,7 +402,8 @@ function gatherFacts(ctx, rules) {
     if (!(sa?.seRetirement?.plans || []).length)
         adj['10'].taxpayer += pos(sa?.seRetirement?.deduction);
     const adjIn = input.adjustments || {};
-    adj['9'].taxpayer += pos(adjIn.seHealthInsurance);
+    const healthInsurance = arkansasSelfEmployedHealthInsurance(fed);
+    WHO.forEach(who => { adj['9'][joint ? who : 'taxpayer'] += healthInsurance[who]; });
     adj['11'].taxpayer += pos(adjIn.earlyWithdrawalPenalty) + sources.filter(s => s.type === '1099-INT').reduce((s, x) => s + pos(x.earlyWithdrawalPenalty), 0);
     adj['12'].taxpayer += pos(adjIn.alimonyPaid);
     // Lines typed per line: Texarkana, tuition savings, MSA, intergenerational trust, moving, disabled individuals, organ

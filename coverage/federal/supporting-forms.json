@@ -1623,9 +1623,17 @@
       "form": "f2106",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2106",
-      "status": "not_modeled",
-      "gap": "No input; these Schedule 1 line 12 adjustments are unavailable.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form2106.ts): Part I with the reimbursement allocation worksheet, the federal rate limit for reservists, the performing artist tests and reimbursements over the expenses (line 1a); Part II with the standard mileage rate, actual expenses, section 179, the special allowance, the 200%, 150% and straight line percentages, the car limits from 2018 on and the unrecovered basis after the sixth year. Open: the lease inclusion amount is typed (Pub. 463 appendices); cars placed in service before 2018 have a typed line 28; the section 179 income limit, the 2025 election of 40% instead of 100%, the mid-quarter test and the income when business use falls to 50% or less (Form 4797 Part IV) are the filer's to check; the app does not check that a vehicle may use the standard mileage rate. States: AL, AR, MA, MS, NJ and PA do not read Schedule 1 line 12; states with their own itemized schedule do not read the impairment-related expenses (docs/implementation_plan.md, WP-F8).",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+        "finding": "Form 2106 and instructions 2024, 2025 (irs-prior) and 2026 (final: form created 8/18/26, instructions Aug 28, 2026), Pub. 463 (2024, 2025) chapters 4 and 6: same lines and tests in the three years; mileage 67 cents, 70 cents, 72.5 / 76 cents before / after July 1, 2026; meals 50% (80% under hours of service limits); car limits by year placed in service; special allowance 60% (2024), 40% or 100% (2025), 20% or 100% (2026). Section 67(h) (P.L. 119-21) makes the end of 2% deductions permanent, so the same four kinds of employee use the form in 2026. Pub. 463 (2025) Example 2 (Ari, meals 380 less 320 given as 96) does not add up and is not used; Example 3 still says itemized deduction for a fee-basis official."
+      },
+      "engineFile": "src/form2106.ts",
+      "engineAnchor": "L['10'] = r2(L['9A'] + L['9B']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form_2106_pub_463_fee_basis_official_mileage"
     },
     {
       "id": "FED.f4137.unreported_tips",
@@ -2008,7 +2016,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
       "status": "partial",
       "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number, publicSafetyOfficerRoom = 0): RetirementDistribution {",
-      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Form 8606 (FED.f8606.form) replaces box 2a for traditional IRA distributions, the amount converted to a Roth IRA (an input on the form row) and codes J and T before five years when the person's Form 8606 row is entered. Form 5329 (FED.f5329.early_distribution) takes codes 1, J and S with the exception number and amount entered on each form (25% for code S). Open: Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
+      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes 8 and P from an employer plan go to line 1h, with four inputs on the form (part that pays back this year's excess, only earnings, received after April 15, loss: FED.f1040.1h); codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Form 8606 (FED.f8606.form) replaces box 2a for traditional IRA distributions, the amount converted to a Roth IRA (an input on the form row) and codes J and T before five years when the person's Form 8606 row is entered. Form 5329 (FED.f5329.early_distribution) takes codes 1, J and S with the exception number and amount entered on each form (25% for code S). Boxes 3, 6, 8 and 9a are entered on the lump-sum row of Form 4972 (FED.f4972.form). Open: net unrealized appreciation (box 6) outside Form 4972, when the stock is sold; the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2112,9 +2120,17 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-c",
-      "status": "not_modeled",
-      "gap": "No source type (\"Other\" adds it as income with no exclusion path for insolvency, bankruptcy, qualified principal residence debt, or student loan discharge excluded through 2025).",
-      "verified": null
+      "status": "partial",
+      "gap": "Each canceled debt is a row with box 1 (date), box 2 (amount), box 6 code A (bankruptcy), the part that is not income by an exception (typed: gifts, exempt student loans, deductible interest from box 3, price reductions), the kind of debt and Form 982 facts. The taxable part goes to Schedule 1 line 8c, Schedule C line 6, Schedule E line 3 or Schedule F line 8. Open: whether a student loan discharge is exempt is the filer's answer (the exception of the American Rescue Plan Act ends with 2025); box 5 (personally liable) and box 7 (value of the property) are not used, and the gain or loss on property the lender took (Pub. 4681 Worksheet for Foreclosures and Repossessions, Form 1099-A) is entered as a sale; Form 4835 line 6 is not built.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
+        "finding": "Form 982 (Rev. March 2018) and instructions (Rev. December 2021, updated for discharges before 2026 or under a written arrangement before 2026), their drafts, and Pub. 4681 for 2024 (irs-prior/p4681--2024.pdf), 2025 (irs-pdf/p4681.pdf) and the 2026 draft (irs-dft/p4681--dft.pdf, August 5, 2026): chapter 1, exceptions, exclusions, and the line for each kind of debt."
+      },
+      "engineFile": "src/tax-engine.ts",
+      "engineAnchor": "const replacesTypedLine8c = rows.some(row => canceledDebtIncomeLine(row) === 'schedule1_8c');",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form_982_pub_4681_insolvency_example_2_typed_8c_ignored"
     },
     {
       "id": "FED.input_docs.1099_ltc",
@@ -2540,9 +2556,17 @@
       "form": "f4972",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4972",
-      "status": "not_modeled",
-      "gap": "No 10-year averaging or 20% capital gain election for participants born before 1936.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form4972.ts) for each Form 1099-R marked as a lump sum: Part I tests, the 20% capital gain election, the 10-year option with the minimum distribution allowance, an annuity contract, net unrealized appreciation, the death benefit exclusion, estate tax and more than one recipient. Line 30 goes to Form 1040 line 16, the distribution leaves lines 5a and 5b, and the tax is left out of Form 6251 line 10 and Form 1116 line 20. Open: the app does not compare the tax with and without the form; the other tests of the instructions (5% owner penalty, rollovers into the plan after 2001, plan bonds) are for the filer to check; the separate foreign tax credit for a lump sum (Form 1116 category g) and the recapture after reemployment are not built. State lines: KS, MO, NE, ND and VT read the form; the other states with a lump-sum line (CT, GA, IA, IL, KY, NM, SC, UT, VA, WI, WV) still need it typed on their panel.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/f4972.pdf",
+        "finding": "Form 4972 and instructions 2024, 2025 (irs-prior) and 2026 (final, created 11/6/26): same lines, tests, worksheets and Tax Rate Schedule; 2026 names Form 1099-R boxes 8a and 8b. Pub. 575 (2024) Examples 1 and 2 with filled-in forms (24,270 and 28,070); Example 2's form prints 140,000 on line 10 where 160,000 is needed. Form 6251 instructions line 10 and Form 1116 instructions line 20 leave the Form 4972 tax out."
+      },
+      "engineFile": "src/form4972.ts",
+      "engineAnchor": "L['29'] = r2(Math.max(0, L['25'] - (L['28'] || 0)) * share);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_4972_pub_575_example_1_capital_gain_and_ten_year_option"
     },
     {
       "id": "FED.f8332.form",
@@ -2757,9 +2781,17 @@
       "form": "f982",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-982",
-      "status": "not_modeled",
-      "gap": "No insolvency, bankruptcy, qualified principal residence or farm debt exclusion for cancelled debt (1099-C).",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form982.ts) debt by debt: bankruptcy, main home debt (limit $750,000 / $375,000, ordering rule, written arrangement for 2026), insolvency from the Pub. 4681 worksheet, qualified farm debt and qualified real property business debt with their limits, and lines 2 and 4 to 13 in the form's order. The reductions are taken off the net operating losses, capital loss, passive losses and foreign tax credit the return carries to next year; this year's tax does not change. Open: the lower basis is listed but not put into Form 4562 or a sale; general business, minimum tax and passive credits to carry are typed; a loss typed on Schedule 1 line 8a (not on Form 172) and the loss for the alternative minimum tax are not lowered; property exempt in bankruptcy (section 1017(c)(1)) must be left out of the property list by the filer; partnership and S corporation debt, section 1245 / 1250 recapture on lowered basis, and Part III (corporations) are not built.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
+        "finding": "Form 982 (Rev. March 2018) and instructions (Rev. December 2021, updated for discharges before 2026 or under a written arrangement before 2026), their drafts, and Pub. 4681 for 2024 (irs-prior/p4681--2024.pdf), 2025 (irs-pdf/p4681.pdf) and the 2026 draft (irs-dft/p4681--dft.pdf, August 5, 2026): order of exclusions and reductions, 33 1/3 cents per dollar for credits, line 10a limit (basis plus money less liabilities after the cancellation), farm limit (attributes, credits times three, plus basis of qualified property), real property limit, and the worked examples used as cases. The 2024 and 2025 publications and the 2026 draft have the same rules; only the main home and student loan end dates differ. The line 1e example in the instructions ($1 million loan, $800,000 qualified, $100,000 excluded) predates the $750,000 limit and is not used as a case."
+      },
+      "engineFile": "src/form982.ts",
+      "engineAnchor": "applyToAttributes(r2(totalOf('1a') + totalOf('1b')), false);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form_982_pub_4681_real_property_debt_example_1_line_5_election"
     },
     {
       "id": "FED.f2350.form",

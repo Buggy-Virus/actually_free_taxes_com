@@ -187,6 +187,10 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'employeeContributions', label: 'Box 5 Employee contributions', kind: 'money' },
     { field: 'distributionCode', label: 'Box 7 Distribution code(s)', kind: 'text', title: 'For example 7 (normal), 1 (early, no exception), 2, 3, 4, G (direct rollover), Q (qualified Roth), T.' },
     { field: 'iraSepSimple', label: 'Box 7 IRA/SEP/SIMPLE checked', kind: 'check' },
+    { field: 'correctiveExcessDeferralOfThisYear', label: 'Code 8: part that pays back this year\'s contributions over the 401(k) or 403(b) limit', kind: 'money', title: 'That part is already income from your W-2, so it is not added again. If only part of the excess was paid back, divide the payment between the excess and its earnings in proportion.' },
+    { field: 'correctiveHasNoExcessDeferralOfThisYear', label: 'Code 8: only earnings, or contributions returned because the plan failed its test for highly paid employees', kind: 'check' },
+    { field: 'correctiveReceivedAfterApril15', label: 'Code P: you received it after April 15', kind: 'check', title: 'A payment after April 15 of the year after the contributions is taxed in both years.' },
+    { field: 'correctiveDistributionLoss', label: 'Codes 8 and P: loss on the excess paid back', kind: 'money' },
     { field: 'rolledOver', label: 'Amount you rolled over within 60 days', kind: 'money' },
     { field: 'qcdAmount', label: 'Paid directly to charity (QCD, age 70 1/2+)', kind: 'money' },
     { field: 'publicSafetyOfficerPremiums', label: 'Retired public safety officer: health or long-term care premiums paid from this distribution', kind: 'money', title: 'Only from a governmental plan of the employer you retired from as a law enforcement officer, firefighter, chaplain or rescue or ambulance crew member. Up to $3,000 a year is excluded.' },
@@ -689,6 +693,55 @@ export function scheduleJBaseYearFields(incomeLabel: string, taxLabel: string): 
   ];
 }
 
+/** Form 2106 Part I (WP-F8), one row for each kind of employee; the 'owner' select is added on a joint return. */
+export const EMPLOYEE_BUSINESS_EXPENSE_FIELDS: DocListField[] = [
+  { key: 'category', label: 'Kind of employee', kind: 'select', options: [['', 'Choose one (no other employee can deduct job expenses)'], ['reservist', 'Armed Forces reservist or National Guard, travel more than 100 miles from home'], ['performingArtist', 'Performing artist'], ['feeBasisOfficial', 'State or local government official paid by fees'], ['impairmentRelated', 'Employee with a disability: expenses needed to be able to work']] },
+  { key: 'parkingTollsAndLocalTransportation', label: 'Line 2: parking, tolls and local transportation (not commuting)', kind: 'money' },
+  { key: 'lodging', label: 'Line 3: lodging on overnight travel', kind: 'money' },
+  { key: 'otherTravel', label: 'Line 3: fares, car rental and other overnight travel costs (no meals)', kind: 'money' },
+  { key: 'otherExpenses', label: 'Line 4: other job expenses (for a disability: attendant care at work, a reader or interpreter)', kind: 'money' },
+  { key: 'meals', label: 'Line 5: meals, the full amount', kind: 'money' },
+  { key: 'isUnderHoursOfServiceLimits', label: 'Meals while under Department of Transportation "hours of service" limits (80% instead of 50%)', kind: 'check' },
+  { key: 'reimbursementOtherThanMeals', label: 'Line 7: employer payments for expenses other than meals, not in W-2 box 1 (box 12 code L included)', kind: 'money' },
+  { key: 'reimbursementForMeals', label: 'Line 7: employer payments for meals, not in W-2 box 1', kind: 'money' },
+  { key: 'reimbursementForMealsAndOthers', label: 'Line 7: one payment for meals and other expenses together', kind: 'money' },
+  { key: 'expensesCoveredByThatReimbursement', label: 'and your total expenses for what that payment covers', kind: 'money' },
+  { key: 'mealsCoveredByThatReimbursement', label: 'and the meals in them', kind: 'money' },
+  { key: 'federalLodgingRateForTheTravel', label: 'Reservist: federal lodging rate for all the nights away (GSA.gov/perdiem)', kind: 'money' },
+  { key: 'federalMealsRateForTheTravel', label: 'Reservist: federal meals rate (M&IE) for all the days away', kind: 'money' },
+  { key: 'performingArtsEmployersPaying200OrMore', label: 'Performing artist: employers that each paid $200 or more', kind: 'number' },
+  { key: 'performingArtsIncome', label: 'Performing artist: total pay from performing-arts jobs', kind: 'money' },
+];
+
+/** Form 2106 Part II (WP-F8), one row per vehicle; the July to December miles are shown for 2026 only. */
+export function employeeVehicleFields(year: number): DocListField[] {
+  return [
+    { key: 'method', label: 'Method', kind: 'select', options: [['standardMileage', 'Standard mileage rate'], ['actualExpenses', 'Actual expenses']] },
+    { key: 'datePlacedInService', label: 'Line 11: first used for the job', kind: 'date' },
+    { key: 'totalMiles', label: 'Line 12: all miles driven in the year', kind: 'number' },
+    { key: 'businessMiles', label: year >= 2026 ? 'Line 13: job miles, January to June (72.5 cents)' : 'Line 13: job miles (not commuting)', kind: 'number' },
+    ...(year >= 2026 ? [{ key: 'businessMilesJulyToDecember', label: 'Line 13: job miles, July to December (76 cents)', kind: 'number' as const }] : []),
+    { key: 'commutingMiles', label: 'Line 16: commuting miles', kind: 'number' },
+    { key: 'monthsAfterChangeToBusinessUse', label: 'Changed to job use this year, with miles only for the time after: months used for the job', kind: 'number' },
+    { key: 'gasRepairsInsurance', label: 'Actual, line 23: gas, oil, repairs, insurance', kind: 'money' },
+    { key: 'rentals', label: 'Actual, line 24a: rent or lease payments', kind: 'money' },
+    { key: 'leaseInclusionAmount', label: 'Actual, line 24b: lease inclusion amount (Pub. 463, before the job percentage)', kind: 'money' },
+    { key: 'employerProvidedVehicleValue', label: 'Actual, line 25: value of an employer\'s vehicle, if 100% of it is in W-2 box 1', kind: 'money' },
+    { key: 'cost', label: 'Depreciation, line 30: cost of the vehicle', kind: 'money' },
+    { key: 'dateAcquired', label: 'Date you bought it, if different', kind: 'date' },
+    { key: 'dateSold', label: 'Date sold, if this year', kind: 'date' },
+    { key: 'section179CostChosen', label: 'First year: part of the cost to expense under section 179', kind: 'money' },
+    { key: 'takesSpecialDepreciationAllowance', label: 'First year: take the special depreciation allowance', kind: 'check' },
+    { key: 'priorSection179AndSpecialAllowance', label: 'Later years: section 179 and special allowance claimed before', kind: 'money' },
+    { key: 'depreciationMethod', label: 'Line 33: method', kind: 'select', options: [['200DB', '200% declining balance'], ['150DB', '150% declining balance'], ['SL', 'Straight line']] },
+    { key: 'usesJanuaryToSeptemberPercentage', label: 'First used October to December, but no more than 40% of that year\'s business property was', kind: 'check' },
+    { key: 'isNotUnderPassengerAutomobileLimits', label: 'Not under the car limits (over 6,000 pounds, or a taxi)', kind: 'check' },
+    { key: 'isSportUtilityVehicle', label: 'and it is a sport utility vehicle', kind: 'check' },
+    { key: 'unrecoveredBasis', label: 'Seventh year or later: cost not yet deducted because of the limits', kind: 'money' },
+    { key: 'depreciationFiguredElsewhere', label: 'Line 28 instead: depreciation you figured with Form 4562 or Pub. 463', kind: 'money' },
+  ];
+}
+
 /** Form 7206 (WP-F8), one row per health plan; the business select is added by the panel. */
 export const SELF_EMPLOYED_HEALTH_PLAN_FIELDS: DocListField[] = [
   { key: 'premiums', label: 'Premiums paid this year, without long-term care (Marketplace plan: the whole premium, or blank to use Form 1095-A)', kind: 'money', title: 'Leave out premiums paid tax-free from the pension of a retired public safety officer.' },
@@ -708,6 +761,82 @@ export const LONG_TERM_CARE_INSURED_FIELDS: DocListField[] = [
   { key: 'name', label: 'Name', kind: 'text' },
   { key: 'ageAtYearEnd', label: 'Age on December 31 (blank for you and your spouse: from the date of birth)', kind: 'number' },
   { key: 'premiumsPaid', label: 'Long-term care premiums paid for this person', kind: 'money', title: 'Leave out months in which the person could join a long-term care plan an employer helps pay for.' },
+];
+
+/** Form 4972 (WP-F8), one row for each Form 1099-R; the 'sourceId' select is added by the panel. */
+export const LUMP_SUM_DISTRIBUTION_FIELDS: DocListField[] = [
+  { key: 'receivedAs', label: 'Whose pension it was', kind: 'select', options: [['participant', 'Your own (the person on the Form 1099-R)'], ['beneficiary', 'Someone who died'], ['alternatePayee', 'Your spouse\'s or former spouse\'s, under a court order (QDRO)']] },
+  { key: 'participantName', label: 'If not your own: that person\'s name', kind: 'text' },
+  { key: 'participantBirthDate', label: 'and birth date (must be before January 2, 1936)', kind: 'date' },
+  { key: 'participantDeathDate', label: 'and date of death', kind: 'date' },
+  { key: 'isWholeBalance', label: 'It was the whole balance from all of the employer\'s plans of one kind (not an IRA or a 403(b) annuity)', kind: 'check' },
+  { key: 'wasInPlanFiveYears', label: 'That person was in the plan at least 5 years before this year', kind: 'check' },
+  { key: 'wasPartlyRolledOver', label: 'Some of it was rolled over', kind: 'check' },
+  { key: 'usedFormBefore', label: 'Form 4972 was used after 1986 for the same person\'s plan', kind: 'check' },
+  { key: 'electsTenYearOption', label: 'Use the 10-year tax option (Part III)', kind: 'check' },
+  { key: 'electsCapitalGain', label: 'Tax the capital gain part at 20% (Part II)', kind: 'check' },
+  { key: 'capitalGainBox3', label: 'Form 1099-R box 3: capital gain', kind: 'money' },
+  { key: 'unrealizedAppreciationBox6', label: 'Box 6: net unrealized appreciation in employer\'s stock', kind: 'money' },
+  { key: 'includesUnrealizedAppreciation', label: 'Pay tax on the box 6 amount this year instead of when the stock is sold', kind: 'check' },
+  { key: 'annuityValueBox8', label: 'Box 8: value of an annuity contract', kind: 'money' },
+  { key: 'shareOfDistributionPercent', label: 'More than one recipient: box 9a, your percent of the distribution', kind: 'number' },
+  { key: 'shareOfAnnuityPercent', label: 'and box 8 percent', kind: 'number' },
+  { key: 'deathBenefitExclusion', label: 'Death before August 21, 1996: death benefit exclusion for all recipients (up to $5,000)', kind: 'money' },
+  { key: 'estateTaxOnLumpSum', label: 'Federal estate tax paid on the lump sum (from the estate)', kind: 'money' },
+];
+
+/** Form 982 (WP-F8): one row for each Form 1099-C or other canceled debt; the 'usedIn' select is added by the panel. */
+export const CANCELED_DEBT_FIELDS: DocListField[] = [
+  { key: 'creditor', label: 'Lender', kind: 'text' },
+  { key: 'owner', label: 'Whose debt', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Your spouse']] },
+  { key: 'dateCanceled', label: 'Date canceled (Form 1099-C box 1)', kind: 'date' },
+  { key: 'amountCanceled', label: 'Amount canceled (box 2); for a joint debt, your share', kind: 'money' },
+  { key: 'amountNotIncome', label: 'Part that is not income to begin with', kind: 'money', title: 'A gift; a student loan canceled under an exception (through 2025 most of them; from 2026 only for death, disability, work requirements or a repayment program); interest you could have deducted if you had paid it; a price cut by the seller. See Pub. 4681.' },
+  { key: 'isInBankruptcy', label: 'Canceled in a bankruptcy case (box 6 code A)', kind: 'check' },
+  { key: 'kind', label: 'Kind of debt', kind: 'select', options: [['personal', 'Personal (credit card, car, student loan)'], ['mainHome', 'Loan on your main home'], ['business', 'Business, farm or rental']] },
+  { key: 'loanBalanceBefore', label: 'Loan balance right before (home and real property loans)', kind: 'money' },
+  { key: 'qualifiedPartOfLoan', label: 'Main home: part of the balance used to buy, build or improve it (blank: all)', kind: 'money' },
+  { key: 'wasAgreedInWritingBefore2026', label: 'Main home, canceled in 2026: the arrangement was made in writing before 2026', kind: 'check' },
+  { key: 'useInsolvencyForMainHome', label: 'Main home: use the insolvency rules instead', kind: 'check' },
+  { key: 'isQualifiedFarmDebt', label: 'Farm debt: from running the farm, owed to a regular lender or the government, and at least half of your gross receipts of the 3 years before came from farming', kind: 'check' },
+  { key: 'electsRealPropertyDebtExclusion', label: 'Loan to buy, build or improve real property used in a business and secured by it: leave it out of income and lower the property\'s basis', kind: 'check' },
+  { key: 'propertyFairMarketValue', label: 'and the value of that property right before', kind: 'money' },
+  { key: 'otherQualifiedDebtOnProperty', label: 'and other such loans on it', kind: 'money' },
+  { key: 'insolvencyBeforeCancellation', label: 'Insolvency right before this cancellation (blank: from the worksheet below)', kind: 'money', title: 'What you owed less what you owned. Use this when you filled in a separate worksheet for this debt, or when it is your spouse\'s debt.' },
+];
+
+const insolvencyLine = (line: number, label: string): DocListField => ({ key: `insolvencyWorksheetLines.${line}`, label: `${line}. ${label}`, kind: 'money' });
+
+/** The Insolvency Worksheet of Pub. 4681: everything owed and owned right before the first cancellation. */
+export const INSOLVENCY_WORKSHEET_FIELDS: DocListField[] = [
+  ...['Owed: credit cards', 'Mortgages and home equity loans', 'Car loans', 'Medical bills', 'Student loans', 'Past-due mortgage interest', 'Past-due real estate taxes', 'Past-due utilities', 'Past-due childcare',
+    'Income taxes of earlier years', 'Judgments', 'Business debts', 'Margin and other investment debt', 'Other debts'].map((label, i) => insolvencyLine(i + 1, label)),
+  ...['Owned (market value): cash and bank accounts', 'Homes and land', 'Cars', 'Computers', 'Household goods', 'Tools', 'Jewelry', 'Clothing', 'Books', 'Stocks and bonds', 'Collectibles', 'Sports, photo and hobby equipment',
+    'Retirement accounts', 'Pension', 'Education accounts', 'Cash value of life insurance', 'Security deposits', 'Partnership interests', 'Your business', 'Other investments', 'Other assets'].map((label, i) => insolvencyLine(i + 16, label)),
+];
+
+/** Form 982, besides the debts and the worksheet. */
+export const FORM_982_FACT_FIELDS: DocListField[] = [
+  { key: 'stillOwnsMainHome', label: 'You still own the main home', kind: 'check' },
+  { key: 'mainHomeBasis', label: 'and its basis (cost plus improvements)', kind: 'money' },
+  { key: 'moneyAfterCancellation', label: 'Money you held right after the cancellation (blank: worksheet line 16)', kind: 'money' },
+  { key: 'liabilitiesAfterCancellation', label: 'What you owed right after (blank: worksheet line 15 less the canceled debts)', kind: 'money' },
+  { key: 'depreciableBasisReductionElected', label: 'Line 5: amount you choose to take first from the basis of depreciable property', kind: 'money' },
+  { key: 'treatsRealPropertyForSaleAsDepreciable', label: 'Line 3: treat real property held for sale to customers as depreciable', kind: 'check' },
+  { key: 'generalBusinessCreditCarryover', label: 'General business credit left to carry over (Form 3800)', kind: 'money' },
+  { key: 'minimumTaxCreditCarryover', label: 'Minimum tax credit left for next year (Form 8801)', kind: 'money' },
+  { key: 'passiveCreditCarryover', label: 'Passive activity credits left to carry over (Form 8582-CR)', kind: 'money' },
+];
+
+/** Form 982: property held on the first day of next year, whose basis can go down. */
+export const FORM_982_PROPERTY_FIELDS: DocListField[] = [
+  { key: 'description', label: 'Property', kind: 'text' },
+  { key: 'adjustedBasis', label: 'Its basis (cost plus improvements, less depreciation)', kind: 'money' },
+  { key: 'use', label: 'Held for', kind: 'select', options: [['business', 'Business, rental or investment'], ['heldForSale', 'Sale to customers (inventory), or money customers owe you'], ['personalUse', 'Personal use']] },
+  { key: 'isRealProperty', label: 'Land or building', kind: 'check' },
+  { key: 'isDepreciable', label: 'Depreciable', kind: 'check' },
+  { key: 'isFarmLand', label: 'Farm land', kind: 'check' },
+  { key: 'securesCanceledDebt', label: 'Secured the canceled debt', kind: 'check' },
 ];
 
 /** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
@@ -1195,7 +1324,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
 export const OTHER_INCOME_LINE_FIELDS: DocListField[] = [
   { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
-    ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part after Form 982)'],
+    ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part; use the Canceled Debt panel to have it figured)'],
     ['8e', '8e Income from Form 8853 (lines 8, 12 and 26)'], ['8f', '8f Income from Form 8889 (lines 16 and 20)'],
     ['8g', '8g Alaska Permanent Fund dividends'], ['8h', '8h Jury duty pay'], ['8i', '8i Prizes and awards'],
     ['8j', '8j Activity not engaged in for profit (hobby) income'], ['8k', '8k Stock options not on line 1a or 1h'],

@@ -614,6 +614,14 @@ export interface IncomeSource {
   employeeContributions?: number; // box 5
   distributionCode?: string; // box 7 code(s), e.g. "7", "1", "G", "4D"
   iraSepSimple?: boolean; // box 7 IRA/SEP/SIMPLE checkbox
+  /** Code 8 from an employer plan: the part of box 2a that is this year's excess elective deferral (WP-F8). */
+  correctiveExcessDeferralOfThisYear?: number;
+  /** Code 8: box 2a is only earnings or excess contributions. */
+  correctiveHasNoExcessDeferralOfThisYear?: boolean;
+  /** Code P: received after April 15 of the year after the deferral, so taxed in the year received too. */
+  correctiveReceivedAfterApril15?: boolean;
+  /** Loss on a corrective distribution of an excess deferral (Schedule 1 line 8z, a negative amount). */
+  correctiveDistributionLoss?: number;
   rolledOver?: number; // part rolled over within 60 days (Form 1040 line 4c / 5c box 1)
   qcdAmount?: number; // qualified charitable distribution paid straight to a charity (line 4c box 2)
   /** Retired public safety officer: accident, health or long-term care insurance premiums paid from this distribution
@@ -920,6 +928,108 @@ export interface Form172Facts {
   waivesFarmingLossCarryback?: boolean;
 }
 
+/** One lump-sum distribution taxed on Form 4972 (WP-F8). Box 2a, withholding and the recipient are on its Form 1099-R. */
+export interface LumpSumDistributionRow {
+  id: number;
+  /** The id of the Form 1099-R (IncomeSource). */
+  sourceId?: number | string;
+  /** alternatePayee: a spouse or former spouse under a qualified domestic relations order. */
+  receivedAs?: 'participant' | 'beneficiary' | 'alternatePayee';
+  /** Beneficiary or alternate payee: whose plan it was. Rows with the same name go on one form. */
+  participantName?: string;
+  /** Blank for the recipient's own plan: the birth date on the return. */
+  participantBirthDate?: string;
+  participantDeathDate?: string;
+  /** Line 1: the whole balance from all of the employer's qualified plans of one kind. */
+  isWholeBalance?: boolean;
+  /** Line 2. */
+  wasPartlyRolledOver?: boolean;
+  /** Line 4(c). */
+  wasInPlanFiveYears?: boolean;
+  /** Line 5a or 5b: Form 4972 was used after 1986 for the same participant. */
+  usedFormBefore?: boolean;
+  /** Part II, and Part III. */
+  electsCapitalGain?: boolean;
+  electsTenYearOption?: boolean;
+  capitalGainBox3?: number;
+  /** Box 6, and the election to have it taxed this year. */
+  unrealizedAppreciationBox6?: number;
+  includesUnrealizedAppreciation?: boolean;
+  /** Box 8 (8a from 2026), and with more than one recipient the percentages in boxes 8b and 9a. */
+  annuityValueBox8?: number;
+  shareOfAnnuityPercent?: number;
+  shareOfDistributionPercent?: number;
+  /** Line 9: the whole exclusion, for all recipients (participants who died before August 21, 1996). */
+  deathBenefitExclusion?: number;
+  /** Lines 6 and 18: federal estate tax on the whole lump sum. */
+  estateTaxOnLumpSum?: number;
+}
+
+/** One canceled debt (Form 1099-C), for Form 982 (WP-F8). With any row, taxable debt goes to its own line. */
+export interface CanceledDebtRow {
+  id: number;
+  creditor?: string;
+  owner?: PersonRole;
+  /** Form 1099-C box 1. */
+  dateCanceled?: string;
+  /** Box 2 (the filer's own share of a joint debt). */
+  amountCanceled?: number;
+  /** The part that is not income to begin with: a gift, an exempt student loan discharge, interest that would have been
+   * deductible, or a price reduction by the seller. */
+  amountNotIncome?: number;
+  /** Box 6 code A, or granted by the court in a title 11 case. */
+  isInBankruptcy?: boolean;
+  /** business: also farm and rental debt, with usedIn. */
+  kind?: 'personal' | 'mainHome' | 'business';
+  /** 'business:<id>', 'farm:<id>' or 'rental:<id>'. */
+  usedIn?: string;
+  /** Insolvency right before this cancellation, when a worksheet was filled in for it; blank uses the one entered. */
+  insolvencyBeforeCancellation?: number;
+  loanBalanceBefore?: number;
+  /** Main home: the part of the balance used to buy, build or substantially improve it. */
+  qualifiedPartOfLoan?: number;
+  /** Main home: apply the insolvency rules instead of the main home exclusion. */
+  useInsolvencyForMainHome?: boolean;
+  wasAgreedInWritingBefore2026?: boolean;
+  /** The farm debt tests (use, half of gross receipts of the three years before, lender) are met. */
+  isQualifiedFarmDebt?: boolean;
+  electsRealPropertyDebtExclusion?: boolean;
+  propertyFairMarketValue?: number;
+  otherQualifiedDebtOnProperty?: number;
+}
+
+/** What Form 982 needs besides the debts (WP-F8). */
+export interface Form982Facts {
+  /** Insolvency Worksheet of Pub. 4681 by line: 1 to 14 what was owed, 16 to 36 what was owned. */
+  insolvencyWorksheetLines?: Record<string, number | undefined>;
+  /** Blank: worksheet line 15 less the canceled debts. */
+  liabilitiesAfterCancellation?: number;
+  /** Blank: worksheet line 16. */
+  moneyAfterCancellation?: number;
+  /** Line 5. */
+  depreciableBasisReductionElected?: number;
+  /** Line 3. */
+  treatsRealPropertyForSaleAsDepreciable?: boolean;
+  stillOwnsMainHome?: boolean;
+  mainHomeBasis?: number;
+  generalBusinessCreditCarryover?: number;
+  minimumTaxCreditCarryover?: number;
+  passiveCreditCarryover?: number;
+}
+
+/** One property held on the first day of next year, whose basis Form 982 can lower (WP-F8). */
+export interface Form982PropertyRow {
+  id: number;
+  description?: string;
+  /** business: also held for investment. heldForSale: inventory, receivables, property for sale to customers. */
+  use?: 'business' | 'heldForSale' | 'personalUse';
+  adjustedBasis?: number;
+  isRealProperty?: boolean;
+  isDepreciable?: boolean;
+  isFarmLand?: boolean;
+  securesCanceledDebt?: boolean;
+}
+
 /** One of the three years before this one, for Schedule J (WP-F8). */
 export interface ScheduleJBaseYear {
   year: number;
@@ -953,6 +1063,78 @@ export interface ScheduleJFacts {
   electedNetCapitalGain?: number;
   electedUnrecaptured1250Gain?: number;
   baseYears?: ScheduleJBaseYear[];
+}
+
+/** One Form 2106, Part I (WP-F8). Its vehicles are in `Adjustments.employeeVehicles`. */
+export interface EmployeeBusinessExpenseForm {
+  id: number;
+  owner?: PersonRole;
+  /** The kind of employee who can use the form; empty: the row is not used. */
+  category?: 'reservist' | 'performingArtist' | 'feeBasisOfficial' | 'impairmentRelated';
+  /** Line 2. */
+  parkingTollsAndLocalTransportation?: number;
+  /** Line 3: lodging, and the other costs of travel overnight (fares, car rental). */
+  lodging?: number;
+  otherTravel?: number;
+  /** Line 4. */
+  otherExpenses?: number;
+  /** Line 5, before the 50% limit (80% under the Department of Transportation's hours of service limits). */
+  meals?: number;
+  isUnderHoursOfServiceLimits?: boolean;
+  /** Line 7: reimbursements that are not in Form W-2 box 1 (box 12 code L included). */
+  reimbursementOtherThanMeals?: number;
+  reimbursementForMeals?: number;
+  /** Reimbursement Allocation Worksheet lines 1 to 3: one payment for meals and other expenses together. */
+  reimbursementForMealsAndOthers?: number;
+  expensesCoveredByThatReimbursement?: number;
+  mealsCoveredByThatReimbursement?: number;
+  /** Reservist: the federal per diem for lodging, and for meals and incidental expenses, for all the days away. */
+  federalLodgingRateForTheTravel?: number;
+  federalMealsRateForTheTravel?: number;
+  /** Performing artist: employers that each paid $200 or more, and gross income from the performing arts. */
+  performingArtsEmployersPaying200OrMore?: number;
+  performingArtsIncome?: number;
+}
+
+/** One vehicle on Form 2106 Part II (WP-F8). */
+export interface EmployeeVehicle {
+  id: number;
+  /** The Form 2106 row; empty: the first one. */
+  formId?: number | string;
+  method?: 'standardMileage' | 'actualExpenses';
+  /** Line 11. */
+  datePlacedInService?: string;
+  /** Lines 12, 13 (for 2026, January to June, then July to December) and 16. */
+  totalMiles?: number;
+  businessMiles?: number;
+  businessMilesJulyToDecember?: number;
+  commutingMiles?: number;
+  /** Line 14: a vehicle changed to business use in the year without mileage records for the time before. */
+  monthsAfterChangeToBusinessUse?: number;
+  /** Lines 23, 24a, 24b and 25. */
+  gasRepairsInsurance?: number;
+  rentals?: number;
+  leaseInclusionAmount?: number;
+  employerProvidedVehicleValue?: number;
+  /** Line 28 typed (from Form 4562 or Pub. 463); Section D is then not used. */
+  depreciationFiguredElsewhere?: number;
+  /** Section D. */
+  cost?: number;
+  dateAcquired?: string;
+  dateSold?: string;
+  /** The part of the cost chosen for section 179, before the business percentage. */
+  section179CostChosen?: number;
+  takesSpecialDepreciationAllowance?: boolean;
+  /** Line 32: section 179 deduction and special allowance claimed in earlier years. */
+  priorSection179AndSpecialAllowance?: number;
+  depreciationMethod?: '200DB' | '150DB' | 'SL';
+  /** Placed in service October to December, but no more than 40% of the year's business property was. */
+  usesJanuaryToSeptemberPercentage?: boolean;
+  /** Over 6,000 pounds, an ambulance, a taxi: no line 36 limit. */
+  isNotUnderPassengerAutomobileLimits?: boolean;
+  isSportUtilityVehicle?: boolean;
+  /** From the seventh year: the basis left because of the limits. */
+  unrecoveredBasis?: number;
 }
 
 /** A health plan established under a business (WP-F8, Form 7206). */
@@ -1428,6 +1610,10 @@ export interface OtherIncome {
   form461Facts?: Form461Facts;
   scheduleJFacts?: ScheduleJFacts;
   netOperatingLosses?: NetOperatingLossRow[];
+  canceledDebts?: CanceledDebtRow[];
+  lumpSumDistributions?: LumpSumDistributionRow[];
+  form982Facts?: Form982Facts;
+  form982Properties?: Form982PropertyRow[];
   form172Facts?: Form172Facts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
@@ -1965,6 +2151,9 @@ export interface Adjustments {
   /** Pub. 974: how the deduction and the premium tax credit are figured together. */
   healthDeductionWithPremiumTaxCreditMethod?: 'iterative' | 'simplified';
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
+  /** Form 2106 (WP-F8): Schedule 1 line 12 and, for impairment-related work expenses, Schedule A line 16. */
+  employeeBusinessExpenseForms?: EmployeeBusinessExpenseForm[];
+  employeeVehicles?: EmployeeVehicle[];
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
   /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
   archerMsaAccounts?: ArcherMsaAccount[];
@@ -2975,6 +3164,20 @@ export interface RetirementDistribution {
   notes: string[];
 }
 
+/** A corrective distribution from an employer plan (Form 1099-R code 8 or P): line 1h, not a pension. */
+export interface CorrectiveDistribution {
+  id: number;
+  payer: string;
+  owner: PersonRole;
+  codes: string[];
+  /** Box 2a. */
+  taxableOnForm: number;
+  /** The part that is on line 1h already, as this year's excess deferral from W-2 box 12. */
+  excessAlreadyOnLine1h: number;
+  line1h: number;
+  loss: number;
+}
+
 /** Form 2441 Part III (dependent care benefits), lines 12 to 31. */
 export interface Form2441PartIII {
   lines: Record<string, number>;
@@ -3100,7 +3303,11 @@ export interface TaxCalculationSummary {
   /** Forms 1099-K amounts included in error or for personal items sold at a loss: the entry space at the top of Schedule 1. */
   form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
-  selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  selfEmployedHealthInsuranceWorksheet?: {
+    owner: PersonRole; line1: number; line2: number; line3: number;
+    /** Line 2 before half of the self-employment tax is taken off (the Arkansas worksheet does not take it off). */
+    line2BeforeSelfEmploymentTax: number;
+  };
   /** Form 8853 Part I for each account holder (Schedule 1 line 23). */
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
   /** Form 8853 Part II lines 6a-9b and Section B lines 10-13b (WP-F7). */
@@ -3154,6 +3361,9 @@ export interface TaxCalculationSummary {
   /** Pub. 974 Worksheets W and X, when a Marketplace plan is under a business. */
   marketplaceDeductionLimits?: import('./form7206.js').MarketplaceDeductionLimits;
   form172?: import('./form172.js').Form172Result;
+  form982?: import('./form982.js').Form982Result;
+  form4972?: import('./form4972.js').Form4972Result;
+  form2106?: import('./form2106.js').Form2106Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;
@@ -3186,6 +3396,8 @@ export interface TaxCalculationSummary {
   schedule1Adjustments?: Schedule1Adjustments;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
   retirementDistributions?: RetirementDistribution[];
+  /** Forms 1099-R with code 8 or P from an employer plan; they are not in retirementDistributions. */
+  correctiveDistributions?: CorrectiveDistribution[];
   /**
    * WP-P1: state payroll contributions found on the W-2s, per person and contribution, with the excess across
    * employers and the Schedule A line 5a amount (src/state-rules/payroll-contributions.ts).

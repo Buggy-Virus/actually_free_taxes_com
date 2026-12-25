@@ -38,7 +38,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf, sourcedWhileResident } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident } from './common.js';
 import { formRatio } from './residency.js';
 
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
@@ -229,13 +229,15 @@ function gatherFacts(ctx: StateContext, rules: MsYearRules): MsFacts {
   // federal 10% additional tax applies) and those the user marks (separation pay, deferred compensation before
   // retirement age). Social Security and Railroad Retirement are not income.
   const retire = panelRows(ctx, 'ms-retirement');
-  (fed.retirementDistributions || []).forEach(d => {
+  retirementDistributionsWithCorrective(fed).forEach(d => {
     if (d.line === 'none') return;
     const w: Who = joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer';
     const row = retire.find(r => String(r.sourceId) === String(d.id)) || {};
     const kind = String(row.kind || 'auto');
     const taxable = pos(d.taxable);
-    if (kind === 'taxable' || (kind === 'auto' && pos(d.additionalTax) > 0)) L['46'][w] += taxable;
+    // "Pensions and annuities that are taxable as early or excess distributions ... do not qualify for exemption".
+    const isExcess = (fed.correctiveDistributions || []).some(c => c.id === d.id);
+    if (kind === 'taxable' || (kind === 'auto' && (isExcess || pos(d.additionalTax) > 0))) L['46'][w] += taxable;
   });
   // Line 47: unemployment (1099-G box 1).
   const ui = both();
@@ -274,7 +276,10 @@ function gatherFacts(ctx: StateContext, rules: MsYearRules): MsFacts {
   L['52'].taxpayer += pos(adjIn.earlyWithdrawalPenalty);
   L['53'].taxpayer += pos(adjIn.alimonyPaid);
   L['54'].taxpayer += pos(adjIn.militaryMoving);
-  L['58'].taxpayer += pos(adjIn.seHealthInsurance);
+  // Line 58: "the Self-Employed Health Insurance Deduction you claimed on your federal income tax return", in the column of
+  // the spouse whose business it is.
+  const healthInsurance = selfEmployedHealthInsuranceDeductionBy(fed);
+  WHO.forEach(w => { L['58'][joint ? w : 'taxpayer'] += healthInsurance[w]; });
   (sa?.hsa?.forms || []).forEach((f, i) => { L['59'][joint && i === 1 ? 'spouse' : 'taxpayer'] += pos(f.deduction); });
   // Line 61: the deductible part of self-employment tax, split by self-employment profit.
   split('61', pos(fed.otherTaxesCalc?.halfSelfEmploymentTaxDeduction), se);
@@ -763,7 +768,7 @@ const PANELS: StatePanelDef[] = [
     ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R',
     fields: [
       { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
-      { key: 'kind', label: 'Mississippi treatment', kind: 'select', options: [['auto', 'By the form (taxable only if the federal early distribution tax applies)'], ['taxable', 'Not retirement income: taxable on line 46'], ['exempt', 'Retirement income: exempt']] },
+      { key: 'kind', label: 'Mississippi treatment', kind: 'select', options: [['auto', 'By the form (taxable only if the federal early distribution tax applies, or for an excess contribution paid back, code 8 or P)'], ['taxable', 'Not retirement income: taxable on line 46'], ['exempt', 'Retirement income: exempt']] },
     ],
   },
   {

@@ -109,6 +109,26 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-4972-lump-sum',
+        section: 'other-income',
+        title: 'Lump-Sum Pension Payment',
+        officialTitle: 'Form 4972 • Form 1040 Line 16',
+        shortExplanation: 'If you received the whole balance of a pension or profit-sharing plan of someone born before January 2, 1936 (you, or a person who died), a separate 10-year formula can make the tax smaller. Try it with and without: the payment then leaves your other income.',
+        ratingKey: 'income-1099-r',
+        size: 'full',
+        inputIds: []
+    },
+    {
+        key: 'form-982-canceled-debt',
+        section: 'other-income',
+        title: 'Canceled Debt',
+        officialTitle: 'Form 1099-C • Form 982 • Schedule 1 Line 8c',
+        shortExplanation: 'A debt a lender forgives is usually income. It can be left out when you were bankrupt or owed more than you owned, and for some home, farm and business loans. The app figures how much, and what that takes from the losses, credits and basis you carry to later years.',
+        ratingKey: '1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'schedule-j-farm-income-averaging',
         section: 'other-income',
         title: 'Farm and Fishing Income Averaging',
@@ -567,6 +587,16 @@ export const PANEL_CATALOG = [
         shortExplanation: 'Your own contributions to an Archer medical savings account, limited by the high deductible health plan and your compensation.',
         ratingKey: 'adj-educator',
         size: 'sm',
+        inputIds: []
+    },
+    {
+        key: 'adj-employee-business-expenses',
+        section: 'adjustments',
+        title: 'Employee Business Expenses',
+        officialTitle: 'Form 2106 • Schedule 1 Line 12, Schedule A Line 16',
+        shortExplanation: 'Job expenses your employer did not repay. Only for military reservists who travel more than 100 miles, some performing artists, government officials paid by fees, and employees with a disability who pay for what they need to work.',
+        ratingKey: 'adj-educator',
+        size: 'full',
         inputIds: []
     },
     {
