@@ -113,14 +113,16 @@
       "form": "schA",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);",
-      "gap": "casualtyLoss is added to itemized deductions as typed. Form 4684 is not computed: no $100 per-casualty reduction, no 10%-of-AGI floor, no check that the loss is from a federally declared disaster, no insurance reimbursement offset, and no qualified-disaster-loss path ($500 floor, no 10% floor, can be added to the standard deduction).",
+      "status": "implemented",
+      "engineAnchor": "export function applyForm4684AgiFloor(",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sca",
-        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
-      }
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+        "finding": "Form 4684 (2024, 2025, 2026) and instructions (2024, 2025); Pub. 547 (2024, 2025) examples; Schedule A instructions (2025, 2026 draft)."
+      },
+      "engineFile": "src/form4684.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_4684_pub547_two_floods"
     },
     {
       "id": "FED.schA.gambling_losses",
@@ -274,7 +276,7 @@
       "engineAnchor": "L['16'] = r2(L['7'] + L['15']);",
       "testAnchor": "FED.2025.b_boxes_carryovers_and_wash_sale",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Lines 1a-16 are figured from the Form 8949 rows, the short-term (line 6) and long-term (line 14) carryovers and 1099-DIV box 2a (line 13); lines 18 and 19 come from the 28% Rate Gain Worksheet and the Unrecaptured Section 1250 Gain Worksheet (lines 1-9 from Form 4797, 11-18); line 21 limits a loss to $3,000 ($1,500 MFS). The older single carryover is read as short-term. Open: line 4 and, except for the Form 4797 gain, line 11 (Forms 4684, 6252, 6781, 8824) and lines 5 and 12 (K-1 gains) have no inputs (WP-F8, WP-F9); the Capital Loss Carryover Worksheet for the next year is not produced (WP-O2).",
+      "gap": "Lines 1a-16 are figured from the Form 8949 rows, the short-term (line 6) and long-term (line 14) carryovers and 1099-DIV box 2a (line 13); lines 18 and 19 come from the 28% Rate Gain Worksheet and the Unrecaptured Section 1250 Gain Worksheet (lines 1-9 from Form 4797, 11-18); line 21 limits a loss to $3,000 ($1,500 MFS). The older single carryover is read as short-term. Open: except for the Form 4684 and Form 4797 gains, lines 4 and 11 (Forms 6252, 6781, 8824) and lines 5 and 12 (K-1 gains) have no inputs (WP-F8, WP-F9); the Capital Loss Carryover Worksheet for the next year is not produced (WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
@@ -933,7 +935,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
       "status": "partial",
-      "engineAnchor": "qbi: r2(c.netProfit + (form4797Activity(",
+      "engineAnchor": "qbi: r2(c.netProfit + form4797OrdinaryAndCapital(",
       "gap": "Each Schedule C (statutory employee wages included) and the unlinked self-employment forms are reduced by the half SE tax, SE retirement and SE health insurance deductions in proportion to profit; each Schedule K-1 uses its section 199A QBI (box 20 code Z / box 17 code V) when entered, otherwise the K-1 amount as before; the ordinary Form 4797 gain or loss of a Schedule C business or farm is in its QBI; losses net against other businesses and the prior-year carryforward (line 3) and carry forward (line 16); qualified REIT dividends (1099-DIV box 5) with their own carryforward. Open (WP-F8): PTP income, and the QBI loss tracking of losses suspended by the basis, at-risk or passive rules.",
       "verified": {
         "date": "2026-11-29",
@@ -1207,7 +1209,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4797",
       "status": "partial",
-      "gap": "Built (WP-F8, src/form4797.ts), one row for each sale: Part I (section 1231, with the livestock and farmland rules and the five-year lookback of line 8), Part II, and Part III with recapture under sections 1245, 1250, 1252, 1254 and 1255; the section 121 exclusion of a home used for business; the 2026 draft's new lines 7 and 18 (summary lines use each year's printed numbers). A sold Form 4562 asset gives its cost, dates and depreciation, the year of sale included. Feeds Schedule D line 11, Schedule 1 line 4, the Unrecaptured Section 1250 Gain Worksheet lines 1-9, Form 8582 (dispositions and Part IX), the EIC investment income test, Form 8960 line 5 and QBI. Open: Part IV (recapture when business use falls to 50% or less); Forms 6252 and 8824, whose results are typed; Form 4684 Section B (lines 3 and 14); a sale of property not used in a business (the excess goes to Form 8949); qualified opportunity fund deferrals; partial dispositions; the section 179 worksheet for partners and shareholders; Form 6251 line 2k (a different AMT gain); the 2026 lines rest on drafts.",
+      "gap": "Built (WP-F8, src/form4797.ts), one row for each sale: Part I (section 1231, with the livestock and farmland rules and the five-year lookback of line 8), Part II, and Part III with recapture under sections 1245, 1250, 1252, 1254 and 1255; the section 121 exclusion of a home used for business; the 2026 draft's new lines 7 and 18 (summary lines use each year's printed numbers). A sold Form 4562 asset gives its cost, dates and depreciation, the year of sale included. Feeds Schedule D line 11, Schedule 1 line 4, the Unrecaptured Section 1250 Gain Worksheet lines 1-9, Form 8582 (dispositions and Part IX), the EIC investment income test, Form 8960 line 5 and QBI. Open: Part IV (recapture when business use falls to 50% or less); Forms 6252 and 8824, whose results are typed; a sale of property not used in a business (the excess goes to Form 8949); qualified opportunity fund deferrals; partial dispositions; the section 179 worksheet for partners and shareholders; Form 6251 line 2k (a different AMT gain); the 2026 lines rest on drafts.",
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",
@@ -1266,10 +1268,17 @@
       "form": "f4684",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4684",
-      "status": "passthrough",
-      "engineAnchor": "const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);",
-      "gap": "Form 4684 is not computed: no FMV decline vs basis, insurance offset, $100/$500 per-event reduction, 10% AGI floor, disaster designation, business/income-producing property (Section B) or casualty gains. The typed amount goes straight to Schedule A line 15.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm4684(",
+      "gap": "Built (WP-F8, src/form4684.ts), one row for each property and one event number for each casualty: Section A (lines 2-18 with Worksheet 1-1, the $100 or $500 reduction, federally declared disasters, state-declared ones from 2026, qualified disasters) and Section B (lines 20-39, with recapture through Form 4797 Part III). A net gain goes to Schedule D lines 4 and 11, Section B to Form 4797 and Schedule A line 16 (17d in 2026). Amounts typed before are kept until a personal-use property is entered. Open: Section C (Ponzi-type safe harbor), Section D (the election to deduct a disaster loss in the year before), the home office part (Form 8829 lines 9, 29 and 35), inventory, the later basis and depreciation of a damaged Form 4562 asset; the user picks the kind of disaster, which is not checked against FEMA declarations; 2026 instructions are not published.",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+        "finding": "Form 4684 (2024, 2025, 2026) and instructions (2024, 2025); Pub. 547 (2024, 2025) examples; Schedule A instructions (2025, 2026 draft)."
+      },
+      "engineFile": "src/form4684.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form_4684_pub547_half_business_building"
     },
     {
       "id": "FED.f4952.investment_interest",

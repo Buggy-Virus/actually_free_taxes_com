@@ -450,9 +450,14 @@ function computePa(ctx, rules) {
     // Sales of business, farm and rental property (federal Form 4797): PA Schedule D, the whole gain or loss, without the
     // federal split into ordinary income and capital gain and before the federal passive loss limit.
     if (ctx.federal.form4797) {
-        people.forEach(p => { c[p].gains += form4797Amounts(ctx.input, ctx.federal, joint || p === 'spouse' ? { owner: p } : {}).wholeGain; });
+        people.forEach(p => {
+            const amounts = form4797Amounts(ctx.input, ctx.federal, joint || p === 'spouse' ? { owner: p } : {});
+            c[p].gains += amounts.wholeGain + amounts.casualtyLosses; // "PA law does not ... have provisions relating to casualty losses"
+        });
         notes.push('Form 4797 sales are on PA Schedule D with the federal gain. The PA gain differs when special depreciation was deducted (PA allows none); and a sale of operational assets in the normal course of the business belongs in business income (Line 4). Enter the difference under "PA income by class".');
     }
+    if (ctx.federal.form4684)
+        notes.push('Form 4684: Pennsylvania has no casualty loss deduction, so losses are left out. Insurance over your basis in personal-use property is not added: enter a taxable gain under "PA income by class".');
     // Rents: the federal Schedule E before the passive loss limit (PA reports a passive loss in full, booklet p. 19).
     if (ctx.federal.scheduleECalc && (ctx.federal.scheduleECalc.grossRents || ctx.federal.scheduleECalc.netBeforePal))
         c.taxpayer.rents += num(ctx.federal.scheduleECalc.netBeforePal);

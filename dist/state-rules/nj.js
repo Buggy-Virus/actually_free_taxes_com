@@ -251,6 +251,8 @@ function computeNj(ctx, rules, py) {
     const cg = input.otherIncome?.capitalGains;
     if (cg)
         gains += num(cg.shortTerm) + num(cg.longTerm);
+    if (fed.form4684 && fed.form4684.lines['13'] > 0)
+        notes.push('Form 4684: a casualty gain on personal-use property is not added to Schedule NJ-DOP; enter it as New Jersey income by line (line 19) if it is taxable.');
     gains += form4797Amounts(input, fed, { activity: 'other' }).wholeGain;
     lines['DOP-4'] = dollars(gains * resShare('7') + typedLine('19') * daysShare);
     lines['19'] = Math.max(0, lines['DOP-4']);

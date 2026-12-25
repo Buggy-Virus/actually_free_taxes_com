@@ -439,11 +439,11 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
   {
     key: 'itemized-casualty',
     section: 'itemized',
-    title: 'Disaster Casualty Losses',
-    officialTitle: 'Form 4684 • Schedule A Lines 15 and 16 • Form 1040 Line 12e',
-    shortExplanation: 'Losses from a federally declared disaster (excess of $100 / 10% AGI floor); a net qualified disaster loss also raises the standard deduction.',
+    title: 'Casualties and Thefts',
+    officialTitle: 'Form 4684 • Schedule A Lines 15 and 16 (2026: 16 and 17) • Form 1040 Line 12e',
+    shortExplanation: 'Property damaged, destroyed or stolen: value before and after, insurance, and the disaster that caused it. The $100 and 10% of AGI reductions are figured; a net qualified disaster loss is also added to the standard deduction.',
     ratingKey: 'itemized-charity',
-    size: 'sm',
+    size: 'full',
     inputIds: ['input-itemized-casualty', 'input-net-disaster-loss']
   },
   {

@@ -30083,6 +30083,984 @@
         "rentalProperties.0.lines.22": -15450,
         "agiCalc.result": 184550
       }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_ten_percent_rule",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), 10% Rule, example: a 2,000 loss after insurance from a federally declared disaster and AGI of 29,500: 1,900 after the $100 rule is less than 2,950, so there is no deduction.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 29500
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 2000,
+              "fairMarketValueBefore": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 1900,
+        "form4684.lines.17": 2950,
+        "form4684.lines.18": 0,
+        "itemizedCalc.scheduleALines.15": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4684_pub547_two_floods",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2024.pdf",
+      "sourceNote": "Pub. 547 (2024), More than one loss, example: a car (1,800) and basement items (2,100) lost in two floods, AGI 25,000: 1,700 + 2,000 = 3,700, less 2,500 = 1,200.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 25000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1800,
+              "fairMarketValueBefore": 1800
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 2100,
+              "fairMarketValueBefore": 2100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 3700,
+        "form4684.lines.16": 3700,
+        "form4684.lines.17": 2500,
+        "form4684.lines.18": 1200,
+        "itemizedCalc.scheduleALines.15": 1200
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_cottage",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Real property, example 1: a cottage and land with a basis of 144,800, value 180,000 before and 35,000 after, insurance 130,000, AGI 80,000: 14,800 less 100 less 8,000 = 6,700. Entered as a federally declared disaster.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 144800,
+              "fairMarketValueBefore": 180000,
+              "fairMarketValueAfter": 35000,
+              "reimbursement": 130000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 14700,
+        "form4684.lines.18": 6700,
+        "itemizedCalc.scheduleALines.15": 6700
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_hurricane_home",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Real property, example 2: basis 152,000, value 175,000 before and 50,000 after, insurance 95,000, AGI 70,000: 29,900 less 7,000 = 22,900.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 152000,
+              "fairMarketValueBefore": 175000,
+              "fairMarketValueAfter": 50000,
+              "reimbursement": 95000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.18": 22900,
+        "itemizedCalc.scheduleALines.15": 22900
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_boat",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Personal property, example 1: a boat that cost 18,500, value 17,000 before and 200 after, no insurance, AGI 70,000: 16,800 less 100 less 7,000 = 9,700.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 18500,
+              "fairMarketValueBefore": 17000,
+              "fairMarketValueAfter": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.18": 9700
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_car_and_watch_with_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Personal property, example 2: an accident destroys a car (cost 30,000, value 17,500 and 180, insurance 16,000) and a watch (cost 250, value 500): 1,470 after $100, no disaster. A 2,000 casualty gain and a 5,000 loss from a federally declared disaster (4,900). Line 14 = 4,900 + 1,470 = 6,370, line 16 = 4,370; AGI 97,000: no deduction.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 97000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 30000,
+              "fairMarketValueBefore": 17500,
+              "fairMarketValueAfter": 180,
+              "reimbursement": 16000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 250,
+              "fairMarketValueBefore": 500
+            },
+            {
+              "id": 3,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 3000
+            },
+            {
+              "id": 4,
+              "eventNumber": 3,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 5000,
+              "fairMarketValueBefore": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 2000,
+        "form4684.lines.14": 6370,
+        "form4684.lines.15": 0,
+        "form4684.lines.16": 4370,
+        "form4684.lines.17": 9700,
+        "form4684.lines.18": 0
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_home_and_furnishings",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Both real and personal properties, example: a home (basis 164,000, value 170,000 and 100,000, insurance 50,000) and 600 of furnishings in one hurricane, AGI 65,000: 20,600 less 100 less 6,500 = 14,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 65000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 164000,
+              "fairMarketValueBefore": 170000,
+              "fairMarketValueAfter": 100000,
+              "reimbursement": 50000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 600,
+              "fairMarketValueBefore": 600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 20500,
+        "form4684.lines.18": 14000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_gain_offset_by_theft_first",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Personal casualty gains, example (Martin and Grace): a stolen necklace (15,500 loss, no disaster), a camper insured for 13,000 over its basis, and a car lost in a federally declared disaster (25,000). The gain is offset with part of the theft loss, so the whole disaster loss stays, less $100 and 10% of AGI (100,000 entered): 24,900 - 10,000 = 14,900.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 15500,
+              "fairMarketValueBefore": 15500
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 20000,
+              "reimbursement": 33000
+            },
+            {
+              "id": 3,
+              "eventNumber": 3,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 25000,
+              "fairMarketValueBefore": 25000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 13000,
+        "form4684.lines.14": 37900,
+        "form4684.lines.16": 24900,
+        "form4684.lines.18": 14900
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_theft_loss_limited_to_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Losses more than gains, example: a theft loss of 2,700 after $100, not from a disaster, and a 700 casualty gain: only 700 of the loss is used.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 2800,
+              "fairMarketValueBefore": 2800
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 1700
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 700,
+        "form4684.lines.14": 700,
+        "form4684.lines.15": 0,
+        "scheduleD.lines.11": 0,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_net_gain_to_schedule_d",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Gains more than losses, example: a theft loss of 600 after $100 and a casualty gain of 1,600: 1,000 goes on Schedule D.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 700,
+              "fairMarketValueBefore": 700
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 2600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 1600,
+        "form4684.lines.14": 600,
+        "form4684.lines.15": 1000,
+        "scheduleD.lines.11": 1000,
+        "agiCalc.result": 51000
+      }
+    },
+    {
+      "id": "FED.2024.form_4684_short_and_long_term_net_gain",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2024.pdf",
+      "sourceNote": "Line 15, net gain: short-term gains and losses go on Schedule D line 4 and long-term ones on line 11. The 1,600 gain is on a bicycle held 5 months and the 600 loss on a watch held for years: line 4 = 1,600, line 11 = -600.",
+      "covers": [
+        "FED.f4684.casualty"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 700,
+              "fairMarketValueBefore": 700,
+              "dateOfCasualty": "2024-08-01"
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2024-03-01",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 2600,
+              "dateOfCasualty": "2024-08-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.4": 1600,
+        "scheduleD.lines.11": -600,
+        "agiCalc.result": 51000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_half_business_building",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Property used partly for business, example: half of a building that cost 400,000 is used for business (depreciation 24,000), half is the home; value 380,000 before and 320,000 after a federally declared flood, insurance 40,000, AGI 125,000. Business loss 10,000 (Form 4797 line 14); personal loss 9,900 is under 12,500. Wages of 135,000 make the AGI 125,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 135000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {}
+            }
+          ],
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "usedIn": "business:1",
+              "costOrOtherBasis": 200000,
+              "depreciation": 24000,
+              "isDepreciableRealProperty": true,
+              "fairMarketValueBefore": 190000,
+              "fairMarketValueAfter": 160000,
+              "reimbursement": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 200000,
+              "fairMarketValueBefore": 190000,
+              "fairMarketValueAfter": 160000,
+              "reimbursement": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 9900,
+        "form4684.lines.17": 12500,
+        "form4684.lines.18": 0,
+        "form4684.lines.38a": -10000,
+        "form4797.lines.14": -10000,
+        "schedule1Lines.4": -10000,
+        "agiCalc.result": 125000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_qualified_disaster_with_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "Line 11 and line 15: a qualified disaster loss of 20,000 is reduced by $500 only: 19,500. With the standard deduction of 15,750, line 12e is 35,250; taxable income 60,000 - 35,250 = 24,750.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "standard",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-01-10",
+              "costOrOtherBasis": 20000,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 19500,
+        "form4684.lines.15": 19500,
+        "form4684.lines.16": 0,
+        "form4684.lines.18": 0,
+        "itemizedCalc.chosenDeduction": 35250
+      }
+    },
+    {
+      "id": "FED.2026.form_4684_qualified_and_state_disaster_with_gain",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4684.pdf",
+      "sourceNote": "Form 4684 (2026) lines 13-18: a 3,000 gain; a qualified disaster loss of 10,000 (sustained in 2026 when the insurer refused the claim; 9,500 after $500); a loss of 8,000 from a state-declared disaster (7,900 after $100), deductible from 2026. Line 14 = 17,400; line 15 = the smaller of 14,400 and 9,500; line 16 = 4,900; 10% of 30,000 = 3,000; line 18 = 1,900.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 4000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-06-20",
+              "costOrOtherBasis": 10000,
+              "fairMarketValueBefore": 12000
+            },
+            {
+              "id": 3,
+              "eventNumber": 3,
+              "propertyUse": "personal",
+              "disaster": "state",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2026-05-02",
+              "costOrOtherBasis": 9000,
+              "fairMarketValueBefore": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 3000,
+        "form4684.lines.14": 17400,
+        "form4684.lines.15": 9500,
+        "form4684.lines.16": 4900,
+        "form4684.lines.18": 1900,
+        "itemizedCalc.totalItemized": 11400
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_state_disaster_before_2026",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "Section A (2025): a personal loss is deductible only if a federally declared disaster caused it. A loss of 8,000 from a disaster declared only by a state is not deductible for 2025.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "state",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 8000,
+              "fairMarketValueBefore": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 0,
+        "form4684.lines.18": 0,
+        "itemizedCalc.scheduleALines.15": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4684_section_b_gain_with_recapture",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2024.pdf",
+      "sourceNote": "Section B, property held over a year. Equipment: cost 20,000, depreciation 12,000, insurance 15,000: gain 7,000, all recapture. Building: cost 100,000, straight line depreciation 20,000, insurance 110,000: gain 30,000, no recapture. Stolen coins held for investment: loss 5,000. Form 4797 lines 30 / 31 / 32: 37,000 / 7,000 / 30,000; Form 4684 line 33 = 30,000, line 37 = 5,000, line 39 = 25,000 to Form 4797 line 3. Schedule 1 line 4 = 7,000; Schedule D line 11 = 25,000; unrecaptured section 1250 gain 20,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 20000,
+              "depreciation": 12000,
+              "reimbursement": 15000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "isDepreciableRealProperty": true,
+              "costOrOtherBasis": 100000,
+              "depreciation": 20000,
+              "reimbursement": 110000
+            },
+            {
+              "id": 3,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.33": 30000,
+        "form4684.lines.37": 5000,
+        "form4684.lines.39": 25000,
+        "form4797.lines.3": 25000,
+        "form4797.lines.6": 0,
+        "form4797.lines.7": 25000,
+        "form4797.lines.31": 7000,
+        "schedule1Lines.4": 7000,
+        "scheduleD.lines.11": 25000,
+        "scheduleD.unrecaptured1250.9": 20000,
+        "agiCalc.result": 32000
+      }
+    },
+    {
+      "id": "FED.2026.form_4684_section_b_net_loss",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4684.pdf",
+      "sourceNote": "Section B: a barn burned (adjusted basis 12,000, destroyed, no insurance), farm land taken by a flood paid 2,000 over its basis, and coins held for investment stolen (6,000), all held over a year. Line 37 = 18,000 is more than line 36 = 2,000: line 38a = 2,000 - 12,000 = -10,000 to Form 4797 line 15 (2026) and Schedule 1 line 4; line 38b = 6,000 to Schedule A line 17d. AGI = 100,000 - 10,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "totallyDestroyedOrStolen": true,
+              "isDepreciableRealProperty": true,
+              "costOrOtherBasis": 30000,
+              "depreciation": 18000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 3000,
+              "reimbursement": 5000
+            },
+            {
+              "id": 3,
+              "eventNumber": 3,
+              "propertyUse": "incomeProducing",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.38a": -10000,
+        "form4684.lines.38b": 6000,
+        "form4797.lines.15": -10000,
+        "schedule1Lines.4": -10000,
+        "agiCalc.result": 90000,
+        "itemizedCalc.totalItemized": 6000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_typed_amounts_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "A return saved before Form 4684 was figured: 4,000 typed for Schedule A line 15 and 2,000 for the net qualified disaster loss stay as typed, also with only business property entered.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "itemizedDeductions": {
+          "casualtyLoss": 4000,
+          "netQualifiedDisasterLoss": 2000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.15": 4000,
+        "itemizedCalc.totalItemized": 6000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_properties_replace_typed_amounts",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "With a personal property entered, the 4,000 and 2,000 typed are ignored: loss 11,100 less 100 less 6,000 = 5,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "itemizedDeductions": {
+          "casualtyLoss": 4000,
+          "netQualifiedDisasterLoss": 2000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 11100,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.15": 5000,
+        "itemizedCalc.totalItemized": 5000
+      }
     }
   ]
 }

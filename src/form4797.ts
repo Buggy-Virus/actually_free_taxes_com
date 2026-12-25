@@ -20,6 +20,7 @@
  */
 import { BusinessPropertySale, DepreciableAssetRow, Form4797Facts, TaxYear } from './types.js';
 import { depreciationThroughSale } from './form4562.js';
+import { Form4684ToForm4797 } from './form4684.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const positive = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -68,6 +69,9 @@ export interface Form4797Result {
   lines: Record<string, number>;
   sales: Form4797SaleResult[];
   activities: Record<string, Form4797Activity>;
+  /** The ordinary and capital parts of Form 4684 Section B by business, farm or rental property. A casualty is not a
+   * passive item, so they stay out of Form 8582. */
+  casualtyActivities: Record<string, { ordinary: number; capital: number }>;
   /** Line 7 (line 8 in 2026). */
   netSection1231Gain: number;
   /** Line 8 (line 9 in 2026), when line 7 is a gain. */
@@ -90,8 +94,8 @@ export interface Form4797Input {
   assets: DepreciableAssetRow[];
   /** Losses Form 8582 does not allow this year, by activity (Part IX of that form). */
   passiveLossNotAllowed?: Record<string, { partI: number; partII: number }>;
-  /** Form 4684 Section B: line 39 gain (or the line 38a and 31 amounts) and the line 35 column (b)(ii) loss. */
-  casualties?: { line3Gain: number; line14: number; incomeProducingLoss: number };
+  /** Form 4684 Section B. */
+  casualties?: Form4684ToForm4797;
 }
 
 /** The printed number of a 2025 line on the year's form: the 2026 form adds lines 7 and 18. */
@@ -240,16 +244,18 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
   const onLivestockLine = (s: Form4797SaleResult) => ownLivestockLines && s.isLivestock && s.firstEntry !== 'Part III';
   const partThree = sales.filter(s => s.firstEntry === 'Part III');
   const L: Record<string, number> = {}; // by the 2025 numbers
-  L['30'] = r2(partThree.reduce((t, s) => t + s.gain, 0));
-  L['31'] = r2(partThree.reduce((t, s) => t + s.ordinaryRecapture, 0));
+  const casualtyRecapture = r2(positive(input.casualties?.partThreeOrdinary));
+  const casualtyPartOfLine32 = r2(positive(input.casualties?.partThreeGain) - casualtyRecapture); // to Form 4684 line 33
+  L['30'] = r2(partThree.reduce((t, s) => t + s.gain, 0) + positive(input.casualties?.partThreeGain));
+  L['31'] = r2(partThree.reduce((t, s) => t + s.ordinaryRecapture, 0) + casualtyRecapture);
   L['32'] = r2(L['30'] - L['31']);
   // The home sale exclusion of a Part III sale is a loss on line 2.
-  const exclusionsOfPartThree = r2(L['32'] - partThree.reduce((t, s) => t + s.section1231Amount, 0));
+  const exclusionsOfPartThree = r2(L['32'] - casualtyPartOfLine32 - partThree.reduce((t, s) => t + s.section1231Amount, 0));
   L['2'] = r2(sum(s => (s.firstEntry === 'Part I' && !onLivestockLine(s) ? s.section1231Amount : 0)) - exclusionsOfPartThree + signed(facts?.scheduleK1NetSection1231Gain) + notAllowedPartI);
   L['3'] = r2(positive(input.casualties?.line3Gain));
   L['4'] = r2(positive(facts?.installmentSaleSection1231Gain));
   L['5'] = r2(signed(facts?.likeKindExchangeSection1231Gain));
-  L['6'] = L['32'];
+  L['6'] = r2(L['32'] - casualtyPartOfLine32);
   const livestockLine7 = sum(s => (onLivestockLine(s) ? s.section1231Amount : 0));
   L['7'] = r2(L['2'] + L['3'] + L['4'] + L['5'] + L['6'] + livestockLine7);
   const netSection1231Gain = L['7'];
@@ -303,10 +309,17 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
     if (unallowed > 0) notes.push(`Form 4797: ${unallowed.toFixed(2)} of loss from a passive activity is not allowed this year (Form 8582 Part IX) and carries to next year.`);
   });
 
+  const casualtyActivities: Form4797Result['casualtyActivities'] = {};
+  Object.keys(input.casualties?.activities || {}).forEach(key => {
+    const a = input.casualties!.activities[key];
+    const capital = r2(a.section1231 * capitalShare);
+    casualtyActivities[key] = { ordinary: r2(a.ordinary + a.section1231 - capital), capital };
+  });
+
   // Unrecaptured Section 1250 Gain Worksheet lines 1-9.
   const W: Record<string, number> = {};
   if (netSection1231Gain > 0) {
-    W['3'] = r2(partThree.reduce((t, s) => t + s.unrecaptured1250, 0));
+    W['3'] = r2(partThree.reduce((t, s) => t + s.unrecaptured1250, 0) + positive(input.casualties?.partThreeUnrecaptured1250));
     W['4'] = r2(positive(facts?.installmentSaleUnrecaptured1250Gain));
     W['5'] = r2(positive(facts?.scheduleK1Unrecaptured1250Gain));
     W['6'] = r2(W['3'] + W['4'] + W['5']);
@@ -319,7 +332,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
   Object.keys(L).forEach(k => { lines[form4797LineNumber(k, year)] = L[k]; });
   if (ownLivestockLines) { lines['7'] = livestockLine7; lines['18'] = livestockLine18; }
   return {
-    lines, sales, activities, netSection1231Gain, nonrecapturedSection1231Losses: nonrecaptured, longTermCapitalGain,
+    lines, sales, activities, casualtyActivities, netSection1231Gain, nonrecapturedSection1231Losses: nonrecaptured, longTermCapitalGain,
     incomeProducingPropertyLoss: L['18a'], scheduleOneLine4: L['18b'], unrecaptured1250Worksheet: W, notes,
   };
 }

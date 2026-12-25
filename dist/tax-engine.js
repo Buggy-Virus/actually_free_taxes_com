@@ -36,6 +36,7 @@ import { computeQbiDeduction } from './qbi.js';
 import { computeRentalProperty } from './schedule-e-rental-properties.js';
 import { computeForm8582, form8582PartIXUnallowedLosses } from './form8582.js';
 import { computeForm4562 } from './form4562.js';
+import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
@@ -1008,14 +1009,20 @@ function computeReturn(state, opts) {
     // Form 8949 and Schedule D (src/income-docs.ts): each 1099-B / 1099-DA sale in its box, the carryovers on lines 6 and
     // 14, the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets for lines 18 and 19.
     // Form 4797 (src/form4797.ts, WP-F8): the net section 1231 gain on Schedule D line 11, the rest on Schedule 1 line 4.
+    // Form 4684 (src/form4684.ts): Section A gains to Schedule D lines 4 and 11, Section B to Form 4797.
+    const casualtyProperties = state.otherIncome?.casualtyProperties || [];
+    const form4684 = casualtyProperties.length ? computeForm4684(year, casualtyProperties) : undefined;
     const form4797Sales = state.otherIncome?.form4797Sales || [];
-    const form4797 = form4797Sales.length || hasForm4797Facts(state.otherIncome?.form4797Facts) ? computeForm4797({
+    const form4797 = form4797Sales.length || form4684?.toForm4797 || hasForm4797Facts(state.otherIncome?.form4797Facts) ? computeForm4797({
+        casualties: form4684?.toForm4797,
         year: year, sales: form4797Sales, facts: state.otherIncome?.form4797Facts, assets: state.otherIncome?.depreciableAssets || [],
         passiveLossNotAllowed: opts.passiveForm4797LossNotAllowed,
     }) : undefined;
     const scheduleD = computeScheduleD({
         year,
         form4797LongTermGain: form4797?.longTermCapitalGain,
+        casualtyShortTermGain: form4684?.shortTermGain,
+        casualtyLongTermGain: form4684?.longTermGain,
         unrecaptured1250WorksheetLines1To9: form4797?.unrecaptured1250Worksheet,
         sales: state.otherIncome?.capitalSales || [],
         legacy: state.otherIncome?.capitalGains,
@@ -1824,6 +1831,12 @@ function computeReturn(state, opts) {
     const k1PassiveSources = extraSources.filter(s => s.type === 'Schedule K-1' && s.k1Passive);
     const passiveFarmsForForm8582 = scheduleF.filter(f => f.isPassive);
     const form4797Activity = (key) => form4797?.activities[key];
+    // With the casualties of Form 4684 Section B, which are not passive items.
+    const form4797OrdinaryAndCapital = (key) => {
+        const sale = form4797?.activities[key];
+        const casualty = form4797?.casualtyActivities[key];
+        return { ordinary: r2((sale?.ordinary || 0) + (casualty?.ordinary || 0)), capital: r2((sale?.capital || 0) + (casualty?.capital || 0)) };
+    };
     const hasForm4797Loss = (key) => { const a = form4797Activity(key); return !!a && (a.partIBeforeLimit < 0 || a.partIIBeforeLimit < 0); };
     const useForm8582 = rentalPropertyRows.length > 0 || passiveFarmsForForm8582.some(f => f.passiveNetLoss > 0 || f.priorYearUnallowedPassiveLoss > 0 || hasForm4797Loss(`farm:${f.id}`))
         || k1PassiveSources.some(s => (Number(s.amount) || 0) < 0 || (Number(s.k1PriorYearUnallowedLoss) || 0) > 0);
@@ -2352,7 +2365,21 @@ function computeReturn(state, opts) {
     // the standard deduction (Schedule A line 16 instructions, Increased Standard Deduction Reporting); when itemizing it
     // goes on Schedule A line 16 instead. Not available when the standard deduction is zero (spouse itemizes on a
     // separate return, dual-status alien).
-    const netQualifiedDisasterLoss = r2(Math.max(0, Number(state.itemizedDeductions?.netQualifiedDisasterLoss) || 0));
+    // Form 4684 (WP-F8) figures it, and the Schedule A line 15 loss, once a personal-use property row is entered.
+    const personalCasualtiesEntered = !!form4684?.hasPersonalProperty;
+    const typedDisasterLoss = r2(Math.max(0, Number(state.itemizedDeductions?.netQualifiedDisasterLoss) || 0));
+    const typedCasualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
+    const netQualifiedDisasterLoss = personalCasualtiesEntered ? form4684.netQualifiedDisasterLoss : typedDisasterLoss;
+    const casualtyLoss = personalCasualtiesEntered ? applyForm4684AgiFloor(form4684, agi) : typedCasualtyLoss;
+    const incomeProducingPropertyLoss = r2((form4684?.incomeProducingPropertyLoss || 0) + (form4797?.incomeProducingPropertyLoss || 0));
+    const casualtyNotes = [...(form4684?.notes || [])];
+    if (incomeProducingPropertyLoss > 0)
+        casualtyNotes.push('Form 4684: the loss on property held for investment is in the federal itemized deductions. A state with its own itemized deduction schedule may need it entered there.');
+    if (typedCasualtyLoss > 0 || typedDisasterLoss > 0) {
+        casualtyNotes.push(personalCasualtiesEntered
+            ? 'Form 4684: the casualty and disaster losses typed as single amounts are ignored, because the properties are entered.'
+            : 'The casualty loss was typed as one amount; the $100 reduction, the 10% floor and the disaster rules are not checked until the properties are entered on Form 4684.');
+    }
     const standardDeductionBase = standardDeductionBeforeDisasterLoss > 0 ? r2(standardDeductionBeforeDisasterLoss + netQualifiedDisasterLoss) : 0;
     // Schedule A line 1: medical and dental expenses, with the Medicare premiums deducted from social security benefits
     // (Form SSA-1099; Pub. 915 "Medicare premiums deducted from your benefits").
@@ -2421,11 +2448,10 @@ function computeReturn(state, opts) {
     const claimOfRightEligible = ssaTaxedEarlier > 3000;
     const claimOfRightDeduction = claimOfRightEligible && !opts.claimOfRightCredit ? ssaTaxedEarlier : 0;
     const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;
-    const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss);
+    const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss + incomeProducingPropertyLoss);
     const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
     const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));
     const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
-    const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
     const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + scheduleALine16 + allowableInvestmentInterest + casualtyLoss;
     // Schedule 1-A Additional Deductions (OBBBA, tax years 2025–2028; Form 1040 Line 13b). Available whether or not you itemize.
     const s1a = rules.scheduleOneA;
@@ -2636,7 +2662,7 @@ function computeReturn(state, opts) {
         qbiBusinesses.push({
             name: c.name || 'Schedule C',
             // Form 4797 ordinary gain or loss of the business is qualified business income; its capital gain is not.
-            qbi: r2(c.netProfit + (form4797Activity(`business:${c.id}`)?.ordinary || 0) - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),
+            qbi: r2(c.netProfit + form4797OrdinaryAndCapital(`business:${c.id}`).ordinary - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),
             w2Wages: Math.max(0, Number(b?.qbiW2Wages) || 0),
             ubia: Math.max(0, Number(b?.qbiUbia) || 0),
             sstb: !!b?.sstb,
@@ -2647,7 +2673,7 @@ function computeReturn(state, opts) {
         const row = farmRows.find(x => x.id === f.id);
         pooledSe[f.owner] -= f.netProfit;
         qbiBusinesses.push({
-            name: `Schedule F: ${f.name}`, qbi: r2(f.netProfit + (form4797Activity(`farm:${f.id}`)?.ordinary || 0) - qbiAllocable(f.owner, f.netProfit)),
+            name: `Schedule F: ${f.name}`, qbi: r2(f.netProfit + form4797OrdinaryAndCapital(`farm:${f.id}`).ordinary - qbiAllocable(f.owner, f.netProfit)),
             w2Wages: Math.max(0, Number(row?.qbiW2Wages) || 0), ubia: Math.max(0, Number(row?.qbiUbia) || 0), sstb: false, active: !f.isPassive,
         });
     });
@@ -2731,7 +2757,7 @@ function computeReturn(state, opts) {
             '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
             // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
             // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
-            '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0,
+            '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0, 'line16_income_producing_casualty': incomeProducingPropertyLoss,
             '17': totalItemized,
         },
         saltWorksheet,
@@ -3717,7 +3743,7 @@ function computeReturn(state, opts) {
     // loss on line 5d is limited to the capital loss allowed (Regulations section 1.1411-4(d)(2)).
     const isActiveTradeOrBusiness = (key) => scheduleC.some(c => key === `business:${c.id}` && !businesses.find(b => Number(b.id) === Number(c.id))?.notMaterialParticipation)
         || scheduleF.some(f => key === `farm:${f.id}` && !f.isPassive);
-    form8960['5b'] = form4797 ? r2(-Object.keys(form4797.activities).filter(isActiveTradeOrBusiness).reduce((t, key) => t + form4797.activities[key].ordinary + form4797.activities[key].capital, 0)) : 0;
+    form8960['5b'] = form4797 ? r2(-Object.keys({ ...form4797.activities, ...form4797.casualtyActivities }).filter(isActiveTradeOrBusiness).reduce((t, key) => t + form4797OrdinaryAndCapital(key).ordinary + form4797OrdinaryAndCapital(key).capital, 0)) : 0;
     form8960['5d'] = form8960['5b'] !== 0 ? r2(Math.max(form8960['5a'] + form8960['5b'], Math.min(0, allowableCapitalNet, form8960['5a']))) : form8960['5a'];
     form8960['8'] = r2(form8960['1'] + form8960['2'] + form8960['4a'] + form8960['5d']);
     form8960['9a'] = itemizing ? r2(allowableInvestmentInterest) : 0;
@@ -4179,6 +4205,8 @@ function computeReturn(state, opts) {
         form4562,
         scheduleF: scheduleF.length > 0 ? scheduleF : undefined,
         form4797,
+        form4684,
+        casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
         form8582PartIX,
         form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
         form3903,
@@ -5520,7 +5548,7 @@ export function buildCalculationBlocks(state, summary) {
             opNode('salt-raw', 'State/Local + Property Tax', 'add', [saltTaxNode, realEstateNode], { exact: false })
         ], { value: summary.itemizedCalc.allowableSalt, formLineLabel: 'Schedule A Line 5e', exact: false });
         const invIntRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
-        const casualtyRaw = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
+        const casualtyRaw = summary.form4684?.hasPersonalProperty ? summary.itemizedCalc.scheduleALines?.['15'] || 0 : Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
         if (invIntRaw > 0) {
             vars.inv_interest = makeVar('inv_interest', 'Investment Interest (Form 4952)', invIntRaw, [{
                     label: 'Margin / Investment Interest',

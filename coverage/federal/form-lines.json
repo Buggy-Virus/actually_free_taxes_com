@@ -794,7 +794,7 @@
       "engineAnchor": "const standardDeductionBase = standardDeductionBeforeDisasterLoss > 0 ? r2(standardDeductionBeforeDisasterLoss + netQualifiedDisasterLoss) : 0;",
       "testAnchor": "FED.2025.line_12e_disaster_loss_amt_line_3",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Standard deduction amounts for 2024, 2025 and 2026, the dependent limit (12a), the $0 amount when the spouse itemizes on a separate return (12b), Exception 3 for a dual-status alien (12c), the line 12d boxes with the decedent rule, and the larger-of choice are implemented. Exception 5 is implemented from a typed net qualified disaster loss (Form 4684 line 15): added to the standard deduction, or to Schedule A line 16 when itemizing, with Form 6251 line 2a zero and line 3 the standard deduction before the increase. Still open: Form 4684 itself (WP-F8) will feed the net qualified disaster loss; until then it is typed. 2026 Schedule A and Form 6251 instructions are not published, so the 2025 ones are carried.",
+      "gap": "Standard deduction amounts for 2024, 2025 and 2026, the dependent limit (12a), the $0 amount when the spouse itemizes on a separate return (12b), Exception 3 for a dual-status alien (12c), the line 12d boxes with the decedent rule, and the larger-of choice are implemented. Exception 5 is implemented from the net qualified disaster loss of Form 4684 line 15 (FED.f4684.casualty, or typed): added to the standard deduction, or to Schedule A line 16 when itemizing, with Form 6251 line 2a zero and line 3 the standard deduction before the increase. Still open: the 2026 Schedule A instructions were read as a draft, and the 2026 Form 6251 instructions are not published, so the 2025 ones are carried.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1523,7 +1523,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Form 4797 line 18b (20b in 2026), from the sales entered (FED.f4797.form). Open: Form 4684 Section B gains and losses of business and income-producing property (WP-F8).",
+      "gap": "Form 4797 line 18b (20b in 2026), with the Form 4684 Section B gains and losses. Open: what those two forms leave open (FED.f4797.form, FED.f4684.casualty).",
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",

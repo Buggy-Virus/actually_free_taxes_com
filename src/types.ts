@@ -874,6 +874,38 @@ export interface BusinessPropertySale {
   homeSaleExclusion?: number;
 }
 
+/** One property lost, damaged or stolen, on Form 4684 (WP-F8). Rows with the same event number are one casualty or theft. */
+export interface CasualtyPropertyRow {
+  id: number;
+  description?: string;
+  eventNumber?: number;
+  /** business: also rental and royalty property. incomeProducing: held for investment. */
+  propertyUse?: 'personal' | 'business' | 'incomeProducing';
+  /** 'business:<id>', 'farm:<id>' or 'rental:<id>' for business property. */
+  usedIn?: string;
+  /** What declared the disaster that caused it. qualified: a major disaster under the special rules ($500, no 10% floor). */
+  disaster?: 'none' | 'federal' | 'state' | 'qualified';
+  dateAcquired?: string;
+  inherited?: boolean;
+  dateOfCasualty?: string;
+  /** Line 2 or, before depreciation, line 20. */
+  costOrOtherBasis?: number;
+  /** Line 3 or 21: insurance and other reimbursement, claimed or not. */
+  reimbursement?: number;
+  /** The part of it you did not claim or had not received by the end of the year: it makes no gain. */
+  reimbursementNotReceived?: number;
+  fairMarketValueBefore?: number;
+  fairMarketValueAfter?: number;
+  /** Gain you postpone by buying replacement property, or exclude (main home). */
+  gainPostponedOrExcluded?: number;
+  /** Section B: line 26 is then the whole adjusted basis. */
+  totallyDestroyedOrStolen?: boolean;
+  /** Section B: depreciation taken, and for a building the part over straight line. */
+  depreciation?: number;
+  isDepreciableRealProperty?: boolean;
+  additionalDepreciation?: number;
+}
+
 /** Form 4797 amounts that don't come from a sale row (WP-F8). */
 export interface Form4797Facts {
   id?: number;
@@ -1255,6 +1287,8 @@ export interface OtherIncome {
   /** Form 4797 (WP-F8): sales of business property, and the amounts that come from elsewhere (one row). */
   form4797Sales?: BusinessPropertySale[];
   form4797Facts?: Form4797Facts;
+  /** Form 4684 (WP-F8): when any row is personal-use property, the typed casualty loss and disaster loss are not used. */
+  casualtyProperties?: CasualtyPropertyRow[];
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -2953,6 +2987,9 @@ export interface TaxCalculationSummary {
   scheduleF?: import('./schedule-f.js').ScheduleFResult[];
   /** Form 4797, when a sale or one of its other amounts is entered (WP-F8). */
   form4797?: import('./form4797.js').Form4797Result;
+  /** Form 4684, when a casualty or theft is entered (WP-F8). */
+  form4684?: import('./form4684.js').Form4684Result;
+  casualtyNotes?: string[];
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

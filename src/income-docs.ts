@@ -550,6 +550,9 @@ export interface ScheduleDInput {
   capitalGainDistributions: number;
   distributionUnrecaptured1250: number;
   distributionCollectibles: number;
+  /** Form 4684 line 15, a net gain on personal-use property: lines 4 and 11 (WP-F8). */
+  casualtyShortTermGain?: number;
+  casualtyLongTermGain?: number;
   /** Form 4797: the long-term gain for line 11, and Unrecaptured Section 1250 Gain Worksheet lines 1-9 and 10 (WP-F8). */
   form4797LongTermGain?: number;
   unrecaptured1250WorksheetLines1To9?: Record<string, number>;
@@ -591,7 +594,7 @@ export function computeScheduleD(inp: ScheduleDInput): ScheduleDResult {
   L['1b'] = sum(r => (r.box === 'A' || r.box === 'G') && !onLine1a8a(r));
   L['2'] = sum(r => r.box === 'B' || r.box === 'H');
   L['3'] = sum(r => r.box === 'C' || r.box === 'I');
-  L['4'] = 0;
+  L['4'] = r2(inp.casualtyShortTermGain || 0);
   L['5'] = 0;
   const legacyCarry = pos(inp.legacy?.carryoverLoss);
   L['6'] = -r2(pos(inp.legacy?.shortTermCarryover) + legacyCarry);
@@ -601,7 +604,7 @@ export function computeScheduleD(inp: ScheduleDInput): ScheduleDResult {
   L['8b'] = sum(r => (r.box === 'D' || r.box === 'J') && !onLine1a8a(r));
   L['9'] = sum(r => r.box === 'E' || r.box === 'K');
   L['10'] = sum(r => r.box === 'F' || r.box === 'L');
-  L['11'] = r2(inp.form4797LongTermGain || 0);
+  L['11'] = r2((inp.form4797LongTermGain || 0) + (inp.casualtyLongTermGain || 0));
   L['12'] = 0;
   L['13'] = r2(inp.capitalGainDistributions);
   L['14'] = -r2(pos(inp.legacy?.longTermCarryover));

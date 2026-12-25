@@ -21,6 +21,8 @@ export interface Form4797StateAmounts {
   capital: number;
   /** The whole gain or loss, before the federal passive loss limit. */
   wholeGain: number;
+  /** The casualty and theft losses (a positive amount, gains not netted) that `wholeGain` is reduced by (Form 4684 Section B). */
+  casualtyLosses: number;
 }
 
 /**
@@ -29,7 +31,7 @@ export interface Form4797StateAmounts {
  */
 export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculationSummary>, pick: { owner?: 'taxpayer' | 'spouse'; activity?: 'businessOrFarm' | 'other' } = {}): Form4797StateAmounts {
   const form = federal.form4797;
-  const total: Form4797StateAmounts = { ordinary: 0, capital: 0, wholeGain: 0 };
+  const total: Form4797StateAmounts = { ordinary: 0, capital: 0, wholeGain: 0, casualtyLosses: 0 };
   if (!form) return total;
   const ownerOfActivity = (key: string): string => {
     const [kind, id] = key.split(':');
@@ -39,15 +41,22 @@ export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculat
   };
   let linkedOrdinary = 0;
   let linkedCapital = 0;
-  Object.keys(form.activities).forEach(key => {
-    const a = form.activities[key];
-    linkedOrdinary += a.ordinary;
-    linkedCapital += a.capital;
+  Object.keys({ ...form.activities, ...form.casualtyActivities }).forEach(key => {
+    const a = form.activities[key] || { ordinary: 0, capital: 0, partIBeforeLimit: 0, partIIBeforeLimit: 0 };
+    const casualty = form.casualtyActivities[key] || { ordinary: 0, capital: 0 };
+    linkedOrdinary += a.ordinary + casualty.ordinary;
+    linkedCapital += a.capital + casualty.capital;
     if (pick.owner && ownerOfActivity(key) !== pick.owner) return;
     if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity) return;
-    total.ordinary += a.ordinary;
-    total.capital += a.capital;
-    total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit;
+    total.ordinary += a.ordinary + casualty.ordinary;
+    total.capital += a.capital + casualty.capital;
+    total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit + casualty.ordinary + casualty.capital;
+  });
+  (input.otherIncome?.casualtyProperties || []).filter(row => row.propertyUse === 'business').forEach(row => {
+    const key = row.usedIn || '';
+    if (pick.owner && ownerOfActivity(key) !== pick.owner) return;
+    if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity) return;
+    total.casualtyLosses += (federal.form4684?.properties || []).find(p => p.id === row.id)?.loss || 0;
   });
   if (pick.owner !== 'spouse' && pick.activity !== 'businessOrFarm') {
     const ordinary = form.scheduleOneLine4 - linkedOrdinary;
@@ -56,7 +65,7 @@ export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculat
     total.capital += capital;
     total.wholeGain += ordinary + capital;
   }
-  return { ordinary: r2(total.ordinary), capital: r2(total.capital), wholeGain: r2(total.wholeGain) };
+  return { ordinary: r2(total.ordinary), capital: r2(total.capital), wholeGain: r2(total.wholeGain), casualtyLosses: r2(total.casualtyLosses) };
 }
 
 /** Tax on taxable income from a rate schedule (each bracket's rate applies to the part of income inside it). */

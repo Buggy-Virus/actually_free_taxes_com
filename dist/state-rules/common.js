@@ -13,7 +13,7 @@ export const num = (v) => Number(v) || 0;
  */
 export function form4797Amounts(input, federal, pick = {}) {
     const form = federal.form4797;
-    const total = { ordinary: 0, capital: 0, wholeGain: 0 };
+    const total = { ordinary: 0, capital: 0, wholeGain: 0, casualtyLosses: 0 };
     if (!form)
         return total;
     const ownerOfActivity = (key) => {
@@ -24,17 +24,26 @@ export function form4797Amounts(input, federal, pick = {}) {
     };
     let linkedOrdinary = 0;
     let linkedCapital = 0;
-    Object.keys(form.activities).forEach(key => {
-        const a = form.activities[key];
-        linkedOrdinary += a.ordinary;
-        linkedCapital += a.capital;
+    Object.keys({ ...form.activities, ...form.casualtyActivities }).forEach(key => {
+        const a = form.activities[key] || { ordinary: 0, capital: 0, partIBeforeLimit: 0, partIIBeforeLimit: 0 };
+        const casualty = form.casualtyActivities[key] || { ordinary: 0, capital: 0 };
+        linkedOrdinary += a.ordinary + casualty.ordinary;
+        linkedCapital += a.capital + casualty.capital;
         if (pick.owner && ownerOfActivity(key) !== pick.owner)
             return;
         if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity)
             return;
-        total.ordinary += a.ordinary;
-        total.capital += a.capital;
-        total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit;
+        total.ordinary += a.ordinary + casualty.ordinary;
+        total.capital += a.capital + casualty.capital;
+        total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit + casualty.ordinary + casualty.capital;
+    });
+    (input.otherIncome?.casualtyProperties || []).filter(row => row.propertyUse === 'business').forEach(row => {
+        const key = row.usedIn || '';
+        if (pick.owner && ownerOfActivity(key) !== pick.owner)
+            return;
+        if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity)
+            return;
+        total.casualtyLosses += (federal.form4684?.properties || []).find(p => p.id === row.id)?.loss || 0;
     });
     if (pick.owner !== 'spouse' && pick.activity !== 'businessOrFarm') {
         const ordinary = form.scheduleOneLine4 - linkedOrdinary;
@@ -43,7 +52,7 @@ export function form4797Amounts(input, federal, pick = {}) {
         total.capital += capital;
         total.wholeGain += ordinary + capital;
     }
-    return { ordinary: r2(total.ordinary), capital: r2(total.capital), wholeGain: r2(total.wholeGain) };
+    return { ordinary: r2(total.ordinary), capital: r2(total.capital), wholeGain: r2(total.wholeGain), casualtyLosses: r2(total.casualtyLosses) };
 }
 /** Tax on taxable income from a rate schedule (each bracket's rate applies to the part of income inside it). */
 export function bracketTax(taxable, brackets) {

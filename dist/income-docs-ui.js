@@ -613,6 +613,26 @@ export const BUSINESS_PROPERTY_SALE_FIELDS = [
     { key: 'costSharingPaymentsReceived', label: 'Date those payments were received', kind: 'date' },
     { key: 'homeSaleExclusion', label: 'Home used for business: section 121 exclusion on this part', kind: 'money' },
 ];
+/** Form 4684, one row per property (WP-F8); the 'usedIn' select is added by the panel. */
+export const CASUALTY_PROPERTY_FIELDS = [
+    { key: 'description', label: 'Property lost, damaged or stolen (a home with its land and trees is one property)', kind: 'text' },
+    { key: 'eventNumber', label: 'Event number (same number: same storm, fire or theft)', kind: 'number' },
+    { key: 'propertyUse', label: 'Kind of property', kind: 'select', options: [['personal', 'Personal use (Section A)'], ['business', 'Business, farm, rental or royalty (Section B)'], ['incomeProducing', 'Held for investment, or lost in a scam entered into for profit (Section B)']] },
+    { key: 'disaster', label: 'What caused a personal loss', kind: 'select', options: [['none', 'No declared disaster (only offsets casualty gains)'], ['federal', 'Federally declared disaster'], ['state', 'State-declared disaster (deductible from 2026)'], ['qualified', 'Qualified disaster: major disaster declared by September 2, 2025']], title: 'Qualified: a major disaster that began by July 4, 2025 and ended by August 3, 2025 (not COVID-19). The loss is reduced by $500, has no 10% floor and can be added to the standard deduction.' },
+    { key: 'dateAcquired', label: 'Date acquired', kind: 'date' },
+    { key: 'inherited', label: 'Inherited', kind: 'check' },
+    { key: 'dateOfCasualty', label: 'Date of the casualty or theft', kind: 'date' },
+    { key: 'costOrOtherBasis', label: 'Cost or other basis (before depreciation)', kind: 'money' },
+    { key: 'reimbursement', label: 'Insurance or other reimbursement, even if you did not claim it', kind: 'money' },
+    { key: 'reimbursementNotReceived', label: 'Part of it not claimed, or not received by the end of the year', kind: 'money' },
+    { key: 'fairMarketValueBefore', label: 'Fair market value before', kind: 'money' },
+    { key: 'fairMarketValueAfter', label: 'Fair market value after (0 if stolen)', kind: 'money' },
+    { key: 'gainPostponedOrExcluded', label: 'If there is a gain: the part you postpone (replacement property) or exclude (main home)', kind: 'money' },
+    { key: 'totallyDestroyedOrStolen', label: 'Business or investment property: totally destroyed or stolen', kind: 'check' },
+    { key: 'depreciation', label: 'Business property: depreciation taken', kind: 'money' },
+    { key: 'isDepreciableRealProperty', label: 'Business property: it is a building or other real property', kind: 'check' },
+    { key: 'additionalDepreciation', label: 'Business real property: depreciation over straight line', kind: 'money' },
+];
 /** Form 4797 amounts that come from last years' returns and other forms (WP-F8). */
 export const FORM_4797_FACT_FIELDS = [
     { key: 'netSection1231FiveYearsAgo', label: 'Net section 1231 gain (minus for a loss) 5 years ago (Form 4797 line 7)', kind: 'signed' },
