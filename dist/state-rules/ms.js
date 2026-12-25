@@ -1,4 +1,4 @@
-import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf, sourcedWhileResident } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident } from './common.js';
 import { formRatio } from './residency.js';
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
 // Booklet p. 6 (2024 and 2025) and the DOR exemption and deduction charts: exemption $12,000 married / $8,000 head of
@@ -215,7 +215,10 @@ function gatherFacts(ctx, rules) {
     L['52'].taxpayer += pos(adjIn.earlyWithdrawalPenalty);
     L['53'].taxpayer += pos(adjIn.alimonyPaid);
     L['54'].taxpayer += pos(adjIn.militaryMoving);
-    L['58'].taxpayer += pos(adjIn.seHealthInsurance);
+    // Line 58: "the Self-Employed Health Insurance Deduction you claimed on your federal income tax return", in the column of
+    // the spouse whose business it is.
+    const healthInsurance = selfEmployedHealthInsuranceDeductionBy(fed);
+    WHO.forEach(w => { L['58'][joint ? w : 'taxpayer'] += healthInsurance[w]; });
     (sa?.hsa?.forms || []).forEach((f, i) => { L['59'][joint && i === 1 ? 'spouse' : 'taxpayer'] += pos(f.deduction); });
     // Line 61: the deductible part of self-employment tax, split by self-employment profit.
     split('61', pos(fed.otherTaxesCalc?.halfSelfEmploymentTaxDeduction), se);

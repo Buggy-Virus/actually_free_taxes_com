@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 819 | 0 | 202 | 42 | 575 | 236 | 6 |
-| States + DC | 2500 | 22 | 181 | 402 | 1895 | 278 | 16 |
-| Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3477 | 22 | 402 | 449 | 2604 | 523 | 22 |
+| States + DC | 2515 | 22 | 181 | 402 | 1910 | 278 | 16 |
+| Local | 176 | 0 | 19 | 5 | 152 | 9 | 0 |
+| All | 3493 | 22 | 402 | 449 | 2620 | 523 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1010 | 6 | 126 | 196 | 682 |
-| 2025 | 1802 | 8 | 227 | 208 | 1359 |
-| 2026 | 665 | 8 | 49 | 45 | 563 |
+| 2024 | 1011 | 6 | 126 | 196 | 683 |
+| 2025 | 1816 | 8 | 227 | 208 | 1373 |
+| 2026 | 666 | 8 | 49 | 45 | 564 |
 
 ## By jurisdiction
 
@@ -28,10 +28,10 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 819 | 0 | 202 | 42 | 575 | 236 | 6 |
-| Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
+| Alabama (AL) | 38 | 0 | 0 | 12 | 26 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
-| Arkansas (AR) | 67 | 0 | 6 | 18 | 43 | 2 | 0 |
+| Arkansas (AR) | 71 | 0 | 6 | 18 | 47 | 2 | 0 |
 | California (CA) | 80 | 0 | 3 | 24 | 53 | 5 | 1 |
 | Colorado (CO) | 66 | 0 | 0 | 10 | 56 | 6 | 0 |
 | Connecticut (CT) | 88 | 0 | 19 | 20 | 49 | 9 | 0 |
@@ -43,32 +43,32 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Idaho (ID) | 34 | 0 | 0 | 0 | 34 | 6 | 0 |
 | Illinois (IL) | 83 | 19 | 0 | 0 | 64 | 5 | 0 |
 | Indiana (IN) | 79 | 0 | 20 | 8 | 51 | 4 | 0 |
-| Iowa (IA) | 47 | 0 | 5 | 1 | 41 | 7 | 1 |
-| Kansas (KS) | 48 | 0 | 2 | 18 | 28 | 11 | 0 |
+| Iowa (IA) | 48 | 0 | 5 | 1 | 42 | 7 | 1 |
+| Kansas (KS) | 49 | 0 | 2 | 18 | 29 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 6 | 1 |
 | Louisiana (LA) | 41 | 0 | 0 | 8 | 33 | 4 | 0 |
 | Maine (ME) | 61 | 0 | 1 | 14 | 46 | 7 | 0 |
 | Maryland (MD) | 66 | 0 | 3 | 12 | 51 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
-| Minnesota (MN) | 73 | 0 | 0 | 10 | 63 | 3 | 1 |
-| Mississippi (MS) | 63 | 0 | 3 | 0 | 60 | 7 | 0 |
+| Minnesota (MN) | 74 | 0 | 0 | 10 | 64 | 3 | 1 |
+| Mississippi (MS) | 65 | 0 | 3 | 0 | 62 | 7 | 0 |
 | Missouri (MO) | 32 | 0 | 4 | 0 | 28 | 2 | 0 |
 | Montana (MT) | 39 | 0 | 3 | 0 | 36 | 2 | 0 |
-| Nebraska (NE) | 35 | 0 | 0 | 0 | 35 | 10 | 0 |
+| Nebraska (NE) | 36 | 0 | 0 | 0 | 36 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 63 | 0 | 3 | 10 | 50 | 10 | 0 |
+| New Jersey (NJ) | 64 | 0 | 3 | 10 | 51 | 10 | 0 |
 | New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
 | New York (NY) | 73 | 0 | 2 | 18 | 53 | 10 | 1 |
 | North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |
-| North Dakota (ND) | 74 | 0 | 0 | 15 | 59 | 9 | 0 |
-| Ohio (OH) | 68 | 0 | 11 | 0 | 57 | 2 | 0 |
+| North Dakota (ND) | 75 | 0 | 0 | 15 | 60 | 9 | 0 |
+| Ohio (OH) | 69 | 0 | 11 | 0 | 58 | 2 | 0 |
 | Oklahoma (OK) | 48 | 0 | 3 | 12 | 33 | 6 | 0 |
 | Oregon (OR) | 59 | 0 | 7 | 9 | 43 | 4 | 1 |
 | Pennsylvania (PA) | 137 | 0 | 5 | 20 | 112 | 5 | 0 |
 | Rhode Island (RI) | 49 | 1 | 2 | 13 | 33 | 7 | 0 |
-| South Carolina (SC) | 74 | 2 | 18 | 23 | 31 | 7 | 0 |
+| South Carolina (SC) | 75 | 2 | 18 | 23 | 32 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -98,7 +98,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
-| Michigan city income taxes `MI.city` | 9 | 0 | 0 | 0 | 9 | 0 | 0 |
+| Michigan city income taxes `MI.city` | 10 | 0 | 0 | 0 | 10 | 0 | 0 |
 | Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 5 | 0 | 0 | 0 | 5 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |

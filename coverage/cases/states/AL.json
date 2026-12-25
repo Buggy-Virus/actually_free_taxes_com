@@ -1788,6 +1788,48 @@
     "stateReturnsCalc.PA.totalTax": 1121,
     "stateReturnsCalc.AL.creditForOtherStates": 0
    }
+  },
+  {
+   "id": "AL.2025.self_employed_health_premiums_above_net_profit",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Schedule C net profit 10,000 and 14,000 of premiums typed: Schedule SE 10,000 x 0.9235 x 15.3% = 1,412.96, half 706.48; Schedule 1 line 17 = the smaller of 14,000 and 10,000 - 706.48 = 9,293.52. Form 40 booklet 2025, Part II line 7: \"You can deduct self-employed health insurance premiums to the same extent as allowed for federal purposes\": 9,294.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "scheduleCBusinesses": [
+      {
+       "id": 1,
+       "name": "Shop",
+       "otherReceipts": 10000,
+       "expenses": {}
+      }
+     ]
+    },
+    "adjustments": {
+     "seHealthInsurance": 14000
+    }
+   },
+   "expect": {
+    "schedule1AdjustmentLines.17": 9294,
+    "stateReturnsCalc.AL.lines.P2-7": 9294
+   }
   }
  ]
 }

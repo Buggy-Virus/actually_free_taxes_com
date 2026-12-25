@@ -2146,7 +2146,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const seHealthOfBusiness = (who: PersonRole, shareOfOwnerProfit: number, businessKey: string) => (form7206
     ? form7206.forms.filter(f => f.businessKey === businessKey).reduce((t, f) => t + f.deduction, 0)
     : (who === seHealthOwner ? seHealthInsurance : 0) * shareOfOwnerProfit);
-  const selfEmployedHealthInsuranceWorksheet = form7206 ? undefined : { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance };
+  const selfEmployedHealthInsuranceWorksheet = form7206 ? undefined : { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance,
+    line2BeforeSelfEmploymentTax: r2(Math.max(0, seHealthSCorpWages > 0 ? seHealthSCorpWages : seProfitBy[seHealthOwner] - seRetirementBy[seHealthOwner])) };
   // Schedule 1 line 23: Form 8853 Part I (src/form8853.ts). Line 4 left blank is the person's W-2 box 1 wages plus the
   // business's net profit less half the self-employment tax.
   const archerAccounts = (state.adjustments?.archerMsaAccounts || []).filter(a => isJointReturn || a.owner !== 'spouse');
@@ -4745,8 +4746,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
 
   // 14. State returns (modules in src/state-rules/, the legacy table for Massachusetts and the no-income-tax states) and the unified summary
   const { stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(
-    // State modules read the self-employed health insurance amount from the input: with Form 7206 it is the deduction.
-    form7206 ? { ...state, adjustments: { ...state.adjustments, seHealthInsurance } } : state,
+    // State and local modules read self-employed health insurance from the input. They get the federal deduction (Schedule 1
+    // line 17, limited to the profit of the business), which is what their forms ask for, not the premiums typed. Arkansas
+    // has its own limit and reads the premiums from the federal worksheet or Form 7206 (src/state-rules/ar.ts).
+    { ...state, adjustments: { ...state.adjustments, seHealthInsurance } },
     w2List,
     totalW2Wages,
     grossIncome,
@@ -5617,7 +5620,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   // Line 16 as allowed; the panel counts as set up when a plan or the older amount is entered.
   const adjSeRet = summary.schedule1Adjustments?.seRetirement.deduction ?? Math.max(0, Number(state.adjustments?.seRetirement) || 0);
   const adjSeRetEntered = (Number(state.adjustments?.seRetirement) || 0) !== 0 || (state.adjustments?.seRetirementPlans || []).length > 0;
-  const adjSeHealth = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
+  // Line 17 as allowed by the worksheet or Form 7206; the panel counts as set up when premiums or a plan are entered.
+  const adjSeHealth = summary.schedule1AdjustmentLines?.['17'] ?? Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
+  const adjSeHealthEntered = (Number(state.adjustments?.seHealthInsurance) || 0) !== 0 || (state.adjustments?.selfEmployedHealthPlans || []).length > 0;
   const adjAlimony = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
   const adjMilitary = summary.schedule1AdjustmentLines?.['14'] ?? Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
   const adjEarlyWithdr = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
@@ -6002,7 +6007,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       { label: 'HSA Contributions', sign: '+', amount: adjHsa, amountFormatted: formatCurrency(adjHsa), isSetUp: adjHsaEntered, targetElementId: 'input-adj-hsa', panelKey: 'adj-hsa', panelSection: 'adjustments' },
       { label: 'Educator Expenses', sign: '+', amount: adjEducator, amountFormatted: formatCurrency(adjEducator), isSetUp: adjEducator !== 0, targetElementId: 'input-adj-educator', panelKey: 'adj-educator', panelSection: 'adjustments' },
       { label: 'SEP / Solo 401(k)', sign: '+', amount: adjSeRet, amountFormatted: formatCurrency(adjSeRet), isSetUp: adjSeRetEntered, targetElementId: 'input-adj-se-retirement', panelKey: 'adj-se-retirement', panelSection: 'adjustments' },
-      { label: 'SE Health Insurance', sign: '+', amount: adjSeHealth, amountFormatted: formatCurrency(adjSeHealth), isSetUp: adjSeHealth !== 0, targetElementId: 'input-adj-se-health', panelKey: 'adj-se-health', panelSection: 'adjustments' },
+      { label: 'SE Health Insurance', sign: '+', amount: adjSeHealth, amountFormatted: formatCurrency(adjSeHealth), isSetUp: adjSeHealthEntered, targetElementId: 'input-adj-se-health', panelKey: 'adj-se-health', panelSection: 'adjustments' },
       { label: 'Alimony Paid', sign: '+', amount: adjAlimony, amountFormatted: formatCurrency(adjAlimony), isSetUp: adjAlimony !== 0, targetElementId: 'input-adj-alimony', panelKey: 'adj-alimony', panelSection: 'adjustments' },
       { label: 'Military Moving Expenses (Form 3903)', sign: '+', amount: adjMilitary, amountFormatted: formatCurrency(adjMilitary), isSetUp: adjMilitary !== 0, targetElementId: 'input-adj-military-moving', panelKey: 'adj-military-moving', panelSection: 'adjustments' },
       { label: 'Early Savings Withdrawal Penalty', sign: '+', amount: adjEarlyWithdr, amountFormatted: formatCurrency(adjEarlyWithdr), isSetUp: adjEarlyWithdr !== 0, targetElementId: 'input-adj-early-withdrawal', panelKey: 'adj-early-withdrawal-penalty', panelSection: 'adjustments' },

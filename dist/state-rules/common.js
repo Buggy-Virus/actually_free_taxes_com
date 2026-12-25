@@ -7,6 +7,15 @@ export const dollars = (n) => Math.sign(n) * Math.round(Math.abs(n) + 1e-9);
 export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
+/** Federal Schedule 1 line 17 (the worksheet, or Form 7206 by business), by the spouse whose business has the plan. */
+export function selfEmployedHealthInsuranceDeductionBy(federal) {
+    const deduction = { taxpayer: 0, spouse: 0 };
+    const worksheet = federal.selfEmployedHealthInsuranceWorksheet;
+    if (worksheet)
+        deduction[worksheet.owner] += worksheet.line3;
+    (federal.form7206?.forms || []).forEach(f => { deduction[f.owner] += f.deduction; });
+    return deduction;
+}
 /**
  * Form 4797 by the return's own rows: `owner` picks a spouse's businesses and farms (a rental property, a sale linked to
  * nothing and amounts typed on the form are the taxpayer's); `activity` picks businesses and farms, or everything else.

@@ -3469,6 +3469,76 @@
         "stateReturnsCalc.ND.totalTax": 223,
         "stateReturnsCalc.ND.amountOwed": 23
       }
+    },
+    {
+      "id": "ND.2025.part_year_self_employed_health_premiums_above_net_profit",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28724-schedule-nd-1nr-2025.pdf",
+      "sourceNote": "Schedule C net profit 10,000 and 14,000 of premiums typed: Schedule SE 10,000 x 0.9235 x 15.3% = 1,412.96, half 706.48; Schedule 1 line 17 = the smaller of 14,000 and 10,000 - 706.48 = 9,293.52. Resident January 1 to June 30 (181 of 365 days); the business is shared by days: 10,000 x 181 / 365 = 4,958.90. Also 1,000 of student loan interest and 300 of educator expenses. Schedule ND-1NR line 12 (federal Schedule 1 lines 15 to 17): Column A 10,000, Column B 4,959. Line 10: student loan interest 1,000. Line 14: educator expenses 300.",
+      "covers": [
+        "ND.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ND",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seHealthInsurance": 14000,
+          "studentLoan": 1000,
+          "educatorExpenses": 300
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9294,
+        "stateReturnsCalc.ND.lines.NR-12A": 10000,
+        "stateReturnsCalc.ND.lines.NR-12B": 4959,
+        "stateReturnsCalc.ND.lines.NR-10A": 1000,
+        "stateReturnsCalc.ND.lines.NR-14A": 300
+      }
     }
   ]
 }

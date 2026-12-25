@@ -3100,7 +3100,11 @@ export interface TaxCalculationSummary {
   /** Forms 1099-K amounts included in error or for personal items sold at a loss: the entry space at the top of Schedule 1. */
   form1099KNotIncomeTotal?: number;
   /** Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet lines 1 to 3. */
-  selfEmployedHealthInsuranceWorksheet?: { owner: PersonRole; line1: number; line2: number; line3: number };
+  selfEmployedHealthInsuranceWorksheet?: {
+    owner: PersonRole; line1: number; line2: number; line3: number;
+    /** Line 2 before half of the self-employment tax is taken off (the Arkansas worksheet does not take it off). */
+    line2BeforeSelfEmploymentTax: number;
+  };
   /** Form 8853 Part I for each account holder (Schedule 1 line 23). */
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
   /** Form 8853 Part II lines 6a-9b and Section B lines 10-13b (WP-F7). */
