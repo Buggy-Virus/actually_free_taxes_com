@@ -634,6 +634,29 @@ export const FORM_461_FACT_FIELDS = [
     { key: 'nonbusinessIncomeOnOtherLines', label: 'Income on Schedule C, E or F that is not from a business (for example royalties from an investment)', kind: 'money' },
     { key: 'nonbusinessLossOnOtherLines', label: 'Losses there that are not from a business, as a positive number', kind: 'money' },
 ];
+/** Schedule J (WP-F8), lines 2a to 2c. */
+export const SCHEDULE_J_FACT_FIELDS = [
+    { key: 'electedFarmIncome', label: 'Line 2a: farm or fishing income you choose to average (up to your taxable income from it)', kind: 'money', title: 'Income less expenses of the farm or fishing business, its part of the self-employment tax deduction, and gains on its equipment and animals. Leave out gains on land.' },
+    { key: 'electedNetCapitalGain', label: 'Line 2b: net long-term capital gain included in it', kind: 'money' },
+    { key: 'electedUnrecaptured1250Gain', label: 'Line 2c: unrecaptured section 1250 gain included in it', kind: 'money' },
+];
+/** Schedule J, one base year; `incomeLabel` and `taxLabel` name the lines to copy (scheduleJBaseYearSources). */
+export function scheduleJBaseYearFields(incomeLabel, taxLabel) {
+    return [
+        { key: 'filingStatus', label: 'Filing status that year', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+        { key: 'taxableIncome', label: incomeLabel, kind: 'signed' },
+        { key: 'tax', label: taxLabel, kind: 'money', title: 'Leave out tax from Forms 8814 and 4972 and from recapture of an education credit.' },
+        { key: 'qualifiedDividends', label: 'Qualified dividends (line 3a)', kind: 'money' },
+        { key: 'netCapitalGain', label: 'Net capital gain (smaller of Schedule D lines 15 and 16, if both are gains)', kind: 'money' },
+        { key: 'rate28Gain', label: 'Schedule D line 18 (28% rate gain)', kind: 'money' },
+        { key: 'unrecaptured1250Gain', label: 'Schedule D line 19 (unrecaptured section 1250 gain)', kind: 'money' },
+        { key: 'amountBelowZero', label: 'If taxable income was zero: how far below zero it would have been', kind: 'money', title: 'If that year had its own net operating loss, leave out losses carried to it from other years.' },
+        { key: 'capitalLossDeducted', label: 'If zero: capital loss deducted (Schedule D line 21)', kind: 'money' },
+        { key: 'capitalLossCarriedToNextYear', label: 'If zero: capital loss carried to the next year', kind: 'money' },
+        { key: 'scheduleDLine16Loss', label: 'If zero: loss on Schedule D line 16', kind: 'money' },
+        { key: 'netOperatingLoss', label: 'If zero: net operating loss of that year, or the part of other years\' losses not used in it', kind: 'money' },
+    ];
+}
 /** Form 7206 (WP-F8), one row per health plan; the business select is added by the panel. */
 export const SELF_EMPLOYED_HEALTH_PLAN_FIELDS = [
     { key: 'premiums', label: 'Premiums paid this year, without long-term care (Marketplace plan: the whole premium, or blank to use Form 1095-A)', kind: 'money', title: 'Leave out premiums paid tax-free from the pension of a retired public safety officer.' },
@@ -926,6 +949,11 @@ export const FORM_8615_FACT_FIELDS = [
     { key: 'parentNetCapitalGain', label: 'Parent\'s net capital gain (smaller of Schedule D lines 15 and 16, or line 7a)', kind: 'money' },
     { key: 'parentRate28Gain', label: 'Parent\'s 28% rate gain (Schedule D line 18)', kind: 'money' },
     { key: 'parentUnrecaptured1250Gain', label: 'Parent\'s unrecaptured section 1250 gain (Schedule D line 19)', kind: 'money' },
+    { key: 'parentScheduleJElectedFarmIncome', label: 'If the parent used Schedule J: its line 2a (elected farm income)', kind: 'money' },
+    { key: 'parentScheduleJElectedNetCapitalGain', label: 'Parent\'s Schedule J line 2b', kind: 'money' },
+    { key: 'parentScheduleJElectedUnrecaptured1250Gain', label: 'Parent\'s Schedule J line 2c', kind: 'money' },
+    { key: 'parentScheduleJBaseYearTaxes', label: 'Parent\'s Schedule J: lines 8, 12 and 16 added together', kind: 'money' },
+    { key: 'parentScheduleJLine22', label: 'Parent\'s Schedule J line 22', kind: 'money' },
     { key: 'otherChildrenNetUnearnedIncome', label: 'Line 7: total of line 5 of the parent\'s other children\'s Forms 8615', kind: 'money' },
     { key: 'otherChildrenQualifiedDividends', label: 'Qualified dividends included in those line 5 amounts', kind: 'money' },
     { key: 'otherChildrenNetCapitalGain', label: 'Net capital gain included in those line 5 amounts', kind: 'money' },

@@ -81,6 +81,7 @@ import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js
 import { computeForm8814, Form8814Result } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
 import { computeScheduleR, hasScheduleRFacts, ScheduleRResult, ScheduleRPerson } from './schedule-r.js';
+import { ScheduleJResult, ScheduleJTaxAmounts, baseYearRateBands, computeScheduleJ, hasScheduleJFacts, missingScheduleJBaseYears } from './schedule-j.js';
 import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
@@ -899,6 +900,8 @@ export interface Line16Input {
   scheduleDLine19ForLine35?: number;
   brackets: BracketDef[];
   ltcgBrackets: BracketDef[];
+  /** Schedule J lines 8, 12 and 16: the Tax Rate Schedules at every amount, in place of the Tax Table. */
+  useTaxRateSchedules?: boolean;
 }
 
 export interface Line16Result {
@@ -923,7 +926,7 @@ export interface Line16Result {
  */
 export function computeLine16Tax(i: Line16Input): Line16Result {
   const ti = Math.max(0, i.taxableIncome);
-  const tax = (x: number) => taxFromTableOrWorksheet(x, i.brackets);
+  const tax = (x: number) => (i.useTaxRateSchedules ? Math.round(rateScheduleTax(Math.max(0, x), i.brackets) * 100) / 100 : taxFromTableOrWorksheet(x, i.brackets));
   const min = Math.min;
   const pos = (x: number) => Math.max(0, x);
   const rateStart = (rate: number) => (i.ltcgBrackets.find(b => b.rate === rate) as BracketDef).min;
@@ -3257,6 +3260,52 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // before, as the instructions' chart shows).
   const form8615Facts = state.dependents?.form8615Facts;
   let form8615: Form8615Result | undefined;
+  let form8615WithScheduleJ: Form8615Result | undefined;
+  // Schedule J (WP-F8): farm and fishing income averaged over the three years before. `scheduleJTax` figures it for an
+  // amount of taxable income, because Form 8615 line 15 uses it as a worksheet on line 14.
+  const scheduleJFacts = state.otherIncome?.scheduleJFacts;
+  const scheduleJNotes: string[] = [];
+  const taxAtStatus = (status: FilingStatus, t: ScheduleJTaxAmounts & { scheduleDLine19ForLine35?: number }) => {
+    const core = normalizeFilingStatus(status);
+    return computeLine16Tax({
+      taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends,
+      scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain,
+      scheduleDLine18: t.rate28Gain, scheduleDLine19: t.unrecaptured1250Gain, scheduleDLine19ForLine35: t.scheduleDLine19ForLine35,
+      brackets: rules.brackets[core] || rules.brackets.single, ltcgBrackets: rules.ltcgBrackets[core] || rules.ltcgBrackets.single,
+    });
+  };
+  const scheduleJFor = (amounts: ScheduleJTaxAmounts): ScheduleJResult => computeScheduleJ({
+    year, filingStatus, facts: scheduleJFacts || {}, thisYear: amounts,
+    taxThisYear: t => taxAtStatus(filingStatus, t).tax,
+    taxInBaseYear: (baseYear, status, t) => {
+      const core = normalizeFilingStatus(status);
+      const bands = baseYearRateBands(baseYear, core as 'single') || { brackets: TAX_CONSTANTS[baseYear as TaxYear].brackets[core], ltcgBrackets: TAX_CONSTANTS[baseYear as TaxYear].ltcgBrackets[core] };
+      return computeLine16Tax({
+        taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends, scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain,
+        scheduleDLine18: t.rate28Gain, scheduleDLine19: t.unrecaptured1250Gain, ...bands, useTaxRateSchedules: true,
+      }).tax;
+    },
+  });
+  let scheduleJ: ScheduleJResult | undefined;
+  if (hasScheduleJFacts(scheduleJFacts) && scheduleJFacts) {
+    const missing = missingScheduleJBaseYears(year, scheduleJFacts);
+    if (missing.length > 0) {
+      scheduleJNotes.push(`Schedule J: enter the taxable income and the tax of ${missing.join(', ')} to figure the tax with farm income averaging. Until then the tax is figured without it.`);
+    } else {
+      scheduleJ = scheduleJFor({
+        taxableIncome, qualifiedDividends: qualifiedDividendsTotal,
+        netCapitalGain: scheduleDLine15 > 0 && scheduleDLine16 > 0 ? Math.min(scheduleDLine15, scheduleDLine16) : 0,
+        rate28Gain: Math.max(0, collectiblesGain), unrecaptured1250Gain: Math.max(0, unrecaptured1250Gain),
+      });
+      const elected = Number(scheduleJFacts.electedFarmIncome) || 0;
+      if (elected > scheduleJ.lines['2a']) scheduleJNotes.push(`Schedule J line 2a: the elected farm income can't be more than taxable income, so ${formatCurrencyExact(scheduleJ.lines['2a'])} is used.`);
+      const farmIncomeOnReturn = r2(scheduleF.reduce((t, f) => {
+        const sales = form4797OrdinaryAndCapital(`farm:${f.id}`);
+        return t + f.netProfit + sales.ordinary + sales.capital;
+      }, 0));
+      if (scheduleF.length > 0 && scheduleJ.lines['2a'] > farmIncomeOnReturn) scheduleJNotes.push(`Schedule J line 2a: the farms on this return show ${formatCurrencyExact(farmIncomeOnReturn)}, less than the elected farm income. Check that the rest is farm or fishing income reported elsewhere, less its deductions.`);
+    }
+  }
   const form8615Notes: string[] = [];
   {
     const dob = tpInfo.dateOfBirth;
@@ -3281,17 +3330,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       rate28Gain: collectiblesGain, unrecaptured1250Gain, regularTax: r2(line16.tax), regularTaxMethod: line16.method,
     };
     if (mayApply && hasForm8615ParentFacts(form8615Facts)) {
-      form8615 = computeForm8615(childInput, form8615Facts || {}, (status, t) => {
-        const core = normalizeFilingStatus(status);
-        const r = computeLine16Tax({
-          taxableIncome: t.taxableIncome, qualifiedDividends: t.qualifiedDividends,
-          scheduleDLine15: t.netCapitalGain, scheduleDLine16: t.netCapitalGain,
-          scheduleDLine18: t.rate28Gain, scheduleDLine19: t.unrecaptured1250Gain, scheduleDLine19ForLine35: t.scheduleDLine19ForLine35,
-          brackets: rules.brackets[core] || rules.brackets.single, ltcgBrackets: rules.ltcgBrackets[core] || rules.ltcgBrackets.single,
-        });
-        return { tax: r.tax, method: r.method };
-      });
-      form8615Notes.push(...form8615.notes);
+      form8615 = computeForm8615(childInput, form8615Facts || {}, (status, t) => taxAtStatus(status, t));
+      // The child's own Schedule J: line 17 is its tax, and line 15 uses it as a worksheet with line 14 on line 1.
+      if (scheduleJ && form8615.applies) {
+        form8615WithScheduleJ = computeForm8615({ ...childInput, regularTax: scheduleJ.tax, regularTaxMethod: 'schedule_j' }, form8615Facts || {},
+          (status, t, line) => (line === '15' ? { tax: scheduleJFor(t).tax, method: 'schedule_j' } : taxAtStatus(status, t)));
+      }
     } else if (hasForm8615ParentFacts(form8615Facts)) {
       form8615Notes.push(`Form 8615: the parent's facts are entered but the form does not apply (${isJointReturn ? 'a joint return' : tpInfo.parentAliveAtYearEnd === false ? 'no parent was alive at the end of the year' : 'the age, student and support test is not met'}); the tax is figured the normal way.`);
     } else if (mayApply && ageAtYearEnd !== undefined && ageAtYearEnd < 24) {
@@ -3302,10 +3346,21 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       }
     }
   }
-  const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;
+  const taxWithoutAveraging = form8615?.applies ? form8615.tax : r2(line16.tax);
+  // "Your tax may be less if you figure it using the 2025 Tax Table": the election is made only when it lowers line 16.
+  const taxWithAveraging = form8615WithScheduleJ ? form8615WithScheduleJ.tax : scheduleJ?.tax;
+  const usesScheduleJ = taxWithAveraging !== undefined && taxWithAveraging < taxWithoutAveraging;
+  const tentativeTax = usesScheduleJ ? taxWithAveraging as number : taxWithoutAveraging;
+  if (usesScheduleJ && form8615WithScheduleJ) form8615 = form8615WithScheduleJ;
+  if (form8615) form8615Notes.push(...form8615.notes);
+  if (scheduleJ) {
+    scheduleJNotes.push(usesScheduleJ
+      ? `Schedule J: averaging ${formatCurrencyExact(scheduleJ.lines['2a'])} of farm or fishing income gives a line 16 tax of ${formatCurrencyExact(tentativeTax)} instead of ${formatCurrencyExact(taxWithoutAveraging)}. Attach Schedule J and keep it: the next three years need its lines 3, 4, 11, 12, 15 and 16.`
+      : `Schedule J: averaging gives ${formatCurrencyExact(taxWithAveraging)}, not less than the tax without it (${formatCurrencyExact(taxWithoutAveraging)}), so it is not used. Do not attach Schedule J. A smaller elected amount may still lower the tax.`);
+  }
   // Shown as the part of line 16 above the tax on ordinary income (also when the worksheet's last line takes the regular
   // tax on all taxable income because it is smaller).
-  const preferentialTax = Math.round(Math.max(0, tentativeTax - ordinaryTax) * 100) / 100;
+  const preferentialTax = Math.round(Math.max(0, taxWithoutAveraging - ordinaryTax) * 100) / 100;
   const ordinaryTableRow = ordinaryTaxableIncome > 0 && ordinaryTaxableIncome < TAX_TABLE_LIMIT ? taxTableRow(ordinaryTaxableIncome) : undefined;
   // The bracket breakdown is figured on the amount the tax is taken from: the Tax Table row midpoint under $100,000.
   const bracketBasis = ordinaryTableRow ? (ordinaryTableRow.atLeast + ordinaryTableRow.lessThan) / 2 : ordinaryTaxableIncome;
@@ -3400,6 +3455,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     taxTableRow: ordinaryTableRow,
     capitalGainRateTax: line16.capitalGainRateTax
   };
+  if (usesScheduleJ && scheduleJ) {
+    const J = scheduleJ.lines;
+    taxBeforeCreditsCalc.generalFormula = 'Line 16 = Schedule J line 23: tax on income without the elected farm income + tax on a third of it in each of the three years before - the tax of those years';
+    taxBeforeCreditsCalc.pluggedFormula = `Schedule J: line 4 ${formatCurrencyExact(J['4'])} + line 8 ${formatCurrencyExact(J['8'])} + line 12 ${formatCurrencyExact(J['12'])} + line 16 ${formatCurrencyExact(J['16'])} - line 22 ${formatCurrencyExact(J['22'])} = ${formatCurrencyExact(J['23'])}`;
+  }
   if (form8615?.applies) {
     const F = form8615.lines;
     taxBeforeCreditsCalc.generalFormula = 'Line 16 = Form 8615 line 18: larger of (child\'s share of the tax at the parent\'s rate on net unearned income + tax on the rest at the child\'s rate) or the tax on all taxable income at the child\'s rate';
@@ -3665,7 +3725,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // when that was claimed without Form 1116 (taken the same with a typed Form 1116 credit), used only when line 10 is
   // less than line 7.
   // Line 10 adds Schedule 2 line 1z to line 16 before subtracting Schedule 3 line 1 (Form 6251 instructions, line 10).
-  form6251['10'] = r2(Math.max(0, taxBeforeCredits + scheduleTwo['1z'] - foreignTaxCreditRaw));
+  // "If you file Schedule J ... you must refigure that tax (including any tax from Form 8814) without using Schedule J".
+  form6251['10'] = r2(Math.max(0, taxWithoutAveraging + (form8814?.tax || 0) + scheduleTwo['1z'] - foreignTaxCreditRaw));
   let amtForm1116: AmtForm1116Result | undefined;
   if (form1116 && form1116Input) {
     // AMT Form 1116 (Form 6251 instructions, line 8): needed only when line 10 is less than line 7.
@@ -4540,6 +4601,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   form1040Notes.push(...scheduleHNotes);
   form1040Notes.push(...scheduleRNotes);
   form1040Notes.push(...form8615Notes);
+  form1040Notes.push(...scheduleJNotes);
   if (form8814) {
     form1040Notes.push(...form8814.notes);
     if (form8814.tax > 0) form1040Notes.push(`Line 16: includes ${formatCurrencyExact(form8814.tax)} of tax from Form 8814 line 15 (box 1 checked).`);
@@ -4646,6 +4708,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8936,
     form2210,
     form8615,
+    scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
     form8814,
     scheduleH,
     scheduleR,

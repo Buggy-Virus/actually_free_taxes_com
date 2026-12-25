@@ -920,6 +920,41 @@ export interface Form172Facts {
   waivesFarmingLossCarryback?: boolean;
 }
 
+/** One of the three years before this one, for Schedule J (WP-F8). */
+export interface ScheduleJBaseYear {
+  year: number;
+  /** That year's filing status. Missing: this year's. */
+  filingStatus?: FilingStatus;
+  /** Form 1040 line 15 of that year, or the line of an earlier Schedule J that the form names (it can be negative). */
+  taxableIncome?: number;
+  /** Form 1040 line 16 of that year (section 1 tax only), or the line of an earlier Schedule J. */
+  tax?: number;
+  qualifiedDividends?: number;
+  /** The smaller of Schedule D lines 15 and 16 when both are gains, or capital gain distributions without Schedule D. */
+  netCapitalGain?: number;
+  /** Schedule D lines 18 and 19. */
+  rate28Gain?: number;
+  unrecaptured1250Gain?: number;
+  /** Taxable Income Worksheet, when that year's taxable income was zero: line 1, a positive amount. */
+  amountBelowZero?: number;
+  /** Line 2: Schedule D line 21, the loss carried to the next year, and Schedule D line 16, all as positive amounts. */
+  capitalLossDeducted?: number;
+  capitalLossCarriedToNextYear?: number;
+  scheduleDLine16Loss?: number;
+  /** Line 3. */
+  netOperatingLoss?: number;
+}
+
+/** Schedule J, farm and fishing income averaging (WP-F8). */
+export interface ScheduleJFacts {
+  /** Line 2a. Entering it turns the form on. */
+  electedFarmIncome?: number;
+  /** Lines 2b and 2c. */
+  electedNetCapitalGain?: number;
+  electedUnrecaptured1250Gain?: number;
+  baseYears?: ScheduleJBaseYear[];
+}
+
 /** A health plan established under a business (WP-F8, Form 7206). */
 export interface SelfEmployedHealthPlan {
   id: number;
@@ -1391,6 +1426,7 @@ export interface OtherIncome {
   casualtyProperties?: CasualtyPropertyRow[];
   savingsBondFacts?: SavingsBondFacts;
   form461Facts?: Form461Facts;
+  scheduleJFacts?: ScheduleJFacts;
   netOperatingLosses?: NetOperatingLossRow[];
   form172Facts?: Form172Facts;
   form4562Facts?: Form4562Facts;
@@ -1655,6 +1691,12 @@ export interface Form8615Facts {
   /** The parent's Schedule D lines 18 and 19. */
   parentRate28Gain?: number;
   parentUnrecaptured1250Gain?: number;
+  /** Line 9 when the parent used Schedule J: its lines 2a, 2b and 2c, the total of lines 8, 12 and 16, and line 22. */
+  parentScheduleJElectedFarmIncome?: number;
+  parentScheduleJElectedNetCapitalGain?: number;
+  parentScheduleJElectedUnrecaptured1250Gain?: number;
+  parentScheduleJBaseYearTaxes?: number;
+  parentScheduleJLine22?: number;
   /** Line 7: the total of line 5 of the other children's Forms 8615 that use this parent, and what those include. */
   otherChildrenNetUnearnedIncome?: number;
   otherChildrenQualifiedDividends?: number;
@@ -3088,6 +3130,8 @@ export interface TaxCalculationSummary {
   form8814?: import('./form8814.js').Form8814Result;
   /** Form 8615 when the child's return has the parent's facts (WP-F8). */
   form8615?: import('./form8615.js').Form8615Result;
+  /** Schedule J (WP-F8), when the facts are complete; `used` is false when averaging does not lower the tax. */
+  scheduleJ?: import('./schedule-j.js').ScheduleJResult & { used: boolean; taxWithoutAveraging: number };
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];

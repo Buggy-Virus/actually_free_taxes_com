@@ -12,24 +12,24 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 236 | 128 | 5 | 67 | 7 | 71 | 810 |
+| Federal | 443 | 0 | 236 | 129 | 5 | 66 | 7 | 70 | 819 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2500 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1726 | 0 | 523 | 792 | 74 | 141 | 196 | 316 | 3468 |
+| All | 1726 | 0 | 523 | 793 | 74 | 140 | 196 | 315 | 3477 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 153 | 0 of 43 | 0 of 43 | 6 of 27 | 1009 |
-| 2025 | 44 | 153 | 0 of 43 | 0 of 43 | 6 of 27 | 1796 |
-| 2026 | 46 | 153 | 0 of 43 | 0 of 43 | 1 of 27 | 663 |
+| 2024 | 44 | 153 | 0 of 43 | 0 of 43 | 6 of 27 | 1010 |
+| 2025 | 44 | 153 | 0 of 43 | 0 of 43 | 6 of 27 | 1802 |
+| 2026 | 46 | 153 | 0 of 43 | 0 of 43 | 1 of 27 | 665 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 54 | 20 | 0 | 1 | 3 | 8 | 13 | 310 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 54 | 20 | 0 | 1 | 3 | 8 | 13 | 319 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 45 | 14 | 2 | 1 | 1 | 2 | 15 | 202 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 33 | 8 | 0 | 4 | 0 | 1 | 11 | 66 |
@@ -42,7 +42,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 8 |
 | Schedule F (Profit or Loss from Farming) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Schedule H (Household Employment Taxes) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
-| Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 9 |
 | Schedule R (Credit for the Elderly or the Disabled) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
 | Schedule SE (Self-Employment Tax) | 4 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 16 |
 | Schedule 8812 (Credits for Qualifying Children and Other Dependents) | 5 | 0 | 2 | 3 | 0 | 0 | 0 | 3 | 0 | 22 |
@@ -68,7 +68,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 461 (Limitation on Business Losses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
 | Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 19 |
 | Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
-| Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 8 |
+| Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
 | Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
 | Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8283 (Noncash Charitable Contributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |

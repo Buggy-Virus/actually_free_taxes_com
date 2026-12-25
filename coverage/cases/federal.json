@@ -33800,6 +33800,478 @@
         "schedule1AdjustmentLines.17": 468.33,
         "form8962.netPremiumTaxCredit": 4595
       }
+    },
+    {
+      "id": "FED.2025.schedule_j_taxable_income_worksheets",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sj--2025.pdf",
+      "sourceNote": "Instructions for Schedule J (2025), the farmer of the line 5, 9 and 13 examples: 18,000 elected; 2022 worksheet 8,150 - (3,000 + 5,150) = 0; 2023 worksheet 29,900 - (3,000 + 14,500) = 12,400, a negative amount on line 9; 2024 worksheet 1,000 - 1,000 = 0. Lines 7 and 15 are 6,000. The instructions print a negative 6,200 on line 11, but 6,000 - 12,400 is a negative 6,400, so that line is not checked here. This year is added: farm wages of 75,750 from an S corporation, taxable income 60,000. Line 4: 42,000 in the Tax Table, 4,805. Lines 8 and 16: 600 each. Tax without averaging 8,120.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75750
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 18000,
+            "baseYears": [
+              {
+                "year": 2022,
+                "taxableIncome": 0,
+                "amountBelowZero": 8150,
+                "capitalLossDeducted": 3000,
+                "capitalLossCarriedToNextYear": 7000,
+                "scheduleDLine16Loss": 7000,
+                "netOperatingLoss": 5150,
+                "tax": 0
+              },
+              {
+                "year": 2023,
+                "taxableIncome": 0,
+                "amountBelowZero": 29900,
+                "capitalLossDeducted": 3000,
+                "capitalLossCarriedToNextYear": 7000,
+                "scheduleDLine16Loss": 7000,
+                "netOperatingLoss": 14500,
+                "tax": 0
+              },
+              {
+                "year": 2024,
+                "taxableIncome": 0,
+                "amountBelowZero": 1000,
+                "capitalLossDeducted": 3000,
+                "capitalLossCarriedToNextYear": 5000,
+                "scheduleDLine16Loss": 7000,
+                "netOperatingLoss": 0,
+                "tax": 0
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "scheduleJ.lines.5": 0,
+        "scheduleJ.lines.6": 6000,
+        "scheduleJ.lines.7": 6000,
+        "scheduleJ.lines.9": -12400,
+        "scheduleJ.lines.12": 0,
+        "scheduleJ.lines.13": 0,
+        "scheduleJ.lines.15": 6000,
+        "scheduleJ.lines.4": 4805,
+        "scheduleJ.used": true,
+        "taxBeforeCreditsCalc.result": 6005
+      }
+    },
+    {
+      "id": "FED.2024.schedule_j_three_base_years",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sj--2024.pdf",
+      "sourceNote": "Joint, taxable income 300,000, 150,000 elected, 50,000 to each base year. Line 4: tax on 150,000 = 23,106. 2021 (joint): 90,000 = 9,328 + 22% of 8,950 = 11,297. 2022 (joint): 110,000 = 9,615 + 22% of 26,450 = 15,434. 2023 (single): 70,000 = 5,147 + 22% of 25,275 = 10,707.50. Line 22 = 4,405 + 6,792 + 2,183 = 13,380; line 23 = 47,164.50. Form 6251 line 10 takes the tax without Schedule J, 34,337 + 24% of 98,950 = 58,085.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 329200
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 150000,
+            "baseYears": [
+              {
+                "year": 2021,
+                "taxableIncome": 40000,
+                "tax": 4405
+              },
+              {
+                "year": 2022,
+                "taxableIncome": 60000,
+                "tax": 6792
+              },
+              {
+                "year": 2023,
+                "taxableIncome": 20000,
+                "tax": 2183,
+                "filingStatus": "single"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "scheduleJ.lines.4": 23106,
+        "scheduleJ.lines.8": 11297,
+        "scheduleJ.lines.12": 15434,
+        "scheduleJ.lines.16": 10707.5,
+        "scheduleJ.lines.22": 13380,
+        "taxBeforeCreditsCalc.result": 47164.5,
+        "otherTaxesCalc.form6251.10": 58085
+      }
+    },
+    {
+      "id": "FED.2026.schedule_j_elected_capital_gain",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sj.pdf",
+      "sourceNote": "Taxable income 130,000 with a 30,000 long-term gain, 12,000 of it unrecaptured section 1250 gain, all of it elected. Line 3 is 100,000 of ordinary income: 16,712. A third of lines 2b and 2c (10,000 and 4,000) goes to each base year on its Schedule D Tax Worksheet: of 20,000, 6,000 is taxed at 0% and 14,000 at ordinary rates: 1,460 (2023), 1,448 (2024), 1,441.50 (2025). Line 22 = 3 x 1,003. Without averaging 22,178.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 116100
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 30000,
+            "baseYears": [
+              {
+                "year": 2023,
+                "taxableIncome": 10000,
+                "tax": 1003
+              },
+              {
+                "year": 2024,
+                "taxableIncome": 10000,
+                "tax": 1003
+              },
+              {
+                "year": 2025,
+                "taxableIncome": 10000,
+                "tax": 1003
+              }
+            ],
+            "electedNetCapitalGain": 30000,
+            "electedUnrecaptured1250Gain": 12000
+          },
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 30000,
+            "unrecaptured1250Gain": 12000
+          }
+        }
+      },
+      "expect": {
+        "scheduleJ.lines.4": 16712,
+        "scheduleJ.lines.8": 1460,
+        "scheduleJ.lines.12": 1448,
+        "scheduleJ.lines.16": 1441.5,
+        "scheduleJ.taxWithoutAveraging": 22178,
+        "taxBeforeCreditsCalc.result": 18052.5
+      }
+    },
+    {
+      "id": "FED.2025.schedule_j_base_year_dividends_and_negative_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sj--2025.pdf",
+      "sourceNote": "Joint, taxable income 100,000, 15,000 elected. 2022 had 95,000 with 10,000 of qualified dividends: line 7 = 100,000, its Qualified Dividends worksheet gives 11,034 on 90,000 plus 15% of 10,000 = 12,534. 2023 comes from an earlier Schedule J as a negative 2,000: line 11 = 3,000, tax 300. 2024: 5,000, tax 500. Line 4: 9,726. Line 23 = 23,060 - 11,440 = 11,620, less than 11,828.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 131500
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 15000,
+            "baseYears": [
+              {
+                "year": 2022,
+                "taxableIncome": 95000,
+                "tax": 11440,
+                "qualifiedDividends": 10000
+              },
+              {
+                "year": 2023,
+                "taxableIncome": -2000,
+                "tax": 0
+              },
+              {
+                "year": 2024,
+                "taxableIncome": 0,
+                "tax": 0
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "scheduleJ.lines.8": 12534,
+        "scheduleJ.lines.11": 3000,
+        "scheduleJ.lines.12": 300,
+        "scheduleJ.taxWithoutAveraging": 11828,
+        "taxBeforeCreditsCalc.result": 11620
+      }
+    },
+    {
+      "id": "FED.2025.schedule_j_not_used_when_tax_is_not_lower",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sj--2025.pdf",
+      "sourceNote": "The three base years were in the 32% bracket (200,000 each), so averaging 30,000 costs 9,600 plus 3,365 on line 4 = 12,965, more than the 8,120 of the Tax Table. The caution on the form: attach Schedule J only if you use it.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75750
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 30000,
+            "baseYears": [
+              {
+                "year": 2022,
+                "taxableIncome": 200000,
+                "tax": 44231.5
+              },
+              {
+                "year": 2023,
+                "taxableIncome": 200000,
+                "tax": 42832
+              },
+              {
+                "year": 2024,
+                "taxableIncome": 200000,
+                "tax": 41686.5
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "scheduleJ.tax": 12965,
+        "scheduleJ.used": false,
+        "taxBeforeCreditsCalc.result": 8120
+      }
+    },
+    {
+      "id": "FED.2025.schedule_j_waits_for_base_years",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sj--2025.pdf",
+      "sourceNote": "Only one of the three base years is entered: Schedule J is not figured, a note asks for the others, and the tax stays 8,120.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75750
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 18000,
+            "baseYears": [
+              {
+                "year": 2022,
+                "taxableIncome": 0,
+                "tax": 0
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 8120
+      }
+    },
+    {
+      "id": "FED.2026.schedule_j_elected_income_over_taxable_income",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sj.pdf",
+      "sourceNote": "Line 2a: \"Do not enter more than the amount on line 1.\" Taxable income 23,900, 50,000 typed: line 2a 23,900, line 3 and line 4 zero, 7,966.67 to each base year at 10% = 3 x 796.67 = 2,390.01. Without averaging: 1,240 + 12% of 11,525 = 2,623.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "scheduleJFacts": {
+            "electedFarmIncome": 50000,
+            "baseYears": [
+              {
+                "year": 2023,
+                "taxableIncome": 0,
+                "tax": 0
+              },
+              {
+                "year": 2024,
+                "taxableIncome": 0,
+                "tax": 0
+              },
+              {
+                "year": 2025,
+                "taxableIncome": 0,
+                "tax": 0
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "scheduleJ.lines.2a": 23900,
+        "scheduleJ.lines.4": 0,
+        "scheduleJ.lines.8": 796.67,
+        "taxBeforeCreditsCalc.result": 2390.01
+      }
+    },
+    {
+      "id": "FED.2025.form_8615_child_uses_schedule_j",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf",
+      "sourceNote": "Form 8615 lines 15 and 17 with the child's Schedule J (12,000 of farm wages elected, base years of zero). Line 5 7,300; line 9 tax on 207,300 = 35,446; line 13 = 1,618. Line 15: line 14 is 16,950, less 12,000 = 4,950, tax 498, plus 3 x 400 = 1,698. Line 17: 12,250 gives 1,235, plus 1,200 = 2,435. Line 18 = 1,618 + 1,698 = 3,316 (3,417 without averaging, which Form 6251 line 10 uses).",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16",
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2009-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "interest": 10000,
+          "scheduleJFacts": {
+            "electedFarmIncome": 12000,
+            "baseYears": [
+              {
+                "year": 2022,
+                "taxableIncome": 0,
+                "tax": 0
+              },
+              {
+                "year": 2023,
+                "taxableIncome": 0,
+                "tax": 0
+              },
+              {
+                "year": 2024,
+                "taxableIncome": 0,
+                "tax": 0
+              }
+            ]
+          }
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 200000,
+            "parentTax": 33828
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.15": 1698,
+        "form8615.lines.17": 2435,
+        "taxBeforeCreditsCalc.result": 3316,
+        "otherTaxesCalc.form6251.10": 3417
+      }
+    },
+    {
+      "id": "FED.2025.form_8615_parent_used_schedule_j",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf",
+      "sourceNote": "Using Schedule J for line 9 tax: the parent elected 60,000 of farm income with 6,000 on lines 8, 12 and 16 and nothing on line 22, so the parent's tax is 20,628 + 6,000 = 26,628. Line 9: tax on 207,300 - 60,000 = 22,234, plus 6,000 = 28,234. Line 11 = 1,606 (7,300 at 22%, not 24%). Line 15 = 1,799. Line 18 = 3,405.",
+      "covers": [
+        "FED.schJ.form",
+        "FED.f1040.16",
+        "FED.f8615.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2009-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "interest": 10000
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "form8615Facts": {
+            "parentFilingStatus": "married_joint",
+            "parentTaxableIncome": 200000,
+            "parentTax": 26628,
+            "parentScheduleJElectedFarmIncome": 60000,
+            "parentScheduleJBaseYearTaxes": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8615.lines.9": 28234,
+        "form8615.lines.13": 1606,
+        "taxBeforeCreditsCalc.result": 3405
+      }
     }
   ]
 }

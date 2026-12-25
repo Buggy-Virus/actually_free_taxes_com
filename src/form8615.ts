@@ -11,7 +11,9 @@
  * are a draft, so 2026 uses them with the $2,700 / $1,350 amounts they print (Rev. Proc. 2025-32 gives the same $1,350).
  * Pub. 929 was last issued for 2021 and is not used for figures.
  *
- * Not modeled: Schedule J (farm income averaging), the Foreign Earned Income Tax Worksheet steps (Form 2555 of the child
+ * Schedule J (WP-F8): line 9 takes the parent's elected farm income and base-year amounts, and lines 15 and 17 the child's.
+ *
+ * Not modeled: the Foreign Earned Income Tax Worksheet steps (Form 2555 of the child
  * or the parent: the line 8 and line 14 capital gain excess), Form 4952 line 4g / 4e amounts on the Schedule D Tax
  * Worksheet (taken as zero, as on the return's own worksheet), a qualified disability trust's distributions as earned
  * income, and the AMT exemption limit of a child who files Form 8615 (Form 6251).
@@ -102,7 +104,7 @@ export function hasForm8615ParentFacts(f: Form8615Facts | undefined): boolean {
  * Tax Worksheet).
  */
 export function computeForm8615(child: Form8615ChildInput, facts: Form8615Facts,
-  taxAt: (status: FilingStatus, t: Form8615TaxInput) => Form8615TaxResult): Form8615Result {
+  taxAt: (status: FilingStatus, t: Form8615TaxInput, line: '9' | '15') => Form8615TaxResult): Form8615Result {
   const { year } = child;
   const amounts = FORM_8615_THRESHOLDS[year];
   const notes: string[] = [];
@@ -218,12 +220,22 @@ export function computeForm8615(child: Form8615ChildInput, facts: Form8615Facts,
   // Line 35 of the line 9 Schedule D Tax Worksheet: the Schedule D line 19 amounts of the child, the parent and the other
   // children, in full.
   const line19Total = pos(child.unrecaptured1250Gain) + amount(facts.parentUnrecaptured1250Gain) + amount(facts.otherChildrenUnrecaptured1250Gain);
+  // "Use Schedule J to figure the line 9 tax on Form 8615 if Schedule J is used to figure the tax on the parent's return":
+  // a worksheet Schedule J with line 8 on line 1 and the parent's lines 2a-2c, 5-16 and 19-22.
+  const parentElected = Math.min(amount(facts.parentScheduleJElectedFarmIncome), L[8]);
+  const parentElectedGain = parentElected > 0 ? Math.min(amount(facts.parentScheduleJElectedNetCapitalGain), included.line8NetCapitalGain, parentElected) : 0;
+  const parentElected1250 = Math.min(amount(facts.parentScheduleJElectedUnrecaptured1250Gain), parentElectedGain);
   const line9 = taxAt(parentStatus, {
-    taxableIncome: L[8], qualifiedDividends: included.line8QualifiedDividends, netCapitalGain: included.line8NetCapitalGain,
-    rate28Gain: included.line8Rate28Gain, unrecaptured1250Gain: included.line8Unrecaptured1250Gain, scheduleDLine19ForLine35: line19Total,
-  });
+    taxableIncome: r2(L[8] - parentElected), qualifiedDividends: included.line8QualifiedDividends, netCapitalGain: r2(included.line8NetCapitalGain - parentElectedGain),
+    rate28Gain: included.line8Rate28Gain, unrecaptured1250Gain: r2(pos(included.line8Unrecaptured1250Gain - parentElected1250)), scheduleDLine19ForLine35: r2(pos(line19Total - parentElected1250)),
+  }, '9');
   L[9] = r2(line9.tax);
   result.methods.line9 = line9.method;
+  if (parentElected > 0) {
+    L[9] = r2(pos(line9.tax + amount(facts.parentScheduleJBaseYearTaxes) - amount(facts.parentScheduleJLine22)));
+    result.methods.line9 = 'schedule_j';
+    notes.push('Form 8615 line 9: figured on a worksheet Schedule J with the parent\'s elected farm income and base-year amounts; check the box on line 9.');
+  }
   L[10] = r2(amount(facts.parentTax));
   L[11] = r2(L[9] - L[10]);
   if (L[7] > 0) {
@@ -245,7 +257,7 @@ export function computeForm8615(child: Form8615ChildInput, facts: Form8615Facts,
       taxableIncome: L[14], qualifiedDividends: included.line14QualifiedDividends, netCapitalGain: included.line14NetCapitalGain,
       rate28Gain: r2(pos(child.rate28Gain) - child28On5), unrecaptured1250Gain: r2(pos(child.unrecaptured1250Gain) - child1250On5),
       scheduleDLine19ForLine35: pos(child.unrecaptured1250Gain),
-    });
+    }, '15');
     L[15] = r2(line15.tax);
     result.methods.line15 = line15.method;
   }

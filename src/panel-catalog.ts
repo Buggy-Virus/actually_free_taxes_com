@@ -125,6 +125,16 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: []
   },
   {
+    key: 'schedule-j-farm-income-averaging',
+    section: 'other-income',
+    title: 'Farm and Fishing Income Averaging',
+    officialTitle: 'Schedule J • Form 1040 Line 16',
+    shortExplanation: 'If you had a good year in farming or fishing after lower ones, you can figure part of the tax at the rates of the three years before. The app uses it only when it lowers your tax.',
+    ratingKey: 'income-1099-nec',
+    size: 'full',
+    inputIds: []
+  },
+  {
     key: 'form-8815-savings-bonds',
     section: 'other-income',
     title: 'Savings Bonds Used for Education',

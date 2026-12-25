@@ -881,10 +881,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const tentativeTax = form8615?.applies ? form8615.tax : Math.round(line16.tax * 100) / 100;",
+      "engineAnchor": "const taxWithoutAveraging = form8615?.applies ? form8615.tax : r2(line16.tax);",
       "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Form 8814 line 15 is added with box 1 (FED.f8814.form). Still open: the Form 4972 addition, Schedule J income averaging and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
+      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Form 8814 line 15 is added with box 1 (FED.f8814.form). Schedule J line 23 replaces the tax when farm or fishing income is averaged and that is lower (FED.schJ.form). Still open: the Form 4972 addition and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1561,7 +1561,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "export function computeScheduleFs(",
-      "gap": "Line 34 of each Schedule F entered by line, profit or loss (FED.schF.farm_profit); a saved return's single typed farm amount still shares the older Business Expenses field and cannot be a loss, with a note. Open: the accrual method and Schedule J (WP-F8).",
+      "gap": "Line 34 of each Schedule F entered by line, profit or loss (FED.schF.farm_profit); a saved return's single typed farm amount still shares the older Business Expenses field and cannot be a loss, with a note. Open: the accrual method (WP-F8).",
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
