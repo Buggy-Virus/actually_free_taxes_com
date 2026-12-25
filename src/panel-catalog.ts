@@ -95,11 +95,41 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-sched-e-rents', 'input-sched-e-expenses', 'input-sched-e-depreciation', 'select-sched-e-state']
   },
   {
+    key: 'schedule-f-farms',
+    section: 'other-income',
+    title: 'Farm by Line',
+    officialTitle: 'Schedule F • Parts I and II (cash method), lines 1a-36',
+    shortExplanation: 'Farm sales, program payments, crop insurance and expenses; the profit or loss is figured and replaces a farm amount typed as one figure.',
+    ratingKey: 'income-1099-nec',
+    size: 'full',
+    inputIds: []
+  },
+  {
+    key: 'form-8815-savings-bonds',
+    section: 'other-income',
+    title: 'Savings Bonds Used for Education',
+    officialTitle: 'Form 8815 • Schedule B Line 3',
+    shortExplanation: 'Interest on series EE and I savings bonds cashed in a year you paid tuition can be left out of your income, up to an income limit.',
+    ratingKey: '1099-int',
+    size: 'full',
+    inputIds: []
+  },
+  {
+    key: 'form-4797-business-property-sales',
+    section: 'other-income',
+    title: 'Sales of Business Property',
+    officialTitle: 'Form 4797 • Parts I-III (Schedule D line 11, Schedule 1 line 4)',
+    shortExplanation: 'Equipment, vehicles, buildings, land and breeding livestock sold from a business, farm or rental: the gain, its recapture as ordinary income and the capital gain are figured.',
+    ratingKey: 'sched-e-rental',
+    size: 'full',
+    inputIds: []
+  },
+  {
     key: 'form-4562-depreciation',
     section: 'other-income',
     title: 'Depreciation',
-    officialTitle: 'Form 4562 • Section 179, special allowance, MACRS (Schedule C line 13, Schedule E line 18)',
-    shortExplanation: 'Business and rental assets: cost, date placed in service and recovery period; the depreciation is figured.',
+    officialTitle: 'Form 4562 • Section 179, special allowance, MACRS (Schedule C line 13, Schedule E line 18, Schedule F line 14)',
+    shortExplanation: 'Business, farm and rental assets: cost, date placed in service and recovery period; the depreciation is figured.',
     ratingKey: 'sched-e-rental',
     size: 'full',
     inputIds: []
@@ -419,11 +449,11 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
   {
     key: 'itemized-casualty',
     section: 'itemized',
-    title: 'Disaster Casualty Losses',
-    officialTitle: 'Form 4684 • Schedule A Lines 15 and 16 • Form 1040 Line 12e',
-    shortExplanation: 'Losses from a federally declared disaster (excess of $100 / 10% AGI floor); a net qualified disaster loss also raises the standard deduction.',
+    title: 'Casualties and Thefts',
+    officialTitle: 'Form 4684 • Schedule A Lines 15 and 16 (2026: 16 and 17) • Form 1040 Line 12e',
+    shortExplanation: 'Property damaged, destroyed or stolen: value before and after, insurance, and the disaster that caused it. The $100 and 10% of AGI reductions are figured; a net qualified disaster loss is also added to the standard deduction.',
     ratingKey: 'itemized-charity',
-    size: 'sm',
+    size: 'full',
     inputIds: ['input-itemized-casualty', 'input-net-disaster-loss']
   },
   {

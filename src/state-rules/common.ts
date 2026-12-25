@@ -1,7 +1,7 @@
 /**
  * State framework (WP-S0): helpers every state module may use. Nothing here is specific to one state.
  */
-import type { BracketDef, TaxAppState, StatePanelItem, StateReturnCalculation } from '../types.js';
+import type { BracketDef, TaxAppState, TaxCalculationSummary, StatePanelItem, StateReturnCalculation } from '../types.js';
 import type { StateComputation, StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
@@ -13,6 +13,60 @@ export const dollars = (n: number): number => Math.sign(n) * Math.round(Math.abs
 export const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v: unknown): number => Number(v) || 0;
+
+/** Form 4797 gains and losses of one person or one kind of activity (WP-F8). */
+export interface Form4797StateAmounts {
+  /** The federal part on Schedule 1 line 4, and the part that is long-term capital gain on Schedule D line 11. */
+  ordinary: number;
+  capital: number;
+  /** The whole gain or loss, before the federal passive loss limit. */
+  wholeGain: number;
+  /** The casualty and theft losses (a positive amount, gains not netted) that `wholeGain` is reduced by (Form 4684 Section B). */
+  casualtyLosses: number;
+}
+
+/**
+ * Form 4797 by the return's own rows: `owner` picks a spouse's businesses and farms (a rental property, a sale linked to
+ * nothing and amounts typed on the form are the taxpayer's); `activity` picks businesses and farms, or everything else.
+ */
+export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculationSummary>, pick: { owner?: 'taxpayer' | 'spouse'; activity?: 'businessOrFarm' | 'other' } = {}): Form4797StateAmounts {
+  const form = federal.form4797;
+  const total: Form4797StateAmounts = { ordinary: 0, capital: 0, wholeGain: 0, casualtyLosses: 0 };
+  if (!form) return total;
+  const ownerOfActivity = (key: string): string => {
+    const [kind, id] = key.split(':');
+    const row = kind === 'business' ? (input.otherIncome?.scheduleCBusinesses || []).find(b => String(b.id) === id)
+      : kind === 'farm' ? (input.otherIncome?.scheduleFFarms || []).find(f => String(f.id) === id) : undefined;
+    return (row as { owner?: string } | undefined)?.owner === 'spouse' ? 'spouse' : 'taxpayer';
+  };
+  let linkedOrdinary = 0;
+  let linkedCapital = 0;
+  Object.keys({ ...form.activities, ...form.casualtyActivities }).forEach(key => {
+    const a = form.activities[key] || { ordinary: 0, capital: 0, partIBeforeLimit: 0, partIIBeforeLimit: 0 };
+    const casualty = form.casualtyActivities[key] || { ordinary: 0, capital: 0 };
+    linkedOrdinary += a.ordinary + casualty.ordinary;
+    linkedCapital += a.capital + casualty.capital;
+    if (pick.owner && ownerOfActivity(key) !== pick.owner) return;
+    if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity) return;
+    total.ordinary += a.ordinary + casualty.ordinary;
+    total.capital += a.capital + casualty.capital;
+    total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit + casualty.ordinary + casualty.capital;
+  });
+  (input.otherIncome?.casualtyProperties || []).filter(row => row.propertyUse === 'business').forEach(row => {
+    const key = row.usedIn || '';
+    if (pick.owner && ownerOfActivity(key) !== pick.owner) return;
+    if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity) return;
+    total.casualtyLosses += (federal.form4684?.properties || []).find(p => p.id === row.id)?.loss || 0;
+  });
+  if (pick.owner !== 'spouse' && pick.activity !== 'businessOrFarm') {
+    const ordinary = form.scheduleOneLine4 - linkedOrdinary;
+    const capital = form.longTermCapitalGain - linkedCapital;
+    total.ordinary += ordinary;
+    total.capital += capital;
+    total.wholeGain += ordinary + capital;
+  }
+  return { ordinary: r2(total.ordinary), capital: r2(total.capital), wholeGain: r2(total.wholeGain), casualtyLosses: r2(total.casualtyLosses) };
+}
 
 /** Tax on taxable income from a rate schedule (each bracket's rate applies to the part of income inside it). */
 export function bracketTax(taxable: number, brackets: BracketDef[]): number {

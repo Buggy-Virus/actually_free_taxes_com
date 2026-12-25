@@ -12,41 +12,41 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 233 | 123 | 8 | 71 | 7 | 76 | 699 |
-| States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2487 |
+| Federal | 442 | 0 | 234 | 128 | 5 | 68 | 7 | 72 | 763 |
+| States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2498 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 175 |
-| All | 1725 | 0 | 520 | 787 | 77 | 145 | 196 | 321 | 3344 |
+| All | 1725 | 0 | 521 | 792 | 74 | 142 | 196 | 317 | 3419 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 155 | 0 of 43 | 0 of 43 | 6 of 27 | 987 |
-| 2025 | 44 | 155 | 0 of 43 | 0 of 43 | 6 of 27 | 1713 |
-| 2026 | 46 | 155 | 0 of 43 | 0 of 43 | 1 of 27 | 644 |
+| 2024 | 44 | 154 | 0 of 43 | 0 of 43 | 6 of 27 | 999 |
+| 2025 | 44 | 154 | 0 of 43 | 0 of 43 | 6 of 27 | 1765 |
+| 2026 | 46 | 154 | 0 of 43 | 0 of 43 | 1 of 27 | 655 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 54 | 20 | 0 | 1 | 3 | 8 | 13 | 309 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 44 | 14 | 2 | 2 | 1 | 2 | 16 | 135 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 54 | 20 | 0 | 1 | 3 | 8 | 13 | 310 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 44 | 15 | 2 | 1 | 1 | 2 | 16 | 161 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 33 | 8 | 0 | 4 | 0 | 1 | 11 | 66 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 22 | 8 | 0 | 2 | 1 | 0 | 10 | 65 |
-| Schedule A (Itemized Deductions) | 9 | 0 | 3 | 5 | 1 | 0 | 0 | 3 | 3 | 46 |
+| Schedule A (Itemized Deductions) | 9 | 0 | 4 | 5 | 0 | 0 | 0 | 3 | 2 | 62 |
 | Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
 | Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 10 |
-| Schedule D (Capital Gains and Losses) | 4 | 0 | 2 | 2 | 0 | 0 | 0 | 1 | 1 | 19 |
+| Schedule D (Capital Gains and Losses) | 4 | 0 | 2 | 2 | 0 | 0 | 0 | 1 | 1 | 21 |
 | Form 8949 (Sales and Other Dispositions of Capital Assets) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 7 |
 | Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 8 |
-| Schedule F (Profit or Loss from Farming) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Schedule F (Profit or Loss from Farming) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Schedule H (Household Employment Taxes) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Schedule R (Credit for the Elderly or the Disabled) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
-| Schedule SE (Self-Employment Tax) | 4 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
+| Schedule SE (Self-Employment Tax) | 4 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 16 |
 | Schedule 8812 (Credits for Qualifying Children and Other Dependents) | 5 | 0 | 2 | 3 | 0 | 0 | 0 | 3 | 0 | 22 |
-| Schedule EIC (Earned Income Credit) | 6 | 0 | 3 | 3 | 0 | 0 | 0 | 3 | 0 | 52 |
+| Schedule EIC (Earned Income Credit) | 6 | 0 | 3 | 3 | 0 | 0 | 0 | 3 | 0 | 53 |
 | Form 2441 (Child and Dependent Care Expenses) | 3 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 11 |
 | Form 8863 (Education Credits) | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
 | Form 8880 (Saver's Credit) | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 12 |
@@ -60,12 +60,12 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
-| Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 12 |
+| Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
+| Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 14 |
 | Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 461 (Limitation on Business Losses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 19 |
 | Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 8 |
 | Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
@@ -117,11 +117,11 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 3520 (Annual Return To Report Transactions With Foreign Trusts and Receipt of Certain Foreign Gifts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Schedule LEP (Request for Change in Language Preference) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 4835 (Farm Rental Income and Expenses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 8815 (Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8815 (Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
 | Form 982 (Reduction of Tax Attributes Due to Discharge of Indebtedness) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 2350 (Application for Extension of Time To File for Citizens and Residents Abroad Expecting To Qualify for Special Tax Treatment) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1) | 32 | 0 | 6 | 14 | 1 | 9 | 2 | 9 | 15 | 107 |
-| Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates) | 14 | 0 | 1 | 9 | 0 | 4 | 0 | 8 | 5 | 111 |
+| Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates) | 14 | 0 | 1 | 9 | 0 | 4 | 0 | 8 | 5 | 112 |
 | Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit) | 4 | 0 | 0 | 1 | 0 | 3 | 0 | 4 | 0 | 0 |
 
 ## States and DC: category grid
@@ -134,8 +134,8 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AL | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 11 | 8 | 37 |
 | AK | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 4 |
-| AZ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 7 | 46 |
-| AR | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 10 | 66 |
+| AZ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 7 | 47 |
+| AR | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 10 | 67 |
 | CA | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 14 | 10 | 79 |
 | CO | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ❌ | ❌ | 9 | 11 | 66 |
 | CT | 🟡 | ✅ | 🟡 | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 7 | 7 | 88 |
@@ -156,21 +156,21 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | MA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ✍️ | ❌ | ❌ | ➖ | 🟡 | ❌ | ❌ | 11 | 14 | 0 |
 | MI | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ✅ | ➖ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 7 | 8 | 49 |
 | MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ✍️ | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 14 | 11 | 73 |
-| MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 62 |
-| MO | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 9 | 31 |
+| MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 63 |
+| MO | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 9 | 32 |
 | MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 39 |
 | NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 35 |
 | NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |
-| NJ | ✅ | ✅ | ✅ | 🟡 | ➖ | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 8 | 9 | 59 |
+| NJ | ✅ | ✅ | ✅ | 🟡 | ➖ | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 8 | 9 | 62 |
 | NM | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 9 | 6 | 48 |
 | NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ✅ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 10 | 73 |
 | NC | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ➖ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 4 | 6 | 71 |
 | ND | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ❌ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 4 | 8 | 74 |
-| OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 67 |
+| OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 68 |
 | OK | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 10 | 48 |
 | OR | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 59 |
-| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 135 |
+| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 137 |
 | RI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 7 | 9 | 49 |
 | SC | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 8 | 74 |
 | SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
@@ -179,7 +179,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | UT | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✅ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 6 | 8 | 58 |
 | VT | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 11 | 9 | 89 |
 | VA | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 57 |
-| WA | 🟡 | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ❌ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | 🟡 | ➖ | ❌ | 5 | 4 | 26 |
+| WA | 🟡 | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ❌ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | 🟡 | ➖ | ❌ | 5 | 4 | 27 |
 | WV | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 11 | 70 |
 | WI | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 7 | 9 | 84 |
 | WY | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |

@@ -1611,6 +1611,55 @@
         "stateReturnsCalc.MO.totalTax": 1331,
         "stateReturnsCalc.MO.refund": 169
       }
+    },
+    {
+      "id": "MO.2025.form_4797_spouse_share_of_line_1",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "MO-1040 line 1: each spouse's own federal AGI. Wages of 50,000 are the taxpayer's; the equipment of the spouse's shop is sold with 10,000 of depreciation recapture. Federal AGI 60,000: line 1Y 50,000, line 1S 10,000.",
+      "covers": [
+        "MO.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "spouse",
+              "otherReceipts": 0,
+              "expenses": {}
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2018-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 10000,
+              "costOrOtherBasis": 30000,
+              "depreciation": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.1Y": 50000,
+        "stateReturnsCalc.MO.lines.1S": 10000
+      }
     }
   ]
 }

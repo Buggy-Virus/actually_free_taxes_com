@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { monthsOfResidence } from './residency.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
@@ -240,13 +240,20 @@ function computeNj(ctx, rules, py) {
     const replaceK1 = typed.some(r => r.replacesFederalK1);
     // Line 18: net profits from business (Schedule NJ-BUS-1 Part I): Schedule C and F as figured federally.
     const s1 = fed.schedule1Lines || {};
-    lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6'])) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
+    // Gains and losses from property of the business or farm go on NJ-BUS-1 too, not on Schedule NJ-DOP (line 19).
+    const businessPropertyGain = form4797Amounts(input, fed, { activity: 'businessOrFarm' }).wholeGain;
+    if (fed.form4797)
+        notes.push('Form 4797 sales: gains on business and farm property are in line 18 and the others in line 19, before the federal passive loss limit. If special depreciation or section 179 was deducted, the New Jersey gain differs (Worksheet GIT-DEP): enter the difference as New Jersey income by line.');
+    lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
     // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains.
     let gains = cgDist;
     (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
     const cg = input.otherIncome?.capitalGains;
     if (cg)
         gains += num(cg.shortTerm) + num(cg.longTerm);
+    if (fed.form4684 && fed.form4684.lines['13'] > 0)
+        notes.push('Form 4684: a casualty gain on personal-use property is not added to Schedule NJ-DOP; enter it as New Jersey income by line (line 19) if it is taxable.');
+    gains += form4797Amounts(input, fed, { activity: 'other' }).wholeGain;
     lines['DOP-4'] = dollars(gains * resShare('7') + typedLine('19') * daysShare);
     lines['19'] = Math.max(0, lines['DOP-4']);
     // Lines 20a / 20b: pensions, annuities and IRA withdrawals: the federally taxable amount unless the NJ amount

@@ -62,6 +62,13 @@ const EXEMPT_KINDS = [
     ['not_allocated', 'Not allocated to Washington (intangibles sold while not domiciled in WA; tangible property outside WA) (.100)'],
     ['carryover_excluded', 'Long-term loss carryover from before 2022, or from exempt or non-Washington sales (.020(1)(c)-(e))'],
 ];
+/**
+ * The part of Schedule D line 11 from Form 4797 sales of real estate and depreciable property, both exempt (RCW
+ * 82.87.050(1) and (6)). Livestock has its own condition (.050(5)), so it stays for the exemptions panel.
+ */
+function waExemptForm4797Gain(fed) {
+    return r2((fed.form4797?.sales || []).filter(s => ['section1245', 'section1250', 'land'].includes(s.propertyType)).reduce((t, s) => t + s.longTermCapitalGainPart, 0));
+}
 function computeWa(ctx, rules, alloc) {
     const fed = ctx.federal;
     const input = ctx.input;
@@ -94,6 +101,11 @@ function computeWa(ctx, rules, alloc) {
         lines['B-alloc-subtract'] = r2(alloc.subtract);
         addBack += alloc.addBack;
         subtract += alloc.subtract;
+    }
+    const exemptForm4797Gain = waExemptForm4797Gain(fed);
+    if (exemptForm4797Gain !== 0) {
+        subtract += exemptForm4797Gain;
+        notes.push(`${money(exemptForm4797Gain)} of the Form 4797 gain is on real estate or depreciable property, which is exempt (RCW 82.87.050(1) and (6)); it is left out without marking it in the exemptions panel.`);
     }
     lines['B-add'] = r2(addBack);
     lines['B-subtract'] = r2(subtract);
@@ -223,7 +235,7 @@ function computeWaPartYear(ctx, rules) {
     let addBack = 0;
     let subtract = 0;
     // ---- Dated long-term sales: domicile on the date sold. `undated` keeps what has no date and is not already marked.
-    let undated = num(sd['15']) - num(sd['14']);
+    let undated = num(sd['15']) - num(sd['14']) - waExemptForm4797Gain(fed);
     const outside = [];
     (fed.scheduleD?.form8949 || []).filter(r => r.term === 'long').forEach(row => {
         const sale = sales.find(x => String(x.id) === String(row.id));

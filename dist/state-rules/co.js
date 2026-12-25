@@ -159,7 +159,7 @@ function computeCo(ctx, rules) {
     L.stateAddback = dollars(w9 + pos(opts.passThroughStateTax));
     // ---- Line 3: QBI deduction addback, AGI over $500,000 ($1,000,000 joint) unless a Schedule F is filed, or any QBI
     // with a SALT Parity Election entity.
-    const scheduleF = sources.some(s => s.type === 'Schedule F');
+    const scheduleF = sources.some(s => s.type === 'Schedule F') || (fed.scheduleF || []).length > 0;
     const qbi = pos(fed.qbiDeduction);
     L.qbi = dollars((agi > (joint ? 1000000 : 500000) && !scheduleF) || opts.saltParity ? qbi : 0);
     // ---- Line 4: standard or itemized deduction addback (AGI over $300,000).

@@ -23,7 +23,7 @@
  */
 import type { FilingStatus, IncomeSource, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -432,6 +432,7 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
         break;
       }
       case '1099-NEC': case '1099-K': case 'Schedule F': {
+        if (s.type === 'Schedule F' && ctx.federal.scheduleF) break; // the farm is entered by line (below)
         const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
         if ((s.type === '1099-NEC' || s.type === '1099-K') && businessIds.has(linkedTo)) break; // in its Schedule C
         const used = Math.min(Math.max(0, amt), pooledExpenses);
@@ -465,6 +466,11 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
     const paDep = f && f.paDepreciation !== undefined && f.paDepreciation !== '' ? pos(f.paDepreciation) : fedDep;
     c[ownerOf(b)].business += num(b.netProfit) + fedDep - paDep;
   });
+  // Farms entered by line on Schedule F: the profit or loss before the federal passive loss limit, as for rents.
+  (ctx.federal.scheduleF || []).forEach(f => {
+    if (spouseOnly(f)) return;
+    c[ownerOf(f)].business += f.isPassive ? num(f.passiveNetIncome) - num(f.passiveNetLoss) : num(f.netProfit);
+  });
   // Sales (Form 8949 rows) and gains typed as totals: PA has no short/long distinction, no $3,000 limit, no carryover.
   // A sale's PA basis replaces the federal basis when entered. A qualifying sale of a principal residence (owned and used
   // 2 of the last 5 years) is excluded: no gain, and "Do not report a loss on ... a qualifying sale of your principal
@@ -480,6 +486,16 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   });
   const cg = ctx.input.otherIncome?.capitalGains;
   if (cg) c.taxpayer.gains += num(cg.shortTerm) + num(cg.longTerm);
+  // Sales of business, farm and rental property (federal Form 4797): PA Schedule D, the whole gain or loss, without the
+  // federal split into ordinary income and capital gain and before the federal passive loss limit.
+  if (ctx.federal.form4797) {
+    people.forEach(p => {
+      const amounts = form4797Amounts(ctx.input, ctx.federal, joint || p === 'spouse' ? { owner: p } : {});
+      c[p].gains += amounts.wholeGain + amounts.casualtyLosses; // "PA law does not ... have provisions relating to casualty losses"
+    });
+    notes.push('Form 4797 sales are on PA Schedule D with the federal gain. The PA gain differs when special depreciation was deducted (PA allows none); and a sale of operational assets in the normal course of the business belongs in business income (Line 4). Enter the difference under "PA income by class".');
+  }
+  if (ctx.federal.form4684) notes.push('Form 4684: Pennsylvania has no casualty loss deduction, so losses are left out. Insurance over your basis in personal-use property is not added: enter a taxable gain under "PA income by class".');
   // Rents: the federal Schedule E before the passive loss limit (PA reports a passive loss in full, booklet p. 19).
   if (ctx.federal.scheduleECalc && (ctx.federal.scheduleECalc.grossRents || ctx.federal.scheduleECalc.netBeforePal)) c.taxpayer.rents += num(ctx.federal.scheduleECalc.netBeforePal);
   // Gambling: winnings less the cost of wagers, never below zero for a person (Schedule T).

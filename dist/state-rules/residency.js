@@ -129,6 +129,8 @@ export function incomeItems(input, federal) {
                 line = 's1-5';
                 break;
             case 'Schedule F':
+                if (federal.scheduleF)
+                    return; // the typed amount is not used once the farm is entered by line
                 line = 's1-6';
                 break;
             default: line = 's1-8z';
@@ -139,6 +141,19 @@ export function incomeItems(input, federal) {
         items.push({ ref, label, line, amount, ...(formState ? { ownState: formState } : {}) });
     });
     (federal.scheduleC || []).forEach(b => items.push({ ref: `business:${b.id}`, label: `Schedule C ${b.name || b.id}`, line: 's1-3', amount: num(b.netProfit) }));
+    (federal.scheduleF || []).forEach(f => items.push({ ref: `farm:${f.id}`, label: `Schedule F ${f.name}`, line: 's1-6', amount: num(f.netProfit) }));
+    // Form 4797: the ordinary part (Schedule 1 line 4) by business, farm or rental property; the rest is in the capital gain.
+    let form4797Rest = num(federal.form4797?.scheduleOneLine4);
+    Object.keys({ ...federal.form4797?.activities, ...federal.form4797?.casualtyActivities }).forEach(key => {
+        const amount = r2(num(federal.form4797?.activities[key]?.ordinary) + num(federal.form4797?.casualtyActivities[key]?.ordinary));
+        if (!amount)
+            return;
+        form4797Rest -= amount;
+        const rentalState = key.startsWith('rental:') ? String((input.otherIncome?.rentalProperties || []).find(r => `rental:${r.id}` === key)?.propertyState || input.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim() || undefined : undefined;
+        items.push({ ref: `form4797:${key}`, label: `Form 4797 ordinary gain or loss (${(federal.form4797?.sales || []).filter(s => s.usedIn === key).map(s => s.description).join(', ') || 'casualty'})`, line: 's1-4', amount, ownState: rentalState });
+    });
+    if (Math.abs(form4797Rest) > 0.004)
+        items.push({ ref: 'form4797', label: 'Form 4797 ordinary gain or loss (other)', line: 's1-4', amount: r2(form4797Rest) });
     const rentalNet = num(federal.scheduleECalc?.allowableNet);
     if (rentalNet)
         items.push({ ref: 'rental', label: 'Schedule E rental', line: 's1-5', amount: rentalNet, ownState: String(input.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim() || undefined });

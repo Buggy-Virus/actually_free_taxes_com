@@ -237,10 +237,10 @@ export function interestFromForm(s) {
  * Schedule B Parts I and II from the 1099-INT and 1099-DIV forms and the plain interest amount (interest not entered
  * form by form). Instructions for Schedule B (2024, 2025, 2026): file it if taxable interest or ordinary dividends are
  * over $1,500, or you report accrued interest, an ABP adjustment, or amounts received as a nominee (the other triggers,
- * seller-financed mortgage interest, OID adjustments, Form 8815 and foreign accounts, have no inputs). Line 3 (Form
- * 8815) has no input and is zero.
+ * seller-financed mortgage interest, OID adjustments and foreign accounts, have no inputs). Line 3 is the savings bond
+ * interest exclusion of Form 8815 (src/form8815.ts), which also makes Schedule B required.
  */
-export function buildScheduleB(sources, plainInterest, dividendsOf) {
+export function buildScheduleB(sources, plainInterest, dividendsOf, savingsBondExclusion = 0) {
     const line1 = [];
     const adj = { nominee: 0, accrued: 0, abp: 0 };
     if (plainInterest !== 0)
@@ -272,7 +272,7 @@ export function buildScheduleB(sources, plainInterest, dividendsOf) {
     if (adj.abp > 0)
         line1Adjustments.push({ payer: 'ABP Adjustment', amount: r2(adj.abp) });
     const line2 = r2(line2Total);
-    const line3 = 0;
+    const line3 = r2(savingsBondExclusion);
     const line4 = r2(line2 - line3);
     const line5Subtotal = r2(line5.reduce((t, r) => t + r.amount, 0));
     const line5Adjustments = divNominee > 0 ? [{ payer: 'Nominee Distribution', amount: r2(divNominee) }] : [];
@@ -282,6 +282,8 @@ export function buildScheduleB(sources, plainInterest, dividendsOf) {
         reasons.push('Taxable interest is over $1,500.');
     if (line6 > 1500)
         reasons.push('Ordinary dividends are over $1,500.');
+    if (line3 > 0)
+        reasons.push('You exclude savings bond interest with Form 8815.');
     if (adj.accrued > 0)
         reasons.push('You have accrued interest from a bond.');
     if (adj.abp > 0)
@@ -549,7 +551,7 @@ export function computeScheduleD(inp) {
     L['1b'] = sum(r => (r.box === 'A' || r.box === 'G') && !onLine1a8a(r));
     L['2'] = sum(r => r.box === 'B' || r.box === 'H');
     L['3'] = sum(r => r.box === 'C' || r.box === 'I');
-    L['4'] = 0;
+    L['4'] = r2(inp.casualtyShortTermGain || 0);
     L['5'] = 0;
     const legacyCarry = pos(inp.legacy?.carryoverLoss);
     L['6'] = -r2(pos(inp.legacy?.shortTermCarryover) + legacyCarry);
@@ -559,7 +561,7 @@ export function computeScheduleD(inp) {
     L['8b'] = sum(r => (r.box === 'D' || r.box === 'J') && !onLine1a8a(r));
     L['9'] = sum(r => r.box === 'E' || r.box === 'K');
     L['10'] = sum(r => r.box === 'F' || r.box === 'L');
-    L['11'] = 0;
+    L['11'] = r2((inp.form4797LongTermGain || 0) + (inp.casualtyLongTermGain || 0));
     L['12'] = 0;
     L['13'] = r2(inp.capitalGainDistributions);
     L['14'] = -r2(pos(inp.legacy?.longTermCarryover));
@@ -575,11 +577,11 @@ export function computeScheduleD(inp) {
     W['5'] = L['14'];
     W['6'] = Math.min(0, L['7']);
     W['7'] = r2(Math.max(0, W['1'] + W['2'] + W['3'] + W['4'] + W['5'] + W['6']));
-    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 (Form 4797) and 10 have no inputs.
-    const U = {};
+    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 are from Form 4797; line 10 has no input.
+    const U = { ...(inp.unrecaptured1250WorksheetLines1To9 || {}) };
     U['11'] = r2(inp.distributionUnrecaptured1250);
     U['12'] = r2(pos(inp.legacy?.unrecaptured1250Gain));
-    U['13'] = r2(U['11'] + U['12']);
+    U['13'] = r2((U['9'] || 0) + U['11'] + U['12']);
     const hasCollectibles = W['1'] !== 0 || W['4'] !== 0;
     U['14'] = hasCollectibles ? r2(W['1'] + W['2'] + W['3'] + W['4']) : 0;
     U['15'] = Math.min(0, L['7']);

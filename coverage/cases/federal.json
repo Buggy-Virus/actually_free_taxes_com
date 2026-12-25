@@ -28498,6 +28498,2999 @@
       "expect": {
         "creditsCalc.schedule3.6d": 200
       }
+    },
+    {
+      "id": "FED.2025.schedule_f_pub225_feeder_calves",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p225--2025.pdf",
+      "sourceNote": "Pub. 225 (2025) chapter 3, Sales of livestock and other items bought for resale: 20 feeder calves bought for 20,000 and sold for 25,000: line 1a 25,000, line 1b 20,000, line 1c 5,000. With nothing else, line 34 = 5,000 to Schedule 1 line 6; Schedule SE: 5,000 x 0.9235 = 4,617.50, x 0.124 = 572.57, x 0.029 = 133.91, total 706.48.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfPurchasedItems": 25000,
+              "costOfPurchasedItemsSold": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.1c": 5000,
+        "scheduleF.0.lines.34": 5000,
+        "schedule1Lines.6": 5000,
+        "schedule1Lines.3": 0,
+        "otherTaxesCalc.selfEmploymentTax": 706.48
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_prepaid_supplies",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 4, Prepaid Farm Supplies, example: fertilizer 40,000, feed 10,000 and seed 5,000 for next year (55,000), other deductible farm expenses 100,000: the deduction for the prepaid supplies is 50,000 and 5,000 waits. Entered with 100,000 of labor and 200,000 of crop sales: line 33 = 150,000, line 34 = 50,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 200000,
+              "prepaidFarmSupplies": 55000,
+              "expenses": {
+                "fertilizersLime": 40000,
+                "feed": 10000,
+                "seedsPlants": 5000,
+                "laborHired": 100000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.prepaidFarmSuppliesNotDeducted": 5000,
+        "scheduleF.0.lines.33": 150000,
+        "schedule1Lines.6": 50000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_pub225_conservation_carryover",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p225--2024.pdf",
+      "sourceNote": "Pub. 225 (2024) chapter 5, Carryover of deduction, example: gross income 32,000 and conservation expenses 10,000: the deduction is 25% of 32,000 = 8,000 and 2,000 is carried over. Line 34 = 24,000.",
+      "covers": [
+        "FED.schF.farm_profit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 32000,
+              "expenses": {
+                "conservation": 10000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.12": 8000,
+        "scheduleF.0.conservationExpenseCarryoverToNextYear": 2000,
+        "scheduleF.0.lines.34": 24000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_conservation_breeding_livestock",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 5, Gross income from farming, example: Schedule F gross income 85,000 plus 15,000 of gain on cull breeding animals = 100,000, so the limit is 25,000. Entered with 30,000 of conservation expenses: line 12 = 25,000, 5,000 carried over, line 34 = 60,000.",
+      "covers": [
+        "FED.schF.farm_profit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 85000,
+              "breedingLivestockGainsForConservationLimit": 15000,
+              "expenses": {
+                "conservation": 30000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.12": 25000,
+        "scheduleF.0.conservationExpenseCarryoverToNextYear": 5000,
+        "scheduleF.0.lines.34": 60000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_farm_optional_method_no_tax",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 12, Optional method can reduce or eliminate SE tax, example: gross farm income 540 and net farm profit 460: optional net earnings are 360 (2/3 of 540), under 400, so no SE tax is owed. Gross farm income comes from Schedule F line 9.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "useFarmOptionalMethod": true
+          }
+        },
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 540,
+              "expenses": {
+                "feed": 80
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": 460,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.lines.15": 360,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.lines.4c": 360,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_every_income_line",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2025.pdf",
+      "sourceNote": "Schedule F (2025) Part I: 1c 10,000 - 7,000 = 3,000; 2 50,000; 3b 2,000 - 500 = 1,500; 4b 8,000 - 1,200 = 6,800; 5a 5,000 (loans reported by election, so the 4,000 forfeited is only on line 5b and 5c is 0); 6a 12,000 all deferred to 2026, 6b 0; 6d 3,000; 7 2,500; 8 a 300 hedging loss: line 9 = 71,500. Part II: line 10 10,000 miles x 0.70 + 40 tolls = 7,040; 16 9,000; 19 6,000; 21a 3,000; 21b 500 vehicle loan + 1,000 other = 1,500; 22 10,000; 29 2,000; 32a 960; 32f (1,500) capitalized: line 33 = 38,000; line 34 = 33,500. Schedule SE: 33,500 x 0.9235 = 30,937.25, x 0.124 = 3,836.22, x 0.029 = 897.18: 4,733.40.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfPurchasedItems": 10000,
+              "costOfPurchasedItemsSold": 7000,
+              "salesOfRaisedProducts": 50000,
+              "cooperativeDistributions": 2000,
+              "cooperativeDistributionsNotTaxable": 500,
+              "agriculturalProgramPayments": 8000,
+              "agriculturalProgramPaymentsNotTaxable": 1200,
+              "cccLoansReportedAsIncome": 5000,
+              "cccLoansForfeited": 4000,
+              "cropInsuranceReceived": 12000,
+              "cropInsuranceDeferredToNextYear": 12000,
+              "cropInsuranceDeferredFromLastYear": 3000,
+              "customHireIncome": 2500,
+              "otherFarmIncome": -300,
+              "farmMiles": 10000,
+              "parkingAndTolls": 40,
+              "capitalizedPreproductiveExpenses": 1500,
+              "expenses": {
+                "feed": 9000,
+                "fuel": 6000,
+                "mortgageInterest": 3000,
+                "vehicleLoanInterest": 500,
+                "otherInterest": 1000,
+                "laborHired": 10000,
+                "taxes": 2000,
+                "otherExpenses": 960
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.3b": 1500,
+        "scheduleF.0.lines.4b": 6800,
+        "scheduleF.0.lines.5c": 0,
+        "scheduleF.0.lines.6b": 0,
+        "scheduleF.0.lines.9": 71500,
+        "scheduleF.0.lines.10": 7040,
+        "scheduleF.0.lines.21b": 1500,
+        "scheduleF.0.lines.33": 38000,
+        "schedule1Lines.6": 33500,
+        "otherTaxesCalc.selfEmploymentTax": 4733.4
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_mileage_and_vehicle_loan_line",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
+      "sourceNote": "Schedule F (2026): line 10 is 1,000 miles x 72.5 cents to June 30 (725) + 1,000 x 76 cents after (760) = 1,485; vehicle loan interest has its own line 21b (300) and other interest is line 21c (200). CCC loans of 4,000 forfeited with no election: line 5c = 4,000. Line 9 = 20,000 + 4,000 = 24,000; line 33 = 1,985; line 34 = 22,015.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 20000,
+              "cccLoansForfeited": 4000,
+              "farmMiles": 1000,
+              "farmMilesJulyToDecember": 1000,
+              "expenses": {
+                "vehicleLoanInterest": 300,
+                "otherInterest": 200
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.5c": 4000,
+        "scheduleF.0.lines.10": 1485,
+        "scheduleF.0.lines.21b": 300,
+        "scheduleF.0.lines.21c": 200,
+        "schedule1Lines.6": 22015
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_loss_offsets_wages",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2025.pdf",
+      "sourceNote": "Line 34 and line 36: all investment at risk (box 36a) and material participation (line E Yes), so the whole loss is allowed: 20,000 - 35,000 = -15,000 to Schedule 1 line 6. AGI = 80,000 - 15,000 = 65,000. No self-employment tax on a loss.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 20000,
+              "expenses": {
+                "feed": 35000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.36a": 1,
+        "schedule1Lines.6": -15000,
+        "agiCalc.result": 65000,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_passive_loss_form_8582",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2025.pdf",
+      "sourceNote": "Line E No: the loss goes through Form 8582 Part V. Farm loss 8,000 and 1,000 not allowed in 2024; a passive K-1 with 3,000 of income. Form 8582: 2a 3,000, 2b 8,000, 2c 1,000, line 3 -6,000, no special allowance for a farm, so the losses allowed are 3,000 (line 11) and 6,000 carries over. Schedule F line 34 = -3,000. AGI = 60,000 + 3,000 - 3,000 = 60,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "didNotMateriallyParticipate": true,
+              "priorYearUnallowedPassiveLoss": 1000,
+              "salesOfRaisedProducts": 2000,
+              "expenses": {
+                "feed": 10000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 5,
+              "type": "Schedule K-1",
+              "payer": "LP",
+              "amount": 3000,
+              "k1Passive": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": -6000,
+        "form8582.totalUnallowedLoss": 6000,
+        "scheduleF.0.lines.34": -3000,
+        "schedule1Lines.6": -3000,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_passive_profit_uses_prior_losses",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
+      "sourceNote": "Line 34: \"If line 9 is more than line 33, and you have prior-year unallowed passive activity losses\", Form 8582 gives the part allowed (entered with \"PAL\"). Profit 5,000, earlier losses 2,000: Form 8582 line 3 = 3,000, a gain, so all of the 2,000 is allowed and line 34 = 3,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "didNotMateriallyParticipate": true,
+              "priorYearUnallowedPassiveLoss": 2000,
+              "salesOfRaisedProducts": 9000,
+              "expenses": {
+                "feed": 4000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": 3000,
+        "scheduleF.0.lines.34": 3000,
+        "schedule1Lines.6": 3000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_loss_not_at_risk",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2024.pdf",
+      "sourceNote": "Box 36b: some investment is not at risk, so the loss is the amount Form 6198 allows. Loss 10,000, Form 6198 allows 4,000: line 34 = -4,000, and 6,000 is a deduction of the farm in 2025. AGI = 50,000 - 4,000 = 46,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "someInvestmentNotAtRisk": true,
+              "lossAllowedOnForm6198": 4000,
+              "salesOfRaisedProducts": 5000,
+              "expenses": {
+                "feed": 15000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": -4000,
+        "agiCalc.result": 46000
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_depreciation_barn_tractor_drainage_tile",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p946--2025.pdf",
+      "sourceNote": "Pub. 225 Table 7-1 periods and Pub. 946 Table A-1 (half-year): used tractor 40,000, 7 years, 14.29% = 5,716; barn 100,000, 20 years, 3.750% = 3,750; drainage tile 10,000, 15 years, all expensed under section 179. The special allowance is elected out for all. Nothing was placed in service in October-December. Form 4562 line 12 10,000, line 19 9,466, line 22 19,466 to Schedule F line 14; the 3,000 typed there is ignored. Line 34 = 150,000 - 19,466 = 130,534.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6",
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 150000,
+              "expenses": {
+                "depreciation": 3000
+              }
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Used tractor",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-03-10",
+              "cost": 40000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Barn",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "20",
+              "datePlacedInService": "2025-07-01",
+              "cost": 100000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 3,
+              "description": "Drainage tile",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "15",
+              "datePlacedInService": "2025-05-01",
+              "cost": 10000,
+              "section179Elected": 10000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 10000,
+        "form4562.lines.19": 9466,
+        "scheduleF.0.lines.14": 19466,
+        "schedule1Lines.6": 130534
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_section_179_reduced_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 7, Reduced dollar limit, example: George Thomas placed in service machinery costing 4,190,000, 100,000 over 4,090,000, so the section 179 limit is 2,460,000. Entered as new 5-year farm machinery with the special allowance elected out: MACRS 20% of 1,730,000 = 346,000; line 22 = 2,806,000 to Schedule F line 14.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 5000000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machinery",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2026-04-01",
+              "cost": 4190000,
+              "section179Elected": 2560000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.5": 2460000,
+        "form4562.lines.12": 2460000,
+        "scheduleF.0.lines.14": 2806000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_typed_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2024.pdf",
+      "sourceNote": "A return saved before Schedule F was figured: one farm amount of 9,000 and 1,000 of business expenses not linked to a business. Schedule 1 line 6 stays 9,000 - 1,000 = 8,000, with a note that it was typed.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCExpenses": 1000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": 8000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_lines_replace_typed_amount",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2024.pdf",
+      "sourceNote": "The farm is entered by line (sales 12,000, chemicals 4,500, 2,000 miles at 67 cents = 1,340) and an older typed amount of 9,000 is still there: line 34 = 6,160 goes to Schedule 1 line 6 and the typed amount is ignored, with a note.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "owner": "spouse",
+              "salesOfRaisedProducts": 12000,
+              "farmMiles": 2000,
+              "expenses": {
+                "chemicals": 4500
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": 6160,
+        "otherTaxesCalc.scheduleSEBy.spouse.lines.1a": 6160
+      }
+    },
+    {
+      "id": "FED.2024.form_4797_line_8_nonrecaptured_losses",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i4797--2024.pdf",
+      "sourceNote": "Instructions for Form 4797 (2024), nonrecaptured section 1231 losses, example: net section 1231 losses of 4,000 and 6,000 in 2019 and 2020, net gains of 3,000 in 2023 and 2,000 in 2024. Line 7 is 2,000, line 8 is 7,000 and the whole 2,000 is ordinary income on line 12.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2024-05-01",
+              "grossSalesPrice": 102000,
+              "costOrOtherBasis": 100000
+            }
+          ],
+          "form4797Facts": {
+            "netSection1231FiveYearsAgo": -4000,
+            "netSection1231FourYearsAgo": -6000,
+            "netSection1231LastYear": 3000
+          }
+        }
+      },
+      "expect": {
+        "form4797.lines.7": 2000,
+        "form4797.lines.8": 7000,
+        "form4797.lines.12": 2000,
+        "form4797.lines.9": 0,
+        "schedule1Lines.4": 2000,
+        "scheduleD.lines.11": 0,
+        "agiCalc.result": 2000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_line_8_nonrecaptured_losses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",
+      "sourceNote": "Instructions for Form 4797 (2025), nonrecaptured section 1231 losses, example: net section 1231 losses of 4,000 and 6,000 in 2020 and 2021, net gains of 3,000 in 2024 and 2,000 in 2025. Line 7 is 2,000, line 8 is 7,000 and the whole 2,000 is ordinary income on line 12.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-05-01",
+              "grossSalesPrice": 102000,
+              "costOrOtherBasis": 100000
+            }
+          ],
+          "form4797Facts": {
+            "netSection1231FiveYearsAgo": -4000,
+            "netSection1231FourYearsAgo": -6000,
+            "netSection1231LastYear": 3000
+          }
+        }
+      },
+      "expect": {
+        "form4797.lines.7": 2000,
+        "form4797.lines.8": 7000,
+        "form4797.lines.12": 2000,
+        "form4797.lines.9": 0,
+        "schedule1Lines.4": 2000,
+        "scheduleD.lines.11": 0,
+        "agiCalc.result": 2000
+      }
+    },
+    {
+      "id": "FED.2026.form_4797_line_8_nonrecaptured_losses",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i4797--dft.pdf",
+      "sourceNote": "Instructions for Form 4797 (2026 draft), nonrecaptured section 1231 losses, example: net section 1231 losses of 4,000 and 6,000 in 2021 and 2022, net gains of 3,000 in 2025 and 2,000 in 2026. Line 8 is 2,000, line 9 is 7,000 and the whole 2,000 is ordinary income on line 13.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2026-05-01",
+              "grossSalesPrice": 102000,
+              "costOrOtherBasis": 100000
+            }
+          ],
+          "form4797Facts": {
+            "netSection1231FiveYearsAgo": -4000,
+            "netSection1231FourYearsAgo": -6000,
+            "netSection1231LastYear": 3000
+          }
+        }
+      },
+      "expect": {
+        "form4797.lines.8": 2000,
+        "form4797.lines.9": 7000,
+        "form4797.lines.13": 2000,
+        "form4797.lines.10": 0,
+        "schedule1Lines.4": 2000,
+        "scheduleD.lines.11": 0,
+        "agiCalc.result": 2000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_pub544_nonrecaptured_losses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p544--2025.pdf",
+      "sourceNote": "Pub. 544 (2025) chapter 3, Nonrecaptured section 1231 losses, example: a 2,000 net section 1231 gain in 2025; a 2,500 loss in 2022 and a 1,800 gain in 2024: the 700 not yet recaptured is ordinary income and 1,300 is long-term capital gain.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-05-01",
+              "grossSalesPrice": 102000,
+              "costOrOtherBasis": 100000
+            }
+          ],
+          "form4797Facts": {
+            "netSection1231ThreeYearsAgo": -2500,
+            "netSection1231LastYear": 1800
+          }
+        }
+      },
+      "expect": {
+        "form4797.lines.8": 700,
+        "form4797.lines.12": 700,
+        "schedule1Lines.4": 700,
+        "scheduleD.lines.11": 1300,
+        "incomeLines.7": 1300
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_pub544_light_duty_truck",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p544--2025.pdf",
+      "sourceNote": "Pub. 544 (2025) chapter 3, section 1245, example: a light-duty truck bought in February 2023 for 10,000 with depreciation of 2,000, 3,200 and 960 (half of 1,920 for the year of sale), sold in May 2025 for 7,000. Adjusted basis 3,840, gain 3,160, all ordinary income. The truck is a Form 4562 asset, so the 960 is also figured.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4",
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 50000,
+              "expenses": {}
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 7,
+              "description": "Truck",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2023-02-10",
+              "cost": 10000,
+              "convention": "half_year"
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Truck",
+              "depreciableAssetId": "7",
+              "dateSold": "2025-05-10",
+              "grossSalesPrice": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4797.sales.0.depreciation": 6160,
+        "form4797.sales.0.gain": 3160,
+        "form4797.lines.31": 3160,
+        "form4797.lines.6": 0,
+        "schedule1Lines.4": 3160,
+        "scheduleC.0.lines.13": 960,
+        "schedule1Lines.3": 49040
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_pub544_building",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p544--2025.pdf",
+      "sourceNote": "Pub. 544 (2025) chapter 1, Gain or Loss From Sales and Exchanges, example 1: a building that cost 70,000 with 20,000 of improvements and 10,000 of depreciation, sold for 140,000 in all (cash 100,000, property 20,000, taxes 3,000 and mortgage 17,000 assumed) with 4,000 of selling expenses: gain 56,000. Entered with straight line depreciation: nothing is recaptured, 56,000 is on Schedule D line 11 and 10,000 is unrecaptured section 1250 gain.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Building",
+              "propertyType": "section1250",
+              "dateAcquired": "2015-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 140000,
+              "costOrOtherBasis": 90000,
+              "expenseOfSale": 4000,
+              "depreciation": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4797.sales.0.gain": 56000,
+        "form4797.lines.32": 56000,
+        "schedule1Lines.4": 0,
+        "scheduleD.lines.11": 56000,
+        "scheduleD.unrecaptured1250.9": 10000,
+        "agiCalc.result": 56000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_pub946_year_of_sale_mid_quarter",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p946--2025.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Sale or other disposition before the recovery period ends, example: 5-year property of 10,000 placed in service on December 2, 2022 under the mid-quarter convention and sold on April 6, 2025: 1,368 for a full year x 37.5% = 513 for 2025.",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.f4797.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 50000,
+              "expenses": {}
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 7,
+              "description": "Equipment",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2022-12-02",
+              "cost": 10000,
+              "convention": "mid_quarter"
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Equipment",
+              "depreciableAssetId": "7",
+              "dateSold": "2025-04-06",
+              "grossSalesPrice": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.lines.13": 513,
+        "schedule1Lines.3": 49487
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_pub946_year_of_sale_mid_month",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p946--2025.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, example: residential rental property of 100,000 placed in service on July 2, 2023 and sold on March 2, 2025: 3,636 for a full year x 2.5/12 = 757.50 for 2025.",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.f4797.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "rentsReceived": 10000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 7,
+              "description": "House",
+              "usedIn": "rental:1",
+              "recoveryPeriod": "27.5",
+              "datePlacedInService": "2023-07-02",
+              "cost": 100000
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "House",
+              "depreciableAssetId": "7",
+              "dateSold": "2025-03-02",
+              "grossSalesPrice": 90000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.lines.18": 757.5,
+        "rentalProperties.0.lines.21": 9242.5
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_form_8582_disposition_overall_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2025.pdf",
+      "sourceNote": "Instructions for Form 8582 (2025), Disposition of an Entire Interest, example 1: a rental sold for a gain of 15,525, 7,300 of it section 1231 gain and 8,225 ordinary recapture; a 2,800 loss this year and 12,650 not allowed in earlier years. Overall gain 75: 15,525 in column (a), 2,800 in (b), 12,650 in (c); Schedule E line 22 is 15,450. The building is entered with depreciation of 15,525, of which 8,225 is over straight line.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "rentsReceived": 0,
+              "repairs": 2800,
+              "priorYearUnallowedLoss": 12650,
+              "disposedOfEntireInterest": true
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Rental house",
+              "usedIn": "rental:1",
+              "propertyType": "section1250",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 100000,
+              "costOrOtherBasis": 100000,
+              "depreciation": 15525,
+              "additionalDepreciation": 8225
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.1a": 15525,
+        "form8582.lines.1b": 2800,
+        "form8582.lines.1c": 12650,
+        "scheduleD.lines.11": 7300,
+        "schedule1Lines.4": 8225,
+        "rentalProperties.0.lines.22": -15450,
+        "agiCalc.result": 200075
+      }
+    },
+    {
+      "id": "FED.2024.form_4797_rental_sold_overall_loss_releases_prior_losses",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2024.pdf",
+      "sourceNote": "Disposition of an entire interest with an overall loss: rental loss 3,000, 20,000 not allowed in earlier years, land sold for a section 1231 gain of 12,000. 12,000 - 3,000 - 20,000 = -11,000, so nothing goes on Form 8582 and all 23,000 is allowed. The 5,000 typed as the gain on the sale is ignored. AGI = 200,000 + 12,000 - 23,000 = 189,000.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "repairs": 3000,
+              "priorYearUnallowedLoss": 20000,
+              "disposedOfEntireInterest": true,
+              "dispositionGain": 5000
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2024-06-03",
+              "grossSalesPrice": 112000,
+              "costOrOtherBasis": 100000,
+              "usedIn": "rental:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.11": 12000,
+        "rentalProperties.0.lines.22": -23000,
+        "agiCalc.result": 189000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_passive_loss_form_8582_part_ix",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2025.pdf",
+      "sourceNote": "Form 8582 Part IX: a rental without active participation has a 4,000 Schedule E loss and a 6,000 section 1231 loss on part of its land; a passive K-1 has 5,000 of income. Line 3 = 5,000 - 10,000 = -5,000 is not allowed: 4,000/10,000 (2,000) on Schedule E and 6,000/10,000 (3,000) on Form 4797 Part I. Schedule E line 22 = -2,000; Form 4797 line 11 and Schedule 1 line 4 = -3,000. AGI = 60,000 + 5,000 - 2,000 - 3,000.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "Schedule K-1",
+              "payer": "LP",
+              "amount": 5000,
+              "k1Passive": true
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "repairs": 4000,
+              "didNotActivelyParticipate": true
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-03",
+              "grossSalesPrice": 94000,
+              "costOrOtherBasis": 100000,
+              "usedIn": "rental:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.totalUnallowedLoss": 5000,
+        "form8582PartIX.rental:1.schedule": 2000,
+        "form8582PartIX.rental:1.form4797PartI": 3000,
+        "form4797.lines.11": -3000,
+        "schedule1Lines.4": -3000,
+        "rentalProperties.0.lines.22": -2000,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_passive_farm_equipment_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2025.pdf",
+      "sourceNote": "A farm without material participation has a 1,000 Schedule F loss and sells a tractor held 7 months at a 3,000 loss (Part II line 10). No passive income: all 4,000 waits, 1,000 on Schedule F and 3,000 on Form 4797. AGI stays 60,000.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "didNotMateriallyParticipate": true,
+              "expenses": {
+                "feed": 1000
+              }
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Tractor",
+              "usedIn": "farm:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2025-01-06",
+              "dateSold": "2025-08-06",
+              "grossSalesPrice": 20000,
+              "costOrOtherBasis": 23000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.totalUnallowedLoss": 4000,
+        "form4797.lines.10": 0,
+        "schedule1Lines.4": 0,
+        "schedule1Lines.6": 0,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_home_office_section_121_exclusion",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",
+      "sourceNote": "Sale of Home Used for Business: the section 121 exclusion does not cover gain up to the depreciation. Office part sold for 80,000, basis 54,000, depreciation 4,000: gain 30,000. An exclusion of 30,000 is limited to 26,000, entered as a loss on line 2. Line 6 = 30,000, line 7 = 4,000, all unrecaptured section 1250 gain.",
+      "covers": [
+        "FED.f4797.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Home office",
+              "propertyType": "section1250",
+              "dateAcquired": "2015-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 80000,
+              "costOrOtherBasis": 54000,
+              "depreciation": 4000,
+              "homeSaleExclusion": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4797.lines.2": -26000,
+        "form4797.lines.6": 30000,
+        "form4797.lines.7": 4000,
+        "scheduleD.lines.11": 4000,
+        "scheduleD.unrecaptured1250.9": 4000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_farmland_soil_and_water_recapture",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",
+      "sourceNote": "Line 27b: farmland acquired March 1, 2018 and sold June 2, 2025 is sold within the 8th year after it was acquired: 40%. Expenses of 10,000: 4,000 is ordinary income; the rest of the 50,000 gain (46,000) is on line 6.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2018-03-01",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 150000,
+              "costOrOtherBasis": 100000,
+              "soilAndWaterExpenses": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4797.lines.31": 4000,
+        "form4797.lines.6": 46000,
+        "schedule1Lines.4": 4000,
+        "scheduleD.lines.11": 46000
+      }
+    },
+    {
+      "id": "FED.2026.form_4797_livestock_lines_7_and_18",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i4797--dft.pdf",
+      "sourceNote": "The 2026 draft form has a line 7 for section 1231 livestock and a line 18 for other livestock. Raised dairy cows held over 24 months and sold for 5,000 (no basis): line 7 = 5,000, line 8 = 5,000. A bull bought for 3,000 and held 10 months, sold for 4,200: under 24 months, line 18 = 1,200. A 2,000 gain on land is on line 2. Schedule 1 line 4 = 1,200; Schedule D line 11 = 7,000.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Cows",
+              "propertyType": "cattleOrHorses",
+              "dateAcquired": "2022-03-01",
+              "dateSold": "2026-04-01",
+              "grossSalesPrice": 5000
+            },
+            {
+              "id": 2,
+              "description": "Bull",
+              "propertyType": "cattleOrHorses",
+              "dateAcquired": "2025-06-01",
+              "dateSold": "2026-04-01",
+              "grossSalesPrice": 4200,
+              "costOrOtherBasis": 3000
+            },
+            {
+              "id": 3,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2026-04-01",
+              "grossSalesPrice": 102000,
+              "costOrOtherBasis": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4797.lines.2": 2000,
+        "form4797.lines.7": 5000,
+        "form4797.lines.8": 7000,
+        "form4797.lines.18": 1200,
+        "schedule1Lines.4": 1200,
+        "scheduleD.lines.11": 7000
+      }
+    },
+    {
+      "id": "FED.2024.form_4797_net_section_1231_loss_is_ordinary",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4797--2024.pdf",
+      "sourceNote": "Line 11: a net section 1231 loss is ordinary and has no 3,000 limit. Land sold at a 25,000 loss and equipment (cost 8,000, depreciation 5,000, sold for 4,000) with a 1,000 gain, all recapture. Line 7 = -25,000, line 11 = -25,000, line 13 = 1,000: Schedule 1 line 4 = -24,000. AGI = 80,000 - 24,000.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2024-05-01",
+              "grossSalesPrice": 75000,
+              "costOrOtherBasis": 100000
+            },
+            {
+              "id": 2,
+              "description": "Equipment",
+              "propertyType": "section1245",
+              "dateAcquired": "2020-05-01",
+              "dateSold": "2024-05-01",
+              "grossSalesPrice": 4000,
+              "costOrOtherBasis": 8000,
+              "depreciation": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4797.lines.11": -25000,
+        "form4797.lines.13": 1000,
+        "schedule1Lines.4": -24000,
+        "agiCalc.result": 56000
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_eic_investment_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p596--2025.pdf",
+      "sourceNote": "Pub. 596 (2025) Worksheet 1 lines 6-7: the capital gain net income is less the Form 4797 line 7 gain. A 15,000 gain on business land and 600 of interest: investment income is 600, under the 2025 limit of 11,950, although the capital gain alone is over it. AGI 30,600, earned income 15,000: the EIC Table for one child gives 3,165.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.f4797.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "otherIncome": {
+          "interest": 600,
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-05-01",
+              "grossSalesPrice": 115000,
+              "costOrOtherBasis": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.11": 15000,
+        "agiCalc.result": 30600,
+        "creditsCalc.eitc": 3165
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_qualified_business_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf",
+      "sourceNote": "Instructions for Form 8995: ordinary gain on business property (Form 4797 Part II) is in qualified business income and capital gain is not. Schedule C profit 50,000; equipment sold for 10,000 with a zero adjusted basis (10,000 recapture) and business land with a 20,000 gain. Self-employment tax is on 50,000 only: 7,064.78, half 3,532.39. QBI = 60,000 - 3,532.39 = 56,467.61.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 50000,
+              "expenses": {}
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2018-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 10000,
+              "costOrOtherBasis": 30000,
+              "depreciation": 30000
+            },
+            {
+              "id": 2,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 120000,
+              "costOrOtherBasis": 100000,
+              "usedIn": "business:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.4": 10000,
+        "scheduleD.lines.11": 20000,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 76467.61
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_net_investment_income_active_business",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+      "sourceNote": "Form 8960 line 5b: gain on property of a business in which you materially participate is not net investment income. Business land sold at a 50,000 gain is left out; investment-type land sold at a 10,000 gain and not linked to a business stays. Line 5a 60,000, line 5b -50,000, line 5d 10,000; wages 300,000, so the tax is 3.8% x 10,000 = 380.",
+      "covers": [
+        "FED.f4797.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 1000,
+              "expenses": {}
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 150000,
+              "costOrOtherBasis": 100000,
+              "usedIn": "business:1"
+            },
+            {
+              "id": 2,
+              "description": "Land",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 110000,
+              "costOrOtherBasis": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8960.5a": 60000,
+        "otherTaxesCalc.form8960.5b": -50000,
+        "otherTaxesCalc.form8960.5d": 10000,
+        "otherTaxesCalc.form8960.17": 380
+      }
+    },
+    {
+      "id": "FED.2025.form_4797_typed_disposition_gain_unchanged",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2025.pdf",
+      "sourceNote": "A return saved before Form 4797 was figured: the gain on the sale of a rental was typed (15,525) for the Form 8582 test only. Nothing goes on Schedule 1 line 4 or Schedule D line 11, and the 2,800 and 12,650 of losses are allowed as before.",
+      "covers": [
+        "FED.f4797.form",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "repairs": 2800,
+              "priorYearUnallowedLoss": 12650,
+              "disposedOfEntireInterest": true,
+              "dispositionGain": 15525
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.1a": 15525,
+        "schedule1Lines.4": 0,
+        "rentalProperties.0.lines.22": -15450,
+        "agiCalc.result": 184550
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_ten_percent_rule",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), 10% Rule, example: a 2,000 loss after insurance from a federally declared disaster and AGI of 29,500: 1,900 after the $100 rule is less than 2,950, so there is no deduction.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 29500
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 2000,
+              "fairMarketValueBefore": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 1900,
+        "form4684.lines.17": 2950,
+        "form4684.lines.18": 0,
+        "itemizedCalc.scheduleALines.15": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4684_pub547_two_floods",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2024.pdf",
+      "sourceNote": "Pub. 547 (2024), More than one loss, example: a car (1,800) and basement items (2,100) lost in two floods, AGI 25,000: 1,700 + 2,000 = 3,700, less 2,500 = 1,200.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 25000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1800,
+              "fairMarketValueBefore": 1800
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 2100,
+              "fairMarketValueBefore": 2100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 3700,
+        "form4684.lines.16": 3700,
+        "form4684.lines.17": 2500,
+        "form4684.lines.18": 1200,
+        "itemizedCalc.scheduleALines.15": 1200
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_cottage",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Real property, example 1: a cottage and land with a basis of 144,800, value 180,000 before and 35,000 after, insurance 130,000, AGI 80,000: 14,800 less 100 less 8,000 = 6,700. Entered as a federally declared disaster.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 144800,
+              "fairMarketValueBefore": 180000,
+              "fairMarketValueAfter": 35000,
+              "reimbursement": 130000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 14700,
+        "form4684.lines.18": 6700,
+        "itemizedCalc.scheduleALines.15": 6700
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_hurricane_home",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Real property, example 2: basis 152,000, value 175,000 before and 50,000 after, insurance 95,000, AGI 70,000: 29,900 less 7,000 = 22,900.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 152000,
+              "fairMarketValueBefore": 175000,
+              "fairMarketValueAfter": 50000,
+              "reimbursement": 95000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.18": 22900,
+        "itemizedCalc.scheduleALines.15": 22900
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_boat",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Personal property, example 1: a boat that cost 18,500, value 17,000 before and 200 after, no insurance, AGI 70,000: 16,800 less 100 less 7,000 = 9,700.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 18500,
+              "fairMarketValueBefore": 17000,
+              "fairMarketValueAfter": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.18": 9700
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_car_and_watch_with_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Personal property, example 2: an accident destroys a car (cost 30,000, value 17,500 and 180, insurance 16,000) and a watch (cost 250, value 500): 1,470 after $100, no disaster. A 2,000 casualty gain and a 5,000 loss from a federally declared disaster (4,900). Line 14 = 4,900 + 1,470 = 6,370, line 16 = 4,370; AGI 97,000: no deduction.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 97000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 30000,
+              "fairMarketValueBefore": 17500,
+              "fairMarketValueAfter": 180,
+              "reimbursement": 16000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 250,
+              "fairMarketValueBefore": 500
+            },
+            {
+              "id": 3,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 3000
+            },
+            {
+              "id": 4,
+              "eventNumber": 3,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 5000,
+              "fairMarketValueBefore": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 2000,
+        "form4684.lines.14": 6370,
+        "form4684.lines.15": 0,
+        "form4684.lines.16": 4370,
+        "form4684.lines.17": 9700,
+        "form4684.lines.18": 0
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_home_and_furnishings",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Both real and personal properties, example: a home (basis 164,000, value 170,000 and 100,000, insurance 50,000) and 600 of furnishings in one hurricane, AGI 65,000: 20,600 less 100 less 6,500 = 14,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 65000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 164000,
+              "fairMarketValueBefore": 170000,
+              "fairMarketValueAfter": 100000,
+              "reimbursement": 50000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 600,
+              "fairMarketValueBefore": 600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 20500,
+        "form4684.lines.18": 14000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_gain_offset_by_theft_first",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Personal casualty gains, example (Martin and Grace): a stolen necklace (15,500 loss, no disaster), a camper insured for 13,000 over its basis, and a car lost in a federally declared disaster (25,000). The gain is offset with part of the theft loss, so the whole disaster loss stays, less $100 and 10% of AGI (100,000 entered): 24,900 - 10,000 = 14,900.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 15500,
+              "fairMarketValueBefore": 15500
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 20000,
+              "reimbursement": 33000
+            },
+            {
+              "id": 3,
+              "eventNumber": 3,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 25000,
+              "fairMarketValueBefore": 25000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 13000,
+        "form4684.lines.14": 37900,
+        "form4684.lines.16": 24900,
+        "form4684.lines.18": 14900
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_theft_loss_limited_to_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Losses more than gains, example: a theft loss of 2,700 after $100, not from a disaster, and a 700 casualty gain: only 700 of the loss is used.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 2800,
+              "fairMarketValueBefore": 2800
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 1700
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 700,
+        "form4684.lines.14": 700,
+        "form4684.lines.15": 0,
+        "scheduleD.lines.11": 0,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_net_gain_to_schedule_d",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Gains more than losses, example: a theft loss of 600 after $100 and a casualty gain of 1,600: 1,000 goes on Schedule D.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 700,
+              "fairMarketValueBefore": 700
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 2600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 1600,
+        "form4684.lines.14": 600,
+        "form4684.lines.15": 1000,
+        "scheduleD.lines.11": 1000,
+        "agiCalc.result": 51000
+      }
+    },
+    {
+      "id": "FED.2024.form_4684_short_and_long_term_net_gain",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2024.pdf",
+      "sourceNote": "Line 15, net gain: short-term gains and losses go on Schedule D line 4 and long-term ones on line 11. The 1,600 gain is on a bicycle held 5 months and the 600 loss on a watch held for years: line 4 = 1,600, line 11 = -600.",
+      "covers": [
+        "FED.f4684.casualty"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 700,
+              "fairMarketValueBefore": 700,
+              "dateOfCasualty": "2024-08-01"
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2024-03-01",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 2600,
+              "dateOfCasualty": "2024-08-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.4": 1600,
+        "scheduleD.lines.11": -600,
+        "agiCalc.result": 51000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_pub547_half_business_building",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p547--2025.pdf",
+      "sourceNote": "Pub. 547 (2025), Property used partly for business, example: half of a building that cost 400,000 is used for business (depreciation 24,000), half is the home; value 380,000 before and 320,000 after a federally declared flood, insurance 40,000, AGI 125,000. Business loss 10,000 (Form 4797 line 14); personal loss 9,900 is under 12,500. Wages of 135,000 make the AGI 125,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 135000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {}
+            }
+          ],
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "usedIn": "business:1",
+              "costOrOtherBasis": 200000,
+              "depreciation": 24000,
+              "isDepreciableRealProperty": true,
+              "fairMarketValueBefore": 190000,
+              "fairMarketValueAfter": 160000,
+              "reimbursement": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 200000,
+              "fairMarketValueBefore": 190000,
+              "fairMarketValueAfter": 160000,
+              "reimbursement": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 9900,
+        "form4684.lines.17": 12500,
+        "form4684.lines.18": 0,
+        "form4684.lines.38a": -10000,
+        "form4797.lines.14": -10000,
+        "schedule1Lines.4": -10000,
+        "agiCalc.result": 125000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_qualified_disaster_with_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "Line 11 and line 15: a qualified disaster loss of 20,000 is reduced by $500 only: 19,500. With the standard deduction of 15,750, line 12e is 35,250; taxable income 60,000 - 35,250 = 24,750.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "standard",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-01-10",
+              "costOrOtherBasis": 20000,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 19500,
+        "form4684.lines.15": 19500,
+        "form4684.lines.16": 0,
+        "form4684.lines.18": 0,
+        "itemizedCalc.chosenDeduction": 35250
+      }
+    },
+    {
+      "id": "FED.2026.form_4684_qualified_and_state_disaster_with_gain",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4684.pdf",
+      "sourceNote": "Form 4684 (2026) lines 13-18: a 3,000 gain; a qualified disaster loss of 10,000 (sustained in 2026 when the insurer refused the claim; 9,500 after $500); a loss of 8,000 from a state-declared disaster (7,900 after $100), deductible from 2026. Line 14 = 17,400; line 15 = the smaller of 14,400 and 9,500; line 16 = 4,900; 10% of 30,000 = 3,000; line 18 = 1,900.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 4000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-06-20",
+              "costOrOtherBasis": 10000,
+              "fairMarketValueBefore": 12000
+            },
+            {
+              "id": 3,
+              "eventNumber": 3,
+              "propertyUse": "personal",
+              "disaster": "state",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2026-05-02",
+              "costOrOtherBasis": 9000,
+              "fairMarketValueBefore": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.13": 3000,
+        "form4684.lines.14": 17400,
+        "form4684.lines.15": 9500,
+        "form4684.lines.16": 4900,
+        "form4684.lines.18": 1900,
+        "itemizedCalc.totalItemized": 11400
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_state_disaster_before_2026",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "Section A (2025): a personal loss is deductible only if a federally declared disaster caused it. A loss of 8,000 from a disaster declared only by a state is not deductible for 2025.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "state",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 8000,
+              "fairMarketValueBefore": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.14": 0,
+        "form4684.lines.18": 0,
+        "itemizedCalc.scheduleALines.15": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4684_section_b_gain_with_recapture",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2024.pdf",
+      "sourceNote": "Section B, property held over a year. Equipment: cost 20,000, depreciation 12,000, insurance 15,000: gain 7,000, all recapture. Building: cost 100,000, straight line depreciation 20,000, insurance 110,000: gain 30,000, no recapture. Stolen coins held for investment: loss 5,000. Form 4797 lines 30 / 31 / 32: 37,000 / 7,000 / 30,000; Form 4684 line 33 = 30,000, line 37 = 5,000, line 39 = 25,000 to Form 4797 line 3. Schedule 1 line 4 = 7,000; Schedule D line 11 = 25,000; unrecaptured section 1250 gain 20,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.f4797.form",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 20000,
+              "depreciation": 12000,
+              "reimbursement": 15000
+            },
+            {
+              "id": 2,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "isDepreciableRealProperty": true,
+              "costOrOtherBasis": 100000,
+              "depreciation": 20000,
+              "reimbursement": 110000
+            },
+            {
+              "id": 3,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.33": 30000,
+        "form4684.lines.37": 5000,
+        "form4684.lines.39": 25000,
+        "form4797.lines.3": 25000,
+        "form4797.lines.6": 0,
+        "form4797.lines.7": 25000,
+        "form4797.lines.31": 7000,
+        "schedule1Lines.4": 7000,
+        "scheduleD.lines.11": 25000,
+        "scheduleD.unrecaptured1250.9": 20000,
+        "agiCalc.result": 32000
+      }
+    },
+    {
+      "id": "FED.2026.form_4684_section_b_net_loss",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4684.pdf",
+      "sourceNote": "Section B: a barn burned (adjusted basis 12,000, destroyed, no insurance), farm land taken by a flood paid 2,000 over its basis, and coins held for investment stolen (6,000), all held over a year. Line 37 = 18,000 is more than line 36 = 2,000: line 38a = 2,000 - 12,000 = -10,000 to Form 4797 line 15 (2026) and Schedule 1 line 4; line 38b = 6,000 to Schedule A line 17d. AGI = 100,000 - 10,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.sch1.4"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "totallyDestroyedOrStolen": true,
+              "isDepreciableRealProperty": true,
+              "costOrOtherBasis": 30000,
+              "depreciation": 18000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 3000,
+              "reimbursement": 5000
+            },
+            {
+              "id": 3,
+              "eventNumber": 3,
+              "propertyUse": "incomeProducing",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.lines.38a": -10000,
+        "form4684.lines.38b": 6000,
+        "form4797.lines.15": -10000,
+        "schedule1Lines.4": -10000,
+        "agiCalc.result": 90000,
+        "itemizedCalc.totalItemized": 6000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_typed_amounts_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "A return saved before Form 4684 was figured: 4,000 typed for Schedule A line 15 and 2,000 for the net qualified disaster loss stay as typed, also with only business property entered.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "itemizedDeductions": {
+          "casualtyLoss": 4000,
+          "netQualifiedDisasterLoss": 2000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 1000,
+              "reimbursement": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.15": 4000,
+        "itemizedCalc.totalItemized": 6000
+      }
+    },
+    {
+      "id": "FED.2025.form_4684_properties_replace_typed_amounts",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
+      "sourceNote": "With a personal property entered, the 4,000 and 2,000 typed are ignored: loss 11,100 less 100 less 6,000 = 5,000.",
+      "covers": [
+        "FED.f4684.casualty",
+        "FED.schA.casualty_floor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "itemizedDeductions": {
+          "casualtyLoss": 4000,
+          "netQualifiedDisasterLoss": 2000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "costOrOtherBasis": 11100,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.15": 5000,
+        "itemizedCalc.totalItemized": 5000
+      }
+    },
+    {
+      "id": "FED.2024.form_8815_pub970_tuition_less_than_proceeds",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024), Education Savings Bond Program, example: a couple cash a bond for 9,000 (3,000 interest) and pay 7,650 of tuition; MAGI 90,000 (wages of 87,000 entered). They exclude 2,550 and pay tax on 450.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 87000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 7650,
+            "bondProceeds": 9000,
+            "bondInterest": 3000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.7": 0.85,
+        "form8815.lines.9": 90000,
+        "form8815.lines.14": 2550,
+        "scheduleB.line2": 3000,
+        "scheduleB.line3": 2550,
+        "incomeLines.2b": 450,
+        "agiCalc.result": 87450
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_pub970_tuition_less_than_proceeds",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2025.pdf",
+      "sourceNote": "Pub. 970 (2025), Education Savings Bond Program, example: a couple cash a bond for 9,000 (3,000 interest) and pay 7,650 of tuition; MAGI 90,000 (wages of 87,000 entered). They exclude 2,550 and pay tax on 450.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 87000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 7650,
+            "bondProceeds": 9000,
+            "bondInterest": 3000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.7": 0.85,
+        "form8815.lines.9": 90000,
+        "form8815.lines.14": 2550,
+        "scheduleB.line2": 3000,
+        "scheduleB.line3": 2550,
+        "incomeLines.2b": 450,
+        "agiCalc.result": 87450
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_pub550_bond_and_tuition",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p550--2025.pdf",
+      "sourceNote": "Pub. 550 (2025), Education Savings Bond Program, example: a bond cashed for 6,148 with 1,148 of interest and 4,000 of tuition: 1,148 x (4,000 / 6,148) = 746.91; the example prints 746.90, cut off instead of rounded.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 1148
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 4000,
+            "bondProceeds": 6148,
+            "bondInterest": 1148
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.14": 746.91
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_scholarship_and_line_6_worksheet",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
+      "sourceNote": "Instructions, line 3 example (10,000 of expenses, a 2,000 scholarship paid to the son) with the Line 6 Worksheet: proceeds 16,000; paper EE bonds of 10,000 face (5,000) and I bonds of 5,000; 1,000 of interest reported earlier: line 6 = 16,000 - 10,000 - 1,000 = 5,000. Line 7 = 8,000 / 16,000; line 14 = 2,500.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 5000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 10000,
+            "nontaxableBenefits": 2000,
+            "bondProceeds": 16000,
+            "paperEEFaceValue": 10000,
+            "electronicEEAndIFaceValue": 5000,
+            "interestReportedInEarlierYears": 1000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.4": 8000,
+        "form8815.lines.6": 5000,
+        "form8815.lines.7": 0.5,
+        "form8815.lines.14": 2500,
+        "agiCalc.result": 52500
+      }
+    },
+    {
+      "id": "FED.2024.form_8815_phaseout_single",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2024.pdf",
+      "sourceNote": "Lines 9-14 (2024): wages 100,300 + 4,000 = 104,300; (104,300 - 96,800) / 15,000 = 0.5; 4,000 x 0.5 = 2,000.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100300
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.9": 104300,
+        "form8815.lines.10": 96800,
+        "form8815.lines.12": 0.5,
+        "form8815.lines.14": 2000,
+        "agiCalc.result": 102300
+      }
+    },
+    {
+      "id": "FED.2026.form_8815_phaseout_joint",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8815.pdf",
+      "sourceNote": "Lines 9-14 (2026 form): wages 154,150 + 6,000 = 160,150; (160,150 - 152,650) / 30,000 = 0.25; 6,000 x 0.75 = 4,500.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 154150
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 6000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 6000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.9": 160150,
+        "form8815.lines.10": 152650,
+        "form8815.lines.12": 0.25,
+        "form8815.lines.14": 4500,
+        "agiCalc.result": 155650
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_modified_agi_at_the_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
+      "sourceNote": "Line 9 note (2025): at 114,500 or more, single, there is no exclusion.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 110500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          }
+        }
+      },
+      "expect": {
+        "form8815.exclusion": 0,
+        "agiCalc.result": 114500
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_married_filing_separately",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
+      "sourceNote": "Who Can Take the Exclusion, item 3: any filing status except married filing separately.",
+      "covers": [
+        "FED.f8815.form"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 7650,
+            "bondProceeds": 9000,
+            "bondInterest": 3000
+          }
+        }
+      },
+      "expect": {
+        "form8815.exclusion": 0,
+        "agiCalc.result": 53000
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_social_security_worksheet_adds_it_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 Worksheet 1: with Form 8815 the interest before the exclusion (Schedule B line 2) counts. Benefits 20,000, wages 20,000, bond interest 4,000, all excluded: 10,000 + 24,000 = 34,000, less 25,000 = 9,000; taxable benefits 4,500. AGI = 20,000 + 0 + 4,500. Line 9 of Form 8815 = 28,500.",
+      "covers": [
+        "FED.f8815.form",
+        "FED.cross_cutting.ss_worksheet"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "amount": 20000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          }
+        }
+      },
+      "expect": {
+        "form8815.lines.9": 28500,
+        "form8815.lines.14": 4000,
+        "incomeLines.6b": 4500,
+        "agiCalc.result": 24500
+      }
+    },
+    {
+      "id": "FED.2025.form_8815_form_8582_modified_agi_adds_it_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8582--2025.pdf",
+      "sourceNote": "Form 8582 line 6 (2025 instructions): modified AGI is figured without the savings bond exclusion. Wages 106,000 + 4,000 interest = 110,000; allowance (150,000 - 110,000) / 2 = 20,000 of a 24,000 rental loss. Form 8815 line 9 = 110,000 - 20,000 = 90,000; all 4,000 is excluded; AGI = 86,000.",
+      "covers": [
+        "FED.f8815.form",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 106000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 0,
+              "treasuryInterest": 4000
+            }
+          ],
+          "savingsBondFacts": {
+            "qualifiedExpenses": 20000,
+            "bondProceeds": 10000,
+            "bondInterest": 4000
+          },
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St",
+              "rentsReceived": 10000,
+              "otherExpenses": 34000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.6": 110000,
+        "form8815.lines.9": 90000,
+        "form8815.lines.14": 4000,
+        "agiCalc.result": 86000
+      }
     }
   ]
 }

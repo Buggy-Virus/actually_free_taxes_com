@@ -600,7 +600,7 @@ export const RENTAL_PROPERTY_FIELDS: DocListField[] = [
   { key: 'materiallyParticipates', label: 'You materially participate in this rental', kind: 'check' },
   { key: 'averageStaySevenDaysOrLess', label: 'The average customer stay is 7 days or less', kind: 'check' },
   { key: 'disposedOfEntireInterest', label: 'You sold or disposed of your entire interest this year (fully taxable, to an unrelated person)', kind: 'check' },
-  { key: 'dispositionGain', label: 'Gain on that sale (minus for a loss), as reported on Form 4797 or 8949', kind: 'signed', title: 'Used only to see whether the activity has an overall gain or loss on Form 8582. Enter the sale itself where it is reported.' },
+  { key: 'dispositionGain', label: 'Gain on that sale (minus for a loss), as reported on Form 4797 or 8949', kind: 'signed', title: 'Used only to see whether the activity has an overall gain or loss on Form 8582. Not used when the sale is in the Sales of Business Property panel and names this property.' },
   { key: 'priorYearUnallowedLoss', label: 'Unallowed loss from earlier years (last year\'s Form 8582 Part VIII column (b))', kind: 'money' },
   { key: 'priorYearOperatingExpenseCarryover', label: 'Vacation home: operating expenses carried from last year (Pub. 527 Worksheet 5-1 line 7a)', kind: 'money' },
   { key: 'priorYearDepreciationCarryover', label: 'Vacation home: depreciation and casualty losses carried from last year (Worksheet 5-1 line 7b)', kind: 'money' },
@@ -609,7 +609,7 @@ export const RENTAL_PROPERTY_FIELDS: DocListField[] = [
 /** Form 4562, one row per asset (WP-F8); the 'usedIn' select is added by the panel with the current businesses and properties. */
 export const DEPRECIABLE_ASSET_FIELDS: DocListField[] = [
   { key: 'description', label: 'What the asset is', kind: 'text' },
-  { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', options: [['5', '5 years (cars, computers, office machinery)'], ['7', '7 years (furniture, equipment)'], ['27.5', '27.5 years (residential rental building)'], ['39', '39 years (nonresidential building)']] },
+  { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', options: [['3', '3 years (breeding hogs, over-the-road tractors)'], ['5', '5 years (cars, computers, office machinery, breeding cattle, new farm machinery)'], ['7', '7 years (furniture, equipment, used farm machinery, grain bins, farm fences)'], ['10', '10 years (single purpose farm structures, fruit trees and vines)'], ['15', '15 years (land improvements, drainage tile, paved lots)'], ['20', '20 years (farm buildings such as barns)'], ['27.5', '27.5 years (residential rental building)'], ['39', '39 years (nonresidential building)']] },
   { key: 'datePlacedInService', label: 'Date placed in service', kind: 'date' },
   { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance)', kind: 'date', title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025.' },
   { key: 'cost', label: 'Cost or other basis (buildings: without the land)', kind: 'money' },
@@ -619,7 +619,122 @@ export const DEPRECIABLE_ASSET_FIELDS: DocListField[] = [
   { key: 'electFortyPercentSpecialAllowance', label: '2025: elect 40% instead of 100%', kind: 'check' },
   { key: 'priorSection179', label: 'Earlier years\' assets: section 179 taken', kind: 'money' },
   { key: 'priorSpecialAllowance', label: 'Earlier years\' assets: special allowance taken', kind: 'money' },
-  { key: 'convention', label: 'Earlier years\' 5- and 7-year assets: convention that year', kind: 'select', options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
+  { key: 'convention', label: 'Earlier years\' assets other than buildings: convention that year', kind: 'select', options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
+];
+
+/** Form 4797, one row per sale (WP-F8); the 'usedIn' and 'depreciableAssetId' selects are added by the panel. */
+export const BUSINESS_PROPERTY_SALE_FIELDS: DocListField[] = [
+  { key: 'description', label: 'What was sold', kind: 'text' },
+  { key: 'propertyType', label: 'Kind of property', kind: 'select', options: [['', 'From the Depreciation asset (else land)'], ['section1245', 'Equipment, vehicles and other depreciable personal property (section 1245)'], ['section1250', 'Building or other depreciable real property (section 1250)'], ['land', 'Land, or property with nothing to depreciate'], ['cattleOrHorses', 'Cattle or horses for draft, breeding, dairy or sport'], ['otherLivestock', 'Other livestock for draft, breeding, dairy or sport'], ['ordinaryOnly', 'Always ordinary (de minimis safe harbor items)']] },
+  { key: 'dateAcquired', label: 'Date acquired (empty: the asset\'s)', kind: 'date' },
+  { key: 'inherited', label: 'Inherited', kind: 'check' },
+  { key: 'dateSold', label: 'Date sold', kind: 'date' },
+  { key: 'grossSalesPrice', label: 'Gross sales price (business part)', kind: 'money' },
+  { key: 'costOrOtherBasis', label: 'Cost or other basis (empty: the asset\'s)', kind: 'money' },
+  { key: 'expenseOfSale', label: 'Expense of sale', kind: 'money' },
+  { key: 'depreciation', label: 'All depreciation allowed or allowable, section 179 and special allowance included (empty: figured from the asset)', kind: 'money' },
+  { key: 'additionalDepreciation', label: 'Real property: part of the depreciation over straight line', kind: 'money', title: 'None for a residential rental or nonresidential building placed in service after 1986. It includes a special allowance on land improvements.' },
+  { key: 'soilAndWaterExpenses', label: 'Farmland held less than 10 years: soil, water and land clearing expenses deducted', kind: 'money' },
+  { key: 'section1254Costs', label: 'Oil, gas, mineral property: intangible drilling, mining and depletion costs deducted', kind: 'money' },
+  { key: 'excludedCostSharingPayments', label: 'Conservation cost-sharing payments excluded from income (section 126)', kind: 'money' },
+  { key: 'costSharingPaymentsReceived', label: 'Date those payments were received', kind: 'date' },
+  { key: 'homeSaleExclusion', label: 'Home used for business: section 121 exclusion on this part', kind: 'money' },
+];
+
+/** Form 8815, savings bonds cashed to pay for higher education (WP-F8). */
+export const SAVINGS_BOND_FIELDS: DocListField[] = [
+  { key: 'bondsQualify', label: 'Bonds issued after 1989 in your or your spouse\'s name, to an owner at least 24 years old', kind: 'select', options: [['yes', 'Yes'], ['no', 'No']] },
+  { key: 'studentAndSchool', label: 'Student (you, your spouse or your dependent) and school', kind: 'text' },
+  { key: 'qualifiedExpenses', label: 'Tuition and fees you paid this year (also 529 plan and Coverdell contributions)', kind: 'money', title: 'Not room and board, expenses used for an education credit or a tax-free 529 or Coverdell distribution, or expenses covered by benefits paid straight to the school.' },
+  { key: 'nontaxableBenefits', label: 'Part of it covered by tax-free scholarships or other benefits', kind: 'money' },
+  { key: 'bondProceeds', label: 'Total you received for the bonds (principal and interest)', kind: 'money' },
+  { key: 'bondInterest', label: 'Interest in it, less interest you reported in earlier years', kind: 'money' },
+  { key: 'paperEEFaceValue', label: 'If you don\'t know the interest: face value of paper series EE bonds', kind: 'money' },
+  { key: 'electronicEEAndIFaceValue', label: 'and of electronic series EE bonds and all series I bonds', kind: 'money' },
+  { key: 'interestReportedInEarlierYears', label: 'and the interest you reported in earlier years', kind: 'money' },
+];
+
+/** Form 4684, one row per property (WP-F8); the 'usedIn' select is added by the panel. */
+export const CASUALTY_PROPERTY_FIELDS: DocListField[] = [
+  { key: 'description', label: 'Property lost, damaged or stolen (a home with its land and trees is one property)', kind: 'text' },
+  { key: 'eventNumber', label: 'Event number (same number: same storm, fire or theft)', kind: 'number' },
+  { key: 'propertyUse', label: 'Kind of property', kind: 'select', options: [['personal', 'Personal use (Section A)'], ['business', 'Business, farm, rental or royalty (Section B)'], ['incomeProducing', 'Held for investment, or lost in a scam entered into for profit (Section B)']] },
+  { key: 'disaster', label: 'What caused a personal loss', kind: 'select', options: [['none', 'No declared disaster (only offsets casualty gains)'], ['federal', 'Federally declared disaster'], ['state', 'State-declared disaster (deductible from 2026)'], ['qualified', 'Qualified disaster: major disaster declared by September 2, 2025']], title: 'Qualified: a major disaster that began by July 4, 2025 and ended by August 3, 2025 (not COVID-19). The loss is reduced by $500, has no 10% floor and can be added to the standard deduction.' },
+  { key: 'dateAcquired', label: 'Date acquired', kind: 'date' },
+  { key: 'inherited', label: 'Inherited', kind: 'check' },
+  { key: 'dateOfCasualty', label: 'Date of the casualty or theft', kind: 'date' },
+  { key: 'costOrOtherBasis', label: 'Cost or other basis (before depreciation)', kind: 'money' },
+  { key: 'reimbursement', label: 'Insurance or other reimbursement, even if you did not claim it', kind: 'money' },
+  { key: 'reimbursementNotReceived', label: 'Part of it not claimed, or not received by the end of the year', kind: 'money' },
+  { key: 'fairMarketValueBefore', label: 'Fair market value before', kind: 'money' },
+  { key: 'fairMarketValueAfter', label: 'Fair market value after (0 if stolen)', kind: 'money' },
+  { key: 'gainPostponedOrExcluded', label: 'If there is a gain: the part you postpone (replacement property) or exclude (main home)', kind: 'money' },
+  { key: 'totallyDestroyedOrStolen', label: 'Business or investment property: totally destroyed or stolen', kind: 'check' },
+  { key: 'depreciation', label: 'Business property: depreciation taken', kind: 'money' },
+  { key: 'isDepreciableRealProperty', label: 'Business property: it is a building or other real property', kind: 'check' },
+  { key: 'additionalDepreciation', label: 'Business real property: depreciation over straight line', kind: 'money' },
+];
+
+/** Form 4797 amounts that come from last years' returns and other forms (WP-F8). */
+export const FORM_4797_FACT_FIELDS: DocListField[] = [
+  { key: 'netSection1231FiveYearsAgo', label: 'Net section 1231 gain (minus for a loss) 5 years ago (Form 4797 line 7)', kind: 'signed' },
+  { key: 'netSection1231FourYearsAgo', label: '4 years ago', kind: 'signed' },
+  { key: 'netSection1231ThreeYearsAgo', label: '3 years ago', kind: 'signed' },
+  { key: 'netSection1231TwoYearsAgo', label: '2 years ago', kind: 'signed' },
+  { key: 'netSection1231LastYear', label: 'Last year', kind: 'signed' },
+  { key: 'scheduleK1NetSection1231Gain', label: 'Schedule K-1 net section 1231 gain (1065 box 10, 1120-S box 9)', kind: 'signed' },
+  { key: 'scheduleK1Unrecaptured1250Gain', label: 'Schedule K-1 unrecaptured section 1250 gain', kind: 'money' },
+  { key: 'installmentSaleSection1231Gain', label: 'Form 6252 section 1231 gain (line 26 or 37)', kind: 'money' },
+  { key: 'installmentSaleUnrecaptured1250Gain', label: 'Unrecaptured section 1250 part of it', kind: 'money' },
+  { key: 'installmentSaleOrdinaryGain', label: 'Form 6252 ordinary income (line 25 or 36)', kind: 'money' },
+  { key: 'likeKindExchangeSection1231Gain', label: 'Form 8824 section 1231 gain', kind: 'signed' },
+  { key: 'likeKindExchangeOrdinaryGain', label: 'Form 8824 ordinary gain', kind: 'signed' },
+  { key: 'otherOrdinaryGains', label: 'Other ordinary gain or loss (Part II line 10; 2026 line 11)', kind: 'signed' },
+];
+
+/** Schedule F farm rows (WP-F8). */
+export const SCHEDULE_F_FARM_FIELDS: DocListField[] = [
+  { key: 'principalCropOrActivity', label: 'A Principal crop or activity', kind: 'text' },
+  { key: 'owner', label: 'Whose farm', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']] },
+  { key: 'didNotMateriallyParticipate', label: 'E I did not materially participate (a loss goes through Form 8582)', kind: 'check' },
+  { key: 'priorYearUnallowedPassiveLoss', label: 'Passive losses of this farm not allowed in earlier years', kind: 'money' },
+  { key: 'someInvestmentNotAtRisk', label: '36b Some investment is not at risk', kind: 'check' },
+  { key: 'lossAllowedOnForm6198', label: '36b Loss allowed by Form 6198 (empty: none)', kind: 'money' },
+  { key: 'salesOfPurchasedItems', label: '1a Sales of livestock and other items you bought for resale', kind: 'money' },
+  { key: 'costOfPurchasedItemsSold', label: '1b Cost of those items', kind: 'money' },
+  { key: 'salesOfRaisedProducts', label: '2 Sales of livestock, produce, grain and other products you raised', kind: 'money', title: 'Not breeding, dairy, draft or sporting livestock: those sales go on Form 4797.' },
+  { key: 'cooperativeDistributions', label: '3a Cooperative distributions (Form 1099-PATR)', kind: 'money' },
+  { key: 'cooperativeDistributionsNotTaxable', label: '3b Part of 3a not taxable (personal or depreciable purchases)', kind: 'money' },
+  { key: 'agriculturalProgramPayments', label: '4a Agricultural program payments', kind: 'money' },
+  { key: 'agriculturalProgramPaymentsNotTaxable', label: '4b Part of 4a not taxable', kind: 'money' },
+  { key: 'cccLoansReportedAsIncome', label: '5a CCC loans reported as income by election', kind: 'money' },
+  { key: 'cccLoansForfeited', label: '5b CCC loans forfeited', kind: 'money' },
+  { key: 'cccLoanElectionMade', label: '5 The forfeited loans were reported as income when received', kind: 'check' },
+  { key: 'cccForfeitedTaxableAmount', label: '5c Taxable amount on the forfeiture, when they were', kind: 'money' },
+  { key: 'cropInsuranceReceived', label: '6a Crop insurance and crop disaster payments received', kind: 'money' },
+  { key: 'cropInsuranceDeferredToNextYear', label: '6c Part of 6a you elect to report next year', kind: 'money' },
+  { key: 'cropInsuranceDeferredFromLastYear', label: '6d Amount put off from last year', kind: 'money' },
+  { key: 'customHireIncome', label: '7 Custom hire (machine work) income', kind: 'money' },
+  { key: 'otherFarmIncome', label: '8 Other farm income, fuel tax credits and refunds', kind: 'signed' },
+  { key: 'farmMiles', label: '10 Farm miles by the standard rate (2026: Jan-Jun)', kind: 'number' },
+  { key: 'farmMilesJulyToDecember', label: '10 Farm miles Jul-Dec (2026)', kind: 'number' },
+  { key: 'parkingAndTolls', label: '10 Parking and tolls', kind: 'money' },
+  ...([
+    ['carTruckActual', '10 Car and truck (actual)'], ['chemicals', '11 Chemicals'], ['conservation', '12 Conservation expenses'], ['customHire', '13 Custom hire paid'],
+    ['depreciation', '14 Depreciation / sec. 179 (used until assets are entered)'], ['employeeBenefits', '15 Employee benefit programs'], ['feed', '16 Feed'],
+    ['fertilizersLime', '17 Fertilizers and lime'], ['freightTrucking', '18 Freight and trucking'], ['fuel', '19 Gasoline, fuel, and oil'], ['insurance', '20 Insurance (not health)'],
+    ['mortgageInterest', '21a Mortgage interest'], ['vehicleLoanInterest', 'Vehicle loan interest (2026 line 21b)'], ['otherInterest', 'Other interest'],
+    ['laborHired', '22 Labor hired'], ['pensionPlans', '23 Pension and profit-sharing'], ['rentVehiclesMachinery', '24a Rent: vehicles, machinery, equipment'],
+    ['rentOther', '24b Rent: land, animals, other'], ['repairs', '25 Repairs and maintenance'], ['seedsPlants', '26 Seeds and plants'], ['storage', '27 Storage and warehousing'],
+    ['supplies', '28 Supplies'], ['taxes', '29 Taxes'], ['utilities', '30 Utilities'], ['veterinary', '31 Veterinary, breeding, medicine'], ['otherExpenses', '32 Other expenses'],
+  ] as const).map(([key, label]) => ({ key: `expenses.${key}`, label, kind: 'money' as const })),
+  { key: 'conservationExpenseCarryover', label: '12 Conservation expenses carried over from earlier years', kind: 'money' },
+  { key: 'breedingLivestockGainsForConservationLimit', label: '12 Gains on breeding, dairy or draft livestock (count for the 25% limit)', kind: 'money' },
+  { key: 'prepaidFarmSupplies', label: 'Part of feed, seed, fertilizer and supplies bought for a later year', kind: 'money' },
+  { key: 'prepaidFarmSuppliesLimitExceptionApplies', label: 'An exception to the 50% limit on prepaid supplies applies', kind: 'check' },
+  { key: 'capitalizedPreproductiveExpenses', label: '32f Preproductive expenses capitalized (section 263A)', kind: 'money' },
+  { key: 'qbiW2Wages', label: 'W-2 wages the farm paid (Form 8995-A line 4)', kind: 'money' },
+  { key: 'qbiUbia', label: 'Unadjusted basis of qualified property (Form 8995-A line 7)', kind: 'money' },
 ];
 
 export const FORM_4562_FACT_FIELDS: DocListField[] = [
@@ -986,7 +1101,8 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
   { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
   { key: 'conservationReservePaymentsWithSocialSecurity', label: 'Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement or disability benefits', kind: 'money' },
   { key: 'useFarmOptionalMethod', label: 'Use the farm optional method (Part II)', kind: 'check' },
-  { key: 'grossFarmIncome', label: 'Gross farm income (Schedule F line 9; K-1 box 14 code B)', kind: 'money' },
+  { key: 'grossFarmIncome', label: 'Gross farm income (Schedule F line 9), used until the farm is entered by line', kind: 'money' },
+  { key: 'partnershipGrossFarmIncome', label: 'Gross farm partnership income (K-1 box 14 code B)', kind: 'money' },
   { key: 'useNonfarmOptionalMethod', label: 'Use the nonfarm optional method (Part II)', kind: 'check' },
   { key: 'regularlySelfEmployedInPriorYears', label: 'Net self-employment earnings were $400 or more in 2 of the 3 prior years', kind: 'check' },
   { key: 'nonfarmOptionalMethodYearsUsedBefore', label: 'Years the nonfarm optional method was used before', kind: 'number' },

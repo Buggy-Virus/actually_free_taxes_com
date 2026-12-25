@@ -2849,6 +2849,76 @@
         "stateReturnsCalc.PA.totalTax": 1121,
         "stateReturnsCalc.MS.creditForOtherStates": 0
       }
+    },
+    {
+      "id": "MS.2025.form_4797_sales_of_business_property",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Shop profit 40,000; press (5,000 gain, all depreciation recapture) and a lot (2,000 loss) of the shop, rental land (8,000 gain). Federal: Schedule D line 11 6,000 and Schedule 1 line 4 5,000. Mississippi booklet (2025), line 40 follows the federal capital gain: 6,000. No line is named for Form 4797 ordinary gain; line 48 (Schedule N, \"other types of income\") = 5,000.",
+      "covers": [
+        "MS.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm St"
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2018-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 5000,
+              "costOrOtherBasis": 30000,
+              "depreciation": 30000
+            },
+            {
+              "id": 2,
+              "description": "Lot",
+              "usedIn": "business:1",
+              "propertyType": "land",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 10000,
+              "costOrOtherBasis": 12000
+            },
+            {
+              "id": 3,
+              "description": "Rental land",
+              "usedIn": "rental:1",
+              "propertyType": "land",
+              "dateAcquired": "2015-01-04",
+              "dateSold": "2025-06-02",
+              "grossSalesPrice": 30000,
+              "costOrOtherBasis": 22000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.40": 6000,
+        "stateReturnsCalc.MS.lines.48": 5000
+      }
     }
   ]
 }

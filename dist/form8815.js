@@ -1,0 +1,57 @@
+const r2 = (n) => Math.round(n * 100) / 100;
+const positive = (v) => Math.max(0, Number(v) || 0);
+/** Line 10, where the phase-out begins; it ends $15,000 later ($30,000 on a joint return). */
+export const FORM_8815_PHASEOUT_START = {
+    2024: { joint: 145200, other: 96800 },
+    2025: { joint: 149250, other: 99500 },
+    2026: { joint: 152650, other: 101800 },
+};
+export function hasSavingsBondFacts(facts) {
+    return !!facts && (positive(facts.qualifiedExpenses) > 0 || positive(facts.bondProceeds) > 0);
+}
+export function computeForm8815(input) {
+    const { year, facts } = input;
+    const notes = [];
+    const L = {};
+    const stop = (note) => { L['14'] = 0; notes.push(`Form 8815: ${note}`); return { lines: L, exclusion: 0, notes }; };
+    if (input.filingStatus === 'married_separate')
+        return stop('the savings bond interest exclusion is not allowed when married filing separately.');
+    if (facts.bondsQualify === 'no')
+        return stop('no exclusion, because the bonds were not issued after 1989 in your or your spouse\'s name after the owner turned 24.');
+    L['2'] = positive(facts.qualifiedExpenses);
+    L['3'] = positive(facts.nontaxableBenefits);
+    L['4'] = r2(L['2'] - L['3']);
+    if (L['4'] <= 0)
+        return stop('no exclusion, because tax-free educational benefits cover the expenses.');
+    L['5'] = positive(facts.bondProceeds);
+    if (L['5'] <= 0)
+        return stop('enter the proceeds of the bonds you cashed (line 5).');
+    if (positive(facts.bondInterest) > 0) {
+        L['6'] = positive(facts.bondInterest);
+    }
+    else { // Line 6 Worksheet
+        const paidForBonds = r2(positive(facts.paperEEFaceValue) * 0.5 + positive(facts.electronicEEAndIFaceValue));
+        if (paidForBonds <= 0)
+            return stop('enter the interest on the bonds, or their face value (line 6).');
+        L['6'] = r2(Math.max(0, L['5'] - paidForBonds - positive(facts.interestReportedInEarlierYears)));
+    }
+    if (L['6'] > L['5'])
+        return stop('the interest (line 6) is more than the proceeds (line 5); check both.');
+    L['7'] = L['4'] >= L['5'] ? 1 : Math.round((L['4'] / L['5']) * 1000000) / 1000000;
+    L['8'] = r2(L['6'] * L['7']);
+    L['9'] = r2(input.modifiedAgi);
+    const joint = input.filingStatus === 'married_joint';
+    const range = joint ? 30000 : 15000;
+    L['10'] = FORM_8815_PHASEOUT_START[year][joint ? 'joint' : 'other'];
+    if (L['9'] >= L['10'] + range)
+        return stop(`no exclusion, because modified AGI of ${L['9'].toFixed(2)} is ${L['10'] + range} or more.`);
+    L['11'] = r2(Math.max(0, L['9'] - L['10']));
+    L['12'] = Math.round((L['11'] / range) * 1000000) / 1000000;
+    L['13'] = r2(L['8'] * L['12']);
+    L['14'] = r2(L['8'] - L['13']);
+    if (L['6'] > input.taxableInterestBeforeExclusion) {
+        notes.push('Form 8815: the bond interest is more than the taxable interest on this return. Enter the Form 1099-INT for the bonds too (box 3); the exclusion is limited to the interest reported.');
+    }
+    notes.push('Form 8815: do not count expenses used for an education credit or a tax-free Coverdell ESA or 529 plan distribution, and reduce educator expenses by the excluded interest.');
+    return { lines: L, exclusion: Math.min(L['14'], r2(Math.max(0, input.taxableInterestBeforeExclusion))), notes };
+}

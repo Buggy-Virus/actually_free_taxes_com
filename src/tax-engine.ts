@@ -91,8 +91,12 @@ import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { computeRentalProperty, RentalPropertyResult } from './schedule-e-rental-properties.js';
-import { computeForm8582, Form8582Result, PassiveActivity } from './form8582.js';
+import { computeForm8582, form8582PartIXUnallowedLosses, Form8582Result, PassiveActivity } from './form8582.js';
 import { computeForm4562, Form4562Result } from './form4562.js';
+import { Form8815Result, computeForm8815, hasSavingsBondFacts } from './form8815.js';
+import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
+import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
+import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
@@ -1054,6 +1058,12 @@ interface ComputeOptions {
   filerAgi?: number;
   /** Social security repayment over $3,000: figure the return with the IRC 1341 credit instead of the deduction. */
   claimOfRightCredit?: boolean;
+  /** Losses Form 8582 allows for each passive farm (Schedule F id), from the first figuring of the return. */
+  passiveFarmLossAllowed?: Record<number, number>;
+  /** Form 4797 losses of passive activities Form 8582 Part IX does not allow, by activity, from the first figuring. */
+  passiveForm4797LossNotAllowed?: Record<string, { partI: number; partII: number }>;
+  /** Form 8815 (savings bond interest exclusion), from the first figuring of the return, which has no exclusion. */
+  form8815?: Form8815Result;
   /** Form 8839 line 25 (modified AGI for the benefits exclusion) from the first figuring of the return. */
   adoptionBenefitsMagi?: number;
 }
@@ -1066,15 +1076,57 @@ interface ComputeOptions {
  * qualifying persons), so such a return is figured once to get the AGI and again with it. The second AGI is the one
  * reported; a case where the tiebreaker outcome changes that AGI again is not iterated further.
  */
+const r2Cents = (n: number) => Math.round(n * 100) / 100;
+
+/** The same input with the interest excluded on Form 8815 taken out of Form 1099-INT box 3, first form first. */
+function withoutExcludedSavingsBondInterest(state: TaxAppState, exclusion: number): TaxAppState {
+  if (!(exclusion > 0)) return state;
+  let left = exclusion;
+  const sources = (state.otherIncome?.sources || []).map(s => {
+    if (s.type !== '1099-INT') return s;
+    const taken = Math.min(left, Math.max(0, Number(s.treasuryInterest) || 0));
+    left = r2Cents(left - taken);
+    return taken > 0 ? { ...s, treasuryInterest: r2Cents((Number(s.treasuryInterest) || 0) - taken) } : s;
+  });
+  return { ...state, otherIncome: { ...state.otherIncome, sources } };
+}
+
 export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let opts: ComputeOptions = {};
   let result = computeReturn(state, opts);
+  // Schedule F line 34 of a farm without material participation is its income less the loss Form 8582 allows, and Form
+  // 8582 needs the rest of the return. The first figuring allows no loss (Form 8582 line 6 leaves passive amounts and the
+  // self-employment tax deduction out, so the allowed loss does not depend on it); the second uses the allowed loss.
+  // Form 4797 losses of a passive activity work the same way: the first figuring has them in full.
+  const passiveFarms = (result.scheduleF || []).filter(f => f.isPassive);
+  const partIX = result.form8582PartIX || {};
+  const passiveForm4797LossNotAllowed: Record<string, { partI: number; partII: number }> = {};
+  Object.keys(partIX).forEach(key => { if (partIX[key].form4797PartI > 0 || partIX[key].form4797PartII > 0) passiveForm4797LossNotAllowed[key] = { partI: partIX[key].form4797PartI, partII: partIX[key].form4797PartII }; });
+  const farmHasPassiveLoss = passiveFarms.some(f => f.passiveNetLoss > 0 || f.priorYearUnallowedPassiveLoss > 0);
+  if (result.form8582 && (farmHasPassiveLoss || Object.keys(passiveForm4797LossNotAllowed).length)) {
+    const passiveFarmLossAllowed: Record<number, number> = {};
+    passiveFarms.forEach(f => { passiveFarmLossAllowed[f.id] = r2Cents(f.passiveNetLoss + f.priorYearUnallowedPassiveLoss - (partIX[`farm:${f.id}`]?.schedule || 0)); });
+    opts = { passiveFarmLossAllowed, passiveForm4797LossNotAllowed };
+    result = computeReturn(state, opts);
+  }
+  // Form 8815 line 9 is the AGI without the exclusion and the student loan interest deduction, plus the other exclusions.
+  // It comes before Form 8839, because it adds back the adoption benefits that form excludes.
+  const savingsBondFacts = state.otherIncome?.savingsBondFacts;
+  if (hasSavingsBondFacts(savingsBondFacts)) {
+    const form8815 = computeForm8815({
+      year: state.year as TaxYear, filingStatus: state.filingStatus, facts: savingsBondFacts!,
+      modifiedAgi: r2Cents((result.additionalDeductionsCalc.partI?.['3'] ?? result.agiCalc.result) + (result.schedule1AdjustmentLines?.['21'] || 0) + (result.form8839?.partIII['30'] || 0)),
+      taxableInterestBeforeExclusion: result.scheduleB?.line2 || 0,
+    });
+    opts = { ...opts, form8815 };
+    result = computeReturn(state, opts);
+  }
   // Form 8839 Part III: line 1f depends on the line 25 modified AGI, which is AGI figured with every benefit included.
   // The first figuring excludes the benefits in full; when its line 25 amount is over the phase-out start, the return
   // is figured again with that amount (it does not change between the two: what moves to line 1f leaves line 30).
   const f8839 = result.form8839;
   if (f8839 && f8839.partIII['23'] > 0 && f8839.partIII['25'] > FORM_8839_PHASEOUT_START[state.year as TaxYear]) {
-    opts = { adoptionBenefitsMagi: f8839.partIII['25'] };
+    opts = { ...opts, adoptionBenefitsMagi: f8839.partIII['25'] };
     result = computeReturn(state, opts);
   }
   if (result.dependentsCalc.usesFilerAgi) {
@@ -1210,8 +1262,22 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const capitalGainDistributions = Math.round((divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) + (form8814?.capitalGainDistributions || 0)) * 100) / 100;
   // Form 8949 and Schedule D (src/income-docs.ts): each 1099-B / 1099-DA sale in its box, the carryovers on lines 6 and
   // 14, the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets for lines 18 and 19.
+  // Form 4797 (src/form4797.ts, WP-F8): the net section 1231 gain on Schedule D line 11, the rest on Schedule 1 line 4.
+  // Form 4684 (src/form4684.ts): Section A gains to Schedule D lines 4 and 11, Section B to Form 4797.
+  const casualtyProperties = state.otherIncome?.casualtyProperties || [];
+  const form4684 = casualtyProperties.length ? computeForm4684(year as TaxYear, casualtyProperties) : undefined;
+  const form4797Sales = state.otherIncome?.form4797Sales || [];
+  const form4797: Form4797Result | undefined = form4797Sales.length || form4684?.toForm4797 || hasForm4797Facts(state.otherIncome?.form4797Facts) ? computeForm4797({
+    casualties: form4684?.toForm4797,
+    year: year as TaxYear, sales: form4797Sales, facts: state.otherIncome?.form4797Facts, assets: state.otherIncome?.depreciableAssets || [],
+    passiveLossNotAllowed: opts.passiveForm4797LossNotAllowed,
+  }) : undefined;
   const scheduleD = computeScheduleD({
     year,
+    form4797LongTermGain: form4797?.longTermCapitalGain,
+    casualtyShortTermGain: form4684?.shortTermGain,
+    casualtyLongTermGain: form4684?.longTermGain,
+    unrecaptured1250WorksheetLines1To9: form4797?.unrecaptured1250Worksheet,
     sales: state.otherIncome?.capitalSales || [],
     legacy: state.otherIncome?.capitalGains,
     capitalGainDistributions,
@@ -1283,7 +1349,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   };
   const unreportedTips = r2(unreportedTipsBy.taxpayer + unreportedTipsBy.spouse);
   const extraSources = state.otherIncome?.sources || [];
-  let nonSsaExtraSourcesTotal = 0;
+  let nonSsaExtraSourcesTotal = form4797 ? form4797.scheduleOneLine4 : 0;
   let qualifiedDividendsTotal = 0;
   let net1099InterestTotal = 0;
   let taxExemptInterestTotal = 0;
@@ -1358,8 +1424,18 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // depending on the nature of the transactions" (a personal item sold at a gain: Form 8949). Both parts are left out of
   // Schedule C; the rest of box 1a is business income as before.
   let form1099KNotIncomeTotal = 0;
+  // Schedule F by line (src/schedule-f.ts, WP-F8): when a farm row holds anything, the typed 'Schedule F' amounts are not
+  // used. The farms are figured below, after Form 4562.
+  const farmRows = (state.otherIncome?.scheduleFFarms || []).filter(hasScheduleFFacts);
+  const typedFarmTotal = r2(extraSources.filter(s => s.type === 'Schedule F').reduce((t, s) => t + (Number(s.amount) || 0), 0));
+  if (typedFarmTotal !== 0) {
+    scheduleOneNotes.push(farmRows.length
+      ? `Schedule F: the ${formatCurrency(typedFarmTotal)} typed as one amount is ignored, because the farm is entered by line.`
+      : 'Schedule F: farm profit is the amount typed (less any business expenses not linked to a business, and not below zero); enter the farm by line to have Schedule F figured, a loss included.');
+  }
   extraSources.forEach(s => {
     let amt = Number(s.amount) || 0;
+    if (s.type === 'Schedule F' && farmRows.length) amt = 0;
     if (s.type === '1099-K') {
       const part = form1099KBusinessPart(s);
       form1099KNotIncomeTotal = r2(form1099KNotIncomeTotal + part.notIncome);
@@ -1615,17 +1691,23 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const depreciableAssets = state.otherIncome?.depreciableAssets || [];
   let form4562: Form4562Result | undefined;
   const businessHasAssets = (id: number) => depreciableAssets.some(a => a.usedIn === `business:${id}`);
+  const farmHasAssets = (id: number) => depreciableAssets.some(a => a.usedIn === `farm:${id}`);
+  const farmOwner = (farm: { owner?: PersonRole }): PersonRole => ownerOf(farm);
   if (depreciableAssets.length) {
     const form4562Input = {
       year, assets: depreciableAssets, section179Carryover: Number(state.otherIncome?.form4562Facts?.section179Carryover) || 0,
       marriedFilingSeparately: effectiveStatus === 'married_separate',
+      datesSold: Object.fromEntries(form4797Sales.filter(s => s.depreciableAssetId && s.dateSold).map(s => [String(s.depreciableAssetId), s.dateSold as string])),
     };
     const preliminary = computeForm4562(form4562Input);
     const otherDepreciation = (id: number) => r2(preliminary.assets.filter(a => a.usedIn === `business:${id}`).reduce((t, a) => t + a.specialAllowance + a.macrsDepreciation, 0));
     const businessIncome = r2(totalW2Wages + businesses.reduce((t, b) => {
       const owner: PersonRole = isJointReturn && b.owner === 'spouse' ? 'spouse' : 'taxpayer';
       return t + computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, 0, businessHasAssets(Number(b.id)) ? otherDepreciation(Number(b.id)) : undefined).netProfit;
-    }, 0));
+    }, 0) + computeScheduleFs(farmRows.filter(f => !f.didNotMateriallyParticipate), {
+      year, ownerOf: farmOwner,
+      depreciationFromForm4562: id => (farmHasAssets(id) ? r2(preliminary.assets.filter(a => a.usedIn === `farm:${id}`).reduce((t, a) => t + a.specialAllowance + a.macrsDepreciation, 0)) : undefined),
+    }).reduce((t, f) => t + f.netProfit, 0));
     form4562 = computeForm4562({ ...form4562Input, businessIncome });
     scheduleOneNotes.push(...form4562.notes);
   }
@@ -1649,6 +1731,24 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     }
     return c;
   });
+  // Schedule F: line 34 to Schedule 1 line 6 and the owner's Schedule SE line 1a, line 9 to its Part II farm optional method.
+  const scheduleF: ScheduleFResult[] = computeScheduleFs(farmRows, {
+    year, ownerOf: farmOwner, passiveLossAllowed: opts.passiveFarmLossAllowed,
+    depreciationFromForm4562: id => (form4562 && farmHasAssets(id) ? (form4562.byActivity[`farm:${id}`] || 0) : undefined),
+  });
+  const grossFarmIncomeBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  scheduleF.forEach(f => {
+    netScheduleCProfit += f.netProfit;
+    scheduleFProfit += f.netProfit;
+    seFarmProfitBy[f.owner] += f.netProfit;
+    seProfitBy[f.owner] += f.netProfit;
+    nonSsaExtraSourcesTotal += f.netProfit;
+    grossFarmIncomeBy[f.owner] = r2(grossFarmIncomeBy[f.owner] + Math.max(0, f.lines['9']));
+    businessFormGrossForForm1116 += Math.max(0, f.lines['9']);
+    scheduleOneNotes.push(...f.notes);
+  });
+  // Tips on a 'Schedule F' form (Schedule 1-A line 5) are limited to the profit of its owner's farms.
+  if (farmRows.length) extraSources.filter(s => s.type === 'Schedule F').forEach(s => { scheduleFNetBySource.set(s.id, r2(seFarmProfitBy[ownerOf(s)])); });
 
   // Form 1099-B / 1099-DA box 4 (backup withholding) on sales entered row by row: Form 1040 line 25b.
   (state.otherIncome?.capitalSales || []).forEach(sale => { extra1099WithheldTotal += Math.max(0, Number(sale.federalTaxWithheld) || 0); });
@@ -1728,7 +1828,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const scheduleSEBy: Partial<Record<PersonRole, ScheduleSEPersonResult>> = {};
   (['taxpayer', 'spouse'] as PersonRole[]).forEach(who => {
     if (who === 'spouse' && !isJointReturn) return;
-    const facts = (who === 'spouse' ? state.spouse : state.taxpayer)?.selfEmploymentTaxFacts || {};
+    const typedFacts = (who === 'spouse' ? state.spouse : state.taxpayer)?.selfEmploymentTaxFacts || {};
+    // Part II gross farm income: Schedule F line 9 of the person's farms plus the partnerships' part (K-1 box 14 code B); with
+    // no farm entered, the typed amount.
+    const ownsFarm = scheduleF.some(f => f.owner === who);
+    const facts = { ...typedFacts, grossFarmIncome: r2((ownsFarm ? grossFarmIncomeBy[who] : Math.max(0, Number(typedFacts.grossFarmIncome) || 0)) + Math.max(0, Number(typedFacts.partnershipGrossFarmIncome) || 0)) };
+    if (ownsFarm && typedFacts.useFarmOptionalMethod && (Number(typedFacts.grossFarmIncome) || 0) > 0) {
+      scheduleOneNotes.push(`Schedule SE Part II: the gross farm income typed (${formatCurrency(Number(typedFacts.grossFarmIncome))}) is ignored; Schedule F line 9 is ${formatCurrency(grossFarmIncomeBy[who])}.`);
+    }
     const hasFacts = (Number(facts.churchEmployeeIncome) || 0) > 0 || (Number(facts.ministerialEarnings) || 0) > 0 || !!facts.useFarmOptionalMethod || !!facts.useNonfarmOptionalMethod;
     if (r2(seProfitBy[who]) === 0 && !hasFacts) return;
     const se = computeScheduleSEPerson({
@@ -1949,7 +2056,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // the typed amounts above are figured as before.
   const rentalPropertyRows = state.otherIncome?.rentalProperties || [];
   const k1PassiveSources = extraSources.filter(s => s.type === 'Schedule K-1' && s.k1Passive);
-  const useForm8582 = rentalPropertyRows.length > 0
+  const passiveFarmsForForm8582 = scheduleF.filter(f => f.isPassive);
+  const form4797Activity = (key: string) => form4797?.activities[key];
+  // With the casualties of Form 4684 Section B, which are not passive items.
+  const form4797OrdinaryAndCapital = (key: string) => {
+    const sale = form4797?.activities[key];
+    const casualty = form4797?.casualtyActivities[key];
+    return { ordinary: r2((sale?.ordinary || 0) + (casualty?.ordinary || 0)), capital: r2((sale?.capital || 0) + (casualty?.capital || 0)) };
+  };
+  const hasForm4797Loss = (key: string) => { const a = form4797Activity(key); return !!a && (a.partIBeforeLimit < 0 || a.partIIBeforeLimit < 0); };
+  const useForm8582 = rentalPropertyRows.length > 0 || passiveFarmsForForm8582.some(f => f.passiveNetLoss > 0 || f.priorYearUnallowedPassiveLoss > 0 || hasForm4797Loss(`farm:${f.id}`))
     || k1PassiveSources.some(s => (Number(s.amount) || 0) < 0 || (Number(s.k1PriorYearUnallowedLoss) || 0) > 0);
 
   const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
@@ -2016,14 +2132,20 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const form8606Preliminary = iraRoles.map((who, i) => form8606For(who, i, 0));
   applyForm8606RowTaxable(form8606Preliminary, f => f.modifiedAgiRowTaxable);
 
+  // Schedule B line 3 (Form 8815): out of taxable interest, and added back below in the modified AGIs that name it.
+  const savingsBondExclusion = opts.form8815?.exclusion || 0;
+  nonSsaExtraSourcesTotal = r2(nonSsaExtraSourcesTotal - savingsBondExclusion);
+  net1099InterestTotal = r2(net1099InterestTotal - savingsBondExclusion);
+
   // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
   // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
   // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
-  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction));
+  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction) + savingsBondExclusion);
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
   let rentalPropertyResults: RentalPropertyResult[] | undefined;
   let form8582: Form8582Result | undefined;
+  let form8582PartIX: TaxCalculationSummary['form8582PartIX'];
   const rentalNotes: string[] = [];
 
   if (useForm8582) {
@@ -2049,7 +2171,22 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     // (Instructions for Form 8582, line 6). A real estate professional's rental loss is left out; other nonpassive
     // rental amounts and an overall loss on the disposition of an entire interest are in.
     let rentalAmountsInModifiedAgi = 0;
+    // Form 4797 gains and losses of the activities on Form 8582 (their net on each part, with the schedule's net): they
+    // are in columns (a) and (b), and out of the line 6 modified AGI.
+    const activityAmounts = (key: string, scheduleNet: number) => {
+      const a = form4797Activity(key);
+      const nets = [scheduleNet, a?.partIBeforeLimit || 0, a?.partIIBeforeLimit || 0];
+      if (a) passiveForm4797Activities.push(a);
+      return { netIncome: r2(nets.reduce((t, n) => t + Math.max(0, n), 0)), netLoss: r2(nets.reduce((t, n) => t + Math.max(0, -n), 0)) };
+    };
+    const passiveForm4797Activities: { ordinary: number; capital: number }[] = [];
     rentalPropertyResults.forEach(p => {
+      const saleOnForm4797 = form4797Activity(`rental:${p.id}`);
+      if (saleOnForm4797) {
+        const figured = r2(saleOnForm4797.partIBeforeLimit + saleOnForm4797.partIIBeforeLimit);
+        if (p.disposedOfEntireInterest && p.dispositionGain !== 0 && p.dispositionGain !== figured) rentalNotes.push(`${p.label}: the gain on the sale typed (${p.dispositionGain.toFixed(2)}) is ignored; Form 4797 figures ${figured.toFixed(2)}.`);
+        p.dispositionGain = figured;
+      }
       rentalNotes.push(...p.notes);
       const net = p.lines['21'] || 0;
       if (p.treatment === 'not_reported') return;
@@ -2081,10 +2218,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
           rentalNotes.push(`${p.label}: entire interest disposed of with an overall loss of ${(-overall).toFixed(2)}, so its current and earlier losses are allowed in full (Instructions for Form 8582, Disposition of an Entire Interest).`);
           return;
         }
-        activities.push({ key: `rental-${p.id}`, name: p.label, part, netIncome: r2(Math.max(0, net) + Math.max(0, p.dispositionGain)), netLoss: r2(Math.max(0, -net) + Math.max(0, -p.dispositionGain)), priorYearUnallowedLoss: p.priorYearUnallowedLoss });
+        const amounts = saleOnForm4797 ? activityAmounts(`rental:${p.id}`, net)
+          : { netIncome: r2(Math.max(0, net) + Math.max(0, p.dispositionGain)), netLoss: r2(Math.max(0, -net) + Math.max(0, -p.dispositionGain)) };
+        activities.push({ key: `rental-${p.id}`, name: p.label, part, ...amounts, priorYearUnallowedLoss: p.priorYearUnallowedLoss });
         return;
       }
-      activities.push({ key: `rental-${p.id}`, name: p.label, part, netIncome: Math.max(0, net), netLoss: Math.max(0, -net), priorYearUnallowedLoss: p.priorYearUnallowedLoss });
+      activities.push({ key: `rental-${p.id}`, name: p.label, part, ...activityAmounts(`rental:${p.id}`, net), priorYearUnallowedLoss: p.priorYearUnallowedLoss });
     });
     let k1PassiveOriginalTotal = 0;
     k1PassiveSources.forEach(s => {
@@ -2095,13 +2234,32 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
         netIncome: Math.max(0, k1Amount), netLoss: Math.max(0, -k1Amount), priorYearUnallowedLoss: Math.max(0, Number(s.k1PriorYearUnallowedLoss) || 0),
       });
     });
+    // Farms without material participation (Schedule F line E "No"): Part V. Line 34 already has the allowed loss.
+    passiveFarmsForForm8582.forEach(f => activities.push({
+      key: `farm-${f.id}`, name: `Schedule F: ${f.name}`, part: 'V', ...activityAmounts(`farm:${f.id}`, r2(f.passiveNetIncome - f.passiveNetLoss)), priorYearUnallowedLoss: f.priorYearUnallowedPassiveLoss,
+    }));
+    const passiveForm4797Ordinary = r2(passiveForm4797Activities.reduce((t, a) => t + a.ordinary, 0));
+    const passiveForm4797Capital = r2(passiveForm4797Activities.reduce((t, a) => t + a.capital, 0));
+    const capitalNetWithoutPassive = r2(netGainLoss - passiveForm4797Capital);
+    const passiveForm4797InIncome = r2(passiveForm4797Ordinary + allowableCapitalNet - Math.max(maxLoss, capitalNetWithoutPassive));
+    const passiveFarmNetInIncome = passiveFarmsForForm8582.reduce((t, f) => t + f.netProfit, 0);
     const adoptionBenefitsExcludedForForm8582 = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
-    const modifiedAgiForForm8582 = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal - k1PassiveOriginalTotal + allowableCapitalNet
+    const modifiedAgiForForm8582 = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal - k1PassiveOriginalTotal - passiveFarmNetInIncome - passiveForm4797InIncome + allowableCapitalNet
       + alimonyReceived + unreportedTips - foreignEarnedExclusion - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction)
-      + adoptionBenefitsExcludedForForm8582 + rentalAmountsInModifiedAgi);
+      + adoptionBenefitsExcludedForForm8582 + savingsBondExclusion + rentalAmountsInModifiedAgi);
     if (activities.length) {
       form8582 = computeForm8582({ activities, modifiedAgi: modifiedAgiForForm8582, marriedFilingSeparately: effectiveStatus === 'married_separate', livedApartFromSpouseAllYear: !!state.household?.livedApartFromSpouseAllYear });
       rentalNotes.push(...form8582.notes);
+      // Part IX: an activity with losses on its schedule and on Form 4797 shares its unallowed loss among them.
+      form8582PartIX = {};
+      const sharePartIX = (key: string, resultKey: string, scheduleNet: number, priorYearUnallowed: number) => {
+        const a = form4797Activity(key);
+        const unallowed = form8582!.activities.find(x => x.key === resultKey)?.unallowedLoss || 0;
+        const [schedule, form4797PartI, form4797PartII] = form8582PartIXUnallowedLosses(unallowed, [priorYearUnallowed - scheduleNet, -(a?.partIBeforeLimit || 0), -(a?.partIIBeforeLimit || 0)]);
+        form8582PartIX![key] = { schedule, form4797PartI, form4797PartII };
+      };
+      rentalPropertyResults.forEach(p => { if (form4797Activity(`rental:${p.id}`)) sharePartIX(`rental:${p.id}`, `rental-${p.id}`, p.lines['21'] || 0, p.priorYearUnallowedLoss); });
+      passiveFarmsForForm8582.forEach(f => sharePartIX(`farm:${f.id}`, `farm-${f.id}`, r2(f.passiveNetIncome - f.passiveNetLoss), f.priorYearUnallowedPassiveLoss));
       // Schedule E line 22 of each property on Form 8582: the allowed loss, earlier years' included.
       rentalPropertyResults.forEach(p => {
         const a = form8582!.activities.find(x => x.key === `rental-${p.id}`);
@@ -2111,7 +2269,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
           p.lines['22'] = r2(Math.min(0, p.lines['21'] || 0) - Math.min(p.priorYearUnallowedLoss, a.allowedLoss));
         } else {
           const scheduleELosses = r2(Math.max(0, -(p.lines['21'] || 0)) + p.priorYearUnallowedLoss);
-          p.lines['22'] = -Math.min(scheduleELosses, a.allowedLoss);
+          const shared = form8582PartIX![`rental:${p.id}`];
+          p.lines['22'] = shared ? -r2(Math.max(0, scheduleELosses - shared.schedule)) : -Math.min(scheduleELosses, a.allowedLoss);
         }
         disallowedPassiveLoss = r2(disallowedPassiveLoss + a.unallowedLoss);
       });
@@ -2155,7 +2314,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ? 'joint'
     : (effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');
   const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
-  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: foreignEarnedExclusion, base: ssBase };
+  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: r2(foreignEarnedExclusion + savingsBondExclusion), base: ssBase };
 
   // Schedule 1 line 24c: "first figure your adjusted gross income, including the amount of your medals and prize money.
   // If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are
@@ -2181,7 +2340,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const ssForIraMagi = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIra, lumpSums: [] }).taxable : 0;
   // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
   const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
-  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded) * 100) / 100;
+  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded + savingsBondExclusion) * 100) / 100;
   const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
   const iraDeduction = iraCalc.deduction;
   // Form 8606, second pass: line 1 is the worksheet's nondeductible amount. A person files it with a Form 8606 panel
@@ -2244,7 +2403,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     '1': recoveries.scheduleLine1, // 1099-G box 2 refunds after the worksheet; the 1099-G amount is box 1 (line 7)
     '2a': alimonyReceived,
     '3': r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal + statutoryScheduleCAdjustment),
-    '4': 0,
+    '4': form4797 ? form4797.scheduleOneLine4 : 0,
     '5': r2(allowableRentalNet + k1IncomeTotal),
     '6': r2(scheduleFProfit),
     '7': r2(unemployment1099G),
@@ -2286,7 +2445,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   incomeLines['9'] = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b'] + incomeLines['7'] + incomeLines['8']);
 
   // Schedule B Parts I and II (line 4 = Form 1040 line 2b, line 6 = line 3b).
-  const scheduleB = buildScheduleB(extraSources, interestIncome, dividendFromForm);
+  const scheduleB = buildScheduleB(extraSources, interestIncome, dividendFromForm, savingsBondExclusion);
 
   // 2. Total Gross Income
   const grossIncome = Math.round(Math.max(0, wageIncome + otherIncomeTotal) * 100) / 100;
@@ -2303,7 +2462,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     pluggedFormulaParts.push(formatCurrency(interestIncome));
   }
   let remSchedCForDisplay = scheduleCExpenses;
+  if (form4797 && form4797.scheduleOneLine4 !== 0) pluggedFormulaParts.push(formatCurrency(form4797.scheduleOneLine4));
+  scheduleF.forEach(f => { if (f.netProfit !== 0) pluggedFormulaParts.push(formatCurrency(f.netProfit)); });
   extraSources.forEach(s => {
+    if (s.type === 'Schedule F' && scheduleF.length) return;
     if ((Number(s.amount) || 0) !== 0) {
       let amt = Number(s.amount) || 0;
       if (s.type === '1099-NEC' && remSchedCForDisplay > 0) {
@@ -2426,7 +2588,20 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // the standard deduction (Schedule A line 16 instructions, Increased Standard Deduction Reporting); when itemizing it
   // goes on Schedule A line 16 instead. Not available when the standard deduction is zero (spouse itemizes on a
   // separate return, dual-status alien).
-  const netQualifiedDisasterLoss = r2(Math.max(0, Number(state.itemizedDeductions?.netQualifiedDisasterLoss) || 0));
+  // Form 4684 (WP-F8) figures it, and the Schedule A line 15 loss, once a personal-use property row is entered.
+  const personalCasualtiesEntered = !!form4684?.hasPersonalProperty;
+  const typedDisasterLoss = r2(Math.max(0, Number(state.itemizedDeductions?.netQualifiedDisasterLoss) || 0));
+  const typedCasualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
+  const netQualifiedDisasterLoss = personalCasualtiesEntered ? form4684!.netQualifiedDisasterLoss : typedDisasterLoss;
+  const casualtyLoss = personalCasualtiesEntered ? applyForm4684AgiFloor(form4684!, agi) : typedCasualtyLoss;
+  const incomeProducingPropertyLoss = r2((form4684?.incomeProducingPropertyLoss || 0) + (form4797?.incomeProducingPropertyLoss || 0));
+  const casualtyNotes: string[] = [...(form4684?.notes || [])];
+  if (incomeProducingPropertyLoss > 0) casualtyNotes.push('Form 4684: the loss on property held for investment is in the federal itemized deductions. A state with its own itemized deduction schedule may need it entered there.');
+  if (typedCasualtyLoss > 0 || typedDisasterLoss > 0) {
+    casualtyNotes.push(personalCasualtiesEntered
+      ? 'Form 4684: the casualty and disaster losses typed as single amounts are ignored, because the properties are entered.'
+      : 'The casualty loss was typed as one amount; the $100 reduction, the 10% floor and the disaster rules are not checked until the properties are entered on Form 4684.');
+  }
   const standardDeductionBase = standardDeductionBeforeDisasterLoss > 0 ? r2(standardDeductionBeforeDisasterLoss + netQualifiedDisasterLoss) : 0;
 
   // Schedule A line 1: medical and dental expenses, with the Medicare premiums deducted from social security benefits
@@ -2499,11 +2674,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const claimOfRightEligible = ssaTaxedEarlier > 3000;
   const claimOfRightDeduction = claimOfRightEligible && !opts.claimOfRightCredit ? ssaTaxedEarlier : 0;
   const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;
-  const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss);
+  const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss + incomeProducingPropertyLoss);
   const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
   const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));
   const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
-  const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
 
   const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + scheduleALine16 + allowableInvestmentInterest + casualtyLoss;
 
@@ -2711,11 +2885,20 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     if (!c.statutoryEmployee) pooledSe[c.owner] -= c.netProfit;
     qbiBusinesses.push({
       name: c.name || 'Schedule C',
-      qbi: r2(c.netProfit - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),
+      // Form 4797 ordinary gain or loss of the business is qualified business income; its capital gain is not.
+      qbi: r2(c.netProfit + form4797OrdinaryAndCapital(`business:${c.id}`).ordinary - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),
       w2Wages: Math.max(0, Number(b?.qbiW2Wages) || 0),
       ubia: Math.max(0, Number(b?.qbiUbia) || 0),
       sstb: !!b?.sstb,
       active: !b?.notMaterialParticipation,
+    });
+  });
+  scheduleF.forEach(f => {
+    const row = farmRows.find(x => x.id === f.id);
+    pooledSe[f.owner] -= f.netProfit;
+    qbiBusinesses.push({
+      name: `Schedule F: ${f.name}`, qbi: r2(f.netProfit + form4797OrdinaryAndCapital(`farm:${f.id}`).ordinary - qbiAllocable(f.owner, f.netProfit)),
+      w2Wages: Math.max(0, Number(row?.qbiW2Wages) || 0), ubia: Math.max(0, Number(row?.qbiUbia) || 0), sstb: false, active: !f.isPassive,
     });
   });
   extraSources.filter(src => src.type === 'Schedule K-1').forEach(src => {
@@ -2798,7 +2981,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
       // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
       // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
-      '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0,
+      '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0, 'line16_income_producing_casualty': incomeProducingPropertyLoss,
       '17': totalItemized,
     },
     saltWorksheet,
@@ -3149,7 +3332,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     const computedGrossIncomeAllSources = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b']
       + positiveCapitalGains + Math.max(0, schedule1Lines['1']) + Math.max(0, schedule1Lines['2a'])
       + scheduleC.reduce((t, c) => t + Math.max(0, c.lines['7'] || 0), 0) + businessFormGrossForForm1116 + rentalGross + k1PositiveIncomeForForm1116
-      + Math.max(0, schedule1Lines['7']) + scheduleOnePositiveOtherIncome + foreignEarnedExclusion);
+      + Math.max(0, schedule1Lines['4']) + Math.max(0, schedule1Lines['7']) + scheduleOnePositiveOtherIncome + foreignEarnedExclusion);
     const typedGrossIncome = Math.max(0, Number(form1116FactsInput.grossIncomeAllSources) || 0);
     form1116Input = {
       year: year as TaxYear, filingStatus, items: foreignIncomeItems,
@@ -3358,7 +3541,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // marked passive, combined and not below zero.
   // Pub. 596 Worksheet 1 also counts Form 8814 line 1b (line 2) and line 12 less any Alaska Permanent Fund part (line 4);
   // line 9 is in line 3b and line 10 in the capital gain.
-  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet)
+  // Lines 6 and 7: the capital gain net income is less the Form 4797 net section 1231 gain (line 7, or line 9 when lines
+  // 8 and 9 are used). Line 11: ordinary Form 4797 gain or loss of a passive activity.
+  const passiveForm4797OrdinaryForEitc = form4797 ? Object.keys(form4797.activities).reduce((t, key) => t + (key.startsWith('rental:') || scheduleF.some(f => f.isPassive && key === `farm:${f.id}`) ? form4797.activities[key].ordinary : 0), 0) : 0;
+  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, Math.max(0, allowableCapitalNet) - (form4797?.longTermCapitalGain || 0)) + Math.max(0, allowableRentalNet + k1PassiveNet + passiveForm4797OrdinaryForEitc)
     + (form8814 ? form8814.taxExemptInterest + form8814.eicInvestmentIncome : 0);
   const hasEicQualifyingChild = dependentsCalc.fromList
     ? dependentsCalc.people.some(p => p.eicQualifyingChild)
@@ -3778,8 +3964,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   form8960['1'] = r2(interestIncome + net1099InterestTotal);
   form8960['2'] = r2(total1099Dividends);
   form8960['4a'] = r2(allowableRentalNet + k1PassiveNet);
-  form8960['5a'] = r2(allowableCapitalNet);
-  form8960['8'] = r2(form8960['1'] + form8960['2'] + form8960['4a'] + form8960['5a']);
+  form8960['5a'] = r2(allowableCapitalNet + (form4797 ? form4797.scheduleOneLine4 : 0));
+  // Line 5b: gains and losses on property of a business or farm in which you materially participate are left out. A net
+  // loss on line 5d is limited to the capital loss allowed (Regulations section 1.1411-4(d)(2)).
+  const isActiveTradeOrBusiness = (key: string) => scheduleC.some(c => key === `business:${c.id}` && !businesses.find(b => Number(b.id) === Number(c.id))?.notMaterialParticipation)
+    || scheduleF.some(f => key === `farm:${f.id}` && !f.isPassive);
+  form8960['5b'] = form4797 ? r2(-Object.keys({ ...form4797.activities, ...form4797.casualtyActivities }).filter(isActiveTradeOrBusiness).reduce((t, key) => t + form4797OrdinaryAndCapital(key).ordinary + form4797OrdinaryAndCapital(key).capital, 0)) : 0;
+  form8960['5d'] = form8960['5b'] !== 0 ? r2(Math.max(form8960['5a'] + form8960['5b'], Math.min(0, allowableCapitalNet, form8960['5a']))) : form8960['5a'];
+  form8960['8'] = r2(form8960['1'] + form8960['2'] + form8960['4a'] + form8960['5d']);
   form8960['9a'] = itemizing ? r2(allowableInvestmentInterest) : 0;
   const taxesFor9b = itemizing ? (salesTaxElected ? Math.min(allowableSalt, r2(realEstateTax + scheduleALine5c)) : allowableSalt) : 0;
   const ratio9b = agi > 0 && form8960['8'] > 0 ? Math.min(1, Math.round((form8960['8'] / agi) * 100) / 100) : 0;
@@ -4241,6 +4433,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     rentalProperties: rentalPropertyResults,
     form8582,
     form4562,
+    scheduleF: scheduleF.length > 0 ? scheduleF : undefined,
+    form4797,
+    form4684,
+    form8815: opts.form8815,
+    casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
+    form8582PartIX,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,
     form3903,
     excessElectiveDeferrals: excessDeferrals.results,
@@ -4351,8 +4549,11 @@ export function calculateStateReturnsAndUnifiedSummary(
   // WP-M2: every income item split between the states lived in and the states it is sourced to (W-2 state lines, a
   // rental's property state, a business form's state, the user's assignment rows). Nonresident returns read their
   // state's part; credits for tax paid to other states read the income taxed by both.
+  // Interest excluded on Form 8815 is not in federal AGI, so the state modules must not subtract it again as interest on
+  // U.S. obligations (1099-INT box 3). Pennsylvania and New Jersey start from their own income and read the whole box.
+  const stateInput = withoutExcludedSavingsBondInterest(state, federal?.form8815?.exclusion || 0);
   const sPlan = federal ? sourcingPlan(state, residentState) : null;
-  const sItems = federal && sPlan ? allocateIncome(state, federal, sPlan) : [];
+  const sItems = federal && sPlan ? allocateIncome(stateInput, federal, sPlan) : [];
   const homeStates = sPlan ? sPlan.periods.map(p => p.state).filter((c, i, a) => a.indexOf(c) === i) : [residentState];
   if (!homeStates.includes(residentState)) homeStates.push(residentState);
   /** The home state whose residents' wages `code` does not tax (a reciprocal agreement on either state's list), if any. */
@@ -4363,7 +4564,7 @@ export function calculateStateReturnsAndUnifiedSummary(
       code,
       year: (state.year || year) as TaxYear,
       residency,
-      input: state,
+      input: code === 'PA' || code === 'NJ' ? state : stateInput,
       federal,
       documents: collectStateDocuments(state, code, residentState),
       panels: (state.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),
@@ -5089,10 +5290,12 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const totalDiv = sources.filter(s => s.type === '1099-DIV').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalNecOnly = sources.filter(s => s.type === '1099-NEC').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const total1099K = sources.filter(s => s.type === '1099-K').reduce((s, x) => s + form1099KBusinessPart(x).business, 0);
-  const totalSchedF = sources.filter(s => s.type === 'Schedule F').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  // With farms entered by line the typed amounts are not used: their Schedule F line 34 total is shown instead.
+  const totalSchedF = summary.scheduleF ? summary.scheduleF.reduce((t, f) => t + f.netProfit, 0)
+    : sources.filter(s => s.type === 'Schedule F').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalNecGross = totalNecOnly + total1099K + totalSchedF;
   const schedCExp = Math.max(0, Number(state.otherIncome?.scheduleCExpenses) || 0);
-  const netNec = Math.max(0, totalNecGross - schedCExp);
+  const netNec = summary.scheduleF ? Math.max(0, totalNecOnly + total1099K - schedCExp) + totalSchedF : Math.max(0, totalNecGross - schedCExp);
   const totalOther1099 = sources
     .filter(s => !['1099-INT', '1099-DIV', '1099-NEC', '1099-K', 'Schedule F', 'SSA-1099', 'Schedule K-1'].includes(s.type))
     .reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -5685,7 +5888,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     ], { value: summary.itemizedCalc.allowableSalt, formLineLabel: 'Schedule A Line 5e', exact: false });
 
     const invIntRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
-    const casualtyRaw = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
+    const casualtyRaw = summary.form4684?.hasPersonalProperty ? summary.itemizedCalc.scheduleALines?.['15'] || 0 : Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
     if (invIntRaw > 0) {
       vars.inv_interest = makeVar('inv_interest', 'Investment Interest (Form 4952)', invIntRaw, [{
         label: 'Margin / Investment Interest',

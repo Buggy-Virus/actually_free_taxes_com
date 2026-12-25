@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf } from './common.js';
 const DOR = 'https://dor.mo.gov/forms';
 /** Chart rows from the bracket width: base = cumulative tax rounded to the dollar (the rule the 2024 / 2025 charts use). */
 function chartFromWidth(width, rates) {
@@ -142,7 +142,8 @@ function computeMo(ctx, rules) {
             + sources.filter(s => ownerOf(s.owner) === who && ['1099-INT', '1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other', 'Schedule K-1'].includes(s.type)).reduce((t, s) => t + num(s.amount), 0)
             + dists.filter(d => ownerOf(d.owner) === who).reduce((t, d) => t + pos(d.taxable), 0)
             + taxableSs * ssShare(who)
-            + sales.filter(s => ownerOf(s.owner) === who).reduce((t, s) => t + num(s.proceeds) - num(s.costBasis), 0));
+            + sales.filter(s => ownerOf(s.owner) === who).reduce((t, s) => t + num(s.proceeds) - num(s.costBasis), 0)
+            + form4797Amounts(ctx.input, fed, { owner: who }).ordinary + form4797Amounts(ctx.input, fed, { owner: who }).capital);
         const rY = raw('taxpayer');
         const rS = raw('spouse');
         const typedS = facts.spouseFagi !== undefined && facts.spouseFagi !== '' && facts.spouseFagi !== null ? Math.min(fagi, Math.max(0, dollars(num(facts.spouseFagi)))) : null;

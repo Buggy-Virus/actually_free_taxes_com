@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
 const DOR = 'https://dor.georgia.gov/document/document';
 const FORMS = 'https://apps.dor.ga.gov/FillableForms/webpdf/examples';
 const UPDATES = 'https://dor.georgia.gov/taxes/important-tax-updates';
@@ -300,6 +300,7 @@ function computeGa(ctx, rules) {
     const capByOwner = { taxpayer: 0, spouse: 0 };
     (input.otherIncome?.capitalSales || []).forEach(x => { capByOwner[ownerOf(x)] += num(x.proceeds) - num(x.costBasis) + num(x.adjustmentAmount); });
     sources.filter(s => s.type === '1099-DIV').forEach(s => { capByOwner[ownerOf(s)] += pos(s.capitalGainDistributions); });
+    people.forEach(p => { capByOwner[p] += form4797Amounts(input, fed, { owner: p }).capital; });
     const line7 = num(fedLines['7']);
     const capTotal = capByOwner.taxpayer + capByOwner.spouse;
     people.forEach(p => {
