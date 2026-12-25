@@ -42,6 +42,7 @@ import { computeForm461, hasForm461Facts } from './form461.js';
 import { computeForm7206, enteredSelfEmployedHealthPlans, marketplaceDeductionLimits, marketplacePremiums, premiumTaxCreditOverMonths } from './form7206.js';
 import { adjustedGrossIncomeWithoutFloor, computeNetOperatingLossDeduction, computeNetOperatingLossOfYear, enteredNetOperatingLosses } from './form172.js';
 import { canceledDebtIncomeLine, computeForm982, enteredCanceledDebts } from './form982.js';
+import { enteredLumpSums, figureLumpSumDistributions } from './form4972.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts } from './schedule-f.js';
@@ -971,16 +972,26 @@ function lowerAmountsCarriedToNextYear(result, form982) {
     say('the passive activity credit', before.passiveCredit, after.passiveCredit);
     (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(...notes);
 }
+/** The return. Lump-sum distributions taxed on Form 4972 leave the Forms 1099-R before anything else is figured. */
+export function calculateTaxes(state) {
+    const rows = enteredLumpSums(state.otherIncome?.lumpSumDistributions);
+    if (rows.length === 0)
+        return figureWithCanceledDebts(state, {});
+    const { form4972, sources } = figureLumpSumDistributions({
+        rows, sources: state.otherIncome?.sources || [], taxpayer: state.taxpayer, spouse: state.spouse, isJointReturn: state.filingStatus === 'married_joint',
+    });
+    return figureWithCanceledDebts({ ...state, otherIncome: { ...state.otherIncome, sources } }, { form4972 });
+}
 /**
  * The return, with canceled debt (Form 982) around it: the form decides how much of each debt is income. The farm and real
  * property limits count the losses and basis left after this year's tax, and more taxable debt uses up more of a loss. So
  * the return is first figured with none of those debts in income, then again until the taxable part no longer changes.
  */
-export function calculateTaxes(state) {
+function figureWithCanceledDebts(state, startingOptions) {
     const rows = enteredCanceledDebts(state.otherIncome?.canceledDebts);
     const typedLine8c = r2Cents((state.otherIncome?.otherIncomeItems || []).filter(i => i.line === '8c').reduce((t, i) => t + Math.max(0, Number(i.amount) || 0), 0));
     if (rows.length === 0) {
-        const result = figureWithNetOperatingLosses(state, {});
+        const result = figureWithNetOperatingLosses(state, startingOptions);
         if (typedLine8c > 0)
             (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(`Schedule 1 line 8c: the canceled debt in income is the amount typed (${formatCurrencyExact(typedLine8c)}); the Form 982 exclusions are not figured.`);
         return result;
@@ -997,7 +1008,7 @@ export function calculateTaxes(state) {
     let taxableRoundBefore = [];
     for (let round = 1;; round++) {
         const taxableFigured = form982.debts.map(d => d.taxable);
-        result = figureWithNetOperatingLosses(withTaxableCanceledDebts(state, form982, replacesTypedLine8c), { form982 });
+        result = figureWithNetOperatingLosses(withTaxableCanceledDebts(state, form982, replacesTypedLine8c), { ...startingOptions, form982 });
         form982 = figureForm982(taxAttributesAfterTax(state, result));
         if (round >= 60 || form982.debts.every((d, i) => Math.abs(d.taxable - taxableFigured[i]) < 0.01))
             break;
@@ -3388,8 +3399,9 @@ function computeReturn(state, opts) {
     const ordinaryLabel = ordinaryTableRow
         ? `Tax Table row ${formatCurrency(ordinaryTableRow.atLeast)}–${formatCurrency(ordinaryTableRow.lessThan)}`
         : 'Tax Computation Worksheet';
-    // Line 16 also holds the Form 8814 line 15 tax (box 1).
-    const taxBeforeCredits = r2(tentativeTax + (form8814?.tax || 0));
+    // Line 16 also holds the Form 8814 line 15 tax (box 1) and the Form 4972 tax (box 2).
+    const lumpSumTax = opts.form4972?.tax || 0;
+    const taxBeforeCredits = r2(tentativeTax + (form8814?.tax || 0) + lumpSumTax);
     const taxBeforeCreditsCalc = {
         result: taxBeforeCredits,
         sourceFields: ['calc-taxable-income', 'select-filing-status'],
@@ -3430,7 +3442,11 @@ function computeReturn(state, opts) {
     }
     if (form8814 && form8814.tax > 0) {
         taxBeforeCreditsCalc.generalFormula += ' + Form 8814 line 15 (box 1)';
-        taxBeforeCreditsCalc.pluggedFormula += `; + Form 8814 tax ${formatCurrencyExact(form8814.tax)} = ${formatCurrencyExact(taxBeforeCredits)}`;
+        taxBeforeCreditsCalc.pluggedFormula += `; + Form 8814 tax ${formatCurrencyExact(form8814.tax)} = ${formatCurrencyExact(r2(taxBeforeCredits - lumpSumTax))}`;
+    }
+    if (lumpSumTax > 0) {
+        taxBeforeCreditsCalc.generalFormula += ' + Form 4972 tax on lump-sum distributions (box 2)';
+        taxBeforeCreditsCalc.pluggedFormula += `; + Form 4972 tax ${formatCurrencyExact(lumpSumTax)} = ${formatCurrencyExact(taxBeforeCredits)}`;
     }
     // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3: line 1z (additions to tax, lines 1a-1y) plus line 2 (AMT).
     // The 2024, 2025 and 2026 forms number Part I the same. Each addition is the amount from its form (Form 8962 line 29,
@@ -3575,7 +3591,8 @@ function computeReturn(state, opts) {
             homeMortgageInterest: itemizingFor1116 ? mortgageInterest : 0,
             grossIncomeAllSources: typedGrossIncome > 0 ? typedGrossIncome : computedGrossIncomeAllSources,
             taxableIncomeForLimit: r2(agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal + seniorDeduction),
-            regularTaxForLimit: r2(taxBeforeCredits + scheduleTwo['1z']),
+            // "Less any tax included on line 16 from Form 4972" (Form 1116 instructions, line 20).
+            regularTaxForLimit: r2(taxBeforeCredits - lumpSumTax + scheduleTwo['1z']),
             capitalGainNetIncome: netGainLoss,
             worksheet: { method: line16.method, lines: line16.lines },
             declineAdjustmentException: !!form1116FactsInput.declineAdjustmentException,
@@ -4565,6 +4582,7 @@ function computeReturn(state, opts) {
         if (form8814.tax > 0)
             form1040Notes.push(`Line 16: includes ${formatCurrencyExact(form8814.tax)} of tax from Form 8814 line 15 (box 1 checked).`);
     }
+    form1040Notes.push(...(opts.form4972?.notes || []));
     // 12. FICA Breakdown (Social Security & Medicare from W2 boxes 3, 4, 5, 6 + Excess SS Tax Credit)
     const ficaCalc = {
         result: totalFicaWithheld,
@@ -4679,6 +4697,7 @@ function computeReturn(state, opts) {
         form461,
         form7206,
         form982: opts.form982,
+        form4972: opts.form4972,
         nonbusinessK1Amounts: k1NonbusinessAmounts(true),
         casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
         form8582PartIX,

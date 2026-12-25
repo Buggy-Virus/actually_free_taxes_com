@@ -676,6 +676,27 @@ export const LONG_TERM_CARE_INSURED_FIELDS = [
     { key: 'ageAtYearEnd', label: 'Age on December 31 (blank for you and your spouse: from the date of birth)', kind: 'number' },
     { key: 'premiumsPaid', label: 'Long-term care premiums paid for this person', kind: 'money', title: 'Leave out months in which the person could join a long-term care plan an employer helps pay for.' },
 ];
+/** Form 4972 (WP-F8), one row for each Form 1099-R; the 'sourceId' select is added by the panel. */
+export const LUMP_SUM_DISTRIBUTION_FIELDS = [
+    { key: 'receivedAs', label: 'Whose pension it was', kind: 'select', options: [['participant', 'Your own (the person on the Form 1099-R)'], ['beneficiary', 'Someone who died'], ['alternatePayee', 'Your spouse\'s or former spouse\'s, under a court order (QDRO)']] },
+    { key: 'participantName', label: 'If not your own: that person\'s name', kind: 'text' },
+    { key: 'participantBirthDate', label: 'and birth date (must be before January 2, 1936)', kind: 'date' },
+    { key: 'participantDeathDate', label: 'and date of death', kind: 'date' },
+    { key: 'isWholeBalance', label: 'It was the whole balance from all of the employer\'s plans of one kind (not an IRA or a 403(b) annuity)', kind: 'check' },
+    { key: 'wasInPlanFiveYears', label: 'That person was in the plan at least 5 years before this year', kind: 'check' },
+    { key: 'wasPartlyRolledOver', label: 'Some of it was rolled over', kind: 'check' },
+    { key: 'usedFormBefore', label: 'Form 4972 was used after 1986 for the same person\'s plan', kind: 'check' },
+    { key: 'electsTenYearOption', label: 'Use the 10-year tax option (Part III)', kind: 'check' },
+    { key: 'electsCapitalGain', label: 'Tax the capital gain part at 20% (Part II)', kind: 'check' },
+    { key: 'capitalGainBox3', label: 'Form 1099-R box 3: capital gain', kind: 'money' },
+    { key: 'unrealizedAppreciationBox6', label: 'Box 6: net unrealized appreciation in employer\'s stock', kind: 'money' },
+    { key: 'includesUnrealizedAppreciation', label: 'Pay tax on the box 6 amount this year instead of when the stock is sold', kind: 'check' },
+    { key: 'annuityValueBox8', label: 'Box 8: value of an annuity contract', kind: 'money' },
+    { key: 'shareOfDistributionPercent', label: 'More than one recipient: box 9a, your percent of the distribution', kind: 'number' },
+    { key: 'shareOfAnnuityPercent', label: 'and box 8 percent', kind: 'number' },
+    { key: 'deathBenefitExclusion', label: 'Death before August 21, 1996: death benefit exclusion for all recipients (up to $5,000)', kind: 'money' },
+    { key: 'estateTaxOnLumpSum', label: 'Federal estate tax paid on the lump sum (from the estate)', kind: 'money' },
+];
 /** Form 982 (WP-F8): one row for each Form 1099-C or other canceled debt; the 'usedIn' select is added by the panel. */
 export const CANCELED_DEBT_FIELDS = [
     { key: 'creditor', label: 'Lender', kind: 'text' },

@@ -4034,6 +4034,53 @@
         "stateReturnsCalc.VT.amountOwed": 206,
         "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 315751
       }
+    },
+    {
+      "id": "VT.2024.lump_sum_from_federal_form_4972",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
+      "sourceNote": "Schedule IN-119 counts the federal tax on lump-sum distributions. The federal Form 4972 is Example 1 of Pub. 575 (2024): line 6 = 10,000, line 10 = 140,000, tax 24,270. Nothing is typed on the state panel.",
+      "covers": [
+        "VT.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Crabtree Corporation",
+              "owner": "taxpayer",
+              "amount": 150000,
+              "grossDistribution": 175000,
+              "federalTaxWithheld": 30000,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 10000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN119-3": 24270
+      }
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure } from './common.js';
 import { formRatio } from './residency.js';
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
 const sched = (rows) => rows.map(([over, base, rate]) => ({ over, base, rate }));
@@ -207,7 +207,7 @@ function computeNe(ctx, rules) {
     lines['14'] = Math.max(0, lines['11'] + lines['12'] - lines['13']);
     lines['15'] = neTax(lines['14'], st.schedule, rules);
     const earlyDistTax = (fed.retirementDistributions || []).reduce((s, d) => s + pos(d.additionalTax), 0);
-    lines['16a'] = dollars(pos(facts.lumpSumTax4972));
+    lines['16a'] = dollars(lumpSumFigure(facts.lumpSumTax4972, fed, 'tax'));
     lines['16b'] = dollars(earlyDistTax);
     lines['16c'] = lines['16a'] + lines['16b'];
     lines['16'] = dollars(lines['16c'] * rules.otherTaxRate);
@@ -648,7 +648,7 @@ const PANELS = [
             { key: 'nestContributions', label: 'Contributions to Nebraska College Savings Program (NEST) accounts', kind: 'money' },
             { key: 'employerNestContributions', label: 'Employer contributions to your NEST account included in AGI', kind: 'money' },
             { key: 'enableContributions', label: 'Contributions to Nebraska Enable (ABLE) accounts', kind: 'money' },
-            { key: 'lumpSumTax4972', label: 'Line 16a: federal tax on lump-sum distributions (Form 4972)', kind: 'money' },
+            { key: 'lumpSumTax4972', label: 'Line 16a: federal tax on lump-sum distributions (Form 4972; blank: from the federal form)', kind: 'money' },
             { key: 'spouseExemptionMfs', label: 'Married filing separately: you can claim a personal exemption for your spouse (spouse boxes on line 2a count)', kind: 'check' },
             { key: 'eicNolDisqualified', label: 'Earned income plus a federal NOL carryforward is over the Nebraska Earned Income Worksheet limit', kind: 'check' },
             { key: 'federalAdoptionCredit', label: '2026 line 52: federal adoption credit', kind: 'money' },

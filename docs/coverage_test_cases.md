@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 837 | 0 | 212 | 42 | 583 | 237 | 6 |
-| States + DC | 2517 | 22 | 181 | 402 | 1912 | 278 | 16 |
+| Federal | 846 | 0 | 214 | 42 | 590 | 237 | 6 |
+| States + DC | 2522 | 22 | 181 | 402 | 1917 | 278 | 16 |
 | Local | 176 | 0 | 19 | 5 | 152 | 9 | 0 |
-| All | 3513 | 22 | 412 | 449 | 2630 | 524 | 22 |
+| All | 3527 | 22 | 414 | 449 | 2642 | 524 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1017 | 6 | 128 | 196 | 687 |
-| 2025 | 1824 | 8 | 230 | 208 | 1378 |
-| 2026 | 672 | 8 | 54 | 45 | 565 |
+| 2024 | 1024 | 6 | 130 | 196 | 692 |
+| 2025 | 1830 | 8 | 230 | 208 | 1384 |
+| 2026 | 673 | 8 | 54 | 45 | 566 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 837 | 0 | 212 | 42 | 583 | 237 | 6 |
+| Federal | 846 | 0 | 214 | 42 | 590 | 237 | 6 |
 | Alabama (AL) | 38 | 0 | 0 | 12 | 26 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
@@ -44,7 +44,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Illinois (IL) | 83 | 19 | 0 | 0 | 64 | 5 | 0 |
 | Indiana (IN) | 79 | 0 | 20 | 8 | 51 | 4 | 0 |
 | Iowa (IA) | 48 | 0 | 5 | 1 | 42 | 7 | 1 |
-| Kansas (KS) | 49 | 0 | 2 | 18 | 29 | 11 | 0 |
+| Kansas (KS) | 50 | 0 | 2 | 18 | 30 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 6 | 1 |
 | Louisiana (LA) | 41 | 0 | 0 | 8 | 33 | 4 | 0 |
 | Maine (ME) | 61 | 0 | 1 | 14 | 46 | 7 | 0 |
@@ -53,16 +53,16 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
 | Minnesota (MN) | 74 | 0 | 0 | 10 | 64 | 3 | 1 |
 | Mississippi (MS) | 65 | 0 | 3 | 0 | 62 | 7 | 0 |
-| Missouri (MO) | 32 | 0 | 4 | 0 | 28 | 2 | 0 |
+| Missouri (MO) | 33 | 0 | 4 | 0 | 29 | 2 | 0 |
 | Montana (MT) | 39 | 0 | 3 | 0 | 36 | 2 | 0 |
-| Nebraska (NE) | 36 | 0 | 0 | 0 | 36 | 10 | 0 |
+| Nebraska (NE) | 37 | 0 | 0 | 0 | 37 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 64 | 0 | 3 | 10 | 51 | 10 | 0 |
 | New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
 | New York (NY) | 73 | 0 | 2 | 18 | 53 | 10 | 1 |
 | North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |
-| North Dakota (ND) | 75 | 0 | 0 | 15 | 60 | 9 | 0 |
+| North Dakota (ND) | 76 | 0 | 0 | 15 | 61 | 9 | 0 |
 | Ohio (OH) | 69 | 0 | 11 | 0 | 58 | 2 | 0 |
 | Oklahoma (OK) | 48 | 0 | 3 | 12 | 33 | 6 | 0 |
 | Oregon (OR) | 59 | 0 | 7 | 9 | 43 | 4 | 1 |
@@ -73,7 +73,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 58 | 0 | 0 | 0 | 58 | 8 | 0 |
-| Vermont (VT) | 89 | 0 | 2 | 16 | 71 | 7 | 0 |
+| Vermont (VT) | 90 | 0 | 2 | 16 | 72 | 7 | 0 |
 | Virginia (VA) | 57 | 0 | 8 | 6 | 43 | 12 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 70 | 0 | 8 | 18 | 44 | 6 | 0 |
@@ -379,7 +379,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `KS.eitc` | KS earned income tax credit (17% of federal, refundable portion) | `KS.2024.eitc_refundable`, `KS.2025.eitc_refundable` |
 | `KS.child_dependent_credits` | KS child and dependent care credit (50% of federal, residents only) | `KS.2024.child_care_credit`, `KS.2025.child_care_credit` |
 | `KS.education_529` | KS 529 (Learning Quest) and ABLE contribution subtraction ($3,000 / $6,000 MFJ per beneficiary) | `KS.2024.education_529_per_beneficiary`, `KS.2025.education_529_per_beneficiary` |
-| `KS.other_lines` | Use tax, Chickadee Checkoff and other contributions | `KS.2024.lump_sum_tax_and_contributions`, `KS.2025.lump_sum_tax_and_contributions` |
+| `KS.other_lines` | Use tax, Chickadee Checkoff and other contributions | `KS.2024.lump_sum_tax_and_contributions`, `KS.2025.lump_sum_tax_and_contributions`, `KS.2024.lump_sum_from_federal_form_4972` |
 | `KY.starting_point` | Federal AGI starting point; IRC conformity date December 31, 2024 for 2025 | `KY.2024.single_60k_wages`, `KY.2025.single_60k_wages`, `KY.2026.single_60k_wages`, `KY.2025.schedule_m_interest_and_refund` |
 | `KY.retirement_income.social_security` | Social Security and railroad retirement benefits exempt | `KY.2024.retiree_pension_social_security`, `KY.2025.retiree_pension_social_security`, `KY.2026.retiree_pension_social_security` |
 | `KY.reciprocity` | Reciprocity with IL, IN, MI, OH, VA, WV, WI | `KY.2025.reciprocity_ohio_resident_wages` |
@@ -412,7 +412,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.itemized_deductions` | NE itemized deductions (federal itemized less state and local income taxes) | `NE.2025.itemizer_less_state_income_tax` |
 | `NE.personal_exemptions` | Personal exemption credit per exemption (residents) | `NE.2024.single_50k`, `NE.2024.mfj_90k_two_children`, `NE.2025.single_60k`, `NE.2025.mfj_100k_two_children`, `NE.2026.single_60k`, `NE.2026.mfj_100k` |
 | `NE.rates_brackets` | NE tax calculation schedules (top rate 5.84% 2024, 5.20% 2025, 4.55% 2026) | `NE.2024.single_50k`, `NE.2024.mfj_90k_two_children`, `NE.2024.hoh_45k_one_child_eic`, `NE.2024.mfs_40k`, `NE.2024.mfj_65_and_blind_chart`, `NE.2024.single_200k_top_rate`, `NE.2025.single_60k`, `NE.2025.mfj_100k_two_children`, `NE.2025.hoh_40k_one_child_eic`, `NE.2025.mfs_50k`, `NE.2025.qss_70k_one_child`, `NE.2025.single_bracket_edge`, `NE.2025.zero_income`, `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.itemizer_less_state_income_tax`, `NE.2026.single_60k`, `NE.2026.mfj_100k`, `NE.2026.hoh_60k_one_child` |
-| `NE.surtaxes_amt_recapture` | NE tax on lump-sum distributions and other federal taxes | `NE.2025.early_distribution_other_tax` |
+| `NE.surtaxes_amt_recapture` | NE tax on lump-sum distributions and other federal taxes | `NE.2025.early_distribution_other_tax`, `NE.2024.lump_sum_from_federal_form_4972` |
 | `NE.child_dependent_credits` | Child and dependent care credit (refundable at low income) | `NE.2025.child_care_refundable_2441n`, `NE.2025.child_care_nonrefundable_25pct`, `NE.2026.child_care_refundable_2441n` |
 | `NE.education_529` | NEST 529 contribution subtraction (up to $10,000; $5,000 MFS) | `NE.2025.nest_contribution_cap` |
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
@@ -478,7 +478,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `VT.capital_gains` | Capital gains exclusion (flat up to $5,000, or 40% of gains on assets held over 3 years) (IN-153) | `VT.2024.capital_gain_flat_exclusion_5000`, `VT.2024.capital_gain_small_gain`, `VT.2024.capital_gain_percentage_exclusion`, `VT.2025.capital_gain_flat_exclusion_5000`, `VT.2025.capital_gain_small_gain`, `VT.2025.capital_gain_percentage_exclusion` |
 | `VT.surtaxes_amt_recapture` | Minimum tax: 3% of AGI when AGI exceeds $150,000 | `VT.2024.minimum_tax_with_medical_deduction`, `VT.2024.high_income_schedule_over_minimum`, `VT.2025.minimum_tax_with_medical_deduction`, `VT.2025.high_income_schedule_over_minimum` |
 | `VT.payroll_contributions` | Employee payroll contributions | `VT.2024.child_care_contribution_self_employed`, `VT.2025.child_care_contribution_self_employed` |
-| `VT.other_lines` | Use tax, health coverage reporting, contributions, refund applied to next year | `VT.2024.early_distribution_24pct`, `VT.2024.payments_use_tax_and_contributions`, `VT.2025.early_distribution_24pct`, `VT.2025.payments_use_tax_and_contributions` |
+| `VT.other_lines` | Use tax, health coverage reporting, contributions, refund applied to next year | `VT.2024.early_distribution_24pct`, `VT.2024.payments_use_tax_and_contributions`, `VT.2025.early_distribution_24pct`, `VT.2025.payments_use_tax_and_contributions`, `VT.2024.lump_sum_from_federal_form_4972` |
 | `VA.retirement_income.social_security` | Subtraction of Social Security and Tier 1 Railroad Retirement benefits | `VA.2025.age_deduction_full_born_1938_social_security` |
 | `VA.retirement_income.age_deduction` | Age deduction (up to $12,000 per taxpayer age 65+, income-tested for those born after 1939-01-01) | `VA.2025.age_deduction_income_tested_single`, `VA.2025.age_deduction_full_born_1938_social_security`, `VA.2025.age_deduction_married_both_income_tested`, `VA.2024.age_deduction_income_tested_single`, `VA.2025.born_1961_01_02_not_65`, `VA.2025.savers_529_owner_70`, `VA.2025.age_deduction_kept_when_credit_no_better` |
 | `VA.retirement_income.military_retirement` | Military retirement income subtraction | `VA.2024.military_benefits_30000_and_low_income_credit`, `VA.2025.military_benefits_40000` |

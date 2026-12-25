@@ -920,6 +920,43 @@ export interface Form172Facts {
   waivesFarmingLossCarryback?: boolean;
 }
 
+/** One lump-sum distribution taxed on Form 4972 (WP-F8). Box 2a, withholding and the recipient are on its Form 1099-R. */
+export interface LumpSumDistributionRow {
+  id: number;
+  /** The id of the Form 1099-R (IncomeSource). */
+  sourceId?: number | string;
+  /** alternatePayee: a spouse or former spouse under a qualified domestic relations order. */
+  receivedAs?: 'participant' | 'beneficiary' | 'alternatePayee';
+  /** Beneficiary or alternate payee: whose plan it was. Rows with the same name go on one form. */
+  participantName?: string;
+  /** Blank for the recipient's own plan: the birth date on the return. */
+  participantBirthDate?: string;
+  participantDeathDate?: string;
+  /** Line 1: the whole balance from all of the employer's qualified plans of one kind. */
+  isWholeBalance?: boolean;
+  /** Line 2. */
+  wasPartlyRolledOver?: boolean;
+  /** Line 4(c). */
+  wasInPlanFiveYears?: boolean;
+  /** Line 5a or 5b: Form 4972 was used after 1986 for the same participant. */
+  usedFormBefore?: boolean;
+  /** Part II, and Part III. */
+  electsCapitalGain?: boolean;
+  electsTenYearOption?: boolean;
+  capitalGainBox3?: number;
+  /** Box 6, and the election to have it taxed this year. */
+  unrealizedAppreciationBox6?: number;
+  includesUnrealizedAppreciation?: boolean;
+  /** Box 8 (8a from 2026), and with more than one recipient the percentages in boxes 8b and 9a. */
+  annuityValueBox8?: number;
+  shareOfAnnuityPercent?: number;
+  shareOfDistributionPercent?: number;
+  /** Line 9: the whole exclusion, for all recipients (participants who died before August 21, 1996). */
+  deathBenefitExclusion?: number;
+  /** Lines 6 and 18: federal estate tax on the whole lump sum. */
+  estateTaxOnLumpSum?: number;
+}
+
 /** One canceled debt (Form 1099-C), for Form 982 (WP-F8). With any row, taxable debt goes to its own line. */
 export interface CanceledDebtRow {
   id: number;
@@ -1494,6 +1531,7 @@ export interface OtherIncome {
   scheduleJFacts?: ScheduleJFacts;
   netOperatingLosses?: NetOperatingLossRow[];
   canceledDebts?: CanceledDebtRow[];
+  lumpSumDistributions?: LumpSumDistributionRow[];
   form982Facts?: Form982Facts;
   form982Properties?: Form982PropertyRow[];
   form172Facts?: Form172Facts;
@@ -3227,6 +3265,7 @@ export interface TaxCalculationSummary {
   marketplaceDeductionLimits?: import('./form7206.js').MarketplaceDeductionLimits;
   form172?: import('./form172.js').Form172Result;
   form982?: import('./form982.js').Form982Result;
+  form4972?: import('./form4972.js').Form4972Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

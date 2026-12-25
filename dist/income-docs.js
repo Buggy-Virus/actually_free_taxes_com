@@ -376,7 +376,7 @@ export function simplifiedMethod(inp) {
  * unless the rollover went to a Roth account, and that amount is used.
  *
  * Not modeled here (the box 2a figure is used, with a note): Form 8606 for traditional IRA basis and for Roth IRA
- * distributions with code J or T before the five-year point; Form 4972 (code A); Form 5329 exceptions and the 25% SIMPLE
+ * distributions with code J or T before the five-year point; Form 5329 exceptions and the 25% SIMPLE
  * rate (code S); the $3,000 retired public safety officer exclusion.
  */
 /** Most a retired public safety officer can exclude for insurance premiums in a year (IRC 402(l)(2); Form 1040
@@ -465,7 +465,7 @@ export function retirementFromForm(s, year, owner, qcdRoom, publicSafetyOfficerR
     // Codes 1, J and S: the additional tax and its exceptions are on Form 5329 (src/form5329.ts); additionalTax stays the
     // plain 10% for code 1 that may go on Schedule 2 without the form.
     if (has('A'))
-        notes.push('Code A: you may be able to use Form 4972 (10-year tax option), which is not modeled.');
+        notes.push('Code A: you may be able to pay less with the 10-year tax option. See the Lump-Sum Pension Payment panel (Form 4972).');
     return out;
 }
 /**

@@ -25,6 +25,11 @@ export interface Form4797StateAmounts {
   casualtyLosses: number;
 }
 
+/** The amount typed on the state panel, or when none is typed the figure from the federal Form 4972 (WP-F8). */
+export function lumpSumFigure(typed: unknown, federal: Partial<TaxCalculationSummary>, figure: 'tax' | 'taxedAmount'): number {
+  return pos(typed) || pos(federal.form4972?.[figure]);
+}
+
 /** Federal Schedule 1 line 17 (the worksheet, or Form 7206 by business), by the spouse whose business has the plan. */
 export function selfEmployedHealthInsuranceDeductionBy(federal: Partial<TaxCalculationSummary>): Record<'taxpayer' | 'spouse', number> {
   const deduction = { taxpayer: 0, spouse: 0 };

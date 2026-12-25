@@ -1,4 +1,4 @@
-import { form4797Amounts, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf, lumpSumFigure } from './common.js';
 const DOR = 'https://dor.mo.gov/forms';
 /** Chart rows from the bracket width: base = cumulative tax rounded to the dollar (the rule the 2024 / 2025 charts use). */
 function chartFromWidth(width, rates) {
@@ -345,7 +345,7 @@ function computeMo(ctx, rules) {
     lines['33Y'] = lines['30Y'] - lines['31Y'];
     lines['33S'] = lines['30S'] - lines['31S'];
     const ot = panelRows(ctx, 'mo-credits')[0] || {};
-    lines['34Y'] = dollars(pos(ot.lumpSumFederalTax) * 0.1 + pos(ot.housingRecapture));
+    lines['34Y'] = dollars(lumpSumFigure(ot.lumpSumFederalTax, ctx.federal, 'tax') * 0.1 + pos(ot.housingRecapture));
     lines['34S'] = 0;
     lines['35Y'] = lines['33Y'] + lines['34Y'];
     lines['35S'] = lines['33S'] + lines['34S'];
@@ -758,7 +758,7 @@ const PANELS = [
         fields: [
             { key: 'moTc', label: 'Line 42: credits from Form MO-TC', kind: 'money' },
             { key: 'propertyTaxCredit', label: 'Line 43: property tax credit (Form MO-PTS)', kind: 'money' },
-            { key: 'lumpSumFederalTax', label: 'Line 34: federal Form 4972 tax', kind: 'money' },
+            { key: 'lumpSumFederalTax', label: 'Line 34: federal Form 4972 tax (blank: from the federal form)', kind: 'money' },
             { key: 'housingRecapture', label: 'Line 34: recapture of Missouri low income housing credit', kind: 'money' },
         ],
     },

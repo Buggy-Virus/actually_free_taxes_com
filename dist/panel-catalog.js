@@ -109,6 +109,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-4972-lump-sum',
+        section: 'other-income',
+        title: 'Lump-Sum Pension Payment',
+        officialTitle: 'Form 4972 • Form 1040 Line 16',
+        shortExplanation: 'If you received the whole balance of a pension or profit-sharing plan of someone born before January 2, 1936 (you, or a person who died), a separate 10-year formula can make the tax smaller. Try it with and without: the payment then leaves your other income.',
+        ratingKey: 'income-1099-r',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'form-982-canceled-debt',
         section: 'other-income',
         title: 'Canceled Debt',

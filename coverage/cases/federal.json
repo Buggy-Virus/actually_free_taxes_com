@@ -35211,6 +35211,532 @@
         "form982.lines.6": 11152.2,
         "form172.carriedToYear.carriedForward": 0
       }
+    },
+    {
+      "id": "FED.2024.form_4972_pub_575_example_1_capital_gain_and_ten_year_option",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p575--2024.pdf",
+      "sourceNote": "Pub. 575 (2024), Lump-Sum Distributions, Example 1 (Robert C. Smith, born in 1935): 175,000 distributed, 150,000 taxable, 10,000 of it capital gain. Line 7 = 2,000; line 24 = 2,227 on 14,000; line 25 = 22,270; line 30 = 24,270 on Form 1040 line 16, and nothing on lines 5a and 5b. The 30,000 withheld stays on line 25b.",
+      "covers": [
+        "FED.f4972.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Crabtree Corporation",
+              "owner": "taxpayer",
+              "amount": 150000,
+              "grossDistribution": 175000,
+              "federalTaxWithheld": 30000,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.6": 10000,
+        "form4972.forms.0.lines.7": 2000,
+        "form4972.forms.0.lines.8": 140000,
+        "form4972.forms.0.lines.12": 140000,
+        "form4972.forms.0.lines.23": 14000,
+        "form4972.forms.0.lines.24": 2227,
+        "form4972.forms.0.lines.25": 22270,
+        "form4972.forms.0.lines.30": 24270,
+        "taxBeforeCreditsCalc.result": 24270,
+        "incomeLines.5a": 0,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 0,
+        "withholdingLines.line25b": 30000,
+        "otherTaxesCalc.form6251.10": 0
+      }
+    },
+    {
+      "id": "FED.2024.form_4972_pub_575_example_2_annuity_contract",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p575--2024.pdf",
+      "sourceNote": "Pub. 575 (2024), Lump-Sum Distributions, Example 2 (Mary Brown, born in 1935): 160,000 of cash taxed by the 10-year option and an annuity contract worth 10,000. Line 12 = 170,000, line 24 = 2,917, line 25 = 29,170, lines 26 to 28 = 1,000, 110 and 1,100, line 30 = 28,070. (The filled-in form prints 140,000 on line 10; 160,000 is what its own line 12 needs, so line 10 is not checked here.)",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 160000,
+              "grossDistribution": 160000,
+              "federalTaxWithheld": 32000,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "annuityValueBox8": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.8": 160000,
+        "form4972.forms.0.lines.11": 10000,
+        "form4972.forms.0.lines.12": 170000,
+        "form4972.forms.0.lines.23": 17000,
+        "form4972.forms.0.lines.24": 2917,
+        "form4972.forms.0.lines.25": 29170,
+        "form4972.forms.0.lines.26": 1000,
+        "form4972.forms.0.lines.27": 110,
+        "form4972.forms.0.lines.28": 1100,
+        "form4972.forms.0.lines.30": 28070,
+        "taxBeforeCreditsCalc.result": 28070
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_capital_gain_election_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), How To Report the Distribution, item 2: with Part II alone, only the ordinary income part (box 2a less box 3) is on line 5b. 150,000 taxable with 10,000 of capital gain: line 5b = 140,000, line 5a = 175,000 - 10,000, and 2,000 of Form 4972 tax. AGI 140,000 less the standard deduction of 17,750 and 2,100 of the deduction for seniors (6,000 - 6% of 65,000) = 120,150; tax 17,651 + 24% of 16,800 = 21,683, plus 2,000 = 23,683.",
+      "covers": [
+        "FED.f4972.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 150000,
+              "grossDistribution": 175000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.7": 2000,
+        "form4972.tax": 2000,
+        "incomeLines.5a": 165000,
+        "incomeLines.5b": 140000,
+        "taxableIncomeCalc.result": 120150,
+        "taxBeforeCreditsCalc.result": 23683
+      }
+    },
+    {
+      "id": "FED.2026.form_4972_two_recipients_minimum_distribution_allowance",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4972.pdf",
+      "sourceNote": "Form 4972 (2026), Multiple recipients: a beneficiary has 50% of a lump sum, 20,000 in box 2a. Line 8 = 20,000 / 50% = 40,000; line 13 = 10,000, line 15 = 20% of 20,000 = 4,000, line 16 = 6,000, line 17 = 34,000; line 24 = 260.50 + 14% of 1,130 = 418.70; line 25 = 4,187; line 29 = half of it, 2,093.50.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "4A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "beneficiary",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": false,
+              "participantName": "Ann",
+              "participantBirthDate": "1930-03-01",
+              "participantDeathDate": "2025-12-01",
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.8": 40000,
+        "form4972.forms.0.lines.13": 10000,
+        "form4972.forms.0.lines.15": 4000,
+        "form4972.forms.0.lines.16": 6000,
+        "form4972.forms.0.lines.17": 34000,
+        "form4972.forms.0.lines.24": 418.7,
+        "form4972.forms.0.lines.25": 4187,
+        "form4972.forms.0.lines.29": 2093.5,
+        "form4972.tax": 2093.5
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_death_benefit_exclusion_and_estate_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), Death Benefit Worksheet and the line 6 and 18 instructions: 30,000 taxable, 6,000 of it capital gain (line C = 0.2), a 5,000 exclusion and 1,000 of estate tax. Line 6 = 6,000 - 1,000 - 200 = 4,800, line 7 = 960; line 8 = 24,000, line 9 = 4,000, line 10 = 20,000; line 16 = 10,000; line 18 = 800, line 19 = 9,200; line 24 = 11% of 920 = 101.20; line 30 = 1,012 + 960 = 1,972.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "4A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "beneficiary",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "participantName": "Ann",
+              "participantBirthDate": "1930-03-01",
+              "participantDeathDate": "1996-05-01",
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 6000,
+              "deathBenefitExclusion": 5000,
+              "estateTaxOnLumpSum": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.6": 4800,
+        "form4972.forms.0.lines.7": 960,
+        "form4972.forms.0.lines.8": 24000,
+        "form4972.forms.0.lines.9": 4000,
+        "form4972.forms.0.lines.10": 20000,
+        "form4972.forms.0.lines.16": 10000,
+        "form4972.forms.0.lines.18": 800,
+        "form4972.forms.0.lines.19": 9200,
+        "form4972.forms.0.lines.24": 101.2,
+        "form4972.forms.0.lines.30": 1972
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_net_unrealized_appreciation_worksheet",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), NUA Worksheet: box 2a 50,000, box 3 10,000, box 6 20,000, taxed now. Line C = 0.2, line E = 4,000, line F = 16,000, line G (line 6) = 14,000; line 7 = 2,800; line 8 = 40,000 + 16,000 = 56,000; line 16 = 10,000 - 7,200 = 2,800; line 24 on 5,320 = 576.90 + 15% of 790 = 695.40; line 30 = 6,954 + 2,800 = 9,754.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 50000,
+              "grossDistribution": 70000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsCapitalGain": true,
+              "electsTenYearOption": true,
+              "capitalGainBox3": 10000,
+              "unrealizedAppreciationBox6": 20000,
+              "includesUnrealizedAppreciation": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.lines.6": 14000,
+        "form4972.forms.0.lines.7": 2800,
+        "form4972.forms.0.lines.8": 56000,
+        "form4972.forms.0.lines.16": 2800,
+        "form4972.forms.0.lines.17": 53200,
+        "form4972.forms.0.lines.24": 695.4,
+        "form4972.forms.0.lines.30": 9754
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_participant_born_january_2_1936_not_allowed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025), lines 3 and 4: the participant must be born before January 2, 1936. Born on that day, the distribution stays on line 5b and there is no Form 4972 tax.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1936-01-02"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.tax": 0,
+        "incomeLines.5b": 100000
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_both_spouses_not_on_form_6251_line_10",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4972--2025.pdf",
+      "sourceNote": "Form 4972 (2025): \"complete and file a separate Form 4972 for each spouse, combine the tax\". 100,000 gives (1,297.70 + 18% of 830) x 10 = 14,471 and 80,000 gives (900.90 + 16% of 1,310) x 10 = 11,105, together 25,576. The other income is 100,000 of interest: taxable income 100,000 - 34,700 - 12,000 = 53,300, Tax Table 5,922; line 16 = 31,498. Form 6251 line 10 is line 16 \"minus any tax from Form 4972\" = 5,922.",
+      "covers": [
+        "FED.f4972.form",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1935-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1934-05-05"
+        },
+        "otherIncome": {
+          "interest": 100000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "owner": "spouse",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "federalTaxWithheld": 0,
+              "distributionCode": "7A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 1,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            },
+            {
+              "id": 2,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4972.forms.0.tax": 14471,
+        "form4972.forms.1.tax": 11105,
+        "form4972.tax": 25576,
+        "taxableIncomeCalc.result": 53300,
+        "taxBeforeCreditsCalc.result": 31498,
+        "otherTaxesCalc.form6251.10": 5922
+      }
+    },
+    {
+      "id": "FED.2025.form_4972_tax_not_on_form_1116_line_20",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1116--2025.pdf",
+      "sourceNote": "Instructions for Form 1116 (2025), line 20: line 16 \"less any tax included on line 16 from Form 4972\". The return of FED.2025.form1116_pub514_why_choose_credit_example_2 with a 100,000 lump sum taxed at 14,471 on Form 4972 added keeps every foreign tax credit amount of that case.",
+      "covers": [
+        "FED.f4972.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 56000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Foreign fund",
+              "amount": 5000,
+              "foreignTaxPaid": 1500
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": -40000
+            },
+            {
+              "id": 52,
+              "type": "1099-R",
+              "payer": "Pension Plan",
+              "amount": 100000,
+              "grossDistribution": 100000,
+              "distributionCode": "4A"
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 52,
+              "receivedAs": "beneficiary",
+              "participantName": "Ann",
+              "participantBirthDate": "1930-03-01",
+              "isWholeBalance": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "realEstateTax": 10000,
+          "personalPropertyTax": 5850
+        },
+        "dependents": {
+          "form1116Facts": {
+            "grossIncomeAllSources": 86000
+          }
+        }
+      },
+      "expect": {
+        "form1116.categories.0.lines.3g": 920.89,
+        "form1116.categories.0.lines.17": 4079.11,
+        "form1116.categories.0.lines.21": 410.29,
+        "form1116.summary.35": 410.29,
+        "form1116.categories.0.carryoversToNextYear.0.amount": 1089.71,
+        "form4972.tax": 14471
+      }
     }
   ]
 }

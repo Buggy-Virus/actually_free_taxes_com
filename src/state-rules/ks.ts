@@ -28,7 +28,7 @@
  */
 import type { FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
 import { formRatio } from './residency.js';
 
 const KDOR = 'https://www.ksrevenue.gov/pdf';
@@ -287,7 +287,7 @@ function computeKs(ctx: StateContext, rules: KsYearRules): StateComputation {
   // ---- Lines 8-12: tax.
   lines['8'] = ksTax(lines['7'], status, rules);
   const tx = panelRows(ctx, 'ks-credits')[0] || {};
-  lines['11'] = dollars(pos(tx.federalLumpSumTax) * rules.lumpSumRate);
+  lines['11'] = dollars(lumpSumFigure(tx.federalLumpSumTax, ctx.federal, 'tax') * rules.lumpSumRate);
   lines['12'] = lines['8'] + lines['11'];
 
   // ---- Lines 13-18: credits.
@@ -679,7 +679,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'otherCredits', label: 'Line 15: nonrefundable credits from schedules K-24 to K-94', kind: 'money' },
       { key: 'refundableCredits', label: 'Refundable part of those credits', kind: 'money' },
       { key: 'pteCredit', label: 'Kansas tax at 5.58% paid by electing pass-through entities (Form K-9 Part C)', kind: 'money' },
-      { key: 'federalLumpSumTax', label: 'Federal tax on a lump sum distribution (Form 4972)', kind: 'money' },
+      { key: 'federalLumpSumTax', label: 'Federal tax on a lump sum distribution (Form 4972; blank: from the federal form)', kind: 'money' },
     ],
   },
   {

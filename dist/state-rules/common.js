@@ -7,6 +7,10 @@ export const dollars = (n) => Math.sign(n) * Math.round(Math.abs(n) + 1e-9);
 export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
+/** The amount typed on the state panel, or when none is typed the figure from the federal Form 4972 (WP-F8). */
+export function lumpSumFigure(typed, federal, figure) {
+    return pos(typed) || pos(federal.form4972?.[figure]);
+}
 /** Federal Schedule 1 line 17 (the worksheet, or Form 7206 by business), by the spouse whose business has the plan. */
 export function selfEmployedHealthInsuranceDeductionBy(federal) {
     const deduction = { taxpayer: 0, spouse: 0 };

@@ -478,7 +478,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "'5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),",
-      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover, and Form 4972 (WP-F8).",
+      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover. A lump sum taxed on Form 4972 is left out (FED.f4972.form).",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -884,7 +884,7 @@
       "engineAnchor": "const taxWithoutAveraging = form8615?.applies ? form8615.tax : r2(line16.tax);",
       "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Form 8814 line 15 is added with box 1 (FED.f8814.form). Schedule J line 23 replaces the tax when farm or fishing income is averaged and that is lower (FED.schJ.form). Still open: the Form 4972 addition and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
+      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Form 8615 line 18 replaces the tax when the child's return has the parent's facts (FED.f8615.form, WP-F8). Form 8814 line 15 is added with box 1 (FED.f8814.form). Schedule J line 23 replaces the tax when farm or fishing income is averaged and that is lower (FED.schJ.form). Form 4972 line 30 is added with box 2 (FED.f4972.form). Still open: the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8. Capital gain distributions (1099-DIV box 2a) are entered and taxed as Schedule D line 13 gains, which gives the same tax as reporting them on line 7 without Schedule D.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

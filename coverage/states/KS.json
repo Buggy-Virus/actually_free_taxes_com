@@ -427,7 +427,7 @@
         "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
         "finding": "P. 7 line 11 (13% of the Form 4972 tax); pp. 9-10 lines 34-43."
       },
-      "engineAnchor": "lines['11'] = dollars(pos(tx.federalLumpSumTax) * rules.lumpSumRate);",
+      "engineAnchor": "lines['11'] = dollars(lumpSumFigure(tx.federalLumpSumTax, ctx.federal, 'tax') * rules.lumpSumRate);",
       "notes": "Line 11 (13% of the federal tax on a lump sum distribution entered), the credit forward and the voluntary contributions from the overpayment (lines 34-42) as entered. The K-40 has no use tax line.",
       "engineFile": "src/state-rules/ks.ts",
       "testFile": "coverage/cases/states/KS.json",
