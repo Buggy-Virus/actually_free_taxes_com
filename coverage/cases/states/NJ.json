@@ -3090,6 +3090,50 @@
         "stateReturnsCalc.NJ.lines.16a": 0,
         "stateReturnsCalc.NJ.lines.16b": 4000
       }
+    },
+    {
+      "id": "NJ.2025.self_employed_health_deduction_from_form_7206",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+      "sourceNote": "The two businesses of FED.2025.form_7206_two_businesses: Form 7206 allows 9,293.52 of the 12,000 of premiums. NJ-1040 line 31 takes the federal self-employed health insurance deduction, in whole dollars 9,294, not the premiums paid.",
+      "covers": [
+        "NJ.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:2",
+              "premiums": 12000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 90000,
+              "expenses": {}
+            },
+            {
+              "id": 2,
+              "name": "Business 2",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9293.52,
+        "stateReturnsCalc.NJ.lines.31": 9294
+      }
     }
   ]
 }

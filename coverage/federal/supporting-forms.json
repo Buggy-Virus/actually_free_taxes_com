@@ -1065,7 +1065,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
       "status": "partial",
       "engineAnchor": "export function computeForm8962(input: Form8962Input): Form8962Result | null {",
-      "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); the self-employed health insurance deduction figured together with the credit (Pub. 974 iterative or Rev. Proc. 2014-41 simplified method; the deduction is taken as entered and a note says so); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup).",
+      "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup). The self-employed health insurance deduction is figured together with the credit (Pub. 974) when the plan is entered for Form 7206; with only a typed premium it is taken as entered and a note says so.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
@@ -1711,15 +1711,16 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-7206",
       "status": "partial",
-      "engineAnchor": "const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));",
-      "gap": "The Form 1040 instructions' Self-Employed Health Insurance Deduction Worksheet is used for every return (premiums limited to the owner's net profit less Schedule 1 lines 15 and 16, or S corporation Medicare wages; see FED.sch1.17). Form 7206 itself is not built: more than one self-employment source, qualified long-term care premium age limits, Form 2555, and the premium tax credit interaction (Pub. 974).",
+      "engineAnchor": "L['14'] = r2(Math.min(L['3'], L['13']));",
+      "gap": "Built (WP-F8, src/form7206.ts): one form for each business with a plan, more than one self-employment source, S corporation wages, long-term care premiums with the age limit for each person, months with an employer plan left out by amount, Form 2555 income typed, the optional methods of Schedule SE, and the Pub. 974 calculation with the premium tax credit. Open: Pub. 974 for 2026 is not out, so its 2025 method is used with no repayment limit; Worksheet X Part II (income of dependents who must file) uses the household income already on Form 8962; Form 8962 Part V (year of marriage) is not built; one range of self-employment months covers all Marketplace plans on the return.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions (2025), Schedule 1 line 17 Exceptions: use Form 7206 instead of the worksheet with more than one source of self-employment income, Form 2555, or long-term care premiums; Pub. 974 with the premium tax credit."
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+        "finding": "Form 7206 and instructions 2024 and 2025, the final 2026 form (irs-pdf/f7206.pdf, April 15, 2026) and the draft 2026 instructions (May 26, 2026): lines 1 to 14 are the same in all three years; the long-term care limits by age change each year. Pub. 974 (2024) and (2025): Worksheets W and X, the iterative and simplified methods. No 2026 Pub. 974 exists yet."
       },
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_17_limited_to_net_profit"
+      "testAnchor": "FED.2025.form_7206_with_pub_974_simplified_example",
+      "engineFile": "src/form7206.ts"
     },
     {
       "id": "FED.f8379.form",

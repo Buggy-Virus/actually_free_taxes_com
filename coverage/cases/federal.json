@@ -32890,6 +32890,916 @@
         "form172.ofYear.netOperatingLoss": 20000,
         "form172.carriedToYear.carriedForward": 8000
       }
+    },
+    {
+      "id": "FED.2025.form_7206_two_businesses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+      "sourceNote": "Two businesses with profits of 90,000 and 10,000; the plan (12,000) is under the second. Line 7 = 7,064.78 x 10,000 / 100,000 = 706.48; line 13 = 9,293.52, which is less than the premiums. The simpler worksheet would allow all 12,000.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:2",
+              "premiums": 12000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 90000,
+              "expenses": {}
+            },
+            {
+              "id": 2,
+              "name": "Business 2",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.0.lines.4": 10000,
+        "form7206.forms.0.lines.5": 100000,
+        "form7206.forms.0.lines.7": 706.48,
+        "form7206.forms.0.lines.13": 9293.52,
+        "schedule1AdjustmentLines.17": 9293.52
+      }
+    },
+    {
+      "id": "FED.2025.form_7206_loss_left_out_of_line_5",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+      "sourceNote": "Line 5 has no net losses: profit 50,000 and a loss of 20,000 give line 5 = 50,000 and line 6 = 1. Self-employment tax is on 30,000: half of 4,238.87 is 2,119.44. Line 13 = 47,880.56; the 15,000 is deducted.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "premiums": 15000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 50000,
+              "expenses": {}
+            },
+            {
+              "id": 2,
+              "name": "Business 2",
+              "otherReceipts": 0,
+              "expenses": {
+                "supplies": 20000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.0.lines.5": 50000,
+        "form7206.forms.0.lines.13": 47880.56,
+        "schedule1AdjustmentLines.17": 15000
+      }
+    },
+    {
+      "id": "FED.2026.form_7206_long_term_care_limits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f7206.pdf",
+      "sourceNote": "2026 form, line 2: 1,860 at 51 to 60 and 6,200 at 71 or older. Age 55 with 3,000 paid counts 1,860; the spouse, 72, with 5,000 paid counts 5,000. With 4,000 of health premiums line 3 = 10,860.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1971-03-01"
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "premiums": 4000
+            }
+          ],
+          "longTermCareInsured": [
+            {
+              "id": 1,
+              "person": "taxpayer",
+              "premiumsPaid": 3000
+            },
+            {
+              "id": 2,
+              "person": "spouse",
+              "ageAtYearEnd": 72,
+              "premiumsPaid": 5000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 80000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.0.lines.2": 6860,
+        "schedule1AdjustmentLines.17": 10860
+      }
+    },
+    {
+      "id": "FED.2024.form_7206_one_long_term_care_limit_per_person",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2024.pdf",
+      "sourceNote": "2024 limits: 880 at 41 to 50. Two contracts for the same person, under two businesses, share it: 600 + 280 = 880 in all.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1979-03-01"
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "premiums": 0
+            },
+            {
+              "id": 2,
+              "businessKey": "business:2",
+              "premiums": 0
+            }
+          ],
+          "longTermCareInsured": [
+            {
+              "id": 1,
+              "person": "taxpayer",
+              "premiumsPaid": 600,
+              "planId": 1
+            },
+            {
+              "id": 2,
+              "person": "taxpayer",
+              "premiumsPaid": 1500,
+              "planId": 2
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 20000,
+              "expenses": {}
+            },
+            {
+              "id": 2,
+              "name": "Business 2",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.0.lines.2": 600,
+        "form7206.forms.1.lines.2": 280,
+        "schedule1AdjustmentLines.17": 880
+      }
+    },
+    {
+      "id": "FED.2024.form_7206_each_spouse_has_a_plan",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2024.pdf",
+      "sourceNote": "One form for each business: the first allows 5,000. The second has a profit of 3,000 and 6,000 of premiums: line 7 = 3,037.86 x 3,000 / 43,000 = 211.94, line 13 = 2,788.06. Together 7,788.06.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "premiums": 5000
+            },
+            {
+              "id": 2,
+              "businessKey": "business:2",
+              "premiums": 6000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 40000,
+              "expenses": {}
+            },
+            {
+              "id": 2,
+              "name": "Business 2",
+              "otherReceipts": 3000,
+              "expenses": {},
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.1.owner": "spouse",
+        "form7206.forms.1.lines.13": 2788.06,
+        "schedule1AdjustmentLines.17": 7788.06
+      }
+    },
+    {
+      "id": "FED.2025.form_7206_s_corporation_and_form_2555",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+      "sourceNote": "A more-than-2% shareholder: line 11 Medicare wages 20,000 less line 12, 15,000 excluded on Form 2555 = 5,000, less than the 8,000 of premiums.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box5": 20000
+          }
+        ],
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "s_corporation",
+              "sCorporationMedicareWages": 20000,
+              "foreignEarnedIncomeExcluded": 15000,
+              "premiums": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.0.lines.11": 20000,
+        "form7206.forms.0.lines.13": 5000,
+        "schedule1AdjustmentLines.17": 5000
+      }
+    },
+    {
+      "id": "FED.2025.form_7206_months_with_employer_plan",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
+      "sourceNote": "Line 1 leaves out 9,000 paid for months in which a spouse's employer offered a subsidized plan: 12,000 - 9,000 = 3,000. The 7,000 typed on the simpler worksheet is ignored.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17"
+      ],
+      "input": {
+        "adjustments": {
+          "seHealthInsurance": 7000,
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "premiumsForMonthsWithEmployerPlan": 9000,
+              "premiums": 12000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form7206.forms.0.lines.1": 3000,
+        "schedule1AdjustmentLines.17": 3000
+      }
+    },
+    {
+      "id": "FED.2025.form_7206_with_pub_974_simplified_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p974--2025.pdf",
+      "sourceNote": "Pub. 974 (2025), Illustrated Example of the Simplified Calculation Method (Carla Birch): Worksheet X line 31 12,050; the credit at that income is 6,862, so the deduction is 13,000 - 6,862 = 6,138; the final credit is 4,200 + 1,794 = 5,994. The example rounds half the self-employment tax to 2,119; here it is 2,119.44.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17",
+        "FED.f8962.ptc"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 83675,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2,
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth1": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth1": 350,
+              "enrollmentPremiumMonth2": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth2": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth2": 350,
+              "enrollmentPremiumMonth3": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth3": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth3": 350,
+              "enrollmentPremiumMonth4": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth4": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth4": 350,
+              "enrollmentPremiumMonth5": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth5": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth5": 350,
+              "enrollmentPremiumMonth6": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth6": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth6": 350,
+              "enrollmentPremiumMonth7": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth7": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth7": 350,
+              "enrollmentPremiumMonth8": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth8": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth8": 350,
+              "enrollmentPremiumMonth9": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth9": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth9": 350,
+              "enrollmentPremiumMonth10": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth10": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth10": 350,
+              "enrollmentPremiumMonth11": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth11": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth11": 350,
+              "enrollmentPremiumMonth12": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth12": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth12": 350
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 2500,
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "isMarketplacePlan": true
+            }
+          ],
+          "healthDeductionWithPremiumTaxCreditMethod": "simplified"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 419
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "marketplaceDeductionLimits.worksheetX.24": 312,
+        "marketplaceDeductionLimits.maximumDeduction": 12050,
+        "schedule1AdjustmentLines.17": 6138,
+        "agiCalc.result": 103336.56,
+        "form8962.lines.24": 5994,
+        "form8962.netPremiumTaxCredit": 1794
+      }
+    },
+    {
+      "id": "FED.2024.form_7206_with_pub_974_simplified_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p974--2024.pdf",
+      "sourceNote": "Pub. 974 (2024), the same example with the 2024 figures: Worksheet X line 31 11,950, credit 6,534, deduction 13,000 - 6,534 = 6,466, AGI 103,009, final credit 4,200 + 1,507 = 5,707.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17",
+        "FED.f8962.ptc"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 83675,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2,
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth1": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth1": 350,
+              "enrollmentPremiumMonth2": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth2": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth2": 350,
+              "enrollmentPremiumMonth3": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth3": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth3": 350,
+              "enrollmentPremiumMonth4": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth4": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth4": 350,
+              "enrollmentPremiumMonth5": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth5": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth5": 350,
+              "enrollmentPremiumMonth6": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth6": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth6": 350,
+              "enrollmentPremiumMonth7": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth7": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth7": 350,
+              "enrollmentPremiumMonth8": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth8": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth8": 350,
+              "enrollmentPremiumMonth9": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth9": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth9": 350,
+              "enrollmentPremiumMonth10": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth10": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth10": 350,
+              "enrollmentPremiumMonth11": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth11": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth11": 350,
+              "enrollmentPremiumMonth12": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth12": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth12": 350
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 2500,
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "isMarketplacePlan": true
+            }
+          ],
+          "healthDeductionWithPremiumTaxCreditMethod": "simplified"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 419
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "marketplaceDeductionLimits.maximumDeduction": 11950,
+        "schedule1AdjustmentLines.17": 6466,
+        "agiCalc.result": 103008.56,
+        "form8962.netPremiumTaxCredit": 1507
+      }
+    },
+    {
+      "id": "FED.2025.form_7206_with_pub_974_iterative",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p974--2025.pdf",
+      "sourceNote": "The same family with the iterative method: 6,138, 7,006, 6,865, 6,875, 6,874, 6,874. At household income 102,600.56 (328% of 31,200, applicable figure 0.0670) the credit is 13,000 - 6,874 = 6,126, and the two add up to the premiums.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17",
+        "FED.f8962.ptc"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 83675,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2,
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth1": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth1": 350,
+              "enrollmentPremiumMonth2": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth2": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth2": 350,
+              "enrollmentPremiumMonth3": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth3": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth3": 350,
+              "enrollmentPremiumMonth4": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth4": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth4": 350,
+              "enrollmentPremiumMonth5": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth5": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth5": 350,
+              "enrollmentPremiumMonth6": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth6": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth6": 350,
+              "enrollmentPremiumMonth7": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth7": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth7": 350,
+              "enrollmentPremiumMonth8": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth8": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth8": 350,
+              "enrollmentPremiumMonth9": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth9": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth9": 350,
+              "enrollmentPremiumMonth10": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth10": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth10": 350,
+              "enrollmentPremiumMonth11": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth11": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth11": 350,
+              "enrollmentPremiumMonth12": 1083.3333333333333,
+              "secondLowestCostSilverPlanPremiumMonth12": 1083.3333333333333,
+              "advancePremiumTaxCreditMonth12": 350
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 2500,
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "isMarketplacePlan": true
+            }
+          ],
+          "healthDeductionWithPremiumTaxCreditMethod": "iterative"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 419
+            }
+          ],
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 6874,
+        "form8962.lines.5": 328,
+        "form8962.lines.24": 6126,
+        "form8962.netPremiumTaxCredit": 1926
+      }
+    },
+    {
+      "id": "FED.2026.form_7206_with_credit_no_repayment_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p974--2025.pdf",
+      "sourceNote": "2026 has no repayment limit, so Worksheet X line 25 is all of the 7,200 of advance payments. Profit 40,000, premiums and silver plan 9,600. The iterations settle at 2,552: household income 34,622.09 is 221% of 15,650, figure 0.0737, contribution 2,552, credit 7,048, and 152 is repaid. Pub. 974 for 2026 is not out; the 2025 method is used.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17",
+        "FED.f8962.ptc"
+      ],
+      "input": {
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 800,
+              "secondLowestCostSilverPlanPremiumMonth1": 800,
+              "advancePremiumTaxCreditMonth1": 600,
+              "enrollmentPremiumMonth2": 800,
+              "secondLowestCostSilverPlanPremiumMonth2": 800,
+              "advancePremiumTaxCreditMonth2": 600,
+              "enrollmentPremiumMonth3": 800,
+              "secondLowestCostSilverPlanPremiumMonth3": 800,
+              "advancePremiumTaxCreditMonth3": 600,
+              "enrollmentPremiumMonth4": 800,
+              "secondLowestCostSilverPlanPremiumMonth4": 800,
+              "advancePremiumTaxCreditMonth4": 600,
+              "enrollmentPremiumMonth5": 800,
+              "secondLowestCostSilverPlanPremiumMonth5": 800,
+              "advancePremiumTaxCreditMonth5": 600,
+              "enrollmentPremiumMonth6": 800,
+              "secondLowestCostSilverPlanPremiumMonth6": 800,
+              "advancePremiumTaxCreditMonth6": 600,
+              "enrollmentPremiumMonth7": 800,
+              "secondLowestCostSilverPlanPremiumMonth7": 800,
+              "advancePremiumTaxCreditMonth7": 600,
+              "enrollmentPremiumMonth8": 800,
+              "secondLowestCostSilverPlanPremiumMonth8": 800,
+              "advancePremiumTaxCreditMonth8": 600,
+              "enrollmentPremiumMonth9": 800,
+              "secondLowestCostSilverPlanPremiumMonth9": 800,
+              "advancePremiumTaxCreditMonth9": 600,
+              "enrollmentPremiumMonth10": 800,
+              "secondLowestCostSilverPlanPremiumMonth10": 800,
+              "advancePremiumTaxCreditMonth10": 600,
+              "enrollmentPremiumMonth11": 800,
+              "secondLowestCostSilverPlanPremiumMonth11": 800,
+              "advancePremiumTaxCreditMonth11": 600,
+              "enrollmentPremiumMonth12": 800,
+              "secondLowestCostSilverPlanPremiumMonth12": 800,
+              "advancePremiumTaxCreditMonth12": 600
+            }
+          ]
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "isMarketplacePlan": true
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "marketplaceDeductionLimits.maximumDeduction": 9600,
+        "schedule1AdjustmentLines.17": 2552,
+        "form8962.lines.5": 221,
+        "form8962.lines.24": 7048,
+        "form8962.excessAdvancePaymentRepayment": 152
+      }
+    },
+    {
+      "id": "FED.2026.form_7206_no_credit_allowed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p974--2025.pdf",
+      "sourceNote": "Household income over 400% of the poverty line in 2026: no credit, and the 2,400 of advance payments is repaid, so all 9,600 of premiums is the filer's cost and is deducted. AGI = 100,000 - 7,064.78 - 9,600.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17",
+        "FED.f8962.ptc"
+      ],
+      "input": {
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 800,
+              "secondLowestCostSilverPlanPremiumMonth1": 800,
+              "advancePremiumTaxCreditMonth1": 200,
+              "enrollmentPremiumMonth2": 800,
+              "secondLowestCostSilverPlanPremiumMonth2": 800,
+              "advancePremiumTaxCreditMonth2": 200,
+              "enrollmentPremiumMonth3": 800,
+              "secondLowestCostSilverPlanPremiumMonth3": 800,
+              "advancePremiumTaxCreditMonth3": 200,
+              "enrollmentPremiumMonth4": 800,
+              "secondLowestCostSilverPlanPremiumMonth4": 800,
+              "advancePremiumTaxCreditMonth4": 200,
+              "enrollmentPremiumMonth5": 800,
+              "secondLowestCostSilverPlanPremiumMonth5": 800,
+              "advancePremiumTaxCreditMonth5": 200,
+              "enrollmentPremiumMonth6": 800,
+              "secondLowestCostSilverPlanPremiumMonth6": 800,
+              "advancePremiumTaxCreditMonth6": 200,
+              "enrollmentPremiumMonth7": 800,
+              "secondLowestCostSilverPlanPremiumMonth7": 800,
+              "advancePremiumTaxCreditMonth7": 200,
+              "enrollmentPremiumMonth8": 800,
+              "secondLowestCostSilverPlanPremiumMonth8": 800,
+              "advancePremiumTaxCreditMonth8": 200,
+              "enrollmentPremiumMonth9": 800,
+              "secondLowestCostSilverPlanPremiumMonth9": 800,
+              "advancePremiumTaxCreditMonth9": 200,
+              "enrollmentPremiumMonth10": 800,
+              "secondLowestCostSilverPlanPremiumMonth10": 800,
+              "advancePremiumTaxCreditMonth10": 200,
+              "enrollmentPremiumMonth11": 800,
+              "secondLowestCostSilverPlanPremiumMonth11": 800,
+              "advancePremiumTaxCreditMonth11": 200,
+              "enrollmentPremiumMonth12": 800,
+              "secondLowestCostSilverPlanPremiumMonth12": 800,
+              "advancePremiumTaxCreditMonth12": 200
+            }
+          ]
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "isMarketplacePlan": true
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 100000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.17": 9600,
+        "form8962.lines.24": 0,
+        "form8962.excessAdvancePaymentRepayment": 2400
+      }
+    },
+    {
+      "id": "FED.2025.form_7206_marketplace_part_of_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p974--2025.pdf",
+      "sourceNote": "Self-employed from September: only 4 months of premiums (2,000 of 6,000) count, with 4/12 of the credit. At 468.33: household income 36,966.49 is 245% of 15,060, figure 0.0380, contribution 1,405, credit 4,595; a third is 1,531.67, and 2,000 - 1,531.67 = 468.33.",
+      "covers": [
+        "FED.f7206.se_health",
+        "FED.sch1.17",
+        "FED.f8962.ptc"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "enrollmentPremiumMonth1": 500,
+              "secondLowestCostSilverPlanPremiumMonth1": 500,
+              "advancePremiumTaxCreditMonth1": 0,
+              "enrollmentPremiumMonth2": 500,
+              "secondLowestCostSilverPlanPremiumMonth2": 500,
+              "advancePremiumTaxCreditMonth2": 0,
+              "enrollmentPremiumMonth3": 500,
+              "secondLowestCostSilverPlanPremiumMonth3": 500,
+              "advancePremiumTaxCreditMonth3": 0,
+              "enrollmentPremiumMonth4": 500,
+              "secondLowestCostSilverPlanPremiumMonth4": 500,
+              "advancePremiumTaxCreditMonth4": 0,
+              "enrollmentPremiumMonth5": 500,
+              "secondLowestCostSilverPlanPremiumMonth5": 500,
+              "advancePremiumTaxCreditMonth5": 0,
+              "enrollmentPremiumMonth6": 500,
+              "secondLowestCostSilverPlanPremiumMonth6": 500,
+              "advancePremiumTaxCreditMonth6": 0,
+              "enrollmentPremiumMonth7": 500,
+              "secondLowestCostSilverPlanPremiumMonth7": 500,
+              "advancePremiumTaxCreditMonth7": 0,
+              "enrollmentPremiumMonth8": 500,
+              "secondLowestCostSilverPlanPremiumMonth8": 500,
+              "advancePremiumTaxCreditMonth8": 0,
+              "enrollmentPremiumMonth9": 500,
+              "secondLowestCostSilverPlanPremiumMonth9": 500,
+              "advancePremiumTaxCreditMonth9": 0,
+              "enrollmentPremiumMonth10": 500,
+              "secondLowestCostSilverPlanPremiumMonth10": 500,
+              "advancePremiumTaxCreditMonth10": 0,
+              "enrollmentPremiumMonth11": 500,
+              "secondLowestCostSilverPlanPremiumMonth11": 500,
+              "advancePremiumTaxCreditMonth11": 0,
+              "enrollmentPremiumMonth12": 500,
+              "secondLowestCostSilverPlanPremiumMonth12": 500,
+              "advancePremiumTaxCreditMonth12": 0
+            }
+          ]
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "isMarketplacePlan": true,
+              "firstMonthSelfEmployed": 9
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 8000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "marketplaceDeductionLimits.maximumDeduction": 2000,
+        "schedule1AdjustmentLines.17": 468.33,
+        "form8962.netPremiumTaxCredit": 4595
+      }
     }
   ]
 }

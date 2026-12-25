@@ -133,6 +133,8 @@ export interface Form8962Result {
   months: Form8962MonthRow[];
   /** The filer is an applicable taxpayer allowed the credit (otherwise only column (f) is completed). */
   allowedCredit: boolean;
+  /** Premiums and advance payments of each month after the Part IV allocation, also when no credit is allowed (Pub. 974). */
+  monthlyPremiums: { enrollmentPremium: number; advancePayment: number }[];
   /** Schedule 3 line 9. */
   netPremiumTaxCredit: number;
   /** Schedule 2 line 1a. */
@@ -239,9 +241,13 @@ export function computeForm8962(input: Form8962Input): Form8962Result | null {
     notes.push('Form 8962 line 6: household income is more than 400% of the federal poverty line, so for 2026 the credit is not allowed and all advance payments are repaid.');
   }
   if (year >= 2026 && L['6'] === undefined) L['6'] = 0;
+  const monthlyPremiums = MONTH_NUMBERS.map(m => {
+    const parts = statements.map(s => allocatedMonth(s, m, true, year));
+    return { enrollmentPremium: parts.reduce((t, p) => t + p.premium, 0), advancePayment: parts.reduce((t, p) => t + p.advance, 0) };
+  });
   if (!allowedCredit && !anyAdvance) {
     notes.push('Form 8962: no advance payments were made and no credit is allowed, so the form is not filed.');
-    return { lines: { ...L, '24': 0, '25': 0 }, povertyLineRegion: region, usedAnnualCalculation: false, months: [], allowedCredit, netPremiumTaxCredit: 0, excessAdvancePaymentRepayment: 0, notes };
+    return { lines: { ...L, '24': 0, '25': 0 }, povertyLineRegion: region, usedAnnualCalculation: false, months: [], allowedCredit, monthlyPremiums, netPremiumTaxCredit: 0, excessAdvancePaymentRepayment: 0, notes };
   }
   if (allowedCredit) {
     L['7'] = applicableFigureFor(year, L['5']);
@@ -327,5 +333,5 @@ export function computeForm8962(input: Form8962Input): Form8962Result | null {
   if (statements.some(s => s.allocationSituation === 'married_filing_separately')) {
     notes.push('Form 8962 Part IV, allocation situation 2: column B is not allocated; enter on that Form 1095-A the second lowest cost silver plan premium for your own coverage family.');
   }
-  return { lines: L, povertyLineRegion: region, usedAnnualCalculation: usedAnnual, months, allowedCredit, netPremiumTaxCredit: net, excessAdvancePaymentRepayment: repayment, notes };
+  return { lines: L, povertyLineRegion: region, usedAnnualCalculation: usedAnnual, months, allowedCredit, monthlyPremiums, netPremiumTaxCredit: net, excessAdvancePaymentRepayment: repayment, notes };
 }

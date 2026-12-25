@@ -920,6 +920,45 @@ export interface Form172Facts {
   waivesFarmingLossCarryback?: boolean;
 }
 
+/** A health plan established under a business (WP-F8, Form 7206). */
+export interface SelfEmployedHealthPlan {
+  id: number;
+  /** 'business:1', 'farm:2', 'k1:3', 's_corporation', or empty for self-employment income not linked to a business. */
+  businessKey?: string;
+  /** Used for an S corporation and for income not linked to a business; otherwise the business has its owner. */
+  owner?: PersonRole;
+  /** Paid in the year, without long-term care insurance. For a Marketplace plan, the whole premium; blank takes the Forms 1095-A. */
+  premiums?: number;
+  /** The part of `premiums` for months in which you could join a plan an employer helps pay for. */
+  premiumsForMonthsWithEmployerPlan?: number;
+  /** Bought through the Marketplace, with a Form 1095-A on this return (Pub. 974 specified premiums). */
+  isMarketplacePlan?: boolean;
+  /** Months (1-12) with self-employment income, for a Marketplace plan; blank is the whole year. */
+  firstMonthSelfEmployed?: number;
+  lastMonthSelfEmployed?: number;
+  /** Line 11: Medicare wages (W-2 box 5) from the S corporation. */
+  sCorporationMedicareWages?: number;
+  /** Line 4: earned income of the business besides its net profit. */
+  otherEarnedIncome?: number;
+  /** Line 9, when the owner's plan contributions are not shared by profit. */
+  retirementPlanDeduction?: number;
+  /** Line 12: Form 2555 line 45 amount from this business. */
+  foreignEarnedIncomeExcluded?: number;
+}
+
+/** One person covered by qualified long-term care insurance (Form 7206 line 2). */
+export interface LongTermCareInsuredPerson {
+  id: number;
+  person?: 'taxpayer' | 'spouse' | 'other';
+  name?: string;
+  /** Blank for you and your spouse: from the date of birth. */
+  ageAtYearEnd?: number;
+  /** Without months in which the person could join a long-term care plan an employer helps pay for. */
+  premiumsPaid?: number;
+  /** The plan row whose business this insurance is established under; blank: the first one. */
+  planId?: number;
+}
+
 /** Form 8815 (WP-F8): U.S. savings bonds cashed in a year you paid higher education expenses. */
 export interface SavingsBondFacts {
   /** 'no': not issued after 1989 in your or your spouse's name when the owner was 24 or older. */
@@ -1878,6 +1917,11 @@ export interface Adjustments {
    * corporation under which the plan is established. Empty: the owner's net profit is used.
    */
   seHealthInsuranceSCorpMedicareWages?: number;
+  /** Form 7206 (WP-F8). With any row, the four worksheet fields above are not used. */
+  selfEmployedHealthPlans?: SelfEmployedHealthPlan[];
+  longTermCareInsured?: LongTermCareInsuredPerson[];
+  /** Pub. 974: how the deduction and the premium tax credit are figured together. */
+  healthDeductionWithPremiumTaxCreditMethod?: 'iterative' | 'simplified';
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
   /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
@@ -3062,6 +3106,9 @@ export interface TaxCalculationSummary {
   form461?: import('./form461.js').Form461Result;
   /** Schedule K-1 amounts marked as not from a trade or business. */
   nonbusinessK1Amounts?: number[];
+  form7206?: import('./form7206.js').Form7206Result;
+  /** Pub. 974 Worksheets W and X, when a Marketplace plan is under a business. */
+  marketplaceDeductionLimits?: import('./form7206.js').MarketplaceDeductionLimits;
   form172?: import('./form172.js').Form172Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */

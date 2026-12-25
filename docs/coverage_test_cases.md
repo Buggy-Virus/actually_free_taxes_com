@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 797 | 0 | 199 | 42 | 556 | 236 | 6 |
-| States + DC | 2499 | 22 | 181 | 402 | 1894 | 278 | 16 |
+| Federal | 810 | 0 | 201 | 42 | 567 | 236 | 6 |
+| States + DC | 2500 | 22 | 181 | 402 | 1895 | 278 | 16 |
 | Local | 175 | 0 | 19 | 5 | 151 | 9 | 0 |
-| All | 3454 | 22 | 399 | 449 | 2584 | 523 | 22 |
+| All | 3468 | 22 | 401 | 449 | 2596 | 523 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1006 | 6 | 125 | 196 | 679 |
-| 2025 | 1788 | 8 | 225 | 208 | 1347 |
-| 2026 | 660 | 8 | 49 | 45 | 558 |
+| 2024 | 1009 | 6 | 126 | 196 | 681 |
+| 2025 | 1796 | 8 | 226 | 208 | 1354 |
+| 2026 | 663 | 8 | 49 | 45 | 561 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 797 | 0 | 199 | 42 | 556 | 236 | 6 |
+| Federal | 810 | 0 | 201 | 42 | 567 | 236 | 6 |
 | Alabama (AL) | 37 | 0 | 0 | 12 | 25 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 35 | 0 | 0 | 0 | 35 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 62 | 0 | 3 | 10 | 49 | 10 | 0 |
+| New Jersey (NJ) | 63 | 0 | 3 | 10 | 50 | 10 | 0 |
 | New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
 | New York (NY) | 73 | 0 | 2 | 18 | 53 | 10 | 1 |
 | North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |

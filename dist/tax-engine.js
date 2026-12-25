@@ -38,6 +38,7 @@ import { computeForm8582, form8582PartIXUnallowedLosses } from './form8582.js';
 import { computeForm4562 } from './form4562.js';
 import { computeForm8815, hasSavingsBondFacts } from './form8815.js';
 import { computeForm461, hasForm461Facts } from './form461.js';
+import { computeForm7206, enteredSelfEmployedHealthPlans, marketplaceDeductionLimits, marketplacePremiums, premiumTaxCreditOverMonths } from './form7206.js';
 import { adjustedGrossIncomeWithoutFloor, computeNetOperatingLossDeduction, computeNetOperatingLossOfYear, enteredNetOperatingLosses } from './form172.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts } from './form4797.js';
@@ -641,17 +642,16 @@ export function computeStateBracketDetails(taxable, brackets) {
     }
     return details;
 }
+// Making a formatter takes most of the time of figuring a return, and Form 172 and Pub. 974 figure it several times.
+const currencyFormatter = (fractionDigits) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits });
+const WHOLE_DOLLAR_FORMATTER = currencyFormatter(0);
+const CENTS_FORMATTER = currencyFormatter(2);
 export function formatCurrency(num) {
     if (num === null || num === undefined || isNaN(num))
         return "$0";
     const roundedCents = Math.round(num * 100) / 100;
     const hasCents = Math.abs(roundedCents - Math.round(roundedCents)) > 0.001;
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: hasCents ? 2 : 0,
-        maximumFractionDigits: hasCents ? 2 : 0
-    }).format(roundedCents);
+    return (hasCents ? CENTS_FORMATTER : WHOLE_DOLLAR_FORMATTER).format(roundedCents);
 }
 export function formatCurrencyExact(num) {
     return formatCurrency(num);
@@ -920,8 +920,67 @@ export function calculateTaxes(state) {
         (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(...ofYear.notes);
     return result;
 }
-/** The return with every rule that needs a finished figure, for one amount on Schedule 1 line 8a. */
+/**
+ * The return for one amount on Schedule 1 line 8a. With a Marketplace plan under a business, Pub. 974 (2025) finds the
+ * self-employed health insurance deduction and the premium tax credit together: the deduction is the premiums less the
+ * credit, up to Worksheet X line 30, and the credit depends on household income after the deduction. The iterative method
+ * stops when both change by less than $1; the simplified method takes the first deduction figured. The whole return is
+ * figured each time, so items that depend on AGI (IRA, student loan interest, passive losses) follow.
+ */
 function figureReturn(state, startingOptions) {
+    const plans = enteredSelfEmployedHealthPlans(state.adjustments?.selfEmployedHealthPlans, state.filingStatus === 'married_joint');
+    const first = figureReturnOnce(state, startingOptions);
+    const incomeLimit = first.form7206?.marketplaceIncomeLimit;
+    if (incomeLimit === undefined)
+        return first;
+    if (!first.form8962) {
+        (first.scheduleOneNotes ?? (first.scheduleOneNotes = [])).push('Form 7206: a plan is marked as a Marketplace plan, but no Form 1095-A is entered, so its premiums are not deducted. Enter the Form 1095-A.');
+        return first;
+    }
+    const year = state.year;
+    const marketplace = marketplacePremiums(plans, first.form8962);
+    const figureWith = (deduction) => figureReturnOnce(state, { ...startingOptions, marketplaceHealthDeduction: deduction });
+    // Worksheet X line 14 is household income with only the premiums paid out of pocket deducted.
+    const paidByFiler = Math.min(Math.max(0, r2Cents(marketplace.premiums - marketplace.advancePayments)), incomeLimit);
+    const withPaidPremiums = marketplace.advancePayments > 0 ? figureWith(paidByFiler) : first;
+    const limits = marketplaceDeductionLimits({
+        year, filingStatus: state.filingStatus, marketplace, incomeLimit,
+        incomeWithoutRepayment: withPaidPremiums.form8962?.lines['3'] || 0, povertyLine: first.form8962.lines['4'],
+    });
+    const creditFor = (r) => (r.form8962 ? premiumTaxCreditOverMonths(r.form8962, marketplace.firstMonth, marketplace.lastMonth) : 0);
+    const deductionAfterCredit = (credit) => r2Cents(Math.max(0, Math.min(marketplace.premiums - credit, limits.maximumDeduction)));
+    let result = figureWith(limits.maximumDeduction);
+    let credit = creditFor(result);
+    let deduction = deductionAfterCredit(credit);
+    const simplifiedDeduction = deduction;
+    result = figureWith(deduction);
+    let methodNote = 'the simplified calculation of Pub. 974';
+    if (state.adjustments?.healthDeductionWithPremiumTaxCreditMethod !== 'simplified') {
+        let settled = false;
+        for (let round = 0; round < 60 && !settled; round++) {
+            const nextCredit = creditFor(result);
+            const nextDeduction = deductionAfterCredit(nextCredit);
+            settled = Math.abs(nextDeduction - deduction) < 1 && Math.abs(nextCredit - credit) < 1;
+            credit = nextCredit;
+            if (nextDeduction !== deduction) {
+                deduction = nextDeduction;
+                result = figureWith(deduction);
+            }
+        }
+        if (settled)
+            methodNote = 'the iterative calculation of Pub. 974';
+        else {
+            result = figureWith(simplifiedDeduction);
+            deduction = simplifiedDeduction;
+            methodNote = 'the simplified calculation of Pub. 974, because the iterative one does not settle on this return';
+        }
+    }
+    result.marketplaceDeductionLimits = limits;
+    (result.scheduleOneNotes ?? (result.scheduleOneNotes = [])).push(`Schedule 1 line 17: ${formatCurrencyExact(deduction)} is deducted for Marketplace premiums of ${formatCurrencyExact(marketplace.premiums)}, with a premium tax credit of ${formatCurrencyExact(creditFor(result))} for the same months (${methodNote}).`);
+    return result;
+}
+/** The return with every rule that needs a finished figure, for one deduction for Marketplace premiums. */
+function figureReturnOnce(state, startingOptions) {
     let opts = startingOptions;
     let result = computeReturn(state, opts);
     // Schedule F line 34 of a farm without material participation is its income less the loss Form 8582 allows, and Form
@@ -1840,14 +1899,48 @@ function computeReturn(state, opts) {
     // subsidized plan (entered); line 2 "your net profit ... from the business under which the insurance plan is
     // established, minus any deductions on Schedule 1, lines 15 and 16" (for a more-than-2% S corporation shareholder,
     // the Medicare wages from that corporation); line 3 the smaller. The owner's net profit is Schedule SE line 3 for
-    // that person; Form 7206 (more than one self-employment source, long-term care premiums, Form 2555) is not built.
+    // that person. With a plan row entered, Form 7206 (src/form7206.ts) takes the worksheet's place.
     const seHealthOwner = isJointReturn && state.adjustments?.seHealthInsuranceOwner === 'spouse' ? 'spouse' : 'taxpayer';
     const seHealthLine1 = r2(Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0));
     const seHealthSCorpWages = Math.max(0, Number(state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0);
     const seHealthLine2 = r2(Math.max(0, seHealthSCorpWages > 0 ? seHealthSCorpWages
         : seProfitBy[seHealthOwner] - seTaxBy[seHealthOwner] / 2 - seRetirementBy[seHealthOwner]));
-    const seHealthInsurance = r2(Math.min(seHealthLine1, seHealthLine2));
-    const selfEmployedHealthInsuranceWorksheet = { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance };
+    const selfEmployedHealthPlans = enteredSelfEmployedHealthPlans(state.adjustments?.selfEmployedHealthPlans, isJointReturn);
+    let form7206;
+    if (selfEmployedHealthPlans.length > 0) {
+        const sources = [];
+        ['taxpayer', 'spouse'].filter(who => isJointReturn || who === 'taxpayer').forEach(who => {
+            const farms = scheduleF.filter(f => f.owner === who).map(f => ({ key: `farm:${f.id}`, netProfit: f.netProfit, gross: Math.max(0, f.lines['9']) }));
+            const nonfarm = [
+                ...scheduleC.filter(c => c.owner === who && !c.statutoryEmployee).map(c => ({ key: `business:${c.id}`, netProfit: c.netProfit })),
+                ...extraSources.filter(s => s.type === 'Schedule K-1' && ownerOf(s) === who && (Number(s.partnershipSeEarnings) || 0) !== 0).map(s => ({ key: `k1:${s.id}`, netProfit: Number(s.partnershipSeEarnings) || 0 })),
+            ];
+            const linked = [...farms, ...nonfarm].reduce((t, s) => t + s.netProfit, 0);
+            nonfarm.push({ key: `unlinked:${who}`, netProfit: r2(seProfitBy[who] - linked) });
+            // "If you used either optional method ... enter the amount attributable to that business from Schedule SE, line 4b."
+            const optionalFarm = scheduleSEBy[who]?.lines['15'] || 0;
+            const optionalNonfarm = scheduleSEBy[who]?.lines['17'] || 0;
+            const farmGross = farms.reduce((t, f) => t + f.gross, 0);
+            const nonfarmProfit = nonfarm.reduce((t, s) => t + Math.max(0, s.netProfit), 0);
+            farms.forEach(f => sources.push({ key: f.key, owner: who, netProfit: optionalFarm > 0 ? r2(optionalFarm * (farmGross > 0 ? f.gross / farmGross : 1 / farms.length)) : f.netProfit }));
+            nonfarm.forEach((s, i) => sources.push({ key: s.key, owner: who, netProfit: optionalNonfarm > 0 ? r2(optionalNonfarm * (nonfarmProfit > 0 ? Math.max(0, s.netProfit) / nonfarmProfit : i === 0 ? 1 : 0)) : s.netProfit }));
+        });
+        form7206 = computeForm7206({
+            year: year, isJointReturn, plans: selfEmployedHealthPlans, longTermCareInsured: state.adjustments?.longTermCareInsured || [],
+            ageOf: person => ageAtEndOfYear((person === 'spouse' ? state.spouse : state.taxpayer)?.dateOfBirth, year),
+            sources, deductiblePartOfSelfEmploymentTax: halfSelfEmploymentTaxDeduction, retirementPlanDeductionBy: seRetirementBy,
+            marketplaceDeduction: opts.marketplaceHealthDeduction || 0,
+        });
+        scheduleOneNotes.push(...form7206.notes);
+        if (seHealthLine1 > 0)
+            scheduleOneNotes.push(`Schedule 1 line 17: the premiums typed (${formatCurrencyExact(seHealthLine1)}) are ignored, because Form 7206 is figured from the plans entered.`);
+    }
+    const seHealthInsurance = form7206 ? form7206.deduction : r2(Math.min(seHealthLine1, seHealthLine2));
+    /** The deduction that belongs to one business (Schedule 1-A tips and qualified business income). */
+    const seHealthOfBusiness = (who, shareOfOwnerProfit, businessKey) => (form7206
+        ? form7206.forms.filter(f => f.businessKey === businessKey).reduce((t, f) => t + f.deduction, 0)
+        : (who === seHealthOwner ? seHealthInsurance : 0) * shareOfOwnerProfit);
+    const selfEmployedHealthInsuranceWorksheet = form7206 ? undefined : { owner: seHealthOwner, line1: seHealthLine1, line2: seHealthLine2, line3: seHealthInsurance };
     // Schedule 1 line 23: Form 8853 Part I (src/form8853.ts). Line 4 left blank is the person's W-2 box 1 wages plus the
     // business's net profit less half the self-employment tax.
     const archerAccounts = (state.adjustments?.archerMsaAccounts || []).filter(a => isJointReturn || a.owner !== 'spouse');
@@ -2598,9 +2691,9 @@ function computeReturn(state, opts) {
         });
         // Deductions allocable to a business: the owner's half SE tax and line 16 by its share of the owner's
         // self-employment profit, and (for the plan's owner) the line 17 self-employed health insurance deduction.
-        const allocable = (who, profit) => {
+        const allocable = (who, profit, businessKey) => {
             const share = seProfitBy[who] > 0 ? Math.max(0, profit) / seProfitBy[who] : 0;
-            return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
+            return (seTaxBy[who] / 2 + seRetirementBy[who]) * share + seHealthOfBusiness(who, share, businessKey);
         };
         const tipForm = (src) => (src.type === '1099-NEC' || src.type === '1099-K' || src.type === '1099-MISC' || src.type === 'Schedule F' || src.type === 'Schedule K-1')
             && tippedCodes(src.tippedOccupationCode).listed ? Math.max(0, Number(src.qualifiedTips) || 0) : 0;
@@ -2609,7 +2702,7 @@ function computeReturn(state, opts) {
             const tips = extraSources.filter(src => Number(src.businessId) === Number(c.id) && src.businessId !== undefined && src.businessId !== '').reduce((t, src) => t + tipForm(src), 0);
             if (tips <= 0)
                 return;
-            const limit = Math.round(Math.max(0, c.netProfit - allocable(c.owner, c.netProfit)) * 100) / 100;
+            const limit = Math.round(Math.max(0, c.netProfit - allocable(c.owner, c.netProfit, `business:${c.id}`)) * 100) / 100;
             business.push({ name: c.name, owner: c.owner, tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
         });
         extraSources.filter(src => unlinkedFormNet.has(src.id) && s1aValidSsn(ownerOf(src))).forEach(src => {
@@ -2617,7 +2710,7 @@ function computeReturn(state, opts) {
             if (tips <= 0)
                 return;
             const net = unlinkedFormNet.get(src.id) || 0;
-            const limit = Math.round(Math.max(0, net - allocable(ownerOf(src), net)) * 100) / 100;
+            const limit = Math.round(Math.max(0, net - allocable(ownerOf(src), net, `unlinked:${ownerOf(src)}`)) * 100) / 100;
             business.push({ name: src.payer || src.type, owner: ownerOf(src), tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
         });
         // Tips on Form 1099-MISC (2026: box 13(a)), a Schedule F farm, or a partnership's Schedule K-1 (WP-F7). The net
@@ -2632,8 +2725,8 @@ function computeReturn(state, opts) {
             const owner = ownerOf(src);
             const amount = Math.max(0, Number(src.amount) || 0);
             const limit = src.type === '1099-MISC' ? r2(amount)
-                : src.type === 'Schedule F' ? r2(Math.max(0, (scheduleFNetBySource.get(src.id) || 0) - allocable(owner, scheduleFNetBySource.get(src.id) || 0)))
-                    : r2(Math.max(0, amount - allocable(owner, Number(src.partnershipSeEarnings) || 0)));
+                : src.type === 'Schedule F' ? r2(Math.max(0, (scheduleFNetBySource.get(src.id) || 0) - allocable(owner, scheduleFNetBySource.get(src.id) || 0, `unlinked:${owner}`)))
+                    : r2(Math.max(0, amount - allocable(owner, Number(src.partnershipSeEarnings) || 0, `k1:${src.id}`)));
             business.push({ name: src.payer || src.type, owner, tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
         });
         // A return saved before WP-F5 has one typed amount and none of the details.
@@ -2776,9 +2869,9 @@ function computeReturn(state, opts) {
     // person), and each Schedule K-1 (its section 199A QBI, or the K-1 amount on returns entered before that field).
     // The deductions attributable to the business (half SE tax, the SE retirement plan deduction and SE health
     // insurance) reduce its QBI in proportion to its share of the owner's self-employment profit.
-    const qbiAllocable = (who, part) => {
+    const qbiAllocable = (who, part, businessKey) => {
         const share = seProfitBy[who] > 0 ? Math.max(0, part) / seProfitBy[who] : 0;
-        return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === seHealthOwner ? seHealthInsurance : 0)) * share;
+        return (seTaxBy[who] / 2 + seRetirementBy[who]) * share + seHealthOfBusiness(who, share, businessKey);
     };
     const qbiBusinesses = [];
     const pooledSe = { taxpayer: seProfitBy.taxpayer, spouse: seProfitBy.spouse };
@@ -2789,7 +2882,7 @@ function computeReturn(state, opts) {
         qbiBusinesses.push({
             name: c.name || 'Schedule C',
             // Form 4797 ordinary gain or loss of the business is qualified business income; its capital gain is not.
-            qbi: r2(c.netProfit + form4797OrdinaryAndCapital(`business:${c.id}`).ordinary - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),
+            qbi: r2(c.netProfit + form4797OrdinaryAndCapital(`business:${c.id}`).ordinary - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit, `business:${c.id}`))),
             w2Wages: Math.max(0, Number(b?.qbiW2Wages) || 0),
             ubia: Math.max(0, Number(b?.qbiUbia) || 0),
             sstb: !!b?.sstb,
@@ -2800,7 +2893,7 @@ function computeReturn(state, opts) {
         const row = farmRows.find(x => x.id === f.id);
         pooledSe[f.owner] -= f.netProfit;
         qbiBusinesses.push({
-            name: `Schedule F: ${f.name}`, qbi: r2(f.netProfit + form4797OrdinaryAndCapital(`farm:${f.id}`).ordinary - qbiAllocable(f.owner, f.netProfit)),
+            name: `Schedule F: ${f.name}`, qbi: r2(f.netProfit + form4797OrdinaryAndCapital(`farm:${f.id}`).ordinary - qbiAllocable(f.owner, f.netProfit, `farm:${f.id}`)),
             w2Wages: Math.max(0, Number(row?.qbiW2Wages) || 0), ubia: Math.max(0, Number(row?.qbiUbia) || 0), sstb: false, active: !f.isPassive,
         });
     });
@@ -2811,7 +2904,7 @@ function computeReturn(state, opts) {
         const qbi = src.k1Qbi !== undefined && src.k1Qbi !== null && String(src.k1Qbi) !== '' ? Number(src.k1Qbi) || 0 : Number(src.amount) || 0;
         qbiBusinesses.push({
             name: src.payer || 'Schedule K-1',
-            qbi: r2(qbi - qbiAllocable(who, seEarnings)),
+            qbi: r2(qbi - qbiAllocable(who, seEarnings, `k1:${src.id}`)),
             w2Wages: Math.max(0, Number(src.k1W2Wages) || 0),
             ubia: Math.max(0, Number(src.k1Ubia) || 0),
             sstb: !!src.sstb,
@@ -2826,7 +2919,7 @@ function computeReturn(state, opts) {
         const net = r2(pooledSe[who]);
         if (Math.abs(net) < 0.005)
             return;
-        qbiBusinesses.push({ name: 'Self-employment not linked to a business', qbi: r2(net - qbiAllocable(who, net)), w2Wages: 0, ubia: 0, sstb: false, active: true });
+        qbiBusinesses.push({ name: 'Self-employment not linked to a business', qbi: r2(net - qbiAllocable(who, net, `unlinked:${who}`)), w2Wages: 0, ubia: 0, sstb: false, active: true });
     });
     // Instructions for Form 8995: losses suspended by section 461(l) "are not included in your QBI for the year". The
     // excess business loss is shared among the businesses with a loss in proportion to it.
@@ -3156,8 +3249,8 @@ function computeReturn(state, opts) {
         if (typedExcessAdvanceRepayment > 0 && Math.abs(typedExcessAdvanceRepayment - form8962.excessAdvancePaymentRepayment) >= 0.005) {
             form8962.notes.push(`Form 8962: the excess advance credit repayment typed earlier (${formatCurrency(typedExcessAdvanceRepayment)}) is not used; the form figures ${formatCurrency(form8962.excessAdvancePaymentRepayment)} from the Forms 1095-A.`);
         }
-        if (seHealthInsurance > 0) {
-            form8962.notes.push('Form 8962: with the self-employed health insurance deduction, Pub. 974 figures the deduction and the credit together (the iterative or simplified calculation of Rev. Proc. 2014-41); that calculation is not done here, the deduction is taken as entered.');
+        if (seHealthInsurance > 0 && !form7206) {
+            form8962.notes.push('Form 8962: with the self-employed health insurance deduction, Pub. 974 figures the deduction and the credit together (the iterative or simplified calculation of Rev. Proc. 2014-41); enter the plan with its business (Form 7206) to have that done. Here the deduction is taken as entered.');
         }
     }
     const form8962TypedNotes = [];
@@ -4369,6 +4462,7 @@ function computeReturn(state, opts) {
         form4684,
         form8815: opts.form8815,
         form461,
+        form7206,
         nonbusinessK1Amounts: k1NonbusinessAmounts(true),
         casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
         form8582PartIX,
@@ -4390,7 +4484,9 @@ function computeReturn(state, opts) {
         payrollContributions
     };
     // 14. State returns (modules in src/state-rules/, the legacy table for Massachusetts and the no-income-tax states) and the unified summary
-    const { stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(state, w2List, totalW2Wages, grossIncome, agi, filingStatus, totalTaxLiability, totalWithheld, netDifference, isRefund, scheduleECalc, itemizedCalc, creditsCalc.eitc, { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }, federalResult);
+    const { stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(
+    // State modules read the self-employed health insurance amount from the input: with Form 7206 it is the deduction.
+    form7206 ? { ...state, adjustments: { ...state.adjustments, seHealthInsurance } } : state, w2List, totalW2Wages, grossIncome, agi, filingStatus, totalTaxLiability, totalWithheld, netDifference, isRefund, scheduleECalc, itemizedCalc, creditsCalc.eitc, { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }, federalResult);
     return { ...federalResult, stateReturnsCalc, localReturnsCalc, unifiedSummaryCalc };
 }
 /**

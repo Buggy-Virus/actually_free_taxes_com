@@ -634,6 +634,25 @@ export const FORM_461_FACT_FIELDS = [
     { key: 'nonbusinessIncomeOnOtherLines', label: 'Income on Schedule C, E or F that is not from a business (for example royalties from an investment)', kind: 'money' },
     { key: 'nonbusinessLossOnOtherLines', label: 'Losses there that are not from a business, as a positive number', kind: 'money' },
 ];
+/** Form 7206 (WP-F8), one row per health plan; the business select is added by the panel. */
+export const SELF_EMPLOYED_HEALTH_PLAN_FIELDS = [
+    { key: 'premiums', label: 'Premiums paid this year, without long-term care (Marketplace plan: the whole premium, or blank to use Form 1095-A)', kind: 'money', title: 'Leave out premiums paid tax-free from the pension of a retired public safety officer.' },
+    { key: 'premiumsForMonthsWithEmployerPlan', label: 'Part of it for months you or your spouse could join a plan an employer helps pay for', kind: 'money' },
+    { key: 'isMarketplacePlan', label: 'Bought through the Marketplace (Form 1095-A entered on this return)', kind: 'check' },
+    { key: 'firstMonthSelfEmployed', label: 'Marketplace plan: first month self-employed (1-12; blank: all year)', kind: 'number' },
+    { key: 'lastMonthSelfEmployed', label: 'Last month self-employed (1-12)', kind: 'number' },
+    { key: 'sCorporationMedicareWages', label: 'S corporation: your Medicare wages from it (W-2 box 5)', kind: 'money' },
+    { key: 'otherEarnedIncome', label: 'Other earned income of the business, besides its net profit', kind: 'money' },
+    { key: 'retirementPlanDeduction', label: 'Your retirement plan deduction from this business (blank: shared by profit)', kind: 'money' },
+    { key: 'foreignEarnedIncomeExcluded', label: 'Income of this business excluded on Form 2555', kind: 'money' },
+];
+/** Form 7206 line 2 (WP-F8); the plan select is added by the panel. */
+export const LONG_TERM_CARE_INSURED_FIELDS = [
+    { key: 'person', label: 'Person covered', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Your spouse'], ['other', 'Dependent, or child under 27']] },
+    { key: 'name', label: 'Name', kind: 'text' },
+    { key: 'ageAtYearEnd', label: 'Age on December 31 (blank for you and your spouse: from the date of birth)', kind: 'number' },
+    { key: 'premiumsPaid', label: 'Long-term care premiums paid for this person', kind: 'money', title: 'Leave out months in which the person could join a long-term care plan an employer helps pay for.' },
+];
 /** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
 export const NET_OPERATING_LOSS_FIELDS = [
     { key: 'lossYear', label: 'Year of the loss', kind: 'number' },
