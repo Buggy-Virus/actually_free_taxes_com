@@ -1623,9 +1623,17 @@
       "form": "f2106",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2106",
-      "status": "not_modeled",
-      "gap": "No input; these Schedule 1 line 12 adjustments are unavailable.",
-      "verified": null
+      "status": "partial",
+      "gap": "Built (WP-F8, src/form2106.ts): Part I with the reimbursement allocation worksheet, the federal rate limit for reservists, the performing artist tests and reimbursements over the expenses (line 1a); Part II with the standard mileage rate, actual expenses, section 179, the special allowance, the 200%, 150% and straight line percentages, the car limits from 2018 on and the unrecovered basis after the sixth year. Open: the lease inclusion amount is typed (Pub. 463 appendices); cars placed in service before 2018 have a typed line 28; the section 179 income limit, the 2025 election of 40% instead of 100%, the mid-quarter test and the income when business use falls to 50% or less (Form 4797 Part IV) are the filer's to check; the app does not check that a vehicle may use the standard mileage rate. States: AL, AR, MA, MS, NJ and PA do not read Schedule 1 line 12; states with their own itemized schedule do not read the impairment-related expenses (docs/implementation_plan.md, WP-F8).",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+        "finding": "Form 2106 and instructions 2024, 2025 (irs-prior) and 2026 (final: form created 8/18/26, instructions Aug 28, 2026), Pub. 463 (2024, 2025) chapters 4 and 6: same lines and tests in the three years; mileage 67 cents, 70 cents, 72.5 / 76 cents before / after July 1, 2026; meals 50% (80% under hours of service limits); car limits by year placed in service; special allowance 60% (2024), 40% or 100% (2025), 20% or 100% (2026). Section 67(h) (P.L. 119-21) makes the end of 2% deductions permanent, so the same four kinds of employee use the form in 2026. Pub. 463 (2025) Example 2 (Ari, meals 380 less 320 given as 96) does not add up and is not used; Example 3 still says itemized deduction for a fee-basis official."
+      },
+      "engineFile": "src/form2106.ts",
+      "engineAnchor": "L['10'] = r2(L['9A'] + L['9B']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form_2106_pub_463_fee_basis_official_mileage"
     },
     {
       "id": "FED.f4137.unreported_tips",

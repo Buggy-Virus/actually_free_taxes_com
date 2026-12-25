@@ -35737,6 +35737,876 @@
         "form1116.categories.0.carryoversToNextYear.0.amount": 1089.71,
         "form4972.tax": 14471
       }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_fee_basis_official_mileage",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 6, Allowance less than or equal to the federal rate, Example 3: a fee-basis official drives 10,000 miles and is paid 40 cents a mile. 7,000 - 4,000 = 3,000. (The example still calls it an itemized deduction; the Form 2106 instructions, line 10, put it on Schedule 1 line 12.)",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "reimbursementOtherThanMeals": 4000
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.22": 7000,
+        "form2106.forms.0.lines.8A": 3000,
+        "form2106.forms.0.lines.10": 3000,
+        "schedule1AdjustmentLines.12": 3000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_reimbursement_allocation_worksheet",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 6, Allocating your reimbursement: 12,000 paid, 5,000 of it for airfare; the other 7,000 covers 4,500 of meals and 4,000 of car expenses. Line 4 = 0.529; line 7 = 8,297 and 3,703. Expenses were 5,500 airfare, 4,500 meals and 4,000 car: line 8 = 1,203 and 797, line 10 = 1,203 + 398.50.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherTravel": 5500,
+              "meals": 4500,
+              "reimbursementOtherThanMeals": 5000,
+              "reimbursementForMealsAndOthers": 7000,
+              "expensesCoveredByThatReimbursement": 8500,
+              "mealsCoveredByThatReimbursement": 4500
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "gasRepairsInsurance": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.1": 4000,
+        "form2106.forms.0.lines.7A": 8297,
+        "form2106.forms.0.lines.7B": 3703,
+        "form2106.forms.0.lines.8A": 1203,
+        "form2106.forms.0.lines.8B": 797,
+        "form2106.forms.0.lines.10": 1601.5,
+        "schedule1AdjustmentLines.12": 1601.5
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_line_31_section_179_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2024.pdf",
+      "sourceNote": "Instructions for Form 2106 (2024), line 31 example: 25,000 chosen for section 179, limit 20,400, 75% business use: 15,300. Line 37 is the same amount, so line 38 is too.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 7500,
+              "datePlacedInService": "2024-03-01",
+              "cost": 25000,
+              "section179CostChosen": 25000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.14": 75,
+        "form2106.forms.0.vehicles.0.lines.31": 15300,
+        "form2106.forms.0.vehicles.0.lines.36": 20400,
+        "form2106.forms.0.vehicles.0.lines.38": 15300
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_line_31_section_179_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 31 example: 25,000 chosen for section 179, limit 20,200, 75% business use: 15,150. Line 37 is the same amount, so line 38 is too.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 7500,
+              "datePlacedInService": "2025-03-01",
+              "cost": 25000,
+              "section179CostChosen": 25000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.14": 75,
+        "form2106.forms.0.vehicles.0.lines.31": 15150,
+        "form2106.forms.0.vehicles.0.lines.36": 20200,
+        "form2106.forms.0.vehicles.0.lines.38": 15150
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_line_31_section_179_example",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Instructions for Form 2106 (2026), line 31 example: 25,000 chosen for section 179, limit 20,300, 75% business use: 15,225. Line 37 is the same amount, so line 38 is too.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 7500,
+              "datePlacedInService": "2026-03-01",
+              "cost": 25000,
+              "section179CostChosen": 25000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.14": 75,
+        "form2106.forms.0.vehicles.0.lines.31": 15225,
+        "form2106.forms.0.vehicles.0.lines.36": 20300,
+        "form2106.forms.0.vehicles.0.lines.38": 15225
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_car_40_percent_business_use",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, Qualified business use 50% or less in year placed in service: a 17,500 car used 40% for business has straight line depreciation of 10%: 700 (limit 12,200 x 40% = 4,880).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 4000,
+              "datePlacedInService": "2025-05-10",
+              "cost": 17500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.33": 10,
+        "form2106.forms.0.vehicles.0.lines.34": 700,
+        "form2106.forms.0.vehicles.0.lines.37": 4880,
+        "form2106.forms.0.vehicles.0.lines.38": 700
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_section_179_limited_to_7320",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, Section 179 deduction example: a used car for 15,000, 60% business use, no special allowance: the section 179 deduction is 60% of 12,200 = 7,320, which is all the depreciation of the year; the basis left is 1,680.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 6000,
+              "datePlacedInService": "2025-09-04",
+              "cost": 15000,
+              "section179CostChosen": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 7320,
+        "form2106.forms.0.vehicles.0.lines.32": 1680,
+        "form2106.forms.0.vehicles.0.lines.38": 7320
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_truck_second_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, example under Using the MACRS Depreciation Chart: a 9,200 truck bought in February 2024 and used 90% for business in 2025: 8,280 x 32% = 2,650 (2,649.60 to the cent).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 9000,
+              "datePlacedInService": "2024-02-15",
+              "cost": 9200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.32": 8280,
+        "form2106.forms.0.vehicles.0.lines.33": 32,
+        "form2106.forms.0.vehicles.0.lines.34": 2649.6,
+        "form2106.forms.0.vehicles.0.lines.38": 2649.6
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_business_use_falls_to_30_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, Excess depreciation example: a 61,500 car of September 2021, 30% business use in 2025: straight line 61,500 x 30% x 20% = 3,690, limited to 5,860 x 30% = 1,758.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 3000,
+              "datePlacedInService": "2021-09-10",
+              "cost": 61500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.33": 20,
+        "form2106.forms.0.vehicles.0.lines.34": 3690,
+        "form2106.forms.0.vehicles.0.lines.37": 1758,
+        "form2106.forms.0.vehicles.0.lines.38": 1758
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_pub_463_unrecovered_basis_after_recovery_period",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), chapter 4, How to treat unrecovered basis: a car of April 2019 with 10,538 not recovered: in 2025 the smaller of 5,760 or the remaining basis.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2019-04-10",
+              "cost": 61500,
+              "unrecoveredBasis": 10538
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.36": 5760,
+        "form2106.forms.0.vehicles.0.lines.38": 5760
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_qualified_performing_artist",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2024.pdf",
+      "sourceNote": "Instructions for Form 2106 (2024), line 10: three employers paid 200 or more, expenses 2,000 are more than 10% of 12,000, and AGI before them is 15,000 (not over 16,000): Schedule 1 line 12 = 2,000, AGI = 13,000.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "performingArtist",
+              "otherExpenses": 2000,
+              "performingArtsEmployersPaying200OrMore": 3,
+              "performingArtsIncome": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.10": 2000,
+        "schedule1AdjustmentLines.12": 2000,
+        "agiCalc.result": 13000
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_performing_artist_agi_over_16000",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 10, test 4: AGI before the deduction is 16,500, over 16,000, although it would be 14,500 after it: nothing is deducted.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 16500
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "performingArtist",
+              "otherExpenses": 2000,
+              "performingArtsEmployersPaying200OrMore": 2,
+              "performingArtsIncome": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 16500
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_performing_artist_married_separate_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 10: \"if you are married, you must file a joint return unless you lived apart from your spouse for all of 2025\".",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 14000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "performingArtist",
+              "otherExpenses": 2000,
+              "performingArtsEmployersPaying200OrMore": 2,
+              "performingArtsIncome": 12000
+            }
+          ]
+        },
+        "filingStatus": "married_separate"
+      },
+      "expect": {
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 14000
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_reservist_limited_to_federal_rates",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 10: travel of a reservist more than 100 miles from home. 600 miles x 70 cents = 420, tolls 20, lodging 900 (federal rate 700), meals 400 (federal rate 300). Line 10 = 420 + 20 + 900 + 200 = 1,540; at the federal rates 420 + 20 + 700 + 150 = 1,290 on Schedule 1 line 12.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "parkingTollsAndLocalTransportation": 20,
+              "lodging": 900,
+              "meals": 400,
+              "federalLodgingRateForTheTravel": 700,
+              "federalMealsRateForTheTravel": 300
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.10": 1540,
+        "form2106.forms.0.deduction": 1290,
+        "schedule1AdjustmentLines.12": 1290,
+        "agiCalc.result": 48710
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_impairment_related_work_expenses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025), Impairment-Related Work Expenses, Example 1: a blind employee pays a reader for work, here 5,000. Schedule A line 16 = 5,000; with 14,000 of mortgage interest the itemized deductions are 19,000 (standard deduction for a blind single filer 17,750): taxable income 81,000.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 5000
+            }
+          ]
+        },
+        "taxpayer": {
+          "blind": true
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "charity": 0,
+          "mortgageInterest": 14000
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.line16_impairment_related_work_expenses": 5000,
+        "itemizedCalc.totalItemized": 19000,
+        "taxableIncomeCalc.result": 81000,
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_two_mileage_rates_impairment_related",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Form 2106 (2026), line 22: 1,000 miles before July 1 at 72.5 cents and 1,000 after June 30 at 76 cents: 725 + 760 = 1,485, on Schedule A (line 17j of the draft 2026 form) for impairment-related work.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 1000,
+              "businessMilesJulyToDecember": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.13": 2000,
+        "form2106.forms.0.vehicles.0.lines.22": 1485,
+        "form2106.forms.0.lines.10": 1485,
+        "form2106.impairmentRelatedWorkExpenses": 1485,
+        "itemizedCalc.scheduleALines.line16_impairment_related_work_expenses": 1485
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_reimbursements_over_expenses_line_1a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Form 2106 (2025), line 8: line 7 (1,000) is more than line 6 (1,000 miles x 70 cents = 700) in column A: the 300 is income on Form 1040 line 1a and there is no deduction.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "reimbursementOtherThanMeals": 1000
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "businessMiles": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.8A": 0,
+        "form2106.excessReimbursement": 300,
+        "incomeLines.1a": 50300,
+        "schedule1AdjustmentLines.12": 0,
+        "agiCalc.result": 50300
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_hours_of_service_meals",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p463--2024.pdf",
+      "sourceNote": "Pub. 463 (2024), chapter 6, \"Hours of service\" limits: 80% instead of 50% of meals: 1,000 x 80% = 800.",
+      "covers": [
+        "FED.f2106.form",
+        "FED.sch1.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "meals": 1000,
+              "isUnderHoursOfServiceLimits": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.lines.9B": 800,
+        "schedule1AdjustmentLines.12": 800
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_special_allowance_20_percent",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Instructions for Form 2106 (2026), line 31 note: property acquired before January 20, 2025 and placed in service in 2026 has a 20% special allowance. 30,000 x 20% = 6,000; (30,000 - 6,000) x 20% = 4,800; line 38 = 10,800 (limit 20,300).",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2026-02-01",
+              "dateAcquired": "2024-12-01",
+              "cost": 30000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 6000,
+        "form2106.forms.0.vehicles.0.lines.34": 4800,
+        "form2106.forms.0.vehicles.0.lines.38": 10800
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_vehicle_sold_in_second_quarter",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 34: a car placed in service in November 2024 (38% for 2025) and sold in May 2025 has 37.5% of the year: 10,000 x 38% x 37.5% = 1,425.",
+      "covers": [
+        "FED.f982.form",
+        "FED.input_docs.1099_c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2024-11-05",
+              "cost": 10000,
+              "dateSold": "2025-05-20"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.33": 38,
+        "form2106.forms.0.vehicles.0.lines.34": 1425,
+        "form2106.forms.0.vehicles.0.lines.38": 1425
+      }
     }
   ]
 }

@@ -689,6 +689,55 @@ export function scheduleJBaseYearFields(incomeLabel: string, taxLabel: string): 
   ];
 }
 
+/** Form 2106 Part I (WP-F8), one row for each kind of employee; the 'owner' select is added on a joint return. */
+export const EMPLOYEE_BUSINESS_EXPENSE_FIELDS: DocListField[] = [
+  { key: 'category', label: 'Kind of employee', kind: 'select', options: [['', 'Choose one (no other employee can deduct job expenses)'], ['reservist', 'Armed Forces reservist or National Guard, travel more than 100 miles from home'], ['performingArtist', 'Performing artist'], ['feeBasisOfficial', 'State or local government official paid by fees'], ['impairmentRelated', 'Employee with a disability: expenses needed to be able to work']] },
+  { key: 'parkingTollsAndLocalTransportation', label: 'Line 2: parking, tolls and local transportation (not commuting)', kind: 'money' },
+  { key: 'lodging', label: 'Line 3: lodging on overnight travel', kind: 'money' },
+  { key: 'otherTravel', label: 'Line 3: fares, car rental and other overnight travel costs (no meals)', kind: 'money' },
+  { key: 'otherExpenses', label: 'Line 4: other job expenses (for a disability: attendant care at work, a reader or interpreter)', kind: 'money' },
+  { key: 'meals', label: 'Line 5: meals, the full amount', kind: 'money' },
+  { key: 'isUnderHoursOfServiceLimits', label: 'Meals while under Department of Transportation "hours of service" limits (80% instead of 50%)', kind: 'check' },
+  { key: 'reimbursementOtherThanMeals', label: 'Line 7: employer payments for expenses other than meals, not in W-2 box 1 (box 12 code L included)', kind: 'money' },
+  { key: 'reimbursementForMeals', label: 'Line 7: employer payments for meals, not in W-2 box 1', kind: 'money' },
+  { key: 'reimbursementForMealsAndOthers', label: 'Line 7: one payment for meals and other expenses together', kind: 'money' },
+  { key: 'expensesCoveredByThatReimbursement', label: 'and your total expenses for what that payment covers', kind: 'money' },
+  { key: 'mealsCoveredByThatReimbursement', label: 'and the meals in them', kind: 'money' },
+  { key: 'federalLodgingRateForTheTravel', label: 'Reservist: federal lodging rate for all the nights away (GSA.gov/perdiem)', kind: 'money' },
+  { key: 'federalMealsRateForTheTravel', label: 'Reservist: federal meals rate (M&IE) for all the days away', kind: 'money' },
+  { key: 'performingArtsEmployersPaying200OrMore', label: 'Performing artist: employers that each paid $200 or more', kind: 'number' },
+  { key: 'performingArtsIncome', label: 'Performing artist: total pay from performing-arts jobs', kind: 'money' },
+];
+
+/** Form 2106 Part II (WP-F8), one row per vehicle; the July to December miles are shown for 2026 only. */
+export function employeeVehicleFields(year: number): DocListField[] {
+  return [
+    { key: 'method', label: 'Method', kind: 'select', options: [['standardMileage', 'Standard mileage rate'], ['actualExpenses', 'Actual expenses']] },
+    { key: 'datePlacedInService', label: 'Line 11: first used for the job', kind: 'date' },
+    { key: 'totalMiles', label: 'Line 12: all miles driven in the year', kind: 'number' },
+    { key: 'businessMiles', label: year >= 2026 ? 'Line 13: job miles, January to June (72.5 cents)' : 'Line 13: job miles (not commuting)', kind: 'number' },
+    ...(year >= 2026 ? [{ key: 'businessMilesJulyToDecember', label: 'Line 13: job miles, July to December (76 cents)', kind: 'number' as const }] : []),
+    { key: 'commutingMiles', label: 'Line 16: commuting miles', kind: 'number' },
+    { key: 'monthsAfterChangeToBusinessUse', label: 'Changed to job use this year, with miles only for the time after: months used for the job', kind: 'number' },
+    { key: 'gasRepairsInsurance', label: 'Actual, line 23: gas, oil, repairs, insurance', kind: 'money' },
+    { key: 'rentals', label: 'Actual, line 24a: rent or lease payments', kind: 'money' },
+    { key: 'leaseInclusionAmount', label: 'Actual, line 24b: lease inclusion amount (Pub. 463, before the job percentage)', kind: 'money' },
+    { key: 'employerProvidedVehicleValue', label: 'Actual, line 25: value of an employer\'s vehicle, if 100% of it is in W-2 box 1', kind: 'money' },
+    { key: 'cost', label: 'Depreciation, line 30: cost of the vehicle', kind: 'money' },
+    { key: 'dateAcquired', label: 'Date you bought it, if different', kind: 'date' },
+    { key: 'dateSold', label: 'Date sold, if this year', kind: 'date' },
+    { key: 'section179CostChosen', label: 'First year: part of the cost to expense under section 179', kind: 'money' },
+    { key: 'takesSpecialDepreciationAllowance', label: 'First year: take the special depreciation allowance', kind: 'check' },
+    { key: 'priorSection179AndSpecialAllowance', label: 'Later years: section 179 and special allowance claimed before', kind: 'money' },
+    { key: 'depreciationMethod', label: 'Line 33: method', kind: 'select', options: [['200DB', '200% declining balance'], ['150DB', '150% declining balance'], ['SL', 'Straight line']] },
+    { key: 'usesJanuaryToSeptemberPercentage', label: 'First used October to December, but no more than 40% of that year\'s business property was', kind: 'check' },
+    { key: 'isNotUnderPassengerAutomobileLimits', label: 'Not under the car limits (over 6,000 pounds, or a taxi)', kind: 'check' },
+    { key: 'isSportUtilityVehicle', label: 'and it is a sport utility vehicle', kind: 'check' },
+    { key: 'unrecoveredBasis', label: 'Seventh year or later: cost not yet deducted because of the limits', kind: 'money' },
+    { key: 'depreciationFiguredElsewhere', label: 'Line 28 instead: depreciation you figured with Form 4562 or Pub. 463', kind: 'money' },
+  ];
+}
+
 /** Form 7206 (WP-F8), one row per health plan; the business select is added by the panel. */
 export const SELF_EMPLOYED_HEALTH_PLAN_FIELDS: DocListField[] = [
   { key: 'premiums', label: 'Premiums paid this year, without long-term care (Marketplace plan: the whole premium, or blank to use Form 1095-A)', kind: 'money', title: 'Leave out premiums paid tax-free from the pension of a retired public safety officer.' },

@@ -43,6 +43,7 @@ import { computeForm7206, enteredSelfEmployedHealthPlans, marketplaceDeductionLi
 import { adjustedGrossIncomeWithoutFloor, computeNetOperatingLossDeduction, computeNetOperatingLossOfYear, enteredNetOperatingLosses } from './form172.js';
 import { canceledDebtIncomeLine, computeForm982, enteredCanceledDebts } from './form982.js';
 import { enteredLumpSums, figureLumpSumDistributions } from './form4972.js';
+import { computeForm2106, enteredEmployeeBusinessExpenses } from './form2106.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts } from './schedule-f.js';
@@ -1180,6 +1181,10 @@ function figureReturnOnce(state, startingOptions) {
         opts = { ...opts, adoptionBenefitsMagi: f8839.partIII['25'] };
         result = computeReturn(state, opts);
     }
+    if (result.form2106?.needsAgiBeforePerformingArtistExpenses) {
+        opts = { ...opts, agiBeforePerformingArtistExpenses: result.agiCalc.result };
+        result = computeReturn(state, opts);
+    }
     if (result.dependentsCalc.usesFilerAgi) {
         opts = { ...opts, filerAgi: result.agiCalc.result };
         result = computeReturn(state, opts);
@@ -1739,7 +1744,21 @@ function computeReturn(state, opts) {
         form3903 = M;
     }
     const movingReimbursementLine1h = form3903 ? form3903.reimbursementOverExpenses : 0;
-    const wageLinesTotal = r2(movingReimbursementLine1h + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
+    // Form 2106 (src/form2106.ts): Schedule 1 line 12 and Schedule A line 16; reimbursements over the expenses are income on
+    // Form 1040 line 1a.
+    const employeeBusinessExpenseForms = enteredEmployeeBusinessExpenses(state.adjustments?.employeeBusinessExpenseForms);
+    const box12CodeLOf = (who) => r2(w2List.filter(w => ownerOf(w) === who).reduce((t, w) => t + w2Box12Entries(w).filter(box => box.code === 'L').reduce((sum, box) => sum + box.amount, 0), 0));
+    const form2106 = employeeBusinessExpenseForms.length === 0 ? undefined : computeForm2106({
+        year, forms: employeeBusinessExpenseForms, vehicles: state.adjustments?.employeeVehicles || [], isJointReturn,
+        isMarriedFilingSeparately: filingStatus === 'married_separate', livedApartFromSpouseAllYear: !!state.household?.livedApartFromSpouseAllYear,
+        agiBeforePerformingArtistExpenses: opts.agiBeforePerformingArtistExpenses,
+        reimbursementsInBox12CodeL: { taxpayer: box12CodeLOf('taxpayer'), spouse: box12CodeLOf('spouse') },
+    });
+    if (form2106)
+        scheduleOneNotes.push(...form2106.notes);
+    const employeeExpensesLine12 = form2106?.scheduleOneLine12 || 0;
+    const excessReimbursementLine1a = form2106?.excessReimbursement || 0;
+    const wageLinesTotal = r2(movingReimbursementLine1h + excessReimbursementLine1a + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
     nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions + line8fReplacement;
     // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
     // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
@@ -2146,7 +2165,7 @@ function computeReturn(state, opts) {
     // Schedule 1 lines 11-19a, 23 and 25: every adjustment except the IRA deduction (line 20) and student loan interest
     // (line 21), whose modified AGI limits are figured from total income less these. Line 24c (the Olympic medal
     // exclusion) is added below, once AGI with the medals can be figured.
-    const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + archerMsaDeduction + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
+    const adjustmentsBeforeIraWithoutOlympicExclusion = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + employeeExpensesLine12 + archerMsaDeduction + earlyWithdrawalPenalty + juryDutyPay + otherAdjustmentsTyped + halfSelfEmploymentTaxDeduction) * 100) / 100;
     // Schedule E Rental Real Estate (Schedule 1, Line 5 & Form 8582 Passive Activity Loss Rules)
     let rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
     let rentalExpenses = Math.max(0, Number(state.otherIncome?.scheduleERental?.expenses) || 0);
@@ -2520,9 +2539,9 @@ function computeReturn(state, opts) {
     const studentLoanCalc = computeStudentLoanInterest(year, Number(state.adjustments?.studentLoan) || 0, studentLoanMagi, isJointReturn, filingStatus === 'married_separate', !!state.taxpayer?.canBeClaimedAsDependent || (isJointReturn && !!state.spouse?.canBeClaimedAsDependent));
     const studentLoanInterest = studentLoanCalc.deduction;
     const totalAdjustments = Math.round((adjustmentsBeforeIra + iraDeduction + studentLoanInterest) * 100) / 100;
-    // Schedule 1 Part II as the form numbers it (line 12, Form 2106, and line 23, Form 8853, have no inputs).
+    // Schedule 1 Part II as the form numbers it (line 12 is Form 2106, line 23 Form 8853).
     const schedule1AdjustmentLines = {
-        '11': r2(educatorExpenses), '13': hsaDeduction, '14': r2(militaryMoving), '15': r2(halfSelfEmploymentTaxDeduction),
+        '11': r2(educatorExpenses), '12': employeeExpensesLine12, '13': hsaDeduction, '14': r2(militaryMoving), '15': r2(halfSelfEmploymentTaxDeduction),
         '16': seRetirement, '17': r2(seHealthInsurance), '18': earlyWithdrawalPenalty, '19a': r2(alimonyPaid),
         '20': r2(iraDeduction), '21': r2(studentLoanInterest), '23': archerMsaDeduction, '24a': r2(juryDutyPay), ...otherAdjustmentLines, '24c': olympicExclusion, '24z': 0,
     };
@@ -2572,7 +2591,7 @@ function computeReturn(state, opts) {
     schedule1Lines['9'] = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k)).reduce((t, k) => t + schedule1Lines[k], 0));
     schedule1Lines['10'] = r2(schedule1Lines['1'] + schedule1Lines['2a'] + schedule1Lines['3'] + schedule1Lines['4'] + schedule1Lines['5'] + schedule1Lines['6'] + schedule1Lines['7'] + schedule1Lines['9']);
     const incomeLines = {
-        '1a': r2(w2Summary.line1a - scheduleOneItems.movedFromW2Box1),
+        '1a': r2(w2Summary.line1a - scheduleOneItems.movedFromW2Box1 + excessReimbursementLine1a),
         '1b': wageLines.line1b,
         '1c': unreportedTips,
         '1d': medicaidWaiver.line1d,
@@ -2662,6 +2681,8 @@ function computeReturn(state, opts) {
     const extraAdjParts = [];
     if (halfSelfEmploymentTaxDeduction > 0)
         extraAdjParts.push(`${formatCurrencyExact(halfSelfEmploymentTaxDeduction)} (½ SE Tax)`);
+    if (employeeExpensesLine12 > 0)
+        extraAdjParts.push(`${formatCurrency(employeeExpensesLine12)} (Form 2106)`);
     if (educatorExpenses > 0)
         extraAdjParts.push(`${formatCurrency(educatorExpenses)} (Educator)`);
     if (seRetirement > 0)
@@ -2830,7 +2851,8 @@ function computeReturn(state, opts) {
     const claimOfRightEligible = ssaTaxedEarlier > 3000;
     const claimOfRightDeduction = claimOfRightEligible && !opts.claimOfRightCredit ? ssaTaxedEarlier : 0;
     const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;
-    const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss + incomeProducingPropertyLoss);
+    const impairmentRelatedWorkExpenses = form2106?.impairmentRelatedWorkExpenses || 0;
+    const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction + netQualifiedDisasterLoss + incomeProducingPropertyLoss + impairmentRelatedWorkExpenses);
     const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
     const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));
     const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
@@ -3160,6 +3182,7 @@ function computeReturn(state, opts) {
             // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
             // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
             '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0, 'line16_income_producing_casualty': incomeProducingPropertyLoss,
+            'line16_impairment_related_work_expenses': impairmentRelatedWorkExpenses,
             '17': totalItemized,
         },
         saltWorksheet,
@@ -4698,6 +4721,7 @@ function computeReturn(state, opts) {
         form7206,
         form982: opts.form982,
         form4972: opts.form4972,
+        form2106,
         nonbusinessK1Amounts: k1NonbusinessAmounts(true),
         casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
         form8582PartIX,
@@ -5527,6 +5551,7 @@ export function buildCalculationBlocks(state, summary) {
     const adjSeHealthEntered = (Number(state.adjustments?.seHealthInsurance) || 0) !== 0 || (state.adjustments?.selfEmployedHealthPlans || []).length > 0;
     const adjAlimony = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
     const adjMilitary = summary.schedule1AdjustmentLines?.['14'] ?? Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
+    const adjEmployeeExpenses = summary.schedule1AdjustmentLines?.['12'] ?? 0;
     const adjEarlyWithdr = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
     const adjJury = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
     const halfSeTax = summary.otherTaxesCalc.halfSelfEmploymentTaxDeduction;
@@ -5888,6 +5913,7 @@ export function buildCalculationBlocks(state, summary) {
             { label: 'SE Health Insurance', sign: '+', amount: adjSeHealth, amountFormatted: formatCurrency(adjSeHealth), isSetUp: adjSeHealthEntered, targetElementId: 'input-adj-se-health', panelKey: 'adj-se-health', panelSection: 'adjustments' },
             { label: 'Alimony Paid', sign: '+', amount: adjAlimony, amountFormatted: formatCurrency(adjAlimony), isSetUp: adjAlimony !== 0, targetElementId: 'input-adj-alimony', panelKey: 'adj-alimony', panelSection: 'adjustments' },
             { label: 'Military Moving Expenses (Form 3903)', sign: '+', amount: adjMilitary, amountFormatted: formatCurrency(adjMilitary), isSetUp: adjMilitary !== 0, targetElementId: 'input-adj-military-moving', panelKey: 'adj-military-moving', panelSection: 'adjustments' },
+            { label: 'Employee Business Expenses (Form 2106)', sign: '+', amount: adjEmployeeExpenses, amountFormatted: formatCurrency(adjEmployeeExpenses), isSetUp: !!summary.form2106, targetElementId: 'panel-adj-employee-business-expenses', panelKey: 'adj-employee-business-expenses', panelSection: 'adjustments' },
             { label: 'Early Savings Withdrawal Penalty', sign: '+', amount: adjEarlyWithdr, amountFormatted: formatCurrency(adjEarlyWithdr), isSetUp: adjEarlyWithdr !== 0, targetElementId: 'input-adj-early-withdrawal', panelKey: 'adj-early-withdrawal-penalty', panelSection: 'adjustments' },
             { label: 'Jury Duty Pay Remitted', sign: '+', amount: adjJury, amountFormatted: formatCurrency(adjJury), isSetUp: adjJury !== 0, targetElementId: 'input-adj-jury-duty', panelKey: 'adj-jury-duty', panelSection: 'adjustments' },
             { label: '½ Self-Employment Tax (Auto)', sign: '+', amount: halfSeTax, amountFormatted: formatCurrencyExact(halfSeTax), isSetUp: halfSeTax !== 0, targetElementId: 'auto-fed-half-se' }

@@ -1057,6 +1057,78 @@ export interface ScheduleJFacts {
   baseYears?: ScheduleJBaseYear[];
 }
 
+/** One Form 2106, Part I (WP-F8). Its vehicles are in `Adjustments.employeeVehicles`. */
+export interface EmployeeBusinessExpenseForm {
+  id: number;
+  owner?: PersonRole;
+  /** The kind of employee who can use the form; empty: the row is not used. */
+  category?: 'reservist' | 'performingArtist' | 'feeBasisOfficial' | 'impairmentRelated';
+  /** Line 2. */
+  parkingTollsAndLocalTransportation?: number;
+  /** Line 3: lodging, and the other costs of travel overnight (fares, car rental). */
+  lodging?: number;
+  otherTravel?: number;
+  /** Line 4. */
+  otherExpenses?: number;
+  /** Line 5, before the 50% limit (80% under the Department of Transportation's hours of service limits). */
+  meals?: number;
+  isUnderHoursOfServiceLimits?: boolean;
+  /** Line 7: reimbursements that are not in Form W-2 box 1 (box 12 code L included). */
+  reimbursementOtherThanMeals?: number;
+  reimbursementForMeals?: number;
+  /** Reimbursement Allocation Worksheet lines 1 to 3: one payment for meals and other expenses together. */
+  reimbursementForMealsAndOthers?: number;
+  expensesCoveredByThatReimbursement?: number;
+  mealsCoveredByThatReimbursement?: number;
+  /** Reservist: the federal per diem for lodging, and for meals and incidental expenses, for all the days away. */
+  federalLodgingRateForTheTravel?: number;
+  federalMealsRateForTheTravel?: number;
+  /** Performing artist: employers that each paid $200 or more, and gross income from the performing arts. */
+  performingArtsEmployersPaying200OrMore?: number;
+  performingArtsIncome?: number;
+}
+
+/** One vehicle on Form 2106 Part II (WP-F8). */
+export interface EmployeeVehicle {
+  id: number;
+  /** The Form 2106 row; empty: the first one. */
+  formId?: number | string;
+  method?: 'standardMileage' | 'actualExpenses';
+  /** Line 11. */
+  datePlacedInService?: string;
+  /** Lines 12, 13 (for 2026, January to June, then July to December) and 16. */
+  totalMiles?: number;
+  businessMiles?: number;
+  businessMilesJulyToDecember?: number;
+  commutingMiles?: number;
+  /** Line 14: a vehicle changed to business use in the year without mileage records for the time before. */
+  monthsAfterChangeToBusinessUse?: number;
+  /** Lines 23, 24a, 24b and 25. */
+  gasRepairsInsurance?: number;
+  rentals?: number;
+  leaseInclusionAmount?: number;
+  employerProvidedVehicleValue?: number;
+  /** Line 28 typed (from Form 4562 or Pub. 463); Section D is then not used. */
+  depreciationFiguredElsewhere?: number;
+  /** Section D. */
+  cost?: number;
+  dateAcquired?: string;
+  dateSold?: string;
+  /** The part of the cost chosen for section 179, before the business percentage. */
+  section179CostChosen?: number;
+  takesSpecialDepreciationAllowance?: boolean;
+  /** Line 32: section 179 deduction and special allowance claimed in earlier years. */
+  priorSection179AndSpecialAllowance?: number;
+  depreciationMethod?: '200DB' | '150DB' | 'SL';
+  /** Placed in service October to December, but no more than 40% of the year's business property was. */
+  usesJanuaryToSeptemberPercentage?: boolean;
+  /** Over 6,000 pounds, an ambulance, a taxi: no line 36 limit. */
+  isNotUnderPassengerAutomobileLimits?: boolean;
+  isSportUtilityVehicle?: boolean;
+  /** From the seventh year: the basis left because of the limits. */
+  unrecoveredBasis?: number;
+}
+
 /** A health plan established under a business (WP-F8, Form 7206). */
 export interface SelfEmployedHealthPlan {
   id: number;
@@ -2071,6 +2143,9 @@ export interface Adjustments {
   /** Pub. 974: how the deduction and the premium tax credit are figured together. */
   healthDeductionWithPremiumTaxCreditMethod?: 'iterative' | 'simplified';
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
+  /** Form 2106 (WP-F8): Schedule 1 line 12 and, for impairment-related work expenses, Schedule A line 16. */
+  employeeBusinessExpenseForms?: EmployeeBusinessExpenseForm[];
+  employeeVehicles?: EmployeeVehicle[];
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14 (one typed amount, used until movingExpenseForm is filled in)
   /** Form 8853 Section A Part I, one row for each spouse's Archer MSA (Schedule 1 line 23; WP-F7). */
   archerMsaAccounts?: ArcherMsaAccount[];
@@ -3266,6 +3341,7 @@ export interface TaxCalculationSummary {
   form172?: import('./form172.js').Form172Result;
   form982?: import('./form982.js').Form982Result;
   form4972?: import('./form4972.js').Form4972Result;
+  form2106?: import('./form2106.js').Form2106Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

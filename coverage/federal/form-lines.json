@@ -2088,14 +2088,18 @@
       "form": "sch1",
       "line": "12",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Form 2106 is not modeled. Building it needs Part II Section C (actual vehicle expenses with depreciation and the lease inclusion amount), the line 7 reimbursement allocation between the two columns, and the qualified performing artist tests (two employers paying $200 or more each, expenses over 10% of performing-arts income, AGI of $16,000 or less before the deduction); more than the time set for one small form in WP-F7.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
-        "finding": "Form 2106 (2024, 2025, 2026) and instructions (2024, 2025): Part I lines 1-10 to Schedule 1 line 12 for Armed Forces reservists (travel more than 100 miles), qualified performing artists and fee-basis officials, impairment-related work expenses to Schedule A line 16; line 22 standard mileage 67 cents (2024), 70 cents (2025), 72.5 / 76 cents (2026, before / after July 1); meals 50%."
-      }
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+        "finding": "Form 2106 and instructions 2024, 2025 (irs-prior) and 2026 (final: form created 8/18/26, instructions Aug 28, 2026), Pub. 463 (2024, 2025) chapters 4 and 6: same lines and tests in the three years; mileage 67 cents, 70 cents, 72.5 / 76 cents before / after July 1, 2026; meals 50% (80% under hours of service limits); car limits by year placed in service; special allowance 60% (2024), 40% or 100% (2025), 20% or 100% (2026). Section 67(h) (P.L. 119-21) makes the end of 2% deductions permanent, so the same four kinds of employee use the form in 2026. Pub. 463 (2025) Example 2 (Ari, meals 380 less 320 given as 96) does not add up and is not used; Example 3 still says itemized deduction for a fee-basis official."
+      },
+      "engineFile": "src/tax-engine.ts",
+      "engineAnchor": "const employeeExpensesLine12 = form2106?.scheduleOneLine12 || 0;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form_2106_qualified_performing_artist",
+      "notes": "Form 2106 line 10 for reservists (travel over 100 miles, at the federal rates), qualified performing artists and fee-basis officials. What Part II leaves open is in FED.f2106.form."
     },
     {
       "id": "FED.sch1.13",

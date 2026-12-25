@@ -14,9 +14,10 @@ import { hasForm461Facts } from './form461.js';
 import { enteredNetOperatingLosses, hasForm172Facts } from './form172.js';
 import { enteredCanceledDebts } from './form982.js';
 import { enteredLumpSums } from './form4972.js';
+import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4446,6 +4447,7 @@ class TaxApp {
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0 || (this.state.adjustments?.form8606Facts || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0 || (this.state.adjustments?.hsaDistributions || []).length > 0);
         ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
+        ensure('adj-employee-business-expenses', enteredEmployeeBusinessExpenses(this.state.adjustments?.employeeBusinessExpenseForms).length > 0);
         ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
             || Object.values(this.state.adjustments?.educatorExpensesByPerson || {}).some(v => (Number(v) || 0) !== 0));
@@ -5157,6 +5159,17 @@ class TaxApp {
         ${r.form8853PartII ? `<div class="w2-extra-hint">Taxable (Schedule 1 line 8e): line 8 ${formatCurrency(r.form8853PartII['8'])}, line 12 ${formatCurrency(r.form8853PartII['12'])}; additional tax: line 9b ${formatCurrency(r.form8853PartII['9b'])} (Schedule 2 line 17e), line 13b ${formatCurrency(r.form8853PartII['13b'])} (line 17f).</div>` : ''}
         <div class="w2-extra-hint">Schedule 1 line 23: ${formatCurrency(r.schedule1AdjustmentLines?.['23'] || 0)}.${parts.map(p => ` ${p.owner === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(p.lines['3'] || 0)}, line 4 ${formatCurrency(p.lines['4'] || 0)}, line 5 ${formatCurrency(p.lines['5'] || 0)}.`).join('')}${parts.flatMap(p => p.notes).map(n => ' ' + escapeHtml(n)).join('')}</div>`;
         }
+        else if (entry.key === 'adj-employee-business-expenses') {
+            const result = calculateTaxes(this.state).form2106;
+            const joint = this.state.filingStatus === 'married_joint';
+            const forms = this.state.adjustments.employeeBusinessExpenseForms || [];
+            const expenseFields = [...(joint ? [{ key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Your spouse']] }] : []), ...EMPLOYEE_BUSINESS_EXPENSE_FIELDS];
+            const vehicleFields = [...(forms.length > 1 ? [{ key: 'formId', label: 'Used in', kind: 'select', options: forms.map((f, i) => [String(f.id), `Job ${i + 1}`]) }] : []), ...employeeVehicleFields(this.state.year)];
+            inputsHtml = `${renderDocList('employeeexpenses', 'Job expenses (Form 2106 Part I)', forms, expenseFields, '+ Add job expenses')}
+        ${forms.length ? renderDocList('employeevehicles', 'Vehicles used in the job (Part II)', (this.state.adjustments.employeeVehicles || []), vehicleFields, '+ Add vehicle') : ''}
+        ${(result?.forms || []).map(f => `<div class="w2-extra-hint">Form 2106: line 1 (vehicles) ${formatCurrencyExact(f.lines['1'])}, line 8 ${formatCurrencyExact(f.lines['8A'])} and meals ${formatCurrencyExact(f.lines['8B'])}, line 10 ${formatCurrencyExact(f.lines['10'])}. Deducted on ${f.category === 'impairmentRelated' ? 'Schedule A' : 'Schedule 1 line 12'}: ${formatCurrencyExact(f.deduction)}.</div>`).join('')}
+        ${(result?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+        }
         else if (entry.key === 'adj-military-moving') {
             // Schedule 1 line 14 / Form 3903.
             const mf = this.state.adjustments.movingExpenseForm || {};
@@ -5430,6 +5443,8 @@ class TaxApp {
             return this.state.adjustments.hsaAccounts;
         }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('schedulef', () => { var _a; return ((_a = this.state.otherIncome).scheduleFFarms ?? (_a.scheduleFFarms = [])); }, id => ({ id, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('employeeexpenses', () => { var _a; return ((_a = this.state.adjustments).employeeBusinessExpenseForms ?? (_a.employeeBusinessExpenseForms = [])); }, id => ({ id, owner: 'taxpayer', category: '' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('employeevehicles', () => { var _a; return ((_a = this.state.adjustments).employeeVehicles ?? (_a.employeeVehicles = [])); }, id => ({ id, formId: this.state.adjustments.employeeBusinessExpenseForms?.[0]?.id, method: 'standardMileage' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('sehealthplan', () => { var _a; return ((_a = this.state.adjustments).selfEmployedHealthPlans ?? (_a.selfEmployedHealthPlans = [])); }, id => ({ id, businessKey: this.state.otherIncome?.scheduleCBusinesses?.length ? `business:${this.state.otherIncome.scheduleCBusinesses[0].id}` : this.state.otherIncome?.scheduleFFarms?.length ? `farm:${this.state.otherIncome.scheduleFFarms[0].id}` : '' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('longtermcareinsured', () => { var _a; return ((_a = this.state.adjustments).longTermCareInsured ?? (_a.longTermCareInsured = [])); }, id => ({ id, person: 'taxpayer', planId: this.state.adjustments.selfEmployedHealthPlans?.[0]?.id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('healthdeductionmethod', () => [this.state.adjustments], () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5872,6 +5887,10 @@ class TaxApp {
             case 'adj-archer-msa':
                 this.state.adjustments.archerMsaAccounts = [];
                 this.state.adjustments.msaDistributions = undefined;
+                break;
+            case 'adj-employee-business-expenses':
+                delete this.state.adjustments.employeeBusinessExpenseForms;
+                delete this.state.adjustments.employeeVehicles;
                 break;
             case 'adj-military-moving':
                 this.state.adjustments.militaryMoving = 0;

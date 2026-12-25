@@ -590,6 +590,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'adj-employee-business-expenses',
+        section: 'adjustments',
+        title: 'Employee Business Expenses',
+        officialTitle: 'Form 2106 • Schedule 1 Line 12, Schedule A Line 16',
+        shortExplanation: 'Job expenses your employer did not repay. Only for military reservists who travel more than 100 miles, some performing artists, government officials paid by fees, and employees with a disability who pay for what they need to work.',
+        ratingKey: 'adj-educator',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'adj-military-moving',
         section: 'adjustments',
         title: 'Military Moving Expenses',
