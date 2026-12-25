@@ -31491,6 +31491,621 @@
         "form8815.lines.14": 4000,
         "agiCalc.result": 86000
       }
+    },
+    {
+      "id": "FED.2026.form_461_instructions_example",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+      "sourceNote": "Instructions for Form 461 (2026), Definitions, example: a single filer with 400,000 of business losses and 50,000 of business income: 400,000 - (50,000 + 256,000) = 94,000. Form 8995: each business loss is reduced by the share not allowed (94,000 / 400,000), so the qualified business loss carried forward is 306,000 - 50,000 = 256,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 400000
+              }
+            },
+            {
+              "id": 2,
+              "name": "Profit business",
+              "otherReceipts": 50000,
+              "expenses": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.2": -350000,
+        "form461.lines.14": -350000,
+        "form461.lines.15": 256000,
+        "form461.lines.16": -94000,
+        "schedule1Lines.8p": 94000,
+        "schedule1Lines.10": -256000,
+        "agiCalc.result": 244000,
+        "qbi.qbiLossCarryforward": 256000
+      }
+    },
+    {
+      "id": "FED.2024.form_461_single_schedule_c",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2024.pdf",
+      "sourceNote": "2024 threshold 305,000: Schedule C loss 500,000 and wages of 600,000, which are not on the form. Line 16 = -500,000 + 305,000 = -195,000; AGI = 600,000 - 500,000 + 195,000 = 295,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 600000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.9": -500000,
+        "form461.excessBusinessLoss": 195000,
+        "schedule1Lines.8p": 195000,
+        "agiCalc.result": 295000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_joint_farm_and_schedule_c",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "2025 joint threshold 626,000: farm loss 700,000 (line 6) and Schedule C profit 20,000 of the same person (line 2): 680,000 - 626,000 = 54,000. No self-employment tax: the farm loss is more than the profit. AGI = 900,000 - 680,000 + 54,000 = 274,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 900000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "expenses": {
+                "feed": 700000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.2": 20000,
+        "form461.lines.6": -700000,
+        "form461.lines.15": 626000,
+        "form461.excessBusinessLoss": 54000,
+        "agiCalc.result": 274000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_business_and_investment_gains",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "Line 3: a section 1231 gain of 60,000 (Form 4797) and a stock gain of 30,000. Only the business gain counts: line 10 = 30,000. Line 14 = -400,000 + 90,000 - 30,000 = -340,000; 340,000 - 313,000 = 27,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 400000
+              }
+            }
+          ],
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 30000
+          },
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "usedIn": "business:1",
+              "dateAcquired": "2015-01-01",
+              "dateSold": "2025-05-01",
+              "grossSalesPrice": 160000,
+              "costOrOtherBasis": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.3": 90000,
+        "form461.lines.10": 30000,
+        "form461.lines.14": -340000,
+        "form461.excessBusinessLoss": 27000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_business_gain_limited_by_stock_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "Definitions, Treatment of capital gains and losses: gains count up to the lesser of business capital gain net income (60,000) and all capital gain net income (60,000 - 20,000 = 40,000). Line 14 = -400,000 + 40,000 = -360,000; less 313,000 = 47,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 400000
+              }
+            }
+          ],
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": -20000
+          },
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "propertyType": "land",
+              "usedIn": "business:1",
+              "dateAcquired": "2015-01-01",
+              "dateSold": "2025-05-01",
+              "grossSalesPrice": 160000,
+              "costOrOtherBasis": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.3": 40000,
+        "form461.lines.10": 0,
+        "form461.excessBusinessLoss": 47000
+      }
+    },
+    {
+      "id": "FED.2024.form_461_capital_loss_left_out",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2024.pdf",
+      "sourceNote": "Line 3 instructions: capital losses are \"added back on line 11\". Schedule C loss 400,000 and a stock loss of 10,000 (3,000 on line 7): line 9 = -403,000, line 11 = 3,000, line 14 = -400,000; less 305,000 = 95,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 400000
+              }
+            }
+          ],
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": -10000
+          }
+        }
+      },
+      "expect": {
+        "form461.lines.3": -3000,
+        "form461.lines.11": 3000,
+        "form461.lines.13": 3000,
+        "form461.lines.14": -400000,
+        "form461.excessBusinessLoss": 95000
+      }
+    },
+    {
+      "id": "FED.2024.form_461_k1_loss_nothing_typed",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2024.pdf",
+      "sourceNote": "A nonpassive K-1 loss of 500,000 with nothing on line 8p: the law does not allow the excess, so 500,000 - 305,000 = 195,000 is added back. This is the case of a return saved before Form 461 was figured.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 600000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -500000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.5": -500000,
+        "schedule1Lines.8p": 195000,
+        "agiCalc.result": 295000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_nonbusiness_k1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "Lines 10 and 11: a K-1 loss of 350,000 that is not from a trade or business goes on line 11, so line 14 is zero and nothing is added back; the form is still attached because line 5 is a loss over 156,500 (Who Must File).",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 600000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Investment fund",
+              "amount": -350000,
+              "k1NotTradeOrBusiness": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.11": 350000,
+        "form461.lines.14": 0,
+        "form461.isRequired": true,
+        "form461.excessBusinessLoss": 0,
+        "agiCalc.result": 250000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_typed_line_8p_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "A return saved with 10,000 typed on Schedule 1 line 8p and no Form 461 facts keeps the typed amount: AGI = 600,000 - 500,000 + 10,000.",
+      "covers": [
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 600000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -500000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8p",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8p": 10000,
+        "form461.isUsedOnReturn": false,
+        "form461.excessBusinessLoss": 187000,
+        "agiCalc.result": 110000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_facts_replace_typed_line_8p",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "Line 8: other business income of 40,000 entered as a Form 461 fact (its income is typed on line 8z). The typed 10,000 on line 8p is then ignored: -500,000 + 40,000 + 313,000 = -147,000. AGI = 600,000 - 500,000 + 40,000 + 147,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 600000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -500000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8p",
+              "amount": 10000
+            },
+            {
+              "id": 2,
+              "line": "8z",
+              "amount": 40000
+            }
+          ],
+          "form461Facts": {
+            "otherBusinessIncomeOrLoss": 40000
+          }
+        }
+      },
+      "expect": {
+        "form461.lines.8": 40000,
+        "schedule1Lines.8p": 147000,
+        "agiCalc.result": 287000
+      }
+    },
+    {
+      "id": "FED.2026.form_461_after_form_8582",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+      "sourceNote": "Ordering: a passive K-1 loss of 300,000 is not allowed on Form 8582, so only the Schedule C loss of 300,000 is on Form 461: 300,000 - 256,000 = 44,000. AGI = 500,000 - 300,000 + 44,000 = 244,000.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 300000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "LP",
+              "amount": -300000,
+              "k1Passive": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.5": 0,
+        "schedule1Lines.8p": 44000,
+        "agiCalc.result": 244000,
+        "form8582.totalUnallowedLoss": 300000
+      }
+    },
+    {
+      "id": "FED.2026.form_461_in_form_8582_modified_agi",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+      "sourceNote": "Form 8582 line 6 is AGI without the passive activities, and AGI includes line 8p. Wages 500,000 less a Schedule C loss of 500,000 plus the 244,000 excess (500,000 - 256,000) = 244,000, over 150,000, so none of the 25,000 rental loss is allowed. Without line 8p the modified AGI would be zero and the whole rental loss allowed.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Elm",
+              "fairRentalDays": 365,
+              "rentsReceived": 10000,
+              "repairs": 35000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.6": 244000,
+        "form8582.lines.9": 0,
+        "schedule1Lines.5": 0,
+        "schedule1Lines.8p": 244000,
+        "agiCalc.result": 244000
+      }
+    },
+    {
+      "id": "FED.2026.form_461_in_typed_rental_phaseout",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+      "sourceNote": "The same with the rental typed as single amounts.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 500000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ],
+          "scheduleERental": {
+            "grossRents": 10000,
+            "expenses": 35000,
+            "depreciation": 0
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.5": 0,
+        "schedule1Lines.8p": 244000,
+        "agiCalc.result": 244000
+      }
+    },
+    {
+      "id": "FED.2025.form_461_married_separate_under_threshold",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i461--2025.pdf",
+      "sourceNote": "Married filing separately uses the single amount, 313,000. A loss of 200,000 is under it, but over 156,500 on line 2, so the form is attached with nothing added back.",
+      "covers": [
+        "FED.f461.form",
+        "FED.sch1.8p"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 400000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 200000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form461.lines.15": 313000,
+        "form461.isRequired": true,
+        "form461.excessBusinessLoss": 0,
+        "agiCalc.result": 200000
+      }
     }
   ]
 }

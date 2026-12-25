@@ -89,6 +89,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'form-461-business-loss-limit',
+        section: 'other-income',
+        title: 'Limit on Large Business Losses',
+        officialTitle: 'Form 461 • Schedule 1 Line 8p',
+        shortExplanation: 'Business losses over a yearly limit are added back to your income and carried to next year. The app figures this from your businesses, farms, rentals and K-1s; add here only what those do not show.',
+        ratingKey: '1099-nec',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'form-8815-savings-bonds',
         section: 'other-income',
         title: 'Savings Bonds Used for Education',

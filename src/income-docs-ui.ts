@@ -144,6 +144,7 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'foreignIncomeCategory', label: 'Form 1116 category of that income', kind: 'select', options: [['passive', 'Passive (interest, dividends, rents, royalties)'], ['general', 'General (business income)']] },
     { field: 'foreignCountry', label: 'Foreign country', kind: 'text' },
     { field: 'k1RentalRealEstateActiveParticipation', label: 'Passive: rental real estate in which you actively participated (Form 8582 Part IV)', kind: 'check' },
+    { field: 'k1NotTradeOrBusiness', label: 'Not from a trade or business (Form 461)', kind: 'check' },
     { field: 'k1PriorYearUnallowedLoss', label: 'Passive: unallowed loss from earlier years (last year\'s Form 8582)', kind: 'money' },
   ],
   'SSA-1099': [
@@ -595,6 +596,7 @@ export const RENTAL_PROPERTY_FIELDS: DocListField[] = [
   { key: 'utilities', label: 'Line 17: utilities', kind: 'money' },
   { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money' },
   { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money' },
+  { key: 'notTradeOrBusiness', label: 'This rental is not a business (you do not run it regularly and continuously; Form 461)', kind: 'check' },
   { key: 'didNotActivelyParticipate', label: 'You did not actively participate (less than 10% owned, or a limited partner)', kind: 'check' },
   { key: 'realEstateProfessional', label: 'You or your spouse qualify as a real estate professional this year', kind: 'check', title: 'More than half of your personal services, and more than 750 hours, in real property trades or businesses in which you materially participated (IRC 469(c)(7)).' },
   { key: 'materiallyParticipates', label: 'You materially participate in this rental', kind: 'check' },
@@ -652,6 +654,14 @@ export const SAVINGS_BOND_FIELDS: DocListField[] = [
   { key: 'paperEEFaceValue', label: 'If you don\'t know the interest: face value of paper series EE bonds', kind: 'money' },
   { key: 'electronicEEAndIFaceValue', label: 'and of electronic series EE bonds and all series I bonds', kind: 'money' },
   { key: 'interestReportedInEarlierYears', label: 'and the interest you reported in earlier years', kind: 'money' },
+];
+
+/** Form 461, what the rest of the return does not show (WP-F8). */
+export const FORM_461_FACT_FIELDS: DocListField[] = [
+  { key: 'otherBusinessIncomeOrLoss', label: 'Other business income or loss on this return, not on Schedule C, E or F or Form 4797 (minus for a loss)', kind: 'money' },
+  { key: 'businessCapitalGainNotOnForm4797', label: 'Capital gains, less losses, of a business that are not on Form 4797 (for example from a K-1)', kind: 'money' },
+  { key: 'nonbusinessIncomeOnOtherLines', label: 'Income on Schedule C, E or F that is not from a business (for example royalties from an investment)', kind: 'money' },
+  { key: 'nonbusinessLossOnOtherLines', label: 'Losses there that are not from a business, as a positive number', kind: 'money' },
 ];
 
 /** Form 4684, one row per property (WP-F8); the 'usedIn' select is added by the panel. */

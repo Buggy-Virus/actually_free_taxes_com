@@ -1253,13 +1253,21 @@
     {
       "id": "FED.f461.form",
       "category": "f461",
-      "title": "Form 461 excess business loss limitation ($305,000/$610,000 2024; $313,000/$626,000 2025)",
+      "title": "Form 461 excess business loss limitation ($305,000/$610,000 2024; $313,000/$626,000 2025; $256,000/$512,000 2026)",
       "form": "f461",
       "tier": "situational",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-461",
-      "status": "not_modeled",
-      "gap": "Not computed. Business losses cannot currently be produced (Schedule C floors at zero), so the rule never triggers, but K-1 losses typed as negative amounts are not limited.",
-      "verified": null
+      "authority": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+        "finding": "Form 461 and instructions for 2024, 2025 and 2026 (final, September 28, 2026): line 15 thresholds 305,000 / 313,000 / 256,000 and twice that on a joint return; capital losses left out and business gains limited to the lesser of business and total capital gain net income; employee services left out; at-risk and passive limits first; line 16 to Schedule 1 line 8p and a net operating loss carryover to next year. P.L. 119-21 made the limit permanent."
+      },
+      "engineFile": "src/form461.ts",
+      "engineAnchor": "const excessBusinessLoss = Math.max(0, -L['16']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form_461_instructions_example",
+      "notes": "Figured from the return after Forms 6198 (typed), 4797 and 8582, whether or not anything is typed. Rentals and K-1s count as a trade or business unless marked otherwise. Which part of the self-employment tax, retirement and health insurance deductions is a business deduction is not asked by the form, so they are not on it (owner_actions B37). The part of the loss not allowed leaves qualified business income."
     },
     {
       "id": "FED.f4684.casualty",

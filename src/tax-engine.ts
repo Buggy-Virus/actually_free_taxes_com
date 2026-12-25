@@ -94,6 +94,7 @@ import { computeRentalProperty, RentalPropertyResult } from './schedule-e-rental
 import { computeForm8582, form8582PartIXUnallowedLosses, Form8582Result, PassiveActivity } from './form8582.js';
 import { computeForm4562, Form4562Result } from './form4562.js';
 import { Form8815Result, computeForm8815, hasSavingsBondFacts } from './form8815.js';
+import { Form461Result, computeForm461, hasForm461Facts } from './form461.js';
 import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
@@ -2140,7 +2141,26 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
   // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
   // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
-  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction) + savingsBondExclusion);
+  const incomeBeforeRental = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction) + savingsBondExclusion);
+  // Form 461 (src/form461.ts, WP-F8), after the basis, at-risk and passive limits. An amount typed on Schedule 1 line 8p
+  // of a return saved earlier is kept until a Form 461 fact is entered. `withoutPassive` figures the excess with the
+  // passive activities left out: the line 6 modified AGI of Form 8582 is AGI (line 8p included) without them.
+  const typedExcessBusinessLoss = scheduleOneItems.byLine['8p'] || 0;
+  const form461Facts = state.otherIncome?.form461Facts;
+  const keepsTypedExcessBusinessLoss = typedExcessBusinessLoss !== 0 && !hasForm461Facts(form461Facts);
+  const form461For = (amounts: { rentalNet: number; k1Net: number; farmNet: number; ordinaryGains: number; capitalNet: number; scheduleDNet: number; businessCapitalGain: number; nonbusinessAmounts: number[] }) => computeForm461({
+    year: year as TaxYear, filingStatus,
+    scheduleOneLine3: r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal + statutoryScheduleCAdjustment),
+    form1040Line7: amounts.capitalNet, scheduleOneLine4: amounts.ordinaryGains, scheduleOneLine5: r2(amounts.rentalNet + amounts.k1Net),
+    scheduleOneLine6: amounts.farmNet, scheduleDLine16: amounts.scheduleDNet, form4797CapitalGain: amounts.businessCapitalGain,
+    scheduleENonbusinessAmounts: amounts.nonbusinessAmounts, facts: form461Facts,
+  });
+  const excessBusinessLossWithoutPassive = (amounts: Parameters<typeof form461For>[0]) => (keepsTypedExcessBusinessLoss ? 0 : r2(form461For(amounts).excessBusinessLoss - typedExcessBusinessLoss));
+  /** What each K-1 adds to Schedule 1 line 5, once Form 8582 is figured. */
+  const k1AmountOnReturn = new Map<number, number>();
+  extraSources.filter(s => s.type === 'Schedule K-1').forEach(s => { k1AmountOnReturn.set(s.id, Number(s.amount) || 0); });
+  const k1NonbusinessAmounts = (includePassive: boolean) => extraSources.filter(s => s.type === 'Schedule K-1' && s.k1NotTradeOrBusiness && (includePassive || !s.k1Passive)).map(s => k1AmountOnReturn.get(s.id) || 0);
+  const rentalAmountOnReturn = (p: RentalPropertyResult) => r2(Math.max(0, p.lines['21'] || 0) + Math.min(0, p.lines['22'] || 0));
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
   let rentalPropertyResults: RentalPropertyResult[] | undefined;
@@ -2244,7 +2264,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     const passiveForm4797InIncome = r2(passiveForm4797Ordinary + allowableCapitalNet - Math.max(maxLoss, capitalNetWithoutPassive));
     const passiveFarmNetInIncome = passiveFarmsForForm8582.reduce((t, f) => t + f.netProfit, 0);
     const adoptionBenefitsExcludedForForm8582 = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
-    const modifiedAgiForForm8582 = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal - k1PassiveOriginalTotal - passiveFarmNetInIncome - passiveForm4797InIncome + allowableCapitalNet
+    const excessBusinessLossForForm8582 = excessBusinessLossWithoutPassive({
+      rentalNet: rentalAmountsInModifiedAgi, k1Net: r2(k1IncomeTotal - k1PassiveOriginalTotal), farmNet: r2(scheduleFProfit - passiveFarmNetInIncome),
+      ordinaryGains: r2((form4797?.scheduleOneLine4 || 0) - passiveForm4797Ordinary), capitalNet: Math.max(maxLoss, capitalNetWithoutPassive), scheduleDNet: capitalNetWithoutPassive,
+      businessCapitalGain: r2((form4797?.longTermCapitalGain || 0) - passiveForm4797Capital), nonbusinessAmounts: k1NonbusinessAmounts(false),
+    });
+    const modifiedAgiForForm8582 = r2(wageIncome + interestIncome + nonSsaExtraSourcesTotal + excessBusinessLossForForm8582 - k1PassiveOriginalTotal - passiveFarmNetInIncome - passiveForm4797InIncome + allowableCapitalNet
       + alimonyReceived + unreportedTips - foreignEarnedExclusion - (adjustmentsBeforeIraWithoutOlympicExclusion - halfSelfEmploymentTaxDeduction)
       + adoptionBenefitsExcludedForForm8582 + savingsBondExclusion + rentalAmountsInModifiedAgi);
     if (activities.length) {
@@ -2280,6 +2305,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
         const a = form8582!.activities.find(x => x.key === `k1-${s.id}`)!;
         const k1Amount = Number(s.amount) || 0;
         const allowedAmount = r2(Math.max(0, k1Amount) - a.allowedLoss);
+        k1AmountOnReturn.set(s.id, allowedAmount);
         k1Change += allowedAmount - k1Amount;
         if (a.unallowedLoss > 0) rentalNotes.push(`Schedule K-1 ${s.payer || 'entity'}: ${a.unallowedLoss.toFixed(2)} of passive loss is not allowed this year (Form 8582) and carries to next year.`);
       });
@@ -2299,12 +2325,33 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   } else if (rentalNetBeforePal < 0) {
     const maxPalAllowance = effectiveStatus === 'married_separate' ? 12500 : 25000;
     const palPhaseoutStart = effectiveStatus === 'married_separate' ? 50000 : 100000;
-    const palReduction = Math.max(0, (magiBeforeRental - palPhaseoutStart) * 0.5);
+    const excessBusinessLossBeforeRental = excessBusinessLossWithoutPassive({
+      rentalNet: 0, k1Net: k1IncomeTotal, farmNet: scheduleFProfit, ordinaryGains: form4797?.scheduleOneLine4 || 0, capitalNet: allowableCapitalNet, scheduleDNet: netGainLoss,
+      businessCapitalGain: form4797?.longTermCapitalGain || 0, nonbusinessAmounts: k1NonbusinessAmounts(true),
+    });
+    const palReduction = Math.max(0, (Math.max(0, incomeBeforeRental + excessBusinessLossBeforeRental) - palPhaseoutStart) * 0.5);
     const allowedLossCap = Math.max(0, maxPalAllowance - palReduction);
     allowableRentalNet = -Math.min(Math.abs(rentalNetBeforePal), allowedLossCap);
     disallowedPassiveLoss = Math.abs(rentalNetBeforePal) - Math.abs(allowableRentalNet);
   }
   scheduleOneNotes.push(...rentalNotes);
+
+  // Form 461 on the amounts the return keeps: line 16 goes to Schedule 1 line 8p.
+  const rentalNonbusinessAmounts = (rentalPropertyResults || []).filter(p => rentalPropertyRows.find(r => r.id === p.id)?.notTradeOrBusiness).map(rentalAmountOnReturn);
+  const form461Figured: Form461Result = form461For({
+    rentalNet: allowableRentalNet, k1Net: k1IncomeTotal, farmNet: scheduleFProfit, ordinaryGains: form4797?.scheduleOneLine4 || 0, capitalNet: allowableCapitalNet, scheduleDNet: netGainLoss,
+    businessCapitalGain: form4797?.longTermCapitalGain || 0, nonbusinessAmounts: [...k1NonbusinessAmounts(true), ...rentalNonbusinessAmounts],
+  });
+  if (keepsTypedExcessBusinessLoss) {
+    form461Figured.isUsedOnReturn = false;
+    form461Figured.notes = [`Schedule 1 line 8p: the excess business loss is the amount typed (${formatCurrencyExact(typedExcessBusinessLoss)}), not figured; Form 461 on this return's amounts gives ${formatCurrencyExact(form461Figured.excessBusinessLoss)}. Remove the typed amount to use Form 461.`];
+  } else if (typedExcessBusinessLoss !== 0) {
+    form461Figured.notes.push(`Schedule 1 line 8p: the amount typed (${formatCurrencyExact(typedExcessBusinessLoss)}) is ignored, because Form 461 is figured (${formatCurrencyExact(form461Figured.excessBusinessLoss)}).`);
+  }
+  const form461 = form461Figured.isRequired || typedExcessBusinessLoss !== 0 || hasForm461Facts(form461Facts) ? form461Figured : undefined;
+  const excessBusinessLossOnReturn = form461Figured.isUsedOnReturn ? form461Figured.excessBusinessLoss : typedExcessBusinessLoss;
+  nonSsaExtraSourcesTotal = r2(nonSsaExtraSourcesTotal + excessBusinessLossOnReturn - typedExcessBusinessLoss);
+  if (form461) scheduleOneNotes.push(...form461.notes);
 
   // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1, 2 and 4 for the exclusions and
   // the lump-sum election; src/income-docs.ts). Line 3 is every other income line; line 6 is all the Schedule 1
@@ -2412,6 +2459,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     '8d': r2(-foreignEarnedExclusion),
     '8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),
     ...(form8889PartsIIAndIII.length > 0 ? { '8f': hsaFormIncome } : {}),
+    ...(excessBusinessLossOnReturn > 0 || typedExcessBusinessLoss !== 0 ? { '8p': excessBusinessLossOnReturn } : {}),
     '8s': medicaidWaiver.line8s,
     '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
   };
@@ -2923,6 +2971,21 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     if (Math.abs(net) < 0.005) return;
     qbiBusinesses.push({ name: 'Self-employment not linked to a business', qbi: r2(net - qbiAllocable(who, net)), w2Wages: 0, ubia: 0, sstb: false, active: true });
   });
+  // Instructions for Form 8995: losses suspended by section 461(l) "are not included in your QBI for the year". The
+  // excess business loss is shared among the businesses with a loss in proportion to it.
+  let shareOfBusinessLossesNotAllowed = 0;
+  if (form461?.isUsedOnReturn && form461.excessBusinessLoss > 0) {
+    const activityNets = [
+      ...scheduleC.map(c => c.netProfit + form4797OrdinaryAndCapital(`business:${c.id}`).ordinary),
+      ...scheduleF.map(f => f.netProfit + form4797OrdinaryAndCapital(`farm:${f.id}`).ordinary),
+      ...(rentalPropertyResults || []).filter(p => !rentalPropertyRows.find(r => r.id === p.id)?.notTradeOrBusiness).map(p => rentalAmountOnReturn(p) + form4797OrdinaryAndCapital(`rental:${p.id}`).ordinary),
+      ...extraSources.filter(src => src.type === 'Schedule K-1' && !src.k1NotTradeOrBusiness).map(src => k1AmountOnReturn.get(src.id) || 0),
+      form461.lines['8'],
+    ];
+    const businessLosses = activityNets.reduce((t, net) => t + Math.max(0, -net), 0);
+    if (businessLosses > 0) shareOfBusinessLossesNotAllowed = Math.min(1, form461.excessBusinessLoss / businessLosses);
+  }
+  if (shareOfBusinessLossesNotAllowed > 0) qbiBusinesses.forEach(b => { if (b.qbi < 0) b.qbi = r2(b.qbi * (1 - shareOfBusinessLossesNotAllowed)); });
   const qbiCalc: QbiResult = computeQbiDeduction({
     year,
     status: isJointReturn ? 'joint' : (effectiveStatus === 'married_separate' ? 'mfs' : 'other'),
@@ -3328,7 +3391,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       : 0;
     const positiveCapitalGains = r2(scheduleD.form8949.reduce((t, row) => t + Math.max(0, row.gain), 0) + capitalGainDistributions
       + (scheduleD.form8949.length === 0 ? Math.max(0, Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + Math.max(0, Number(state.otherIncome?.capitalGains?.longTerm) || 0) : 0));
-    const scheduleOnePositiveOtherIncome = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k) && k !== '8d').reduce((t, k) => t + Math.max(0, schedule1Lines[k]), 0));
+    const scheduleOnePositiveOtherIncome = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k) && k !== '8d' && !(k === '8p' && form461?.isUsedOnReturn)).reduce((t, k) => t + Math.max(0, schedule1Lines[k]), 0));
     const computedGrossIncomeAllSources = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b']
       + positiveCapitalGains + Math.max(0, schedule1Lines['1']) + Math.max(0, schedule1Lines['2a'])
       + scheduleC.reduce((t, c) => t + Math.max(0, c.lines['7'] || 0), 0) + businessFormGrossForForm1116 + rentalGross + k1PositiveIncomeForForm1116
@@ -4437,6 +4500,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form4797,
     form4684,
     form8815: opts.form8815,
+    form461,
     casualtyNotes: casualtyNotes.length ? casualtyNotes : undefined,
     form8582PartIX,
     form8889PartsIIAndIII: form8889PartsIIAndIII.length > 0 ? form8889PartsIIAndIII : undefined,

@@ -41,8 +41,9 @@ import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
 import { hasForm4797Facts } from './form4797.js';
+import { hasForm461Facts } from './form461.js';
 import { hasSavingsBondFacts } from './form8815.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4574,6 +4575,7 @@ class TaxApp {
       (Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0) !== 0
     ));
     ensure('schedule-f-farms', (this.state.otherIncome?.scheduleFFarms || []).length > 0);
+    ensure('form-461-business-loss-limit', hasForm461Facts(this.state.otherIncome?.form461Facts));
     ensure('form-8815-savings-bonds', hasSavingsBondFacts(this.state.otherIncome?.savingsBondFacts));
     ensure('form-4797-business-property-sales', (this.state.otherIncome?.form4797Sales || []).length > 0 || hasForm4797Facts(this.state.otherIncome?.form4797Facts));
     ensure('itemized-casualty', (this.state.otherIncome?.casualtyProperties || []).length > 0);
@@ -5126,6 +5128,11 @@ class TaxApp {
       inputsHtml = `${renderDocList('schedulef', 'Farms (Schedule F, cash method)', farms as unknown as Record<string, unknown>[], SCHEDULE_F_FARM_FIELDS, '+ Add farm')}
         <div class="w2-extra-hint">Farm machinery, buildings and breeding stock: enter each asset in the Depreciation panel and choose this farm.</div>
         ${figured.map(f => `<div class="w2-extra-hint">${escapeHtml(f.name)}: gross income (line 9) ${formatCurrencyExact(f.lines['9'])}, expenses (line 33) ${formatCurrencyExact(f.lines['33'])}, line 34 ${formatCurrencyExact(f.netProfit)} to Schedule 1 line 6 and Schedule SE line 1a.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>`).join('')}`;
+    } else if (entry.key === 'form-461-business-loss-limit') {
+      const f = calculateTaxes(this.state).form461;
+      inputsHtml = `${renderDocList('form461facts', 'Limit on business losses (Form 461)', [(this.state.otherIncome.form461Facts ??= {})] as unknown as Record<string, unknown>[], FORM_461_FACT_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">${f ? `Net business income or loss (line 14) ${formatCurrencyExact(f.lines['14'])}; limit (line 15) ${formatCurrency(f.threshold)}; excess business loss (line 16) ${formatCurrencyExact(f.excessBusinessLoss)}.` : 'Your business losses are under the limit, so this form is not needed.'}</div>
+        ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'form-8815-savings-bonds') {
       const f = calculateTaxes(this.state).form8815;
       inputsHtml = `${renderDocList('savingsbondfacts', 'Bonds and education expenses (Form 8815)', [(this.state.otherIncome.savingsBondFacts ??= {})] as unknown as Record<string, unknown>[], SAVINGS_BOND_FIELDS, '', undefined, true)}
@@ -5500,6 +5507,8 @@ class TaxApp {
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('schedulef', () => (this.state.otherIncome.scheduleFFarms ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('form461facts', () => [(this.state.otherIncome.form461Facts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('savingsbondfacts', () => [(this.state.otherIncome.savingsBondFacts ??= {})] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('casualtyproperty', () => (this.state.otherIncome.casualtyProperties ??= []) as unknown as Record<string, unknown>[],
@@ -5771,6 +5780,7 @@ class TaxApp {
       case 'prior-year-deductions': this.state.otherIncome.priorYearDeductions = undefined; this.state.otherIncome.otherItemizedRecoveries = 0; break;
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
       case 'schedule-f-farms': this.state.otherIncome.scheduleFFarms = undefined; break;
+      case 'form-461-business-loss-limit': this.state.otherIncome.form461Facts = undefined; break;
       case 'form-8815-savings-bonds': this.state.otherIncome.savingsBondFacts = undefined; break;
       case 'form-4797-business-property-sales': this.state.otherIncome.form4797Sales = undefined; this.state.otherIncome.form4797Facts = undefined; break;
       case 'form-4562-depreciation': this.state.otherIncome.depreciableAssets = undefined; this.state.otherIncome.form4562Facts = undefined; break;

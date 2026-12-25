@@ -1543,7 +1543,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const palReduction = Math.max(0, (magiBeforeRental - palPhaseoutStart) * 0.5);",
+      "engineAnchor": "const palReduction = Math.max(0, (Math.max(0, incomeBeforeRental + excessBusinessLossBeforeRental) - palPhaseoutStart) * 0.5);",
       "gap": "Schedule E line 26 (rental properties, WP-F8: per property, IRC 280A and Form 8582 with its carryover, active participation, real estate professionals, separate returns) plus the K-1 amounts, passive K-1s after Form 8582. A return with only the typed single rental amounts and no passive K-1 loss keeps the old figure. Open: royalties; K-1 basis and at-risk limits; SE tax for general partners comes only from box 14 code A (see FED.schE.rental, FED.f8582.special_allowance, FED.schE.k1_income).",
       "verified": {
         "date": "2026-11-22",
@@ -1880,18 +1880,18 @@
       "form": "sch1",
       "line": "8p",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Entered as Form 461 line 16 (line 8p item). Form 461 (the excess business loss limit) is not built and is not in WP-F8.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 8p, \"Enter the amount of your excess business loss from Form 461, line 16.\""
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i461.pdf",
+        "finding": "Schedule 1 (2024, 2025, 2026) line 8p and the Form 1040 instructions: \"Enter the amount of your excess business loss from Form 461, line 16.\""
       },
-      "engineFile": "src/schedule1-other-lines.ts",
-      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + signed);",
+      "engineFile": "src/tax-engine.ts",
+      "engineAnchor": "{ '8p': excessBusinessLossOnReturn }",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2024.form_461_k1_loss_nothing_typed",
+      "notes": "Form 461 line 16 (src/form461.ts). An amount typed on line 8p of a return saved earlier is kept, with a note, until a Form 461 fact is entered."
     },
     {
       "id": "FED.sch1.8q",

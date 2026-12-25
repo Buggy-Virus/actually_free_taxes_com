@@ -682,6 +682,8 @@ export interface IncomeSource {
   k1RentalRealEstateActiveParticipation?: boolean;
   /** Form 8582 column (c) for this K-1's passive activity: its unallowed loss from earlier years. */
   k1PriorYearUnallowedLoss?: number;
+  /** Schedule K-1: the income or loss is not from a trade or business (Form 461 lines 10 and 11). */
+  k1NotTradeOrBusiness?: boolean;
   foreignCountry?: string;
   // Schedule K-1 section 199A information (Form 1065 box 20 code Z / Form 1120-S box 17 code V). WP-F6.
   k1Qbi?: number; // qualified business income or (loss); empty: the K-1 amount, as before
@@ -805,6 +807,8 @@ export interface RentalPropertyRow {
   /** Gain (minus for a loss) on that disposition, reported on Form 4797 or Form 8949. Used only to see whether the
    * activity has an overall gain or loss; enter the sale itself where it is reported. */
   dispositionGain?: number;
+  /** This rental is not a trade or business (no continuity and regularity): Form 461 lines 10 and 11. */
+  notTradeOrBusiness?: boolean;
   /** Form 8582 column (c): this property's unallowed loss from earlier years (last year's Form 8582 Part VIII column (b)). */
   priorYearUnallowedLoss?: number;
   /** Pub. 527 Worksheet 5-1 line 4d: operating expenses carried from last year's worksheet. */
@@ -872,6 +876,18 @@ export interface BusinessPropertySale {
   costSharingPaymentsReceived?: string;
   /** Section 121 exclusion on a home used for business. */
   homeSaleExclusion?: number;
+}
+
+/** Form 461 (WP-F8): what the rest of the return does not show. The form itself is figured from the return. */
+export interface Form461Facts {
+  /** Line 8: other trade or business income, gain or loss (minus for a loss) reported on this return. */
+  otherBusinessIncomeOrLoss?: number;
+  /** Capital gains, less losses, of a trade or business not on Form 4797 (for example from a Schedule K-1). */
+  businessCapitalGainNotOnForm4797?: number;
+  /** Line 10: income on Schedule 1 lines 3 to 6 that is not from a trade or business. */
+  nonbusinessIncomeOnOtherLines?: number;
+  /** Line 11: losses on those lines that are not from a trade or business, as a positive number. */
+  nonbusinessLossOnOtherLines?: number;
 }
 
 /** Form 8815 (WP-F8): U.S. savings bonds cashed in a year you paid higher education expenses. */
@@ -1305,6 +1321,7 @@ export interface OtherIncome {
   /** Form 4684 (WP-F8): when any row is personal-use property, the typed casualty loss and disaster loss are not used. */
   casualtyProperties?: CasualtyPropertyRow[];
   savingsBondFacts?: SavingsBondFacts;
+  form461Facts?: Form461Facts;
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -3007,6 +3024,8 @@ export interface TaxCalculationSummary {
   form4684?: import('./form4684.js').Form4684Result;
   casualtyNotes?: string[];
   form8815?: import('./form8815.js').Form8815Result;
+  /** Form 461, when a business loss makes it required or an amount is typed on Schedule 1 line 8p (WP-F8). */
+  form461?: import('./form461.js').Form461Result;
   /** Form 8582 Part IX: the unallowed loss of an activity ('rental:<id>' or 'farm:<id>') on its schedule and on Form 4797
    * Parts I and II (WP-F8). */
   form8582PartIX?: Record<string, { schedule: number; form4797PartI: number; form4797PartII: number }>;

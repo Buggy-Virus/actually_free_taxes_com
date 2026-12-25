@@ -3653,6 +3653,47 @@
       "expect": {
         "itemizedCalc.scheduleALines.5a": 5000
       }
+    },
+    {
+      "id": "CA.2025.excess_business_loss_reaches_agi",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+      "sourceNote": "Schedule CA (540) line 8p, column A is the federal amount and column C the FTB 3461 amount, which has the same 313,000 threshold in 2025: with no carryover the two are equal. Schedule C loss 500,000, wages 600,000: 600,000 - 500,000 + 187,000 = 287,000.",
+      "covers": [
+        "CA.business_income"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Loss business",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 287000,
+        "stateReturnsCalc.CA.lines.17": 287000
+      }
     }
   ]
 }
