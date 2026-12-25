@@ -36607,6 +36607,375 @@
         "form2106.forms.0.vehicles.0.lines.34": 1425,
         "form2106.forms.0.vehicles.0.lines.38": 1425
       }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_code_8_earnings",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: income on an excess deferral, code 8, goes on line 1h of the year it is paid out, \"regardless of when the excess deferral was made\": 500. It is not a pension (line 5b 0) and has no 10% tax.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 500,
+              "grossDistribution": 500,
+              "distributionCode": "8",
+              "correctiveHasNoExcessDeferralOfThisYear": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 500,
+        "incomeLines.1z": 60500,
+        "incomeLines.5a": 0,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 60500
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_code_8_excess_not_taxed_twice",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: deferrals 25,500 less the limit 23,500 = 2,000, on line 1h from W-2 box 12. The plan pays back 2,000 and 100 of income on a code 8 form (2,100): line 1h is 2,000 + 100.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 25500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2100,
+              "grossDistribution": 2100,
+              "distributionCode": "8"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.excessAlreadyOnLine1h": 2000,
+        "correctiveDistributions.0.line1h": 100,
+        "incomeLines.1h": 2100,
+        "agiCalc.result": 62100
+      }
+    },
+    {
+      "id": "FED.2024.corrective_distribution_part_of_excess",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Excess Deferrals: deferrals 24,000 less 23,000 = 1,000 excess. Half is paid back with its income, 540, divided in proportion: 500 excess and 40 income. Line 1h = 1,000 + 40.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 24000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 540,
+              "grossDistribution": 540,
+              "distributionCode": "8",
+              "correctiveExcessDeferralOfThisYear": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.excessAlreadyOnLine1h": 500,
+        "correctiveDistributions.0.line1h": 40,
+        "incomeLines.1h": 1040,
+        "agiCalc.result": 61040
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_codes_b_and_8",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: codes B and 8, a designated Roth excess is not added to wages. Box 1 is 1,060 and box 2a 60 (the income), so line 1h is the pre-tax excess of another plan (2,000) + 60; the Roth form does not lower that excess.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 25500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 60,
+              "grossDistribution": 1060,
+              "distributionCode": "B8"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.excessAlreadyOnLine1h": 0,
+        "incomeLines.1h": 2060,
+        "incomeLines.5a": 0,
+        "agiCalc.result": 62060
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_code_p_by_april_15",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: code P, a 2024 excess of 1,500 received by April 15, 2025 is income of 2024 only. Nothing on this return; the 100 withheld still counts.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 1500,
+              "grossDistribution": 1500,
+              "distributionCode": "P",
+              "federalTaxWithheld": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 0,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 60000,
+        "withholdingCalc.result": 100
+      }
+    },
+    {
+      "id": "FED.2024.corrective_distribution_code_p_after_april_15",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Excess Deferrals: code P, a 2023 excess of 1,500: \"If you didn't receive the distribution by April 15, 2024, you must also add it to your wages on your 2024 tax return\".",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 1500,
+              "grossDistribution": 1500,
+              "distributionCode": "P",
+              "correctiveReceivedAfterApril15": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 1500,
+        "agiCalc.result": 61500
+      }
+    },
+    {
+      "id": "FED.2026.corrective_distribution_joint_return",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "Form 1040 instructions (2026 draft), line 1h: the spouse deferred 26,500, 2,000 over 24,500, and gets 2,050 back (code 8): 50 is added. The taxpayer's own code 8 form (300, no excess) is added whole and does not use the spouse's excess: 2,000 + 50 + 300.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "box12aCode": "D",
+            "box12aAmount": 26500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 300,
+              "grossDistribution": 300,
+              "distributionCode": "8"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2050,
+              "grossDistribution": 2050,
+              "distributionCode": "8",
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "correctiveDistributions.0.line1h": 300,
+        "correctiveDistributions.1.line1h": 50,
+        "incomeLines.1h": 2350,
+        "agiCalc.result": 112350
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_from_ira_line_4b",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025), line 1h: \"don't include distributions from an IRA on line 1h. Instead, report distributions from an IRA on lines 4a and 4b\": code 8 with the IRA box, 70 of 1,070 taxable.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 70,
+              "grossDistribution": 1070,
+              "distributionCode": "8",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 0,
+        "incomeLines.4b": 70,
+        "agiCalc.result": 60070
+      }
+    },
+    {
+      "id": "FED.2025.corrective_distribution_loss_schedule_1_line_8z",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Excess Deferrals: a 2024 excess of 1,000 lost 100 before 900 was paid by April 15, 2025 (code P). The loss is a negative amount on Schedule 1 line 8z.",
+      "covers": [
+        "FED.f1040.1h",
+        "FED.input_docs.1099_r",
+        "FED.sch1.8z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 900,
+              "grossDistribution": 900,
+              "distributionCode": "P",
+              "correctiveDistributionLoss": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 0,
+        "schedule1Lines.8z": -100,
+        "agiCalc.result": 59900
+      }
     }
   ]
 }

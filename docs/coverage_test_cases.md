@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 866 | 0 | 224 | 42 | 600 | 238 | 6 |
-| States + DC | 2522 | 22 | 181 | 402 | 1917 | 278 | 16 |
+| Federal | 875 | 0 | 224 | 42 | 609 | 238 | 6 |
+| States + DC | 2524 | 22 | 181 | 402 | 1919 | 278 | 16 |
 | Local | 176 | 0 | 19 | 5 | 152 | 9 | 0 |
-| All | 3547 | 22 | 424 | 449 | 2652 | 525 | 22 |
+| All | 3558 | 22 | 424 | 449 | 2663 | 525 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1027 | 6 | 131 | 196 | 694 |
-| 2025 | 1844 | 8 | 238 | 208 | 1390 |
-| 2026 | 676 | 8 | 55 | 45 | 568 |
+| 2024 | 1029 | 6 | 131 | 196 | 696 |
+| 2025 | 1852 | 8 | 238 | 208 | 1398 |
+| 2026 | 677 | 8 | 55 | 45 | 569 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 866 | 0 | 224 | 42 | 600 | 238 | 6 |
+| Federal | 875 | 0 | 224 | 42 | 609 | 238 | 6 |
 | Alabama (AL) | 38 | 0 | 0 | 12 | 26 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
@@ -52,7 +52,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
 | Minnesota (MN) | 74 | 0 | 0 | 10 | 64 | 3 | 1 |
-| Mississippi (MS) | 65 | 0 | 3 | 0 | 62 | 7 | 0 |
+| Mississippi (MS) | 66 | 0 | 3 | 0 | 63 | 7 | 0 |
 | Missouri (MO) | 33 | 0 | 4 | 0 | 29 | 2 | 0 |
 | Montana (MT) | 39 | 0 | 3 | 0 | 36 | 2 | 0 |
 | Nebraska (NE) | 37 | 0 | 0 | 0 | 37 | 10 | 0 |
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 69 | 0 | 11 | 0 | 58 | 2 | 0 |
 | Oklahoma (OK) | 48 | 0 | 3 | 12 | 33 | 6 | 0 |
 | Oregon (OR) | 59 | 0 | 7 | 9 | 43 | 4 | 1 |
-| Pennsylvania (PA) | 137 | 0 | 5 | 20 | 112 | 5 | 0 |
+| Pennsylvania (PA) | 138 | 0 | 5 | 20 | 113 | 5 | 0 |
 | Rhode Island (RI) | 49 | 1 | 2 | 13 | 33 | 7 | 0 |
 | South Carolina (SC) | 75 | 2 | 18 | 23 | 32 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -203,7 +203,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.8t` | Schedule 1 line 8t: Pension or annuity from a nonqualified deferred compensation plan or nongovernmental 457 plan | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2025.sch1_8t_pension_moved_from_w2_box1` |
 | `FED.sch1.8u` | Schedule 1 line 8u: Wages earned while incarcerated | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.8v` | Schedule 1 line 8v: Digital assets received as ordinary income not reported elsewhere | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
-| `FED.sch1.8z` | Schedule 1 line 8z: Other income (list type and amount) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
+| `FED.sch1.8z` | Schedule 1 line 8z: Other income (list type and amount) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2025.corrective_distribution_loss_schedule_1_line_8z` |
 | `FED.sch1.9` | Schedule 1 line 9: Total other income (add lines 8a through 8z) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
 | `FED.sch1.11` | Schedule 1 line 11: Educator expenses | `FED.2024.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_limit_each_spouse`, `FED.2026.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_single_ignores_spouse` |

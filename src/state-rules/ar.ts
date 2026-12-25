@@ -34,7 +34,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
@@ -455,7 +455,7 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
   const militaryRetirement = both();
   const line18Taxable = both();
   let exemptIncome = 0;
-  (fed.retirementDistributions || []).forEach(d => {
+  retirementDistributionsWithCorrective(fed).forEach(d => {
     if (d.line === 'none') return;
     const who: Who = joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer';
     const row = retire.find(r => String(r.sourceId) === String(d.id)) || {};

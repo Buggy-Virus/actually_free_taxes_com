@@ -32,6 +32,7 @@ import { computeForm8962 } from './form8962.js';
 import { computeForm8889PartsIIAndIII } from './form8889.js';
 import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
+import { figureCorrectiveDistributions, isCorrectiveDistribution } from './corrective-distributions.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction } from './qbi.js';
 import { computeRentalProperty } from './schedule-e-rental-properties.js';
@@ -1403,6 +1404,7 @@ function computeReturn(state, opts) {
     let ssaGrossTotal = 0;
     let gamblingWinningsTotal = 0;
     let retirement1099RTotal = 0;
+    const correctiveDistributionSources = [];
     let earlyDist1099RTotal = 0;
     let extra1099WithheldTotal = 0;
     let line25cSourceWithheld = 0;
@@ -1590,6 +1592,10 @@ function computeReturn(state, opts) {
             seProfitBy[ownerOf(s)] += seEarnings;
             nonSsaExtraSourcesTotal += amt;
         }
+        else if (isCorrectiveDistribution(s)) {
+            // Line 1h, with the excess elective deferrals below.
+            correctiveDistributionSources.push({ source: s, owner: ownerOf(s) });
+        }
         else if (s.type === '1099-R') {
             const who = ownerOf(s);
             const ownerInfo = who === 'spouse' ? state.spouse : state.taxpayer;
@@ -1687,12 +1693,20 @@ function computeReturn(state, opts) {
             return;
         wageLines.line1h = r2(wageLines.line1h + r.figuredLine1h);
         wageLines.by[r.who] = r2(wageLines.by[r.who] + r.figuredLine1h);
-        // Pub. 525: a Form 1099-R with code 8 can pay back this year's excess deferral, which is already on line 1h here.
-        if (r.figuredLine1h > 0 && retirementDistributions.some(d => d.owner === r.who && d.line === 'pension' && d.codes.includes('8') && !d.codes.includes('B'))) {
-            scheduleOneNotes.push(`Form 1040 line 1h: ${r.who === 'spouse' ? 'Spouse' : 'Taxpayer'}'s Form 1099-R with code 8 may pay back this year's excess deferral, which line 1h already includes from W-2 box 12. Leave that part out of the Form 1099-R entry; only the income earned on it is added.`);
-        }
     });
     scheduleOneNotes.push(...excessDeferrals.notes);
+    // Form 1099-R codes 8 and P from an employer plan (src/corrective-distributions.ts): line 1h, less the excess that is
+    // there already; a loss on one is a negative amount on Schedule 1 line 8z.
+    const excessDeferralOnLine1h = { taxpayer: 0, spouse: 0 };
+    excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = r.line1h; });
+    const corrective = figureCorrectiveDistributions({ sources: correctiveDistributionSources, excessDeferralOnLine1h });
+    corrective.distributions.forEach(d => {
+        wageLines.line1h = r2(wageLines.line1h + d.line1h);
+        wageLines.by[d.owner] = r2(wageLines.by[d.owner] + d.line1h);
+    });
+    scheduleOneNotes.push(...corrective.notes);
+    const lossOnCorrectiveDistributions = r2(corrective.distributions.reduce((t, d) => t + d.loss, 0));
+    nonSsaExtraSourcesTotal -= lossOnCorrectiveDistributions;
     const medicaidWaiver = medicaidWaiverLines(isJointReturn
         ? [{ who: 'taxpayer', info: state.taxpayer }, { who: 'spouse', info: state.spouse }]
         : [{ who: 'taxpayer', info: state.taxpayer }]);
@@ -2585,7 +2599,7 @@ function computeReturn(state, opts) {
         ...(form8889PartsIIAndIII.length > 0 ? { '8f': hsaFormIncome } : {}),
         ...(excessBusinessLossOnReturn > 0 || typedExcessBusinessLoss !== 0 ? { '8p': excessBusinessLossOnReturn } : {}),
         '8s': medicaidWaiver.line8s,
-        '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),
+        '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0) - lossOnCorrectiveDistributions),
     };
     // Line 9: lines 8a through 8z.
     schedule1Lines['9'] = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k)).reduce((t, k) => t + schedule1Lines[k], 0));
@@ -2652,7 +2666,7 @@ function computeReturn(state, opts) {
                 amt = dividendFromForm(s).ordinary;
             }
             else if (s.type === '1099-R') {
-                amt = retirementDistributions.find(r => r.id === s.id)?.taxable ?? amt;
+                amt = retirementDistributions.find(r => r.id === s.id)?.taxable ?? corrective.distributions.find(d => d.id === s.id)?.line1h ?? amt;
             }
             else if (s.type === 'SSA-1099') {
                 amt = taxableSocialSecurity;
@@ -4738,6 +4752,7 @@ function computeReturn(state, opts) {
         form1040Notes,
         schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
         retirementDistributions,
+        correctiveDistributions: corrective.distributions.length > 0 ? corrective.distributions : undefined,
         w2Summary,
         form2441PartIII,
         payrollContributions
@@ -4876,6 +4891,9 @@ federal) {
         if (src.type === '1099-INT' && (Number(src.accruedInterestPaid) || 0) > 0) {
             amt = Math.max(0, amt - (Number(src.accruedInterestPaid) || 0));
         }
+        // A corrective distribution counts only as far as Form 1040 line 1h adds it this year.
+        if (isCorrectiveDistribution(src))
+            amt = federal?.correctiveDistributions?.find(d => d.id === src.id)?.line1h ?? amt;
         if (src.type === '1099-INT' || src.type === '1099-DIV') {
             totalDivAndIntForStates += amt;
         }

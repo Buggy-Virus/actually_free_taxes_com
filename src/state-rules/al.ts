@@ -42,7 +42,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear, W2Data } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { formRatio, monthsOfResidence, type PartYearInfo } from './residency.js';
 
@@ -316,14 +316,15 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const taxableRet: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
   let exemptRet = 0;
   let unmarkedPension = false;
-  (fed.retirementDistributions || []).forEach(d => {
+  retirementDistributionsWithCorrective(fed).forEach(d => {
     if (d.line === 'none' || !(d.taxable > 0)) return;
     const f = factOf(d.id);
     const kind = f ? String(f.kind || 'taxable') : 'taxable';
     if (kind !== 'taxable') { exemptRet += d.taxable; return; }
     const amt = f && f.alabamaTaxable !== undefined && f.alabamaTaxable !== '' ? pos(f.alabamaTaxable) : d.taxable;
-    taxableRet[ownerOf(d)] += amt * R.line('4b', '5b');
-    if (!f && d.line === 'pension') unmarkedPension = true;
+    const isCorrective = (fed.correctiveDistributions || []).some(c => c.id === d.id);
+    taxableRet[ownerOf(d)] += amt * (isCorrective ? R.item(`source:${d.id}`) : R.line('4b', '5b'));
+    if (!f && d.line === 'pension' && !isCorrective) unmarkedPension = true;
   });
   if (unmarkedPension) notes.push('A pension is taxed in Alabama: if it is from a defined benefit plan, an Alabama, federal or military retirement system, or an Alabama police or firefighter system, mark it exempt under the Alabama retirement input.');
   people.forEach(p => {

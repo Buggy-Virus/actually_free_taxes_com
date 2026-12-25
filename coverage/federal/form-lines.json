@@ -249,11 +249,11 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Line 1h items are entered with their kind, and the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limit, the only-SIMPLE and higher SIMPLE limits, the 403(b) 15-year increase and the catch-up limits at 50 and at 60-63; the Roth part is left out (Treas. Reg. 1.402(g)-1(a)). Missing: a Form 1099-R entered as a source with code 8 (corrective distribution of an excess deferral, its income or excess contributions) or codes B and 8 still goes on line 5b instead of line 1h, and code P is not taken out of this year (Pub. 525, Excess Deferrals); a note warns when a code 8 form may repeat the excess figured from box 12. Section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only.",
+      "gap": "Line 1h items are entered with their kind; the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limits, with the Roth part left out (Treas. Reg. 1.402(g)-1(a)); and Forms 1099-R with code 8 or P from an employer plan go here (src/corrective-distributions.ts), less the part that pays back this year's excess, which is here already. Open: section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only; for 2026, employer contributions to a Trump account over $2,500 (W-2 box 12 code TA) are not added (Form 1040 instructions, 2026 draft) and must be typed.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and the 2026 draft (irs-dft/i1040gi--dft.pdf): limits $23,000 / $23,500 / $24,500; only SIMPLE plans $16,000 / $16,500 / $17,000, higher SIMPLE $17,600 / $17,600 / $18,100; 403(b) 15-year rule $26,000 / $26,500 / $27,500; catch-up $7,500 / $7,500 / $8,000 (SIMPLE $3,500 / $3,500 / $4,000), at 60-63 $11,250 (SIMPLE $5,250) from 2025, $3,850 for certain SIMPLE plans; Roth excess left out. Pub. 525 (2024, 2025) Elective Deferrals and Excess Deferrals. Treas. Reg. 1.402(g)-1(a) and (e)(2)(i) (https://www.ecfr.gov/current/title-26/section-1.402(g)-1): Roth contributions are excess deferrals only to the extent they exceed the limit by themselves or are identified and distributed."
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior), 2025 and the 2026 draft (irs-dft): corrective distributions of excess elective deferrals and excess contributions (plus earnings) go on line 1h, IRA ones on lines 4a and 4b. Pub. 525 (2024, 2025; no 2026 edition read), Excess Deferrals, Excess Contributions and Excess Annual Additions: the excess is income of the year of the deferral, and again of the year received if after April 15; its income is taxed when paid out; code 8, codes B and 8, code P; loss on Schedule 1 line 8z; no 10% tax, no rollover; code E stays on lines 5a and 5b. Instructions for Forms 1099-R and 5498 (2024, 2025, 2026), Corrective Distributions and Table 1. Limits and catch-up amounts of line 1h: read 2026-12-10 in the Form 1040 instructions ($23,000 / $23,500 / $24,500) and Treas. Reg. 1.402(g)-1."
       },
       "engineFile": "src/excess-elective-deferrals.ts",
       "engineAnchor": "const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));",
@@ -288,7 +288,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);",
-      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h (excess deferrals from W-2 box 12). Open only through line 1h: a Form 1099-R corrective distribution (code 8) entered as a source goes on line 5b instead of line 1h (FED.f1040.1h).",
+      "gap": "Line 1z adds lines 1a-1h, all figured: 1a (W-2 box 1 less statutory employee wages and the Schedule 1 line 8t/8u amounts), 1b, 1c (Form 4137 tips), 1d, 1e (Form 2441 line 26), 1f (Form 8839 line 31), 1g (Form 8919 line 6) and 1h (excess deferrals from W-2 box 12 and corrective distributions on Form 1099-R). Open only through line 1h: 457(b) deferrals over the limit and 2026 Trump account contributions over $2,500 (FED.f1040.1h).",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2017,7 +2017,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "'8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0)),",
+      "engineAnchor": "'8z': r2(otherSourcesIncome + recoveries.scheduleLine8z + (scheduleOneItems.byLine['8z'] || 0) - lossOnCorrectiveDistributions),",
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

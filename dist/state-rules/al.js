@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { formRatio, monthsOfResidence } from './residency.js';
 const ALDOR = 'https://www.revenue.alabama.gov';
@@ -217,7 +217,7 @@ function computeAl(ctx, rules) {
     const taxableRet = { taxpayer: 0, spouse: 0 };
     let exemptRet = 0;
     let unmarkedPension = false;
-    (fed.retirementDistributions || []).forEach(d => {
+    retirementDistributionsWithCorrective(fed).forEach(d => {
         if (d.line === 'none' || !(d.taxable > 0))
             return;
         const f = factOf(d.id);
@@ -227,8 +227,9 @@ function computeAl(ctx, rules) {
             return;
         }
         const amt = f && f.alabamaTaxable !== undefined && f.alabamaTaxable !== '' ? pos(f.alabamaTaxable) : d.taxable;
-        taxableRet[ownerOf(d)] += amt * R.line('4b', '5b');
-        if (!f && d.line === 'pension')
+        const isCorrective = (fed.correctiveDistributions || []).some(c => c.id === d.id);
+        taxableRet[ownerOf(d)] += amt * (isCorrective ? R.item(`source:${d.id}`) : R.line('4b', '5b'));
+        if (!f && d.line === 'pension' && !isCorrective)
             unmarkedPension = true;
     });
     if (unmarkedPension)

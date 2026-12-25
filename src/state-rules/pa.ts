@@ -420,7 +420,9 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
       }
       case '1099-R': {
         const facts = retireFacts.find(r => String(r.sourceId) === String(s.id)) || {};
-        const r = pa1099R(s, {
+        // Codes 8 and P: "to the extent federally taxable"; the excess deferral itself is in the W-2 state wages already.
+        const corrective = (ctx.federal.correctiveDistributions || []).find(d => d.id === s.id);
+        const r = pa1099R(corrective ? { ...s, amount: corrective.line1h } : s, {
           paBasis: facts.paBasis === undefined || facts.paBasis === '' ? undefined : num(facts.paBasis),
           eligiblePlanRetired: !!facts.eligiblePlanRetired, paPublicSystem: !!facts.paPublicSystem, purchasedAnnuity: !!facts.purchasedAnnuity,
           under59HalfAllYear: under59HalfAllYear(dob(who), year),

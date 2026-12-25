@@ -33,6 +33,7 @@ import {
   PersonRole,
   ScheduleJBaseYear
 } from './types.js';
+import { isCorrectiveDistribution } from './corrective-distributions.js';
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
 import { codeOf, datalistId, displayOf, ensureDatalist, SELECT_LIMIT } from './locality-input.js';
@@ -4631,6 +4632,7 @@ class TaxApp {
     ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
     ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
     ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0
+      || (this.state.otherIncome?.sources || []).some(isCorrectiveDistribution)
       || [this.state.taxpayer, this.state.spouse].some(p => !!p?.electiveDeferralFacts && Object.values(p.electiveDeferralFacts).some(v => !!v)));
     // W-2 box 8 allocated tips belong on line 1c unless records show less (Form 4137).
     ensure('wages-form-8919', (this.state.otherIncome?.uncollectedTaxWageFirms || []).length > 0);

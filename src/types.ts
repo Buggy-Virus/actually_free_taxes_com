@@ -614,6 +614,14 @@ export interface IncomeSource {
   employeeContributions?: number; // box 5
   distributionCode?: string; // box 7 code(s), e.g. "7", "1", "G", "4D"
   iraSepSimple?: boolean; // box 7 IRA/SEP/SIMPLE checkbox
+  /** Code 8 from an employer plan: the part of box 2a that is this year's excess elective deferral (WP-F8). */
+  correctiveExcessDeferralOfThisYear?: number;
+  /** Code 8: box 2a is only earnings or excess contributions. */
+  correctiveHasNoExcessDeferralOfThisYear?: boolean;
+  /** Code P: received after April 15 of the year after the deferral, so taxed in the year received too. */
+  correctiveReceivedAfterApril15?: boolean;
+  /** Loss on a corrective distribution of an excess deferral (Schedule 1 line 8z, a negative amount). */
+  correctiveDistributionLoss?: number;
   rolledOver?: number; // part rolled over within 60 days (Form 1040 line 4c / 5c box 1)
   qcdAmount?: number; // qualified charitable distribution paid straight to a charity (line 4c box 2)
   /** Retired public safety officer: accident, health or long-term care insurance premiums paid from this distribution
@@ -3156,6 +3164,20 @@ export interface RetirementDistribution {
   notes: string[];
 }
 
+/** A corrective distribution from an employer plan (Form 1099-R code 8 or P): line 1h, not a pension. */
+export interface CorrectiveDistribution {
+  id: number;
+  payer: string;
+  owner: PersonRole;
+  codes: string[];
+  /** Box 2a. */
+  taxableOnForm: number;
+  /** The part that is on line 1h already, as this year's excess deferral from W-2 box 12. */
+  excessAlreadyOnLine1h: number;
+  line1h: number;
+  loss: number;
+}
+
 /** Form 2441 Part III (dependent care benefits), lines 12 to 31. */
 export interface Form2441PartIII {
   lines: Record<string, number>;
@@ -3374,6 +3396,8 @@ export interface TaxCalculationSummary {
   schedule1Adjustments?: Schedule1Adjustments;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
   retirementDistributions?: RetirementDistribution[];
+  /** Forms 1099-R with code 8 or P from an employer plan; they are not in retirementDistributions. */
+  correctiveDistributions?: CorrectiveDistribution[];
   /**
    * WP-P1: state payroll contributions found on the W-2s, per person and contribution, with the excess across
    * employers and the Schedule A line 5a amount (src/state-rules/payroll-contributions.ts).

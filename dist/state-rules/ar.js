@@ -1,4 +1,4 @@
-import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
 /** Low Income Tax Tables 2024 (booklet pp. 24-25), every row as printed. */
@@ -353,7 +353,7 @@ function gatherFacts(ctx, rules) {
     const militaryRetirement = both();
     const line18Taxable = both();
     let exemptIncome = 0;
-    (fed.retirementDistributions || []).forEach(d => {
+    retirementDistributionsWithCorrective(fed).forEach(d => {
         if (d.line === 'none')
             return;
         const who = joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer';

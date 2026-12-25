@@ -1,4 +1,4 @@
-import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { monthsOfResidence } from './residency.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
@@ -261,7 +261,7 @@ function computeNj(ctx, rules, py) {
     const retireFacts = panelRows(ctx, 'nj-retirement');
     const pension = { taxpayer: 0, spouse: 0 };
     let excludable = 0;
-    (fed.retirementDistributions || []).forEach(d => {
+    retirementDistributionsWithCorrective(fed).forEach(d => {
         const f = retireFacts.find(r => String(r.sourceId) === String(d.id)) || {};
         const gross = pos(d.gross) - pos(d.rolledOver);
         let taxable = pos(d.taxable);
@@ -269,15 +269,11 @@ function computeNj(ctx, rules, py) {
             taxable = 0;
         else if (f.njTaxable !== undefined && f.njTaxable !== '')
             taxable = pos(f.njTaxable);
-        pension[ownerOf(d)] += taxable;
-        excludable += Math.max(0, gross - taxable);
+        // Part-year: the share of lines 4b and 5b, or of the form itself for a corrective distribution (federal line 1h).
+        const share = (fed.correctiveDistributions || []).some(c => c.id === d.id) ? itemShare(`source:${d.id}`) : resShare('4b', '5b');
+        pension[ownerOf(d)] += taxable * share;
+        excludable += Math.max(0, gross - taxable) * share;
     });
-    if (py) {
-        const sh = resShare('4b', '5b');
-        pension.taxpayer *= sh;
-        pension.spouse *= sh;
-        excludable *= sh;
-    }
     lines['20a'] = dollars(pension.taxpayer + pension.spouse);
     lines['20b'] = dollars(excludable);
     // Lines 21 and 22: partnership and S corporation income (federal K-1s go to line 21 unless NJ amounts replace them).

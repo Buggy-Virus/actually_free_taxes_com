@@ -3017,6 +3017,51 @@
         "stateReturnsCalc.MS.lines.58": 0,
         "stateReturnsCalc.MS.lines.58-B": 9294
       }
+    },
+    {
+      "id": "MS.2025.corrective_distribution_taxable_line_46",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "rounding": "dollar",
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 booklet, line 46: pensions \"taxable as early or excess distributions under the Federal Internal Revenue Code ... do not qualify for exemption\". Code 8, 2,000 (no excess of this year): 2,000 x 4.4% = 88 more than the 1,835 without it.",
+      "covers": [
+        "MS.retirement_income"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2000,
+              "grossDistribution": 2000,
+              "distributionCode": "8"
+            }
+          ]
+        },
+        "residentState": "MS",
+        "taxpayer": {
+          "dateOfBirth": "1980-05-05"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.0.stateTaxLiability": 1923
+      }
     }
   ]
 }

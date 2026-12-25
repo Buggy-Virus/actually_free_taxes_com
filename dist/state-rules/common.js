@@ -7,6 +7,17 @@ export const dollars = (n) => Math.sign(n) * Math.round(Math.abs(n) + 1e-9);
 export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
+/**
+ * The retirement distributions for a state that adds up its income from the Forms 1099-R and not from federal AGI, with
+ * the corrective distributions (codes 8 and P, federal line 1h) as pension rows. The amount is what box 2a adds this year,
+ * with the part that pays back this year's excess deferral: these states take wages from the W-2, without that excess.
+ */
+export function retirementDistributionsWithCorrective(federal) {
+    return [...(federal.retirementDistributions || []), ...(federal.correctiveDistributions || []).map(d => {
+            const taxable = r2(d.line1h + d.excessAlreadyOnLine1h);
+            return { id: d.id, payer: d.payer, owner: d.owner, line: 'pension', gross: taxable, taxable, codes: d.codes, rolledOver: 0, qcd: 0, additionalTax: 0, notes: [] };
+        })];
+}
 /** The amount typed on the state panel, or when none is typed the figure from the federal Form 4972 (WP-F8). */
 export function lumpSumFigure(typed, federal, figure) {
     return pos(typed) || pos(federal.form4972?.[figure]);

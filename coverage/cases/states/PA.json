@@ -5218,6 +5218,53 @@
         "schedule1Lines.4": -1000,
         "stateReturnsCalc.PA.lines.5": 3000
       }
+    },
+    {
+      "id": "PA.2025.corrective_distribution_only_federally_taxable_part",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "rounding": "dollar",
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "2025 booklet pp. 12-14, codes 8 and P: compensation to the extent federally taxable. 2,000 of the 2,100 is the excess deferral, which Pennsylvania taxed in the W-2 state wages; the 100 of income is added: 60,100 x 3.07% = 1,845.07.",
+      "covers": [
+        "PA.retirement_income"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "D",
+            "box12aAmount": 25500,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401(k) plan",
+              "amount": 2100,
+              "grossDistribution": 2100,
+              "distributionCode": "8"
+            }
+          ]
+        },
+        "residentState": "PA",
+        "taxpayer": {
+          "dateOfBirth": "1980-05-05"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.0.stateTaxLiability": 1845
+      }
     }
   ]
 }
