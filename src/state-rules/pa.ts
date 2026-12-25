@@ -432,6 +432,7 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
         break;
       }
       case '1099-NEC': case '1099-K': case 'Schedule F': {
+        if (s.type === 'Schedule F' && ctx.federal.scheduleF) break; // the farm is entered by line (below)
         const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
         if ((s.type === '1099-NEC' || s.type === '1099-K') && businessIds.has(linkedTo)) break; // in its Schedule C
         const used = Math.min(Math.max(0, amt), pooledExpenses);
@@ -464,6 +465,11 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
     const fedDep = pos((ctx.input.otherIncome?.scheduleCBusinesses || []).find(x => Number(x.id) === Number(b.id))?.expenses?.depreciation);
     const paDep = f && f.paDepreciation !== undefined && f.paDepreciation !== '' ? pos(f.paDepreciation) : fedDep;
     c[ownerOf(b)].business += num(b.netProfit) + fedDep - paDep;
+  });
+  // Farms entered by line on Schedule F: the profit or loss before the federal passive loss limit, as for rents.
+  (ctx.federal.scheduleF || []).forEach(f => {
+    if (spouseOnly(f)) return;
+    c[ownerOf(f)].business += f.isPassive ? num(f.passiveNetIncome) - num(f.passiveNetLoss) : num(f.netProfit);
   });
   // Sales (Form 8949 rows) and gains typed as totals: PA has no short/long distinction, no $3,000 limit, no carryover.
   // A sale's PA basis replaces the federal basis when entered. A qualifying sale of a principal residence (owned and used

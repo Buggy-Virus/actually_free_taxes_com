@@ -1556,13 +1556,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
-      "gap": "Schedule F is on Schedule 1 line 6 but still shares the single Business Expenses field and is netted like a 1099; no Schedule F lines, farm losses, farm optional SE method or income averaging (Schedule J) (WP-F8).",
+      "engineAnchor": "export function computeScheduleFs(",
+      "gap": "Line 34 of each Schedule F entered by line, profit or loss (FED.schF.farm_profit); a saved return's single typed farm amount still shares the older Business Expenses field and cannot be a loss, with a note. Open: the accrual method and Schedule J (WP-F8).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 6: \"Farm income or (loss) (Schedule F)\"."
-      }
+        "date": "2026-12-25",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
+        "finding": "Schedule F and its instructions (2024, 2025, 2026 final) lines 1a-36; Pub. 225 (2024, 2025, 2026) chapters 3 to 5, 7 and 12 with their examples."
+      },
+      "engineFile": "src/schedule-f.ts",
+      "testAnchor": "FED.2025.schedule_f_loss_offsets_wages",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1.7",

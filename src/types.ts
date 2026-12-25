@@ -123,6 +123,9 @@ export interface SelfEmploymentTaxFacts {
   /** Part II farm optional method chosen, with gross farm income (Schedule F line 9; K-1 (Form 1065) box 14 code B). */
   useFarmOptionalMethod?: boolean;
   grossFarmIncome?: number;
+  /** Gross farm income from partnerships (Schedule K-1 (Form 1065) box 14 code B); Schedule F line 9 is added to it when a
+   * farm is entered, and `grossFarmIncome` is then not used. */
+  partnershipGrossFarmIncome?: number;
   /** Part II nonfarm optional method chosen. */
   useNonfarmOptionalMethod?: boolean;
   /** Net earnings from self-employment were $400 or more in 2 of the 3 years before this one. */
@@ -817,9 +820,9 @@ export interface RentalPropertyRow {
 export interface DepreciableAssetRow {
   id: number;
   description?: string;
-  /** 'business:<Schedule C id>' or 'rental:<rental property id>'. */
+  /** 'business:<Schedule C id>', 'farm:<Schedule F id>' or 'rental:<rental property id>'. */
   usedIn?: string;
-  recoveryPeriod?: '5' | '7' | '27.5' | '39';
+  recoveryPeriod?: '3' | '5' | '7' | '10' | '15' | '20' | '27.5' | '39';
   datePlacedInService?: string; // YYYY-MM-DD
   /** Date acquired (bought or under a binding contract), for the special allowance; empty: the date placed in service. */
   dateAcquired?: string;
@@ -834,9 +837,72 @@ export interface DepreciableAssetRow {
   /** Earlier years' assets: section 179 and special allowance taken in the year placed in service. */
   priorSection179?: number;
   priorSpecialAllowance?: number;
-  /** Earlier years' 5- and 7-year assets: the convention that year (mid-quarter if more than 40% of that year's
+  /** Earlier years' assets other than buildings: the convention that year (mid-quarter if more than 40% of that year's
    * property was placed in service in October-December). Empty: half-year. */
   convention?: 'half_year' | 'mid_quarter';
+}
+
+/** Schedule F Part II expense lines (WP-F8). Line 10 is actual car and truck expenses; line 14 the depreciation typed. */
+export type ScheduleFExpenseKey =
+  | 'carTruckActual' | 'chemicals' | 'conservation' | 'customHire' | 'depreciation' | 'employeeBenefits' | 'feed'
+  | 'fertilizersLime' | 'freightTrucking' | 'fuel' | 'insurance' | 'mortgageInterest' | 'vehicleLoanInterest' | 'otherInterest'
+  | 'laborHired' | 'pensionPlans' | 'rentVehiclesMachinery' | 'rentOther' | 'repairs' | 'seedsPlants' | 'storage'
+  | 'supplies' | 'taxes' | 'utilities' | 'veterinary' | 'otherExpenses';
+
+/** One Schedule F, Profit or Loss From Farming, by the cash method (WP-F8). */
+export interface ScheduleFFarm {
+  id: number;
+  /** Line A: principal crop or activity. */
+  principalCropOrActivity?: string;
+  owner?: PersonRole;
+  /** Line E answered No: the owner did not materially participate, so a loss goes through Form 8582. */
+  didNotMateriallyParticipate?: boolean;
+  /** Losses of this passive farm not allowed in earlier years (Form 8582). */
+  priorYearUnallowedPassiveLoss?: number;
+  /** Line 36b: some investment is not at risk, and the loss Form 6198 allows (nothing entered: no loss is allowed). */
+  someInvestmentNotAtRisk?: boolean;
+  lossAllowedOnForm6198?: number;
+  /** Lines 1a and 1b: sales and cost of livestock and other items bought for resale. */
+  salesOfPurchasedItems?: number;
+  costOfPurchasedItemsSold?: number;
+  /** Line 2: sales of livestock, produce, grains and other products raised (and crop shares). */
+  salesOfRaisedProducts?: number;
+  /** Line 3a cooperative distributions (Forms 1099-PATR), and the part not taxable (line 3b is the difference). */
+  cooperativeDistributions?: number;
+  cooperativeDistributionsNotTaxable?: number;
+  /** Line 4a agricultural program payments, and the part not taxable. */
+  agriculturalProgramPayments?: number;
+  agriculturalProgramPaymentsNotTaxable?: number;
+  /** Lines 5a-5c: CCC loans reported as income under the election; loans forfeited; and, when the election was made, any
+   * taxable amount on the forfeiture (without the election the whole forfeited amount is taxable). */
+  cccLoansReportedAsIncome?: number;
+  cccLoansForfeited?: number;
+  cccLoanElectionMade?: boolean;
+  cccForfeitedTaxableAmount?: number;
+  /** Lines 6a-6d: crop insurance and crop disaster payments received this year, the part put off to next year by the
+   * election (box 6c), and the amount put off from last year. */
+  cropInsuranceReceived?: number;
+  cropInsuranceDeferredToNextYear?: number;
+  cropInsuranceDeferredFromLastYear?: number;
+  customHireIncome?: number; // line 7
+  otherFarmIncome?: number; // line 8 (may be a loss on a hedge)
+  /** Line 10 by the standard mileage rate: farm miles (for 2026, January to June), with parking and tolls. */
+  farmMiles?: number;
+  farmMilesJulyToDecember?: number;
+  parkingAndTolls?: number;
+  expenses?: Partial<Record<ScheduleFExpenseKey, number>>;
+  /** Line 12: conservation expenses carried over from earlier years by the 25% limit, and gains on draft, breeding or
+   * dairy livestock (Form 4797) that count as gross income from farming for it. */
+  conservationExpenseCarryover?: number;
+  breedingLivestockGainsForConservationLimit?: number;
+  /** The part of feed, seed, fertilizer, supplies and poultry bought for a later year (50% limit), and an exception. */
+  prepaidFarmSupplies?: number;
+  prepaidFarmSuppliesLimitExceptionApplies?: boolean;
+  /** Line 32f: preproductive period expenses capitalized under section 263A (subtracted from the expenses). */
+  capitalizedPreproductiveExpenses?: number;
+  /** Form 8995-A: W-2 wages the farm paid and UBIA of its qualified property. */
+  qbiW2Wages?: number;
+  qbiUbia?: number;
 }
 
 /** Form 4562 amounts from last year (WP-F8). */
@@ -1128,6 +1194,8 @@ export interface OtherIncome {
   rentalProperties?: RentalPropertyRow[];
   /** Form 4562, one row per depreciable asset of a Schedule C business or a rental property (WP-F8). */
   depreciableAssets?: DepreciableAssetRow[];
+  /** Schedule F, one row for each farm (WP-F8). When any holds something, the typed 'Schedule F' amounts are not used. */
+  scheduleFFarms?: ScheduleFFarm[];
   form4562Facts?: Form4562Facts;
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
@@ -2822,6 +2890,8 @@ export interface TaxCalculationSummary {
   form8582?: import('./form8582.js').Form8582Result;
   /** Form 4562, when depreciable assets are entered (WP-F8). */
   form4562?: import('./form4562.js').Form4562Result;
+  /** Schedule F for each farm entered (WP-F8). */
+  scheduleF?: import('./schedule-f.js').ScheduleFResult[];
   /** Form 8606 for each spouse who files one (WP-F8). */
   form8606?: import('./form8606.js').Form8606Result[];
   /** Form 8889 Parts II and III for each account holder (WP-F8). */

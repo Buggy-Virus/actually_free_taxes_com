@@ -95,11 +95,21 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-sched-e-rents', 'input-sched-e-expenses', 'input-sched-e-depreciation', 'select-sched-e-state']
   },
   {
+    key: 'schedule-f-farms',
+    section: 'other-income',
+    title: 'Farm by Line',
+    officialTitle: 'Schedule F • Parts I and II (cash method), lines 1a-36',
+    shortExplanation: 'Farm sales, program payments, crop insurance and expenses; the profit or loss is figured and replaces a farm amount typed as one figure.',
+    ratingKey: 'income-1099-nec',
+    size: 'full',
+    inputIds: []
+  },
+  {
     key: 'form-4562-depreciation',
     section: 'other-income',
     title: 'Depreciation',
-    officialTitle: 'Form 4562 • Section 179, special allowance, MACRS (Schedule C line 13, Schedule E line 18)',
-    shortExplanation: 'Business and rental assets: cost, date placed in service and recovery period; the depreciation is figured.',
+    officialTitle: 'Form 4562 • Section 179, special allowance, MACRS (Schedule C line 13, Schedule E line 18, Schedule F line 14)',
+    shortExplanation: 'Business, farm and rental assets: cost, date placed in service and recovery period; the depreciation is figured.',
     ratingKey: 'sched-e-rental',
     size: 'full',
     inputIds: []

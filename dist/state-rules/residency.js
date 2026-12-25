@@ -129,6 +129,8 @@ export function incomeItems(input, federal) {
                 line = 's1-5';
                 break;
             case 'Schedule F':
+                if (federal.scheduleF)
+                    return; // the typed amount is not used once the farm is entered by line
                 line = 's1-6';
                 break;
             default: line = 's1-8z';
@@ -139,6 +141,7 @@ export function incomeItems(input, federal) {
         items.push({ ref, label, line, amount, ...(formState ? { ownState: formState } : {}) });
     });
     (federal.scheduleC || []).forEach(b => items.push({ ref: `business:${b.id}`, label: `Schedule C ${b.name || b.id}`, line: 's1-3', amount: num(b.netProfit) }));
+    (federal.scheduleF || []).forEach(f => items.push({ ref: `farm:${f.id}`, label: `Schedule F ${f.name}`, line: 's1-6', amount: num(f.netProfit) }));
     const rentalNet = num(federal.scheduleECalc?.allowableNet);
     if (rentalNet)
         items.push({ ref: 'rental', label: 'Schedule E rental', line: 's1-5', amount: rentalNet, ownState: String(input.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim() || undefined });

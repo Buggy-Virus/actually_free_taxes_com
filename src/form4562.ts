@@ -1,6 +1,7 @@
 /**
  * Form 4562, Depreciation and Amortization (WP-F8): Part I (section 179), Part II line 14 (special depreciation
- * allowance), Part III lines 17 and 19 (MACRS GDS) and line 22, for 5-, 7-, 27.5- and 39-year property.
+ * allowance), Part III lines 17 and 19 (MACRS GDS) and line 22, for 3-, 5-, 7-, 10-, 15-, 20-, 27.5- and 39-year
+ * property (3, 10, 15 and 20 years and the farm assets added with Schedule F, 2026-12-25).
  *
  * Sources, read 2026-12-23:
  * - Instructions for Form 4562 (2024, 2025; the 2026 instructions are not out, and the draft found is the 2025 one):
@@ -10,6 +11,10 @@
  *   January 20, 2025, which "must also be ... placed in service before January 1, 2026"; the mid-quarter convention
  *   (more than 40% of the year's depreciable bases placed in service in the last 3 months).
  * - Rev. Proc. 2025-32 section 4.24: 2026 section 179 limit $2,560,000, reduced above $4,090,000.
+ * - Pub. 225 (2026) Table 7-1 and chapter 7: farm recovery periods (new farm machinery 5 years, used 7, single purpose
+ *   agricultural structures 10, drainage tile 15, farm buildings 20, breeding hogs 3), the 200% declining balance method
+ *   for 3- to 10-year farm property placed in service after 2017 (150% for 15- and 20-year property, as Tables A-1 to A-5
+ *   have it), and drainage tile among the property that can qualify for the section 179 deduction.
  * - Pub. 946 (2024, 2025) Appendix A Tables A-1 (half-year), A-2 to A-5 (mid-quarter), A-6 (27.5 years, mid-month) and
  *   A-7a (39 years, mid-month); section 179 business income limit (wages count; figured without the section 179
  *   deduction and the self-employment tax deduction); property expensed under section 179 is left out of the
@@ -30,13 +35,27 @@ export const SECTION_179_LIMITS: Record<TaxYear, { maximum: number; phaseoutThre
 /** The first day after which acquired property gets the 100% special allowance (P.L. 119-21 section 70301). */
 export const FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2025-01-19';
 
-/** Pub. 946 Table A-1: 200% declining balance, half-year convention, percent by recovery year. */
-const HALF_YEAR_TABLE: Record<'5' | '7', number[]> = {
+/** The recovery periods of property other than buildings held 27.5 or 39 years (half-year or mid-quarter convention). */
+export type PersonalPropertyRecoveryPeriod = '3' | '5' | '7' | '10' | '15' | '20';
+const PERSONAL_PROPERTY_PERIODS: string[] = ['3', '5', '7', '10', '15', '20'];
+
+/** Pub. 946 Table A-1: 200% (15 and 20 years: 150%) declining balance, half-year convention, percent by recovery year. */
+const HALF_YEAR_TABLE: Record<PersonalPropertyRecoveryPeriod, number[]> = {
+  '3': [33.33, 44.45, 14.81, 7.41],
   '5': [20.00, 32.00, 19.20, 11.52, 11.52, 5.76],
   '7': [14.29, 24.49, 17.49, 12.49, 8.93, 8.92, 8.93, 4.46],
+  '10': [10, 18, 14.4, 11.52, 9.22, 7.37, 6.55, 6.55, 6.56, 6.55, 3.28],
+  '15': [5, 9.5, 8.55, 7.7, 6.93, 6.23, 5.9, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 2.95],
+  '20': [3.75, 7.219, 6.677, 6.177, 5.713, 5.285, 4.888, 4.522, 4.462, 4.461, 4.462, 4.461, 4.462, 4.461, 4.462, 4.461, 4.462, 4.461, 4.462, 4.461, 2.231],
 };
 /** Pub. 946 Tables A-2 to A-5: mid-quarter convention, by the quarter placed in service. */
-const MID_QUARTER_TABLE: Record<'5' | '7', number[][]> = {
+const MID_QUARTER_TABLE: Record<PersonalPropertyRecoveryPeriod, number[][]> = {
+  '3': [
+    [58.33, 27.78, 12.35, 1.54],
+    [41.67, 38.89, 14.14, 5.3],
+    [25, 50, 16.67, 8.33],
+    [8.33, 61.11, 20.37, 10.19],
+  ],
   '5': [
     [35.00, 26.00, 15.60, 11.01, 11.01, 1.38],
     [25.00, 30.00, 18.00, 11.37, 11.37, 4.26],
@@ -49,6 +68,24 @@ const MID_QUARTER_TABLE: Record<'5' | '7', number[][]> = {
     [10.71, 25.51, 18.22, 13.02, 9.30, 8.85, 8.86, 5.53],
     [3.57, 27.55, 19.68, 14.06, 10.04, 8.73, 8.73, 7.64],
   ],
+  '10': [
+    [17.5, 16.5, 13.2, 10.56, 8.45, 6.76, 6.55, 6.55, 6.56, 6.55, 0.82],
+    [12.5, 17.5, 14, 11.2, 8.96, 7.17, 6.55, 6.55, 6.56, 6.55, 2.46],
+    [7.5, 18.5, 14.8, 11.84, 9.47, 7.58, 6.55, 6.55, 6.56, 6.55, 4.1],
+    [2.5, 19.5, 15.6, 12.48, 9.98, 7.99, 6.55, 6.55, 6.56, 6.55, 5.74],
+  ],
+  '15': [
+    [8.75, 9.13, 8.21, 7.39, 6.65, 5.99, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 0.74],
+    [6.25, 9.38, 8.44, 7.59, 6.83, 6.15, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 2.21],
+    [3.75, 9.63, 8.66, 7.8, 7.02, 6.31, 5.9, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 3.69],
+    [1.25, 9.88, 8.89, 8, 7.2, 6.48, 5.9, 5.9, 5.9, 5.91, 5.9, 5.91, 5.9, 5.91, 5.9, 5.17],
+  ],
+  '20': [
+    [6.563, 7, 6.482, 5.996, 5.546, 5.13, 4.746, 4.459, 4.459, 4.459, 4.459, 4.46, 4.459, 4.46, 4.459, 4.46, 4.459, 4.46, 4.459, 4.46, 0.565],
+    [4.688, 7.148, 6.612, 6.116, 5.658, 5.233, 4.841, 4.478, 4.463, 4.463, 4.463, 4.463, 4.463, 4.463, 4.462, 4.463, 4.462, 4.463, 4.462, 4.463, 1.673],
+    [2.813, 7.289, 6.742, 6.237, 5.769, 5.336, 4.936, 4.566, 4.46, 4.46, 4.46, 4.46, 4.461, 4.46, 4.461, 4.46, 4.461, 4.46, 4.461, 4.46, 2.788],
+    [0.938, 7.43, 6.872, 6.357, 5.88, 5.439, 5.031, 4.654, 4.458, 4.458, 4.458, 4.458, 4.458, 4.458, 4.458, 4.458, 4.458, 4.459, 4.458, 4.459, 3.901],
+  ],
 };
 /** Pub. 946 Table A-6 first and last years by month placed in service (27.5 years, mid-month). */
 const RESIDENTIAL_FIRST_YEAR = [3.485, 3.182, 2.879, 2.576, 2.273, 1.970, 1.667, 1.364, 1.061, 0.758, 0.455, 0.152];
@@ -59,10 +96,10 @@ const NONRESIDENTIAL_FIRST_YEAR = [2.461, 2.247, 2.033, 1.819, 1.605, 1.391, 1.1
 const NONRESIDENTIAL_YEAR_40 = [0.107, 0.321, 0.535, 0.749, 0.963, 1.177, 1.391, 1.605, 1.819, 2.033, 2.247, 2.461];
 
 /** The table percent for a recovery year (1 = the year placed in service); 0 after the last year. */
-export function macrsTablePercent(period: '5' | '7' | '27.5' | '39', recoveryYear: number, month: number, convention: 'half_year' | 'mid_quarter'): number {
+export function macrsTablePercent(period: PersonalPropertyRecoveryPeriod | '27.5' | '39', recoveryYear: number, month: number, convention: 'half_year' | 'mid_quarter'): number {
   if (recoveryYear < 1) return 0;
   const m = Math.min(12, Math.max(1, month)) - 1;
-  if (period === '5' || period === '7') {
+  if (period !== '27.5' && period !== '39') {
     const table = convention === 'mid_quarter' ? MID_QUARTER_TABLE[period][Math.floor(m / 3)] : HALF_YEAR_TABLE[period];
     return table[recoveryYear - 1] || 0;
   }
@@ -143,16 +180,17 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
   const skipped = input.assets.length - rows.length;
   if (skipped > 0) notes.push(`Form 4562: ${skipped} asset(s) without a cost or a date placed in service on or before this year are left out.`);
   const period = (a: DepreciableAssetRow) => (a.recoveryPeriod || '7');
-  const isPersonal = (a: DepreciableAssetRow) => period(a) === '5' || period(a) === '7';
+  const isPersonal = (a: DepreciableAssetRow) => PERSONAL_PROPERTY_PERIODS.includes(period(a));
   const businessBasis = (a: DepreciableAssetRow) => {
     const use = a.businessUsePercent === undefined || a.businessUsePercent === null || (a.businessUsePercent as unknown) === '' ? 100 : Math.min(100, amount(a.businessUsePercent));
     return r2(amount(a.cost) * use / 100);
   };
   const thisYear = rows.filter(a => yearOf(a.datePlacedInService) === year);
-  // Section 179 property: this year's 5- and 7-year property of a business (not lodging such as a residential rental,
-  // IRC 50(b)(2)), used more than 50% for business.
-  const section179Eligible = (a: DepreciableAssetRow) => isPersonal(a) && (a.usedIn || '').startsWith('business:')
-    && businessBasis(a) > amount(a.cost) * 0.5;
+  // Section 179 property: this year's 3- to 10-year property of a business or farm (not lodging such as a residential
+  // rental, IRC 50(b)(2)) and a farm's 15-year property (drainage tile, Pub. 225), used more than 50% for business.
+  const isTradeOrBusiness = (usedIn?: string) => (usedIn || '').startsWith('business:') || (usedIn || '').startsWith('farm:');
+  const section179Eligible = (a: DepreciableAssetRow) => isPersonal(a) && isTradeOrBusiness(a.usedIn) && period(a) !== '20'
+    && (period(a) !== '15' || (a.usedIn || '').startsWith('farm:')) && businessBasis(a) > amount(a.cost) * 0.5;
   const lines: Record<string, number> = {};
   const limits = SECTION_179_LIMITS[year];
   lines['1'] = limits.maximum;
@@ -165,7 +203,7 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
     const want = amount(a.section179Elected);
     if (want <= 0) return;
     if (!section179Eligible(a)) {
-      notes.push(`Form 4562: ${a.description || `asset ${a.id}`} can't be expensed under section 179 (only 5- and 7-year property of a business used more than 50% for business); the election is ignored.`);
+      notes.push(`Form 4562: ${a.description || `asset ${a.id}`} can't be expensed under section 179 (only 3- to 10-year property of a business or farm, and a farm's 15-year property, used more than 50% for business); the election is ignored.`);
       return;
     }
     elected[a.id] = Math.min(want, businessBasis(a));
@@ -181,12 +219,12 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
   // business income limit carries part of it over.
   const basisReduction = (id: number) => (lines['8'] > 0 ? r2((elected[id] || 0) * lines['9'] / lines['8']) : 0);
 
-  // Mid-quarter test for this year's 5- and 7-year property, on bases after the section 179 deduction.
+  // Mid-quarter test for this year's 3- to 20-year property, on bases after the section 179 deduction.
   const personalThisYear = thisYear.filter(isPersonal);
   const totalBasis = personalThisYear.reduce((t, a) => t + businessBasis(a) - basisReduction(a.id), 0);
   const fourthQuarterBasis = personalThisYear.filter(a => monthOf(a.datePlacedInService) >= 10).reduce((t, a) => t + businessBasis(a) - basisReduction(a.id), 0);
   const midQuarterConvention = totalBasis > 0 && fourthQuarterBasis > 0.4 * totalBasis;
-  if (midQuarterConvention) notes.push('Form 4562: more than 40% of this year\'s 5- and 7-year property was placed in service in October-December, so the mid-quarter convention applies to it.');
+  if (midQuarterConvention) notes.push('Form 4562: more than 40% of this year\'s property other than buildings was placed in service in October-December, so the mid-quarter convention applies to it.');
 
   const assets: Form4562AssetResult[] = rows.map(a => {
     const placedYear = yearOf(a.datePlacedInService);
@@ -224,7 +262,7 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
   // expensed this year, the carryover goes to the first business asset.
   const line9Total = assets.reduce((t, a) => t + basisReduction(a.id), 0);
   if (lines['12'] > 0) {
-    const holders = line9Total > 0 ? assets.filter(a => basisReduction(a.id) > 0) : assets.filter(a => a.usedIn.startsWith('business:')).slice(0, 1);
+    const holders = line9Total > 0 ? assets.filter(a => basisReduction(a.id) > 0) : assets.filter(a => isTradeOrBusiness(a.usedIn)).slice(0, 1);
     holders.forEach(a => { a.section179Deduction = line9Total > 0 ? r2(lines['12'] * basisReduction(a.id) / line9Total) : lines['12']; });
     const difference = r2(lines['12'] - holders.reduce((t, a) => t + a.section179Deduction, 0));
     if (holders.length && difference !== 0) holders[0].section179Deduction = r2(holders[0].section179Deduction + difference);

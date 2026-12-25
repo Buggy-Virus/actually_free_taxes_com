@@ -28498,6 +28498,631 @@
       "expect": {
         "creditsCalc.schedule3.6d": 200
       }
+    },
+    {
+      "id": "FED.2025.schedule_f_pub225_feeder_calves",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p225--2025.pdf",
+      "sourceNote": "Pub. 225 (2025) chapter 3, Sales of livestock and other items bought for resale: 20 feeder calves bought for 20,000 and sold for 25,000: line 1a 25,000, line 1b 20,000, line 1c 5,000. With nothing else, line 34 = 5,000 to Schedule 1 line 6; Schedule SE: 5,000 x 0.9235 = 4,617.50, x 0.124 = 572.57, x 0.029 = 133.91, total 706.48.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfPurchasedItems": 25000,
+              "costOfPurchasedItemsSold": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.1c": 5000,
+        "scheduleF.0.lines.34": 5000,
+        "schedule1Lines.6": 5000,
+        "schedule1Lines.3": 0,
+        "otherTaxesCalc.selfEmploymentTax": 706.48
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_prepaid_supplies",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 4, Prepaid Farm Supplies, example: fertilizer 40,000, feed 10,000 and seed 5,000 for next year (55,000), other deductible farm expenses 100,000: the deduction for the prepaid supplies is 50,000 and 5,000 waits. Entered with 100,000 of labor and 200,000 of crop sales: line 33 = 150,000, line 34 = 50,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 200000,
+              "prepaidFarmSupplies": 55000,
+              "expenses": {
+                "fertilizersLime": 40000,
+                "feed": 10000,
+                "seedsPlants": 5000,
+                "laborHired": 100000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.prepaidFarmSuppliesNotDeducted": 5000,
+        "scheduleF.0.lines.33": 150000,
+        "schedule1Lines.6": 50000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_pub225_conservation_carryover",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p225--2024.pdf",
+      "sourceNote": "Pub. 225 (2024) chapter 5, Carryover of deduction, example: gross income 32,000 and conservation expenses 10,000: the deduction is 25% of 32,000 = 8,000 and 2,000 is carried over. Line 34 = 24,000.",
+      "covers": [
+        "FED.schF.farm_profit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 32000,
+              "expenses": {
+                "conservation": 10000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.12": 8000,
+        "scheduleF.0.conservationExpenseCarryoverToNextYear": 2000,
+        "scheduleF.0.lines.34": 24000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_conservation_breeding_livestock",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 5, Gross income from farming, example: Schedule F gross income 85,000 plus 15,000 of gain on cull breeding animals = 100,000, so the limit is 25,000. Entered with 30,000 of conservation expenses: line 12 = 25,000, 5,000 carried over, line 34 = 60,000.",
+      "covers": [
+        "FED.schF.farm_profit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 85000,
+              "breedingLivestockGainsForConservationLimit": 15000,
+              "expenses": {
+                "conservation": 30000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.12": 25000,
+        "scheduleF.0.conservationExpenseCarryoverToNextYear": 5000,
+        "scheduleF.0.lines.34": 60000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_farm_optional_method_no_tax",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 12, Optional method can reduce or eliminate SE tax, example: gross farm income 540 and net farm profit 460: optional net earnings are 360 (2/3 of 540), under 400, so no SE tax is owed. Gross farm income comes from Schedule F line 9.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "useFarmOptionalMethod": true
+          }
+        },
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 540,
+              "expenses": {
+                "feed": 80
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": 460,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.lines.15": 360,
+        "otherTaxesCalc.scheduleSEBy.taxpayer.lines.4c": 360,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_every_income_line",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2025.pdf",
+      "sourceNote": "Schedule F (2025) Part I: 1c 10,000 - 7,000 = 3,000; 2 50,000; 3b 2,000 - 500 = 1,500; 4b 8,000 - 1,200 = 6,800; 5a 5,000 (loans reported by election, so the 4,000 forfeited is only on line 5b and 5c is 0); 6a 12,000 all deferred to 2026, 6b 0; 6d 3,000; 7 2,500; 8 a 300 hedging loss: line 9 = 71,500. Part II: line 10 10,000 miles x 0.70 + 40 tolls = 7,040; 16 9,000; 19 6,000; 21a 3,000; 21b 500 vehicle loan + 1,000 other = 1,500; 22 10,000; 29 2,000; 32a 960; 32f (1,500) capitalized: line 33 = 38,000; line 34 = 33,500. Schedule SE: 33,500 x 0.9235 = 30,937.25, x 0.124 = 3,836.22, x 0.029 = 897.18: 4,733.40.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfPurchasedItems": 10000,
+              "costOfPurchasedItemsSold": 7000,
+              "salesOfRaisedProducts": 50000,
+              "cooperativeDistributions": 2000,
+              "cooperativeDistributionsNotTaxable": 500,
+              "agriculturalProgramPayments": 8000,
+              "agriculturalProgramPaymentsNotTaxable": 1200,
+              "cccLoansReportedAsIncome": 5000,
+              "cccLoansForfeited": 4000,
+              "cropInsuranceReceived": 12000,
+              "cropInsuranceDeferredToNextYear": 12000,
+              "cropInsuranceDeferredFromLastYear": 3000,
+              "customHireIncome": 2500,
+              "otherFarmIncome": -300,
+              "farmMiles": 10000,
+              "parkingAndTolls": 40,
+              "capitalizedPreproductiveExpenses": 1500,
+              "expenses": {
+                "feed": 9000,
+                "fuel": 6000,
+                "mortgageInterest": 3000,
+                "vehicleLoanInterest": 500,
+                "otherInterest": 1000,
+                "laborHired": 10000,
+                "taxes": 2000,
+                "otherExpenses": 960
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.3b": 1500,
+        "scheduleF.0.lines.4b": 6800,
+        "scheduleF.0.lines.5c": 0,
+        "scheduleF.0.lines.6b": 0,
+        "scheduleF.0.lines.9": 71500,
+        "scheduleF.0.lines.10": 7040,
+        "scheduleF.0.lines.21b": 1500,
+        "scheduleF.0.lines.33": 38000,
+        "schedule1Lines.6": 33500,
+        "otherTaxesCalc.selfEmploymentTax": 4733.4
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_mileage_and_vehicle_loan_line",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
+      "sourceNote": "Schedule F (2026): line 10 is 1,000 miles x 72.5 cents to June 30 (725) + 1,000 x 76 cents after (760) = 1,485; vehicle loan interest has its own line 21b (300) and other interest is line 21c (200). CCC loans of 4,000 forfeited with no election: line 5c = 4,000. Line 9 = 20,000 + 4,000 = 24,000; line 33 = 1,985; line 34 = 22,015.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 20000,
+              "cccLoansForfeited": 4000,
+              "farmMiles": 1000,
+              "farmMilesJulyToDecember": 1000,
+              "expenses": {
+                "vehicleLoanInterest": 300,
+                "otherInterest": 200
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.5c": 4000,
+        "scheduleF.0.lines.10": 1485,
+        "scheduleF.0.lines.21b": 300,
+        "scheduleF.0.lines.21c": 200,
+        "schedule1Lines.6": 22015
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_loss_offsets_wages",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2025.pdf",
+      "sourceNote": "Line 34 and line 36: all investment at risk (box 36a) and material participation (line E Yes), so the whole loss is allowed: 20,000 - 35,000 = -15,000 to Schedule 1 line 6. AGI = 80,000 - 15,000 = 65,000. No self-employment tax on a loss.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 20000,
+              "expenses": {
+                "feed": 35000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleF.0.lines.36a": 1,
+        "schedule1Lines.6": -15000,
+        "agiCalc.result": 65000,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_passive_loss_form_8582",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2025.pdf",
+      "sourceNote": "Line E No: the loss goes through Form 8582 Part V. Farm loss 8,000 and 1,000 not allowed in 2024; a passive K-1 with 3,000 of income. Form 8582: 2a 3,000, 2b 8,000, 2c 1,000, line 3 -6,000, no special allowance for a farm, so the losses allowed are 3,000 (line 11) and 6,000 carries over. Schedule F line 34 = -3,000. AGI = 60,000 + 3,000 - 3,000 = 60,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6",
+        "FED.f8582.special_allowance"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "didNotMateriallyParticipate": true,
+              "priorYearUnallowedPassiveLoss": 1000,
+              "salesOfRaisedProducts": 2000,
+              "expenses": {
+                "feed": 10000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 5,
+              "type": "Schedule K-1",
+              "payer": "LP",
+              "amount": 3000,
+              "k1Passive": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": -6000,
+        "form8582.totalUnallowedLoss": 6000,
+        "scheduleF.0.lines.34": -3000,
+        "schedule1Lines.6": -3000,
+        "agiCalc.result": 60000
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_passive_profit_uses_prior_losses",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
+      "sourceNote": "Line 34: \"If line 9 is more than line 33, and you have prior-year unallowed passive activity losses\", Form 8582 gives the part allowed (entered with \"PAL\"). Profit 5,000, earlier losses 2,000: Form 8582 line 3 = 3,000, a gain, so all of the 2,000 is allowed and line 34 = 3,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "didNotMateriallyParticipate": true,
+              "priorYearUnallowedPassiveLoss": 2000,
+              "salesOfRaisedProducts": 9000,
+              "expenses": {
+                "feed": 4000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8582.lines.3": 3000,
+        "scheduleF.0.lines.34": 3000,
+        "schedule1Lines.6": 3000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_loss_not_at_risk",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2024.pdf",
+      "sourceNote": "Box 36b: some investment is not at risk, so the loss is the amount Form 6198 allows. Loss 10,000, Form 6198 allows 4,000: line 34 = -4,000, and 6,000 is a deduction of the farm in 2025. AGI = 50,000 - 4,000 = 46,000.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "someInvestmentNotAtRisk": true,
+              "lossAllowedOnForm6198": 4000,
+              "salesOfRaisedProducts": 5000,
+              "expenses": {
+                "feed": 15000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": -4000,
+        "agiCalc.result": 46000
+      }
+    },
+    {
+      "id": "FED.2025.schedule_f_depreciation_barn_tractor_drainage_tile",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p946--2025.pdf",
+      "sourceNote": "Pub. 225 Table 7-1 periods and Pub. 946 Table A-1 (half-year): used tractor 40,000, 7 years, 14.29% = 5,716; barn 100,000, 20 years, 3.750% = 3,750; drainage tile 10,000, 15 years, all expensed under section 179. The special allowance is elected out for all. Nothing was placed in service in October-December. Form 4562 line 12 10,000, line 19 9,466, line 22 19,466 to Schedule F line 14; the 3,000 typed there is ignored. Line 34 = 150,000 - 19,466 = 130,534.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6",
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 150000,
+              "expenses": {
+                "depreciation": 3000
+              }
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Used tractor",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "7",
+              "datePlacedInService": "2025-03-10",
+              "cost": 40000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Barn",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "20",
+              "datePlacedInService": "2025-07-01",
+              "cost": 100000,
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 3,
+              "description": "Drainage tile",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "15",
+              "datePlacedInService": "2025-05-01",
+              "cost": 10000,
+              "section179Elected": 10000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 10000,
+        "form4562.lines.19": 9466,
+        "scheduleF.0.lines.14": 19466,
+        "schedule1Lines.6": 130534
+      }
+    },
+    {
+      "id": "FED.2026.schedule_f_pub225_section_179_reduced_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2026) chapter 7, Reduced dollar limit, example: George Thomas placed in service machinery costing 4,190,000, 100,000 over 4,090,000, so the section 179 limit is 2,460,000. Entered as new 5-year farm machinery with the special allowance elected out: MACRS 20% of 1,730,000 = 346,000; line 22 = 2,806,000 to Schedule F line 14.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "salesOfRaisedProducts": 5000000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machinery",
+              "usedIn": "farm:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2026-04-01",
+              "cost": 4190000,
+              "section179Elected": 2560000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.5": 2460000,
+        "form4562.lines.12": 2460000,
+        "scheduleF.0.lines.14": 2806000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_typed_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2024.pdf",
+      "sourceNote": "A return saved before Schedule F was figured: one farm amount of 9,000 and 1,000 of business expenses not linked to a business. Schedule 1 line 6 stays 9,000 - 1,000 = 8,000, with a note that it was typed.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCExpenses": 1000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": 8000
+      }
+    },
+    {
+      "id": "FED.2024.schedule_f_lines_replace_typed_amount",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sf--2024.pdf",
+      "sourceNote": "The farm is entered by line (sales 12,000, chemicals 4,500, 2,000 miles at 67 cents = 1,340) and an older typed amount of 9,000 is still there: line 34 = 6,160 goes to Schedule 1 line 6 and the typed amount is ignored, with a note.",
+      "covers": [
+        "FED.schF.farm_profit",
+        "FED.sch1.6"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Farm",
+              "owner": "spouse",
+              "salesOfRaisedProducts": 12000,
+              "farmMiles": 2000,
+              "expenses": {
+                "chemicals": 4500
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.6": 6160,
+        "otherTaxesCalc.scheduleSEBy.spouse.lines.1a": 6160
+      }
     }
   ]
 }

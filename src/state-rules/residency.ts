@@ -215,7 +215,9 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
         if (s.businessId !== undefined && s.businessId !== null && s.businessId !== '') return;
         line = 's1-3'; break;
       case 'Schedule K-1': line = 's1-5'; break;
-      case 'Schedule F': line = 's1-6'; break;
+      case 'Schedule F':
+        if (federal.scheduleF) return; // the typed amount is not used once the farm is entered by line
+        line = 's1-6'; break;
       default: line = 's1-8z';
     }
     // WP-M2: business income on a form that names a state (1099-NEC, 1099-K, Schedule K-1) is sourced to that state
@@ -224,6 +226,7 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
     items.push({ ref, label, line, amount, ...(formState ? { ownState: formState } : {}) });
   });
   (federal.scheduleC || []).forEach(b => items.push({ ref: `business:${b.id}`, label: `Schedule C ${b.name || b.id}`, line: 's1-3', amount: num(b.netProfit) }));
+  (federal.scheduleF || []).forEach(f => items.push({ ref: `farm:${f.id}`, label: `Schedule F ${f.name}`, line: 's1-6', amount: num(f.netProfit) }));
   const rentalNet = num(federal.scheduleECalc?.allowableNet);
   if (rentalNet) items.push({ ref: 'rental', label: 'Schedule E rental', line: 's1-5', amount: rentalNet, ownState: String(input.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim() || undefined });
   const capital = num(federal.incomeLines?.['7']);
