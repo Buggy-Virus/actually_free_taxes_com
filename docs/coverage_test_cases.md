@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 876 | 0 | 224 | 42 | 610 | 238 | 6 |
-| States + DC | 2540 | 22 | 181 | 402 | 1935 | 278 | 16 |
+| States + DC | 2589 | 22 | 181 | 402 | 1984 | 278 | 16 |
 | Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3585 | 22 | 424 | 449 | 2690 | 525 | 22 |
+| All | 3634 | 22 | 424 | 449 | 2739 | 525 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1032 | 6 | 131 | 196 | 699 |
-| 2025 | 1875 | 8 | 238 | 208 | 1421 |
-| 2026 | 678 | 8 | 55 | 45 | 570 |
+| 2024 | 1033 | 6 | 131 | 196 | 700 |
+| 2025 | 1922 | 8 | 238 | 208 | 1468 |
+| 2026 | 679 | 8 | 55 | 45 | 571 |
 
 ## By jurisdiction
 
@@ -28,56 +28,56 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 876 | 0 | 224 | 42 | 610 | 238 | 6 |
-| Alabama (AL) | 39 | 0 | 0 | 12 | 27 | 1 | 0 |
+| Alabama (AL) | 40 | 0 | 0 | 12 | 28 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 47 | 0 | 6 | 3 | 38 | 8 | 0 |
+| Arizona (AZ) | 49 | 0 | 6 | 3 | 40 | 8 | 0 |
 | Arkansas (AR) | 73 | 0 | 6 | 18 | 49 | 2 | 0 |
-| California (CA) | 84 | 0 | 3 | 24 | 57 | 5 | 1 |
-| Colorado (CO) | 66 | 0 | 0 | 10 | 56 | 6 | 0 |
-| Connecticut (CT) | 88 | 0 | 19 | 20 | 49 | 9 | 0 |
-| Delaware (DE) | 45 | 0 | 7 | 4 | 34 | 9 | 0 |
-| District of Columbia (DC) | 43 | 0 | 2 | 10 | 31 | 5 | 0 |
+| California (CA) | 86 | 0 | 3 | 24 | 59 | 5 | 1 |
+| Colorado (CO) | 68 | 0 | 0 | 10 | 58 | 6 | 0 |
+| Connecticut (CT) | 89 | 0 | 19 | 20 | 50 | 9 | 0 |
+| Delaware (DE) | 46 | 0 | 7 | 4 | 35 | 9 | 0 |
+| District of Columbia (DC) | 44 | 0 | 2 | 10 | 32 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 55 | 0 | 2 | 0 | 53 | 5 | 0 |
-| Hawaii (HI) | 64 | 0 | 5 | 8 | 51 | 3 | 0 |
-| Idaho (ID) | 34 | 0 | 0 | 0 | 34 | 6 | 0 |
-| Illinois (IL) | 83 | 19 | 0 | 0 | 64 | 5 | 0 |
-| Indiana (IN) | 79 | 0 | 20 | 8 | 51 | 4 | 0 |
-| Iowa (IA) | 48 | 0 | 5 | 1 | 42 | 7 | 1 |
-| Kansas (KS) | 50 | 0 | 2 | 18 | 30 | 11 | 0 |
+| Georgia (GA) | 57 | 0 | 2 | 0 | 55 | 5 | 0 |
+| Hawaii (HI) | 65 | 0 | 5 | 8 | 52 | 3 | 0 |
+| Idaho (ID) | 35 | 0 | 0 | 0 | 35 | 6 | 0 |
+| Illinois (IL) | 84 | 19 | 0 | 0 | 65 | 5 | 0 |
+| Indiana (IN) | 81 | 0 | 20 | 8 | 53 | 4 | 0 |
+| Iowa (IA) | 49 | 0 | 5 | 1 | 43 | 7 | 1 |
+| Kansas (KS) | 51 | 0 | 2 | 18 | 31 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 6 | 1 |
-| Louisiana (LA) | 41 | 0 | 0 | 8 | 33 | 4 | 0 |
-| Maine (ME) | 61 | 0 | 1 | 14 | 46 | 7 | 0 |
-| Maryland (MD) | 66 | 0 | 3 | 12 | 51 | 4 | 0 |
+| Louisiana (LA) | 42 | 0 | 0 | 8 | 34 | 4 | 0 |
+| Maine (ME) | 62 | 0 | 1 | 14 | 47 | 7 | 0 |
+| Maryland (MD) | 68 | 0 | 3 | 12 | 53 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
-| Minnesota (MN) | 76 | 0 | 0 | 10 | 66 | 3 | 1 |
+| Minnesota (MN) | 78 | 0 | 0 | 10 | 68 | 3 | 1 |
 | Mississippi (MS) | 67 | 0 | 3 | 0 | 64 | 7 | 0 |
-| Missouri (MO) | 33 | 0 | 4 | 0 | 29 | 2 | 0 |
-| Montana (MT) | 42 | 0 | 3 | 0 | 39 | 2 | 0 |
-| Nebraska (NE) | 37 | 0 | 0 | 0 | 37 | 10 | 0 |
+| Missouri (MO) | 34 | 0 | 4 | 0 | 30 | 2 | 0 |
+| Montana (MT) | 43 | 0 | 3 | 0 | 40 | 2 | 0 |
+| Nebraska (NE) | 39 | 0 | 0 | 0 | 39 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 64 | 0 | 3 | 10 | 51 | 10 | 0 |
-| New Mexico (NM) | 48 | 0 | 9 | 3 | 36 | 9 | 0 |
-| New York (NY) | 73 | 0 | 2 | 18 | 53 | 10 | 1 |
-| North Carolina (NC) | 71 | 0 | 0 | 16 | 55 | 8 | 0 |
-| North Dakota (ND) | 76 | 0 | 0 | 15 | 61 | 9 | 0 |
-| Ohio (OH) | 69 | 0 | 11 | 0 | 58 | 2 | 0 |
-| Oklahoma (OK) | 48 | 0 | 3 | 12 | 33 | 6 | 0 |
-| Oregon (OR) | 60 | 0 | 7 | 9 | 44 | 4 | 1 |
+| New Mexico (NM) | 49 | 0 | 9 | 3 | 37 | 9 | 0 |
+| New York (NY) | 76 | 0 | 2 | 18 | 56 | 10 | 1 |
+| North Carolina (NC) | 73 | 0 | 0 | 16 | 57 | 8 | 0 |
+| North Dakota (ND) | 77 | 0 | 0 | 15 | 62 | 9 | 0 |
+| Ohio (OH) | 71 | 0 | 11 | 0 | 60 | 2 | 0 |
+| Oklahoma (OK) | 50 | 0 | 3 | 12 | 35 | 6 | 0 |
+| Oregon (OR) | 61 | 0 | 7 | 9 | 45 | 4 | 1 |
 | Pennsylvania (PA) | 138 | 0 | 5 | 20 | 113 | 5 | 0 |
-| Rhode Island (RI) | 49 | 1 | 2 | 13 | 33 | 7 | 0 |
-| South Carolina (SC) | 75 | 2 | 18 | 23 | 32 | 7 | 0 |
+| Rhode Island (RI) | 50 | 1 | 2 | 13 | 34 | 7 | 0 |
+| South Carolina (SC) | 76 | 2 | 18 | 23 | 33 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Utah (UT) | 58 | 0 | 0 | 0 | 58 | 8 | 0 |
-| Vermont (VT) | 90 | 0 | 2 | 16 | 72 | 7 | 0 |
-| Virginia (VA) | 58 | 0 | 8 | 6 | 44 | 12 | 0 |
+| Utah (UT) | 59 | 0 | 0 | 0 | 59 | 8 | 0 |
+| Vermont (VT) | 91 | 0 | 2 | 16 | 73 | 7 | 0 |
+| Virginia (VA) | 59 | 0 | 8 | 6 | 45 | 12 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 70 | 0 | 8 | 18 | 44 | 6 | 0 |
-| Wisconsin (WI) | 84 | 0 | 5 | 21 | 58 | 11 | 0 |
+| West Virginia (WV) | 71 | 0 | 8 | 18 | 45 | 6 | 0 |
+| Wisconsin (WI) | 86 | 0 | 5 | 21 | 60 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime

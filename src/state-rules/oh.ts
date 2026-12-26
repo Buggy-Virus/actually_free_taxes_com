@@ -713,7 +713,10 @@ function ohItNrc(py: PartYearInfo, L: Record<string, number>, A: Record<string, 
   const k1Fed = itemFed(isK1);
   const bizFed = fedOf('s1-3', 's1-6') + k1Fed;
   const bizShare = bizFed ? Math.min(1, Math.max(0, (stateOf('s1-3', 's1-6') + itemOhio(isK1)) / bizFed)) : py.dayShare;
-  both('5', B['10'], B['10'] * bizShare);
+  // The excess business loss adjustment takes back part of the same losses. A nonresident has no Part B, so the net
+  // operating loss deduction assigned to Ohio is on this line (line 14 for a part-year resident).
+  const lossOnLine5 = (of: typeof fedOf) => of('s1-8p') + (nonres ? of('s1-8a') : 0);
+  both('5', B['10'] + lossOnLine5(fedOf), B['10'] * bizShare + lossOnLine5(stateOf));
   if (B['10']) notes.push('IT NRC line 5: Ohio business income is apportioned by Section III (property, payroll and sales); here it follows the residency split of the business income. Enter the apportioned amount if it differs.');
   // Line 6: net apportioned depreciation adjustment (Schedule of Adjustments line 9 less line 27), same share.
   N['6'] = dollars((A['9'] - A['27']) * bizShare);
@@ -745,7 +748,8 @@ function ohItNrc(py: PartYearInfo, L: Record<string, number>, A: Record<string, 
   const otherFed = fedOf('s1-2a', 's1-8z') - A['28'] - A['29'];
   both('13', otherFed, stateOf('s1-2a', 's1-8z') - A['28'] * share('s1-8z') - A['29'] * py.dayShare);
   // Line 14: federal adjustments (Schedule 1 Part II) paid or accrued while a resident.
-  both('14', fedOf('adj'), stateOf('adj'));
+  // The net operating loss deduction is in federal AGI too.
+  both('14', fedOf('adj') - fedOf('s1-8a'), stateOf('adj') - stateOf('s1-8a'));
   N['15'] = N['10'] + N['11'] + N['12'] + N['13'] - N['14'];
   // "Only Ohio part-year residents must complete Part B": a full-year nonresident leaves lines 10-15 blank (that income is
   // not Ohio income for a nonresident, R.C. 5747.20(B)(6)).

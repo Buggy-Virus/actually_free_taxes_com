@@ -3586,6 +3586,105 @@
       "expect": {
         "stateReturnsCalc.ND.lines.3": 150000
       }
+    },
+    {
+      "id": "ND.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28724-schedule-nd-1nr-2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in ND; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the ND period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In ND: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
+      "covers": [
+        "ND.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "ND",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.NR-8A": -5000,
+        "stateReturnsCalc.ND.lines.NR-8B": -5000,
+        "stateReturnsCalc.ND.lines.NR-9A": 76000,
+        "stateReturnsCalc.ND.lines.NR-9B": 16000
+      }
     }
   ]
 }

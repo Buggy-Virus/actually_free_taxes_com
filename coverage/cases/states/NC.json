@@ -3116,6 +3116,191 @@
         "stateReturnsCalc.NC.totalTax": 1046,
         "stateReturnsCalc.NC.amountOwed": 46
       }
+    },
+    {
+      "id": "NC.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NC; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NC period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The NC part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. The federal loss is added back on Schedule S line 7 (typed) and a North Carolina loss has its own line.",
+      "covers": [
+        "NC.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NC",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.PN-15A": -5000,
+        "stateReturnsCalc.NC.lines.PN-15B": 15000,
+        "stateReturnsCalc.NC.lines.PN-16A": 76000,
+        "stateReturnsCalc.NC.lines.PN-16B": 36000
+      }
+    },
+    {
+      "id": "NC.2025.part_year_typed_loss_add_back_is_not_counted_twice",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NC; an earlier year's net operating loss of 20,000 assigned to the NC period, and the same 20,000 typed as the state's add-back. The state column never held the loss, so the add-back does not raise it: Schedule PN line 21 Column B stays 60,000.",
+      "covers": [
+        "NC.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NC",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-schedule-s",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "7",
+                "amount": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.PN-16B": 60000,
+        "stateReturnsCalc.NC.lines.PN-21B": 60000
+      }
     }
   ]
 }

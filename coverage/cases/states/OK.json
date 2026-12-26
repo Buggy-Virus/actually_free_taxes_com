@@ -2214,6 +2214,190 @@
         "stateReturnsCalc.OK.lines.19": 667,
         "stateReturnsCalc.OK.totalTax": 0
       }
+    },
+    {
+      "id": "OK.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "OK",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in OK; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the OK period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The OK part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. The federal loss is added back on Schedule 511-NR-A line 3 (typed) and an Oklahoma loss has its own line.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.NR1-F-16": 76000,
+        "stateReturnsCalc.OK.lines.NR1-OK-15": 15000,
+        "stateReturnsCalc.OK.lines.NR1-OK-16": 36000
+      }
+    },
+    {
+      "id": "OK.2025.part_year_typed_loss_add_back_is_not_counted_twice",
+      "jurisdiction": "OK",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in OK; an earlier year's net operating loss of 20,000 assigned to the OK period, and the same 20,000 typed as the state's add-back. The state column never held the loss, so the add-back does not raise it: Schedule 511-NR-1 stays 60,000.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "adjustments",
+            "itemKey": "ok-schedules",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "B4",
+                "amount": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.NR1-OK-16": 60000,
+        "stateReturnsCalc.OK.lines.NRA-F-3": 20000
+      }
     }
   ]
 }

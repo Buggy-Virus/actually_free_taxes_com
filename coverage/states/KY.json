@@ -283,7 +283,7 @@
       "authority": "https://revenue.ky.gov/Forms/740-NP%20Packet%20Instructions%20FINAL.pdf",
       "status": "partial",
       "engineAnchor": "legacyNonresidentTax: (sourced, _status, rules) => {",
-      "gap": "The module keeps the old approximation (Kentucky-source income less one standard deduction, at the year's rate) until WP-M2. Form 740-NP computes tax on total income, multiplies by Kentucky AGI over federal AGI, and prorates the family size credit; not modeled.",
+      "gap": "The module keeps the old approximation (Kentucky-source income less one standard deduction, at the year's rate) until WP-M2. Form 740-NP computes tax on total income, multiplies by Kentucky AGI over federal AGI, and prorates the family size credit; not modeled. Net operating loss (federal Schedule 1 line 8a) and excess business loss adjustment (8p): the 740-NP packet has its own lines (Schedule M and Form 461-K); the part-year and nonresident method is not built, so nothing changed for them on 2026-12-26.",
       "verified": null,
       "engineFile": "src/state-rules/ky.ts"
     },
@@ -294,7 +294,7 @@
       "form": "Form 740-NP",
       "authority": "https://revenue.ky.gov/Forms/740-NP%20Packet%20Instructions%20FINAL.pdf",
       "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
+      "gap": "No move dates; part-year residents cannot be modeled. Net operating loss (federal Schedule 1 line 8a) and excess business loss adjustment (8p): the 740-NP packet has its own lines (Schedule M and Form 461-K); the part-year and nonresident method is not built, so nothing changed for them on 2026-12-26.",
       "verified": null
     },
     {

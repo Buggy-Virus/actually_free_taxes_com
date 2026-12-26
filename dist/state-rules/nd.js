@@ -425,7 +425,7 @@ function computeNdPartYear(ctx, rules) {
     NR['5B'] = Math.max(0, NR['5B'] - dollars(exemptRetire * share('4b', '5b')));
     both('6', ['s1-5']);
     both('7', ['s1-6']);
-    both('8', ['6b', 's1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z']);
+    both('8', ['6b', 's1-1', 's1-2a', 's1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']);
     // Taxable Social Security (and tier 1 Railroad Retirement) is subtracted in full on ND-1 lines 15 and 8: its taxable
     // portion in Column B is nil.
     NR['8B'] = Math.max(Math.min(0, NR['8B']), NR['8B'] - dollars(col('6b').state));

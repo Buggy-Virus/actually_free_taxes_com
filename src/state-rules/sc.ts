@@ -235,7 +235,7 @@ export function scNrIncome(py: PartYearInfo, b: { usInterestB: number; otherStat
   const L: Record<string, number> = {};
   const income: [string, string[]][] = [
     ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
-    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8b', 's1-8z']],
+    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
   ];
   const col = (keys: string[], f: 'federal' | 'state') => dollars(keys.reduce((t, k) => t + num(py.lines[k]?.[f]), 0));
   income.forEach(([l, keys]) => { L[`${l}A`] = col(keys, 'federal'); L[`${l}B`] = col(keys, 'state'); });

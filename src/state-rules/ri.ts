@@ -534,7 +534,7 @@ function riOtherStateCredit(ctx: StateContext, _rules: RiYearRules, home: OtherS
  */
 const RI_S3_ROWS: [string, string[]][] = [
   ['1', ['1z']], ['2', ['2b', '3b']], ['3', ['s1-3']], ['4', ['7', 's1-4']], ['5', ['4b', '5b', 's1-5']], ['6', ['s1-6']],
-  ['7', ['6b', 's1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z']],
+  ['7', ['6b', 's1-1', 's1-2a', 's1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
 ];
 
 /**

@@ -512,7 +512,7 @@ function computeMnPartYear(ctx: StateContext, rules: MnYearRules): StateComputat
   both('5', ['4b', '5b']);
   both('6', ['s1-5']);
   both('7', ['s1-6']);
-  both('8', ['6b', 's1-1', 's1-2a', 's1-4', 's1-7', 's1-8b', 's1-8z']);
+  both('8', ['6b', 's1-1', 's1-2a', 's1-4', 's1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']);
   // Line 9: other states' bond interest and dividends (Schedule M1M lines 1 and 2), Column B "received while a
   // Minnesota resident": split by days of residence (the split does not carry tax-exempt interest).
   NR['9A'] = num(F['M1M-1']) + num(F['M1M-2']);

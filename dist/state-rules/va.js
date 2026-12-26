@@ -918,7 +918,7 @@ function vaPctX10(n, d) {
  */
 export function vaNonresidentAllocation(nr, otherStateInterest) {
     const rows = [['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-2a']], ['5', ['s1-3']], ['6', ['7']], ['7', ['s1-4']],
-        ['8', ['4b', '5b']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', 's1-8b', 's1-8z']]];
+        ['8', ['4b', '5b']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']]];
     const L = {};
     rows.forEach(([ln, keys]) => {
         L[`${ln}-A`] = dollars(keys.reduce((t, k) => t + num(nr.lines[k]?.federal), 0));

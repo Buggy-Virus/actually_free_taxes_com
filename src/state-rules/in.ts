@@ -316,7 +316,7 @@ function inScheduleA(ctx: StateContext, py: PartYearInfo): { A: Record<string, n
   both('16', fedOf('s1-6'), stateOf('s1-6'));
   both('17', fedOf('s1-7'), stateOf('s1-7'));
   both('18', fedOf('6b'), stateOf('6b'));
-  both('20', fedOf('s1-8b', 's1-8z'), stateOf('s1-8b', 's1-8z'));
+  both('20', fedOf('s1-8a', 's1-8b', 's1-8p', 's1-8z'), stateOf('s1-8b', 's1-8p', 's1-8z'));
   const sec1 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '16', '17', '18', '20'];
   A['21A'] = sec1.reduce((t, k) => t + A[`${k}A`], 0);
   A['21B'] = sec1.reduce((t, k) => t + A[`${k}B`], 0);
@@ -411,7 +411,8 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
 
   // ---- Schedule 1: add-backs.
   S1['1'] = typedLine('S1-1');
-  S1['2'] = typedLine('S1-2');
+  // Part-year: line 2 adds back the federal net operating loss, which Schedule A line 20 column B does not hold.
+  S1['2'] = py && num(py.lines['s1-8a']?.federal) ? 0 : typedLine('S1-2');
   // Line 3: interest on obligations of other states acquired after 2011 (not in federal AGI): 1099-INT box 8 and
   // 1099-DIV box 12, less the part from Indiana obligations or obligations acquired before 2012.
   const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);

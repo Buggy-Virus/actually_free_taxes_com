@@ -637,7 +637,7 @@ function computeOrPartYear(ctx, rules) {
     // ---- Lines 7-20: income, F and S columns.
     const incomeMap = [
         ['7', ['1z']], ['8', ['2b']], ['9', ['3b']], ['10', ['s1-1']], ['11', ['s1-2a']], ['12', ['s1-3']], ['13', ['7']], ['14', ['s1-4']],
-        ['15', ['4b']], ['16', ['5b']], ['17', ['s1-5']], ['18', ['s1-6']], ['19', ['6b', 's1-7', 's1-8b', 's1-8z']],
+        ['15', ['4b']], ['16', ['5b']], ['17', ['s1-5']], ['18', ['s1-6']], ['19', ['6b', 's1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
     ];
     incomeMap.forEach(([line, keys]) => {
         P[`${line}F`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));

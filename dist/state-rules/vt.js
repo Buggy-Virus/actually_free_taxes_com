@@ -504,7 +504,7 @@ function vtOtherStateCredit(ctx, _rules, home) {
  */
 const VT_IN113_ROWS = [
     ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['4b', '5b']], ['5', ['6b']], ['6', ['s1-1']], ['7', ['s1-2a']], ['8', ['s1-3']],
-    ['9', ['7']], ['10', ['s1-5']], ['11', ['s1-6']], ['12', ['s1-7']], ['13', ['s1-4', 's1-8b', 's1-8z']],
+    ['9', ['7']], ['10', ['s1-5']], ['11', ['s1-6']], ['12', ['s1-7']], ['13', ['s1-4', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
 ];
 /**
  * A Vermont percentage "carried out to four decimal places" (XX.XXXX%), as a ratio, with the IN-113 line 35 rules for

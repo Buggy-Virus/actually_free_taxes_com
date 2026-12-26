@@ -199,7 +199,11 @@ export function runModuleReturn(module: StateModule, ctx: StateContext): StateRe
     return finalizeModuleReturn(module, ctx, comp);
   }
   if (ctx.residency === 'nonresident') {
-    if (module.nonresident) return finalizeModuleReturn(module, ctx, module.nonresident.compute(ctx, rules));
+    if (module.nonresident) {
+      const comp = module.nonresident.compute(ctx, rules);
+      const lossNote = ctx.nonresident?.netOperatingLossNote;
+      return finalizeModuleReturn(module, ctx, lossNote ? { ...comp, notes: comp.notes.concat(lossNote) } : comp);
+    }
     if (!module.computeNonresident) throw new Error(`${module.code}: no nonresident computation`);
     return finalizeModuleReturn(module, ctx, module.computeNonresident(ctx, rules));
   }

@@ -592,7 +592,8 @@ function computeMtPartYear(ctx, rules) {
     S['14'] = dollars(si('muni') * share('2b', '3b')) + si('savingsNq');
     S['15'] = S['1'] + S['2'] + S['3'] + S['4'] + S['5'] + S['6'] + S['7'] + S['8'] + S['9'] + S['10'] + S['11'] + S['12'] + S['13'] + S['14'];
     // ---- Line 16: everywhere ordinary income = Form 1040 line 9 less the adjustments above and net long-term gains.
-    S['16a'] = dollars(col('9').federal);
+    // Net operating losses and excess business loss adjustments "are not included in the numerator or denominator" (line 13).
+    S['16a'] = dollars(col('9').federal - col('s1-8a').federal - col('s1-8p').federal);
     S['16b'] = dollars(seAdj + penalty + educator);
     S['16c'] = ltcg;
     S['16'] = S['16a'] - S['16b'] - S['16c'];

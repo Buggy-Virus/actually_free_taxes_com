@@ -105,7 +105,7 @@ const round4 = (x) => Math.round(x * 10000 + 1e-9) / 10000;
 export function gaSchedule3(py, line7, deduction, exemptions) {
     const L = {};
     const col = (keys, f) => dollars(keys.reduce((t, k) => t + num(py.lines[k]?.[f]), 0));
-    const other = ['s1-1', 's1-2a', '7', 's1-4', '4b', '5b', 's1-5', 's1-6', 's1-7', '6b', 's1-8b', 's1-8z'];
+    const other = ['s1-1', 's1-2a', '7', 's1-4', '4b', '5b', 's1-5', 's1-6', 's1-7', '6b', 's1-8a', 's1-8b', 's1-8p', 's1-8z'];
     const rows = [['1', ['1z']], ['2', ['2b', '3b']], ['3', ['s1-3']], ['4', other]];
     rows.forEach(([l, keys]) => { L[`${l}A`] = col(keys, 'federal'); L[`${l}C`] = col(keys, 'state'); });
     L['6A'] = col(['adj'], 'federal');
@@ -392,7 +392,9 @@ function computeGa(ctx, rules) {
         };
         const C = {};
         C['1'] = dollars(S['1'] * sh('2b'));
-        C['2-5'] = dollars((S['2'] + S['3'] + S['4'] + S['5']) * py.dayShare);
+        // Line 4 adds back the federal net operating loss, which Column C does not hold when it is on the federal return.
+        const lossAddBack = num(py.lines['s1-8a']?.federal) ? 0 : S['4'];
+        C['2-5'] = dollars((S['2'] + S['3'] + lossAddBack + S['5']) * py.dayShare);
         C['7-retirement'] = rxC('taxpayer') + (joint ? rxC('spouse') : 0);
         C['7-military'] = dollars((S['7b'] + S['7e']) * sh('5b', '4b'));
         C['8'] = dollars(S['8'] * sh('6b'));

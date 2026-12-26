@@ -345,7 +345,12 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   L['P1-6'] = dollars(num(s1['6']) * R.line('s1-6'));
   // Line 7: other income (federal Schedule 1 line 9: gambling, prizes, ...; not unemployment or state refunds) and
   // the items typed (nonqualified 529 and ABLE withdrawals plus 10%, catastrophe savings withdrawals, ...).
-  L['P1-7'] = dollars(num(s1['9']) * R.line('s1-8b', 's1-8z') + panelSum(ctx, 'al-other-income'));
+  // Part-year and nonresident: "Net operating losses are not allowed as a deduction on line 8 (Other Income)" (Form 40NR
+  // booklet), and the excess business loss adjustment has its own Alabama part.
+  const splitsLosses = ctx.residency !== 'resident';
+  const federalLoss = splitsLosses ? num(s1['8a']) : 0;
+  const excessBusinessLoss = splitsLosses ? num(s1['8p']) : 0;
+  L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss) * R.line('s1-8b', 's1-8z') + excessBusinessLoss * R.line('s1-8p') + panelSum(ctx, 'al-other-income'));
   L['P1-8'] = ['1', '2', '3', '4', '5', '6', '7'].reduce((s, k) => s + L[`P1-${k}`], 0);
   L['7'] = L['P1-8'];
   L['8'] = L['5b'] + L['6'] + L['7'];
@@ -687,7 +692,7 @@ export function computeAlNonresident(ctx: StateContext, rules: AlYearRules): Sta
   const typedOther = panelRows(ctx, 'al-other-income').reduce((s, r) => s + num(r.amount), 0);
   const typedOtherPos = panelRows(ctx, 'al-other-income').reduce((s, r) => s + Math.max(0, num(r.amount)), 0);
   L['P1-8B'] = FL['P1-7'];
-  L['P1-8C'] = dollars(num(s1['9']) * S.line('s1-8b', 's1-8z') + typedOtherPos);
+  L['P1-8C'] = dollars((num(s1['9']) - num(s1['8a']) - num(s1['8p'])) * S.line('s1-8b', 's1-8z') + num(s1['8p']) * S.line('s1-8p') + typedOtherPos);
   if (typedOther !== typedOtherPos) notes.push('A negative amount typed as Alabama other income (foreign income exclusion) is taken only in Column B.');
   (['B', 'C'] as const).forEach(c => {
     L[`P1-9${c}`] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce((s, k) => s + L[`P1-${k}${c}`], 0);

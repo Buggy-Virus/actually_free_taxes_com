@@ -220,11 +220,11 @@
       "authority": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
       "status": "partial",
       "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
-      "gap": "Nonresident pass subtracts the full $4,400/$8,800 exemption; MA multiplies total exemptions by the ratio of MA-source gross income to total gross income (Form 1-NR/PY line 14g). No 8.5% short-term gain rate, no $8,000 nonresident filing threshold test (prorated), no telecommuting sourcing rules.",
+      "gap": "Nonresident pass subtracts the full $4,400/$8,800 exemption; MA multiplies total exemptions by the ratio of MA-source gross income to total gross income (Form 1-NR/PY line 14g). No 8.5% short-term gain rate, no $8,000 nonresident filing threshold test (prorated), no telecommuting sourcing rules. Net operating loss and excess business loss (federal Schedule 1 lines 8a and 8p) do not enter this computation; nothing changed for them on 2026-12-26.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
-        "finding": "Nonresident exemptions = total exemptions x (MA-source gross income / total gross income); part-year uses days-resident / 365."
+        "finding": "Nonresident exemptions = total exemptions x (MA-source gross income / total gross income); part-year uses days-resident / 365. Losses on federal Schedule 1 lines 8a and 8p: https://www.mass.gov/info-details/personal-income-tax-exemptions read 2026-12-26."
       }
     },
     {
@@ -234,7 +234,7 @@
       "form": "Form 1-NR/PY",
       "authority": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
       "status": "not_modeled",
-      "gap": "App has no move dates; part-year filers cannot be modeled (MA prorates exemptions by days resident / 365 and taxes all income received while resident).",
+      "gap": "App has no move dates; part-year filers cannot be modeled (MA prorates exemptions by days resident / 365 and taxes all income received while resident). Net operating loss and excess business loss (federal Schedule 1 lines 8a and 8p) do not enter this computation; nothing changed for them on 2026-12-26.",
       "verified": null
     },
     {

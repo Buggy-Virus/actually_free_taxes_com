@@ -440,7 +440,9 @@ function computeNePartYear(ctx, rules) {
         return { state: r.state, amount: Math.max(0, dollars(Math.min(base.income > 0 ? base.income : Infinity, sourcedWhileResident(ctx, r)['9'] || 0))) };
     }).filter(x => x.amount > 0);
     taxedElsewhere.forEach(x => { III[`1-less-${x.state}`] = x.amount; });
-    III['1'] = dollars(col('9').state) + num(F['SchI-nfc']) - taxedElsewhere.reduce((t, x) => t + x.amount, 0);
+    // Line 1 also takes the "net operating loss carryforward": the Nebraska loss typed for Schedule I line 27.
+    III['1-less-nebraskaNol'] = num(F['SchI-nebraskaNol']);
+    III['1'] = dollars(col('9').state) - III['1-less-nebraskaNol'] + num(F['SchI-nfc']) - taxedElsewhere.reduce((t, x) => t + x.amount, 0);
     // Denominator of line 4: Form 1040N line 5 + line 12 - line 13.
     III['4-den'] = F['5'] + F['12'] - F['13'];
     // ---- Line 2: adjustments as applied to Nebraska income (Additional Schedule III Instructions). Federal Schedule 1

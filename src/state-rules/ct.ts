@@ -628,9 +628,11 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
   siMap.forEach(([line, keys]) => {
     let a = keys.reduce((t, k) => t + pl(k).federal, 0) + (mods[line] || 0);
     if (line === '8' || line === '9') a -= fed89 ? pensionSub * pl(line === '8' ? '4b' : '5b').federal / fed89 : (line === '9' ? pensionSub : 0);
-    L[`AW-${line}A`] = dollars(a);
-    L[`SI-${line}`] = dollars(a * share(...keys));
-    colB30 += dollars(a * residentShare(...keys));
+    // Losses carried over and the excess business loss adjustment are on line 14 with their own Connecticut parts.
+    const losses = (part: 'federal' | 'state' | 'resident') => (line === '14' ? pl('s1-8a')[part] + pl('s1-8p')[part] : 0);
+    L[`AW-${line}A`] = dollars(a + losses('federal'));
+    L[`SI-${line}`] = dollars(a * share(...keys) + losses('state'));
+    colB30 += dollars(a * residentShare(...keys) + losses('resident'));
     colA15 += L[`AW-${line}A`];
     si15 += L[`SI-${line}`];
   });
