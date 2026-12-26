@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 881 | 0 | 224 | 42 | 615 | 238 | 6 |
-| States + DC | 2659 | 22 | 181 | 402 | 2054 | 278 | 16 |
+| States + DC | 2666 | 22 | 181 | 402 | 2061 | 278 | 16 |
 | Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3709 | 22 | 424 | 449 | 2814 | 525 | 22 |
+| All | 3716 | 22 | 424 | 449 | 2821 | 525 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1041 | 6 | 131 | 196 | 708 |
 | 2025 | 1985 | 8 | 238 | 208 | 1531 |
-| 2026 | 683 | 8 | 55 | 45 | 575 |
+| 2026 | 690 | 8 | 55 | 45 | 582 |
 
 ## By jurisdiction
 
@@ -51,7 +51,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Maryland (MD) | 69 | 0 | 3 | 12 | 54 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 50 | 0 | 4 | 2 | 44 | 9 | 1 |
-| Minnesota (MN) | 79 | 0 | 0 | 10 | 69 | 3 | 1 |
+| Minnesota (MN) | 81 | 0 | 0 | 10 | 71 | 3 | 1 |
 | Mississippi (MS) | 67 | 0 | 3 | 0 | 64 | 7 | 0 |
 | Missouri (MO) | 35 | 0 | 4 | 0 | 31 | 2 | 0 |
 | Montana (MT) | 50 | 0 | 3 | 0 | 47 | 2 | 0 |
@@ -74,7 +74,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 60 | 0 | 0 | 0 | 60 | 8 | 0 |
 | Vermont (VT) | 92 | 0 | 2 | 16 | 74 | 7 | 0 |
-| Virginia (VA) | 60 | 0 | 8 | 6 | 46 | 12 | 0 |
+| Virginia (VA) | 65 | 0 | 8 | 6 | 51 | 12 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 72 | 0 | 8 | 18 | 46 | 6 | 0 |
 | Wisconsin (WI) | 89 | 0 | 5 | 21 | 63 | 11 | 0 |

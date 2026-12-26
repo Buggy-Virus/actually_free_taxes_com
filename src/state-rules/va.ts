@@ -12,8 +12,10 @@
  *   schedule-adj-<year>.pdf), 2024 and 2025 Virginia Schedule A and its instructions, the 2025 tax table
  *   (vatax-pdf/tax-table-2025.pdf), the 2026 Form 760ES (taxforms/.../2025/760es-2026-2025.pdf), and the filing status
  *   and exemptions pages (www.tax.virginia.gov/filing-status, /exemptions).
- * The 2026 Form 760 is not published (2026 forms were not listed on 2026-11-29). 2026 uses what the 2026 Form 760ES and
- * the 2025 booklet state for 2026; the figures they do not state are listed in VA_RULES[2026].provisional.
+ * 2026 uses what the 2026 Form 760ES and the 2025 booklet state for 2026, and the final 2026 Virginia Schedule A (Rev.
+ * 10/26, taxforms/.../2026/schedule-2026.pdf) with its instructions (Rev. 11/26, vatax-pdf/2026-sch-a-instructions.pdf),
+ * read 2026-12-26. The 2026 Form 760 and booklet are posted since but not built in; the figures that are still the 2025
+ * ones are listed in VA_RULES[2026].provisional.
  *
  * Choices the booklet leaves to the filer: the Credit for Low-Income Individuals and the Virginia EIC cannot be claimed
  * with the age deduction, the age 65 / blind exemptions or subtraction codes 28, 38 and 39 ("Claim the deduction or
@@ -157,15 +159,15 @@ export const VA_RULES: Partial<Record<TaxYear, VaYearRules>> = {
   // the $40,000 military benefits subtraction ("2025 and after") are stated in the 2025 booklet. The rest is listed.
   2026: {
     ...COMMON,
-    sources: [`${FORMS}/2025/760es-2026-2025.pdf`, `${PDF}/2025-760-instructions.pdf`, `${PDF}/2025-sch-a-instructions.pdf`],
+    sources: [`${FORMS}/2025/760es-2026-2025.pdf`, `${PDF}/2025-760-instructions.pdf`, `${FORMS}/2026/schedule-2026.pdf`, `${PDF}/2026-sch-a-instructions.pdf`],
     standardDeduction: { single: 8750, joint: 17500, separate: 8750 },
     eic: { refundableRate: 0.20, nonrefundableEicRate: null, nonrefundableAfterOsc: true },
     lowIncome: { perExemption: 300, poverty: [15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150], perAdditional: 5500 },
     militaryBenefitsMax: 40000,
     businessInterestRate: 0.20,
-    itemizedLimit: { joint: 399200, hoh: 365950, single: 332700, separate: 199600, rate: 0.03, maxShare: 0.80 },
+    itemizedLimit: { joint: 408900, hoh: 374800, single: 340750, separate: 204450, rate: 0.03, maxShare: 0.80 }, // 2026 Schedule A line 17
     provisional: [
-      'The 2026 Form 760 is not published yet: the Poverty Guideline Table for the Credit for Low-Income Individuals, the Virginia Schedule A itemized deduction limitation thresholds and the 20% business interest deduction rate are the 2025 figures.',
+      'The Poverty Guideline Table for the Credit for Low-Income Individuals and the 20% business interest deduction rate are the 2025 figures: the 2026 Form 760 booklet is not built in yet.',
     ],
   },
 };
@@ -554,7 +556,8 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     A['5c'] = dollars(pos(f['5c'])); // personal property taxes: no cap
     A['6'] = 0;
     A['7'] = A['5a'] + A['5b'] + A['5c'] + A['6'];
-    A['8e'] = dollars(pos(f['8e']) - pos(f['8d'])); // lines 8a-8c (Virginia line 8d is reserved)
+    // Lines 8a-8c and, from 2026, line 8d "Mortgage insurance premiums" (reserved on the 2024 and 2025 schedules).
+    A['8e'] = dollars(pos(f['8e']) - (ctx.year >= 2026 ? 0 : pos(f['8d'])));
     A['9'] = dollars(pos(f['9']));
     A['10'] = A['8e'] + A['9'];
     A['14'] = dollars(pos(f['14'])); // charity, the amount limited under federal law
