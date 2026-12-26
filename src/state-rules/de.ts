@@ -39,6 +39,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 
 const DOR = 'https://revenuefiles.delaware.gov';
@@ -252,7 +253,8 @@ function computeDe(ctx: StateContext, rules: DeYearRules, opts: { pitNon?: boole
   RSA['10'] = dollars(pos(schA['10']));
   RSA['14'] = dollars(pos(schA['14']));
   RSA['15'] = dollars(pos(schA['15']));
-  RSA['16'] = dollars(pos(schA['16']));
+  // Line 16: "certain other itemized deductions, as permitted under federal law": all of federal line 16.
+  RSA['16'] = dollars(pos(schA['16']) + sumOfOtherFederalItemizedDeductions(otherFederalItemizedDeductions(ctx)));
   RSA['17'] = RSA['4'] + RSA['7'] + RSA['10'] + RSA['14'] + RSA['15'] + RSA['16'];
   const extraItemized = dollars(pos(tx.foreignTaxPaid)) + dollars(pos(tx.charitableMiles) * MILEAGE) + Math.min(UNION_DUES_MAX, dollars(pos(tx.unionDues)));
   const crsAdjustment = dollars(pos(tx.crsAdjustment));

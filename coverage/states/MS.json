@@ -106,7 +106,7 @@
       "form": "Form 80-108 (Schedule A)",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "gap": "Form 80-108 Schedule A from the federal Schedule A lines: medical over 7.5% of federal AGI, taxes less state income taxes, interest, gifts, casualty, other deductions less Mississippi gaming losses. Line 3c is read as the real estate and personal property taxes within the federal limit (the form says \"less state income taxes\" without saying how the federal cap applies); Mississippi gaming losses are estimated from the share of winnings from Mississippi casinos unless typed.",
+      "gap": "Form 80-108 Schedule A from the federal Schedule A lines: medical over 7.5% of federal AGI, taxes less state income taxes, interest, gifts, casualty, all of federal Schedule A line 16 less Mississippi gaming losses. Line 3c is read as the real estate and personal property taxes within the federal limit (the form says \"less state income taxes\" without saying how the federal cap applies); Mississippi gaming losses are estimated from the share of winnings from Mississippi casinos unless typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf",

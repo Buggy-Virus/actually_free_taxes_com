@@ -248,6 +248,6 @@ export function computeForm2106(input) {
     if (scheduleOneLine12 > 0)
         notes.push('Schedule 1 line 12: a state with its own list of adjustments (Alabama, Arkansas, Massachusetts, Mississippi, New Jersey, Pennsylvania) does not get this deduction from the federal return; look at its panel.');
     if (impairmentRelatedWorkExpenses > 0)
-        notes.push(`Schedule A line ${input.year >= 2026 ? '17j' : '16'}: impairment-related work expenses are in the federal itemized deductions. A state with its own itemized deduction schedule may need them entered there.`);
+        notes.push(`Schedule A line ${input.year >= 2026 ? '17j' : '16'}: impairment-related work expenses are in the federal itemized deductions. The states that allow them on their own itemized deduction schedule read them from here; for New York, include them on Form IT-196.`);
     return { forms, scheduleOneLine12, impairmentRelatedWorkExpenses, excessReimbursement, needsAgiBeforePerformingArtistExpenses, notes };
 }

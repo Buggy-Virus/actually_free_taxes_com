@@ -141,7 +141,7 @@
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "passthrough",
       "engineAnchor": "key: 'ny-itemized'",
-      "gap": "The New York itemized deduction is entered as the Form IT-196 line 49 total and the larger of it and the standard deduction is used. IT-196 itself (pre-2018 Schedule A rules, the New York AGI reductions) is not figured. Not done in this session; still WP-S1.",
+      "gap": "The New York itemized deduction is entered as the Form IT-196 line 49 total and the larger of it and the standard deduction is used. IT-196 itself (pre-2018 Schedule A rules, the New York AGI reductions) is not figured. Not done in this session; still WP-S1. The typed total has to include impairment-related work expenses and casualty losses, because nothing is read from federal Schedule A.",
       "verified": null,
       "engineFile": "src/state-rules/ny.ts"
     },

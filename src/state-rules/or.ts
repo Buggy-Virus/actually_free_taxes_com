@@ -45,6 +45,7 @@
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
 const ORDOR = 'https://www.oregon.gov/dor/forms/FormsPubs';
@@ -367,7 +368,11 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   A['16'] = dollars(pos(sa['9']));
   A['17'] = A['12'] + A['13'] + A['16'];
   A['21'] = dollars(pos(sa['14']));
-  A['22'] = dollars(pos(sa['16']) + pos(ded.otherMiscellaneous));
+  // Line 22: "If you're deducting a casualty loss or theft related to a presidentially-declared disaster, include the amount
+  // here" (federal lines 15 and 16), with the other deductions of Pub. 529 not subject to the 2% limit.
+  const line22 = federalLossesBesideTypedAmount(dollars(pos(sa['15']) + sumOfOtherFederalItemizedDeductions(otherFederalItemizedDeductions(ctx))), dollars(pos(ded.otherMiscellaneous)), ded.federalLossesInTypedAmount, 'Schedule OR-A line 22');
+  notes.push(...line22.notes);
+  A['22'] = dollars(pos(sa['16']) + pos(ded.otherMiscellaneous)) + line22.amount;
   A['23'] = A['4'] + A['11'] + A['17'] + A['21'] + A['22'];
   // Standard deduction (Table 5, age 65 / blind boxes, dependent limit, MFS 0 when the spouse itemizes).
   const turned65 = (who: PersonRole) => { const dob = person(who).dateOfBirth; return !!dob && dob <= `${year - 64}-01-01`; };
@@ -948,6 +953,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'choice', label: 'Deduction', kind: 'select', options: [['auto', 'The larger one'], ['standard', 'Standard deduction'], ['itemized', 'Oregon itemized deductions']] },
       { key: 'oregonIncomeTaxPaid', label: 'Oregon income tax paid in the year other than withholding (included in federal state and local income taxes)', kind: 'money' },
       { key: 'otherMiscellaneous', label: 'Line 22: other miscellaneous deductions not on the federal inputs', kind: 'money' },
+      federalLossesInTypedAmountField('the line 22 amount'),
       { key: 'spouseItemizes', label: 'Married filing separately: my spouse itemizes for Oregon', kind: 'check' },
     ],
   },

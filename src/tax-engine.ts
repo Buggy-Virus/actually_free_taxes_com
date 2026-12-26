@@ -2986,7 +2986,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const casualtyLoss = personalCasualtiesEntered ? applyForm4684AgiFloor(form4684!, agi) : typedCasualtyLoss;
   const incomeProducingPropertyLoss = r2((form4684?.incomeProducingPropertyLoss || 0) + (form4797?.incomeProducingPropertyLoss || 0));
   const casualtyNotes: string[] = [...(form4684?.notes || [])];
-  if (incomeProducingPropertyLoss > 0) casualtyNotes.push('Form 4684: the loss on property held for investment is in the federal itemized deductions. A state with its own itemized deduction schedule may need it entered there.');
+  if (incomeProducingPropertyLoss > 0) casualtyNotes.push('Form 4684: the loss on property held for investment is in the federal itemized deductions. The states that allow it on their own itemized deduction schedule read it from here; for New York, include it on Form IT-196.');
   if (typedCasualtyLoss > 0 || typedDisasterLoss > 0) {
     casualtyNotes.push(personalCasualtiesEntered
       ? 'Form 4684: the casualty and disaster losses typed as single amounts are ignored, because the properties are entered.'

@@ -2365,6 +2365,75 @@
       "expect": {
         "payrollContributions.people.de_paid_leave-taxpayer.overWithheldBySingleEmployers": 62
       }
+    },
+    {
+      "id": "DE.2025.disaster_loss_investment_theft_and_impairment_expenses",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). PIT-RSA line 16, \"certain other itemized deductions, as permitted under federal law\": 29,500 + 4,000 + 3,000 = 36,500; line 17 = 20,000 + 36,500 = 56,500.",
+      "covers": [
+        "DE.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.RSA-16": 36500,
+        "stateReturnsCalc.DE.lines.RSA-17": 56500
+      }
     }
   ]
 }

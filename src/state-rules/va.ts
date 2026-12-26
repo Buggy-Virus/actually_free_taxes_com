@@ -559,7 +559,11 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     A['10'] = A['8e'] + A['9'];
     A['14'] = dollars(pos(f['14'])); // charity, the amount limited under federal law
     A['15'] = dollars(pos(f['15']));
-    A['16c'] = dollars(pos(f['16']));
+    // Line 16a gambling losses, 16b the other deductions of federal line 16 ("line items on Virginia Schedule A are defined
+    // in federal law"); the limitation worksheet spares only line 16a.
+    A['16a'] = dollars(pos(f['16']));
+    A['16b'] = dollars(pos(f['line16_1341']) + pos(f['line16_disaster']) + pos(f['line16_income_producing_casualty']) + pos(f['line16_impairment_related_work_expenses']));
+    A['16c'] = A['16a'] + A['16b'];
     const total = A['4'] + A['7'] + A['10'] + A['14'] + A['15'] + A['16c'];
     const lim = rules.itemizedLimit;
     const threshold = fedStatus === 'married_joint' || fedStatus === 'qualifying_surviving_spouse' ? lim.joint
@@ -567,7 +571,7 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     // Worksheet lines 1 and 13: line 5a no more than the Virginia SALT cap.
     const cappedIncomeTax = salesTax ? 0 : Math.min(A['5a'], saltCap);
     const items = total - A['5a'] + Math.min(A['5a'], saltCap);
-    const exempt = A['4'] + A['9'] + A['15'] + A['16c'];
+    const exempt = A['4'] + A['9'] + A['15'] + A['16a'];
     const l = vaItemizedLimitation(items, exempt, conformityFagi, threshold, dollars(cappedIncomeTax), rules);
     limitLines = l.lines;
     const limited = l.lines['9'] !== undefined && l.lines['9'] > 0;

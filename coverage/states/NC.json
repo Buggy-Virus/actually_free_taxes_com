@@ -136,7 +136,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/nc.ts",
       "engineAnchor": "A['10'] = A['5'] + A['6'] + A['7d'] + A['8'] + A['9'];",
-      "gap": "2026: the D-401 is not published. With the Code referenced as of July 5, 2025 (S.L. 2026-31), the module limits real estate taxes by the federal section 164 limit of the return (the 2025 instructions print $10,000 / $5,000) and takes charity after the 2026 0.5% floor; both are this session's reading of the statute until the 2026 instructions confirm them (WP-S1 follow-up). Joint obligations paid from joint accounts by MFS spouses are prorated by the share each paid, not by income (the user enters the spouse's amount).",
+      "gap": "2026: the D-401 is not published. With the Code referenced as of July 5, 2025 (S.L. 2026-31), the module limits real estate taxes by the federal section 164 limit of the return (the 2025 instructions print $10,000 / $5,000) and takes charity after the 2026 0.5% floor; both are this session's reading of the statute until the 2026 instructions confirm them (WP-S1 follow-up). Joint obligations paid from joint accounts by MFS spouses are prorated by the share each paid, not by income (the user enters the spouse's amount). No change is right for the other amounts of federal Schedule A line 16: G.S. 105-153.5(a)(2), read 2026-12-26, allows only charity, mortgage interest and property taxes, medical expenses, claim of right repayments and, from 2025, wagering losses; not casualty losses or impairment-related work expenses.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",

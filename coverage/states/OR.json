@@ -154,7 +154,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/or.ts",
       "engineAnchor": "A['23'] = A['4'] + A['11'] + A['17'] + A['21'] + A['22'];",
-      "gap": "Schedule OR-A is filled from the federal Schedule A lines: medical over 7.5% of AGI, state and local income taxes less Oregon withholding and the other Oregon income tax entered (0 when sales tax was elected), real estate and personal property taxes under the federal limit, mortgage and investment interest, charity as allowed federally, federal line 16 plus other items entered. Not modeled: the reduction for taxes paid to another state on which an Oregon credit is claimed, the gambling loss limit for Oregon Lottery winnings, Paid Leave Oregon contributions in state taxes, and the larger choice for a married couple filing separately.",
+      "gap": "Schedule OR-A is filled from the federal Schedule A lines: medical over 7.5% of AGI, state and local income taxes less Oregon withholding and the other Oregon income tax entered (0 when sales tax was elected), real estate and personal property taxes under the federal limit, mortgage and investment interest, charity as allowed federally, on line 22 all of federal line 16, the federal casualty loss of line 15 and other items entered (an entered amount is used alone until the filer says it leaves the federal losses out). Not modeled: the reduction for taxes paid to another state on which an Oregon credit is claimed, the gambling loss limit for Oregon Lottery winnings, Paid Leave Oregon contributions in state taxes, and the larger choice for a married couple filing separately.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf",
