@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, sourcedWhileResident, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 const SCDOR = 'https://dor.sc.gov/sites/dor/files';
 const COMMON = {
@@ -255,6 +255,8 @@ function computeSc(ctx, rules) {
     const facts = panelRows(ctx, 'sc-facts')[0] || {};
     const typed = panelRows(ctx, 'sc-adjustments');
     const typedSum = (key) => dollars(typed.filter(r => String(r.kind) === key).reduce((s, r) => s + pos(r.amount), 0));
+    if (!typedSum('other_addition'))
+        noteFederalNetOperatingLossKept(ctx, notes, 'If your South Carolina net operating loss is smaller (for example because of bonus depreciation), enter the difference as an other addition.');
     // ---- Shared amounts (each is a line in both layouts).
     const agi = dollars(num(fed.agiCalc.result));
     // Interest on obligations of other states, exempt federally: 1099-INT box 8 and 1099-DIV box 12, less the SC part.

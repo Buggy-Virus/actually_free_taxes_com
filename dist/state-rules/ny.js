@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 const PDF = 'https://www.tax.ny.gov/pdf';
 // IT-201-I 2025 (and 2024) p. 33, New York State tax rate schedule.
 const SCHED_2024_2025 = {
@@ -161,7 +161,19 @@ function computeNy(ctx, rules) {
     L['10'] = dollars(num(inc['5b']));
     L['14'] = dollars(num(s1['7']));
     L['15'] = dollars(num(inc['6b']));
-    L['19'] = dollars(fedAgi);
+    // Form IT-225 addition A-215: the NOL deduction is limited to "federal taxable income calculated without the NOL
+    // deduction"; the rest is added back on line 23, and line 19 is federal AGI below zero then.
+    const federalLoss = federalNetOperatingLossUse(fed);
+    const typedAdditions = pos(panelSum(ctx, 'ny-modifications', 'otherAdditions'));
+    const addsLossLimitation = federalLoss.notUsed > 0 && addsFederalAmountBesideTyped(typedAdditions, (panelRows(ctx, 'ny-modifications')[0] || {}).federalNolInOtherAdditions);
+    if (federalLoss.notUsed) {
+        const asDollars = (amount) => `$${dollars(amount).toLocaleString('en-US')}`;
+        notes.push(addsLossLimitation
+            ? `Form IT-225 addition A-215: New York limits your net operating loss deduction of ${asDollars(federalLoss.deduction)} to your federal taxable income without it, ${asDollars(federalLoss.used)}. The other ${asDollars(federalLoss.notUsed)} is added back.`
+            : `Form IT-225 addition A-215 (${asDollars(federalLoss.notUsed)} of your net operating loss deduction) is taken to be in the other additions you typed. If it is not, answer the question there.`);
+    }
+    L['A-215'] = addsLossLimitation ? dollars(federalLoss.notUsed) : 0;
+    L['19'] = dollars(federalLoss.notUsed ? federalLoss.adjustedGrossIncomeWithoutFloor : fedAgi);
     // ---- Lines 20-24: additions.
     // Line 20: interest on other states' bonds (1099-INT box 8, 1099-DIV box 12) less the New York part.
     let l20 = 0;
@@ -177,7 +189,7 @@ function computeNy(ctx, rules) {
     const box14 = (ctx.input.w2s || []).reduce((s, w) => s + (w.box14Items || []).filter(i => /414\s*\(?h\)?/i.test(i.label || '')).reduce((t, i) => t + pos(i.amount), 0), 0);
     L['21'] = dollars(box14 + pos(panelSum(ctx, 'ny-414h-addback')));
     L['22'] = dollars(pos(panelSum(ctx, 'ny-modifications', 'nonqualified529')));
-    L['23'] = dollars(pos(panelSum(ctx, 'ny-modifications', 'otherAdditions')));
+    L['23'] = dollars(typedAdditions) + L['A-215'];
     L['24'] = L['19'] + L['20'] + L['21'] + L['22'] + L['23'];
     // ---- Lines 25-32: subtractions.
     L['25'] = dollars(num(s1['1']));
@@ -428,8 +440,9 @@ function computeNyPartYear(ctx, rules) {
     L['NYS-20'] = dollars(F['20'] * share('2b'));
     L['21'] = F['21'];
     L['NYS-21'] = dollars(F['21'] * share('1z'));
+    // A-215: "Form IT-203 filers: Do not enter an amount in the New York State allocated amount column."
     L['22'] = F['22'] + F['23'];
-    L['NYS-22'] = dollars(L['22'] * py.dayShare);
+    L['NYS-22'] = dollars((L['22'] - F['A-215']) * py.dayShare);
     L['23'] = F['24'];
     L['NYS-23'] = L['NYS-19'] + L['NYS-20'] + L['NYS-21'] + L['NYS-22'];
     L['24'] = F['25'];
@@ -690,6 +703,7 @@ const PANELS = [
             { key: 'ny529Earnings', label: 'Line 30: 529 distribution included in federal AGI', kind: 'money' },
             { key: 'nonqualified529', label: 'Line 22: nonqualified New York 529 withdrawal (Line 22 worksheet)', kind: 'money' },
             { key: 'otherAdditions', label: 'Line 23: other additions (Form IT-225 line 9)', kind: 'money' },
+            { key: 'federalNolInOtherAdditions', label: 'If your federal net operating loss deduction is larger than your taxable income: is the rest (A-215) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
             { key: 'otherSubtractions', label: 'Line 31: other subtractions (Form IT-225 line 18)', kind: 'money' },
         ],
     },

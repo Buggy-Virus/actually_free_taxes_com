@@ -3497,6 +3497,721 @@
         "stateReturnsCalc.AR.lines.AR3-28": 0,
         "stateReturnsCalc.AR.lines.AR3-30": 39900
       }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.gambling_losses_without_90_percent_limit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/208-GamblingIncomeExpenses.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Arkansas: Ark. Code 26-51-424(a)(2)(B) lets the losses be deducted to the extent of the winnings, with no link to IRC 165(d): AR3 line 27 = 10,000.",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-27": 10000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.gambling_winnings_not_on_w2g_by_spouse",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Joint return, wages 50,000 and 40,000. The taxpayer has a W-2G of 2,000; the spouse won 3,000 with no Form W-2G. AR-OI line 4, \"Enter the total amount of income won by gambling\", for each person: line 22 = 2,000 and 3,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000,
+              "owner": "taxpayer"
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 3000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 2000,
+        "stateReturnsCalc.AR.lines.22-B": 3000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.schedule_1_other_income_by_line",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Joint return, wages 50,000 and 40,000. Taxpayer: canceled debt 1,000, Archer MSA 600 (700 less 100 of medical expenses), typed Form 8853 income 70, jury duty 100, prize 2,000, stock options 3,000, rental of personal property 400, section 951A inclusion 40, ABLE 50, scholarship 700, deferred compensation pension 800 and 900 more that W-2 box 1 already has, digital assets 600. Spouse: HSA 300 (500 less 200), Alaska dividend 30, hobby 90, medal 500, prison wages 250. Arkansas (AR-OI lines 2, 3, 5, 6, 8 and 10; Ark. Code 26-51-404 taxes income \"from any source whatever\"): column A 1,000 + 600 + 70 + 100 + 2,000 + 3,000 + 400 + 50 + 700 + 800 + 600 = 9,320; column B 300 + 30 + 90 + 500 + 250 = 1,170. The 951A inclusion is left out (not received).",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 1000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8e",
+              "amount": 70,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 3,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 4,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 5,
+              "line": "8k",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 6,
+              "line": "8l",
+              "amount": 400,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 7,
+              "line": "8o",
+              "amount": 40,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 8,
+              "line": "8q",
+              "amount": 50,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 9,
+              "line": "8r",
+              "amount": 700,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 10,
+              "line": "8t",
+              "amount": 800,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 11,
+              "line": "8t",
+              "amount": 900,
+              "owner": "taxpayer",
+              "reportedInW2Box1": true
+            },
+            {
+              "id": 12,
+              "line": "8v",
+              "amount": 600,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 13,
+              "line": "8g",
+              "amount": 30,
+              "owner": "spouse"
+            },
+            {
+              "id": 14,
+              "line": "8j",
+              "amount": 90,
+              "owner": "spouse"
+            },
+            {
+              "id": 15,
+              "line": "8m",
+              "amount": 500,
+              "owner": "spouse"
+            },
+            {
+              "id": 16,
+              "line": "8u",
+              "amount": 250,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 700,
+              "qualifiedMedicalExpenses": 100
+            }
+          ],
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "distributionCode": "1",
+              "distributions": 500,
+              "qualifiedMedicalExpenses": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 9320,
+        "stateReturnsCalc.AR.lines.22-B": 1170
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.schedule_1_other_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR-OI_Instructions.pdf",
+      "sourceNote": "Wages 60,000; canceled debt 5,000 of which 2,000 is excluded on Form 982 (owed 12,000, owned 10,000); prize 1,000. The 2024 AR-OI has lines for cancellation of debt and lottery or contest winnings; Arkansas has adopted section 108: line 22 = 3,000 + 1,000 = 4,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 1000,
+              "owner": "taxpayer"
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "kind": "personal",
+              "amountCanceled": 5000
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 12000,
+              "16": 10000
+            }
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 4000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.schedule_1_other_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Wages 60,000; jury duty pay 200 and digital assets 800 on federal Schedule 1. AR-OI \"Other\" (2025 form; the 2026 form is not published): line 22 = 1,000; line 23 = 61,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 200,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8v",
+              "amount": 800,
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 1000,
+        "stateReturnsCalc.AR.lines.23": 61000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.medicaid_waiver_payments_in_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://codes.findlaw.com/ar/title-26-taxation/ar-code-sect-26-51-404/",
+      "sourceNote": "Wages 50,000, of which 12,000 are Medicaid waiver payments in W-2 box 1 excluded on federal Schedule 1 line 8s (Notice 2014-7, section 131). Ark. Code 26-51-404(b)(18) adopts section 131: line 8 = 50,000 - 12,000 = 38,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": []
+        },
+        "taxpayer": {
+          "medicaidWaiverPayments": {
+            "nontaxableInW2Box1": 12000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.8": 38000,
+        "stateReturnsCalc.AR.lines.23": 38000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.part_year_schedule_1_other_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Moved from Arkansas to Texas on July 1. A prize of 2,000 won while living in Arkansas and jury duty pay of 100 received in Texas (the filer assigns both): AR1000NR column C line 22 = 2,000; all income line 22 = 2,100.",
+      "covers": [
+        "AR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8i",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8h",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 2100,
+        "stateReturnsCalc.AR.lines.C-22": 2000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.nonresident_schedule_1_other_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Texas resident who worked in Arkansas (wages 60,000). A prize of 2,000 from Arkansas, assigned to Arkansas, and jury duty pay of 100 from Texas: AR1000NR column C line 22 = 2,000.",
+      "covers": [
+        "AR.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8i",
+            "state": "AR"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 2100,
+        "stateReturnsCalc.AR.lines.C-22": 2000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.typed_prize_not_counted_twice",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "The filer typed a 2,000 prize on AR-OI line 5 and has the same 2,000 on federal Schedule 1 line 8i, with the question not answered: the typed amount is used alone, line 22 = 2,000. Jury duty pay of 100 goes on another AR-OI line, so it is added: 2,100.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "itemKey": "ar-other-income",
+            "state": "AR",
+            "rows": [
+              {
+                "line": "5",
+                "owner": "taxpayer",
+                "amount": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 2100
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.typed_prize_beside_the_federal_one",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "As the case before, but the filer answers that the 2,000 typed on AR-OI line 5 does not hold the federal prize: line 22 = 2,000 + 2,000 = 4,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "itemKey": "ar-other-income",
+            "state": "AR",
+            "rows": [
+              {
+                "line": "5",
+                "owner": "taxpayer",
+                "amount": 2000,
+                "federalOtherIncomeInTypedAmount": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 4000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Moved from AR to Texas on July 1. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in AR, both assigned. AR1000NR line 22: 8,000 in all, 6,000 in column C.",
+      "covers": [
+        "AR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 8000,
+        "stateReturnsCalc.AR.lines.C-22": 6000
+      }
     }
   ]
 }

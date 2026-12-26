@@ -1,3 +1,5 @@
+import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
+import { adjustedGrossIncomeWithoutFloor } from '../form172.js';
 import { incomeSourcedWhileResident } from './residency.js';
 /** Round to cents. */
 export const r2 = (n) => Math.round(n * 100) / 100;
@@ -16,6 +18,8 @@ export function addsFederalAmountBesideTyped(typedAmount, answer) {
         return true;
     return answer !== 'yes' && !typedAmount;
 }
+/** The other income typed on Schedule 1 line 8, by line ('8b' to '8z') for each person (a spouse only on a joint return). */
+export const typedOtherIncomeOfPerson = (ctx) => scheduleOneOtherIncome(ctx.input.otherIncome?.otherIncomeItems, ctx.input.filingStatus === 'married_joint').byLineOfPerson;
 /**
  * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount
  * typed for that line wins; without one, the federal deduction is added. `notes` gets a line saying which was used.
@@ -31,6 +35,32 @@ export function federalNetOperatingLossAddBack(ctx, notes, typedAmount, line, ow
     if (federalDeduction && ctx.residency === 'resident')
         notes.push(`${line}: your federal net operating loss deduction of ${asDollars(federalDeduction)} is added back. If you already typed it with other additions, take it out there. ${ownLossAdvice}`);
     return federalDeduction;
+}
+/**
+ * A note on a full-year return whose state keeps the federal net operating loss deduction (Schedule 1 line 8a) but takes
+ * some losses out: `exception` says which, and where to enter it.
+ */
+export function noteFederalNetOperatingLossKept(ctx, notes, exception) {
+    const federalDeduction = pos(-num(ctx.federal.schedule1Lines?.['8a']));
+    if (federalDeduction && ctx.residency === 'resident')
+        notes.push(`Your federal net operating loss deduction of $${dollars(federalDeduction).toLocaleString('en-US')} lowers your income on this return too. ${exception}`);
+}
+/** Federal AGI as the form adds it: below zero when losses are larger than the income, where the engine's AGI is zero. */
+export const federalAdjustedGrossIncomeOnForm = (federal) => num(federal.agiCalc?.result) || Math.min(0, adjustedGrossIncomeWithoutFloor(federal));
+/**
+ * How much of the federal net operating loss deduction the federal return used. Losses from before 2018 have no 80%
+ * limit, so they can be larger than the year's taxable income; so can a line 8a typed without the loss years. The
+ * taxable income is figured without the qualified business income deduction, as Form 172 does.
+ */
+export function federalNetOperatingLossUse(federal) {
+    const deduction = pos(-num(federal.schedule1Lines?.['8a']));
+    const adjustedGrossIncome = adjustedGrossIncomeWithoutFloor(federal);
+    if (!deduction)
+        return { deduction: 0, used: 0, notUsed: 0, adjustedGrossIncomeWithoutFloor: adjustedGrossIncome };
+    const taxableIncomeWithoutDeduction = federal.form172?.carriedToYear?.taxableIncomeBeforeDeduction
+        ?? r2(adjustedGrossIncome + deduction - num(federal.itemizedCalc?.chosenDeduction) - num(federal.additionalDeductionsCalc?.total));
+    const used = r2(Math.min(deduction, Math.max(0, taxableIncomeWithoutDeduction)));
+    return { deduction, used, notUsed: r2(deduction - used), adjustedGrossIncomeWithoutFloor: adjustedGrossIncome };
 }
 /**
  * The retirement distributions for a state that adds up its income from the Forms 1099-R and not from federal AGI, with

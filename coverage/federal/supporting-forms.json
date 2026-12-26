@@ -133,16 +133,16 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
       "status": "partial",
       "byYear": {
-        "2024": "partial",
-        "2025": "partial",
+        "2024": "implemented",
+        "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "const allowableGamblingLosses = Math.min(gamblingWinningsTotal, gamblingLossesRaw);",
-      "gap": "Losses are capped at winnings from W-2G sources only; winnings not on a W-2G (Schedule 1 line 8b) do not raise the cap. 2026: OBBBA limits the deduction to 90% of losses (and 90% of losses cannot exceed winnings); the engine still allows 100%.",
+      "engineAnchor": "const allowableGamblingLosses = Math.min(gamblingWinningsTotal, r2(gamblingLossesRaw * rules.deductibleShareOfGamblingLosses));",
+      "gap": "2026: figured by the draft Schedule A and instructions (line 17a: the lesser of 90% of the losses and the winnings); no final 2026 Schedule A was posted on 2026-12-26. The draft also counts winnings reported on Schedule C or Schedule E; the app does not ask whether business income is gambling winnings, so those do not raise the limit.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sca",
-        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+        "date": "2026-12-26",
+        "source": "https://www.irs.gov/pub/irs-dft/i1040sca--dft.pdf",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings. Read 2026-12-26: 2024 and 2025 instructions, line 16: losses \"only to the extent of gambling winnings reported on Schedule 1 (Form 1040), line 8b\". 2026 draft (instructions dated 2026-12-08), line 17a: the lesser of 90% of the losses or the winnings, which may be on Schedule 1 line 8b, Schedule C or Schedule E. IRC 165(d) as amended by P.L. 119-21, section 70114."
       }
     },
     {

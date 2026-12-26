@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 const OTR = 'https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments';
 const BOOK_2024 = `${OTR}/2024_D40_Booklet_021925.pdf`;
@@ -244,7 +244,8 @@ function computeDc(ctx, rules, py) {
     const modSum = (kind) => dollars(mods.filter(r => String(r.kind) === kind).reduce((s, r) => s + pos(r.amount), 0));
     const modSpouse = (kind) => dollars(mods.filter(r => String(r.kind) === kind && r.owner === 'spouse').reduce((s, r) => s + pos(r.amount), 0));
     // ---- Lines 4-7: federal AGI, franchise tax deducted, Schedule I Calculation A.
-    lines['4'] = dollars(num(fed.agiCalc.result));
+    // Part-year: "Fill in if loss". Line 8 takes the nonresident period's income off this line, so it must not stop at zero.
+    lines['4'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));
     lines['5'] = modSum('franchise_tax');
     // Calculation A line 7 (from 2025): interest on other states' and their localities' bonds (1099-INT box 8 less box
     // 13, 1099-DIV box 12), less the part from DC, U.S. territories, DC Water, WMATA and DCHFA bonds, which stays exempt.
@@ -464,7 +465,7 @@ function computeDc(ctx, rules, py) {
             const investment = eic ? eic.investmentIncome : 0;
             const rental = pos(fed.scheduleECalc?.grossRents) > 0;
             if (fedQualified || (ageOk && investment <= rules.childless.investmentLimit && !rental)) {
-                W = dcChildlessEitc(lines['27b'], lines['4'], rules);
+                W = dcChildlessEitc(lines['27b'], Math.max(0, lines['4']), rules);
                 // Part-year: "you must prorate the credit attributable to the time of your DC residency" (worksheet lines 5 and 8;
                 // booklet example: $649 x 0.1945 = $126).
                 lines['27e'] = py ? dollars(W.credit * py.ratio) : W.credit;
@@ -482,7 +483,7 @@ function computeDc(ctx, rules, py) {
     const hCredit = pos(h.credit) + legacyH;
     const old70 = [info('taxpayer').dateOfBirth].concat(twoPeople ? [info('spouse').dateOfBirth] : []).some(d => (ageAt(d, year) ?? 0) >= 70);
     const hLimit = old70 ? rules.scheduleH.agiLimit70 : rules.scheduleH.agiLimit;
-    const hAgi = lines['4'] + dollars(pos(h.otherHouseholdAgi));
+    const hAgi = Math.max(0, lines['4']) + dollars(pos(h.otherHouseholdAgi));
     lines['28'] = hCredit > 0 && hAgi <= hLimit ? Math.min(rules.scheduleH.max, dollars(hCredit)) : 0;
     if (hCredit > 0 && hAgi > hLimit)
         notes.push(`Schedule H: the tax filing unit's federal AGI ($${hAgi.toLocaleString('en-US')}) is over $${hLimit.toLocaleString('en-US')}, so no property tax credit is allowed.`);

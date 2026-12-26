@@ -2,6 +2,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 export function scheduleOneOtherIncome(items, joint) {
     const byLine = {};
+    const byLineOfPerson = { taxpayer: {}, spouse: {} };
     const dependentWorksheetEarnedBy = { taxpayer: 0, spouse: 0 };
     let movedFromW2Box1 = 0;
     (items || []).forEach(item => {
@@ -15,12 +16,14 @@ export function scheduleOneOtherIncome(items, joint) {
         // "Enter the amount in the preprinted parentheses (as a negative number)" (line 8a).
         const signed = item.line === '8a' ? -amount : amount;
         byLine[item.line] = r2((byLine[item.line] || 0) + signed);
+        const ofPerson = byLineOfPerson[joint && item.owner === 'spouse' ? 'spouse' : 'taxpayer'];
+        ofPerson[item.line] = r2((ofPerson[item.line] || 0) + signed);
         if (item.line === '8r' || item.line === '8t' || item.line === '8u') {
             dependentWorksheetEarnedBy[joint && item.owner === 'spouse' ? 'spouse' : 'taxpayer'] += amount;
         }
     });
     const total = r2(Object.values(byLine).reduce((t, v) => t + v, 0));
-    return { byLine, total, dependentWorksheetEarnedBy, movedFromW2Box1: r2(movedFromW2Box1) };
+    return { byLine, byLineOfPerson, total, dependentWorksheetEarnedBy, movedFromW2Box1: r2(movedFromW2Box1) };
 }
 export function wageLineTotals(items, joint) {
     const out = { line1b: 0, line1h: 0, by: { taxpayer: 0, spouse: 0 }, householdWagesBy: { taxpayer: 0, spouse: 0 }, typedExcessDeferralsBy: { taxpayer: null, spouse: null } };

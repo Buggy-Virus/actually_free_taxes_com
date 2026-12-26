@@ -2518,6 +2518,205 @@
         "stateReturnsCalc.OK.lines.NR1-OK-15": 6000,
         "stateReturnsCalc.OK.lines.NR1-OK-16": 66000
       }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Schedule 511-D line 1 is the federal itemized deductions: 39,000.",
+      "covers": [
+        "OK.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "OK",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.D-1": 39000
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in OK, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; OK counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.NR1-F-16": 128000,
+        "stateReturnsCalc.OK.lines.NR1-OK-15": 6000,
+        "stateReturnsCalc.OK.lines.NR1-OK-16": 66000
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.part_year_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. OK keeps the 60,000 of wages of the period lived there.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.NR1-OK-17": 0,
+        "stateReturnsCalc.OK.lines.NR1-OK-18": 60000
+      }
     }
   ]
 }

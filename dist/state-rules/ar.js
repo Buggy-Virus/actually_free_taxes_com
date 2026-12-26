@@ -1,6 +1,7 @@
-import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
-import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
+import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines } from './schedule-one-other-income.js';
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
 /** Low Income Tax Tables 2024 (booklet pp. 24-25), every row as printed. */
 const LOW_2024 = {
@@ -232,6 +233,23 @@ function arkansasSelfEmployedHealthInsurance(fed) {
 }
 const OI_ADD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 const OI_SUB = ['12', '13', '14', '15', '16', '17', '18'];
+/**
+ * AR-OI line of each federal Schedule 1 amount (2025 AR-OI and its instructions; the 2024 form has the same items with
+ * other numbers for "Other"). Ark. Code 26-51-404(a)(1)(E) taxes "income derived from any source whatever". The federal
+ * exclusions behind lines 8c and 8r are Arkansas law: sections 108 (26-51-404(b)(10)) and 117 (26-51-404(a)(4)).
+ */
+const AR_NOT_RECEIVED_INCOME = 'Arkansas taxes income "in the taxable year in which received" (Ark. Code 26-51-404(a)(2)), and an inclusion under section 951 or 951A is not a payment you received. If Arkansas taxes it in your case, enter it as an AR-OI addition.';
+const AR_OI_LINE_OF_OTHER_INCOME = {
+    '8c': { line: '8' }, '8e medical savings account': { line: '2' }, '8e typed': { line: '3' }, '8f': { line: '2' },
+    '8g': { line: '10' }, '8h': { line: '10' }, '8i': { line: '5' }, '8j': { line: '10' }, '8k': { line: '10' }, '8l': { line: '10' },
+    '8m': { line: '10' }, '8n': { leftOut: AR_NOT_RECEIVED_INCOME }, '8o': { leftOut: AR_NOT_RECEIVED_INCOME }, '8q': { line: '10' },
+    '8r': { line: '6' }, '8t': { line: '10' }, '8u': { line: '10' }, '8v': { line: '10' },
+};
+const AR_OI_LINE_NAMES = {
+    '2': 'HSA / MSA taxable distributions', '3': 'long-term care insurance contracts', '5': 'lottery and contest winnings',
+    '6': 'scholarships, fellowships and stipends', '8': 'cancellation of debt', '10': 'other additions',
+};
+const arOtherIncomeOnOi = (ctx) => otherIncomeOnStateLines(ctx, 'AR', AR_OI_LINE_OF_OTHER_INCOME, line => panelRows(ctx, 'ar-other-income').filter(r => String(r.line) === line), line => `Line 22 (AR-OI, ${AR_OI_LINE_NAMES[line]})`);
 function gatherFacts(ctx, rules) {
     const fed = ctx.federal;
     const input = ctx.input;
@@ -256,7 +274,12 @@ function gatherFacts(ctx, rules) {
     const militaryPay = both();
     WHO.forEach(who => {
         militaryPay[who] = facts(who).reduce((s, r) => s + pos(r.militaryPay), 0);
-        L['8'][who] = pos(fed.personIncome?.[who]?.wages) - militaryPay[who];
+        // Medicaid waiver payments in W-2 box 1 that section 131 excludes (Notice 2014-7): Arkansas has adopted section 131
+        // (Ark. Code 26-51-404(b)(18)). The other line 8s payments were never in these wages.
+        const waiverPayments = joint || who === 'taxpayer' ? Math.min(pos(input[who]?.medicaidWaiverPayments?.nontaxableInW2Box1), pos(fed.personIncome?.[who]?.wages) - militaryPay[who]) : 0;
+        if (waiverPayments > 0)
+            notes.push(`Line 8 leaves out $${dollars(waiverPayments).toLocaleString('en-US')} of Medicaid waiver payments in W-2 box 1 that your federal return excludes (Schedule 1 line 8s): Arkansas follows section 131 on foster care payments.`);
+        L['8'][who] = pos(fed.personIncome?.[who]?.wages) - militaryPay[who] - waiverPayments;
     });
     // Line 10: interest (federal line 2b) less U.S. obligation interest (1099-INT box 3, less box 12), plus interest on
     // other states' bonds (1099-INT box 8, 1099-DIV box 12), which Arkansas taxes (AR4 Part I), less the part from
@@ -312,6 +335,8 @@ function gatherFacts(ctx, rules) {
     // 14) as on federal Schedule 1 lines 8b, 8z and 8d; the other AR-OI lines from the panel.
     const gamb = both();
     const other = both();
+    const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+    WHO.forEach(who => { gamb[who] += pos(typedOtherIncome[who]['8b']); });
     sources.forEach(s => {
         if (s.type === 'W-2G')
             gamb[ownerOf(s)] += pos(s.amount);
@@ -321,6 +346,10 @@ function gatherFacts(ctx, rules) {
     split('22', num(s1['8b']), gamb);
     split('22', num(s1['8z']), other);
     L['22'].taxpayer += num(s1['8d']);
+    // Schedule 1 lines 8c, 8e to 8o and 8q to 8v on their AR-OI lines.
+    const otherIncome = arOtherIncomeOnOi(ctx);
+    otherIncome.counted.forEach(a => { L['22'][a.owner] += a.amount; });
+    notes.push(...otherIncome.notes);
     panelRows(ctx, 'ar-other-income').forEach(r => {
         const line = String(r.line || '');
         const amt = pos(r.amount);
@@ -652,7 +681,9 @@ function figureAr(ctx, rules, facts, code, useLowTable, step2 = false) {
     A['24'] = dollars(Math.max(0, agi) * 0.02);
     A['25'] = Math.max(0, A['22'] - A['24']);
     A['26'] = Math.min(1000, dollars(pos(ded.volunteerFirefighter)));
-    A['27'] = dollars(pos(sa['16']));
+    // Ark. Code 26-51-424(a)(2)(B): gambling losses are "deductible to the extent of gambling winnings", its own rule, so the
+    // federal 90% limit of 2026 does not apply.
+    A['27'] = dollars(gamblingLossesWithoutNinetyPercentLimit(ctx));
     const federalOther = otherFederalItemizedDeductions(ctx);
     const line28 = federalLossesBesideTypedAmount(dollars(federalOther.incomeProducingPropertyLoss + federalOther.netQualifiedDisasterLoss + federalOther.impairmentRelatedWorkExpenses), dollars(pos(ded.otherMiscellaneous) + pos(ded.casualtyLoss)), ded.federalLossesInTypedAmount, 'Arkansas AR3 lines 18 and 28');
     notes.push(...line28.notes);
@@ -1000,6 +1031,13 @@ function computeArPartYear(ctx, rules) {
         ['22', ['s1-8b', 's1-8z']],
     ];
     cMap.forEach(([line, keys]) => { L[`C-${line}`] = dollars(ab(line) * share(...keys)); });
+    // Line 22: each Schedule 1 amount of its own item follows that item; the rest follows lines 8b, 8d and 8z.
+    const otherIncome = arOtherIncomeOnOi(ctx).counted;
+    if (otherIncome.length) {
+        const rest = allocationLinesWithoutOtherIncomeItems(ctx, 'AR', ['s1-8b', 's1-8z']);
+        const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : py.dayShare;
+        L['C-22'] = dollars((ab('22') - otherIncome.reduce((t, a) => t + a.amount, 0)) * restShare + otherIncome.reduce((t, a) => t + a.stateAmount, 0));
+    }
     L['C-23'] = cMap.reduce((t, [line]) => t + L[`C-${line}`], 0);
     // The Texarkana exemption (AR1000ADJ line 1) is income earned in Texarkana, Arkansas (or while a resident there), all
     // of it Arkansas income: taken in full in column C.
@@ -1119,12 +1157,13 @@ const PANELS = [
     {
         key: 'ar-other-income', section: 'adjustments', title: 'Arkansas other income and depreciation differences (AR-OI)',
         officialTitle: 'AR-OI lines 1-18',
-        shortExplanation: 'Gambling winnings and other income from your forms are included for you. Enter the AR-OI items the federal return does not hold.',
+        shortExplanation: 'Gambling winnings and the other income on federal Schedule 1 (such as canceled debt, HSA distributions, prizes, jury duty pay and digital assets) are included for you. Enter the AR-OI items the federal return does not hold.',
         ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add AR-OI line',
         fields: [
             { key: 'line', label: 'AR-OI line', kind: 'select', options: [['1', '1 Federal depreciation (addition)'], ['2', '2 HSA / MSA taxable distributions'], ['3', '3 Long-term care insurance contracts'], ['5', '5 Lottery / contest winnings'], ['6', '6 Scholarships, fellowships, stipends'], ['7', '7 Pass-through entity adjustment (addition)'], ['8', '8 Cancellation of debt'], ['9', '9 Name, image and likeness income'], ['10', '10 Other additions'], ['12', '12 State depreciation (subtraction)'], ['13', '13 Arkansas net operating loss (AR1000NOL)'], ['15', '15 Loss on excess deferral distribution'], ['16', '16 Pass-through entity adjustment (subtraction)'], ['17', '17 Name, image and likeness (subtraction)'], ['18', '18 Other subtractions']] },
             { key: 'owner', label: 'Whose', kind: 'select', options: OWNER },
             { key: 'amount', label: 'Amount', kind: 'money' },
+            federalOtherIncomeInTypedAmountField('this AR-OI line'),
         ],
     },
     {

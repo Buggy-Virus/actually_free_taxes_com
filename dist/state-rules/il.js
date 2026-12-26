@@ -1,5 +1,5 @@
 import { ALLOCATION_LINES, formRatio, incomeSourcedWhileResident } from './residency.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, federalNetOperatingLossUse, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding } from './common.js';
 import { computeEic } from '../family-credits.js';
 import { TAX_CONSTANTS } from '../tax-engine.js';
 const CUR = 'https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual';
@@ -251,13 +251,27 @@ const SCHEDULE_M_SUBTRACTIONS = [
     ['41', 'Line 41: fertility fraud judgment or settlement'],
 ];
 /**
+ * The part of the federal net operating loss deduction Illinois takes (booklet, Line 1): "your loss is limited to the
+ * amount used in this tax year to reduce your federal taxable income". Schedule NR and Schedule CR Column A leave out the
+ * rest too ("should not include any net operating loss (NOL) carryforward to this year that is available to carry
+ * forward to next year").
+ */
+const shareOfFederalNetOperatingLossUsed = (fed) => {
+    const loss = federalNetOperatingLossUse(fed);
+    return loss.deduction ? loss.used / loss.deduction : 1;
+};
+/**
  * Schedule NR for a part-year resident (WP-M1), Steps 3 to 5. `il` holds Form IL-1040 Lines 1-10 figured as a full-year
  * resident. Column A is the federal amount, Column B the Illinois portion from the residency split (income received
  * while an Illinois resident plus Illinois-source income while not). Returns the lines with the prefix 'NR-'.
  */
 export function ilScheduleNr(py, il, fed, input, rate, nr) {
     const L = {};
-    const col = (k) => py.lines[k] || { federal: 0, state: 0, resident: 0, sourced: 0, basis: 'days' };
+    const lossShare = shareOfFederalNetOperatingLossUsed(fed);
+    const col = (k) => {
+        const line = py.lines[k] || { federal: 0, state: 0, resident: 0, sourced: 0, basis: 'days' };
+        return k === 's1-8a' && lossShare !== 1 ? { ...line, federal: line.federal * lossShare, state: line.state * lossShare, resident: line.resident * lossShare, sourced: line.sourced * lossShare } : line;
+    };
     // Step 3, Lines 5-19: federal Form 1040 / Schedule 1 lines, as the schedule lists them.
     const map = [
         ['5', ['1z']], ['6', ['2b']], ['7', ['3b']], ['8', ['s1-1']], ['9', ['s1-2a']], ['10', ['s1-3']], ['11', ['7']],
@@ -375,7 +389,7 @@ export function ilScheduleCr(ctx, rules, il, m, py) {
     const fed = ctx.federal;
     const v = (k) => num(il[k]);
     const fedLine = (k) => num(ALLOCATION_LINES.find(l => l.key === k)?.federal(fed));
-    const colA = (k) => (py ? num(py.lines[k]?.resident) : fedLine(k));
+    const colA = (k) => (py ? num(py.lines[k]?.resident) : fedLine(k)) * (k === 's1-8a' ? shareOfFederalNetOperatingLossUsed(fed) : 1);
     // Column B by allocation line: income of the Illinois resident period sourced to another state.
     const b = {};
     const items = ctx.allocation?.items;
@@ -498,7 +512,10 @@ function computeIl(ctx, rules) {
     const notes = unusedPanelNotes(ctx, PANELS.map(p => p.key));
     const lines = {};
     const M = {};
-    const agi = num(fed.agiCalc.result);
+    const federalLoss = federalNetOperatingLossUse(fed);
+    const agi = federalLoss.notUsed ? r2(federalLoss.adjustedGrossIncomeWithoutFloor + federalLoss.notUsed) : num(fed.agiCalc.result);
+    if (federalLoss.notUsed)
+        notes.push(`Line 1: Illinois takes only the part of your net operating loss deduction that lowered your federal taxable income this year, $${dollars(federalLoss.used).toLocaleString('en-US')} of $${dollars(federalLoss.deduction).toLocaleString('en-US')}. The rest carries to next year.`);
     const fedLines = fed.incomeLines || {};
     const overAgiLimit = agi > (joint ? rules.agiLimit.joint : rules.agiLimit.other);
     // ---- Step 2: income. Line 1 is federal AGI (Form 1040 line 11, 11a from 2025); a federal NOL may make it negative.

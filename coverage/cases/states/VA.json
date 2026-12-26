@@ -1775,8 +1775,8 @@
       "jurisdiction": "VA",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760es-2026-2025.pdf",
-      "sourceNote": "2026 with the 2025 Poverty Guideline Table carried (the 2026 Form 760 is not published): interest 14,000, tax 100, low-income credit 300 limited to 100.",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Family VAGI 14,000 is under $15,960 (2026 Poverty Guideline Table): interest 14,000, tax 100, low-income credit 300 limited to 100.",
       "covers": [
         "VA.other_credits.low_income",
         "VA.rates_brackets"
@@ -2972,6 +2972,535 @@
       "expect": {
         "stateReturnsCalc.VA.lines.A-8e": 16000,
         "stateReturnsCalc.VA.lines.10": 22000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Virginia follows the Code as of December 31, 2025: Virginia Schedule A line 16a = 9,000; line 17 = 39,000.",
+      "covers": [
+        "VA.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "VA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.A-16a": 9000,
+        "stateReturnsCalc.VA.lines.A-17": 39000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.low_income_credit_poverty_line_one_person",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Single, interest 15,900: family VAGI 15,900 is not over $15,960 for one exemption (2026 Poverty Guideline Table, p. 26; it was $15,650 in 2025). Line 15 = 15,900 - 8,750 - 930 = 6,220; tax 120 + 5% x 1,220 = 181; credit 300, limited to the tax: line 23 = 181.",
+      "covers": [
+        "VA.other_credits.low_income"
+      ],
+      "input": {
+        "residentState": "VA",
+        "otherIncome": {
+          "interest": 15900
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.16": 181,
+        "stateReturnsCalc.VA.lines.23": 181,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.low_income_credit_over_poverty_line",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Single, interest 16,000: family VAGI 16,000 is over $15,960 for one exemption: no low-income credit. Line 15 = 16,000 - 9,680 = 6,320; tax 120 + 5% x 1,320 = 186.",
+      "covers": [
+        "VA.other_credits.low_income"
+      ],
+      "input": {
+        "residentState": "VA",
+        "otherIncome": {
+          "interest": 16000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.16": 186,
+        "stateReturnsCalc.VA.lines.23": 0,
+        "stateReturnsCalc.VA.totalTax": 186
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.low_income_credit_nine_people",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Joint return with seven other dependents: nine exemptions, so the guideline is 55,720 + 5,680 = $61,400 (p. 26). Interest 61,000: credit 9 x 300 = 2,700, limited to the tax. Line 15 = 61,000 - 17,500 - 9 x 930 = 35,130; tax 720 + 5.75% x 18,130 = 1,762; line 23 = 1,762.",
+      "covers": [
+        "VA.other_credits.low_income"
+      ],
+      "input": {
+        "residentState": "VA",
+        "filingStatus": "married_joint",
+        "dependents": {
+          "childrenCount": 0,
+          "otherDependentsCount": 7
+        },
+        "otherIncome": {
+          "interest": 61000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.16": 1762,
+        "stateReturnsCalc.VA.lines.23": 1762,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.educator_deduction_joint",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Joint return, wages 60,000; two eligible educators with 700 and 300 of expenses. Deduction code 118 (reinstated for 2026, p. 25): up to $500 each = 500 + 300 = 800.",
+      "covers": [
+        "VA.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "VA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "118",
+                "amount": 700
+              },
+              {
+                "id": 2,
+                "code": "118",
+                "amount": 300
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.13": 800
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.educator_deduction_not_available",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Wages 60,000; 400 entered under deduction code 118. 2026 booklet p. 1: \"This deduction was not available during Taxable Year 2025\": line 13 = 0.",
+      "covers": [
+        "VA.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "118",
+                "amount": 400
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.13": 0
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2024.educator_deduction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Wages 60,000; 700 of eligible educator expenses. 2024 booklet, deduction code 118: up to $500: line 13 = 500.",
+      "covers": [
+        "VA.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "118",
+                "amount": 700
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.13": 500
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in VA, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; VA counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.SOI-4-1": 128000,
+        "stateReturnsCalc.VA.lines.SOI-4-2": 66000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.part_year_typed_line_8z_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+      "sourceNote": "Single, moved from Texas on 2026-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in VA, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; VA counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.SOI-4-1": 128000,
+        "stateReturnsCalc.VA.lines.SOI-4-2": 66000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: 23VAC10-110-81: the carryforward \"is reflected in federal adjusted gross income\". Starting point 40,000.",
+      "covers": [
+        "VA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.startingPoint.amount": 40000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.part_year_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. VA keeps the 60,000 of wages of the period lived there.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.SOI-6-2": 0,
+        "stateReturnsCalc.VA.lines.10": 60000
       }
     }
   ]

@@ -34,8 +34,9 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { BracketDef } from '../types.js';
-import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
+import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 import type { PayrollContributionId } from '../types.js';
 
@@ -237,6 +238,36 @@ export function njResidentMonths(periods: { startDay: number; endDay: number }[]
   return monthsOfResidence(periods, year, 'at_least_15_days');
 }
 
+/**
+ * NJ-1040 line of each federal Schedule 1 amount (2024, 2025 and 2026 NJ-1040 booklets). Compensation: "fees for services
+ * rendered, including jury duty". Line 26: "any prize won in a raffle, drawing", "digital assets that is not reported
+ * elsewhere on the return", and "any other taxable income for which a place has not been provided somewhere else".
+ * Cancellation of debt is on the list of exempt income. Medical savings and ABLE distributions are exempt only when the
+ * federal return excludes them.
+ */
+const NJ_ENTER_BY_LINE = 'If it is taxable, enter it under "New Jersey income by line".';
+const NJ_LINE_OF_OTHER_INCOME: StateLineOfOtherIncome = {
+  '8c': { leftOut: 'Cancellation of debt is on New Jersey\'s list of exempt income.' },
+  '8e medical savings account': { line: '26' },
+  '8e typed': { leftOut: `The New Jersey instructions do not say whether payments from a long-term care contract over the federal limit are taxable. ${NJ_ENTER_BY_LINE}` },
+  '8f': { leftOut: `New Jersey gives no deduction for health savings account contributions, so a distribution is at least partly your own taxed money, and its instructions name no line for the rest. ${NJ_ENTER_BY_LINE}` },
+  '8g': { leftOut: `The New Jersey instructions do not name this payment from another state. ${NJ_ENTER_BY_LINE}` },
+  '8h': { line: '15' }, '8i': { line: '26' },
+  '8j': { leftOut: `New Jersey taxes it only in the category it belongs to (such as business, rents or other income), after that category's own rules. ${NJ_ENTER_BY_LINE}` },
+  '8k': { line: '15' }, '8l': { line: '23' }, '8m': { line: '26' },
+  '8n': { leftOut: `The New Jersey instructions name no line for this inclusion. ${NJ_ENTER_BY_LINE}` },
+  '8o': { leftOut: `The New Jersey instructions name no line for this inclusion. ${NJ_ENTER_BY_LINE}` },
+  '8q': { line: '16a' },
+  '8r': { leftOut: 'New Jersey does not tax a grant given mainly to further your education, that is not pay for services and is not for the grantor\'s benefit. If yours fails one of these conditions, enter it on line 26 under "New Jersey income by line".' },
+  '8t': { line: '20a' }, '8u': { line: '15' }, '8v': { line: '26' },
+};
+const njOtherIncomeOnLines = (ctx: StateContext): OtherIncomeOnStateLines => {
+  const out = otherIncomeOnStateLines(ctx, 'NJ', NJ_LINE_OF_OTHER_INCOME, line => panelRows(ctx, 'nj-income-by-line').filter(r => String(r.line) === line && !r.replacesFederalK1), line => `New Jersey income ${line === '15' ? 'from wages and other compensation' : line === '16a' ? 'from interest' : line === '20a' ? 'from pensions' : line === '23' ? 'from rents and royalties' : 'on the line for other income'}`);
+  const typedLine8z = pos(ctx.federal.typedScheduleOneOtherIncome?.otherIncomeLine8z);
+  if (typedLine8z) out.notes.push(`Not added: $${dollars(typedLine8z).toLocaleString('en-US')} of other income (Schedule 1 line 8z). New Jersey has a list of exempt income and a line for each category. ${NJ_ENTER_BY_LINE}`);
+  return out;
+};
+
 function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): StateComputation {
   const fed = ctx.federal;
   const input = ctx.input;
@@ -269,6 +300,10 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
     return Math.min(1, Math.max(0, it.parts.filter(p => p.periodState === 'NJ').reduce((t, p) => t + p.amount, 0) / it.amount));
   };
   const daysShare = py ? py.info.dayShare : 1;
+  // Schedule 1 lines 8c, 8e to 8o and 8q to 8v by New Jersey line; a part-year return counts what was received while a resident.
+  const otherIncome = njOtherIncomeOnLines(ctx);
+  notes.push(...otherIncome.notes);
+  const otherIncomeOnLine = (line: string, owner?: PersonRole) => otherIncome.counted.filter(a => a.line === line && (!owner || a.owner === owner)).reduce((t, a) => t + (py ? a.residentAmount : a.amount), 0);
   let withheldOutside = 0;
 
   // ---- Lines 6-13: exemptions.
@@ -302,7 +337,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
     if (nj) return s + num(nj.stateWages) * share;
     if (st.length) return s + num(st[0].stateWages) * share;
     return s + num(w.box1) * share;
-  }, 0));
+  }, 0) + otherIncomeOnLine('15'));
   // Line 16a: taxable interest (box 1 less the early withdrawal penalty, plus tax-exempt interest from other states'
   // obligations); 16b: tax-exempt interest (NJ obligations, U.S. obligations in box 3).
   let interest = pos(input.otherIncome?.interest);
@@ -314,7 +349,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   const njMuni = Math.min(pos(facts.njObligationInterest), sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0), 0));
   interest -= njMuni;
   exemptNj += njMuni;
-  lines['16a'] = Math.max(0, dollars(interest * resShare('2b')));
+  lines['16a'] = Math.max(0, dollars(interest * resShare('2b') + otherIncomeOnLine('16a')));
   lines['16b'] = dollars(exemptNj * resShare('2b'));
   // Line 17: dividends (box 1a) less the part paid from U.S. obligations, plus exempt-interest dividends from funds not
   // holding NJ obligations (box 12 less the NJ part). Capital gain distributions are net gains (Schedule NJ-DOP line 2).
@@ -360,6 +395,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
     pension[ownerOf(d)] += taxable * share;
     excludable += Math.max(0, gross - taxable) * share;
   });
+  people.forEach(p => { pension[p] += otherIncomeOnLine('20a', p); });
   lines['20a'] = dollars(pension.taxpayer + pension.spouse);
   lines['20b'] = dollars(excludable);
   // Lines 21 and 22: partnership and S corporation income (federal K-1s go to line 21 unless NJ amounts replace them).
@@ -370,13 +406,14 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   lines['22'] = Math.max(0, dollars(typedLine('22') * daysShare));
   // Line 23: rents and royalties, before the federal passive loss limit.
   const se = fed.scheduleECalc;
-  lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) * itemShare('rental') + typedLine('23') * daysShare));
-  // Line 24: gambling winnings less losses (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
-  const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) - pos(facts.njLotteryUnder10k);
+  lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) * itemShare('rental') + typedLine('23') * daysShare + otherIncomeOnLine('23')));
+  const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+  // Line 24: gambling winnings less losses, on a Form W-2G or not (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
+  const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) + pos(typedOtherIncome.taxpayer['8b']) + pos(typedOtherIncome.spouse['8b']) - pos(facts.njLotteryUnder10k);
   lines['24'] = Math.max(0, dollars((gambling - pos(input.itemizedDeductions?.gamblingLosses)) * resShare('s1-8b') + typedLine('24') * daysShare));
   // Line 25: alimony received (all court-ordered alimony, whatever the date of the divorce).
   lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) * resShare('s1-2a') + pos(facts.alimonyNotFederal) * daysShare);
-  lines['26'] = Math.max(0, dollars(typedLine('26') * daysShare));
+  lines['26'] = Math.max(0, dollars(typedLine('26') * daysShare + otherIncomeOnLine('26')));
   lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce((s, k) => s + lines[k], 0);
 
   // ---- Lines 28a-28c: retirement exclusions.
@@ -694,10 +731,17 @@ function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateCompu
     '21': num(F['24']), '22': num(F['20a']), '23': num(F['21']), '24': num(F['22']), '25': num(F['25']), '26': num(F['26']),
   };
   const B: Record<string, number> = {};
-  B['15'] = dollars(Math.max(0, num(nr.lines['1z']?.state)));
-  NJ_NR_ROWS.forEach(([nrLine, , keys]) => { B[nrLine] = Math.max(0, dollars(A[nrLine] * share(...keys))); });
+  // Schedule 1 amounts by their own items; the rest of a line follows the federal lines it is built from.
+  const otherIncome = njOtherIncomeOnLines(ctx).counted;
+  const otherIncomeOnLine = (njLine: string, field: 'amount' | 'stateAmount') => otherIncome.filter(a => a.line === njLine).reduce((t, a) => t + a[field], 0);
+  B['15'] = dollars(Math.max(0, num(nr.lines['1z']?.state) + (nr.reciprocalWages ? 0 : otherIncomeOnLine('15', 'stateAmount'))));
+  NJ_NR_ROWS.forEach(([nrLine, njLine, keys]) => {
+    const rest = allocationLinesWithoutOtherIncomeItems(ctx, 'NJ', keys);
+    const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : 0;
+    B[nrLine] = Math.max(0, dollars((A[nrLine] - otherIncomeOnLine(njLine, 'amount')) * restShare + otherIncomeOnLine(njLine, 'stateAmount')));
+  });
   B['19'] = Math.max(0, dollars(num(F['DOP-4']) * share('7')));
-  B['20'] = Math.max(0, dollars(A['20'] * itemShare(ref => ref === 'rental')));
+  B['20'] = Math.max(0, dollars((A['20'] - otherIncomeOnLine('23', 'amount')) * itemShare(ref => ref === 'rental') + otherIncomeOnLine('23', 'stateAmount')));
   const k1Share = itemShare(ref => ref.startsWith('source:'));
   B['23'] = Math.max(0, dollars(A['23'] * (k1Share || share('s1-5'))));
   B['24'] = Math.max(0, dollars(A['24'] * (k1Share || share('s1-5'))));
@@ -821,7 +865,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'njObligationInterest', label: 'Part of 1099-INT box 8 tax-exempt interest from New Jersey obligations', kind: 'money' },
       { key: 'njExemptDividends', label: 'Part of 1099-DIV box 12 exempt-interest dividends from New Jersey obligations', kind: 'money' },
       { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations', kind: 'money' },
-      { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in W-2G amounts', kind: 'money' },
+      { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in your gambling winnings', kind: 'money' },
       { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (divorce after 2018)', kind: 'money' },
       { key: 'specialExclusion', label: 'Line 28b Special Exclusion: neither of us will ever be eligible for Social Security or Railroad Retirement', kind: 'check' },
     ],
@@ -840,12 +884,13 @@ const PANELS: StatePanelDef[] = [
   {
     key: 'nj-income-by-line', section: 'other-income', title: 'New Jersey income by line (NJ K-1s, estates and trusts, other)',
     officialTitle: 'NJ-1040 lines 18-26 • Schedules NJ-BUS-1, NJ-DOP, NJK-1',
-    shortExplanation: 'Income the federal forms do not classify for New Jersey: NJ K-1 amounts (partnership, S corporation), estate or trust distributions, prizes and other income, each on its NJ line.',
+    shortExplanation: 'Income the federal forms do not classify for New Jersey: NJ K-1 amounts (partnership, S corporation), estate or trust distributions and other income, each on its NJ line. Prizes, jury duty pay, digital assets, ABLE and MSA distributions and other lines of federal Schedule 1 that New Jersey taxes are included for you.',
     ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add amount',
     fields: [
       { key: 'line', label: 'NJ-1040 line', kind: 'select', options: [['18', '18 Net profits from business'], ['19', '19 Net gains (NJ-DOP)'], ['21', '21 Partnership income'], ['22', '22 S corporation income'], ['23', '23 Rents and royalties'], ['24', '24 Gambling'], ['26', '26 Other (estates, trusts, prizes)']] },
       { key: 'amount', label: 'Amount (minus for a loss)', kind: 'signed' },
       { key: 'replacesFederalK1', label: 'These NJ K-1 amounts replace my federal K-1 amounts', kind: 'check' },
+      federalOtherIncomeInTypedAmountField('this amount'),
     ],
   },
   {

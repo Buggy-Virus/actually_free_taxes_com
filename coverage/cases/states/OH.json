@@ -3820,6 +3820,126 @@
       "expect": {
         "stateReturnsCalc.OH.lines.NRC-17": 66000
       }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in OH, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; OH counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "OH.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.NRC-17": 66000
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal AGI; Schedule IT NOL adjusts carrybacks only. Starting point 40,000.",
+      "covers": [
+        "OH.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.startingPoint.amount": 40000
+      }
     }
   ]
 }

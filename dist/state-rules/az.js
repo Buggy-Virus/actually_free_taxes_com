@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 const DOC = 'https://azdor.gov/sites/default/files/document';
 /** Form 140PTC 2024 and 2025 page 2: income rows and credits (Schedule 1 in $100 steps from $1,750, Schedule 2 in $150 steps from $2,500). */
@@ -159,6 +159,8 @@ function computeAz(ctx, rules) {
     L['15'] = dollars(Math.max(0, Math.max(0, exemptInterest) - pos(interest.arizonaExemptInterest) + pos(interest.otherStateInterestNotReported) - pos(interest.relatedExpenses)));
     const adds = {};
     panelRows(ctx, 'az-additions').forEach(r => { const c = String(r.code || 'S'); adds[c] = (adds[c] || 0) + dollars(pos(r.amount)); });
+    if (!adds['K'])
+        noteFederalNetOperatingLossKept(ctx, notes, 'If the loss came from sources outside Arizona while you lived elsewhere, Arizona does not allow it: enter it under the Arizona other additions, 18K.');
     L['16'] = adds['16'] || 0;
     L['17'] = adds['17'] || 0;
     L['18'] = Object.entries(adds).filter(([c]) => c !== '16' && c !== '17').reduce((s, [, v]) => s + v, 0);

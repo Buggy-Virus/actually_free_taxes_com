@@ -3176,6 +3176,498 @@
         "schedule1AdjustmentLines.17": 9294,
         "stateReturnsCalc.NJ.lines.31": 9294
       }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.gambling_winnings_not_on_w2g",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "W-2G 2,000 and 3,000 of winnings on no Form W-2G, losses 1,500. NJ-1040 line 24, net gambling winnings = 5,000 - 1,500 = 3,500.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 3000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.24": 3500,
+        "stateReturnsCalc.NJ.lines.27": 63500
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.schedule_1_other_income_by_line",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Joint return, wages 50,000 and 40,000. Taxpayer: canceled debt 1,000, Archer MSA 600 (700 less 100 of medical expenses), typed Form 8853 income 70, jury duty 100, prize 2,000, stock options 3,000, rental of personal property 400, section 951A inclusion 40, ABLE 50, scholarship 700, deferred compensation pension 800 and 900 more that W-2 box 1 already has, digital assets 600. Spouse: HSA 300 (500 less 200), Alaska dividend 30, hobby 90, medal 500, prison wages 250. New Jersey: line 15 90,000 + jury duty 100 + stock options 3,000 + prison wages 250 = 93,350; line 16a ABLE 50; line 20a 800; line 23 rental 400; line 26 MSA 600 + prize 2,000 + digital assets 600 + medal 500 = 3,700. Cancellation of debt is on the exempt list; the others are left out with a note.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 1000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8e",
+              "amount": 70,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 3,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 4,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 5,
+              "line": "8k",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 6,
+              "line": "8l",
+              "amount": 400,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 7,
+              "line": "8o",
+              "amount": 40,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 8,
+              "line": "8q",
+              "amount": 50,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 9,
+              "line": "8r",
+              "amount": 700,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 10,
+              "line": "8t",
+              "amount": 800,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 11,
+              "line": "8t",
+              "amount": 900,
+              "owner": "taxpayer",
+              "reportedInW2Box1": true
+            },
+            {
+              "id": 12,
+              "line": "8v",
+              "amount": 600,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 13,
+              "line": "8g",
+              "amount": 30,
+              "owner": "spouse"
+            },
+            {
+              "id": 14,
+              "line": "8j",
+              "amount": 90,
+              "owner": "spouse"
+            },
+            {
+              "id": 15,
+              "line": "8m",
+              "amount": 500,
+              "owner": "spouse"
+            },
+            {
+              "id": 16,
+              "line": "8u",
+              "amount": 250,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 700,
+              "qualifiedMedicalExpenses": 100
+            }
+          ],
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "distributionCode": "1",
+              "distributions": 500,
+              "qualifiedMedicalExpenses": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 93350,
+        "stateReturnsCalc.NJ.lines.23": 400,
+        "stateReturnsCalc.NJ.lines.26": 3700,
+        "stateReturnsCalc.NJ.lines.27": 98300,
+        "stateReturnsCalc.NJ.lines.16a": 50,
+        "stateReturnsCalc.NJ.lines.20a": 800
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.schedule_1_other_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Wages 60,000; jury duty pay 200 (\"Fees for services rendered, including jury duty\" are wages) and a prize of 1,000 (line 26, \"Amounts Received as Prizes and Awards\"): line 15 = 60,200; line 26 = 1,000; line 27 = 61,200.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 200,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 1000,
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 60200,
+        "stateReturnsCalc.NJ.lines.26": 1000,
+        "stateReturnsCalc.NJ.lines.27": 61200
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.schedule_1_other_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Wages 60,000; digital assets of 800 (2026 NJ-1040 booklet, line 26: income \"in connection with digital assets that is not reported elsewhere on the return\") and canceled debt of 3,000 (exempt): line 26 = 800; line 27 = 60,800.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8v",
+              "amount": 800,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8c",
+              "amount": 3000,
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.26": 800,
+        "stateReturnsCalc.NJ.lines.27": 60800
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.part_year_schedule_1_other_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Moved from New Jersey to Texas on July 1. A prize of 2,000 won while living in New Jersey and digital assets of 100 received in Texas (the filer assigns both): line 26 = 2,000.",
+      "covers": [
+        "NJ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8v",
+              "amount": 100,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8i",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8v",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.26": 2000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.nonresident_schedule_1_other_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040nri.pdf",
+      "sourceNote": "Texas resident who worked in New Jersey (wages 60,000). Stock options 3,000 follow the wages; a prize of 2,000 from New Jersey is assigned to New Jersey; digital assets of 100 are from Texas. NJ-1040NR line 15: columns A and B 63,000; line 26: column A 2,100, column B 2,000.",
+      "covers": [
+        "NJ.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8k",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 3,
+              "line": "8v",
+              "amount": 100,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8i",
+            "state": "NJ"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15A": 63000,
+        "stateReturnsCalc.NJ.lines.15B": 63000,
+        "stateReturnsCalc.NJ.lines.26A": 2100,
+        "stateReturnsCalc.NJ.lines.26B": 2000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.typed_prize_not_counted_twice",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "The filer typed a 2,000 prize on NJ-1040 line 26 and has the same 2,000 on federal Schedule 1 line 8i, with the question not answered: the typed amount is used alone, line 26 = 2,000.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "itemKey": "nj-income-by-line",
+            "state": "NJ",
+            "rows": [
+              {
+                "line": "26",
+                "amount": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.26": 2000
+      }
     }
   ]
 }

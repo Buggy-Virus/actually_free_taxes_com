@@ -1884,6 +1884,173 @@
         "stateReturnsCalc.MO.lines.NRI-B-O": 6000,
         "stateReturnsCalc.MO.lines.NRI-B-P": 66000
       }
+    },
+    {
+      "jurisdiction": "MO",
+      "id": "MO.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Form MO-A Part 2 line 1 is the federal itemized deductions: 39,000.",
+      "covers": [
+        "MO.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "MO",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.P2-1": 39000
+      }
+    },
+    {
+      "jurisdiction": "MO",
+      "id": "MO.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-NRI_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in MO, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; MO counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "MO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.NRI-B-O": 6000,
+        "stateReturnsCalc.MO.lines.NRI-B-P": 66000
+      }
+    },
+    {
+      "jurisdiction": "MO",
+      "id": "MO.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: Form MO-A line 2 adds back only a loss carried forward more than twenty years or back more than two. Starting point 40,000.",
+      "covers": [
+        "MO.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.startingPoint.amount": 40000
+      }
     }
   ]
 }

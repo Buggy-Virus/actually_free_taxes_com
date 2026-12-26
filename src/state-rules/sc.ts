@@ -39,7 +39,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, sourcedWhileResident, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { formRatio, type PartYearInfo } from './residency.js';
 
 const SCDOR = 'https://dor.sc.gov/sites/dor/files';
@@ -348,6 +348,8 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
   const facts = panelRows(ctx, 'sc-facts')[0] || {};
   const typed = panelRows(ctx, 'sc-adjustments');
   const typedSum = (key: string) => dollars(typed.filter(r => String(r.kind) === key).reduce((s, r) => s + pos(r.amount), 0));
+
+  if (!typedSum('other_addition')) noteFederalNetOperatingLossKept(ctx, notes, 'If your South Carolina net operating loss is smaller (for example because of bonus depreciation), enter the difference as an other addition.');
 
   // ---- Shared amounts (each is a line in both layouts).
   const agi = dollars(num(fed.agiCalc.result));

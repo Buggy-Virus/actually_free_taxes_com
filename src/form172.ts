@@ -159,7 +159,7 @@ export function computeNetOperatingLossDeduction(input: {
 }
 
 /** AGI as the forms add it, without the return's floor at zero. */
-export function adjustedGrossIncomeWithoutFloor(result: TaxCalculationSummary): number {
+export function adjustedGrossIncomeWithoutFloor(result: Pick<TaxCalculationSummary, 'incomeLines' | 'schedule1AdjustmentLines'>): number {
   return r2((result.incomeLines?.['9'] || 0) - (result.schedule1AdjustmentLines?.['26'] || 0));
 }
 

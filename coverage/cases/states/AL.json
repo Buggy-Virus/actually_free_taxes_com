@@ -2226,6 +2226,193 @@
     "stateReturnsCalc.AL.lines.P1-7": 6000,
     "stateReturnsCalc.AL.lines.10": 66000
    }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2026.gambling_losses_without_90_percent_limit",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+   "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Alabama: the summary lists IRC 165(d) as not tied to federal law; Alabama Schedule A line 25 takes gambling losses to the extent of the winnings: 10,000.",
+   "covers": [
+    "AL.itemized_deductions"
+   ],
+   "input": {
+    "residentState": "AL",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 90000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 90000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "W-2G",
+       "payer": "Casino",
+       "amount": 10000
+      }
+     ]
+    },
+    "itemizedDeductions": {
+     "medicalExpenses": 0,
+     "realEstateTax": 0,
+     "mortgageInterest": 30000,
+     "charity": 0,
+     "gamblingLosses": 10000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.A-25": 10000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.part_year_gambling_winnings_not_on_w2g",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "Moved from Alabama to Texas on July 1. Winnings on no Form W-2G 3,000 on federal Schedule 1 line 8b, received while living in Alabama (the filer assigns the item to that period): Form 40NR Part I line 7, Alabama income = 3,000.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "AL",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "TX",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8b",
+       "amount": 3000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "schedule1Line:8b",
+      "periodId": 1
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P1-7": 3000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.part_year_typed_line_8z_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in AL, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; AL counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "AL",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "Other",
+       "payer": "Neighbor",
+       "amount": 2000
+      }
+     ],
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8z",
+       "amount": 6000,
+       "description": "Settlement"
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "source:1",
+      "periodId": 1
+     },
+     {
+      "id": 2,
+      "item": "schedule1Line:8z",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P1-7": 6000,
+    "stateReturnsCalc.AL.lines.10": 66000
+   }
   }
  ]
 }

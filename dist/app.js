@@ -4885,7 +4885,7 @@ class TaxApp {
             const L = r.schedule1Lines || {};
             const shown = Object.keys(L).filter(k => /^8[a-z]$/.test(k) && L[k] !== 0).sort().map(k => `${k} ${formatCurrency(L[k])}`).join(', ');
             inputsHtml = `${renderDocList('otherincomeline', 'Schedule 1 line 8 items', (this.state.otherIncome.otherIncomeItems || []), OTHER_INCOME_LINE_FIELDS, '+ Add income item')}
-        <div class="w2-extra-hint">Gambling winnings come from Forms W-2G (line 8b) and the Form 2555 exclusion from its own panel (line 8d). Once any item is entered here, enter jury duty pay here on line 8h: line 24a is limited to it. Line 8m is subtracted again on line 24c when AGI with it is not more than $1,000,000 ($500,000 married filing separately).${shown ? ` Line 8: ${shown}; line 9 ${formatCurrency(L['9'] || 0)}.` : ''}${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
+        <div class="w2-extra-hint">Line 8b takes the winnings on your Forms W-2G by itself: enter only winnings on no Form W-2G here. The Form 2555 exclusion comes from its own panel (line 8d). Once any item is entered here, enter jury duty pay here on line 8h: line 24a is limited to it. Line 8m is subtracted again on line 24c when AGI with it is not more than $1,000,000 ($500,000 married filing separately).${shown ? ` Line 8: ${shown}; line 9 ${formatCurrency(L['9'] || 0)}.` : ''}${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
         }
         else if (entry.key === 'wage-lines-1b-1h') {
             const wageResult = calculateTaxes(this.state);

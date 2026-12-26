@@ -5265,6 +5265,488 @@
       "expect": {
         "stateReturnsCalc.0.stateTaxLiability": 1845
       }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_winnings_not_on_w2g",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "W-2G 2,000 and 3,000 of winnings on no Form W-2G, cost of losing bets 1,500. PA-40 line 8 = 5,000 - 1,500 = 3,500; line 9 = 63,500.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 3000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 3500,
+        "stateReturnsCalc.PA.lines.9": 63500
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.schedule_1_other_income_by_class",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Joint return, wages 50,000 and 40,000. Taxpayer: canceled debt 1,000, Archer MSA 600 (700 less 100 of medical expenses), typed Form 8853 income 70, jury duty 100, prize 2,000, stock options 3,000, rental of personal property 400, section 951A inclusion 40, ABLE 50, scholarship 700, deferred compensation pension 800 and 900 more that W-2 box 1 already has, digital assets 600. Spouse: HSA 300 (500 less 200), Alaska dividend 30, hobby 90, medal 500, prison wages 250. Pennsylvania: line 1a 90,000 + jury fees 100 + stock options 3,000 + deferred compensation 800 + prison wages 250 = 94,150; line 2, PA Schedule A: MSA 600 + HSA 300 + ABLE 50 = 950; line 6 rental 400; line 9 = 95,500. A canceled personal debt and the scholarship are not PA income; no class is known for the others, which are left out with a note.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 1000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8e",
+              "amount": 70,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 3,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 4,
+              "line": "8i",
+              "amount": 2000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 5,
+              "line": "8k",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 6,
+              "line": "8l",
+              "amount": 400,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 7,
+              "line": "8o",
+              "amount": 40,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 8,
+              "line": "8q",
+              "amount": 50,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 9,
+              "line": "8r",
+              "amount": 700,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 10,
+              "line": "8t",
+              "amount": 800,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 11,
+              "line": "8t",
+              "amount": 900,
+              "owner": "taxpayer",
+              "reportedInW2Box1": true
+            },
+            {
+              "id": 12,
+              "line": "8v",
+              "amount": 600,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 13,
+              "line": "8g",
+              "amount": 30,
+              "owner": "spouse"
+            },
+            {
+              "id": 14,
+              "line": "8j",
+              "amount": 90,
+              "owner": "spouse"
+            },
+            {
+              "id": 15,
+              "line": "8m",
+              "amount": 500,
+              "owner": "spouse"
+            },
+            {
+              "id": 16,
+              "line": "8u",
+              "amount": 250,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "msaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "accountType": "archer",
+              "distributions": 700,
+              "qualifiedMedicalExpenses": 100
+            }
+          ],
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "distributionCode": "1",
+              "distributions": 500,
+              "qualifiedMedicalExpenses": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 950,
+        "stateReturnsCalc.PA.lines.6": 400,
+        "stateReturnsCalc.PA.lines.9": 95500,
+        "stateReturnsCalc.PA.lines.1a": 94150
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.schedule_1_other_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Wages 60,000; jury duty pay 200 (\"Jury fees (Line 1a)\") and HSA money of 1,500 not used for medical expenses (PA Schedule A): line 1a = 60,200; line 2 = 1,500; line 9 = 61,700.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 200,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "adjustments": {
+          "hsaDistributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "distributionCode": "1",
+              "distributions": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 1500,
+        "stateReturnsCalc.PA.lines.9": 61700,
+        "stateReturnsCalc.PA.lines.1a": 60200
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2026.schedule_1_other_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Wages 60,000; stock options 3,000 are compensation and a prize of 1,000 has no known class (2025 booklet; the 2026 one is not published): line 1a = 63,000; line 9 = 63,000.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8k",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 1000,
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.9": 63000,
+        "stateReturnsCalc.PA.lines.1a": 63000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.part_year_schedule_1_other_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Moved from Pennsylvania to Texas on July 1. ABLE earnings of 500 received while living in Pennsylvania and jury duty pay of 100 received in Texas (the filer assigns both): line 2 = 500; line 1a has no jury fee, 60,000.",
+      "covers": [
+        "PA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "PA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8q",
+              "amount": 500,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8h",
+              "amount": 100,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8q",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8h",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 500,
+        "stateReturnsCalc.PA.lines.1a": 60000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.nonresident_schedule_1_other_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Texas resident who worked in Pennsylvania (wages 60,000). Stock options 3,000 follow the wages; ABLE earnings of 500 are not income of a nonresident: line 1a = 63,000; line 2 = 0.",
+      "covers": [
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8k",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "line": "8q",
+              "amount": 500,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "incomeAssignments": []
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 0,
+        "stateReturnsCalc.PA.lines.1a": 63000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.typed_compensation_not_counted_twice",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "The filer typed 200 of jury fees as PA compensation and has the same 200 on federal Schedule 1 line 8h, with the question not answered: the typed amount is used alone, line 1a = 60,200.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 200,
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "itemKey": "pa-income-by-class",
+            "state": "PA",
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "incomeClass": "comp",
+                "amount": 200
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.1a": 60200
+      }
     }
   ]
 }
