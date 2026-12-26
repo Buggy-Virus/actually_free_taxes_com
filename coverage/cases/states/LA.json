@@ -2016,104 +2016,186 @@
     "stateReturnsCalc.LA.amountOwed": 36
    }
   },
-    {
-      "id": "LA.2025.part_year_net_operating_loss_and_excess_business_loss",
-      "jurisdiction": "LA",
-      "year": 2025,
-      "kind": "hand_calculation",
-      "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
-      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in LA; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the LA period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In LA: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
-      "covers": [
-        "LA.part_year"
-      ],
-      "input": {
-        "filingStatus": "single",
-        "residentState": "LA",
-        "residencyPeriods": [
-          {
-            "id": 1,
-            "state": "TX",
-            "from": "2025-01-01",
-            "to": "2025-06-30"
-          },
-          {
-            "id": 2,
-            "state": "LA",
-            "from": "2025-07-01",
-            "to": "2025-12-31"
-          }
-        ],
-        "w2s": [
-          {
-            "box1": 60000,
-            "states": [
-              {
-                "state": "TX",
-                "stateWages": 60000
-              }
-            ]
-          },
-          {
-            "box1": 60000,
-            "states": [
-              {
-                "state": "LA",
-                "stateWages": 60000
-              }
-            ]
-          }
-        ],
-        "otherIncome": {
-          "sources": [
-            {
-              "id": 1,
-              "type": "1099-INT",
-              "amount": 1000
-            },
-            {
-              "id": 2,
-              "type": "Schedule K-1",
-              "payer": "LLC",
-              "amount": -40000
-            }
-          ],
-          "otherIncomeItems": [
-            {
-              "id": 1,
-              "line": "8a",
-              "amount": 20000
-            },
-            {
-              "id": 2,
-              "line": "8p",
-              "amount": 15000
-            }
-          ]
-        },
-        "incomeAssignments": [
-          {
-            "id": 1,
-            "item": "source:1",
-            "periodId": 2
-          },
-          {
-            "id": 2,
-            "item": "source:2",
-            "periodId": 2
-          },
-          {
-            "id": 3,
-            "item": "netOperatingLoss",
-            "periodId": 2
-          }
-        ]
+  {
+   "id": "LA.2025.part_year_net_operating_loss_and_excess_business_loss",
+   "jurisdiction": "LA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in LA; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the LA period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In LA: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
+   "covers": [
+    "LA.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "LA",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "amount": 1000
       },
-      "expect": {
-        "stateReturnsCalc.LA.lines.NPR-F-9": -5000,
-        "stateReturnsCalc.LA.lines.NPR-9": -5000,
-        "stateReturnsCalc.LA.lines.NPR-F-10": 76000,
-        "stateReturnsCalc.LA.lines.NPR-10": 16000
+      {
+       "id": 2,
+       "type": "Schedule K-1",
+       "payer": "LLC",
+       "amount": -40000
       }
-    }
+     ],
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 20000
+      },
+      {
+       "id": 2,
+       "line": "8p",
+       "amount": 15000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "source:1",
+      "periodId": 2
+     },
+     {
+      "id": 2,
+      "item": "source:2",
+      "periodId": 2
+     },
+     {
+      "id": 3,
+      "item": "netOperatingLoss",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.NPR-F-9": -5000,
+    "stateReturnsCalc.LA.lines.NPR-9": -5000,
+    "stateReturnsCalc.LA.lines.NPR-F-10": 76000,
+    "stateReturnsCalc.LA.lines.NPR-10": 16000
+   }
+  },
+  {
+   "id": "LA.2025.part_year_prize_and_jury_duty_pay",
+   "jurisdiction": "LA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in LA, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+   "covers": [
+    "LA.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "LA",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [],
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8h",
+       "amount": 2000
+      },
+      {
+       "id": 2,
+       "line": "8i",
+       "amount": 6000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "schedule1Line:8h",
+      "periodId": 1
+     },
+     {
+      "id": 2,
+      "item": "schedule1Line:8i",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.NPR-F-9": 8000,
+    "stateReturnsCalc.LA.lines.NPR-9": 6000,
+    "stateReturnsCalc.LA.lines.NPR-F-10": 128000,
+    "stateReturnsCalc.LA.lines.NPR-10": 66000
+   }
+  }
  ]
 }

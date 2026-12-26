@@ -289,7 +289,7 @@
       "form": "Schedule NR",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled. Net operating loss (federal Schedule 1 line 8a): the MI-1040 book puts the entire federal deduction in the non-Michigan column of Schedule NR, and Michigan has its own Form MI-461 for line 8p; Schedule NR is not built, so nothing changed for them on 2026-12-26.",
+      "gap": "No move dates; part-year residents cannot be modeled. Net operating loss (federal Schedule 1 line 8a): the MI-1040 book puts the entire federal deduction in the non-Michigan column of Schedule NR, and Michigan has its own Form MI-461 for line 8p; Schedule NR is not built, so nothing changed for them on 2026-12-26. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) has no split of its own here, because the part-year and nonresident method is not built; nothing changed for it on 2026-12-26.",
       "verified": null
     },
     {

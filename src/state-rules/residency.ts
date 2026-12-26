@@ -46,7 +46,7 @@ export interface AllocationPart {
   /** State the part is sourced to (the period's state unless the item or the user says otherwise). */
   sourceState: string;
   amount: number;
-  how: 'assigned' | 'w2_state_line' | 'days' | 'follows_business_losses';
+  how: 'assigned' | 'w2_state_line' | 'days' | 'follows_business_losses' | 'follows_wages';
 }
 
 /** An income item of the federal return and how it was split. */
@@ -91,7 +91,7 @@ export interface PartYearInfo {
    * '5b' pensions, '6b' Social Security, '7' capital gain; Schedule 1 Part I as 's1-1' refunds, 's1-2a' alimony,
    * 's1-3' business, 's1-4' other gains, 's1-5' rents / K-1, 's1-6' farm, 's1-7' unemployment, 's1-8b' gambling,
    * 's1-8a' net operating loss deduction and 's1-8p' excess business loss adjustment (a loss is negative, the adjustment
-   * positive), 's1-8z' other (8d and 8z); 'adj' Schedule 1 Part II adjustments; totals '9' (total income) and '11' (AGI).
+   * positive), 's1-8z' other (8d, 8z and OTHER_SCHEDULE_ONE_LINES); 'adj' Schedule 1 Part II adjustments; totals '9' (total income) and '11' (AGI).
    */
   lines: Record<string, PartYearLine>;
   items: AllocatedItem[];
@@ -101,9 +101,49 @@ export interface PartYearInfo {
    * it off the return of a module whose part-year return never uses the split (`StatePartYear.usesDaySplit: false`).
    */
   daySplitNote?: string;
+  /** The note naming other Schedule 1 income whose source state the inputs do not say (it is also in `notes`). */
+  unknownSourceNote?: string;
   /** The note that the federal net operating loss deduction is not in the state's part (it is also in `notes`). */
   netOperatingLossNote?: string;
 }
+
+/** Schedule 1 lines 8d and 8z: the foreign earned income exclusion and other income. */
+const line8dAnd8z = (f: FederalResult): number => num(f.schedule1Lines?.['8d']) + num(f.schedule1Lines?.['8z']);
+
+/**
+ * The Schedule 1 lines 8c, 8e to 8o and 8q to 8v, one income item each, with the figured amount (line 8c after Form 982,
+ * 8e after Form 8853, 8f after Form 8889). They count on the allocation line 's1-8z', which every state's part-year form
+ * reads as other income. Default split:
+ * - 'residence': the period it was received in, so by days until the filer assigns it.
+ * - 'wages': like the wages. Line 8s takes Medicaid waiver payments back out of wages, and line 8k is pay for work.
+ * `sourceMayDiffer` marks income that can belong to another state than the one lived in, which the inputs do not say.
+ */
+export const OTHER_SCHEDULE_ONE_LINES: { line: string; label: string; defaultSplit: 'residence' | 'wages'; sourceMayDiffer?: boolean }[] = [
+  { line: '8c', label: 'Canceled debt', defaultSplit: 'residence' },
+  { line: '8e', label: 'Archer MSA and long-term care payments (Form 8853)', defaultSplit: 'residence' },
+  { line: '8f', label: 'Health savings account distributions (Form 8889)', defaultSplit: 'residence' },
+  { line: '8g', label: 'Alaska Permanent Fund dividends', defaultSplit: 'residence' },
+  { line: '8h', label: 'Jury duty pay', defaultSplit: 'residence' },
+  { line: '8i', label: 'Prizes and awards', defaultSplit: 'residence', sourceMayDiffer: true },
+  { line: '8j', label: 'Income from an activity not engaged in for profit', defaultSplit: 'residence', sourceMayDiffer: true },
+  { line: '8k', label: 'Stock options', defaultSplit: 'wages', sourceMayDiffer: true },
+  { line: '8l', label: 'Rental of personal property', defaultSplit: 'residence', sourceMayDiffer: true },
+  { line: '8m', label: 'Olympic and Paralympic medals and prize money', defaultSplit: 'residence' },
+  { line: '8n', label: 'Section 951(a) inclusion', defaultSplit: 'residence' },
+  { line: '8o', label: 'Section 951A(a) inclusion', defaultSplit: 'residence' },
+  { line: '8q', label: 'Taxable ABLE account distributions', defaultSplit: 'residence' },
+  { line: '8r', label: 'Scholarship and fellowship grants not on a W-2', defaultSplit: 'residence' },
+  { line: '8s', label: 'Nontaxable Medicaid waiver payments', defaultSplit: 'wages' },
+  { line: '8t', label: 'Pension from a nonqualified deferred compensation or nongovernmental 457 plan', defaultSplit: 'residence' },
+  { line: '8u', label: 'Wages earned while incarcerated', defaultSplit: 'residence', sourceMayDiffer: true },
+  { line: '8v', label: 'Digital assets received as ordinary income', defaultSplit: 'residence' },
+];
+/** The `line` of the items of OTHER_SCHEDULE_ONE_LINES. They carry their whole amount, so they are not scaled with line 8z. */
+const OTHER_SCHEDULE_ONE_LINE_KEY = 's1-8 other';
+const otherScheduleOneItemRef = (line: string): string => `schedule1Line:${line}`;
+const otherScheduleOneLineOf = (ref: string) => OTHER_SCHEDULE_ONE_LINES.find(l => otherScheduleOneItemRef(l.line) === ref);
+/** Whether an income item can belong to a state the filer did not live in without any input saying so. */
+export const incomeItemSourceMayDiffer = (ref: string): boolean => ref === NET_OPERATING_LOSS_ITEM || !!otherScheduleOneLineOf(ref)?.sourceMayDiffer;
 
 /** The allocation lines, in Form 1040 order, with the federal amount each one reads. */
 export const ALLOCATION_LINES: { key: string; label: string; federal: (f: FederalResult) => number }[] = [
@@ -124,7 +164,7 @@ export const ALLOCATION_LINES: { key: string; label: string; federal: (f: Federa
   { key: 's1-8a', label: 'Net operating loss deduction', federal: f => num(f.schedule1Lines?.['8a']) },
   { key: 's1-8b', label: 'Gambling winnings', federal: f => num(f.schedule1Lines?.['8b']) },
   { key: 's1-8p', label: 'Excess business loss adjustment', federal: f => num(f.schedule1Lines?.['8p']) },
-  { key: 's1-8z', label: 'Other income', federal: f => num(f.schedule1Lines?.['8d']) + num(f.schedule1Lines?.['8z']) },
+  { key: 's1-8z', label: 'Other income', federal: f => OTHER_SCHEDULE_ONE_LINES.reduce((t, l) => t + num(f.schedule1Lines?.[l.line]), line8dAnd8z(f)) },
 ];
 
 /** The item of the net operating loss deduction, which the filer assigns to the state where the loss arose. */
@@ -294,6 +334,10 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
   if (netOperatingLoss) items.push({ ref: NET_OPERATING_LOSS_ITEM, label: 'Net operating loss from earlier years (choose where you lived, or the source state, when the loss arose)', line: 's1-8a', amount: netOperatingLoss });
   const excessBusinessLoss = num(federal.schedule1Lines?.['8p']);
   if (excessBusinessLoss) items.push({ ref: EXCESS_BUSINESS_LOSS_ITEM, label: 'Excess business loss adjustment', line: 's1-8p', amount: excessBusinessLoss });
+  OTHER_SCHEDULE_ONE_LINES.forEach(({ line, label }) => {
+    const amount = num(federal.schedule1Lines?.[line]);
+    if (amount) items.push({ ref: otherScheduleOneItemRef(line), label: `${label} (Schedule 1 line ${line})`, line: OTHER_SCHEDULE_ONE_LINE_KEY, amount });
+  });
   const adj = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
   if (adj) items.push({ ref: 'adjustments', label: 'Adjustments to income (Schedule 1 Part II)', line: 'adj', amount: adj });
   return items;
@@ -311,7 +355,8 @@ function byDays(amount: number, periods: ResolvedPeriod[], sourceState: string |
  * a W-2's state-line wages (box 16) go to the periods in that state (or, if the filer never lived there, are sourced to
  * it and spread by days); the rest of box 1 and every other item is spread over the periods by days. An item's own state
  * (rental property) is its source state. The net operating loss deduction has no default part, because this year's facts do
- * not say where the loss arose; the excess business loss adjustment is divided like the business losses it limits.
+ * not say where the loss arose; the excess business loss adjustment is divided like the business losses it limits; stock
+ * option income and the Medicaid waiver exclusion are divided like the wages.
  */
 export function allocateIncome(input: TaxAppState, federal: FederalResult, plan: ResidencyPlan): AllocatedItem[] {
   const periods = plan.periods;
@@ -352,7 +397,12 @@ export function allocateIncome(input: TaxAppState, federal: FederalResult, plan:
     }
     return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts };
   });
+  const wageParts = allocated.filter(x => x.line === '1z').flatMap(x => x.parts);
+  const wagesSplit = wageParts.reduce((t, p) => t + p.amount, 0);
   return allocated.map(it => {
+    if (otherScheduleOneLineOf(it.ref)?.defaultSplit === 'wages' && wagesSplit > 0 && !rows.some(a => a.item === it.ref)) {
+      return { ...it, parts: wageParts.map(p => ({ ...p, amount: it.amount * p.amount / wagesSplit, how: 'follows_wages' as const })) };
+    }
     if (it.ref !== EXCESS_BUSINESS_LOSS_ITEM || rows.some(a => a.item === it.ref)) return it;
     const lossParts = allocated.filter(x => BUSINESS_LOSS_LINES.includes(x.line) && x.amount < 0).flatMap(x => x.parts);
     const losses = lossParts.reduce((t, p) => t + p.amount, 0);
@@ -397,7 +447,18 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
     const k = fed / total;
     return { federal: r2(fed), resident: r2(res * k), sourced: r2(src * k), state: r2((res + src) * k), basis: 'items' };
   };
-  ALLOCATION_LINES.forEach(l => { lines[l.key] = lineSplit(l.key, l.federal(federal)); });
+  ALLOCATION_LINES.forEach(l => { lines[l.key] = lineSplit(l.key, l.key === 's1-8z' ? line8dAnd8z(federal) : l.federal(federal)); });
+  const otherItems = items.filter(i => i.line === OTHER_SCHEDULE_ONE_LINE_KEY);
+  if (otherItems.length) {
+    const partSum = (counts: (p: AllocationPart) => boolean) => otherItems.reduce((t, i) => t + i.parts.filter(counts).reduce((u, p) => u + p.amount, 0), 0);
+    const resident = partSum(p => p.periodState === code);
+    const sourced = partSum(p => p.periodState !== code && p.sourceState === code);
+    const line = lines['s1-8z'];
+    lines['s1-8z'] = {
+      federal: r2(line.federal + otherItems.reduce((t, i) => t + i.amount, 0)), resident: r2(line.resident + resident),
+      sourced: r2(line.sourced + sourced), state: r2(line.state + resident + sourced), basis: 'items',
+    };
+  }
   const adjFed = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
   lines['adj'] = lineSplit('adj', adjFed);
   const sum = (f: keyof PartYearLine) => r2(ALLOCATION_LINES.reduce((s, l) => s + (lines[l.key][f] as number), 0));
@@ -415,7 +476,10 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
     : `Your federal net operating loss deduction of $${Math.round(Math.abs(lossItem.amount)).toLocaleString('en-US')} is not in this state's part of your income. ${lossRule
       || 'It counts here only if the loss arose while you lived in this state or from sources in it: say so in the income list under "Moved During the Year?".'}`;
   if (netOperatingLossNote) notes.push(netOperatingLossNote);
-  return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}), ...(netOperatingLossNote ? { netOperatingLossNote } : {}) };
+  const unknownSource = otherItems.filter(i => incomeItemSourceMayDiffer(i.ref) && i.parts.some(p => p.how !== 'assigned'));
+  const unknownSourceNote = unknownSource.length ? `${unknownSource.map(i => i.label).join(', ')}: this is divided ${unknownSource.every(i => i.parts.every(p => p.how === 'follows_wages')) ? 'like your wages' : 'by where you lived'}, because the return does not say where it was earned. If it was earned in another state, name that state in the income list under "Moved During the Year?".` : undefined;
+  if (unknownSourceNote) notes.push(unknownSourceNote);
+  return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}), ...(netOperatingLossNote ? { netOperatingLossNote } : {}), ...(unknownSourceNote ? { unknownSourceNote } : {}) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -458,7 +522,7 @@ export interface NonresidentInfo extends PartYearInfo {
  */
 export function nonresidentInfo(code: string, plan: ResidencyPlan, items: AllocatedItem[], federal: FederalResult, year: number, reciprocalWages: boolean): NonresidentInfo {
   const kept = reciprocalWages
-    ? items.map(i => (i.line === '1z' ? { ...i, parts: i.parts.map(p => (p.sourceState === code ? { ...p, sourceState: p.periodState } : p)) } : i))
+    ? items.map(i => (i.line === '1z' || i.parts.some(p => p.how === 'follows_wages') ? { ...i, parts: i.parts.map(p => (p.sourceState === code ? { ...p, sourceState: p.periodState } : p)) } : i))
     : items;
   const info = partYearInfo(code, plan, kept, federal, year);
   const homeStates = plan.periods.map(p => p.state).filter((s, i, a) => a.indexOf(s) === i);
@@ -482,7 +546,9 @@ export function incomeSourcedWhileResident(items: AllocatedItem[], federal: Fede
     on.forEach(i => i.parts.forEach(p => { if (p.periodState === home && p.sourceState === other) amt += p.amount; }));
     return r2(amt * fed / total);
   };
-  ALLOCATION_LINES.forEach(l => { out[l.key] = split(l.key, l.federal(federal)); });
+  ALLOCATION_LINES.forEach(l => { out[l.key] = split(l.key, l.key === 's1-8z' ? line8dAnd8z(federal) : l.federal(federal)); });
+  const otherIncome = items.filter(i => i.line === OTHER_SCHEDULE_ONE_LINE_KEY).flatMap(i => i.parts).filter(p => p.periodState === home && p.sourceState === other);
+  out['s1-8z'] = r2(out['s1-8z'] + otherIncome.reduce((t, p) => t + p.amount, 0));
   out['adj'] = split('adj', r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result)));
   out['9'] = r2(ALLOCATION_LINES.reduce((s, l) => s + out[l.key], 0));
   out['11'] = r2(out['9'] - out['adj']);

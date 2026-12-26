@@ -2036,6 +2036,85 @@
         "stateReturnsCalc.NE.lines.12": 10000,
         "stateReturnsCalc.NE.lines.14": 91150
       }
+    },
+    {
+      "id": "NE.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in NE, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "NE.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NE",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.III-1": 66000
+      }
     }
   ]
 }

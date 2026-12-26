@@ -294,7 +294,7 @@
       "form": "Form 740-NP",
       "authority": "https://revenue.ky.gov/Forms/740-NP%20Packet%20Instructions%20FINAL.pdf",
       "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled. Net operating loss (federal Schedule 1 line 8a) and excess business loss adjustment (8p): the 740-NP packet has its own lines (Schedule M and Form 461-K); the part-year and nonresident method is not built, so nothing changed for them on 2026-12-26.",
+      "gap": "No move dates; part-year residents cannot be modeled. Net operating loss (federal Schedule 1 line 8a) and excess business loss adjustment (8p): the 740-NP packet has its own lines (Schedule M and Form 461-K); the part-year and nonresident method is not built, so nothing changed for them on 2026-12-26. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) has no split of its own here, because the part-year and nonresident method is not built; nothing changed for it on 2026-12-26.",
       "verified": null
     },
     {

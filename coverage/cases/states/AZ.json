@@ -2145,6 +2145,88 @@
         "stateReturnsCalc.AZ.lines.23": 16000,
         "stateReturnsCalc.AZ.lines.23-fed": 76000
       }
+    },
+    {
+      "id": "AZ.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in AZ, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.22": 6000,
+        "stateReturnsCalc.AZ.lines.22-fed": 8000,
+        "stateReturnsCalc.AZ.lines.23": 66000,
+        "stateReturnsCalc.AZ.lines.23-fed": 128000
+      }
     }
   ]
 }

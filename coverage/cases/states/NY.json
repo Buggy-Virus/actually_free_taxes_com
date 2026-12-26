@@ -3295,6 +3295,408 @@
         "stateReturnsCalc.NY.lines.NYS-16": -12000,
         "stateReturnsCalc.NY.lines.NYS-19": 0
       }
+    },
+    {
+      "id": "NY.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in NY, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 8000,
+        "stateReturnsCalc.NY.lines.NYS-16": 6000,
+        "stateReturnsCalc.NY.lines.17": 128000,
+        "stateReturnsCalc.NY.lines.NYS-17": 66000
+      }
+    },
+    {
+      "id": "NY.2025.part_year_unassigned_prize_divided_by_days",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Moved to New York on 2025-07-01 (184 of 365 days). A prize of 7,300 (Schedule 1 line 8i) with no assignment is taken as received evenly over the year: 7,300 x 184 / 365 = 3,680. Wages 30,000 + 90,000.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 7300
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 7300,
+        "stateReturnsCalc.NY.lines.NYS-16": 3680,
+        "stateReturnsCalc.NY.lines.NYS-17": 93680
+      }
+    },
+    {
+      "id": "NY.2025.part_year_stock_options_follow_wages",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Stock option income of 8,000 (Schedule 1 line 8k) is pay for work, divided like the wages: 90,000 / 120,000 x 8,000 = 6,000.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8k",
+              "amount": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 8000,
+        "stateReturnsCalc.NY.lines.NYS-16": 6000,
+        "stateReturnsCalc.NY.lines.NYS-17": 96000
+      }
+    },
+    {
+      "id": "NY.2025.part_year_canceled_debt_after_form_982",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Canceled debt of 5,000 with Form 982 excluding 3,000 (Publication 4681 insolvency example 2: assets 10,000 less debts and exemptions); the typed line 8c amount of 4,000 is replaced by the figured 2,000, which is assigned to the New York period and counted once.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8c",
+              "amount": 4000
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ],
+          "form982Facts": {
+            "insolvencyWorksheetLines": {
+              "1": 10000,
+              "18": 7000
+            }
+          }
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8c",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 2000,
+        "stateReturnsCalc.NY.lines.NYS-16": 2000,
+        "stateReturnsCalc.NY.lines.NYS-17": 92000
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_prize_from_new_york",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Texas resident with 60,000 of New York wages and a prize of 6,000 (Schedule 1 line 8i) for which New York is named as the source: New York column 60,000 + 6,000 = 66,000.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8i",
+            "state": "NY"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 6000,
+        "stateReturnsCalc.NY.lines.NYS-16": 6000,
+        "stateReturnsCalc.NY.lines.NYS-17": 66000
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_prize_without_source_state",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "The same with no source state named: the prize stays with the state of residence, 60,000, and the return has a note.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 6000,
+        "stateReturnsCalc.NY.lines.NYS-16": 0,
+        "stateReturnsCalc.NY.lines.NYS-17": 60000
+      }
     }
   ]
 }
