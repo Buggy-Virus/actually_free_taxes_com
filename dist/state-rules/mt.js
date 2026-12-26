@@ -252,7 +252,17 @@ function computeMt(ctx, rules) {
     });
     const mtWages = ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + Math.max(0, d.stateIncome), 0);
     const mtBusiness = (fed.scheduleC || []).reduce((s, c) => s + num(c.netProfit), 0);
-    const wmreRetiree = Math.min(militaryRetire * 0.5, Math.max(0, mtWages + mtBusiness + pos(tx.wmreOtherMontanaIncome)));
+    // Form WMRE line 5 ("Montana source farming income. If zero or less, enter 0"): farm profit received while a Montana
+    // resident and not assigned to another state. Gains on Form 4797 are on no line of the form (line 3 is Schedule 1 line 3).
+    const farmProfitInMontana = ctx.allocation
+        ? ctx.allocation.items.filter(i => i.line === 's1-6').reduce((s, i) => s + i.parts.filter(p => p.periodState === 'MT' && p.sourceState === 'MT').reduce((t, p) => t + p.amount, 0), 0)
+        : num(fed.schedule1Lines?.['6']);
+    const typedWmreIncome = pos(tx.wmreOtherMontanaIncome);
+    const addsFarmProfit = tx.wmreTypedIncomeIncludesFarm === 'no' || (tx.wmreTypedIncomeIncludesFarm !== 'yes' && !typedWmreIncome);
+    const wmreFarmIncome = addsFarmProfit ? pos(farmProfitInMontana) : 0;
+    if (militaryRetire && !addsFarmProfit && tx.wmreTypedIncomeIncludesFarm !== 'yes' && farmProfitInMontana > 0)
+        notes.push(`Form WMRE: farm profit on Schedule F (${dollars(farmProfitInMontana).toLocaleString('en-US')}) is not added, because you typed ${typedWmreIncome.toLocaleString('en-US')} of other Montana income, which may already include it. Answer the question beside that amount: "No" adds it.`);
+    const wmreRetiree = Math.min(militaryRetire * 0.5, Math.max(0, mtWages + mtBusiness + typedWmreIncome + wmreFarmIncome));
     put(SI.wmre, dollars(wmreRetiree + survivor * 0.5));
     put(SI.msa, P2['4']);
     put(SI.fthb, modSum('fthb_earnings'));
@@ -785,7 +795,8 @@ const PANELS = [
             { key: 'applyToNextYear', label: 'Line 24: overpayment to apply to next year\'s estimated tax', kind: 'money' },
             { key: 'deposit529', label: 'Line 25: overpayment to deposit into a 529 or 529A account', kind: 'money' },
             { key: 'localIncomeTaxPaid', label: 'Local income tax in Schedule A line 5a not on a W-2 (itemizers)', kind: 'money' },
-            { key: 'wmreOtherMontanaIncome', label: 'Form WMRE: Montana farm income and business income not on Schedule C', kind: 'money' },
+            { key: 'wmreOtherMontanaIncome', label: 'Form WMRE line 4: Montana partnership and S corporation income (farm profit is read from Schedule F)', kind: 'money' },
+            { key: 'wmreTypedIncomeIncludesFarm', label: 'Form WMRE: does the amount above already include your farm profit (Schedule F)?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it from my federal return'], ['yes', 'Yes: do not add it']] },
             { key: 'volunteerResponders', label: '2026: number of qualified volunteer firefighters / emergency care providers on the return', kind: 'number' },
             { key: 'tribalOrAgOrg', label: 'Enrolled tribal member on your reservation, or member of a 501(d) agricultural organization', kind: 'check' },
         ],
