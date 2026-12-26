@@ -48,7 +48,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/nm.ts",
       "engineAnchor": "ADJ['28'] = ['7', '8',",
-      "gap": "Figured: PIT-ADJ line 1 (1099-INT box 8, 1099-DIV box 12), 7 (New Mexico bond interest, entered), 9 (1099-INT box 3), 10, 15, 16, 17, 18, 19, 21 (Schedule 1 line 1), 24, 25, 27, and the 2024 PIT-1 line 16 medical care expense deduction (percentage of entered eligible expenses by AGI). Typed amounts with no logic: additions 2-5 (federal NOL, 529 refunds, land conservation, PTE withholding) and deductions 8 (NM NOL), 11 (tribal income), 12 (centenarians, including the half-of-community-income rule), 14 (medical savings account), 20, 23, 26.",
+      "gap": "Figured: PIT-ADJ line 1 (1099-INT box 8, 1099-DIV box 12), 7 (New Mexico bond interest, entered), 9 (1099-INT box 3), 10, 15, 16, 17, 18, 19, 21 (Schedule 1 line 1), 24, 25, 27, and the 2024 PIT-1 line 16 medical care expense deduction (percentage of entered eligible expenses by AGI). Typed amounts with no logic: additions 3-5 (529 refunds, land conservation, PTE withholding) and deductions 8 (NM NOL), 11 (tribal income), 12 (centenarians, including the half-of-community-income rule), 14 (medical savings account), 20, 23, 26. The federal net operating loss deduction (Schedule 1 line 8a) is added back on PIT-ADJ line 2 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",

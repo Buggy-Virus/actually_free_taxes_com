@@ -3183,6 +3183,99 @@
         "stateReturnsCalc.GA.lines.S3-5C": 60000,
         "stateReturnsCalc.GA.lines.S3-8C": 60000
       }
+    },
+    {
+      "id": "GA.2024.resident_federal_net_operating_loss_added_back",
+      "jurisdiction": "GA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. IT-511 2024, Schedule 1 line 4: \"Net operating loss carryover deducted on Federal return.\" Line 8 = 90,000, line 9 = 10,000, line 10 = 100,000; line 15a = 100,000 - 12,000 standard deduction = 88,000.",
+      "covers": [
+        "GA.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-4": 10000,
+        "stateReturnsCalc.GA.lines.10": 100000,
+        "stateReturnsCalc.GA.lines.15a": 88000
+      }
+    },
+    {
+      "id": "GA.2025.resident_typed_loss_add_back_wins",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Schedule 1 line 4, \"Net operating loss carryover deducted on Federal return.\" Wages 100,000, federal net operating loss deduction 10,000, and 10,000 typed on line 4: counted once, line 10 = 90,000 + 10,000 = 100,000.",
+      "covers": [
+        "GA.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "GA",
+            "section": "adjustments",
+            "itemKey": "ga-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "4",
+                "amount": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-4": 10000,
+        "stateReturnsCalc.GA.lines.10": 100000
+      }
     }
   ]
 }

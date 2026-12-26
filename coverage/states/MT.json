@@ -206,7 +206,7 @@
       "form": "Form 2; Schedule K-1 (MT)",
       "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "gap": "Business income comes through federal taxable income. The pass-through entity tax credit (11c), Schedule K-1 withholding (11d), loan-out withholding (11e) and the business subtractions (recycled material, federal-credit expenses, cannabis 280E, coded sales) are typed amounts; the PTE state tax addition is typed. Sourcing for nonresidents is WP-M2.",
+      "gap": "Business income comes through federal taxable income. The pass-through entity tax credit (11c), Schedule K-1 withholding (11d), loan-out withholding (11e) and the business subtractions (recycled material, federal-credit expenses, cannabis 280E, coded sales) are typed amounts; the PTE state tax addition is typed. Sourcing for nonresidents is WP-M2. The federal net operating loss deduction stays in, which is right: Montana repealed its own adjustment from 2024 (2024 Form 2 instructions, read 2026-12-26); the transition adjustment (Schedule I codes AN and SL) is typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",

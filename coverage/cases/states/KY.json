@@ -2452,6 +2452,99 @@
         "stateReturnsCalc.KY.lines.41": 381,
         "stateReturnsCalc.KY.refund": 481
       }
+    },
+    {
+      "id": "KY.2025.resident_federal_net_operating_loss_added_back",
+      "jurisdiction": "KY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20M%20(2025).pdf",
+      "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. Schedule M line 4: \"Enter federal net operating loss reported on Schedule 1, line 8 of 2025 federal Form 1040 or 1040-SR.\" Form 740 line 5 = 90,000, line 6 = 10,000, line 7 = 100,000; line 11 = 100,000 - 3,270 = 96,730.",
+      "covers": [
+        "KY.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.M-4": 10000,
+        "stateReturnsCalc.KY.lines.7": 100000,
+        "stateReturnsCalc.KY.lines.11": 96730
+      }
+    },
+    {
+      "id": "KY.2024.resident_typed_loss_add_back_wins",
+      "jurisdiction": "KY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20M%20(2024).pdf",
+      "sourceNote": "Schedule M line 4. Wages 100,000, federal net operating loss deduction 10,000, and 8,000 typed on line 4: the typed amount is used, so line 7 = 90,000 + 8,000 = 98,000.",
+      "covers": [
+        "KY.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "adjustments",
+            "itemKey": "ky-schedule-m",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "4",
+                "amount": 8000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.M-4": 8000,
+        "stateReturnsCalc.KY.lines.7": 98000
+      }
     }
   ]
 }

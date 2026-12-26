@@ -29,7 +29,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { PartYearInfo } from './residency.js';
-import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
 const FORMS = 'https://apps.dor.ga.gov/FillableForms/webpdf/examples';
@@ -305,6 +305,8 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   S['1'] = dollars(Math.max(0, pos(fedLines['2a']) - gaExempt));
   const adds = panelRows(ctx, 'ga-additions');
   ['2', '3', '4', '5'].forEach(k => { S[k] = dollars(adds.filter(r => String(r.line || '5') === k).reduce((s, r) => s + pos(r.amount), 0)); });
+  // Line 4: "Net operating loss carryover deducted on Federal return" (IT-511 2024 and 2025).
+  S['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['4'], 'Schedule 1 line 4', 'Enter a Georgia loss (line 15b) under the Georgia inputs.'));
   S['6'] = S['1'] + S['2'] + S['3'] + S['4'] + S['5'];
 
   // ---- Schedule 1 subtractions. 1099-R facts: military retirement (page 3, under 62).

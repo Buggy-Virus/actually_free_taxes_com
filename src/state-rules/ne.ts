@@ -27,7 +27,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure } from './common.js';
 import { formRatio } from './residency.js';
 
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
@@ -255,6 +255,8 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
   I['nfc'] = credSum('nfc'); // Form NFC credit is also an addition (line 4)
   const increases = ['collegeRecapture', 'enableRecapture', 'federalNol', 'scorpLoss', 'ptet', 'relocationRecapture', 'bullionLoss', 'foodDonation', 'bonusDepreciationAddback', 'researchAddback', 'otherIncrease'];
   increases.forEach(k => { I[k] = typedSum(k); });
+  // Line 7: "Enter the amount of the federal net operating loss carryforward deduction claimed on your federal return."
+  I['federalNol'] = dollars(federalNetOperatingLossAddBack(ctx, notes, I['federalNol'], 'Schedule I line 7', 'Enter a Nebraska loss carryforward (line 27) under the Nebraska inputs.'));
   I['increase'] = I['3'] + I['nfc'] + increases.reduce((s, k) => s + I[k], 0);
   lines['12'] = I['increase'];
 

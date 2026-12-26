@@ -2326,104 +2326,143 @@
    },
    "jurisdiction": "NM"
   },
-    {
-      "id": "NM.2025.part_year_net_operating_loss_and_excess_business_loss",
-      "jurisdiction": "NM",
-      "year": 2025,
-      "kind": "hand_calculation",
-      "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
-      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NM; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NM period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The NM part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. PIT-B line 7: \"Do not enter a net operating loss carryforward.\"",
-      "covers": [
-        "NM.part_year"
-      ],
-      "input": {
-        "filingStatus": "single",
-        "residentState": "NM",
-        "residencyPeriods": [
-          {
-            "id": 1,
-            "state": "TX",
-            "from": "2025-01-01",
-            "to": "2025-06-30"
-          },
-          {
-            "id": 2,
-            "state": "NM",
-            "from": "2025-07-01",
-            "to": "2025-12-31"
-          }
-        ],
-        "w2s": [
-          {
-            "box1": 60000,
-            "states": [
-              {
-                "state": "TX",
-                "stateWages": 60000
-              }
-            ]
-          },
-          {
-            "box1": 60000,
-            "states": [
-              {
-                "state": "NM",
-                "stateWages": 60000
-              }
-            ]
-          }
-        ],
-        "otherIncome": {
-          "sources": [
-            {
-              "id": 1,
-              "type": "1099-INT",
-              "amount": 1000
-            },
-            {
-              "id": 2,
-              "type": "Schedule K-1",
-              "payer": "LLC",
-              "amount": -40000
-            }
-          ],
-          "otherIncomeItems": [
-            {
-              "id": 1,
-              "line": "8a",
-              "amount": 20000
-            },
-            {
-              "id": 2,
-              "line": "8p",
-              "amount": 15000
-            }
-          ]
-        },
-        "incomeAssignments": [
-          {
-            "id": 1,
-            "item": "source:1",
-            "periodId": 2
-          },
-          {
-            "id": 2,
-            "item": "source:2",
-            "periodId": 2
-          },
-          {
-            "id": 3,
-            "item": "netOperatingLoss",
-            "periodId": 2
-          }
-        ]
+  {
+   "id": "NM.2025.part_year_net_operating_loss_and_excess_business_loss",
+   "jurisdiction": "NM",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NM; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NM period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The NM part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. PIT-B line 7: \"Do not enter a net operating loss carryforward.\"",
+   "covers": [
+    "NM.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "NM",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "NM",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "amount": 1000
       },
-      "expect": {
-        "stateReturnsCalc.NM.lines.B-7-1": 15000,
-        "stateReturnsCalc.NM.lines.B-7-2": 15000,
-        "stateReturnsCalc.NM.lines.B-9-1": 96000,
-        "stateReturnsCalc.NM.lines.B-9-2": 36000
+      {
+       "id": 2,
+       "type": "Schedule K-1",
+       "payer": "LLC",
+       "amount": -40000
       }
+     ],
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 20000
+      },
+      {
+       "id": 2,
+       "line": "8p",
+       "amount": 15000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "source:1",
+      "periodId": 2
+     },
+     {
+      "id": 2,
+      "item": "source:2",
+      "periodId": 2
+     },
+     {
+      "id": 3,
+      "item": "netOperatingLoss",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.B-7-1": 15000,
+    "stateReturnsCalc.NM.lines.B-7-2": 15000,
+    "stateReturnsCalc.NM.lines.B-9-1": 96000,
+    "stateReturnsCalc.NM.lines.B-9-2": 36000
+   }
+  },
+  {
+   "id": "NM.2025.resident_federal_net_operating_loss_added_back",
+   "jurisdiction": "NM",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. PIT-ADJ line 2: \"From federal Schedule 1, line 8 (Other income), enter the amount of any federal net operating loss carryforward or carryback.\" PIT-1 line 9 = 90,000, line 11 = 10,000, line 12 = 15,750: line 17 = 84,250.",
+   "covers": [
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 100000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 10000
+      }
+     ]
     }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-2": 10000,
+    "stateReturnsCalc.NM.lines.11": 10000,
+    "stateReturnsCalc.NM.lines.17": 84250
+   }
+  }
  ]
 }

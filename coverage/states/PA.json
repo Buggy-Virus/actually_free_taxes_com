@@ -220,7 +220,7 @@
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
       "engineAnchor": "Schedule C businesses (federal net profit or loss, per owner).",
-      "gap": "Line 4 is each person's federal Schedule C net profit or loss with the PA depreciation (no bonus depreciation) replacing the federal line 13 amount when entered, unlinked 1099-NEC / 1099-K / Schedule F after the pooled expenses, federal K-1 amounts, and typed PA RK-1 business amounts; a loss stays on line 4. Left: short-term rentals (under 30 days) from Schedule E to line 4, PA Schedule F adjustments, and the resident credit for PTET paid by entities (WP-M2). Not done in this session; still WP-S1.",
+      "gap": "Line 4 is each person's federal Schedule C net profit or loss with the PA depreciation (no bonus depreciation) replacing the federal line 13 amount when entered, unlinked 1099-NEC / 1099-K / Schedule F after the pooled expenses, federal K-1 amounts, and typed PA RK-1 business amounts; a loss stays on line 4. Left: short-term rentals (under 30 days) from Schedule E to line 4, PA Schedule F adjustments, and the resident credit for PTET paid by entities (WP-M2). Not done in this session; still WP-S1. No loss carryover is allowed, and the federal deduction on Schedule 1 line 8a does not reach the return, on full-year and part-year returns alike (checked 2026-12-26).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf",

@@ -38,7 +38,7 @@
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
       "testAnchor": "NJ.2025.social_security_and_unemployment_excluded",
-      "notes": "Built from the income documents, not from federal AGI. Business, K-1 and pension computations that differ from federal are in NJ.business_income.categories and NJ.retirement_income.pension_exclusion."
+      "notes": "Built from the income documents, not from federal AGI. Business, K-1 and pension computations that differ from federal are in NJ.business_income.categories and NJ.retirement_income.pension_exclusion. No loss carryover is allowed (NJ-1040NR instructions, \"No carryback or carryover of losses is allowed\"), and the federal deduction on Schedule 1 line 8a does not reach the return, on full-year and part-year returns alike (checked 2026-12-26)."
     },
     {
       "id": "NJ.additions_subtractions",

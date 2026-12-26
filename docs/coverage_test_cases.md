@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 876 | 0 | 224 | 42 | 610 | 238 | 6 |
-| States + DC | 2595 | 22 | 181 | 402 | 1990 | 278 | 16 |
+| States + DC | 2614 | 22 | 181 | 402 | 2009 | 278 | 16 |
 | Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3640 | 22 | 424 | 449 | 2745 | 525 | 22 |
+| All | 3659 | 22 | 424 | 449 | 2764 | 525 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1035 | 6 | 131 | 196 | 702 |
-| 2025 | 1925 | 8 | 238 | 208 | 1471 |
-| 2026 | 680 | 8 | 55 | 45 | 572 |
+| 2024 | 1039 | 6 | 131 | 196 | 706 |
+| 2025 | 1938 | 8 | 238 | 208 | 1484 |
+| 2026 | 682 | 8 | 55 | 45 | 574 |
 
 ## By jurisdiction
 
@@ -28,7 +28,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 876 | 0 | 224 | 42 | 610 | 238 | 6 |
-| Alabama (AL) | 40 | 0 | 0 | 12 | 28 | 1 | 0 |
+| Alabama (AL) | 43 | 0 | 0 | 12 | 31 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 49 | 0 | 6 | 3 | 40 | 8 | 0 |
 | Arkansas (AR) | 73 | 0 | 6 | 18 | 49 | 2 | 0 |
@@ -38,33 +38,33 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Delaware (DE) | 46 | 0 | 7 | 4 | 35 | 9 | 0 |
 | District of Columbia (DC) | 44 | 0 | 2 | 10 | 32 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 57 | 0 | 2 | 0 | 55 | 5 | 0 |
+| Georgia (GA) | 59 | 0 | 2 | 0 | 57 | 5 | 0 |
 | Hawaii (HI) | 65 | 0 | 5 | 8 | 52 | 3 | 0 |
-| Idaho (ID) | 35 | 0 | 0 | 0 | 35 | 6 | 0 |
+| Idaho (ID) | 36 | 0 | 0 | 0 | 36 | 6 | 0 |
 | Illinois (IL) | 84 | 19 | 0 | 0 | 65 | 5 | 0 |
-| Indiana (IN) | 81 | 0 | 20 | 8 | 53 | 4 | 0 |
-| Iowa (IA) | 49 | 0 | 5 | 1 | 43 | 7 | 1 |
+| Indiana (IN) | 82 | 0 | 20 | 8 | 54 | 4 | 0 |
+| Iowa (IA) | 51 | 0 | 5 | 1 | 45 | 7 | 1 |
 | Kansas (KS) | 51 | 0 | 2 | 18 | 31 | 11 | 0 |
-| Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 6 | 1 |
+| Kentucky (KY) | 59 | 0 | 3 | 20 | 36 | 6 | 1 |
 | Louisiana (LA) | 42 | 0 | 0 | 8 | 34 | 4 | 0 |
 | Maine (ME) | 62 | 0 | 1 | 14 | 47 | 7 | 0 |
 | Maryland (MD) | 68 | 0 | 3 | 12 | 53 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
+| Michigan (MI) | 50 | 0 | 4 | 2 | 44 | 9 | 1 |
 | Minnesota (MN) | 78 | 0 | 0 | 10 | 68 | 3 | 1 |
 | Mississippi (MS) | 67 | 0 | 3 | 0 | 64 | 7 | 0 |
 | Missouri (MO) | 34 | 0 | 4 | 0 | 30 | 2 | 0 |
-| Montana (MT) | 43 | 0 | 3 | 0 | 40 | 2 | 0 |
-| Nebraska (NE) | 39 | 0 | 0 | 0 | 39 | 10 | 0 |
+| Montana (MT) | 44 | 0 | 3 | 0 | 41 | 2 | 0 |
+| Nebraska (NE) | 40 | 0 | 0 | 0 | 40 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 64 | 0 | 3 | 10 | 51 | 10 | 0 |
-| New Mexico (NM) | 49 | 0 | 9 | 3 | 37 | 9 | 0 |
+| New Mexico (NM) | 50 | 0 | 9 | 3 | 38 | 9 | 0 |
 | New York (NY) | 76 | 0 | 2 | 18 | 56 | 10 | 1 |
-| North Carolina (NC) | 73 | 0 | 0 | 16 | 57 | 8 | 0 |
+| North Carolina (NC) | 74 | 0 | 0 | 16 | 58 | 8 | 0 |
 | North Dakota (ND) | 77 | 0 | 0 | 15 | 62 | 9 | 0 |
 | Ohio (OH) | 71 | 0 | 11 | 0 | 60 | 2 | 0 |
-| Oklahoma (OK) | 50 | 0 | 3 | 12 | 35 | 6 | 0 |
+| Oklahoma (OK) | 51 | 0 | 3 | 12 | 36 | 6 | 0 |
 | Oregon (OR) | 61 | 0 | 7 | 9 | 45 | 4 | 1 |
 | Pennsylvania (PA) | 138 | 0 | 5 | 20 | 113 | 5 | 0 |
 | Rhode Island (RI) | 50 | 1 | 2 | 13 | 34 | 7 | 0 |
@@ -77,7 +77,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Virginia (VA) | 59 | 0 | 8 | 6 | 45 | 12 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 71 | 0 | 8 | 18 | 45 | 6 | 0 |
-| Wisconsin (WI) | 86 | 0 | 5 | 21 | 60 | 11 | 0 |
+| Wisconsin (WI) | 88 | 0 | 5 | 21 | 62 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime

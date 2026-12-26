@@ -28,7 +28,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 import type { AllocationPart, PartYearInfo } from './residency.js';
@@ -356,6 +356,8 @@ function figureWi(ctx: StateContext, rules: WiYearRules, claimRetirement67: bool
   AD['1'] = dollars(Math.max(0, exemptInterest - pos(interestFacts.wiExemptInterest)));
   const typedAd = panelRows(ctx, 'wi-schedule-ad');
   AD_TYPED.forEach(([l]) => { AD[l] = dollars(typedAd.filter(r => String(r.line) === l).reduce((s, r) => s + pos(r.amount), 0)); });
+  // Line 5: "Fill in the amount of the federal net operating loss deduction from line 8a of federal Schedule 1".
+  AD['5'] = dollars(federalNetOperatingLossAddBack(ctx, notes, AD['5'], 'Schedule AD line 5', 'Enter a Wisconsin loss (Schedule SB line 23) under the Wisconsin inputs.'));
 
   // ---- Schedule WD: Wisconsin capital gain or loss (30% exclusion of net long-term gain, 60% for farm assets; loss limit
   // $3,000 / $1,500), and the Part IV adjustment against federal line 7.

@@ -43,18 +43,18 @@ const BUSINESS_LOSS_LINES = ['s1-3', 's1-4', 's1-5', 's1-6'];
  * - WI (Form 1NPR line 15): the federal amount is in column A only; the Wisconsin loss is on Schedule M.
  */
 const STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS = {
-    AL: 'Alabama allows a loss carryover only through Form NOL-85A, which this app does not figure.',
-    CA: 'California adds it back and allows its own loss from form FTB 3805V: enter that under "Other California adjustments".',
-    GA: 'Georgia adds it back (Schedule 1 line 4) and allows its own loss on line 15b: enter both under the Georgia inputs.',
+    AL: 'Alabama allows a loss carryover only through Form NOL-85A, which this app does not figure: enter the tax from it under the Alabama inputs.',
+    CA: 'California adds it back and allows its own loss from form FTB 3805V: enter that (Schedule CA line 9b2) and its column E part under "Other California adjustments".',
+    GA: 'Georgia adds it back (Schedule 1 line 4) and allows its own loss on line 15b: enter that under the Georgia inputs.',
     IA: 'Iowa leaves loss carryovers out of the part-year and nonresident credit (Form IA 126).',
-    ID: 'Idaho adds it back and allows its own loss on Form 39NR: enter both under the Idaho inputs.',
+    ID: 'Idaho adds it back and allows its own loss on Form 39NR: enter that under the Idaho inputs.',
     IN: 'Indiana allows its own loss on Schedule C (Schedule IT-40NOL): enter it under the Indiana inputs.',
     MT: 'Montana leaves it out of the Montana source income ratio.',
-    NC: 'North Carolina adds it back (Schedule S line 7) and allows its own loss (Form NC-NOL): enter both under the North Carolina inputs.',
-    NE: 'Nebraska adds it back (Schedule I line 7) and allows its own loss (line 27): enter both under the Nebraska inputs.',
+    NC: 'North Carolina adds it back (Schedule S line 7) and allows its own loss (Form NC-NOL): enter that under the North Carolina inputs.',
+    NE: 'Nebraska adds it back (Schedule I line 7) and allows its own loss (line 27): enter that under the Nebraska inputs.',
     NJ: 'New Jersey allows no carryover of losses.',
-    NM: 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8): enter both under the New Mexico inputs.',
-    OK: 'Oklahoma adds it back (Schedule 511-NR-A line 3) and allows its own loss (Schedule 511-NR-B line 9): enter both under the Oklahoma inputs.',
+    NM: 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8): enter that under the New Mexico inputs.',
+    OK: 'Oklahoma adds it back (Schedule 511-NR-A line 3) and allows its own loss (Schedule 511-NR-B line 9): enter that under the Oklahoma inputs.',
     PA: 'Pennsylvania allows no carryover of losses.',
     WI: 'Wisconsin allows its own loss on Schedule M: enter it under the Wisconsin inputs.',
 };
