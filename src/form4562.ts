@@ -8,8 +8,12 @@
  *   section 179 limits $1,220,000 / $3,050,000 (2024) and $2,500,000 / $4,000,000 (2025), the separate return half,
  *   line 11 business income limit and line 13 carryover; the special depreciation allowance: 60% for 2024; for 2025
  *   100% for property acquired after January 19, 2025 (40% by election) and 40% for property acquired before
- *   January 20, 2025, which "must also be ... placed in service before January 1, 2026"; the mid-quarter convention
+ *   January 20, 2025; the mid-quarter convention
  *   (more than 40% of the year's depreciable bases placed in service in the last 3 months).
+ * - Rev. Proc. 2026-15 section 2.02, the 2026 Instructions for Form 2106 (line 31 note) and IRC 168(k)(6)(A)(v) before
+ *   P.L. 119-21 (read 2026-12-26): property acquired after September 27, 2017 and before January 20, 2025, and placed
+ *   in service in 2026, gets 20%. The 2025 instructions' "placed in service before January 1, 2026" is only the limit
+ *   of that year's 40% rate.
  * - Rev. Proc. 2025-32 section 4.24: 2026 section 179 limit $2,560,000, reduced above $4,090,000.
  * - Pub. 225 (2026) Table 7-1 and chapter 7: farm recovery periods (new farm machinery 5 years, used 7, single purpose
  *   agricultural structures 10, drainage tile 15, farm buildings 20, breeding hogs 3), the 200% declining balance method
@@ -38,6 +42,8 @@ export const SECTION_179_LIMITS: Record<TaxYear, { maximum: number; phaseoutThre
 
 /** The first day after which acquired property gets the 100% special allowance (P.L. 119-21 section 70301). */
 export const FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2025-01-19';
+/** Property acquired on or before this day gets no special allowance in 2026 (Rev. Proc. 2026-15 section 2.03 (4)). */
+export const SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2017-09-27';
 
 /** The recovery periods of property other than buildings held 27.5 or 39 years (half-year or mid-quarter convention). */
 export type PersonalPropertyRecoveryPeriod = '3' | '5' | '7' | '10' | '15' | '20';
@@ -130,9 +136,10 @@ export function specialAllowanceRate(year: TaxYear, acquired: string, electForty
   const afterJanuary19 = acquired > FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER;
   if (year === 2024) return 0.6;
   if (year === 2025) return afterJanuary19 ? (electFortyPercent ? 0.4 : 1) : 0.4;
-  // 2026: 100% for property acquired after January 19, 2025. Property acquired earlier had to be placed in service
-  // before January 1, 2026 (2025 Instructions for Form 4562), so it gets none.
-  return afterJanuary19 ? 1 : 0;
+  // 2026: 100% for property acquired after January 19, 2025, and 20% for property acquired earlier, back to September
+  // 28, 2017 (Rev. Proc. 2026-15 section 2.02).
+  if (afterJanuary19) return 1;
+  return acquired > SPECIAL_ALLOWANCE_ACQUIRED_AFTER ? 0.2 : 0;
 }
 
 export interface DepreciationThroughSale {

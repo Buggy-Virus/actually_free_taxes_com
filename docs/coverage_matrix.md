@@ -12,10 +12,10 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 875 |
+| Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 876 |
 | States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2524 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 176 |
-| All | 1726 | 0 | 525 | 796 | 74 | 135 | 196 | 311 | 3558 |
+| All | 1726 | 0 | 525 | 796 | 74 | 135 | 196 | 311 | 3559 |
 
 ## Filing readiness by tax year
 
@@ -23,7 +23,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | --- | --- | --- | --- | --- | --- | --- |
 | 2024 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1029 |
 | 2025 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1852 |
-| 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 677 |
+| 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 678 |
 
 ## Federal forms
 
@@ -60,7 +60,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 12 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 13 |
 | Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
 | Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |

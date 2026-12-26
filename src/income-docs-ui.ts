@@ -617,7 +617,7 @@ export const DEPRECIABLE_ASSET_FIELDS: DocListField[] = [
   { key: 'description', label: 'What the asset is', kind: 'text' },
   { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', options: [['3', '3 years (breeding hogs, over-the-road tractors)'], ['5', '5 years (cars, computers, office machinery, breeding cattle, new farm machinery)'], ['7', '7 years (furniture, equipment, used farm machinery, grain bins, farm fences)'], ['10', '10 years (single purpose farm structures, fruit trees and vines)'], ['15', '15 years (land improvements, drainage tile, paved lots)'], ['20', '20 years (farm buildings such as barns)'], ['27.5', '27.5 years (residential rental building)'], ['39', '39 years (nonresidential building)']] },
   { key: 'datePlacedInService', label: 'Date placed in service', kind: 'date' },
-  { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance)', kind: 'date', title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025.' },
+  { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance)', kind: 'date', title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025 and 20% in 2026.' },
   { key: 'cost', label: 'Cost or other basis (buildings: without the land)', kind: 'money' },
   { key: 'businessUsePercent', label: 'Business use % (empty: 100)', kind: 'number' },
   { key: 'section179Elected', label: 'This year\'s assets: cost elected under section 179 (line 6)', kind: 'money' },

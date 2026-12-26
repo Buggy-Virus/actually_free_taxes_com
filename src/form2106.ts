@@ -16,7 +16,7 @@
  *   AGI of $16,000 or less before the deduction; married people need a joint return unless they lived apart all year.
  */
 import { MILEAGE_RATE } from './income-docs.js';
-import { macrsTablePercent } from './form4562.js';
+import { macrsTablePercent, specialAllowanceRate } from './form4562.js';
 import { EmployeeBusinessExpenseForm, EmployeeVehicle, PersonRole, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -53,12 +53,6 @@ const PASSENGER_AUTOMOBILE_LIMITS: Record<number, [number, number, number, numbe
 };
 /** The part of the cost of a sport utility vehicle (not under the line 36 limits) that section 179 can cover. */
 const SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT: Record<TaxYear, number> = { 2024: 30500, 2025: 31300, 2026: 32000 };
-
-/** Special depreciation allowance: 60% (2024), 40% (2025) and 20% (2026), or 100% if acquired after January 19, 2025. */
-function vehicleSpecialAllowanceRate(year: TaxYear, dateAcquired: string): number {
-  if (year >= 2025 && dateAcquired > '2025-01-19') return 1;
-  return year === 2024 ? 0.6 : year === 2025 ? 0.4 : 0.2;
-}
 
 /** Line 34, a vehicle sold in the year and placed in service October to December: the part of the year's depreciation. */
 const yearOfSaleShare = (monthSold: number) => [0.125, 0.375, 0.625, 0.875][Math.floor((monthSold - 1) / 3)];
@@ -183,7 +177,7 @@ function depreciationOfVehicle(vehicle: EmployeeVehicle, year: TaxYear, business
     section179 = r2(Math.min(cost, positive(vehicle.section179CostChosen), most) * businessShare);
     if (takesSpecialAllowance) {
       const dateAcquired = isDate(vehicle.dateAcquired) ? vehicle.dateAcquired : vehicle.datePlacedInService;
-      specialAllowance = r2(Math.max(0, cost * businessShare - section179) * vehicleSpecialAllowanceRate(year, dateAcquired));
+      specialAllowance = r2(Math.max(0, cost * businessShare - section179) * specialAllowanceRate(year, dateAcquired, false));
       if (L['37'] !== undefined) specialAllowance = Math.min(specialAllowance, r2(Math.max(0, L['37'] - section179)));
     }
   } else if (isFirstYear && (positive(vehicle.section179CostChosen) > 0 || vehicle.takesSpecialDepreciationAllowance)) {
