@@ -41,6 +41,7 @@ import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, St
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident, typedOtherIncomeOfPerson } from './common.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
+import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
 
@@ -153,6 +154,24 @@ const ADJ_LINES = ['50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '
 
 /** Lines 38-48 and 50-64 by person (the spouse's part only on a joint return). */
 interface MsFacts { joint: boolean; L: Record<string, ByWho>; notes: string[]; msWinnings: number; allWinnings: number }
+
+/**
+ * Schedule N (line 48) and the federal Schedule 1 amounts. Miss. Code 27-7-15(1): gross income is "income derived from
+ * any source whatever", "in the taxable year in which received by the taxpayer". 27-7-15(4)(r), (aa) and (ii) name what
+ * is withdrawn from medical savings, health savings and ABLE accounts for other purposes as gross income. No paragraph
+ * of 27-7-15(4) leaves out canceled debt (but for 2020 and 2021 relief laws), prizes or taxable scholarships.
+ */
+const MS_NOT_RECEIVED_INCOME = 'Mississippi taxes income "for the taxable year in which received" (Miss. Code 27-7-15(1)), and an inclusion under section 951 or 951A is not a payment you received. If Mississippi taxes it in your case, enter it on Schedule N.';
+const MS_SCHEDULE_N = { line: '48' };
+const MS_LINE_OF_OTHER_INCOME: StateLineOfOtherIncome = {
+  '8c': MS_SCHEDULE_N, '8e medical savings account': MS_SCHEDULE_N, '8e typed': MS_SCHEDULE_N, '8f': MS_SCHEDULE_N, '8g': MS_SCHEDULE_N,
+  '8h': MS_SCHEDULE_N, '8i': MS_SCHEDULE_N, '8j': MS_SCHEDULE_N, '8k': MS_SCHEDULE_N, '8l': MS_SCHEDULE_N, '8m': MS_SCHEDULE_N,
+  '8n': { leftOut: MS_NOT_RECEIVED_INCOME }, '8o': { leftOut: MS_NOT_RECEIVED_INCOME }, '8q': MS_SCHEDULE_N, '8r': MS_SCHEDULE_N,
+  '8t': { leftOut: 'Mississippi exempts retirement income, but taxes deferred compensation received before you met the plan\'s retirement age or service requirement (instructions, taxable pensions and annuities). If that is your case, enter it on Schedule N.' },
+  '8u': MS_SCHEDULE_N, '8v': MS_SCHEDULE_N,
+};
+const msOtherIncomeOnScheduleN = (ctx: StateContext): OtherIncomeOnStateLines =>
+  otherIncomeOnStateLines(ctx, 'MS', MS_LINE_OF_OTHER_INCOME, () => panelRows(ctx, 'ms-schedule-n').filter(r => String(r.kind || 'add') !== 'subtract'), () => 'Other income (Schedule N)');
 
 function gatherFacts(ctx: StateContext, rules: MsYearRules): MsFacts {
   const fed = ctx.federal;
@@ -267,6 +286,10 @@ function gatherFacts(ctx: StateContext, rules: MsYearRules): MsFacts {
   // (loss)".
   WHO.forEach(w => { L['48'][w] += joint || w === 'taxpayer' ? form4797Amounts(input, fed, joint ? { owner: w } : {}).ordinary : 0; });
   L['48'].taxpayer += num(s1['8d']);
+  // Schedule 1 lines 8c, 8e to 8o and 8q to 8v.
+  const otherIncome = msOtherIncomeOnScheduleN(ctx);
+  otherIncome.counted.forEach(a => { L['48'][a.owner] += a.amount; });
+  notes.push(...otherIncome.notes);
   panelRows(ctx, 'ms-schedule-n').forEach(r => { L['48'][ownerOf(r)] += String(r.kind || 'add') === 'subtract' ? -pos(r.amount) : pos(r.amount); });
 
   // Adjustments, lines 50-64.
@@ -617,6 +640,16 @@ function computeMsPartYear(ctx: StateContext, rules: MsYearRules): StateComputat
     L[`MS-${nr(l)}`] = dollars(L[nr(l)] * s);
     msSpouse[nr(l)] = dollars(facts.L[l].spouse * s);
   });
+  // Schedule N: each Schedule 1 amount of its own item follows that item; the rest follows lines 8b, 8d and 8z.
+  const otherIncome = msOtherIncomeOnScheduleN(ctx).counted;
+  if (otherIncome.length) {
+    const rest = allocationLinesWithoutOtherIncomeItems(ctx, 'MS', ['s1-8b', 's1-8z']);
+    const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : py.dayShare;
+    const sum = (amounts: typeof otherIncome, field: 'amount' | 'stateAmount') => amounts.reduce((t, a) => t + a[field], 0);
+    const spouses = otherIncome.filter(a => a.owner === 'spouse');
+    L['MS-49'] = dollars((L['49'] - sum(otherIncome, 'amount')) * restShare + sum(otherIncome, 'stateAmount'));
+    msSpouse['49'] = dollars((facts.L['48'].spouse - sum(spouses, 'amount')) * restShare + sum(spouses, 'stateAmount'));
+  }
   // The spouse's Mississippi wages from the spouse's own W-2s (each W-2 is its own item in the split).
   if (combined) {
     let sp = 0;
@@ -794,13 +827,14 @@ const PANELS: StatePanelDef[] = [
   {
     key: 'ms-schedule-n', section: 'adjustments', title: 'Mississippi other income (Schedule N)',
     officialTitle: 'Form 80-108 Part V, Schedule N',
-    shortExplanation: 'Gambling winnings from outside Mississippi and other income from your forms are included for you (Mississippi casino winnings are left out). Enter other Schedule N items: differences between federal and state income, net operating loss, organ donation costs (up to $10,000), withdrawals from catastrophe or first-time home buyer accounts.',
+    shortExplanation: 'Gambling winnings from outside Mississippi and the other income on federal Schedule 1 (such as canceled debt, HSA distributions, prizes, jury duty pay and digital assets) are included for you (Mississippi casino winnings are left out). Enter other Schedule N items: differences between federal and state income, net operating loss, organ donation costs (up to $10,000), withdrawals from catastrophe or first-time home buyer accounts.',
     ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add Schedule N item',
     fields: [
       { key: 'owner', label: 'Whose', kind: 'select', options: OWNER },
       { key: 'kind', label: 'Addition or deduction', kind: 'select', options: [['add', 'Income (addition)'], ['subtract', 'Deduction or loss']] },
       { key: 'description', label: 'Description', kind: 'text' },
       { key: 'amount', label: 'Amount', kind: 'money' },
+      federalOtherIncomeInTypedAmountField('this Schedule N amount'),
     ],
   },
   {

@@ -26,6 +26,7 @@ import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, St
 import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import type { PartYearInfo } from './residency.js';
+import { federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 
 const DOCS = 'https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents';
 
@@ -315,6 +316,40 @@ export function paPartYearShare(x: Classes, w2Comp: number, py: PartYearInfo): v
   x.gambling *= paLineShare(py, ['s1-8b']);
 }
 
+/**
+ * PA class of each federal Schedule 1 amount. PA-40 booklet (2024, 2025): "Jury fees (Line 1a)"; PA Schedule A takes "any
+ * amount paid out of an Archer Medical Savings Account or Health Savings Account that is includable in the gross income
+ * ... for federal income tax purposes". PIT Guide: stock options when exercised and nonqualified deferred compensation
+ * are compensation, and income for the use of tangible property is rent. PA has only its eight classes of income.
+ */
+const PA_ENTER_BY_CLASS = 'enter it under "PA income by class" in the class it belongs to.';
+const PA_NO_CLASS_KNOWN = `Pennsylvania taxes only its eight classes of income, and the federal line does not say which one this is: if it is in one of them, ${PA_ENTER_BY_CLASS}`;
+const PA_CLASS_OF_OTHER_INCOME: StateLineOfOtherIncome = {
+  '8c': { leftOut: `Pennsylvania does not tax a canceled personal debt. A canceled business or rental debt belongs in the class of that activity: ${PA_ENTER_BY_CLASS}` },
+  '8e medical savings account': { line: 'interest' },
+  '8e typed': { leftOut: `Payments from a long-term care contract are not PA income unless the contract refunds its reserves: then ${PA_ENTER_BY_CLASS}` },
+  '8f': { line: 'interest' }, '8g': { leftOut: PA_NO_CLASS_KNOWN }, '8h': { line: 'comp' }, '8i': { leftOut: PA_NO_CLASS_KNOWN },
+  '8j': { leftOut: PA_NO_CLASS_KNOWN }, '8k': { line: 'comp' }, '8l': { line: 'rents' }, '8m': { leftOut: PA_NO_CLASS_KNOWN },
+  '8n': { leftOut: PA_NO_CLASS_KNOWN }, '8o': { leftOut: PA_NO_CLASS_KNOWN }, '8q': { line: 'interest' },
+  '8r': { leftOut: `Pennsylvania does not tax a scholarship or fellowship given for need or academic achievement. If you worked for it, it is compensation: ${PA_ENTER_BY_CLASS}` },
+  '8t': { line: 'comp' }, '8u': { line: 'comp' }, '8v': { leftOut: PA_NO_CLASS_KNOWN },
+};
+const PA_CLASS_LINE_NAMES: Record<string, string> = { comp: 'Compensation (line 1a)', interest: 'Interest (line 2)', rents: 'Rents and royalties (line 6)' };
+/** The amounts by class; `peopleOnReturn` leaves out a spouse who files their own PA-40. */
+function paOtherIncomeByClass(ctx: StateContext, peopleOnReturn: PersonRole[]): OtherIncomeOnStateLines {
+  const ownItems = peopleOnReturn.length > 1 ? ctx.input : {
+    ...ctx.input,
+    otherIncome: { ...ctx.input.otherIncome, otherIncomeItems: (ctx.input.otherIncome?.otherIncomeItems || []).filter(i => i.owner !== 'spouse') },
+    adjustments: { ...ctx.input.adjustments, msaDistributions: (ctx.input.adjustments?.msaDistributions || []).filter(d => d.owner !== 'spouse') },
+  };
+  const ownForms = (ctx.federal.form8889PartsIIAndIII || []).filter(f => peopleOnReturn.includes(f.owner));
+  const own: StateContext = { ...ctx, input: ownItems, federal: { ...ctx.federal, form8889PartsIIAndIII: ownForms } };
+  const out = otherIncomeOnStateLines(own, 'PA', PA_CLASS_OF_OTHER_INCOME, cls => panelRows(ctx, 'pa-income-by-class').filter(r => String(r.incomeClass || 'business') === cls && !r.replacesFederalK1 && (peopleOnReturn.length > 1 || r.owner !== 'spouse')), cls => PA_CLASS_LINE_NAMES[cls]);
+  const typedLine8z = peopleOnReturn.reduce((t, p) => t + pos(typedOtherIncomeOfPerson(own)[p]['8z']), 0);
+  if (typedLine8z) out.notes.push(`Not added: $${dollars(typedLine8z).toLocaleString('en-US')} of other income (Schedule 1 line 8z). ${PA_NO_CLASS_KNOWN}`);
+  return out;
+}
+
 function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   const fedStatus = ctx.input.filingStatus;
   const filing = panelRows(ctx, 'pa-filing')[0] || {};
@@ -514,6 +549,17 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
     const key = String(r.incomeClass || 'business') as keyof Classes;
     if (key in c[who]) c[who][key] += num(r.amount);
   });
+  // Schedule 1 lines 8c, 8e to 8o and 8q to 8v, by class. They follow their own items in the residency split, not the class.
+  const otherIncome = paOtherIncomeByClass(ctx, people);
+  notes.push(...otherIncome.notes);
+  const withOtherIncome = (p: PersonRole, field: 'amount' | 'stateAmount'): Classes => {
+    const x = { ...c[p] };
+    otherIncome.counted.filter(a => a.owner === p).forEach(a => {
+      if (a.line === 'comp' && reciprocalWages && field === 'stateAmount') return; // a reciprocal state's resident: not PA compensation
+      x[a.line as keyof Classes] += a[field];
+    });
+    return x;
+  };
   // Schedule UE (line 1b), one per job and person: Line J over zero is line 1b; a negative Line J (reimbursements over
   // the expenses) is "the excess on Line 1a".
   const ueLines: Record<string, number> = {};
@@ -533,12 +579,14 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   // Part-year: each class but W-2 compensation keeps the PA part of its federal lines. Schedule SP line 6 is the rest.
   let nonPaIncome = 0;
   if (py) {
-    const full = people.reduce((t, p) => t + classTotal(c[p]), 0);
-    people.forEach(p => paPartYearShare(c[p], w2Comp[p], py));
+    const full = people.reduce((t, p) => t + classTotal(withOtherIncome(p, 'amount')), 0);
+    people.forEach(p => { paPartYearShare(c[p], w2Comp[p], py); c[p] = withOtherIncome(p, 'stateAmount'); });
     nonPaIncome = Math.max(0, dollars(full + w2LeftOut - people.reduce((t, p) => t + classTotal(c[p]), 0)));
     if (nr) notes.push(`Nonresident: only PA-source income is taxed (compensation for work in Pennsylvania, business, rents and gains from property in Pennsylvania, PA gambling winnings); interest and dividends are not PA income of a nonresident unless from a PA business. Each class keeps the PA-source part of the matching federal lines; assign items to Pennsylvania to change it.${reciprocalWages ? ` Compensation ($${Math.round(reciprocalExempt).toLocaleString('en-US')}) is left out under the reciprocal agreement with your home state (booklet p. 11): it covers compensation only, not other income.` : ''}`);
     else notes.push(`Part-year resident (Pennsylvania ${py.label}): only income received while a PA resident, and PA-source income while not, is taxed. Interest, dividends, gains, business, rents, estate and gambling income keep the PA part of the matching federal lines (by the residency split); assign items to a period to change it.`);
   }
+
+  if (!py) people.forEach(p => { c[p] = withOtherIncome(p, 'amount'); });
 
   // ---- Lines 1 to 9, per person then on the return (booklet p. 15: each spouse's net amount; only positives add).
   const per: Record<PersonRole, Record<string, number>> = { taxpayer: {}, spouse: {} };
@@ -825,13 +873,14 @@ const PANELS: StatePanelDef[] = [
   {
     key: 'pa-income-by-class', section: 'other-income', title: 'PA income by class (RK-1, NRK-1, estate or trust, other)',
     officialTitle: 'PA-40 lines 1a-8 • PA Schedules RK-1, NRK-1, J',
-    shortExplanation: 'Income the federal forms do not classify for PA: amounts from PA Schedules RK-1 / NRK-1, estate or trust income (Schedule J), and other income, each in its PA class.',
+    shortExplanation: 'Income the federal forms do not classify for PA: amounts from PA Schedules RK-1 / NRK-1, estate or trust income (Schedule J), and other income, each in its PA class. Jury duty pay, stock options, HSA, MSA and ABLE distributions and other lines of federal Schedule 1 that PA puts in one class are included for you.',
     ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add amount',
     fields: [
       { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']] },
       { key: 'incomeClass', label: 'PA income class', kind: 'select', options: [['comp', 'Line 1a Compensation'], ['interest', 'Line 2 Interest'], ['dividends', 'Line 3 Dividends'], ['business', 'Line 4 Business'], ['gains', 'Line 5 Gains'], ['rents', 'Line 6 Rents and royalties'], ['estate', 'Line 7 Estate or trust'], ['gambling', 'Line 8 Gambling and lottery']] },
       { key: 'amount', label: 'Amount (minus for a loss)', kind: 'signed' },
       { key: 'replacesFederalK1', label: 'These PA RK-1 amounts replace my federal K-1 amounts', kind: 'check' },
+      federalOtherIncomeInTypedAmountField('this amount'),
     ],
   },
   {
