@@ -46,12 +46,21 @@
  * expenses (lines 2G: residents in full, nonresidents less the outside share).
  *
  * NPT lines, per person: Worksheet A (resident) / B (nonresident) line 4 net income (Schedule C net profit of the
- * person's non-statutory businesses plus other net income entered: partnerships, farms, rentals taxed as a business),
+ * person's non-statutory businesses, Schedule F farm profit and the whole gain or loss on business and farm property,
+ * plus other net income entered: partnerships, rentals taxed as a business),
  * the resident part by days lived in Philadelphia, the nonresident part times the Philadelphia apportionment factor
  * (Worksheet NR-3 line 12, entered); 1 / 3 and 2 / 4 resident tax, 6 / 8 and 7 / 9 nonresident tax, 11 total, 12 60%
  * BIRT credit (Worksheet K: 60% of the BIRT return's page 1 line 1, entered, not more than line 11), 13, 14b estimated
  * payments and credits (entered), 15 net tax due, 18 overpaid, 19 50% of Worksheet C line 3 kept for the next year's
  * estimated tax, 20 / 21a refund. A loss is taxed at 0.
+ *
+ * Farms and property sales: Income Tax Regulations (compiled January 2020, media/20200131115216/, read 2026-12-26): "Net
+ * gain shall include the disposition of assets occurring as part of the normal operations or termination of the business"
+ * (section 103), property used in business "will be considered wholly includable in the tax base" (section 220(b)(1)(b)),
+ * a resident is taxed wherever the business is (section 221), a nonresident farmer only where he sells or carries on
+ * business in the city (section 222(a)), and "gain from the sale of real property shall be sourced ... to the location of
+ * the real property" (section 224(c)): a nonresident's farm, and gain on real property, count only when the panel puts
+ * them in Philadelphia, the real property gain in full and the rest by the apportionment factor.
  *
  * SIT lines (one return; a married couple may file it together): 1 dividends (Form 1040 line 3b, less dividends the
  * city does not tax, entered), 2 taxable interest (entered: bank deposit interest and interest on United States and
@@ -72,6 +81,7 @@
 import type { PersonRole, TaxYear, W2Data } from '../types.js';
 import { dollars, num, pos, r2 } from '../state-rules/common.js';
 import type { StateCredit, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
+import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmNetProfit, propertyGain, realPropertyGain, typedAmountUsedNote, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { isPhiladelphiaDoc, PHILADELPHIA_PSD } from './pa-act32-eit.js';
 import { getLocalTable } from './tables.js';
 import type { LocalComputation, LocalContext, LocalModule, LocalResidence, LocalYearRulesBase } from './types.js';
@@ -85,6 +95,7 @@ const EARN_2024 = `${PHILA_MEDIA}20250213105106/Fillable-Earnings-Tax-return-for
 const WAGE_REFUND_PETITION_2025 = `${PHILA_MEDIA}20260318093040/Fillable-2025-Philadelphia-Wage-Tax-refund-form-and-instructions-for-salaried-employees.pdf`;
 const NPT_2025 = `${PHILA_MEDIA}20260112134300/2025-fillable-Net-Profits-Tax-NPT-form.pdf`;
 const NPT_2024 = `${PHILA_MEDIA}20250213104703/Fillable-2024-Net-Profits-Tax-NPT-form.pdf`;
+const INCOME_TAX_REGULATIONS = `${PHILA_MEDIA}20200131115216/Philadelphia-Income-Tax-Regulations-compiled-2020-january.pdf`;
 const RATE_HISTORY = 'https://www.phila.gov/documents/tax-rate-schedule/';
 
 /** Days from July 1 to December 31 (the Column B half of the EARN return), in any year. */
@@ -97,9 +108,9 @@ const PHILADELPHIA_WAGE_YEARS: Partial<Record<TaxYear, LocalYearRulesBase>> = {
 };
 
 const PHILADELPHIA_NPT_YEARS: Partial<Record<TaxYear, LocalYearRulesBase>> = {
-  2024: { sources: [NPT_2024, RATE_HISTORY] },
-  2025: { sources: [NPT_2025, RATE_HISTORY] },
-  2026: { sources: [NPT_2025, RATE_HISTORY], carriedFrom: 2025 },
+  2024: { sources: [NPT_2024, INCOME_TAX_REGULATIONS, RATE_HISTORY] },
+  2025: { sources: [NPT_2025, INCOME_TAX_REGULATIONS, RATE_HISTORY] },
+  2026: { sources: [NPT_2025, INCOME_TAX_REGULATIONS, RATE_HISTORY], carriedFrom: 2025 },
 };
 
 type PanelRow = Record<string, unknown>;
@@ -355,8 +366,28 @@ export const PA_PHILADELPHIA_WAGE: LocalModule = {
 
 // ---- Net Profits Tax.
 
-/** A person's net income for the NPT (Worksheet A / B lines 1-4): Schedule C net profit plus other net income entered. */
-function netProfitsOf(ctx: LocalContext, who: PersonRole): { scheduleC: number; other: number } {
+/** The value of an NPT panel field for a person (the spouse's fields start with "spouse"). */
+const nptAnswer = (ctx: LocalContext, who: PersonRole, field: string): unknown =>
+  (panelRows(ctx, 'pa-philadelphia-npt')[0] || {})[who === 'taxpayer' ? field : `spouse${field[0].toUpperCase()}${field.slice(1)}`];
+
+interface NetProfits {
+  scheduleC: number;
+  other: number;
+  /** Schedule F profit and the gain on farm property other than land and buildings. */
+  farm: number;
+  /** Gain on the businesses' property other than land and buildings. */
+  businessPropertyGain: number;
+  /** Gain on land and buildings of the businesses and farms. */
+  realPropertyGain: number;
+  /** Farm profit and gains left out because a typed amount may hold them. */
+  leftOutForTypedAmount: number;
+}
+
+/**
+ * A person's net income for the NPT (Worksheet A / B lines 1-4): Schedule C net profit, farm profit, gains on business
+ * and farm property, and other net income entered.
+ */
+function netProfitsOf(ctx: LocalContext, who: PersonRole): NetProfits {
   const businesses = ctx.federal.scheduleC || [];
   const owned = businesses
     .filter(b => !b.statutoryEmployee && (b.owner === 'spouse' ? 'spouse' : 'taxpayer') === who)
@@ -366,7 +397,18 @@ function netProfitsOf(ctx: LocalContext, who: PersonRole): { scheduleC: number; 
   const pooled = num(ctx.federal.schedule1Lines?.['3']) - businesses.reduce((s, b) => s + num(b.netProfit), 0);
   const scheduleC = owned + (who === 'taxpayer' ? pooled : 0);
   const options = panelRows(ctx, 'pa-philadelphia-npt')[0] || {};
-  return { scheduleC: dollars(scheduleC), other: dollars(num(who === 'taxpayer' ? options.otherNetIncome : options.spouseOtherNetIncome)) };
+  const other = dollars(num(who === 'taxpayer' ? options.otherNetIncome : options.spouseOtherNetIncome));
+  const farmRealPropertyGain = realPropertyGain(ctx, 'farm', who);
+  const businessRealPropertyGain = realPropertyGain(ctx, 'business', who);
+  const farm = dollars(farmNetProfit(ctx, who) + propertyGain(ctx, 'farm', who).wholeGain - farmRealPropertyGain);
+  const businessPropertyGain = dollars(propertyGain(ctx, 'business', who).wholeGain - businessRealPropertyGain);
+  const realGain = dollars(farmRealPropertyGain + businessRealPropertyGain);
+  const adds = addsFarmAndPropertyGains(other, nptAnswer(ctx, who, 'farmAndGainsInTypedAmount'));
+  return {
+    scheduleC: dollars(scheduleC), other,
+    farm: adds ? farm : 0, businessPropertyGain: adds ? businessPropertyGain : 0, realPropertyGain: adds ? realGain : 0,
+    leftOutForTypedAmount: adds ? 0 : farm + businessPropertyGain + realGain,
+  };
 }
 
 function computePhiladelphiaNpt(ctx: LocalContext): LocalComputation {
@@ -385,14 +427,24 @@ function computePhiladelphiaNpt(ctx: LocalContext): LocalComputation {
     const prefix = personPrefix(who);
     const key = (line: string) => `${prefix}-${line}`;
     const name = personName(who);
-    const own = (field: string) => options[who === 'taxpayer' ? field : `spouse${field[0].toUpperCase()}${field.slice(1)}`];
+    const own = (field: string) => nptAnswer(ctx, who, field);
     const income = netProfitsOf(ctx, who);
-    const netIncome = income.scheduleC + income.other;
+    const isFarmInCity = own('farmInPhiladelphia') === 'yes';
+    const isRealPropertyInCity = own('realPropertySoldInPhiladelphia') === 'yes';
+    const netIncome = income.scheduleC + income.other + income.farm + income.businessPropertyGain + income.realPropertyGain;
     const residentIncome = residentShare >= 1 ? netIncome : dollars(netIncome * residentShare);
     const factor = Math.min(1, pos(own('apportionmentPercent')) / 100);
-    const nonresidentIncome = dollars((netIncome - residentIncome) * factor);
+    // While a nonresident: a farm and real property count only when they are in Philadelphia; the factor does not apply
+    // to gain on real property, which belongs to the place the property is.
+    const apportionable = income.scheduleC + income.other + income.businessPropertyGain + (isFarmInCity ? income.farm : 0);
+    const apportionableWhileNonresident = apportionable - (residentShare >= 1 ? apportionable : dollars(apportionable * residentShare));
+    const realGainWhileNonresident = isRealPropertyInCity ? income.realPropertyGain - dollars(income.realPropertyGain * residentShare) : 0;
+    const nonresidentIncome = dollars(apportionableWhileNonresident * factor) + realGainWhileNonresident;
+    if (residentShare < 1 && income.farm && !isFarmInCity) notes.push(`${name}: farm income (${income.farm.toLocaleString('en-US')}) is not taxed for the time you did not live in Philadelphia, because the farm is not entered as doing business there (selling in the city counts).`);
+    if (residentShare < 1 && income.realPropertyGain && !isRealPropertyInCity) notes.push(`${name}: the gain on land and buildings (${income.realPropertyGain.toLocaleString('en-US')}) is not taxed for the time you did not live in Philadelphia, because the property is not entered as in the city.`);
+    if (income.leftOutForTypedAmount && own('farmAndGainsInTypedAmount') !== 'yes') notes.push(`${name}: ${typedAmountUsedNote(income.other, income.leftOutForTypedAmount)}`);
     lines[key('A-4')] = residentIncome;
-    lines[key('B-4')] = netIncome - residentIncome;
+    lines[key('B-4')] = apportionableWhileNonresident + realGainWhileNonresident;
     lines[key('B-6')] = nonresidentIncome;
     lines[key(incomeBased ? '3' : '1')] = residentIncome;
     lines[key(incomeBased ? '1' : '3')] = 0;
@@ -431,6 +483,8 @@ function computePhiladelphiaNpt(ctx: LocalContext): LocalComputation {
     : `Rates for ${ctx.year}: residents ${percent(rates.resident)}, nonresidents ${percent(rates.nonresident)} of net profits (Philadelphia tax rate history).`);
   if (residentShare > 0 && residentShare < 1) notes.push('You lived in Philadelphia part of the year: the resident net income is the share of the year\'s net income for the days you lived there; the rest is taxed only as apportioned to Philadelphia (Worksheet NR-3 factor entered).');
   if (lines['19'] > 0) notes.push(`Line 19: half of the estimated tax base (Worksheet C line 3) stays with the city as the next year's two estimated payments, so the refund on line 21a is ${lines['20'].toLocaleString('en-US')}.`);
+  if (ctx.federal.form4797) notes.push('Gains and losses on business and farm property (Form 4797) are net profits in full, the part taxed federally as capital gain included (Income Tax Regulations sections 103 and 220).');
+  notes.push(...unlinkedSaleNotes(ctx));
   notes.push('Most businesses also file the Business Income and Receipts Tax (BIRT), which the app does not figure; enter its page 1 line 1 to take the 60% credit.');
   const status = residentShare >= 1 ? 'resident' : residentShare > 0 ? 'part_year' : 'non_resident';
   return {
@@ -448,18 +502,26 @@ function computePhiladelphiaNpt(ctx: LocalContext): LocalComputation {
   };
 }
 
+const YES_NO: [string, string][] = [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']];
+
 const PHILADELPHIA_NPT_PANELS: StatePanelDef[] = [
   {
     key: 'pa-philadelphia-npt', section: 'credits', title: 'Philadelphia Net Profits Tax',
     officialTitle: 'Net Profits Tax return Worksheets A, B, E, K and NR-3',
-    shortExplanation: 'Schedule C net profit is read from your federal return. Add other net income taxed as a business (partnerships, farms, rentals that are not your own home with three or fewer units), and, if you did not live in Philadelphia, the share of your business apportioned to Philadelphia (Worksheet NR-3 line 12).',
+    shortExplanation: 'Schedule C and farm net profit and gains on business property are read from your federal return. Add other net income taxed as a business (partnerships, rentals that are not your own home with three or fewer units), and, if you did not live in Philadelphia, the share of your business apportioned to Philadelphia (Worksheet NR-3 line 12).',
     ratingKey: 'credits-other-dependents', size: 'lg',
     fields: [
       { key: 'otherNetIncome', label: 'Your other net income or loss taxed as a business (Worksheets A/B lines 2-3)', kind: 'signed' },
+      { ...farmAndGainsInTypedAmountField('amount above') },
+      { key: 'farmInPhiladelphia', label: 'Your farm sells or does business in Philadelphia (nonresidents)', kind: 'select', options: YES_NO },
+      { key: 'realPropertySoldInPhiladelphia', label: 'The business land or buildings you sold were in Philadelphia (nonresidents)', kind: 'select', options: YES_NO },
       { key: 'apportionmentPercent', label: 'Your Philadelphia apportionment factor as a nonresident, percent (NR-3 line 12)', kind: 'number' },
       { key: 'birtLine1', label: 'Your BIRT return page 1 line 1 (for the 60% credit)', kind: 'money' },
       { key: 'estimatedPayments', label: 'Your NPT estimated payments and credits (Worksheet E line 4)', kind: 'money' },
       { key: 'spouseOtherNetIncome', label: 'Spouse: other net income or loss taxed as a business', kind: 'signed' },
+      { ...farmAndGainsInTypedAmountField('spouse\'s amount above'), key: 'spouseFarmAndGainsInTypedAmount' },
+      { key: 'spouseFarmInPhiladelphia', label: 'Spouse: the farm sells or does business in Philadelphia (nonresidents)', kind: 'select', options: YES_NO },
+      { key: 'spouseRealPropertySoldInPhiladelphia', label: 'Spouse: the business land or buildings sold were in Philadelphia (nonresidents)', kind: 'select', options: YES_NO },
       { key: 'spouseApportionmentPercent', label: 'Spouse: Philadelphia apportionment factor, percent', kind: 'number' },
       { key: 'spouseBirtLine1', label: 'Spouse: BIRT return page 1 line 1', kind: 'money' },
       { key: 'spouseEstimatedPayments', label: 'Spouse: NPT estimated payments and credits', kind: 'money' },
@@ -484,7 +546,9 @@ export const PA_PHILADELPHIA_NPT: LocalModule = {
     const options = panelRows(ctx, 'pa-philadelphia-npt')[0] || {};
     return peopleOf(ctx).some(who => {
       const income = netProfitsOf(ctx, who);
-      if (income.scheduleC === 0 && income.other === 0) return false;
+      const { leftOutForTypedAmount, ...counted } = income;
+      if (Object.values(counted).every(amount => amount === 0)) return false;
+      if (income.realPropertyGain !== 0 && nptAnswer(ctx, who, 'realPropertySoldInPhiladelphia') === 'yes') return true;
       const factor = pos(options[who === 'taxpayer' ? 'apportionmentPercent' : 'spouseApportionmentPercent']);
       return livedInPhiladelphia(ctx) || factor > 0;
     });

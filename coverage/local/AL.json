@@ -38,7 +38,7 @@
       "authority": "https://www.birminghamal.gov/",
       "status": "not_modeled",
       "testAnchor": null,
-      "gap": "Not computed. The City of Auburn individual occupation license fee return is for employees whose employer did not withhold; a business in Auburn pays the business license tax on gross receipts (Auburn Business License & Tax Information brochure), out of scope. Whether Birmingham and the other cities levy the occupational tax on a self-employed person's net compensation could not be read (Birmingham ordinance on municode answered 403). The AL-occupational return notes it when the federal return has a Schedule C profit.",
+      "gap": "Not computed. The City of Auburn individual occupation license fee return is for employees whose employer did not withhold; a business in Auburn pays the business license tax on gross receipts (Auburn Business License & Tax Information brochure), out of scope. Whether Birmingham and the other cities levy the occupational tax on a self-employed person's net compensation could not be read (Birmingham ordinance on municode answered 403). The AL-occupational return notes it when the federal return has a Schedule C or farm profit. No change is right for farm profit and gains on business property: the Auburn return (read 2026-12-26) taxes only \"salaries, wages, commissions\" and other compensation.",
       "verified": null
     }
   ]

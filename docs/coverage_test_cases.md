@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 876 | 0 | 224 | 42 | 610 | 238 | 6 |
-| States + DC | 2524 | 22 | 181 | 402 | 1919 | 278 | 16 |
-| Local | 176 | 0 | 19 | 5 | 152 | 9 | 0 |
-| All | 3559 | 22 | 424 | 449 | 2664 | 525 | 22 |
+| States + DC | 2527 | 22 | 181 | 402 | 1922 | 278 | 16 |
+| Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
+| All | 3572 | 22 | 424 | 449 | 2677 | 525 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1029 | 6 | 131 | 196 | 696 |
-| 2025 | 1852 | 8 | 238 | 208 | 1398 |
+| 2025 | 1865 | 8 | 238 | 208 | 1411 |
 | 2026 | 678 | 8 | 55 | 45 | 570 |
 
 ## By jurisdiction
@@ -54,7 +54,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Minnesota (MN) | 74 | 0 | 0 | 10 | 64 | 3 | 1 |
 | Mississippi (MS) | 66 | 0 | 3 | 0 | 63 | 7 | 0 |
 | Missouri (MO) | 33 | 0 | 4 | 0 | 29 | 2 | 0 |
-| Montana (MT) | 39 | 0 | 3 | 0 | 36 | 2 | 0 |
+| Montana (MT) | 42 | 0 | 3 | 0 | 39 | 2 | 0 |
 | Nebraska (NE) | 37 | 0 | 0 | 0 | 37 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -88,18 +88,18 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Yonkers resident income tax surcharge `NY.yonkers_resident` | 6 | 0 | 0 | 1 | 5 | 0 | 0 |
 | Yonkers nonresident earnings tax `NY.yonkers_nonresident` | 4 | 0 | 0 | 2 | 2 | 0 | 0 |
 | Metropolitan Commuter Transportation Mobility Tax on self-employment earnings `NY.mctmt` | 8 | 0 | 6 | 0 | 2 | 0 | 0 |
-| New York City Unincorporated Business Tax `NY.nyc_ubt` | 9 | 0 | 4 | 0 | 5 | 0 | 0 |
+| New York City Unincorporated Business Tax `NY.nyc_ubt` | 11 | 0 | 4 | 0 | 7 | 0 | 0 |
 | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) `MD.county` | 18 | 0 | 0 | 3 | 15 | 0 | 0 |
 | Pennsylvania Act 32 local earned income tax (municipal plus school district) `PA.act32_eit` | 10 | 0 | 0 | 0 | 10 | 0 | 0 |
-| Philadelphia Wage, Earnings and Net Profits taxes `PA.philadelphia_wage` | 7 | 0 | 0 | 0 | 7 | 2 | 0 |
+| Philadelphia Wage, Earnings and Net Profits taxes `PA.philadelphia_wage` | 9 | 0 | 0 | 0 | 9 | 2 | 0 |
 | Philadelphia School Income Tax on residents' unearned income `PA.philadelphia_sit` | 4 | 0 | 1 | 0 | 3 | 1 | 0 |
 | Pennsylvania Local Services Tax `PA.lst` | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) `OH.municipal` | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) `OH.municipal` | 13 | 0 | 0 | 0 | 13 | 0 | 0 |
 | Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
 | Michigan city income taxes `MI.city` | 10 | 0 | 0 | 0 | 10 | 0 | 0 |
-| Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 5 | 0 | 0 | 0 | 5 | 1 | 0 |
+| Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 7 | 0 | 0 | 0 | 7 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
 | Iowa school district income surtax and emergency medical services surtax `IA.surtaxes` | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
@@ -107,7 +107,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Metro Supportive Housing Services personal income tax `OR.metro_shs` | 6 | 0 | 0 | 0 | 6 | 0 | 0 |
 | Multnomah County Preschool for All personal income tax `OR.multnomah_pfa` | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
 | TriMet and Lane Transit District self-employment taxes `OR.transit` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
-| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners `OR.portland_business` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
+| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners `OR.portland_business` | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
 | Portland Arts Education and Access Income Tax `OR.portland_arts_tax` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
 | Colorado municipal occupational privilege taxes `CO.opt` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |

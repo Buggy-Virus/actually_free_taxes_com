@@ -1,4 +1,5 @@
 import { num, pos, r2 } from '../state-rules/common.js';
+import { farmNetProfit } from './farm-and-property-income.js';
 const AUBURN_INDIVIDUAL_RETURN = 'https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/individual%20return%20of%20occupation%20license%20fee.pdf';
 const AUBURN_REFUND_REQUEST = 'https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/OCC-Refund-Request-Form.pdf';
 const LEEDS_RECONCILIATION = 'https://www.leedsalabama.gov/DocumentCenter/View/1033/Annual-Occupational-Reconciliation-Withholding-Form';
@@ -95,9 +96,9 @@ function computeOccupational(ctx) {
         if (estimatedFromW2.length)
             notes.push(`Gross compensation is taken from the W-2 for ${estimatedFromW2.join(', ')}: the cities tax pay before any deductions, including retirement and benefit deductions that box 1 and box 5 may leave out. Enter the gross pay if it is higher.`);
     }
-    const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0);
+    const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0) || farmNetProfit(ctx) > 0;
     if (ownBusiness)
-        notes.push('Your business (Schedule C) is not figured here: a business in an Alabama city pays that city\'s business license tax on gross receipts, which this app does not cover.');
+        notes.push('Your business or farm (Schedule C or F) is not figured here: a business in an Alabama city pays that city\'s business license tax on gross receipts, which this app does not cover.');
     const names = Array.from(new Set([...docs.map(d => d.localityName), ...notWithheldRows(ctx).map(r => String(r.city || '').trim())].filter(Boolean)));
     return {
         locality: '',

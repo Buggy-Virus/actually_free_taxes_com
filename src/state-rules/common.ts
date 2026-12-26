@@ -51,11 +51,14 @@ export function selfEmployedHealthInsuranceDeductionBy(federal: Partial<TaxCalcu
   return deduction;
 }
 
+/** One kind of activity, businesses and farms together, or everything that is neither. */
+export type Form4797ActivityPick = 'business' | 'farm' | 'rental' | 'businessOrFarm' | 'other';
+
 /**
  * Form 4797 by the return's own rows: `owner` picks a spouse's businesses and farms (a rental property, a sale linked to
- * nothing and amounts typed on the form are the taxpayer's); `activity` picks businesses and farms, or everything else.
+ * nothing and amounts typed on the form are the taxpayer's); `activity` picks one kind of activity, businesses and farms, or everything else.
  */
-export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculationSummary>, pick: { owner?: 'taxpayer' | 'spouse'; activity?: 'businessOrFarm' | 'other' } = {}): Form4797StateAmounts {
+export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculationSummary>, pick: { owner?: 'taxpayer' | 'spouse'; activity?: Form4797ActivityPick } = {}): Form4797StateAmounts {
   const form = federal.form4797;
   const total: Form4797StateAmounts = { ordinary: 0, capital: 0, wholeGain: 0, casualtyLosses: 0 };
   if (!form) return total;
@@ -65,6 +68,11 @@ export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculat
       : kind === 'farm' ? (input.otherIncome?.scheduleFFarms || []).find(f => String(f.id) === id) : undefined;
     return (row as { owner?: string } | undefined)?.owner === 'spouse' ? 'spouse' : 'taxpayer';
   };
+  const isPickedActivity = (key: string): boolean => {
+    if (!pick.activity) return true;
+    if (pick.activity === 'business' || pick.activity === 'farm' || pick.activity === 'rental') return key.startsWith(`${pick.activity}:`);
+    return (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') === pick.activity;
+  };
   let linkedOrdinary = 0;
   let linkedCapital = 0;
   Object.keys({ ...form.activities, ...form.casualtyActivities }).forEach(key => {
@@ -73,7 +81,7 @@ export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculat
     linkedOrdinary += a.ordinary + casualty.ordinary;
     linkedCapital += a.capital + casualty.capital;
     if (pick.owner && ownerOfActivity(key) !== pick.owner) return;
-    if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity) return;
+    if (!isPickedActivity(key)) return;
     total.ordinary += a.ordinary + casualty.ordinary;
     total.capital += a.capital + casualty.capital;
     total.wholeGain += a.partIBeforeLimit + a.partIIBeforeLimit + casualty.ordinary + casualty.capital;
@@ -81,10 +89,10 @@ export function form4797Amounts(input: TaxAppState, federal: Partial<TaxCalculat
   (input.otherIncome?.casualtyProperties || []).filter(row => row.propertyUse === 'business').forEach(row => {
     const key = row.usedIn || '';
     if (pick.owner && ownerOfActivity(key) !== pick.owner) return;
-    if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity) return;
+    if (!isPickedActivity(key)) return;
     total.casualtyLosses += (federal.form4684?.properties || []).find(p => p.id === row.id)?.loss || 0;
   });
-  if (pick.owner !== 'spouse' && pick.activity !== 'businessOrFarm') {
+  if (pick.owner !== 'spouse' && (!pick.activity || pick.activity === 'other')) {
     const ordinary = form.scheduleOneLine4 - linkedOrdinary;
     const capital = form.longTermCapitalGain - linkedCapital;
     total.ordinary += ordinary;

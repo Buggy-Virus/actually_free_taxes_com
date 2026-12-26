@@ -38,7 +38,7 @@
       "authority": "https://web.sos.ky.gov/occupationaltax/",
       "status": "not_modeled",
       "testAnchor": null,
-      "gap": "Not computed. Needs apportionment of net profit to each taxing district (payroll and sales factors under KRS 67.753), the district's rate, and the standard return (Form OL-S, KRS 67.767) due April 15 (KRS 67.768). The occupational return notes it when the federal return has a Schedule C profit.",
+      "gap": "Not computed. Needs apportionment of net profit to each taxing district (payroll and sales factors under KRS 67.753), the district's rate, and the standard return (Form OL-S, KRS 67.767) due April 15 (KRS 67.768). The occupational return notes it when the federal return has a Schedule C or farm profit or a gain on business property. The OL-S instructions (web.sos.ky.gov/occupationaltax, read 2026-12-26) put Schedule C on Schedule N line 2, 100% of capital gains on business property on line 3, Schedule F on line 5 and Form 4797 ordinary gains on line 6 (KRS 67.750(8)), so all of them belong in the base when this tax is built.",
       "verified": null
     },
     {

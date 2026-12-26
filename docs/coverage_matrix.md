@@ -13,16 +13,16 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 876 |
-| States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2524 |
-| Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 176 |
-| All | 1726 | 0 | 525 | 796 | 74 | 135 | 196 | 311 | 3559 |
+| States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2527 |
+| Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 186 |
+| All | 1726 | 0 | 525 | 796 | 74 | 135 | 196 | 311 | 3572 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2024 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1029 |
-| 2025 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1852 |
+| 2025 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1865 |
 | 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 678 |
 
 ## Federal forms
@@ -159,7 +159,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ✍️ | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 14 | 11 | 74 |
 | MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 66 |
 | MO | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 9 | 33 |
-| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 39 |
+| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 42 |
 | NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 37 |
 | NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |
@@ -241,18 +241,18 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | Yonkers resident income tax surcharge | NY | 3 | 🟡 | 6 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
 | Yonkers nonresident earnings tax | NY | 1 | 🟡 | 4 | https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm |
 | Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | 🟡 | 8 | https://www.tax.ny.gov/bus/mctmt/ |
-| New York City Unincorporated Business Tax | NY | 1 | 🟡 | 9 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
+| New York City Unincorporated Business Tax | NY | 1 | 🟡 | 11 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
 | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 6 | ❌ | 18 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
 | Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | 🟡 | 10 | https://dced.pa.gov/local-government/local-income-tax-information/ |
-| Philadelphia Wage, Earnings and Net Profits taxes | PA | 4 | 🟡 | 7 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
+| Philadelphia Wage, Earnings and Net Profits taxes | PA | 4 | 🟡 | 9 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
 | Philadelphia School Income Tax on residents' unearned income | PA | 2 | 🟡 | 4 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
 | Pennsylvania Local Services Tax | PA | 2 | 🟡 | 11 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | 🟡 | 11 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | 🟡 | 13 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
 | Ohio school district income tax | OH | 3 | 🟡 | 9 | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
 | Indiana county local income tax | IN | 4 | 🟡 | 9 | https://www.in.gov/dor/files/dn01.pdf |
 | Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | 6 | https://web.sos.ky.gov/occupationaltax/ |
 | Michigan city income taxes | MI | 5 | ✍️ | 10 | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
-| Kansas City and St. Louis earnings and profits taxes | MO | 3 | ✍️ | 5 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
+| Kansas City and St. Louis earnings and profits taxes | MO | 3 | ✍️ | 7 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
 | Wilmington earned income and net profits tax | DE | 2 | ❌ | 0 | https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax |
 | Alabama municipal and county occupational license taxes | AL | 2 | ❌ | 4 | https://www.birminghamal.gov/ |
 | Iowa school district income surtax and emergency medical services surtax | IA | 2 | 🟡 | 5 | https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency |
@@ -260,7 +260,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | Metro Supportive Housing Services personal income tax | OR | 1 | 🟡 | 6 | https://www.portland.gov/revenue/personal-tax |
 | Multnomah County Preschool for All personal income tax | OR | 1 | 🟡 | 2 | https://www.portland.gov/revenue/personal-tax |
 | TriMet and Lane Transit District self-employment taxes | OR | 2 | ✍️ | 3 | https://trimet.org/taxinfo/ |
-| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | OR | 1 | 🟡 | 3 | https://www.portland.gov/revenue/business-tax |
+| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | OR | 1 | 🟡 | 5 | https://www.portland.gov/revenue/business-tax |
 | Portland Arts Education and Access Income Tax | OR | 1 | 🟡 | 4 | https://www.portland.gov/revenue/personal-tax |
 | Colorado municipal occupational privilege taxes | CO | 1 | 🟡 | 3 | https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ |
 | West Virginia municipal city service fees | WV | 1 | 🟡 | 3 | https://www.charlestonwv.gov/government/city-departments/city-collectors-office |

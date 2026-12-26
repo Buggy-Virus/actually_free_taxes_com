@@ -1,4 +1,5 @@
 import { dollars, num, pos, r2 } from '../state-rules/common.js';
+import { farmNetProfit, propertyGain, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { passthroughModule } from './passthrough.js';
 import { daysIn, unanswered } from './residence.js';
 const STL = 'https://www.stlouis-mo.gov/government/departments/collector/earnings-tax';
@@ -178,6 +179,10 @@ const businessRowOf = (ctx, who) => panelRows(ctx, 'mo-st-louis-business').find(
 function scheduleCProfit(ctx, who) {
     return r2((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && personOf(b) === who).reduce((s, b) => s + num(b.netProfit), 0));
 }
+/** Net profit of a person's farms, with the whole gain or loss on farm property. */
+const farmProfitAndGains = (ctx, who) => r2(farmNetProfit(ctx, who) + propertyGain(ctx, 'farm', who).wholeGain);
+/** The Schedule C net profit with the whole gain or loss on the businesses' property. */
+const businessProfitAndGains = (ctx, who) => r2(scheduleCProfit(ctx, who) + propertyGain(ctx, 'business', who).wholeGain);
 function computeStLouisProfits(ctx, rules) {
     const lines = {};
     const steps = [];
@@ -188,9 +193,17 @@ function computeStLouisProfits(ctx, rules) {
     const residentShare = Math.min(1, residentDays / yearDays);
     const totals = { '7': 0, '9': 0, '10': 0, '11': 0, '12': 0, '13': 0 };
     ['taxpayer', 'spouse'].forEach(who => {
-        const profit = scheduleCProfit(ctx, who);
+        const businessProfit = businessProfitAndGains(ctx, who);
+        const farmProfit = farmProfitAndGains(ctx, who);
         const row = businessRowOf(ctx, who);
-        const inCity = !!row && String(row.inCity || '') === 'yes';
+        const isBusinessInCity = !!row && String(row.inCity || '') === 'yes';
+        const isFarmInCity = !!row && String(row.farmInCity || '') === 'yes';
+        const profitInCity = r2((isBusinessInCity ? businessProfit : 0) + (isFarmInCity ? farmProfit : 0));
+        const inCity = (isBusinessInCity && businessProfit !== 0) || (isFarmInCity && farmProfit !== 0);
+        if (farmProfit !== 0 && residentShare < 1 && !isFarmInCity)
+            notes.push(`${nameOf(who)}: farm income (${money(farmProfit)}) is ${residentShare > 0 ? 'taxed only for the time you lived in the city' : 'left out'}, because the farm is not entered as in the City of St. Louis ("St. Louis earnings tax on business profit").`);
+        // A nonresident's return has only what the panel puts in the city; a resident's has everything.
+        const profit = residentShare > 0 ? r2(businessProfit + farmProfit) : profitInCity;
         if (profit === 0 || (residentShare === 0 && !inCity))
             return;
         const p = prefixOf(who);
@@ -198,7 +211,7 @@ function computeStLouisProfits(ctx, rules) {
         const allocation = inCity ? (isEntered(row.allocationPercent) ? Math.min(100, pos(row.allocationPercent)) : 100) : 0;
         lines[key('7')] = dollars(profit);
         lines[key('8a')] = residentShare >= 1 ? 100 : allocation;
-        const taxable = Math.max(0, lines[key('7')] * residentShare + lines[key('7')] * (1 - residentShare) * allocation / 100);
+        const taxable = Math.max(0, lines[key('7')] * residentShare + dollars(profitInCity) * (1 - residentShare) * allocation / 100);
         lines[key('9')] = dollars(taxable);
         const tax = dollars(lines[key('9')] * rules.rate);
         lines[key('10')] = tax < 1 ? 0 : tax;
@@ -207,7 +220,7 @@ function computeStLouisProfits(ctx, rules) {
         lines[key('12')] = Math.max(0, lines[key('10')] - lines[key('11')]);
         lines[key('13')] = dollars(pos(row?.prepaid));
         Object.keys(totals).forEach(k => { totals[k] += lines[key(k)]; });
-        steps.push({ line: key('7'), label: `${nameOf(who)}: Form E-234 line 7: net profit (Schedule C)`, amount: lines[key('7')] });
+        steps.push({ line: key('7'), label: `${nameOf(who)}: Form E-234 line 7: net profit (Schedule C${farmProfit && (residentShare > 0 || isFarmInCity) ? ', Schedule F' : ''}${ctx.federal.form4797 ? ', gains on business property' : ''})`, amount: lines[key('7')] });
         if (residentShare < 1)
             steps.push({ line: key('8a'), label: `${nameOf(who)}: allocation percent within the city (Section B)`, amount: lines[key('8a')] });
         steps.push({ line: key('9'), label: `${nameOf(who)}: line 9: taxable net profit`, amount: lines[key('9')] });
@@ -224,6 +237,9 @@ function computeStLouisProfits(ctx, rules) {
         notes.push(`Part-year resident: the net profit is taxed for the share of the year lived in the city (${residentDays} of ${yearDays} days) and, for the rest of the year, by the allocation percent of business done in the city. Check this split with the Collector: Form E-234 has no part-year line.`);
     else
         notes.push('Nonresident business: the net profit is taxed by the allocation percent of business done in the city (Section B: property, gross receipts and wages within the city over everywhere, averaged over the factors used); a nonresident whose only place of business is in the city cannot allocate (100%).');
+    if (ctx.federal.form4797)
+        notes.push('Gains on business and farm property are counted in full, the part taxed federally as capital gain included, and losses are deducted in full (E-234 instructions 8.B).');
+    notes.push(...unlinkedSaleNotes(ctx));
     notes.push('Form E-234 (type E-2, individual) is due April 15 (extension on Form E-8 with 100% of the tax). Partnership and corporation returns (types E-3 and E-4) are not figured.');
     return {
         locality: ST_LOUIS_CITY,
@@ -271,11 +287,12 @@ const ST_LOUIS_PROFIT_PANELS = [
     {
         key: 'mo-st-louis-business', section: 'credits', title: 'St. Louis earnings tax on business profit (Form E-234)',
         officialTitle: 'Form E-234 Sections B, C and C-1',
-        shortExplanation: 'Self-employed (Schedule C, 1099-NEC): a City of St. Louis resident is taxed on all net profit. A nonresident who does business in the city: answer Yes and enter the allocation percent (Section B: property, receipts and wages in the city over everywhere, averaged); leave it blank when the city is your only place of business (100%).',
+        shortExplanation: 'Self-employed (Schedule C, 1099-NEC) or farming (Schedule F): a City of St. Louis resident is taxed on all net profit and on gains from selling business property. A nonresident who does business in the city: answer Yes and enter the allocation percent (Section B: property, receipts and wages in the city over everywhere, averaged); leave it blank when the city is your only place of business (100%).',
         ratingKey: 'credits-other-dependents', size: 'lg', repeatable: true, addLabel: 'Add a person',
         fields: [
             { key: 'person', label: 'Whose business', kind: 'select', options: PERSON_OPTIONS },
             { key: 'inCity', label: 'Business done in the City of St. Louis (nonresidents)', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
+            { key: 'farmInCity', label: 'Farm (Schedule F) in the City of St. Louis (nonresidents)', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
             { key: 'allocationPercent', label: 'Allocation percent within the city (Section B line 2; blank: 100)', kind: 'number' },
             { key: 'payrollExpenseTaxPaid', label: 'Payroll expense tax paid on Form P-10 for the year (Section C-1)', kind: 'money' },
             { key: 'prepaid', label: 'Extension payment and prepayments (line 13)', kind: 'money' },
@@ -329,10 +346,12 @@ export const MO_ST_LOUIS_PROFITS = {
             return false;
         const residentDays = stLouisResidentDays(ctx);
         return ['taxpayer', 'spouse'].some(who => {
-            if (scheduleCProfit(ctx, who) === 0)
-                return false;
+            const businessProfit = businessProfitAndGains(ctx, who);
+            const farmProfit = farmProfitAndGains(ctx, who);
+            if (residentDays > 0)
+                return businessProfit !== 0 || farmProfit !== 0;
             const row = businessRowOf(ctx, who);
-            return residentDays > 0 || (!!row && String(row.inCity || '') === 'yes');
+            return (businessProfit !== 0 && String(row?.inCity || '') === 'yes') || (farmProfit !== 0 && String(row?.farmInCity || '') === 'yes');
         });
     },
     compute: computeStLouisProfits,

@@ -22,6 +22,13 @@
  * the UBT) when the panel "NYC unincorporated business tax" says so; an owner who files NYC-202 enters its line 21.
  * A statutory employee's Schedule C is wages, not a business, and is left out.
  *
+ * Schedule B line 2 (NYC-202S instructions 2024 and 2025, read 2026-12-26) is "(a) the total gain or loss from the sale or
+ * exchange of real or personal property carried as business assets and reported on federal Schedule D or federal Form
+ * 4797" and "(c) the net amount of income or loss derived from other business activities": the whole gain on property of
+ * the owner's Schedule C businesses, and, when the panel says the farm is in the city, the Schedule F profit and the gain
+ * on farm property (line 1 names Schedule C only; NYC-202 puts Schedule F on its line 1). A farm outside the city belongs
+ * on NYC-202, with its allocation; NYC-202 line 7 also takes out gains on real property outside the city.
+ *
  * Lines, by owner (the spouse's lines start "SP-"): B1-B6 (Schedule B), A1-A11 and A15 (Schedule A), "202-21" for an
  * entered NYC-202. "UBT" is the total of the owners' line 8 (NYC-202S) and line 21 (NYC-202): IT-219 line 6 (or
  * Worksheet A line 1) on the NYC resident return.
@@ -36,6 +43,7 @@ import { dollars, num, panelRows, pos } from '../state-rules/common.js';
 import type { StateCredit, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
 import { statusIn } from './residence.js';
 import type { LocalComputation, LocalContext, LocalModule, LocalYearRulesBase } from './types.js';
+import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmGrossIncome, farmNetProfit, propertyGain, typedAmountUsedNote, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { NYC_LOCALITY } from './ny-nyc.js';
 
 const DOF = 'https://www.nyc.gov/assets/finance/downloads/pdf';
@@ -88,6 +96,8 @@ interface UbtRow {
   days: number;
   estimated: number;
   nyc202Tax: number;
+  isFarmInCity: boolean;
+  farmAndGainsInTypedAmount: string;
 }
 
 function ubtRows(ctx: LocalContext): UbtRow[] {
@@ -101,6 +111,8 @@ function ubtRows(ctx: LocalContext): UbtRow[] {
     days: Math.floor(pos(r.days)),
     estimated: pos(r.estimated),
     nyc202Tax: pos(r.nyc202Tax),
+    isFarmInCity: r.farmInCity === 'yes',
+    farmAndGainsInTypedAmount: String(r.farmAndGainsInTypedAmount || ''),
   }));
 }
 
@@ -147,7 +159,19 @@ function computeUbt(ctx: LocalContext, rules: UbtYearRules): LocalComputation {
       const biz = ubtBusinesses(ctx, owner);
       const sum = (f: (r: UbtRow) => number) => mine.reduce((t, r) => t + f(r), 0);
       lines[p + 'B1'] = dollars(biz.reduce((t, b) => t + num(b.netProfit), 0));
-      lines[p + 'B2'] = dollars(sum(r => r.otherIncome));
+      const typedOtherIncome = sum(r => r.otherIncome);
+      const isFarmInCity = mine.some(r => r.isFarmInCity);
+      const businessGain = propertyGain(ctx, 'business', owner).wholeGain;
+      const farmGain = isFarmInCity ? propertyGain(ctx, 'farm', owner).wholeGain : 0;
+      const farmProfit = isFarmInCity ? farmNetProfit(ctx, owner) : 0;
+      const answer = (mine.find(r => r.farmAndGainsInTypedAmount) || mine[0]).farmAndGainsInTypedAmount;
+      const addsFederalAmounts = addsFarmAndPropertyGains(typedOtherIncome, answer);
+      const farmAndGains = businessGain + farmGain + farmProfit;
+      lines[p + 'B2'] = dollars(typedOtherIncome + (addsFederalAmounts ? farmAndGains : 0));
+      if (farmAndGains && addsFederalAmounts) notes.push(`${whose}Schedule B line 2 has ${[businessGain + farmGain ? `the gain or loss on business property from Form 4797 (${dollars(businessGain + farmGain)})` : '', farmProfit ? `the Schedule F farm profit (${dollars(farmProfit)})` : ''].filter(Boolean).join(' and ')}.${businessGain + farmGain ? ' Gain on real property outside New York City is not taxed, but only Form NYC-202 can take it out.' : ''}`);
+      else if (farmAndGains && answer !== 'yes') notes.push(whose + typedAmountUsedNote(typedOtherIncome, dollars(farmAndGains)));
+      if (!isFarmInCity && farmNetProfit(ctx, owner)) notes.push(`${whose}Your farm (Schedule F) is left out, because it is not entered as carried on in New York City. If you carry on the farm outside the city beside a business in it, both are one unincorporated business: file NYC-202, with its allocation, and enter its line 21.`);
+      notes.push(...unlinkedSaleNotes(ctx));
       lines[p + 'B3'] = dollars(sum(r => r.taxesDeducted));
       lines[p + 'B4'] = lines[p + 'B1'] + lines[p + 'B2'] + lines[p + 'B3'];
       lines[p + 'B5'] = Math.min(dollars(sum(r => r.charitable)), Math.max(0, dollars(lines[p + 'B4'] * 0.05)));
@@ -175,10 +199,11 @@ function computeUbt(ctx: LocalContext, rules: UbtYearRules): LocalComputation {
       st('A4', `Exemption${lines[p + 'A4'] < rules.exemption ? ', prorated' : ''} (line 4)`); st('A5', 'Taxable income (line 5)');
       st('A6', `Tax, ${rules.rate * 100}% (line 6)`); st('A7', 'Business tax credit (line 7)'); st('A8', 'Unincorporated business tax (line 8)');
       // Who must file: total gross income from all business over $95,000, before cost of goods sold.
-      const gross = biz.reduce((t, b) => t + num(b.lines?.['3']) + num(b.lines?.['6']), 0) + Math.max(0, lines[p + 'B2']);
-      if (gross <= rules.filingThreshold) notes.push(`${whose}Your gross income from business (${dollars(gross)}: Schedule C lines 3 and 6 and other business income) is not more than $${rules.filingThreshold.toLocaleString('en-US')}: you do not have to file a UBT return.`);
+      const gross = biz.reduce((t, b) => t + num(b.lines?.['3']) + num(b.lines?.['6']), 0)
+          + Math.max(0, typedOtherIncome + (addsFederalAmounts ? businessGain + farmGain : 0)) + (addsFederalAmounts && isFarmInCity ? farmGrossIncome(ctx, owner) : 0);
+      if (gross <= rules.filingThreshold) notes.push(`${whose}Your gross income from business (${dollars(gross)}: Schedule C lines 3 and 6${isFarmInCity ? ', Schedule F line 9' : ''} and other business income) is not more than $${rules.filingThreshold.toLocaleString('en-US')}: you do not have to file a UBT return.`);
       if (lines[p + 'A5'] < 0) notes.push(`${whose}NYC-202S line 5 is a loss (${lines[p + 'A5']}): no tax. A loss on line 1 is your unincorporated business net operating loss, carried forward on a later NYC-202.`);
-      if (!biz.length) notes.push(`${whose}No Schedule C business is entered for you: NYC-202S line 1 is 0.`);
+      if (!biz.length && !farmProfit) notes.push(`${whose}No Schedule C business is entered for you: NYC-202S line 1 is 0.`);
     }
     lines[p + 'A9'] = dollars(estimated);
     ubt += lines[p + 'A8'];
@@ -215,7 +240,9 @@ const UBT_PANELS: StatePanelDef[] = [
     fields: [
       { key: 'owner', label: 'Whose business', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
       { key: 'form', label: 'Form', kind: 'select', options: [['nyc202s', 'NYC-202S: figure it from my Schedule C'], ['nyc202', 'NYC-202: I enter line 21']] },
-      { key: 'otherIncome', label: 'NYC-202S Schedule B line 2: other business income or loss (business assets sold, business rents, business interest)', kind: 'signed' },
+      { key: 'otherIncome', label: 'NYC-202S Schedule B line 2: other business income or loss (business assets sold, business rents, business interest); blank: gains on Form 4797 are read from your federal return', kind: 'signed' },
+      farmAndGainsInTypedAmountField('line 2 amount'),
+      { key: 'farmInCity', label: 'Farm (Schedule F) carried on in New York City', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
       { key: 'taxesDeducted', label: 'Schedule B line 3: income taxes and UBT deducted on Schedule C', kind: 'money' },
       { key: 'charitable', label: 'Schedule B line 5: charitable contributions made by the business', kind: 'money' },
       { key: 'months', label: 'Whole months the business was carried on, if fewer than 12', kind: 'number' },
