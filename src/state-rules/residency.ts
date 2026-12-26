@@ -140,10 +140,12 @@ export const OTHER_SCHEDULE_ONE_LINES: { line: string; label: string; defaultSpl
 ];
 /** The `line` of the items of OTHER_SCHEDULE_ONE_LINES. They carry their whole amount, so they are not scaled with line 8z. */
 const OTHER_SCHEDULE_ONE_LINE_KEY = 's1-8 other';
+/** The item of the line 8b winnings typed as on no Form W-2G. */
+const GAMBLING_WINNINGS_NOT_ON_W2G_ITEM = 'schedule1Line:8b';
 const otherScheduleOneItemRef = (line: string): string => `schedule1Line:${line}`;
 const otherScheduleOneLineOf = (ref: string) => OTHER_SCHEDULE_ONE_LINES.find(l => otherScheduleOneItemRef(l.line) === ref);
 /** Whether an income item can belong to a state the filer did not live in without any input saying so. */
-export const incomeItemSourceMayDiffer = (ref: string): boolean => ref === NET_OPERATING_LOSS_ITEM || !!otherScheduleOneLineOf(ref)?.sourceMayDiffer;
+export const incomeItemSourceMayDiffer = (ref: string): boolean => ref === NET_OPERATING_LOSS_ITEM || ref === GAMBLING_WINNINGS_NOT_ON_W2G_ITEM || !!otherScheduleOneLineOf(ref)?.sourceMayDiffer;
 
 /** The allocation lines, in Form 1040 order, with the federal amount each one reads. */
 export const ALLOCATION_LINES: { key: string; label: string; federal: (f: FederalResult) => number }[] = [
@@ -334,6 +336,8 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
   if (netOperatingLoss) items.push({ ref: NET_OPERATING_LOSS_ITEM, label: 'Net operating loss from earlier years (choose where you lived, or the source state, when the loss arose)', line: 's1-8a', amount: netOperatingLoss });
   const excessBusinessLoss = num(federal.schedule1Lines?.['8p']);
   if (excessBusinessLoss) items.push({ ref: EXCESS_BUSINESS_LOSS_ITEM, label: 'Excess business loss adjustment', line: 's1-8p', amount: excessBusinessLoss });
+  const winningsNotOnW2G = num(federal.typedScheduleOneOtherIncome?.gamblingWinningsNotOnW2G);
+  if (winningsNotOnW2G) items.push({ ref: GAMBLING_WINNINGS_NOT_ON_W2G_ITEM, label: 'Gambling winnings not on a Form W-2G (Schedule 1 line 8b)', line: 's1-8b', amount: winningsNotOnW2G });
   OTHER_SCHEDULE_ONE_LINES.forEach(({ line, label }) => {
     const amount = num(federal.schedule1Lines?.[line]);
     if (amount) items.push({ ref: otherScheduleOneItemRef(line), label: `${label} (Schedule 1 line ${line})`, line: OTHER_SCHEDULE_ONE_LINE_KEY, amount });
@@ -476,7 +480,7 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
     : `Your federal net operating loss deduction of $${Math.round(Math.abs(lossItem.amount)).toLocaleString('en-US')} is not in this state's part of your income. ${lossRule
       || 'It counts here only if the loss arose while you lived in this state or from sources in it: say so in the income list under "Moved During the Year?".'}`;
   if (netOperatingLossNote) notes.push(netOperatingLossNote);
-  const unknownSource = otherItems.filter(i => incomeItemSourceMayDiffer(i.ref) && i.parts.some(p => p.how !== 'assigned'));
+  const unknownSource = items.filter(i => i.ref !== NET_OPERATING_LOSS_ITEM && incomeItemSourceMayDiffer(i.ref) && i.parts.some(p => p.how !== 'assigned'));
   const unknownSourceNote = unknownSource.length ? `${unknownSource.map(i => i.label).join(', ')}: this is divided ${unknownSource.every(i => i.parts.every(p => p.how === 'follows_wages')) ? 'like your wages' : 'by where you lived'}, because the return does not say where it was earned. If it was earned in another state, name that state in the income list under "Moved During the Year?".` : undefined;
   if (unknownSourceNote) notes.push(unknownSourceNote);
   return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}), ...(netOperatingLossNote ? { netOperatingLossNote } : {}), ...(unknownSourceNote ? { unknownSourceNote } : {}) };

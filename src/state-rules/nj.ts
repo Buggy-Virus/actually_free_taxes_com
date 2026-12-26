@@ -34,7 +34,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { BracketDef } from '../types.js';
-import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 import type { PayrollContributionId } from '../types.js';
@@ -371,8 +371,9 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   // Line 23: rents and royalties, before the federal passive loss limit.
   const se = fed.scheduleECalc;
   lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) * itemShare('rental') + typedLine('23') * daysShare));
-  // Line 24: gambling winnings less losses (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
-  const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) - pos(facts.njLotteryUnder10k);
+  const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+  // Line 24: gambling winnings less losses, on a Form W-2G or not (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
+  const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) + pos(typedOtherIncome.taxpayer['8b']) + pos(typedOtherIncome.spouse['8b']) - pos(facts.njLotteryUnder10k);
   lines['24'] = Math.max(0, dollars((gambling - pos(input.itemizedDeductions?.gamblingLosses)) * resShare('s1-8b') + typedLine('24') * daysShare));
   // Line 25: alimony received (all court-ordered alimony, whatever the date of the divorce).
   lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) * resShare('s1-2a') + pos(facts.alimonyNotFederal) * daysShare);
@@ -821,7 +822,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'njObligationInterest', label: 'Part of 1099-INT box 8 tax-exempt interest from New Jersey obligations', kind: 'money' },
       { key: 'njExemptDividends', label: 'Part of 1099-DIV box 12 exempt-interest dividends from New Jersey obligations', kind: 'money' },
       { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations', kind: 'money' },
-      { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in W-2G amounts', kind: 'money' },
+      { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in your gambling winnings', kind: 'money' },
       { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (divorce after 2018)', kind: 'money' },
       { key: 'specialExclusion', label: 'Line 28b Special Exclusion: neither of us will ever be eligible for Social Security or Railroad Retirement', kind: 'check' },
     ],

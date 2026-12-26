@@ -5,6 +5,13 @@
 import type { StateContext } from './types.js';
 import { addsFederalAmountBesideTyped, num, pos, r2 } from './common.js';
 
+/**
+ * Gambling losses up to the winnings, for the states whose own rule does not follow the federal limit to 90% of the
+ * losses from 2026 (P.L. 119-21, section 70114). The other states read Schedule A line 16, which has that limit.
+ */
+export const gamblingLossesWithoutNinetyPercentLimit = (ctx: StateContext): number =>
+  pos(ctx.federal.itemizedCalc.scheduleALines?.['line16_gambling_losses_without_90_percent_limit']);
+
 export interface OtherFederalItemizedDeductions {
   /** Casualty or theft loss on property held for investment (Form 4684 lines 32 and 38b, Form 4797 line 18a). */
   incomeProducingPropertyLoss: number;

@@ -1618,7 +1618,7 @@
       "status": "implemented",
       "tier": "situational",
       "engineAnchor": "gamblingWinningsTotal += Math.max(0, amt);",
-      "notes": "W-2G winnings are added to income and cap Schedule A gambling losses. The 2026 OBBBA rule that limits gambling losses to 90% is a Schedule A item and is not applied there.",
+      "notes": "Forms W-2G and winnings typed as on no Form W-2G are added; a return with both gets a note not to type a W-2G twice. The total is the limit on Schedule A gambling losses.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",

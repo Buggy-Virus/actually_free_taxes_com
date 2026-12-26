@@ -152,7 +152,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
-        "finding": "Schedule CA Part II instructions (pp. 66-68): lines 5a, 5e, 6, 8, 11-12 (50% of federal AGI), 15, 16, 19-21, line 29 Itemized Deductions Worksheet with $252,203 / $378,310 / $504,411 (2024: $244,857 / $367,291 / $489,719)."
+        "finding": "Schedule CA Part II instructions (pp. 66-68): lines 5a, 5e, 6, 8, 11-12 (50% of federal AGI), 15, 16, 19-21, line 29 Itemized Deductions Worksheet with $252,203 / $378,310 / $504,411 (2024: $244,857 / $367,291 / $489,719). Read 2026-12-26: California follows the Code as of January 1, 2025, so gambling losses are deducted up to the winnings without the federal 90% limit of 2026."
       },
       "engineFile": "src/state-rules/ca.ts",
       "testFile": "coverage/cases/states/CA.json",

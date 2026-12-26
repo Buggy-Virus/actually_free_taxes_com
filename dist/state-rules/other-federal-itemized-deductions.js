@@ -1,4 +1,9 @@
 import { addsFederalAmountBesideTyped, num, pos, r2 } from './common.js';
+/**
+ * Gambling losses up to the winnings, for the states whose own rule does not follow the federal limit to 90% of the
+ * losses from 2026 (P.L. 119-21, section 70114). The other states read Schedule A line 16, which has that limit.
+ */
+export const gamblingLossesWithoutNinetyPercentLimit = (ctx) => pos(ctx.federal.itemizedCalc.scheduleALines?.['line16_gambling_losses_without_90_percent_limit']);
 export function otherFederalItemizedDeductions(ctx) {
     const lines = ctx.federal.itemizedCalc.scheduleALines || {};
     const form4684 = ctx.federal.form4684;

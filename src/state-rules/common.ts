@@ -1,7 +1,8 @@
 /**
  * State framework (WP-S0): helpers every state module may use. Nothing here is specific to one state.
  */
-import type { BracketDef, RetirementDistribution, TaxAppState, TaxCalculationSummary, StatePanelItem, StateReturnCalculation } from '../types.js';
+import type { BracketDef, PersonRole, RetirementDistribution, TaxAppState, TaxCalculationSummary, StatePanelItem, StateReturnCalculation } from '../types.js';
+import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
 import type { StateComputation, StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
@@ -22,6 +23,10 @@ export function addsFederalAmountBesideTyped(typedAmount: number, answer: unknow
   if (answer === 'no') return true;
   return answer !== 'yes' && !typedAmount;
 }
+
+/** The other income typed on Schedule 1 line 8, by line ('8b' to '8z') for each person (a spouse only on a joint return). */
+export const typedOtherIncomeOfPerson = (ctx: StateContext): Record<PersonRole, Record<string, number>> =>
+  scheduleOneOtherIncome(ctx.input.otherIncome?.otherIncomeItems, ctx.input.filingStatus === 'married_joint').byLineOfPerson;
 
 /**
  * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount

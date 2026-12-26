@@ -3176,6 +3176,56 @@
         "schedule1AdjustmentLines.17": 9294,
         "stateReturnsCalc.NJ.lines.31": 9294
       }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.gambling_winnings_not_on_w2g",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "W-2G 2,000 and 3,000 of winnings on no Form W-2G, losses 1,500. NJ-1040 line 24, net gambling winnings = 5,000 - 1,500 = 3,500.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 3000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.24": 3500,
+        "stateReturnsCalc.NJ.lines.27": 63500
+      }
     }
   ]
 }

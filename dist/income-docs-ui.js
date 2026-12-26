@@ -1254,7 +1254,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS = [
 /** Schedule 1 lines 8a-8z entered as amounts, one row per item (WP-F7). */
 export const OTHER_INCOME_LINE_FIELDS = [
     { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
-            ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8c', '8c Cancellation of debt (taxable part; use the Canceled Debt panel to have it figured)'],
+            ['8a', '8a Net operating loss deduction from an earlier year (subtracted; use the Net Operating Losses panel to have it figured)'], ['8b', '8b Gambling winnings not on a Form W-2G entered here'], ['8c', '8c Cancellation of debt (taxable part; use the Canceled Debt panel to have it figured)'],
             ['8e', '8e Income from Form 8853 (lines 8, 12 and 26)'], ['8f', '8f Income from Form 8889 (lines 16 and 20)'],
             ['8g', '8g Alaska Permanent Fund dividends'], ['8h', '8h Jury duty pay'], ['8i', '8i Prizes and awards'],
             ['8j', '8j Activity not engaged in for profit (hobby) income'], ['8k', '8k Stock options not on line 1a or 1h'],

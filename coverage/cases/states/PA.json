@@ -5265,6 +5265,56 @@
       "expect": {
         "stateReturnsCalc.0.stateTaxLiability": 1845
       }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_winnings_not_on_w2g",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "W-2G 2,000 and 3,000 of winnings on no Form W-2G, cost of losing bets 1,500. PA-40 line 8 = 5,000 - 1,500 = 3,500; line 9 = 63,500.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 3000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 3500,
+        "stateReturnsCalc.PA.lines.9": 63500
+      }
     }
   ]
 }

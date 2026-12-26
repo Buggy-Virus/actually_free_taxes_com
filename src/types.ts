@@ -1350,7 +1350,7 @@ export interface ItemizedDeductionsInput {
   realEstateTax: number;
   mortgageInterest: number;
   charity: number;
-  gamblingLosses?: number; // Deductible on Schedule A Line 16 up to W-2G gambling winnings
+  gamblingLosses?: number; // The whole losses: Schedule A line 16 (2026: 90% of them, line 17a) up to the winnings on Schedule 1 line 8b
   investmentInterest?: number; // Form 4952 / Schedule A Line 9 (capped at Net Investment Income)
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
   /** Form 4684 line 15, net qualified disaster loss: added to the standard deduction (Exception 5, line 12e) or, when
@@ -1475,11 +1475,11 @@ export interface ScheduleCBusiness {
 }
 
 /**
- * Schedule 1 lines 8a-8z entered as one amount each (WP-F7). Line 8b comes from Forms W-2G, 8d from the Form 2555
- * exclusion and 8s from the Medicaid waiver facts on each person; the generic 1099-MISC panel still goes to line 8z.
+ * Schedule 1 lines 8a-8z entered as one amount each (WP-F7). Line 8b adds the Forms W-2G and the winnings typed here, which
+ * are on none of them; 8d comes from the Form 2555 exclusion and 8s from the Medicaid waiver facts on each person; the generic 1099-MISC panel still goes to line 8z.
  */
 export type ScheduleOneOtherIncomeLine =
-  | '8a' | '8c' | '8e' | '8f' | '8g' | '8h' | '8i' | '8j' | '8k' | '8l' | '8m' | '8n' | '8o' | '8p' | '8q' | '8r'
+  | '8a' | '8b' | '8c' | '8e' | '8f' | '8g' | '8h' | '8i' | '8j' | '8k' | '8l' | '8m' | '8n' | '8o' | '8p' | '8q' | '8r'
   | '8t' | '8u' | '8v' | '8z';
 
 /** One amount on a Schedule 1 line 8 (WP-F7). Every amount is entered as a positive number; 8a is subtracted. */
@@ -3294,6 +3294,8 @@ export interface TaxCalculationSummary {
   incomeLines?: Record<string, number>;
   /** Schedule 1 Part I lines by number ('1' to '10', with '8a' to '8z' for the line 8 items that have an amount). */
   schedule1Lines?: Record<string, number>;
+  /** The part of Schedule 1 lines 8b and 8z typed as line 8 items: winnings on no Form W-2G, and other income. */
+  typedScheduleOneOtherIncome?: { gamblingWinningsNotOnW2G: number; otherIncomeLine8z: number };
   /** Schedule 1 Part II lines by number ('11' to '26', with '24a' to '24z'). WP-F7. */
   schedule1AdjustmentLines?: Record<string, number>;
   /** Schedule 1 lines 2b, 19b and 19c (month and year of the agreement, recipient's SSN). WP-F7. */

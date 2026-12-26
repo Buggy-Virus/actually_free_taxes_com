@@ -39,8 +39,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
-import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
@@ -421,6 +421,8 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
   // 14) as on federal Schedule 1 lines 8b, 8z and 8d; the other AR-OI lines from the panel.
   const gamb = both();
   const other = both();
+  const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+  WHO.forEach(who => { gamb[who] += pos(typedOtherIncome[who]['8b']); });
   sources.forEach(s => {
     if (s.type === 'W-2G') gamb[ownerOf(s)] += pos(s.amount);
     if (s.type === 'Other' || s.type === '1099-MISC') other[ownerOf(s)] += num(s.amount);
@@ -732,7 +734,9 @@ function figureAr(ctx: StateContext, rules: ArYearRules, facts: ArFacts, code: A
   A['24'] = dollars(Math.max(0, agi) * 0.02);
   A['25'] = Math.max(0, A['22'] - A['24']);
   A['26'] = Math.min(1000, dollars(pos(ded.volunteerFirefighter)));
-  A['27'] = dollars(pos(sa['16']));
+  // Ark. Code 26-51-424(a)(2)(B): gambling losses are "deductible to the extent of gambling winnings", its own rule, so the
+  // federal 90% limit of 2026 does not apply.
+  A['27'] = dollars(gamblingLossesWithoutNinetyPercentLimit(ctx));
   const federalOther = otherFederalItemizedDeductions(ctx);
   const line28 = federalLossesBesideTypedAmount(dollars(federalOther.incomeProducingPropertyLoss + federalOther.netQualifiedDisasterLoss + federalOther.impairmentRelatedWorkExpenses),
     dollars(pos(ded.otherMiscellaneous) + pos(ded.casualtyLoss)), ded.federalLossesInTypedAmount, 'Arkansas AR3 lines 18 and 28');

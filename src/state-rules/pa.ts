@@ -23,7 +23,7 @@
  */
 import type { FilingStatus, IncomeSource, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -500,6 +500,10 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   if (ctx.federal.form4684) notes.push('Form 4684: Pennsylvania has no casualty loss deduction, so losses are left out. Insurance over your basis in personal-use property is not added: enter a taxable gain under "PA income by class".');
   // Rents: the federal Schedule E before the passive loss limit (PA reports a passive loss in full, booklet p. 19).
   if (ctx.federal.scheduleECalc && (ctx.federal.scheduleECalc.grossRents || ctx.federal.scheduleECalc.netBeforePal)) c.taxpayer.rents += num(ctx.federal.scheduleECalc.netBeforePal);
+  // Winnings on no Form W-2G (typed on Schedule 1 line 8b) are in the same class.
+  const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+  c.taxpayer.gambling += pos(typedOtherIncome.taxpayer['8b']);
+  if (joint) c.spouse.gambling += pos(typedOtherIncome.spouse['8b']);
   // Gambling: winnings less the cost of wagers, never below zero for a person (Schedule T).
   const gamblingCosts = pos(ctx.input.itemizedDeductions?.gamblingLosses);
   c.taxpayer.gambling = Math.max(0, c.taxpayer.gambling - gamblingCosts);

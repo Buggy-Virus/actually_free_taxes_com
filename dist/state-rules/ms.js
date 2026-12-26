@@ -1,4 +1,4 @@
-import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident } from './common.js';
+import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident, typedOtherIncomeOfPerson } from './common.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
@@ -193,6 +193,9 @@ function gatherFacts(ctx, rules) {
         else
             gamb[ownerOf(s)] += pos(s.amount);
     });
+    // Winnings on no Form W-2G: the 3% casino tax is only on winnings reported on a Form W-2G or 1099, so these stay income.
+    const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+    WHO.forEach(w => { gamb[w] += pos(typedOtherIncome[w]['8b']); allWinnings += pos(typedOtherIncome[w]['8b']); });
     const other = both();
     sources.forEach(s => { if (s.type === 'Other' || s.type === '1099-MISC')
         other[ownerOf(s)] += num(s.amount); });

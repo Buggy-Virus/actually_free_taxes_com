@@ -480,8 +480,8 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'itemized-gambling-losses',
     section: 'itemized',
     title: 'Gambling Losses',
-    officialTitle: 'Schedule A • Line 16 (Up to W-2G)',
-    shortExplanation: 'Documented gambling losses deductible only up to your reported W-2G winnings.',
+    officialTitle: 'Schedule A • Line 16 (2026: Line 17a)',
+    shortExplanation: 'Enter all your documented gambling losses. The deduction is limited to your winnings on line 8b (Forms W-2G and winnings you typed as on none), and from 2026 to 90% of the losses.',
     ratingKey: 'itemized-gambling',
     size: 'sm',
     inputIds: ['input-itemized-gambling-losses']

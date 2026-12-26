@@ -2615,6 +2615,53 @@
         "stateReturnsCalc.DE.lines.A-15": 128000,
         "stateReturnsCalc.DE.lines.B-15": 66000
       }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Delaware takes the federal itemized deductions: line 22 = 39,000; line 23 = 61,000.",
+      "covers": [
+        "DE.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "DE",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.22": 39000,
+        "stateReturnsCalc.DE.lines.23": 61000
+      }
     }
   ]
 }

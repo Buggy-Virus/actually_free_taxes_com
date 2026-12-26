@@ -1,3 +1,4 @@
+import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
 import { incomeSourcedWhileResident } from './residency.js';
 /** Round to cents. */
 export const r2 = (n) => Math.round(n * 100) / 100;
@@ -16,6 +17,8 @@ export function addsFederalAmountBesideTyped(typedAmount, answer) {
         return true;
     return answer !== 'yes' && !typedAmount;
 }
+/** The other income typed on Schedule 1 line 8, by line ('8b' to '8z') for each person (a spouse only on a joint return). */
+export const typedOtherIncomeOfPerson = (ctx) => scheduleOneOtherIncome(ctx.input.otherIncome?.otherIncomeItems, ctx.input.filingStatus === 'married_joint').byLineOfPerson;
 /**
  * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount
  * typed for that line wins; without one, the federal deduction is added. `notes` gets a line saying which was used.

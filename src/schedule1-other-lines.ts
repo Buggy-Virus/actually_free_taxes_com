@@ -17,7 +17,9 @@ const positive = (v: unknown) => Math.max(0, Number(v) || 0);
 /** Schedule 1 line 8 items, line by line, with 8a (net operating loss) as a negative amount, and each person's share. */
 export interface ScheduleOneOtherIncomeTotals {
   byLine: Record<string, number>;
-  /** Lines 8a-8z typed here, added together (8a subtracted); 8b, 8d and 8s are not in it. */
+  /** The same amounts for each person (a spouse's item counts only on a joint return). */
+  byLineOfPerson: Record<PersonRole, Record<string, number>>;
+  /** Lines 8a-8z typed here, added together (8a subtracted); 8d and 8s are not in it, and 8b only as winnings on no Form W-2G. */
   total: number;
   /** Lines 8r, 8t and 8u for each person: earned income on the Standard Deduction Worksheet for Dependents. */
   dependentWorksheetEarnedBy: Record<PersonRole, number>;
@@ -27,6 +29,7 @@ export interface ScheduleOneOtherIncomeTotals {
 
 export function scheduleOneOtherIncome(items: ScheduleOneOtherIncomeItem[] | undefined, joint: boolean): ScheduleOneOtherIncomeTotals {
   const byLine: Record<string, number> = {};
+  const byLineOfPerson: Record<PersonRole, Record<string, number>> = { taxpayer: {}, spouse: {} };
   const dependentWorksheetEarnedBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
   let movedFromW2Box1 = 0;
   (items || []).forEach(item => {
@@ -37,12 +40,14 @@ export function scheduleOneOtherIncome(items: ScheduleOneOtherIncomeItem[] | und
     // "Enter the amount in the preprinted parentheses (as a negative number)" (line 8a).
     const signed = item.line === '8a' ? -amount : amount;
     byLine[item.line] = r2((byLine[item.line] || 0) + signed);
+    const ofPerson = byLineOfPerson[joint && item.owner === 'spouse' ? 'spouse' : 'taxpayer'];
+    ofPerson[item.line] = r2((ofPerson[item.line] || 0) + signed);
     if (item.line === '8r' || item.line === '8t' || item.line === '8u') {
       dependentWorksheetEarnedBy[joint && item.owner === 'spouse' ? 'spouse' : 'taxpayer'] += amount;
     }
   });
   const total = r2(Object.values(byLine).reduce((t, v) => t + v, 0));
-  return { byLine, total, dependentWorksheetEarnedBy, movedFromW2Box1: r2(movedFromW2Box1) };
+  return { byLine, byLineOfPerson, total, dependentWorksheetEarnedBy, movedFromW2Box1: r2(movedFromW2Box1) };
 }
 
 /** Form 1040 lines 1b and 1h, in total and for each person. */

@@ -4134,6 +4134,52 @@
         "stateReturnsCalc.MN.lines.SA-29": 21000,
         "stateReturnsCalc.MN.lines.4": 21000
       }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.0122",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Minnesota allows the losses described in IRC 165(d) (290.0122), with the Code as amended through May 1, 2026 (290.01): Schedule M1SA line 26 = 9,000.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "MN",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-26": 9000
+      }
     }
   ]
 }

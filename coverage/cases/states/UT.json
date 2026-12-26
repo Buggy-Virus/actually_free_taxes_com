@@ -2964,6 +2964,52 @@
         "stateReturnsCalc.UT.lines.B-18A": 66000,
         "stateReturnsCalc.UT.lines.B-18B": 128000
       }
+    },
+    {
+      "jurisdiction": "UT",
+      "id": "UT.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. TC-40 line 10 is the federal itemized deductions: 39,000.",
+      "covers": [
+        "UT.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "UT",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.10": 39000
+      }
     }
   ]
 }

@@ -33,7 +33,7 @@
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
-import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
+import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
@@ -844,7 +844,7 @@ export function caItemized(ctx: StateContext, rules: CaYearRules, fedAgi: number
   L['15'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, fedAgi));
   // Line 16: "California law conforms with federal law" for impairment-related work expenses; California lottery losses and
   // the repayment of social security benefits come off (column B).
-  const californiaGamblingLosses = dollars(pos(A['16']) - pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLotteryLosses')));
+  const californiaGamblingLosses = dollars(gamblingLossesWithoutNinetyPercentLimit(ctx) - pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLotteryLosses')));
   const federalOther = otherFederalItemizedDeductions(ctx);
   L['16'] = californiaGamblingLosses + dollars(federalOther.incomeProducingPropertyLoss + federalOther.impairmentRelatedWorkExpenses);
   L['18'] = L['4'] + L['5'] + L['8'] + L['9'] + L['14'] + L['15'] + L['16'];
@@ -858,7 +858,7 @@ export function caItemized(ctx: StateContext, rules: CaYearRules, fedAgi: number
   const thr = status.joint || status.code === '5' ? rules.agiLimit.joint : status.code === '4' ? rules.agiLimit.hoh : rules.agiLimit.single;
   L['29'] = L['28'];
   if (fedAgi > thr) {
-    const w2 = L['4'] + L['9'] + L['15'] + dollars(pos(A['16'])); // medical, investment interest, casualty, gambling
+    const w2 = L['4'] + L['9'] + L['15'] + dollars(gamblingLossesWithoutNinetyPercentLimit(ctx)); // medical, investment interest, casualty, gambling
     const w3 = L['28'] - w2;
     if (w3 > 0) {
       const w4 = dollars(w3 * 0.8);

@@ -1975,6 +1975,53 @@
         "stateReturnsCalc.ID.lines.19": 6000,
         "stateReturnsCalc.ID.lines.20": 66000
       }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3004/",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Idaho follows the Code as of January 1, 2026: Form 40 line 13 = 39,000; line 17 = 61,000.",
+      "covers": [
+        "ID.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.13": 39000,
+        "stateReturnsCalc.ID.lines.17": 61000
+      }
     }
   ]
 }

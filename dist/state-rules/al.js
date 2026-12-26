@@ -1,5 +1,5 @@
 import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
-import { otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
+import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { formRatio, monthsOfResidence } from './residency.js';
 const ALDOR = 'https://www.revenue.alabama.gov';
@@ -341,7 +341,9 @@ function computeAl(ctx, rules) {
     A['22'] = mo(pos(aFacts.miscTwoPercent));
     A['23'] = Math.max(0, dollars(agi * rules.miscFloor));
     A['24'] = Math.max(0, A['22'] - A['23']);
-    A['25'] = mo(pos(schA['16']) + otherFederalItemizedDeductions(ctx).impairmentRelatedWorkExpenses);
+    // Gambling losses "to the extent of gambling winnings": the federal 90% limit of 2026 is "Tied to Federal: No" (ADOR
+    // OBBBA Executive Summary, IRC 165(d)).
+    A['25'] = mo(gamblingLossesWithoutNinetyPercentLimit(ctx) + otherFederalItemizedDeductions(ctx).impairmentRelatedWorkExpenses);
     A['26'] = mo(pos(aFacts.longTermCare));
     A['27'] = A['4'] + A['9'] + A['14'] + A['18'] + A['19c'] + A['24'] + A['25'] + A['26'];
     const standard = alStandardDeduction(agi, status.group, rules);

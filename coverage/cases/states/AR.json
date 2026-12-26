@@ -3497,6 +3497,112 @@
         "stateReturnsCalc.AR.lines.AR3-28": 0,
         "stateReturnsCalc.AR.lines.AR3-30": 39900
       }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.gambling_losses_without_90_percent_limit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/208-GamblingIncomeExpenses.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Arkansas: Ark. Code 26-51-424(a)(2)(B) lets the losses be deducted to the extent of the winnings, with no link to IRC 165(d): AR3 line 27 = 10,000.",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-27": 10000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.gambling_winnings_not_on_w2g_by_spouse",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Joint return, wages 50,000 and 40,000. The taxpayer has a W-2G of 2,000; the spouse won 3,000 with no Form W-2G. AR-OI line 4, \"Enter the total amount of income won by gambling\", for each person: line 22 = 2,000 and 3,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "residentState": "AR",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000,
+              "owner": "taxpayer"
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 3000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 2000,
+        "stateReturnsCalc.AR.lines.22-B": 3000
+      }
     }
   ]
 }

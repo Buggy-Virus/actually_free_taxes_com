@@ -3312,6 +3312,52 @@
         "stateReturnsCalc.CO.lines.PN-20": 128000,
         "stateReturnsCalc.CO.lines.PN-21": 66000
       }
+    },
+    {
+      "jurisdiction": "CO",
+      "id": "CO.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Colorado starts from federal taxable income: 100,000 - 39,000 = 61,000.",
+      "covers": [
+        "CO.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "CO",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 61000
+      }
     }
   ]
 }

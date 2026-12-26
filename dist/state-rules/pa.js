@@ -1,4 +1,4 @@
-import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 const DOCS = 'https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents';
 /** Use tax Table 1 as printed in the 2024 and 2025 booklets (p. 22): identical in both years. */
@@ -463,6 +463,11 @@ function computePa(ctx, rules) {
     // Rents: the federal Schedule E before the passive loss limit (PA reports a passive loss in full, booklet p. 19).
     if (ctx.federal.scheduleECalc && (ctx.federal.scheduleECalc.grossRents || ctx.federal.scheduleECalc.netBeforePal))
         c.taxpayer.rents += num(ctx.federal.scheduleECalc.netBeforePal);
+    // Winnings on no Form W-2G (typed on Schedule 1 line 8b) are in the same class.
+    const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
+    c.taxpayer.gambling += pos(typedOtherIncome.taxpayer['8b']);
+    if (joint)
+        c.spouse.gambling += pos(typedOtherIncome.spouse['8b']);
     // Gambling: winnings less the cost of wagers, never below zero for a person (Schedule T).
     const gamblingCosts = pos(ctx.input.itemizedDeductions?.gamblingLosses);
     c.taxpayer.gambling = Math.max(0, c.taxpayer.gambling - gamblingCosts);

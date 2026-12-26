@@ -2518,6 +2518,52 @@
         "stateReturnsCalc.OK.lines.NR1-OK-15": 6000,
         "stateReturnsCalc.OK.lines.NR1-OK-16": 66000
       }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Schedule 511-D line 1 is the federal itemized deductions: 39,000.",
+      "covers": [
+        "OK.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "OK",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.D-1": 39000
+      }
     }
   ]
 }

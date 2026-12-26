@@ -2227,6 +2227,53 @@
         "stateReturnsCalc.AZ.lines.23": 66000,
         "stateReturnsCalc.AZ.lines.23-fed": 128000
       }
+    },
+    {
+      "jurisdiction": "AZ",
+      "id": "AZ.2026.gambling_losses_90_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.azleg.gov/ars/43/00105.htm",
+      "sourceNote": "W-2 90,000, W-2G 10,000, gambling losses 10,000, mortgage interest 30,000. 2026 federal Schedule A (draft of December 2026) line 17a: the lesser of 90% of the losses (9,000) and the winnings (10,000) = 9,000, so the federal itemized deductions are 39,000. Arizona follows the Code in effect January 1, 2026: Form 140 line 43 = 39,000; line 45 = 61,000.",
+      "covers": [
+        "AZ.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AZ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 10000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 30000,
+          "charity": 0,
+          "gamblingLosses": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.43": 39000,
+        "stateReturnsCalc.AZ.lines.45": 61000
+      }
     }
   ]
 }

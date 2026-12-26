@@ -183,6 +183,7 @@ export const TAX_CONSTANTS = {
         scheduleOneA: null,
         nonItemizerCharityMax: null,
         itemizedCharityAgiFloor: 0,
+        deductibleShareOfGamblingLosses: 1,
         itemizedLimitationEnabled: false,
         dependentCareSchedule: 'tcja',
         qbiMinimum: null
@@ -307,6 +308,7 @@ export const TAX_CONSTANTS = {
         scheduleOneA: SCHEDULE_1A_2025_2028,
         nonItemizerCharityMax: null,
         itemizedCharityAgiFloor: 0,
+        deductibleShareOfGamblingLosses: 1,
         itemizedLimitationEnabled: false,
         dependentCareSchedule: 'tcja',
         qbiMinimum: null
@@ -431,6 +433,7 @@ export const TAX_CONSTANTS = {
         scheduleOneA: SCHEDULE_1A_2025_2028,
         nonItemizerCharityMax: { single: 1000, married_joint: 2000, married_separate: 1000, head_of_household: 1000 },
         itemizedCharityAgiFloor: 0.005,
+        deductibleShareOfGamblingLosses: 0.9,
         itemizedLimitationEnabled: true,
         dependentCareSchedule: 'obbba',
         qbiMinimum: { minActiveQbi: 1000, minDeduction: 400 }
@@ -1643,6 +1646,12 @@ function computeReturn(state, opts) {
     // and 1h, and the Medicaid waiver payments of each person: line 1d, and the nontaxable part on line 8s as a negative
     // amount (src/schedule1-other-lines.ts). Lines 1b, 1d and 1h are wages on line 1z.
     const scheduleOneItems = scheduleOneOtherIncome(state.otherIncome?.otherIncomeItems, isJointReturn);
+    // Line 8b: the Forms W-2G and the winnings typed as on none of them. Both raise the limit on gambling losses.
+    const winningsNotOnW2G = scheduleOneItems.byLine['8b'] || 0;
+    if (winningsNotOnW2G > 0 && gamblingWinningsTotal > 0) {
+        scheduleOneNotes.push(`Schedule 1 line 8b adds ${formatCurrency(gamblingWinningsTotal)} from your Forms W-2G and the ${formatCurrency(winningsNotOnW2G)} you typed as winnings on no Form W-2G. If the typed amount includes a Form W-2G, take that part out.`);
+    }
+    gamblingWinningsTotal += winningsNotOnW2G;
     // Form 8853 Part II line 8 and Section B line 12: taxable MSA distributions, added to Schedule 1 line 8e with any
     // typed line 8e item (Section C long-term care payments, line 26, have no computation).
     const form8853PartII = (state.adjustments?.msaDistributions || []).length > 0 ? computeForm8853PartII(state.adjustments?.msaDistributions, isJointReturn) : undefined;
@@ -2852,7 +2861,11 @@ function computeReturn(state, opts) {
     // 2026+: itemized charitable contributions are deductible only above 0.5% of AGI (IRC §170(b)(1)(I))
     const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;
     const gamblingLossesRaw = Math.max(0, Number(state.itemizedDeductions?.gamblingLosses) || 0);
-    const allowableGamblingLosses = Math.min(gamblingWinningsTotal, gamblingLossesRaw);
+    // IRC 165(d): through 2025 the losses up to the winnings; from 2026 (P.L. 119-21, section 70114) "90 percent of the
+    // amount" of the losses, and still not more than the winnings (2026 draft Schedule A instructions, line 17a). States
+    // that keep the older rule read the losses without the 90% part.
+    const gamblingLossesWithoutNinetyPercentLimit = Math.min(gamblingWinningsTotal, gamblingLossesRaw);
+    const allowableGamblingLosses = Math.min(gamblingWinningsTotal, r2(gamblingLossesRaw * rules.deductibleShareOfGamblingLosses));
     // Pub. 915, Repayment of benefits received in an earlier year (2024, 2025 and 2026 editions): when box 5 of all the
     // Forms SSA-1099 and RRB-1099 totals a negative figure, the part that was benefits included in income in earlier
     // years is an itemized deduction (Schedule A line 16; the 2026 edition says line 17) if it is more than $3,000; at
@@ -3195,7 +3208,7 @@ function computeReturn(state, opts) {
             '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
             // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
             // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
-            '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0, 'line16_income_producing_casualty': incomeProducingPropertyLoss,
+            '16': allowableGamblingLosses, 'line16_gambling_losses_without_90_percent_limit': gamblingLossesWithoutNinetyPercentLimit, 'line16_1341': claimOfRightDeduction, 'line16_disaster': chosenMethod === 'itemized' ? netQualifiedDisasterLoss : 0, 'line16_income_producing_casualty': incomeProducingPropertyLoss,
             'line16_impairment_related_work_expenses': impairmentRelatedWorkExpenses,
             '17': totalItemized,
         },
@@ -4698,6 +4711,7 @@ function computeReturn(state, opts) {
         }, {}),
         incomeLines,
         schedule1Lines,
+        typedScheduleOneOtherIncome: { gamblingWinningsNotOnW2G: winningsNotOnW2G, otherIncomeLine8z: scheduleOneItems.byLine['8z'] || 0 },
         scheduleB,
         scheduleD,
         scheduleC,
@@ -6138,7 +6152,8 @@ export function buildCalculationBlocks(state, summary) {
             mortgageNode,
             charityNode,
             ...(invIntRaw > 0 ? [inputNode('inv_interest', 'input-itemized-investment-interest', 'Inv. Interest', invIntRaw, { exact: false, varId: 'inv_interest' })] : []),
-            ...(casualtyRaw > 0 ? [inputNode('casualty_loss', 'input-itemized-casualty', 'Casualty Loss', casualtyRaw, { exact: false, varId: 'casualty_loss' })] : [])
+            ...(casualtyRaw > 0 ? [inputNode('casualty_loss', 'input-itemized-casualty', 'Casualty Loss', casualtyRaw, { exact: false, varId: 'casualty_loss' })] : []),
+            ...((schedA['16'] || 0) > 0 ? [constNode('gambling-losses-allowed', rules.deductibleShareOfGamblingLosses < 1 ? 'Gambling Losses (90%, Up to Winnings)' : 'Gambling Losses (Up to Winnings)', schedA['16'])] : [])
         ];
         const limitReduction = summary.itemizedCalc.itemizedLimitationReduction || 0;
         const schedATotalNode = limitReduction > 0
