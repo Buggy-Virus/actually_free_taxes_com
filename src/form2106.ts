@@ -153,7 +153,14 @@ function depreciationOfVehicle(vehicle: EmployeeVehicle, year: TaxYear, business
     notes.push('Form 2106 Section D: a vehicle placed in service and sold in the same year has no depreciation.');
     return 0;
   }
-  const takesSpecialAllowance = isFirstYear && isMostlyBusiness && !!vehicle.takesSpecialDepreciationAllowance;
+  const dateAcquired = isDate(vehicle.dateAcquired) ? vehicle.dateAcquired : vehicle.datePlacedInService;
+  const allowanceRate = specialAllowanceRate(year, dateAcquired, false);
+  // Without an allowance the lower first-year limit applies too: the higher one is for cars "acquired after September 27,
+  // 2017 ... for which the section 168(k) additional first year depreciation deduction applies" (instructions, line 36).
+  const takesSpecialAllowance = isFirstYear && isMostlyBusiness && !!vehicle.takesSpecialDepreciationAllowance && allowanceRate > 0;
+  if (isFirstYear && isMostlyBusiness && vehicle.takesSpecialDepreciationAllowance && !takesSpecialAllowance) {
+    notes.push('Form 2106 line 31: a vehicle acquired before September 28, 2017 gets no special depreciation allowance, so none is taken and the lower first-year limit applies on line 36.');
+  }
   const yearLimit = !isUnderLimits ? undefined : isFirstYear ? limits[takesSpecialAllowance ? 0 : 1] : limits[Math.min(yearOfUse, 4)];
   L['30'] = cost;
   if (yearLimit !== undefined) {
@@ -176,8 +183,7 @@ function depreciationOfVehicle(vehicle: EmployeeVehicle, year: TaxYear, business
     const most = yearLimit !== undefined ? yearLimit : vehicle.isSportUtilityVehicle ? SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT[year] : Infinity;
     section179 = r2(Math.min(cost, positive(vehicle.section179CostChosen), most) * businessShare);
     if (takesSpecialAllowance) {
-      const dateAcquired = isDate(vehicle.dateAcquired) ? vehicle.dateAcquired : vehicle.datePlacedInService;
-      specialAllowance = r2(Math.max(0, cost * businessShare - section179) * specialAllowanceRate(year, dateAcquired, false));
+      specialAllowance = r2(Math.max(0, cost * businessShare - section179) * allowanceRate);
       if (L['37'] !== undefined) specialAllowance = Math.min(specialAllowance, r2(Math.max(0, L['37'] - section179)));
     }
   } else if (isFirstYear && (positive(vehicle.section179CostChosen) > 0 || vehicle.takesSpecialDepreciationAllowance)) {

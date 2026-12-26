@@ -8,7 +8,7 @@ export const SECTION_179_LIMITS = {
 };
 /** The first day after which acquired property gets the 100% special allowance (P.L. 119-21 section 70301). */
 export const FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2025-01-19';
-/** Property acquired on or before this day gets no special allowance in 2026 (Rev. Proc. 2026-15 section 2.03 (4)). */
+/** Property acquired on or before this day gets no special allowance (P.L. 115-97 section 13201(h)). */
 export const SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2017-09-27';
 const PERSONAL_PROPERTY_PERIODS = ['3', '5', '7', '10', '15', '20'];
 /** Pub. 946 Table A-1: 200% (15 and 20 years: 150%) declining balance, half-year convention, percent by recovery year. */
@@ -99,9 +99,14 @@ export function macrsTablePercent(period, recoveryYear, month, convention) {
         return NONRESIDENTIAL_YEAR_40[m];
     return 0;
 }
-/** The special depreciation allowance rate for property placed in service this year (0 for real property). */
+/**
+ * The special depreciation allowance rate for property placed in service this year (0 for real property). An empty
+ * acquisition date is not taken as an old one, except in 2026, where it gets no allowance.
+ */
 export function specialAllowanceRate(year, acquired, electFortyPercent) {
     const afterJanuary19 = acquired > FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER;
+    if (acquired && acquired <= SPECIAL_ALLOWANCE_ACQUIRED_AFTER)
+        return 0;
     if (year === 2024)
         return 0.6;
     if (year === 2025)
@@ -227,6 +232,9 @@ export function computeForm4562(input) {
             if (isPersonal(a)) {
                 if (midQuarterConvention)
                     convention = 'mid_quarter';
+                if (a.dateAcquired && a.dateAcquired <= SPECIAL_ALLOWANCE_ACQUIRED_AFTER && !a.electOutOfSpecialAllowance) {
+                    notes.push(`Form 4562 line 14: ${a.description || `asset ${a.id}`} was acquired before September 28, 2017, so it gets no special depreciation allowance.`);
+                }
                 const rate = a.electOutOfSpecialAllowance || basis <= amount(a.cost) * 0.5 ? 0
                     : specialAllowanceRate(year, a.dateAcquired || a.datePlacedInService || '', !!a.electFortyPercentSpecialAllowance);
                 specialAllowance = r2((basis - section179Basis) * rate);
