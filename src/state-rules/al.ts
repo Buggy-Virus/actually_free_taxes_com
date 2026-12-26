@@ -39,10 +39,16 @@
  * WP-L3); box 19 stays an itemized deduction here (Schedule A line 8).
  *
  * Left to other packages: the return itself (WP-O3).
+ *
+ * Schedule A lines 19 and 25 (2024 and 2025 Form 40 booklets, "Casualty and Theft Losses" and "Line 25", read
+ * 2026-12-26): disaster losses count over 10% of Alabama AGI; "Only the expenses listed below can be deducted on line 25":
+ * gambling losses, bond premium, unrecovered pension investment, impairment-related work expenses. A casualty loss on
+ * income-producing property is on neither line, so it is left out.
  */
 import type { FilingStatus, PersonRole, TaxYear, W2Data } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { formRatio, monthsOfResidence, type PartYearInfo } from './residency.js';
 
@@ -417,11 +423,13 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   A['13'] = mo(pos(schA['9']));
   A['14'] = A['10'] + A['11c'] + A['13'];
   A['18'] = mo(pos(schA['14']));
-  A['19c'] = mo(pos(schA['15']));
+  // Line 19: "the amount of loss as shown on line 15 or line 16 (Section A) of Form 4684" less 10% of Alabama AGI. The
+  // lines are not for income-producing property, and line 25 is a closed list that names impairment-related work expenses.
+  A['19c'] = mo(personalCasualtyLossWithStateFloor(ctx, agi));
   A['22'] = mo(pos(aFacts.miscTwoPercent));
   A['23'] = Math.max(0, dollars(agi * rules.miscFloor));
   A['24'] = Math.max(0, A['22'] - A['23']);
-  A['25'] = mo(pos(schA['16']));
+  A['25'] = mo(pos(schA['16']) + otherFederalItemizedDeductions(ctx).impairmentRelatedWorkExpenses);
   A['26'] = mo(pos(aFacts.longTermCare));
   A['27'] = A['4'] + A['9'] + A['14'] + A['18'] + A['19c'] + A['24'] + A['25'] + A['26'];
   const standard = alStandardDeduction(agi, status.group, rules);

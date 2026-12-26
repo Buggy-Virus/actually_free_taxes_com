@@ -30,6 +30,7 @@
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
@@ -795,8 +796,14 @@ export function caItemized(ctx: StateContext, rules: CaYearRules, fedAgi: number
   // Charity: the federal deduction before the 2026 floor, limited to 50% of federal AGI.
   const charityFed = pos(fed.charityWorksheet?.deduction ?? A['14']);
   L['14'] = dollars(Math.min(charityFed, 0.5 * Math.max(0, fedAgi)));
-  L['15'] = dollars(pos(A['15']));
-  L['16'] = dollars(pos(A['16']) - pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLotteryLosses')));
+  // Line 15: "California allows personal casualty and theft loss and disaster loss deductions": another Form 4684 with
+  // California amounts, so a net qualified disaster loss moves here from line 16 and has the $100 and 10% reductions.
+  L['15'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, fedAgi));
+  // Line 16: "California law conforms with federal law" for impairment-related work expenses; California lottery losses and
+  // the repayment of social security benefits come off (column B).
+  const californiaGamblingLosses = dollars(pos(A['16']) - pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLotteryLosses')));
+  const federalOther = otherFederalItemizedDeductions(ctx);
+  L['16'] = californiaGamblingLosses + dollars(federalOther.incomeProducingPropertyLoss + federalOther.impairmentRelatedWorkExpenses);
   L['18'] = L['4'] + L['5'] + L['8'] + L['9'] + L['14'] + L['15'] + L['16'];
   const misc = panelRows(ctx, 'ca-misc-deductions')[0] || {};
   L['22'] = dollars(pos(misc.employeeExpenses) + pos(misc.taxPreparation) + pos(misc.otherExpenses));

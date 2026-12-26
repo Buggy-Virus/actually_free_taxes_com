@@ -1830,6 +1830,76 @@
     "schedule1AdjustmentLines.17": 9294,
     "stateReturnsCalc.AL.lines.P2-7": 9294
    }
-  }
+  },
+    {
+      "id": "AL.2025.disaster_loss_investment_theft_and_impairment_expenses",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). Alabama Schedule A line 19: Form 4684 line 15 (29,500) less 10% of Alabama AGI (10,000) = 19,500; line 25 lists impairment-related work expenses (3,000); the theft of income-producing property is on neither line. Line 27 = 20,000 + 19,500 + 3,000 = 42,500.",
+      "covers": [
+        "AL.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-19c": 19500,
+        "stateReturnsCalc.AL.lines.A-25": 3000,
+        "stateReturnsCalc.AL.lines.A-27": 42500
+      }
+    }
  ]
 }

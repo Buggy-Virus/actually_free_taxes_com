@@ -9,7 +9,7 @@
  * amount wins until the filer answers `farmAndGainsInTypedAmount`.
  */
 import type { PersonRole } from '../types.js';
-import { form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
+import { addsFederalAmountBesideTyped, form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
 import type { LocalContext } from './types.js';
 
 type PanelField = { key: string; label: string; kind: 'select'; options: [string, string][] };
@@ -54,10 +54,7 @@ export const farmAndGainsInTypedAmountField = (typedAmountName: string): PanelFi
 });
 
 /** Whether the federal farm profit and property gains are added beside a typed amount. */
-export function addsFarmAndPropertyGains(typedAmount: number, answer: unknown): boolean {
-  if (answer === 'no') return true;
-  return answer !== 'yes' && !typedAmount;
-}
+export const addsFarmAndPropertyGains = addsFederalAmountBesideTyped;
 
 /** The note when a typed amount is used instead of the federal farm profit and property gains. */
 export const typedAmountUsedNote = (typedAmount: number, amountLeftOut: number): string =>

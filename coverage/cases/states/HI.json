@@ -3014,6 +3014,127 @@
         "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.total": 780,
         "payrollContributions.people.hi_temporary_disability_insurance-taxpayer.excessAcrossEmployers": 0
       }
+    },
+    {
+      "id": "HI.2025.disaster_loss_investment_theft_and_impairment_expenses",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). Worksheet A-5 (2017 Form 4684, no qualified disaster rule): 30,000 - 100 - 10% of 100,000 = 19,900; Worksheet A-6 line 30 lists the loss on income-producing property (4,000) and impairment-related work expenses (3,000) = 7,000; line 32 = 20,000 + 19,900 + 7,000 = 46,900; Total Itemized Deductions Worksheet line 3 = 19,900 + 4,000 = 23,900.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.W-A-22": 19900,
+        "stateReturnsCalc.HI.lines.W-A-30": 7000,
+        "stateReturnsCalc.HI.lines.W-A-32": 46900,
+        "stateReturnsCalc.HI.lines.W-T-3": 23900
+      }
+    },
+    {
+      "id": "HI.2024.theft_loss_without_disaster",
+      "jurisdiction": "HI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Single, wages 50,000, mortgage interest 20,000. Jewelry worth 20,000 (basis 20,000) was stolen, no disaster: nothing is deductible on the federal return. Worksheet A-5 with the 2017 Form 4684. 20,000 - 100 - 10% of 50,000 = 14,900.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2024-02-10",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 20000,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.W-A-22": 14900,
+        "stateReturnsCalc.HI.lines.W-A-32": 34900
+      }
     }
   ]
 }

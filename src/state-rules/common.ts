@@ -14,6 +14,15 @@ export const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v: unknown): number => Number(v) || 0;
 
+/**
+ * Whether an amount read from the federal return is added beside a typed amount that may already hold it. A typed amount
+ * wins until the filer answers 'no' (it does not hold the federal amount).
+ */
+export function addsFederalAmountBesideTyped(typedAmount: number, answer: unknown): boolean {
+  if (answer === 'no') return true;
+  return answer !== 'yes' && !typedAmount;
+}
+
 /** Form 4797 gains and losses of one person or one kind of activity (WP-F8). */
 export interface Form4797StateAmounts {
   /** The federal part on Schedule 1 line 4, and the part that is long-term capital gain on Schedule D line 11. */

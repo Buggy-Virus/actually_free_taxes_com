@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 const SCHED_I_2024 = {
     muni: '1', recoveries: '2', savingsNq: '3', stateTax: '4', creditExpenses: '5', otherAdd: '6', transitionAdd: '7', federalRecovery: '8', addTotal: '9',
@@ -258,7 +258,7 @@ function computeMt(ctx, rules) {
         ? ctx.allocation.items.filter(i => i.line === 's1-6').reduce((s, i) => s + i.parts.filter(p => p.periodState === 'MT' && p.sourceState === 'MT').reduce((t, p) => t + p.amount, 0), 0)
         : num(fed.schedule1Lines?.['6']);
     const typedWmreIncome = pos(tx.wmreOtherMontanaIncome);
-    const addsFarmProfit = tx.wmreTypedIncomeIncludesFarm === 'no' || (tx.wmreTypedIncomeIncludesFarm !== 'yes' && !typedWmreIncome);
+    const addsFarmProfit = addsFederalAmountBesideTyped(typedWmreIncome, tx.wmreTypedIncomeIncludesFarm);
     const wmreFarmIncome = addsFarmProfit ? pos(farmProfitInMontana) : 0;
     if (militaryRetire && !addsFarmProfit && tx.wmreTypedIncomeIncludesFarm !== 'yes' && farmProfitInMontana > 0)
         notes.push(`Form WMRE: farm profit on Schedule F (${dollars(farmProfitInMontana).toLocaleString('en-US')}) is not added, because you typed ${typedWmreIncome.toLocaleString('en-US')} of other Montana income, which may already include it. Answer the question beside that amount: "No" adds it.`);

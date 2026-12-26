@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ageAtEndOfYear } from '../household.js';
 const MNDOR = 'https://www.revenue.state.mn.us/sites/default/files';
 const RATES = [0.0535, 0.068, 0.0785, 0.0985];
@@ -201,12 +202,18 @@ function computeMn(ctx, rules) {
     SA['13'] = dollars(pos(schA['9']));
     SA['14'] = SA['11'] + SA['13'];
     SA['18'] = dollars(year >= 2026 ? pos(fed.itemizedCalc.charityWorksheet?.deduction ?? schA['14']) : pos(schA['14']));
-    SA['19'] = dollars(pos(schA['15']));
+    // Schedule M1CAT: every casualty or theft loss, $100 an event, 10% of Form M1 line 1; no qualified disaster rule.
+    SA['19'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, agi));
     SA['20'] = dollars(pos(sa.employeeExpenses));
     SA['21'] = Math.max(0, agi);
     SA['22'] = dollars(SA['21'] * 0.02);
     SA['23'] = Math.max(0, SA['20'] - SA['22']);
-    SA['24'] = dollars(pos(schA['16']) + pos(sa.otherMiscellaneous));
+    // Line 24, "You may deduct only these expenses": gambling losses, impairment-related work expenses and claim of right
+    // repayments are listed; a casualty loss on income-producing property is not.
+    const federalOther = otherFederalItemizedDeductions(ctx);
+    const line24 = federalLossesBesideTypedAmount(dollars(federalOther.impairmentRelatedWorkExpenses + federalOther.socialSecurityRepayment), dollars(pos(sa.otherMiscellaneous)), sa.federalLossesInTypedAmount, 'Schedule M1SA line 24');
+    notes.push(...line24.notes);
+    SA['24'] = dollars(pos(schA['16']) + pos(sa.otherMiscellaneous)) + line24.amount;
     SA['25'] = SA['4'] + SA['10'] + SA['14'] + SA['18'] + SA['19'] + SA['23'] + SA['24'];
     SA['26'] = dollars(mnLimitation(agi, mfs, Math.max(0, SA['25'] - SA['4'] - SA['13'] - SA['19']), rules.limitation));
     SA['27'] = SA['25'] - SA['26'];
@@ -773,6 +780,7 @@ const PANELS = [
             { key: 'otherTaxes', label: 'Line 9: other taxes', kind: 'money' },
             { key: 'employeeExpenses', label: 'Line 20: unreimbursed employee expenses (Schedule M1UE)', kind: 'money' },
             { key: 'otherMiscellaneous', label: 'Line 24: other miscellaneous deductions (not gambling losses)', kind: 'money' },
+            federalLossesInTypedAmountField('the line 24 amount'),
         ],
     },
     {

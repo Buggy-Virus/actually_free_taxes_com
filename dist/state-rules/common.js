@@ -8,6 +8,15 @@ export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
 /**
+ * Whether an amount read from the federal return is added beside a typed amount that may already hold it. A typed amount
+ * wins until the filer answers 'no' (it does not hold the federal amount).
+ */
+export function addsFederalAmountBesideTyped(typedAmount, answer) {
+    if (answer === 'no')
+        return true;
+    return answer !== 'yes' && !typedAmount;
+}
+/**
  * The retirement distributions for a state that adds up its income from the Forms 1099-R and not from federal AGI, with
  * the corrective distributions (codes 8 and P, federal line 1h) as pension rows. The amount is what box 2a adds this year,
  * with the part that pays back this year's excess deferral: these states take wages from the W-2, without that excess.

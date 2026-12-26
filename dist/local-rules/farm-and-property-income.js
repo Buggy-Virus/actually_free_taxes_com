@@ -1,4 +1,4 @@
-import { form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
+import { addsFederalAmountBesideTyped, form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
 const ownerOf = (row) => (row.owner === 'spouse' ? 'spouse' : 'taxpayer');
 /** Schedule F line 34 of a person's farms, or of both spouses' (the typed total when no farm is entered by line). */
 export function farmNetProfit(ctx, owner) {
@@ -35,11 +35,7 @@ export const farmAndGainsInTypedAmountField = (typedAmountName) => ({
     options: [['', 'Not answered'], ['no', 'No: add them from my federal return'], ['yes', 'Yes: do not add them']],
 });
 /** Whether the federal farm profit and property gains are added beside a typed amount. */
-export function addsFarmAndPropertyGains(typedAmount, answer) {
-    if (answer === 'no')
-        return true;
-    return answer !== 'yes' && !typedAmount;
-}
+export const addsFarmAndPropertyGains = addsFederalAmountBesideTyped;
 /** The note when a typed amount is used instead of the federal farm profit and property gains. */
 export const typedAmountUsedNote = (typedAmount, amountLeftOut) => `Farm profit and gains on business property on your federal return (${amountLeftOut.toLocaleString('en-US')}) are not added, because you typed ${typedAmount.toLocaleString('en-US')} of other business income, which may already include them. Answer the question beside that amount: "No" adds them.`;
 /** A sale on Form 4797 that is not linked to a business, farm or rental property is left out: the note that says so. */

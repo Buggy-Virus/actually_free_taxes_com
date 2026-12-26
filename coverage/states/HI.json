@@ -104,7 +104,7 @@
       "form": "Form N-11 Line 22; Worksheet A-1 / Schedule A",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
       "status": "partial",
-      "gap": "Worksheets A-1 to A-6 and the overall limitation (80% / 3% over $166,800, $83,400 MFS) are figured from the federal Schedule A entries: medical over 7.5% of Hawaii AGI, taxes with no cap (state income tax only below the federal AGI limits), mortgage and investment interest, gifts, miscellaneous over 2% (entered), gambling losses. Approximations: mortgage interest uses the federal figure (federal debt limits), gifts are not limited by Hawaii AGI percentages, casualty losses (2017 Form 4684) are not taken.",
+      "gap": "Worksheets A-1 to A-6 and the overall limitation (80% / 3% over $166,800, $83,400 MFS) are figured from the federal Schedule A entries: medical over 7.5% of Hawaii AGI, taxes with no cap (state income tax only below the federal AGI limits), mortgage and investment interest, gifts, miscellaneous over 2% (entered), gambling losses. Approximations: mortgage interest uses the federal figure (federal debt limits), gifts are not limited by Hawaii AGI percentages, and on Form N-15 casualty losses are left out with a note (they count only in Hawaii or in the period of residency). Casualty losses are figured on Worksheet A-5 from the Form 4684 rows (every event, $100 and 10% of Hawaii AGI); line 30 takes losses on income-producing property and impairment-related work expenses.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",

@@ -3617,6 +3617,126 @@
         "stateReturnsCalc.MN.lines.NR-20A": 496,
         "stateReturnsCalc.MN.lines.NR-16A": 300
       }
+    },
+    {
+      "id": "MN.2025.disaster_loss_investment_theft_and_impairment_expenses",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1cat-25.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). Schedule M1CAT: 30,000 - 100 - 10% of 100,000 = 19,900 to Schedule M1SA line 19; line 24 lists impairment-related work expenses (3,000) and not a loss on income-producing property; line 25 = 20,000 + 19,900 + 3,000 = 42,900.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-19": 19900,
+        "stateReturnsCalc.MN.lines.SA-24": 3000,
+        "stateReturnsCalc.MN.lines.SA-25": 42900
+      }
+    },
+    {
+      "id": "MN.2024.theft_loss_without_disaster",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1cat-24.pdf",
+      "sourceNote": "Single, wages 50,000, mortgage interest 20,000. Jewelry worth 20,000 (basis 20,000) was stolen, no disaster: nothing is deductible on the federal return. Schedule M1CAT line 20 to Schedule M1SA line 19. 20,000 - 100 - 10% of 50,000 = 14,900.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2024-02-10",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 20000,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-19": 14900,
+        "stateReturnsCalc.MN.lines.SA-25": 34900
+      }
     }
   ]
 }
