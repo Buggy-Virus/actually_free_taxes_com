@@ -33,7 +33,7 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit } from './common.js';
 import { monthsOfResidence } from './residency.js';
 
 const UP = 'https://tax.idaho.gov/wp-content/uploads/forms';
@@ -188,7 +188,8 @@ function computeId(ctx: StateContext, rules: IdYearRules): StateComputation {
   lines['7'] = dollars(num(fed.agiCalc.result));
 
   // ---- Form 39R Part A: additions.
-  A['1'] = typedSum('A1');
+  // Line 1: "Enter any NOL carryover from your federal return" (Form 39R).
+  A['1'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('A1'), 'Form 39R Part A line 1', 'Enter an Idaho loss carryover (Part B line 1) under the Idaho inputs.'));
   A['2'] = typedSum('A2');
   const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0) + pos(facts.otherExemptInterest);
   A['3'] = dollars(Math.max(0, exemptInterest - pos(facts.idahoBondInterest)));

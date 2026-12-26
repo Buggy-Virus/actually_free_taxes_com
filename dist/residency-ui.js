@@ -1,4 +1,4 @@
-import { incomeItems, NET_OPERATING_LOSS_ITEM } from './state-rules/residency.js';
+import { incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
 import { codeOf, datalistId, searchableInput, SELECT_LIMIT } from './locality-input.js';
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -75,8 +75,9 @@ export function renderIncomeAssignments(state, summary) {
     if (!box)
         return;
     const periods = (state.residencyPeriods || []).filter(p => p.state);
-    // Without a move only the net operating loss is listed: a nonresident return needs the state where it arose.
-    const items = incomeItems(state, summary).filter(i => i.amount && (periods.length >= 2 || i.ref === NET_OPERATING_LOSS_ITEM));
+    // Without a move only the items a nonresident return may need a source state for are listed: the net operating loss
+    // and other Schedule 1 income such as prizes, a hobby or stock options.
+    const items = incomeItems(state, summary).filter(i => i.amount && (periods.length >= 2 || incomeItemSourceMayDiffer(i.ref)));
     // Redraw only when the items, periods or assignments change, so typing is not interrupted.
     const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount)]), periods, state.incomeAssignments || []]);
     if (key === lastAssignmentKey)

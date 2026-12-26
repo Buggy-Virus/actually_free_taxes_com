@@ -26,7 +26,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 
@@ -196,7 +196,14 @@ function computeIa(ctx: StateContext, rules: IaYearRules): StateComputation {
   }, 0));
   S['8B'] = typedLine('8B');
   S['9A'] = typedLine('9A'); S['9B'] = typedLine('9B');
-  S['10A'] = typedLine('10A');
+  // Line 10: only "your federal net operating loss carried forward from a year prior to January 1, 2023"; a later loss stays
+  // in, as Iowa taxable income starts from the federal one. The Form 172 rows give the year; a typed deduction does not.
+  const lossesBefore2023 = (fed.form172?.carriedToYear?.losses || []).filter(l => l.lossYear < 2023).reduce((t, l) => t + l.deducted, 0);
+  const federalLossDeduction = pos(-num(fed.schedule1Lines?.['8a']));
+  S['10A'] = typedLine('10A') || r2(lossesBefore2023);
+  if (typedLine('10A') && lossesBefore2023 && typedLine('10A') !== r2(lossesBefore2023)) notes.push(`IA 1040 Schedule 1 line 10: the $${Math.round(typedLine('10A')).toLocaleString('en-US')} you typed is added back, not the $${Math.round(lossesBefore2023).toLocaleString('en-US')} of losses from before 2023 on your federal return. Delete the typed amount to use the federal one.`);
+  else if (!typedLine('10A') && lossesBefore2023) notes.push(`IA 1040 Schedule 1 line 10: the $${Math.round(lossesBefore2023).toLocaleString('en-US')} of your federal net operating loss deduction that comes from before 2023 is added back. Enter the Iowa loss (line 17, form IA 124) under the Iowa inputs.`);
+  else if (!typedLine('10A') && federalLossDeduction && !fed.form172?.carriedToYear) notes.push('Your federal net operating loss deduction lowers your Iowa income. If any of it comes from a year before 2023, Iowa adds that part back (IA 1040 Schedule 1 line 10): enter it under the Iowa inputs, or enter your losses year by year on the federal return.');
   S['11A'] = typedLine('11A'); S['11B'] = typedLine('11B');
   S['12A'] = r2(S['1A'] + S['2A'] + S['3A'] + S['9A'] + S['10A'] + S['11A']);
   S['12B'] = r2(S['1B'] + S['2B'] + S['3B'] + S['4B'] + S['5B'] + S['6B'] + S['7B'] + S['8B'] + S['9B'] + S['11B']);

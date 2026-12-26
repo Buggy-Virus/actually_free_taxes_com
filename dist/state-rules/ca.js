@@ -4,6 +4,8 @@ import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
 const FTB = 'https://www.ftb.ca.gov/forms';
+/** The income from which California suspends the net operating loss deduction for 2024 to 2026 (FTB 3805V instructions). */
+const CA_LOSS_SUSPENSION_INCOME = 1000000;
 /** FTB 3506 line 7 chart (federal AGI to decimal) and line 9 chart: the same printed charts in 2024 and 2025. */
 const CARE_LINE7 = [
     [15000, 0.35], [17000, 0.34], [19000, 0.33], [21000, 0.32], [23000, 0.31], [25000, 0.30], [27000, 0.29], [29000, 0.28],
@@ -252,15 +254,34 @@ function computeCa(ctx, rules) {
     add(Cc, 's1-8c', homeDebtExcluded);
     if (homeDebtExcluded > 0)
         notes.push('California taxes the canceled main home debt that federal law leaves out (Schedule CA line 8c, column C). If you were insolvent or in bankruptcy, that part may still be left out: enter it as an other subtraction.');
-    // Section B line 8a, part-year residents and nonresidents: "Enter the amount of the federal NOL included on line 8a,
+    // Section B line 8a (540 and 540NR): "Enter the amount of the federal NOL included on line 8a,
     // column A, as a positive number in column C". Additions typed as a total may hold it already, so they win unless the filer says they do not.
-    const federalLossDeduction = ctx.residency === 'resident' ? 0 : pos(-num(s1['8a']));
+    const federalLossDeduction = pos(-num(s1['8a']));
     const typedAdditions = pos(panelSum(ctx, 'ca-other-adjustments', 'otherAdditions'));
     const typedAdditionsHoldLoss = (panelRows(ctx, 'ca-other-adjustments')[0] || {}).federalNolInOtherAdditions;
     if (addsFederalAmountBesideTyped(typedAdditions, typedAdditionsHoldLoss))
         add(Cc, 's1-8a', federalLossDeduction);
     else if (federalLossDeduction && typedAdditionsHoldLoss !== 'yes')
         notes.push(`Schedule CA line 8a: the federal net operating loss of ${federalLossDeduction.toLocaleString('en-US')} is not added back, because you typed other additions, which may already include it. Answer the question beside them: "No" adds it.`);
+    // Section B lines 9b1 and 9b2: the California loss carryovers from form FTB 3805V, typed. The one on line 9b2 is
+    // suspended for 2024 to 2026 "if your net business income is $1,000,000 or more and modified AGI is $1,000,000 or more"
+    // (R&TC 17276.24; FTB 3805V instructions 2024, 2025 and 2026); a disaster loss is not.
+    const otherAdjustments = panelRows(ctx, 'ca-other-adjustments')[0] || {};
+    const typedCaliforniaLoss = pos(otherAdjustments.californiaNetOperatingLossDeduction);
+    // "Net business income": Schedule CA Section B lines 3, 4 and 6, Schedule E and Form 4797 line 9 (line 10 in 2026).
+    const netBusinessIncome = num(s1['3']) + num(s1['4']) + num(s1['5']) + num(s1['6']) + num(fed.form4797?.longTermCapitalGain);
+    // "Modified AGI": line 13 "without regard to the federal NOL carryover deduction".
+    const lossSuspended = netBusinessIncome >= CA_LOSS_SUSPENSION_INCOME && fedAgi + federalLossDeduction >= CA_LOSS_SUSPENSION_INCOME;
+    const lossCarryovers = {
+        '9b1': dollars(pos(otherAdjustments.californiaDisasterLossDeduction)),
+        '9b2': lossSuspended ? 0 : dollars(typedCaliforniaLoss),
+    };
+    if (lossSuspended && typedCaliforniaLoss)
+        notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more, so the California loss you entered (Schedule CA line 9b2) is not deducted. It carries forward for longer (form FTB 3805V).');
+    else if (lossSuspended && federalLossDeduction)
+        notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more. Do not enter a California loss, except a disaster loss, as a subtraction.');
+    else if (federalLossDeduction && !typedCaliforniaLoss && !lossCarryovers['9b1'])
+        notes.push('California does not take the federal net operating loss deduction. If you have a California loss carryover from form FTB 3805V, enter it under "Other California adjustments" (Schedule CA line 9b2), unless it is already in the other subtractions there.');
     // Section B line 8b: California lottery winnings are not taxed.
     add(B, 's1-8b', pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLottery')));
     // Section B line 2a: alimony received under an agreement executed after 2018 (not in federal income) is taxed.
@@ -285,7 +306,7 @@ function computeCa(ctx, rules) {
     const line10C = Object.values(Cc).reduce((s, v) => s + v, 0);
     const otherB = pos(panelSum(ctx, 'ca-other-adjustments', 'otherSubtractions'));
     const otherC = pos(panelSum(ctx, 'ca-other-adjustments', 'otherAdditions'));
-    lines['CA-10B'] = dollars(line10B + otherB);
+    lines['CA-10B'] = dollars(line10B + otherB) + lossCarryovers['9b1'] + lossCarryovers['9b2'];
     lines['CA-10C'] = dollars(line10C + otherC);
     lines['CA-26B'] = dollars(sectionCB);
     lines['CA-26C'] = dollars(sectionCC);
@@ -299,6 +320,8 @@ function computeCa(ctx, rules) {
     lines['17'] = lines['15'] + lines['16'];
     Object.entries(B).forEach(([k, v]) => { lines[`CA-${k}B`] = dollars(v); });
     Object.entries(Cc).forEach(([k, v]) => { lines[`CA-${k}C`] = dollars(v); });
+    Object.entries(lossCarryovers).forEach(([k, v]) => { if (v)
+        lines[`CA-${k}B`] = v; });
     // ---- Line 18: larger of California itemized deductions (Schedule CA Part II) and the standard deduction.
     const stdFull = joint || ['4', '5'].includes(status.code) ? rules.standardDeduction.joint : rules.standardDeduction.single;
     let std = stdFull;
@@ -594,6 +617,18 @@ function computeCaPartYear(ctx, rules) {
         colD += d;
         colE += d * share(k);
     });
+    // Lines 9b1 and 9b2, the California loss carryovers: column D is column B as a negative number; column E is the part
+    // form FTB 3805V figures from California income, which is typed.
+    const lossCarryovers = num(F['CA-9b1B']) + num(F['CA-9b2B']);
+    if (lossCarryovers) {
+        const typedColumnE = pos((panelRows(ctx, 'ca-other-adjustments')[0] || {}).californiaLossDeductionColumnE);
+        mappedB += lossCarryovers;
+        colD -= lossCarryovers;
+        lines['CANR-9bE'] = Math.min(lossCarryovers, dollars(typedColumnE));
+        colE -= lines['CANR-9bE'];
+        if (!typedColumnE)
+            notes.push('Schedule CA (540NR) lines 9b1 and 9b2, column E: enter the part of the California loss carryover that form FTB 3805V allows against California income; until then none of it lowers your California income.');
+    }
     // Other subtractions and additions typed as totals (not tied to a line): by days of residence.
     const residual = (num(F['CA-10C']) - mappedC) - (num(F['CA-10B']) - mappedB);
     colD += residual;
@@ -867,7 +902,10 @@ const PANELS = [
             { key: 'alimonyReceivedPost2018', label: 'Alimony received under an agreement from 2019-2025, not in federal income', kind: 'money' },
             { key: 'otherSubtractions', label: 'Other Schedule CA subtractions (column B)', kind: 'money' },
             { key: 'otherAdditions', label: 'Other Schedule CA additions (column C)', kind: 'money' },
-            { key: 'federalNolInOtherAdditions', label: 'Part-year or nonresident with a federal net operating loss: is it in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
+            { key: 'federalNolInOtherAdditions', label: 'If you deduct a federal net operating loss: is it in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
+            { key: 'californiaNetOperatingLossDeduction', label: 'Line 9b2: California net operating loss carryover deduction (form FTB 3805V)', kind: 'money' },
+            { key: 'californiaDisasterLossDeduction', label: 'Line 9b1: California disaster loss carryover deduction (form FTB 3805V)', kind: 'money' },
+            { key: 'californiaLossDeductionColumnE', label: 'Part-year or nonresident: the part of lines 9b1 and 9b2 allowed against California income (column E)', kind: 'money' },
             { key: 'otherTaxes', label: 'Line 63: other taxes and credit recapture (FTB 3805P, NQDC, recapture)', kind: 'money' },
             { key: 'noFullYearCoverage', label: 'Someone in the household did not have health coverage all year', kind: 'check' },
         ],

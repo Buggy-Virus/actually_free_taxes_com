@@ -33,7 +33,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import type { PartYearInfo } from './residency.js';
 
 const NCDOR = 'https://www.ncdor.gov';
@@ -331,6 +331,8 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
   const typed = panelRows(ctx, 'nc-schedule-s');
   const typedLine = (line: string) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
   ADDITION_LINES.slice(1).forEach(l => { S[l] = typedLine(l); });
+  // Line 7: "If you utilized a federal net operating loss ... enter the amount of the loss deducted" (D-401).
+  S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule S line 7', 'Enter a North Carolina loss (line 39, Form NC-NOL) under the North Carolina inputs.'));
   S['16'] = ADDITION_LINES.reduce((s, l) => s + S[l], 0);
 
   // ---- Schedule S, Part B (deductions).

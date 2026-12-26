@@ -17,6 +17,22 @@ export function addsFederalAmountBesideTyped(typedAmount, answer) {
     return answer !== 'yes' && !typedAmount;
 }
 /**
+ * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount
+ * typed for that line wins; without one, the federal deduction is added. `notes` gets a line saying which was used.
+ */
+export function federalNetOperatingLossAddBack(ctx, notes, typedAmount, line, ownLossAdvice) {
+    const federalDeduction = pos(-num(ctx.federal.schedule1Lines?.['8a']));
+    const asDollars = (amount) => `$${dollars(amount).toLocaleString('en-US')}`;
+    if (typedAmount > 0) {
+        if (federalDeduction && dollars(typedAmount) !== dollars(federalDeduction))
+            notes.push(`${line}: the ${asDollars(typedAmount)} you typed is added back, not your federal net operating loss deduction of ${asDollars(federalDeduction)} (Schedule 1 line 8a). Delete the typed amount to use the federal one.`);
+        return typedAmount;
+    }
+    if (federalDeduction && ctx.residency === 'resident')
+        notes.push(`${line}: your federal net operating loss deduction of ${asDollars(federalDeduction)} is added back. If you already typed it with other additions, take it out there. ${ownLossAdvice}`);
+    return federalDeduction;
+}
+/**
  * The retirement distributions for a state that adds up its income from the Forms 1099-R and not from federal AGI, with
  * the corrective distributions (codes 8 and P, federal line 1h) as pension rows. The amount is what box 2a adds this year,
  * with the part that pays back this year's excess deferral: these states take wages from the W-2, without that excess.

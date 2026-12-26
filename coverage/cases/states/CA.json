@@ -4084,6 +4084,427 @@
         "stateReturnsCalc.CA.lines.CANR-27D": 120000,
         "stateReturnsCalc.CA.lines.CANR-27E": 60000
       }
+    },
+    {
+      "id": "CA.2025.resident_federal_net_operating_loss_added_back",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+      "sourceNote": "Section B line 8a: \"Enter the amount of the federal NOL included on line 8a, column A, as a positive number in column C.\" Wages 120,000, federal net operating loss 20,000: Form 540 line 13 = 100,000; line 16 = 20,000; line 17 = 120,000; line 19 = 120,000 - 5,706 (2025 standard deduction, single) = 114,294.",
+      "covers": [
+        "CA.business_income",
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 120000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 100000,
+        "stateReturnsCalc.CA.lines.CA-s1-8aC": 20000,
+        "stateReturnsCalc.CA.lines.16": 20000,
+        "stateReturnsCalc.CA.lines.17": 120000,
+        "stateReturnsCalc.CA.lines.19": 114294
+      }
+    },
+    {
+      "id": "CA.2024.resident_typed_additions_win_over_federal_loss_add_back",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html",
+      "sourceNote": "Section B line 8a. Wages 120,000, federal net operating loss 20,000, and 20,000 typed as other Schedule CA additions with the question whether they hold the loss not answered: the typed amount wins, so column C is 20,000, not 40,000, and Form 540 line 17 = 100,000 + 20,000 = 120,000.",
+      "covers": [
+        "CA.business_income",
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 120000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "otherAdditions": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 100000,
+        "stateReturnsCalc.CA.lines.CA-10C": 20000,
+        "stateReturnsCalc.CA.lines.17": 120000
+      }
+    },
+    {
+      "id": "CA.2024.resident_typed_additions_without_the_federal_loss",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html",
+      "sourceNote": "Section B line 8a. As the case before with 3,000 of other additions and the answer that they do not hold the loss: column C = 20,000 + 3,000 = 23,000; Form 540 line 17 = 100,000 + 23,000 = 123,000.",
+      "covers": [
+        "CA.business_income",
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 120000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "otherAdditions": 3000,
+                "federalNolInOtherAdditions": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-10C": 23000,
+        "stateReturnsCalc.CA.lines.17": 123000
+      }
+    },
+    {
+      "id": "CA.2026.resident_california_loss_carryover_deducted",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2026/2026-3805v-instructions.html",
+      "sourceNote": "Suspension applies only when net business income and modified AGI are both 1,000,000 or more. Wages 120,000, federal net operating loss 20,000, California loss 15,000 from FTB 3805V typed on Schedule CA line 9b2 (column B; Schedule CA (540) instructions 2025, the 2026 ones not posted): line 13 = 100,000, line 14 = 15,000, line 16 = 20,000, line 17 = 105,000.",
+      "covers": [
+        "CA.business_income",
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 120000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "californiaNetOperatingLossDeduction": 15000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-9b2B": 15000,
+        "stateReturnsCalc.CA.lines.14": 15000,
+        "stateReturnsCalc.CA.lines.16": 20000,
+        "stateReturnsCalc.CA.lines.17": 105000
+      }
+    },
+    {
+      "id": "CA.2025.resident_california_loss_suspended_disaster_loss_kept",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3805v-instructions.html",
+      "sourceNote": "\"The NOL carryover deduction is suspended for the 2024, 2025, and 2026 taxable years, if your net business income is $1,000,000 or more and modified AGI is $1,000,000 or more\"; disaster loss carryovers are not affected. Schedule K-1 income 1,200,000 and a federal net operating loss of 100,000: line 13 = 1,100,000, modified AGI 1,200,000. The California loss of 80,000 (line 9b2) is not deducted; the disaster loss of 10,000 (line 9b1) is: line 17 = 1,100,000 - 10,000 + 100,000 = 1,190,000.",
+      "covers": [
+        "CA.business_income",
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "CA",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "S corporation",
+              "amount": 1200000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "californiaNetOperatingLossDeduction": 80000,
+                "californiaDisasterLossDeduction": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 1100000,
+        "stateReturnsCalc.CA.lines.CA-9b1B": 10000,
+        "stateReturnsCalc.CA.lines.14": 10000,
+        "stateReturnsCalc.CA.lines.16": 100000,
+        "stateReturnsCalc.CA.lines.17": 1190000
+      }
+    },
+    {
+      "id": "CA.2025.part_year_california_loss_carryover_column_e",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "sourceNote": "Schedule CA (540NR) lines 9b1 through 9b3: \"enter the amount from column B in column D as a negative number\"; column E is the part from FTB 3805V, typed. Moved from Texas on 2025-07-01, wages 60,000 in each state, federal net operating loss 20,000, California loss 15,000, of which 10,000 in column E: column D = 100,000 + 20,000 - 15,000 = 105,000; column E = 60,000 - 10,000 = 50,000.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "californiaNetOperatingLossDeduction": 15000,
+                "californiaLossDeductionColumnE": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-27D": 105000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 50000
+      }
+    },
+    {
+      "id": "CA.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in CA, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-27D": 128000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 66000
+      }
     }
   ]
 }

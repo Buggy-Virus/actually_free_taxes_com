@@ -1831,172 +1831,401 @@
     "stateReturnsCalc.AL.lines.P2-7": 9294
    }
   },
-    {
-      "id": "AL.2025.disaster_loss_investment_theft_and_impairment_expenses",
-      "jurisdiction": "AL",
-      "year": 2025,
-      "kind": "hand_calculation",
-      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
-      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). Alabama Schedule A line 19: Form 4684 line 15 (29,500) less 10% of Alabama AGI (10,000) = 19,500; line 25 lists impairment-related work expenses (3,000); the theft of income-producing property is on neither line. Line 27 = 20,000 + 19,500 + 3,000 = 42,500.",
-      "covers": [
-        "AL.itemized_deductions"
-      ],
-      "input": {
-        "filingStatus": "single",
-        "residentState": "AL",
-        "deductionMethod": "itemized",
-        "w2s": [
-          {
-            "box1": 100000,
-            "states": [
-              {
-                "state": "AL",
-                "stateWages": 100000,
-                "stateTaxWithheld": 0
-              }
-            ]
-          }
-        ],
-        "itemizedDeductions": {
-          "mortgageInterest": 20000
-        },
-        "adjustments": {
-          "employeeBusinessExpenseForms": [
-            {
-              "id": 1,
-              "category": "impairmentRelated",
-              "otherExpenses": 3000
-            }
-          ]
-        },
-        "otherIncome": {
-          "casualtyProperties": [
-            {
-              "id": 1,
-              "eventNumber": 1,
-              "propertyUse": "personal",
-              "disaster": "qualified",
-              "dateAcquired": "2015-01-04",
-              "dateOfCasualty": "2025-02-10",
-              "costOrOtherBasis": 50000,
-              "fairMarketValueBefore": 50000,
-              "fairMarketValueAfter": 20000
-            },
-            {
-              "id": 2,
-              "eventNumber": 2,
-              "propertyUse": "incomeProducing",
-              "disaster": "none",
-              "dateAcquired": "2015-01-04",
-              "dateOfCasualty": "2025-03-01",
-              "totallyDestroyedOrStolen": true,
-              "costOrOtherBasis": 4000
-            }
-          ]
-        }
-      },
-      "expect": {
-        "stateReturnsCalc.AL.lines.A-19c": 19500,
-        "stateReturnsCalc.AL.lines.A-25": 3000,
-        "stateReturnsCalc.AL.lines.A-27": 42500
-      }
+  {
+   "id": "AL.2025.disaster_loss_investment_theft_and_impairment_expenses",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). Alabama Schedule A line 19: Form 4684 line 15 (29,500) less 10% of Alabama AGI (10,000) = 19,500; line 25 lists impairment-related work expenses (3,000); the theft of income-producing property is on neither line. Line 27 = 20,000 + 19,500 + 3,000 = 42,500.",
+   "covers": [
+    "AL.itemized_deductions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "deductionMethod": "itemized",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 100000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "mortgageInterest": 20000
     },
-    {
-      "id": "AL.2025.part_year_net_operating_loss_and_excess_business_loss",
-      "jurisdiction": "AL",
-      "year": 2025,
-      "kind": "hand_calculation",
-      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
-      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in AL; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AL period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The AL part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Form 40NR booklet: net operating losses are not allowed as a deduction on Other Income.",
-      "covers": [
-        "AL.part_year"
-      ],
-      "input": {
-        "filingStatus": "single",
-        "residentState": "AL",
-        "residencyPeriods": [
-          {
-            "id": 1,
-            "state": "TX",
-            "from": "2025-01-01",
-            "to": "2025-06-30"
-          },
-          {
-            "id": 2,
-            "state": "AL",
-            "from": "2025-07-01",
-            "to": "2025-12-31"
-          }
-        ],
-        "w2s": [
-          {
-            "box1": 60000,
-            "states": [
-              {
-                "state": "TX",
-                "stateWages": 60000
-              }
-            ]
-          },
-          {
-            "box1": 60000,
-            "states": [
-              {
-                "state": "AL",
-                "stateWages": 60000
-              }
-            ]
-          }
-        ],
-        "otherIncome": {
-          "sources": [
-            {
-              "id": 1,
-              "type": "1099-INT",
-              "amount": 1000
-            },
-            {
-              "id": 2,
-              "type": "Schedule K-1",
-              "payer": "LLC",
-              "amount": -40000
-            }
-          ],
-          "otherIncomeItems": [
-            {
-              "id": 1,
-              "line": "8a",
-              "amount": 20000
-            },
-            {
-              "id": 2,
-              "line": "8p",
-              "amount": 15000
-            }
-          ]
-        },
-        "incomeAssignments": [
-          {
-            "id": 1,
-            "item": "source:1",
-            "periodId": 2
-          },
-          {
-            "id": 2,
-            "item": "source:2",
-            "periodId": 2
-          },
-          {
-            "id": 3,
-            "item": "netOperatingLoss",
-            "periodId": 2
-          }
-        ]
-      },
-      "expect": {
-        "stateReturnsCalc.AL.lines.P1-7": 15000,
-        "stateReturnsCalc.AL.lines.10": 36000
+    "adjustments": {
+     "employeeBusinessExpenseForms": [
+      {
+       "id": 1,
+       "category": "impairmentRelated",
+       "otherExpenses": 3000
       }
+     ]
+    },
+    "otherIncome": {
+     "casualtyProperties": [
+      {
+       "id": 1,
+       "eventNumber": 1,
+       "propertyUse": "personal",
+       "disaster": "qualified",
+       "dateAcquired": "2015-01-04",
+       "dateOfCasualty": "2025-02-10",
+       "costOrOtherBasis": 50000,
+       "fairMarketValueBefore": 50000,
+       "fairMarketValueAfter": 20000
+      },
+      {
+       "id": 2,
+       "eventNumber": 2,
+       "propertyUse": "incomeProducing",
+       "disaster": "none",
+       "dateAcquired": "2015-01-04",
+       "dateOfCasualty": "2025-03-01",
+       "totallyDestroyedOrStolen": true,
+       "costOrOtherBasis": 4000
+      }
+     ]
     }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.A-19c": 19500,
+    "stateReturnsCalc.AL.lines.A-25": 3000,
+    "stateReturnsCalc.AL.lines.A-27": 42500
+   }
+  },
+  {
+   "id": "AL.2025.part_year_net_operating_loss_and_excess_business_loss",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in AL; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AL period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The AL part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Form 40NR booklet: net operating losses are not allowed as a deduction on Other Income.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "AL",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "amount": 1000
+      },
+      {
+       "id": 2,
+       "type": "Schedule K-1",
+       "payer": "LLC",
+       "amount": -40000
+      }
+     ],
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 20000
+      },
+      {
+       "id": 2,
+       "line": "8p",
+       "amount": 15000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "source:1",
+      "periodId": 2
+     },
+     {
+      "id": 2,
+      "item": "source:2",
+      "periodId": 2
+     },
+     {
+      "id": 3,
+      "item": "netOperatingLoss",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P1-7": 15000,
+    "stateReturnsCalc.AL.lines.10": 36000
+   }
+  },
+  {
+   "id": "AL.2025.resident_federal_net_operating_loss_not_other_income",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "\"Net operating losses are not allowed as a deduction on line 8 (Other Income). Net operating losses can only be claimed on Form NOL-85A\" (Form 40NR booklet; Form 40 line 17 has the same Form NOL-85A box). Wages 100,000, other income 5,000, federal net operating loss deduction 10,000: Part I line 7 = 5,000, line 10 = 105,000.",
+   "covers": [
+    "AL.starting_point"
+   ],
+   "input": {
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 100000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 10000
+      },
+      {
+       "id": 2,
+       "line": "8z",
+       "description": "Prize",
+       "amount": 5000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P1-7": 5000,
+    "stateReturnsCalc.AL.lines.10": 105000
+   }
+  },
+  {
+   "id": "AL.2024.resident_tax_from_form_nol_85a",
+   "jurisdiction": "AL",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Line 17: \"You must figure your tax from the Tax Tables unless you are claiming a carryover or carryback Net Operating Loss from another year ... you must complete and attach Form NOL-85A.\" Tax of 1,200 entered from Form NOL-85A: line 17 = 1,200; line 10 stays 100,000.",
+   "covers": [
+    "AL.starting_point"
+   ],
+   "input": {
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 100000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 10000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "AL",
+      "section": "credits",
+      "itemKey": "al-credits",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "taxFromFormNol85a": 1200
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 100000,
+    "stateReturnsCalc.AL.lines.17": 1200
+   }
+  },
+  {
+   "id": "AL.2025.resident_zero_tax_from_form_nol_85a",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Form NOL-85A line 7: when the loss is larger than the modified taxable income, \"enter zero (0) on the tax due line of Form 40 or Form 40NR\". 0 entered: line 17 = 0.",
+   "covers": [
+    "AL.starting_point"
+   ],
+   "input": {
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 100000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 10000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "AL",
+      "section": "credits",
+      "itemKey": "al-credits",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "taxFromFormNol85a": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.17": 0
+   }
+  },
+  {
+   "id": "AL.2025.part_year_prize_and_jury_duty_pay",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in AL, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "AL",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [],
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8h",
+       "amount": 2000
+      },
+      {
+       "id": 2,
+       "line": "8i",
+       "amount": 6000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "schedule1Line:8h",
+      "periodId": 1
+     },
+     {
+      "id": 2,
+      "item": "schedule1Line:8i",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P1-7": 6000,
+    "stateReturnsCalc.AL.lines.10": 66000
+   }
+  }
  ]
 }

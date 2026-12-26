@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const WIDOR = 'https://www.revenue.wi.gov';
@@ -293,6 +293,8 @@ function figureWi(ctx, rules, claimRetirement67) {
     AD['1'] = dollars(Math.max(0, exemptInterest - pos(interestFacts.wiExemptInterest)));
     const typedAd = panelRows(ctx, 'wi-schedule-ad');
     AD_TYPED.forEach(([l]) => { AD[l] = dollars(typedAd.filter(r => String(r.line) === l).reduce((s, r) => s + pos(r.amount), 0)); });
+    // Line 5: "Fill in the amount of the federal net operating loss deduction from line 8a of federal Schedule 1".
+    AD['5'] = dollars(federalNetOperatingLossAddBack(ctx, notes, AD['5'], 'Schedule AD line 5', 'Enter a Wisconsin loss (Schedule SB line 23) under the Wisconsin inputs.'));
     // ---- Schedule WD: Wisconsin capital gain or loss (30% exclusion of net long-term gain, 60% for farm assets; loss limit
     // $3,000 / $1,500), and the Part IV adjustment against federal line 7.
     const sd = fed.scheduleD?.lines || {};

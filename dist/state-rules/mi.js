@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 const FORMS = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT';
 const USE_TAX = {
@@ -222,6 +222,8 @@ function computeMi(ctx, rules) {
     const typed = panelRows(ctx, 'mi-schedule-1');
     const typedLine = (line) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
     ['3', '4', '5', '6', '7'].forEach(l => { S[l] = typedLine(l); });
+    // Line 7: "Residents, enter the amount of the federal NOL deduction to the extent included in AGI" (MI-1040 book).
+    S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule 1 line 7', 'Enter a Michigan loss (line 30, Form 5674) under the Michigan inputs.'));
     // Line 8: non-qualified 529 / MiABLE withdrawals and the other additions.
     const edu = panelRows(ctx, 'mi-529');
     S['8'] = dollars(edu.reduce((s, r) => s + pos(r.nonQualifiedWithdrawals), 0)) + typedLine('8');

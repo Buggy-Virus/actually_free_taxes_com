@@ -23,7 +23,9 @@
  *   the 529 and MSA caps and the line numbers are the 2025 ones (see provisional).
  * - Form WMRE 2025 (V1 6/2025) and its instructions (revenuefiles.mt.gov, read 2026-12-26; the 2024 form and a 2026 form
  *   are not posted): lines 2-5 are wages, Schedule C, partnership / S corporation and farming income in Montana, as MCA
- *   15-30-2120(8) lists them.
+ *   15-30-2120(8) lists them, each of lines 3 to 5 not below 0. A part-year resident enters on every line only what was
+ *   received or earned in Montana while a Montana resident. On a joint return "complete only one form", and the law
+ *   compares with the "Montana source wage income on the return", so the form is figured for the return, not by spouse.
  * - Tax Tables and Deductions pages for 2024 and 2025 (65 and over exemption $5,500 / $5,660; MSA $4,500 / $4,600).
  *
  * Montana starts from federal AGI less the federal standard or itemized deduction (and from 2025 the Schedule 1-A
@@ -314,33 +316,41 @@ function computeMt(ctx: StateContext, rules: MtYearRules): StateComputation {
   put(SI.military, militaryPay);
   // Line 13 (2024: 15): Form WMRE. Retirees: lesser of 50% of military retirement and Montana wages, business and farm
   // income; survivors: 50% of the survivor benefit.
+  const isFullYearResident = ctx.residency === 'resident';
+  // The part of an income line received while a Montana resident from Montana sources. The whole line without a split.
+  const earnedInMontanaAsResident = (line: string, whole: number) => (ctx.allocation
+    ? ctx.allocation.items.filter(i => i.line === line).reduce((s, i) => s + i.parts.filter(p => p.periodState === 'MT' && p.sourceState === 'MT').reduce((t, p) => t + p.amount, 0), 0)
+    : isFullYearResident ? whole : 0);
+  // Lines 1 of Parts II and III: "Part-year residents enter the amount ... received while a Montana resident."
+  const receivedAsMontanaResident = (item: string, whole: number) => (isFullYearResident ? whole
+    : (ctx.allocation?.items.find(i => i.ref === item)?.parts || []).filter(p => p.periodState === 'MT').reduce((t, p) => t + p.amount, 0));
   const retire = panelRows(ctx, 'mt-retirement');
   const dists = fed.retirementDistributions || [];
-  let militaryRetire = 0;
-  let survivor = 0;
+  let militaryRetirement = 0;
+  let survivorBenefits = 0;
   let tier2 = 0;
   let rrbShare = 0;
   dists.forEach(d => {
     if (d.line === 'none') return;
     const row = retire.find(r => String(r.sourceId) === String(d.id));
     const kind = String(row?.kind || 'taxable');
-    if (kind === 'military' && row?.wmreEligible) militaryRetire += pos(d.taxable);
-    if (kind === 'survivor' && row?.wmreEligible) survivor += pos(d.taxable);
+    if (kind === 'military' && row?.wmreEligible) militaryRetirement += receivedAsMontanaResident(`source:${d.id}`, pos(d.taxable));
+    if (kind === 'survivor' && row?.wmreEligible) survivorBenefits += receivedAsMontanaResident(`source:${d.id}`, pos(d.taxable));
     if (kind === 'rrb_tier2') tier2 += pos(d.taxable);
   });
-  const mtWages = ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + Math.max(0, d.stateIncome), 0);
-  const mtBusiness = (fed.scheduleC || []).reduce((s, c) => s + num(c.netProfit), 0);
-  // Form WMRE line 5 ("Montana source farming income. If zero or less, enter 0"): farm profit received while a Montana
-  // resident and not assigned to another state. Gains on Form 4797 are on no line of the form (line 3 is Schedule 1 line 3).
-  const farmProfitInMontana = ctx.allocation
-    ? ctx.allocation.items.filter(i => i.line === 's1-6').reduce((s, i) => s + i.parts.filter(p => p.periodState === 'MT' && p.sourceState === 'MT').reduce((t, p) => t + p.amount, 0), 0)
-    : num(fed.schedule1Lines?.['6']);
+  // Line 2: wages for work in Montana (the W-2 lines of Montana); lines 3 and 5: Schedule C and Schedule F, "If zero or
+  // less, enter 0". Income assigned to another state is not from Montana. Gains on Form 4797 are on no line of the form
+  // (line 3 is Schedule 1 line 3).
+  const montanaWages = isFullYearResident ? ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + Math.max(0, d.stateIncome), 0) : Math.max(0, earnedInMontanaAsResident('1z', 0));
+  const montanaBusinessIncome = Math.max(0, earnedInMontanaAsResident('s1-3', (fed.scheduleC || []).reduce((s, c) => s + num(c.netProfit), 0)));
+  const farmProfitInMontana = earnedInMontanaAsResident('s1-6', num(fed.schedule1Lines?.['6']));
   const typedWmreIncome = pos(tx.wmreOtherMontanaIncome);
   const addsFarmProfit = addsFederalAmountBesideTyped(typedWmreIncome, tx.wmreTypedIncomeIncludesFarm);
   const wmreFarmIncome = addsFarmProfit ? pos(farmProfitInMontana) : 0;
-  if (militaryRetire && !addsFarmProfit && tx.wmreTypedIncomeIncludesFarm !== 'yes' && farmProfitInMontana > 0) notes.push(`Form WMRE: farm profit on Schedule F (${dollars(farmProfitInMontana).toLocaleString('en-US')}) is not added, because you typed ${typedWmreIncome.toLocaleString('en-US')} of other Montana income, which may already include it. Answer the question beside that amount: "No" adds it.`);
-  const wmreRetiree = Math.min(militaryRetire * 0.5, Math.max(0, mtWages + mtBusiness + typedWmreIncome + wmreFarmIncome));
-  put(SI.wmre, dollars(wmreRetiree + survivor * 0.5));
+  if (militaryRetirement && !addsFarmProfit && tx.wmreTypedIncomeIncludesFarm !== 'yes' && farmProfitInMontana > 0) notes.push(`Form WMRE: farm profit on Schedule F (${dollars(farmProfitInMontana).toLocaleString('en-US')}) is not added, because you typed ${typedWmreIncome.toLocaleString('en-US')} of other Montana income, which may already include it. Answer the question beside that amount: "No" adds it.`);
+  const wmreRetiree = Math.min(militaryRetirement * 0.5, montanaWages + montanaBusinessIncome + typedWmreIncome + wmreFarmIncome);
+  if (militaryRetirement && ctx.residency === 'part_year') notes.push('Form WMRE: only military retirement, wages, business and farm income of the time you lived in Montana count. Give each its period in the income list under "Moved During the Year?"; until then they are divided by days.');
+  put(SI.wmre, dollars(wmreRetiree + survivorBenefits * 0.5));
   put(SI.msa, P2['4']);
   put(SI.fthb, modSum('fthb_earnings'));
   // Lines 16-17 (2024: 18-19): 529 and ABLE deposits.

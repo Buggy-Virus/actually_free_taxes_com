@@ -14,6 +14,10 @@
  *   P.L. 119-21 (read 2026-12-26): property acquired after September 27, 2017 and before January 20, 2025, and placed
  *   in service in 2026, gets 20%. The 2025 instructions' "placed in service before January 1, 2026" is only the limit
  *   of that year's 40% rate.
+ * - Property acquired before September 28, 2017 (read 2026-12-26): the 2024 and 2025 instructions give the allowance only
+ *   to "certain qualified property acquired after September 27, 2017"; P.L. 115-97 section 13201(h) applies the present
+ *   IRC 168(k) only to property acquired after that day (not later than its written binding contract), and the older
+ *   allowance ended for property placed in service after 2019 (2020 with a long production period). So the rate is 0.
  * - Rev. Proc. 2025-32 section 4.24: 2026 section 179 limit $2,560,000, reduced above $4,090,000.
  * - Pub. 225 (2026) Table 7-1 and chapter 7: farm recovery periods (new farm machinery 5 years, used 7, single purpose
  *   agricultural structures 10, drainage tile 15, farm buildings 20, breeding hogs 3), the 200% declining balance method
@@ -42,7 +46,7 @@ export const SECTION_179_LIMITS: Record<TaxYear, { maximum: number; phaseoutThre
 
 /** The first day after which acquired property gets the 100% special allowance (P.L. 119-21 section 70301). */
 export const FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2025-01-19';
-/** Property acquired on or before this day gets no special allowance in 2026 (Rev. Proc. 2026-15 section 2.03 (4)). */
+/** Property acquired on or before this day gets no special allowance (P.L. 115-97 section 13201(h)). */
 export const SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2017-09-27';
 
 /** The recovery periods of property other than buildings held 27.5 or 39 years (half-year or mid-quarter convention). */
@@ -131,9 +135,13 @@ export function macrsTablePercent(period: PersonalPropertyRecoveryPeriod | '27.5
   return 0;
 }
 
-/** The special depreciation allowance rate for property placed in service this year (0 for real property). */
+/**
+ * The special depreciation allowance rate for property placed in service this year (0 for real property). An empty
+ * acquisition date is not taken as an old one, except in 2026, where it gets no allowance.
+ */
 export function specialAllowanceRate(year: TaxYear, acquired: string, electFortyPercent: boolean): number {
   const afterJanuary19 = acquired > FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER;
+  if (acquired && acquired <= SPECIAL_ALLOWANCE_ACQUIRED_AFTER) return 0;
   if (year === 2024) return 0.6;
   if (year === 2025) return afterJanuary19 ? (electFortyPercent ? 0.4 : 1) : 0.4;
   // 2026: 100% for property acquired after January 19, 2025, and 20% for property acquired earlier, back to September
@@ -303,6 +311,9 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
       section179Basis = basisReduction(a.id);
       if (isPersonal(a)) {
         if (midQuarterConvention) convention = 'mid_quarter';
+        if (a.dateAcquired && a.dateAcquired <= SPECIAL_ALLOWANCE_ACQUIRED_AFTER && !a.electOutOfSpecialAllowance) {
+          notes.push(`Form 4562 line 14: ${a.description || `asset ${a.id}`} was acquired before September 28, 2017, so it gets no special depreciation allowance.`);
+        }
         const rate = a.electOutOfSpecialAllowance || basis <= amount(a.cost) * 0.5 ? 0
           : specialAllowanceRate(year, a.dateAcquired || a.datePlacedInService || '', !!a.electFortyPercentSpecialAllowance);
         specialAllowance = r2((basis - section179Basis) * rate);

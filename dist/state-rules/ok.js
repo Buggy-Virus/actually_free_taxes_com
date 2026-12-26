@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
 const OTC = 'https://oklahoma.gov/content/dam/ok/en/tax/documents/forms';
 const OLD_S = [
@@ -155,6 +155,8 @@ function computeOk(ctx, rules) {
     const muni = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
     B['1'] = dollars(Math.max(0, muni - interest.reduce((s, r) => s + pos(r.oklahomaObligationInterest), 0)) + interest.reduce((s, r) => s + pos(r.otherStateInterestNotOn1099), 0));
     ['2', '3', '4', '5', '6', '7', '8', '9'].forEach(l => { B[l] = typedSum(`B${l}`); });
+    // "The federal NOL(s) shall be added on Schedule 511-B, line 4" (511 packet).
+    B['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, B['4'], 'Schedule 511-B line 4', 'Enter an Oklahoma loss (Schedule 511-A line 9) under the Oklahoma inputs.'));
     B['10'] = Object.keys(B).filter(k => k !== '10').reduce((s, k) => s + B[k], 0);
     lines['6'] = B['10'];
     lines['7'] = lines['5'] + lines['6'];

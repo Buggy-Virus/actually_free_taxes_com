@@ -23,6 +23,21 @@ export function addsFederalAmountBesideTyped(typedAmount: number, answer: unknow
   return answer !== 'yes' && !typedAmount;
 }
 
+/**
+ * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount
+ * typed for that line wins; without one, the federal deduction is added. `notes` gets a line saying which was used.
+ */
+export function federalNetOperatingLossAddBack(ctx: StateContext, notes: string[], typedAmount: number, line: string, ownLossAdvice: string): number {
+  const federalDeduction = pos(-num(ctx.federal.schedule1Lines?.['8a']));
+  const asDollars = (amount: number) => `$${dollars(amount).toLocaleString('en-US')}`;
+  if (typedAmount > 0) {
+    if (federalDeduction && dollars(typedAmount) !== dollars(federalDeduction)) notes.push(`${line}: the ${asDollars(typedAmount)} you typed is added back, not your federal net operating loss deduction of ${asDollars(federalDeduction)} (Schedule 1 line 8a). Delete the typed amount to use the federal one.`);
+    return typedAmount;
+  }
+  if (federalDeduction && ctx.residency === 'resident') notes.push(`${line}: your federal net operating loss deduction of ${asDollars(federalDeduction)} is added back. If you already typed it with other additions, take it out there. ${ownLossAdvice}`);
+  return federalDeduction;
+}
+
 /** Form 4797 gains and losses of one person or one kind of activity (WP-F8). */
 export interface Form4797StateAmounts {
   /** The federal part on Schedule 1 line 4, and the part that is long-term capital gain on Schedule D line 11. */

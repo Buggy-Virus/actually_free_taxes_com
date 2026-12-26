@@ -2669,6 +2669,310 @@
         "stateReturnsCalc.VA.lines.SOI-4-1": 76000,
         "stateReturnsCalc.VA.lines.SOI-4-2": 16000
       }
+    },
+    {
+      "id": "VA.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in VA, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.SOI-4-1": 128000,
+        "stateReturnsCalc.VA.lines.SOI-4-2": 66000
+      }
+    },
+    {
+      "id": "VA.2026.schedule_a_limited_itemized_worksheet",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf",
+      "sourceNote": "2026 Virginia Schedule A, limited worksheet, the facts of the 2025 case. FAGI 400,000 single, threshold 340,750: line 7 59,250; line 8 1,777.50 -> 1,778. Charity 10,000 less the federal 0.5% floor (2,000) = 8,000 (\"the limited amount as defined under federal law\"). Line 1 = 25,000 + 10,000 + 15,000 + 8,000 = 58,000; line 4 46,400; line 9 1,778; line 11 = 0.031; line 12a 56,222; line 14 = 25,000 x 0.031 = 775; line 15 24,225. Schedule A line 19 = 56,222 - 24,225 = 31,997. Taxable income 400,000 - 31,997 - 930 = 367,073; tax 720 + 5.75% x 350,073 = 20,849.20 -> 20,849.",
+      "covers": [
+        "VA.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 10000,
+          "mortgageInterest": 15000,
+          "charity": 10000,
+          "stateLocalIncomeTaxPaid": 25000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ALW-6": 340750,
+        "stateReturnsCalc.VA.lines.ALW-9": 1778,
+        "stateReturnsCalc.VA.lines.A-14": 8000,
+        "stateReturnsCalc.VA.lines.A-17": 56222,
+        "stateReturnsCalc.VA.lines.A-18": 24225,
+        "stateReturnsCalc.VA.lines.10": 31997,
+        "stateReturnsCalc.VA.lines.15": 367073,
+        "stateReturnsCalc.VA.lines.16": 20849
+      }
+    },
+    {
+      "id": "VA.2026.schedule_a_threshold_joint",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf",
+      "sourceNote": "2026 limited itemized deduction worksheet line 6: 408,900 for this federal status. Line 7 = 420,000 - 408,900 = 11,100; line 8 = 3% = 333.00 -> 333; line 1 = real estate taxes 20,000 + mortgage interest 30,000 = 50,000, 80% = 40,000; line 9 = 333; line 17 = 49,667.",
+      "covers": [
+        "VA.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 420000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 420000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 20000,
+          "mortgageInterest": 30000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ALW-6": 408900,
+        "stateReturnsCalc.VA.lines.ALW-9": 333,
+        "stateReturnsCalc.VA.lines.A-17": 49667
+      }
+    },
+    {
+      "id": "VA.2026.schedule_a_threshold_separate",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf",
+      "sourceNote": "2026 limited itemized deduction worksheet line 6: 204,450 for this federal status. Line 7 = 250,000 - 204,450 = 45,550; line 8 = 3% = 1,366.50 -> 1,367; line 1 = real estate taxes 20,000 + mortgage interest 30,000 = 50,000, 80% = 40,000; line 9 = 1,367; line 17 = 48,633.",
+      "covers": [
+        "VA.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 250000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 20000,
+          "mortgageInterest": 30000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ALW-6": 204450,
+        "stateReturnsCalc.VA.lines.ALW-9": 1367,
+        "stateReturnsCalc.VA.lines.A-17": 48633
+      }
+    },
+    {
+      "id": "VA.2026.schedule_a_threshold_head_of_household",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf",
+      "sourceNote": "2026 limited itemized deduction worksheet line 6: 374,800 for this federal status. Line 7 = 400,000 - 374,800 = 25,200; line 8 = 3% = 756.00 -> 756; line 1 = real estate taxes 20,000 + mortgage interest 30,000 = 50,000, 80% = 40,000; line 9 = 756; line 17 = 49,244.",
+      "covers": [
+        "VA.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 20000,
+          "mortgageInterest": 30000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ALW-6": 374800,
+        "stateReturnsCalc.VA.lines.ALW-9": 756,
+        "stateReturnsCalc.VA.lines.A-17": 49244
+      }
+    },
+    {
+      "id": "VA.2026.schedule_a_mortgage_insurance_premiums",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf",
+      "sourceNote": "2026 Virginia Schedule A line 8d \"Mortgage insurance premiums\" (reserved in 2025): interest 15,000 + premiums 1,000 (AGI 90,000, under the federal phase-out) = line 8e 16,000; real estate taxes 6,000; line 19 = 22,000.",
+      "covers": [
+        "VA.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 6000,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 15000,
+              "outstandingPrincipal": 300000,
+              "originationDate": "2024-02-01",
+              "mortgageInsurancePremiums": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.A-8e": 16000,
+        "stateReturnsCalc.VA.lines.10": 22000
+      }
     }
   ]
 }

@@ -268,6 +268,12 @@ export function alFederalTaxRatio(alAgi: number, fedAgi: number): number {
   return Math.min(1, Math.max(0, alAgi / fedAgi));
 }
 
+/** The tax the filer figured on Form NOL-85A for a loss of another year, or undefined when nothing was entered (0 counts). */
+function alTaxFromLossForm(ctx: StateContext): number | undefined {
+  const typed = (panelRows(ctx, 'al-credits')[0] || {}).taxFromFormNol85a;
+  return typed === undefined || typed === null || typed === '' ? undefined : dollars(pos(typed));
+}
+
 function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const input = ctx.input;
   const fed = ctx.federal;
@@ -345,11 +351,11 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   L['P1-6'] = dollars(num(s1['6']) * R.line('s1-6'));
   // Line 7: other income (federal Schedule 1 line 9: gambling, prizes, ...; not unemployment or state refunds) and
   // the items typed (nonqualified 529 and ABLE withdrawals plus 10%, catastrophe savings withdrawals, ...).
-  // Part-year and nonresident: "Net operating losses are not allowed as a deduction on line 8 (Other Income)" (Form 40NR
-  // booklet), and the excess business loss adjustment has its own Alabama part.
-  const splitsLosses = ctx.residency !== 'resident';
-  const federalLoss = splitsLosses ? num(s1['8a']) : 0;
-  const excessBusinessLoss = splitsLosses ? num(s1['8p']) : 0;
+  // "Net operating losses are not allowed as a deduction on line 8 (Other Income). Net operating losses can only be claimed
+  // on Form NOL-85A" (Form 40NR booklet; on Form 40, line 17 takes the tax from Form NOL-85A). The excess business loss
+  // adjustment has its own Alabama part on a part-year return.
+  const federalLoss = num(s1['8a']);
+  const excessBusinessLoss = num(s1['8p']);
   L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss) * R.line('s1-8b', 's1-8z') + excessBusinessLoss * R.line('s1-8p') + panelSum(ctx, 'al-other-income'));
   L['P1-8'] = ['1', '2', '3', '4', '5', '6', '7'].reduce((s, k) => s + L[`P1-${k}`], 0);
   L['7'] = L['P1-8'];
@@ -480,7 +486,10 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
 
   // ---- Lines 17-21.
   const tax = alTax(L['16'], joint, rules);
-  L['17'] = tax.tax;
+  const typedLossTax = alTaxFromLossForm(ctx);
+  L['17'] = typedLossTax ?? tax.tax;
+  if (typedLossTax !== undefined) notes.push('Line 17 is the tax you entered from Form NOL-85A; attach the form.');
+  else if (federalLoss && ctx.residency === 'resident') notes.push('Alabama does not take the federal net operating loss deduction. If you have an Alabama loss from another year, figure the tax on Form NOL-85A and enter it under the Alabama credits and other taxes (Form 40 line 17).');
   const cr = panelRows(ctx, 'al-credits')[0] || {};
   // Schedule OC Section B Part A (Schedule CR): only on Form 40, never on Form 40NR.
   const osc: OtherStateCreditResult = ctx.residency === 'nonresident' ? { total: 0, credited: [], lines: {}, notes: [] }
@@ -779,7 +788,9 @@ export function computeAlNonresident(ctx: StateContext, rules: AlYearRules): Sta
   L['17'] = L['13'] + L['14'] + L['15'] + L['16'];
   L['18'] = L['12C'] - L['17'];
   const tax = alTax(Math.max(0, L['18']), joint, rules);
-  L['19'] = tax.tax;
+  const typedLossTax = alTaxFromLossForm(ctx);
+  L['19'] = typedLossTax ?? tax.tax;
+  if (typedLossTax !== undefined) notes.push('Line 19 is the tax you entered from Form NOL-85A; attach the form.');
   // Line 20: Schedule OC credits (the credit for taxes paid to other states is not allowed on Form 40NR).
   const cr = panelRows(ctx, 'al-credits')[0] || {};
   L['OC-other'] = Math.min(L['19'], dollars(pos(cr.otherNonrefundable)));
@@ -924,6 +935,7 @@ const PANELS: StatePanelDef[] = [
     shortExplanation: 'Schedule OC credits (approved in My Alabama Taxes where required), the refundable part of Schedule OC credits, the electing pass-through entity tax credit (Schedule CP), excess catastrophe savings withdrawals (taxed 2.5%) and Election Campaign Fund contributions.',
     ratingKey: 'credits-other-dependents', size: 'lg',
     fields: [
+      { key: 'taxFromFormNol85a', label: 'If you use an Alabama net operating loss from another year: the tax from Form NOL-85A (0 if none)', kind: 'money' },
       { key: 'otherNonrefundable', label: 'Schedule OC credits other than the credit for taxes paid to other states', kind: 'money' },
       { key: 'refundableCredits', label: 'Line 25: refundable credits (Schedule OC Section F line F6)', kind: 'money' },
       { key: 'pteCredit', label: 'Line 26: payments from Schedule CP Section B line 1', kind: 'money' },

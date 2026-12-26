@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 const NCDOR = 'https://www.ncdor.gov';
 const CHILD_TABLE = {
     // D-401 p. 13 (2024 and 2025, identical) and G.S. 105-153.5(a1): "Up to $40,000 $3,000; Over $40,000 - Up to $60,000
@@ -247,6 +247,8 @@ function computeNc(ctx, rules) {
     const typed = panelRows(ctx, 'nc-schedule-s');
     const typedLine = (line) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
     ADDITION_LINES.slice(1).forEach(l => { S[l] = typedLine(l); });
+    // Line 7: "If you utilized a federal net operating loss ... enter the amount of the loss deducted" (D-401).
+    S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule S line 7', 'Enter a North Carolina loss (line 39, Form NC-NOL) under the North Carolina inputs.'));
     S['16'] = ADDITION_LINES.reduce((s, l) => s + S[l], 0);
     // ---- Schedule S, Part B (deductions).
     // Line 17: state or local income tax refund included in federal AGI (Schedule 1 line 1).

@@ -30,7 +30,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 
 const KYDOR = 'https://revenue.ky.gov/Forms';
 
@@ -201,6 +201,8 @@ interface KyFacts {
   /** Schedule P line 1(c), 2 and 4 by person. */
   P: Record<PersonRole, { line1c: number; line2: number; line3: number; line4: number }>;
   muniInterest: number;
+  /** Notes on the federal net operating loss added back on Schedule M line 4. */
+  lossNotes: string[];
   itcA: Record<PersonRole, number>;
   itcByLine: Record<string, number>;
   line13: Record<PersonRole, number>;
@@ -279,6 +281,12 @@ function gatherFacts(ctx: StateContext, rules: KyYearRules): KyFacts {
     const line = String(r.line || '');
     if (M_TYPED_ADD.concat(M_TYPED_SUB).includes(line)) M[line][ownerOf(r)] += pos(r.amount);
   });
+  // Line 4: "Enter federal net operating loss reported on Schedule 1, line 8" (Schedule M). The federal return does not say
+  // whose loss it is, so on a combined return it is the taxpayer's, like the rest of the AGI not marked as the spouse's.
+  const lossNotes: string[] = [];
+  const typedLossAddBack = M['4'].taxpayer + M['4'].spouse;
+  if (!typedLossAddBack) M['4'].taxpayer = federalNetOperatingLossAddBack(ctx, lossNotes, 0, 'Schedule M line 4', 'Enter a Kentucky loss (line 16, Schedule KNOL) under the Kentucky inputs.');
+  else federalNetOperatingLossAddBack(ctx, lossNotes, typedLossAddBack, 'Schedule M line 4', '');
   Object.keys(M).forEach(l => { M[l].taxpayer = dollars(M[l].taxpayer); M[l].spouse = dollars(M[l].spouse); });
 
   // Schedule ITC Section A (business incentive and other credits), typed per line and person; line 13 taxes.
@@ -299,7 +307,7 @@ function gatherFacts(ctx: StateContext, rules: KyYearRules): KyFacts {
   const hasTyped = typedSpouseAgi !== undefined && typedSpouseAgi !== null && String(typedSpouseAgi) !== '';
   const spouseAgi = joint ? (hasTyped ? dollars(num(typedSpouseAgi)) : kyEstimateSpouseAgi(ctx)) : 0;
 
-  return { agi, spouseAgi, spouseAgiEstimated: joint && !hasTyped, M, P, muniInterest: dollars(muni), itcA, itcByLine, line13 };
+  return { lossNotes, agi, spouseAgi, spouseAgiEstimated: joint && !hasTyped, M, P, muniInterest: dollars(muni), itcA, itcByLine, line13 };
 }
 
 /**
@@ -338,7 +346,7 @@ interface KyFigured { comp: StateComputation; liability: number; bothHadIncome: 
 function figureKy(ctx: StateContext, rules: KyYearRules, facts: KyFacts, code: '1' | '2' | '3' | '4'): KyFigured {
   const fed = ctx.federal;
   const year = ctx.year;
-  const notes: string[] = [];
+  const notes: string[] = facts.lossNotes.slice();
   const lines: Record<string, number> = {};
   const combined = code === '2';
   const married = code !== '1';

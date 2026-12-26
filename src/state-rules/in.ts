@@ -41,7 +41,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { StateReturnCalculation } from '../types.js';
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -412,7 +412,8 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
   // ---- Schedule 1: add-backs.
   S1['1'] = typedLine('S1-1');
   // Part-year: line 2 adds back the federal net operating loss, which Schedule A line 20 column B does not hold.
-  S1['2'] = py && num(py.lines['s1-8a']?.federal) ? 0 : typedLine('S1-2');
+  S1['2'] = py && num(py.lines['s1-8a']?.federal) ? 0
+    : dollars(federalNetOperatingLossAddBack(ctx, notes, typedLine('S1-2'), 'Schedule 1 line 2', 'Enter an Indiana loss (Schedule 2 line 9, Schedule IT-40NOL) under the Indiana inputs.'));
   // Line 3: interest on obligations of other states acquired after 2011 (not in federal AGI): 1099-INT box 8 and
   // 1099-DIV box 12, less the part from Indiana obligations or obligations acquired before 2012.
   const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);

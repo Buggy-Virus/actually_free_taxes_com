@@ -2153,8 +2153,8 @@
       "jurisdiction": "MN",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf",
-      "sourceNote": "Schedule M1SA: real estate taxes 8,000 (line 8, under $10,000; no state income tax); mortgage interest 15,000 (line 14); charity 5,000 (line 18); line 25 = 28,000; AGI 150,000 is under the limitation threshold; 28,000 exceeds the standard deduction 15300, so line 4 = 28,000.",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26_0.pdf",
+      "sourceNote": "2026 Schedule M1SA (final, Rev. 12/26): real estate taxes 8,000 (line 8; no state income tax); mortgage interest 15,000 (line 14); charity 5,000 (line 18) less 1% of 150,000 = 1,500 (line 19) = 3,500 (line 21); line 27 = 26,500; AGI is under the 244,400 limitation threshold; 26,500 exceeds the standard deduction 15,300, so line 29 and Form M1 line 4 = 26,500.",
       "covers": [
         "MN.itemized_deductions"
       ],
@@ -2184,8 +2184,11 @@
       },
       "expect": {
         "stateReturnsCalc.MN.lines.SA-8": 8000,
-        "stateReturnsCalc.MN.lines.SA-25": 28000,
-        "stateReturnsCalc.MN.lines.4": 28000
+        "stateReturnsCalc.MN.lines.SA-19": 1500,
+        "stateReturnsCalc.MN.lines.SA-21": 3500,
+        "stateReturnsCalc.MN.lines.SA-27": 26500,
+        "stateReturnsCalc.MN.lines.SA-29": 26500,
+        "stateReturnsCalc.MN.lines.4": 26500
       }
     },
     {
@@ -3934,6 +3937,202 @@
         "stateReturnsCalc.MN.lines.NR-8B": -5000,
         "stateReturnsCalc.MN.lines.NR-15A": 76000,
         "stateReturnsCalc.MN.lines.NR-15B": 16000
+      }
+    },
+    {
+      "id": "MN.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in MN, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "MN.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MN",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.NR-8A": 8000,
+        "stateReturnsCalc.MN.lines.NR-8B": 6000,
+        "stateReturnsCalc.MN.lines.NR-15A": 128000,
+        "stateReturnsCalc.MN.lines.NR-15B": 66000
+      }
+    },
+    {
+      "id": "MN.2026.m1sa_every_section_and_limitation",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26_0.pdf",
+      "sourceNote": "2026 Schedule M1SA. Line 1 400,000. Medical 45,000 (line 2) - 40,000 = 5,000 (line 4). Real estate taxes 12,000, limited to 10,000 (line 8). Mortgage interest 30,000. Charity 20,000 - 1% of 400,000 (4,000) = 16,000 (line 21). Employee expenses 10,000 - 2% (8,000) = 2,000 (line 25). Other 3,000 (line 26). Line 27 = 66,000. Worksheet A for line 28: 93,400 x 3% = 2,802 + (400,000 - 337,800) x 10% = 6,220, total 9,022, under 80% of 61,000. Line 29 = 56,978.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 45000,
+          "realEstateTax": 12000,
+          "mortgageInterest": 30000,
+          "charity": 20000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "itemized",
+            "itemKey": "mn-m1sa",
+            "amount": 0,
+            "rows": [
+              {
+                "employeeExpenses": 10000,
+                "otherMiscellaneous": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-1": 400000,
+        "stateReturnsCalc.MN.lines.SA-2": 45000,
+        "stateReturnsCalc.MN.lines.SA-4": 5000,
+        "stateReturnsCalc.MN.lines.SA-10": 10000,
+        "stateReturnsCalc.MN.lines.SA-14": 30000,
+        "stateReturnsCalc.MN.lines.SA-21": 16000,
+        "stateReturnsCalc.MN.lines.SA-25": 2000,
+        "stateReturnsCalc.MN.lines.SA-26": 3000,
+        "stateReturnsCalc.MN.lines.SA-27": 66000,
+        "stateReturnsCalc.MN.lines.SA-28": 9022,
+        "stateReturnsCalc.MN.lines.SA-29": 56978,
+        "stateReturnsCalc.MN.lines.4": 56978
+      }
+    },
+    {
+      "id": "MN.2026.m1sa_no_line_for_mortgage_insurance",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26_0.pdf",
+      "sourceNote": "2026 Schedule M1SA lines 11 and 12 take federal lines 8a and 8b; there is no line for the mortgage insurance premiums of federal line 8d. Interest 15,000 (premiums 1,000 left out) + real estate taxes 6,000 = 21,000.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 6000,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 15000,
+              "outstandingPrincipal": 300000,
+              "originationDate": "2024-02-01",
+              "mortgageInsurancePremiums": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-11": 15000,
+        "stateReturnsCalc.MN.lines.SA-14": 15000,
+        "stateReturnsCalc.MN.lines.SA-29": 21000,
+        "stateReturnsCalc.MN.lines.4": 21000
       }
     }
   ]

@@ -43,7 +43,7 @@ export const MN_RULES = {
         provisional: [],
     },
     2026: {
-        sources: [`${MNDOR}/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf`],
+        sources: [`${MNDOR}/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf`, `${MNDOR}/2026-12/m1sa-26_0.pdf`],
         // 2026 Desk Reference Chart: brackets, standard deduction ($15,300 / $30,600 / $23,000), additional $2,000 / $1,600,
         // dependent exemption $5,300, phase-out thresholds $244,400 / $337,800 ($122,200 / $168,900 MFS), M1CD limit $89,610.
         brackets: { single: [33310, 109430, 203150], mfj: [48700, 193480, 337930], mfs: [24350, 96740, 168965], hoh: [41010, 164800, 270060] },
@@ -96,7 +96,7 @@ export function mnTax(line9, status, rules) {
     const mid = x < 100 ? 60 : Math.floor(x / 100) * 100 + 50;
     return dollars(mnScheduleTax(mid, rules.brackets[status]));
 }
-/** Worksheet A / B for line 4 (and M1SA line 26): the reduction for AGI over the first threshold, at most 80% of `base`. */
+/** Worksheet A / B for line 4 (and M1SA line 26, 2026: line 28): the reduction for AGI over the first threshold, at most 80% of `base`. */
 export function mnLimitation(agi, mfs, base, lim) {
     const first = mfs ? lim.first / 2 : lim.first;
     const second = mfs ? lim.second / 2 : lim.second;
@@ -188,38 +188,68 @@ function computeMn(ctx, rules) {
     // personal property taxes up to $10,000 ($5,000 MFS), no state income tax, interest, charity, casualty, other.
     const schA = fed.itemizedCalc.scheduleALines || {};
     const sa = panelRows(ctx, 'mn-m1sa')[0] || {};
-    SA['1'] = dollars(pos(schA['1']));
-    SA['2'] = Math.max(0, agi);
-    SA['3'] = dollars(SA['2'] * 0.10);
-    SA['4'] = Math.max(0, SA['1'] - SA['3']);
+    const isRenumbered = year >= 2026; // the 2026 schedule has the AGI on line 1 and new line numbers from there on
+    const medicalExpenses = dollars(pos(schA['1']));
+    const tenPercentOfAgi = dollars(Math.max(0, agi) * 0.10);
+    const medicalDeduction = Math.max(0, medicalExpenses - tenPercentOfAgi);
+    if (isRenumbered) {
+        SA['1'] = Math.max(0, agi);
+        SA['2'] = medicalExpenses;
+    }
+    else {
+        SA['1'] = medicalExpenses;
+        SA['2'] = Math.max(0, agi);
+    }
+    SA['3'] = tenPercentOfAgi;
+    SA['4'] = medicalDeduction;
     SA['5'] = dollars(pos(schA['5b']));
     SA['6'] = dollars(pos(schA['5c']));
     SA['7'] = SA['5'] + SA['6'];
     SA['8'] = Math.min(SA['7'], mfs ? 5000 : 10000);
     SA['9'] = dollars(pos(sa.otherTaxes));
     SA['10'] = SA['8'] + SA['9'];
-    SA['11'] = dollars(pos(schA['8e']));
+    // Lines 11 and 12 are federal lines 8a and 8b; the schedule has no line for mortgage insurance premiums (federal line 8d,
+    // which has an amount from 2026).
+    SA['11'] = dollars(Math.max(0, pos(schA['8e']) - pos(schA['8d'])));
     SA['13'] = dollars(pos(schA['9']));
     SA['14'] = SA['11'] + SA['13'];
+    // Line 18: contributions before any floor. From 2026 lines 19-21 take off 1% of line 1 (the federal floor is 0.5%).
     SA['18'] = dollars(year >= 2026 ? pos(fed.itemizedCalc.charityWorksheet?.deduction ?? schA['14']) : pos(schA['14']));
+    let charitableDeduction = SA['18'];
+    if (isRenumbered) {
+        SA['19'] = dollars(SA['1'] * 0.01);
+        charitableDeduction = Math.max(0, SA['18'] - SA['19']);
+        SA['21'] = charitableDeduction;
+    }
     // Schedule M1CAT: every casualty or theft loss, $100 an event, 10% of Form M1 line 1; no qualified disaster rule.
-    SA['19'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, agi));
-    SA['20'] = dollars(pos(sa.employeeExpenses));
-    SA['21'] = Math.max(0, agi);
-    SA['22'] = dollars(SA['21'] * 0.02);
-    SA['23'] = Math.max(0, SA['20'] - SA['22']);
-    // Line 24, "You may deduct only these expenses": gambling losses, impairment-related work expenses and claim of right
-    // repayments are listed; a casualty loss on income-producing property is not.
+    const casualtyLoss = dollars(personalCasualtyLossWithoutFederalLimits(ctx, agi));
+    const employeeExpenses = dollars(pos(sa.employeeExpenses));
+    const twoPercentOfAgi = dollars(Math.max(0, agi) * 0.02);
+    const employeeExpenseDeduction = Math.max(0, employeeExpenses - twoPercentOfAgi);
+    // Line 24 (2026: 26), "You may deduct only these expenses": gambling losses, impairment-related work expenses and claim
+    // of right repayments are listed; a casualty loss on income-producing property is not.
     const federalOther = otherFederalItemizedDeductions(ctx);
-    const line24 = federalLossesBesideTypedAmount(dollars(federalOther.impairmentRelatedWorkExpenses + federalOther.socialSecurityRepayment), dollars(pos(sa.otherMiscellaneous)), sa.federalLossesInTypedAmount, 'Schedule M1SA line 24');
-    notes.push(...line24.notes);
-    SA['24'] = dollars(pos(schA['16']) + pos(sa.otherMiscellaneous)) + line24.amount;
-    SA['25'] = SA['4'] + SA['10'] + SA['14'] + SA['18'] + SA['19'] + SA['23'] + SA['24'];
-    SA['26'] = dollars(mnLimitation(agi, mfs, Math.max(0, SA['25'] - SA['4'] - SA['13'] - SA['19']), rules.limitation));
-    SA['27'] = SA['25'] - SA['26'];
+    const besideTyped = federalLossesBesideTypedAmount(dollars(federalOther.impairmentRelatedWorkExpenses + federalOther.socialSecurityRepayment), dollars(pos(sa.otherMiscellaneous)), sa.federalLossesInTypedAmount, `Schedule M1SA line ${isRenumbered ? '26' : '24'}`);
+    notes.push(...besideTyped.notes);
+    const otherMiscellaneousDeductions = dollars(pos(schA['16']) + pos(sa.otherMiscellaneous)) + besideTyped.amount;
+    const totalBeforeLimitation = medicalDeduction + SA['10'] + SA['14'] + charitableDeduction + casualtyLoss + employeeExpenseDeduction + otherMiscellaneousDeductions;
+    const limitation = dollars(mnLimitation(agi, mfs, Math.max(0, totalBeforeLimitation - medicalDeduction - SA['13'] - casualtyLoss), rules.limitation));
+    const itemizedDeductions = totalBeforeLimitation - limitation;
+    if (isRenumbered) {
+        Object.assign(SA, {
+            '22': casualtyLoss, '23': employeeExpenses, '24': twoPercentOfAgi, '25': employeeExpenseDeduction,
+            '26': otherMiscellaneousDeductions, '27': totalBeforeLimitation, '28': limitation, '29': itemizedDeductions,
+        });
+    }
+    else {
+        Object.assign(SA, {
+            '19': casualtyLoss, '20': employeeExpenses, '21': Math.max(0, agi), '22': twoPercentOfAgi, '23': employeeExpenseDeduction,
+            '24': otherMiscellaneousDeductions, '25': totalBeforeLimitation, '26': limitation, '27': itemizedDeductions,
+        });
+    }
     const choice = String(sa.choice || 'auto');
-    const itemize = choice === 'itemized' || (choice !== 'standard' && SA['27'] > standardAllowed) || spouseItemizes;
-    L['4'] = itemize ? SA['27'] : standardAllowed;
+    const itemize = choice === 'itemized' || (choice !== 'standard' && itemizedDeductions > standardAllowed) || spouseItemizes;
+    L['4'] = itemize ? itemizedDeductions : standardAllowed;
     L['4-itemized'] = itemize ? 1 : 0;
     // ---- Line 5: dependent exemptions (Worksheet for line 5); none for a filer who can be claimed as a dependent.
     const depCount = fed.dependentsCalc.fromList ? fed.dependentsCalc.people.filter(p => p.dependent).length
@@ -778,9 +808,9 @@ const PANELS = [
         fields: [
             { key: 'choice', label: 'Deduction', kind: 'select', options: [['auto', 'The larger one'], ['standard', 'Minnesota standard deduction'], ['itemized', 'Minnesota itemized deductions']] },
             { key: 'otherTaxes', label: 'Line 9: other taxes', kind: 'money' },
-            { key: 'employeeExpenses', label: 'Line 20: unreimbursed employee expenses (Schedule M1UE)', kind: 'money' },
-            { key: 'otherMiscellaneous', label: 'Line 24: other miscellaneous deductions (not gambling losses)', kind: 'money' },
-            federalLossesInTypedAmountField('the line 24 amount'),
+            { key: 'employeeExpenses', label: 'Line 20 (2026: line 23): unreimbursed employee expenses (Schedule M1UE)', kind: 'money' },
+            { key: 'otherMiscellaneous', label: 'Line 24 (2026: line 26): other miscellaneous deductions (not gambling losses)', kind: 'money' },
+            federalLossesInTypedAmountField('the other miscellaneous deductions'),
         ],
     },
     {

@@ -37034,6 +37034,239 @@
         "form4562.lines.22": 8800,
         "scheduleC.0.lines.13": 8800
       }
+    },
+    {
+      "id": "FED.2024.form4562_no_special_allowance_acquired_before_september_28_2017",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4562--2024.pdf",
+      "sourceNote": "Instructions for Form 4562 (2024), line 14: the allowance is for certain qualified property acquired after September 27, 2017. Two ovens of 10,000 (5 years) placed in service on 2024-03-02. The one acquired 2023-11-10: 60% = 6,000, then 20% of 4,000 = 800. The one acquired 2017-09-27: no allowance, 20% of 10,000 = 2,000. Line 14 = 6,000, line 22 = 8,800.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Bakery",
+              "otherReceipts": 50000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Oven",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "dateAcquired": "2023-11-10",
+              "datePlacedInService": "2024-03-02",
+              "cost": 10000
+            },
+            {
+              "id": 2,
+              "description": "Oven",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "dateAcquired": "2017-09-27",
+              "datePlacedInService": "2024-03-02",
+              "cost": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 6000.0,
+        "form4562.lines.22": 8800.0,
+        "form4562.assets.1.specialAllowance": 0,
+        "form4562.assets.1.macrsDepreciation": 2000
+      }
+    },
+    {
+      "id": "FED.2025.form4562_no_special_allowance_acquired_before_september_28_2017",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i4562--2025.pdf",
+      "sourceNote": "Instructions for Form 4562 (2025), line 14: the allowance is for certain qualified property acquired after September 27, 2017. Two ovens of 10,000 (5 years) placed in service on 2025-03-02. The one acquired 2024-12-10: 40% = 4,000, then 20% of 6,000 = 1,200. The one acquired 2017-09-27: no allowance, 20% of 10,000 = 2,000. Line 14 = 4,000, line 22 = 7,200.",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Bakery",
+              "otherReceipts": 50000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Oven",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "dateAcquired": "2024-12-10",
+              "datePlacedInService": "2025-03-02",
+              "cost": 10000
+            },
+            {
+              "id": 2,
+              "description": "Oven",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "dateAcquired": "2017-09-27",
+              "datePlacedInService": "2025-03-02",
+              "cost": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 4000.0,
+        "form4562.lines.22": 7200.0,
+        "form4562.assets.1.specialAllowance": 0,
+        "form4562.assets.1.macrsDepreciation": 2000
+      }
+    },
+    {
+      "id": "FED.2024.form_2106_no_special_allowance_acquired_before_september_28_2017",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2024.pdf",
+      "sourceNote": "Instructions for Form 2106 (2024), line 36: the higher first-year limit is for cars acquired after September 27, 2017 that get the special allowance. A car of 80,000 acquired 2017-09-20, placed in service 2024-02-01, used only for business, with the allowance asked for: line 31 = 0, line 34 = 20% of 80,000 = 16,000, line 36 and line 38 = 12,400.",
+      "covers": [
+        "FED.f2106.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2024-02-01",
+              "dateAcquired": "2017-09-20",
+              "cost": 80000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 0,
+        "form2106.forms.0.vehicles.0.lines.34": 16000,
+        "form2106.forms.0.vehicles.0.lines.36": 12400,
+        "form2106.forms.0.vehicles.0.lines.38": 12400
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_no_special_allowance_acquired_before_september_28_2017",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2106--2025.pdf",
+      "sourceNote": "Instructions for Form 2106 (2025), line 36: the higher first-year limit is for cars acquired after September 27, 2017 that get the special allowance. A car of 80,000 acquired 2017-09-20, placed in service 2025-02-01, used only for business, with the allowance asked for: line 31 = 0, line 34 = 20% of 80,000 = 16,000, line 36 and line 38 = 12,200.",
+      "covers": [
+        "FED.f2106.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2025-02-01",
+              "dateAcquired": "2017-09-20",
+              "cost": 80000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 0,
+        "form2106.forms.0.vehicles.0.lines.34": 16000,
+        "form2106.forms.0.vehicles.0.lines.36": 12200,
+        "form2106.forms.0.vehicles.0.lines.38": 12200
+      }
+    },
+    {
+      "id": "FED.2026.form_2106_no_special_allowance_acquired_before_september_28_2017",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Instructions for Form 2106 (2026), line 36: the higher first-year limit is for cars acquired after September 27, 2017 that get the special allowance. A car of 80,000 acquired 2017-09-20, placed in service 2026-02-01, used only for business, with the allowance asked for: line 31 = 0, line 34 = 20% of 80,000 = 16,000, line 36 and line 38 = 12,300.",
+      "covers": [
+        "FED.f2106.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial"
+            }
+          ],
+          "employeeVehicles": [
+            {
+              "id": 1,
+              "formId": 1,
+              "method": "actualExpenses",
+              "totalMiles": 10000,
+              "businessMiles": 10000,
+              "datePlacedInService": "2026-02-01",
+              "dateAcquired": "2017-09-20",
+              "cost": 80000,
+              "takesSpecialDepreciationAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2106.forms.0.vehicles.0.lines.31": 0,
+        "form2106.forms.0.vehicles.0.lines.34": 16000,
+        "form2106.forms.0.vehicles.0.lines.36": 12300,
+        "form2106.forms.0.vehicles.0.lines.38": 12300
+      }
     }
   ]
 }

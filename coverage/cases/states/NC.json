@@ -3301,6 +3301,127 @@
         "stateReturnsCalc.NC.lines.PN-16B": 60000,
         "stateReturnsCalc.NC.lines.PN-21B": 60000
       }
+    },
+    {
+      "id": "NC.2025.resident_federal_net_operating_loss_added_back",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. Schedule S line 7: \"If you utilized a federal net operating loss (NOL) in tax year 2025, enter the amount of the loss deducted.\" D-400 line 6 = 90,000, line 7 = 10,000, line 8 = 100,000; line 14 = 100,000 - 12,750 = 87,250.",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-7": 10000,
+        "stateReturnsCalc.NC.lines.8": 100000,
+        "stateReturnsCalc.NC.lines.14": 87250
+      }
+    },
+    {
+      "id": "NC.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in NC, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "NC.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NC",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.PN-15A": 8000,
+        "stateReturnsCalc.NC.lines.PN-15B": 6000,
+        "stateReturnsCalc.NC.lines.PN-16A": 128000,
+        "stateReturnsCalc.NC.lines.PN-16B": 66000
+      }
     }
   ]
 }

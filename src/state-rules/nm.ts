@@ -33,7 +33,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
@@ -319,7 +319,7 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   // ---- PIT-ADJ lines 1-6: additions.
   const nmBondShare = pos(facts.nmBondInterest);
   ADJ['1'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0) + pos(facts.otherExemptInterest));
-  ADJ['2'] = typedSum('ADJ2');
+  ADJ['2'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('ADJ2'), 'PIT-ADJ line 2', 'Enter a New Mexico loss carryforward (line 8, RPD-41369) under the New Mexico inputs.'));
   ADJ['3'] = typedSum('ADJ3');
   ADJ['4'] = typedSum('ADJ4');
   ADJ['5'] = typedSum('ADJ5');

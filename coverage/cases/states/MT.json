@@ -2304,6 +2304,559 @@
         "stateReturnsCalc.MT.lines.SII-15": 21000,
         "stateReturnsCalc.MT.lines.SII-16": 81000
       }
+    },
+    {
+      "id": "MT.2024.resident_keeps_federal_net_operating_loss",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "\"The Montana net operating loss adjustment under section 15-30-2119, MCA, was repealed as of January 1, 2024\"; Montana starts from federal taxable income, so the federal deduction stays. Wages 100,000, loss 10,000: line 3 = 90,000 - 14,600 = 75,400.",
+      "covers": [
+        "MT.business_income"
+      ],
+      "input": {
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.3": 75400
+      }
+    },
+    {
+      "id": "MT.2025.part_year_prize_and_jury_duty_pay",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state; jury duty pay of 2,000 (Schedule 1 line 8h) received in Texas and a prize of 6,000 (line 8i) received in MT, both assigned. Schedule 1 (Form 1040) lines 8a to 8z are federal line 9, which the state form takes as other income. Federal total income = 120,000 + 8,000 = 128,000, other income 8,000; the state part = 60,000 + 6,000 = 66,000, other income 6,000.",
+      "covers": [
+        "MT.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8h",
+              "amount": 2000
+            },
+            {
+              "id": 2,
+              "line": "8i",
+              "amount": 6000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8h",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8i",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SII-13": 6000,
+        "stateReturnsCalc.MT.lines.SII-15": 66000,
+        "stateReturnsCalc.MT.lines.SII-16": 128000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_business_loss_counts_as_zero",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Form WMRE line 3: \"If zero or less, enter 0\". Wages 25,000, a Schedule C loss of 10,000 (receipts 5,000, expenses 15,000), military retirement 60,000: line 6 = 25,000 + 0; line 7 = 30,000; line 8 = 25,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 25000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 5000,
+              "expenses": {
+                "supplies": 15000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 25000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_part_year_only_the_montana_period",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Moved from Idaho on 2025-07-01. Form WMRE instructions: a part-year resident enters the retirement income received, and the wages and business income earned in Montana, while a Montana resident. Military retirement 60,000, 40,000 of it in the Montana period: line 1 = 40,000, line 7 = 20,000. Schedule C profit 30,000, 12,000 of it in the Montana period: line 3 = 12,000. Idaho wages 20,000 do not count, Montana wages 5,000 do: line 6 = 17,000. Line 8 = 17,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "residentState": "MT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 30000,
+              "expenses": {
+                "supplies": 0
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1,
+            "amount": 20000
+          },
+          {
+            "id": 2,
+            "item": "source:1",
+            "periodId": 2,
+            "amount": 40000
+          },
+          {
+            "id": 3,
+            "item": "business:1",
+            "periodId": 1,
+            "amount": 18000
+          },
+          {
+            "id": 4,
+            "item": "business:1",
+            "periodId": 2,
+            "amount": 12000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 17000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_part_year_survivor_benefits",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Form WMRE Part III line 1: a part-year resident enters the survivor benefits received while a Montana resident. Benefits 20,000, of which 8,000 after the move on 2025-07-01: 50% of 8,000 = 4,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "residentState": "MT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "owner": "taxpayer",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1,
+            "amount": 12000
+          },
+          {
+            "id": 2,
+            "item": "source:1",
+            "periodId": 2,
+            "amount": 8000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "survivor",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 4000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_one_form_for_a_joint_return",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Form WMRE instructions: \"If filing jointly and both spouses qualify for the exemption, complete only one form\"; MCA 15-30-2120(8) compares with the Montana source wage income on the return. Military retirement 40,000 and 20,000, wages 5,000 and 50,000: line 7 = 30,000, line 6 = 55,000, line 8 = 30,000 (one form for each spouse would give 5,000 + 10,000).",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "residentState": "MT",
+        "spouse": {
+          "dateOfBirth": "1967-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "owner": "taxpayer",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "owner": "spouse",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 30000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_nonresident_has_no_exemption",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "2025 Form 2 instructions, line 13: the subtraction is for Montana resident retirees, and one who became a nonresident is not eligible. An Idaho resident with Montana wages of 25,000 and the eligibility box marked: 0.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "residentState": "ID",
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 25000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 0
+      }
     }
   ]
 }
