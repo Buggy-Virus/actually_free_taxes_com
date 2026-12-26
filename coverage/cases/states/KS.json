@@ -2595,6 +2595,91 @@
         "stateReturnsCalc.KS.lines.B12F": 128000,
         "stateReturnsCalc.KS.lines.B12K": 66000
       }
+    },
+    {
+      "jurisdiction": "KS",
+      "id": "KS.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in KS, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; KS counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "KS.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "KS",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KS.lines.B11F": 8000,
+        "stateReturnsCalc.KS.lines.B11K": 6000,
+        "stateReturnsCalc.KS.lines.B12F": 128000,
+        "stateReturnsCalc.KS.lines.B12K": 66000
+      }
     }
   ]
 }

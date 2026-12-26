@@ -4139,6 +4139,79 @@
       "expect": {
         "stateReturnsCalc.AR.lines.22": 4000
       }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "sourceNote": "Moved from AR to Texas on July 1. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in AR, both assigned. AR1000NR line 22: 8,000 in all, 6,000 in column C.",
+      "covers": [
+        "AR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 8000,
+        "stateReturnsCalc.AR.lines.C-22": 6000
+      }
     }
   ]
 }

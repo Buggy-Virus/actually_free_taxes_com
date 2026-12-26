@@ -3697,6 +3697,224 @@
         "stateReturnsCalc.NY.lines.NYS-16": 0,
         "stateReturnsCalc.NY.lines.NYS-17": 60000
       }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in NY, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; NY counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 8000,
+        "stateReturnsCalc.NY.lines.NYS-16": 6000,
+        "stateReturnsCalc.NY.lines.17": 128000,
+        "stateReturnsCalc.NY.lines.NYS-17": 66000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.part_year_typed_line_8z_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2024-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in NY, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; NY counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 8000,
+        "stateReturnsCalc.NY.lines.NYS-16": 6000,
+        "stateReturnsCalc.NY.lines.17": 128000,
+        "stateReturnsCalc.NY.lines.NYS-17": 66000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.nonresident_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "New Jersey resident with New York wages of 60,000 and 6,000 typed on Schedule 1 line 8z, which the filer assigns to New York as its source: New York column of line 16 = 6,000, line 17 = 66,000.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "schedule1Line:8z",
+            "state": "NY"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": 6000,
+        "stateReturnsCalc.NY.lines.NYS-16": 6000,
+        "stateReturnsCalc.NY.lines.NYS-17": 66000
+      }
     }
   ]
 }

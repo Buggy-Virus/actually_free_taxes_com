@@ -3358,6 +3358,91 @@
       "expect": {
         "stateReturnsCalc.CO.lines.1": 61000
       }
+    },
+    {
+      "jurisdiction": "CO",
+      "id": "CO.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104PN_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in CO, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; CO counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-18": 8000,
+        "stateReturnsCalc.CO.lines.PN-19": 6000,
+        "stateReturnsCalc.CO.lines.PN-20": 128000,
+        "stateReturnsCalc.CO.lines.PN-21": 66000
+      }
     }
   ]
 }

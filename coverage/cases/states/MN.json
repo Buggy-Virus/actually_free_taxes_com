@@ -4180,6 +4180,91 @@
       "expect": {
         "stateReturnsCalc.MN.lines.SA-26": 9000
       }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages of 60,000 in each state. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in MN, both assigned. Federal line 8z = 8,000 and total income = 120,000 + 8,000 = 128,000; MN counts 60,000 + 6,000 = 66,000, the typed amount by its own assignment and not in the proportion of the document.",
+      "covers": [
+        "MN.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MN",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.NR-8A": 8000,
+        "stateReturnsCalc.MN.lines.NR-8B": 6000,
+        "stateReturnsCalc.MN.lines.NR-15A": 128000,
+        "stateReturnsCalc.MN.lines.NR-15B": 66000
+      }
     }
   ]
 }

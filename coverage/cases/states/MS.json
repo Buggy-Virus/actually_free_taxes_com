@@ -3677,6 +3677,79 @@
       "expect": {
         "stateReturnsCalc.MS.lines.48": 2000
       }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.part_year_typed_line_8z_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Moved from MS to Texas on July 1. A document of 2,000 of other income received in Texas and 6,000 typed on Schedule 1 line 8z received in MS, both assigned. Form 80-205 line 49: 8,000 from all sources, 6,000 Mississippi only.",
+      "covers": [
+        "MS.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MS",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Neighbor",
+              "amount": 2000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8z",
+              "amount": 6000,
+              "description": "Settlement"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "schedule1Line:8z",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.49": 8000,
+        "stateReturnsCalc.MS.lines.MS-49": 6000
+      }
     }
   ]
 }
