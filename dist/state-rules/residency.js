@@ -1,6 +1,11 @@
-import { num, r2 } from './common.js';
+import { federalAdjustedGrossIncomeOnForm, num, r2 } from './common.js';
 /** Schedule 1 lines 8d and 8z: the foreign earned income exclusion and other income. */
 const line8dAnd8z = (f) => num(f.schedule1Lines?.['8d']) + num(f.schedule1Lines?.['8z']);
+/**
+ * The adjustments to income (Schedule 1 line 26), as total income less AGI below zero too: with a loss larger than the
+ * income, the engine's AGI is zero, and the difference from it would not be an adjustment.
+ */
+const federalAdjustments = (f) => r2(num(f.incomeLines?.['9']) - federalAdjustedGrossIncomeOnForm(f));
 /** The line 8z amount the filer typed as such, which has an item of its own; the rest of line 8z comes from documents. */
 const typedLine8z = (f) => num(f.typedScheduleOneOtherIncome?.otherIncomeLine8z);
 /**
@@ -267,7 +272,7 @@ export function incomeItems(input, federal) {
     });
     if (typedLine8z(federal))
         items.push({ ref: TYPED_LINE_8Z_ITEM, label: 'Other income typed on Schedule 1 line 8z', line: OTHER_SCHEDULE_ONE_LINE_KEY, amount: typedLine8z(federal) });
-    const adj = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
+    const adj = federalAdjustments(federal);
     if (adj)
         items.push({ ref: 'adjustments', label: 'Adjustments to income (Schedule 1 Part II)', line: 'adj', amount: adj });
     return items;
@@ -395,7 +400,7 @@ export function partYearInfo(code, plan, items, federal, year) {
             sourced: r2(line.sourced + sourced), state: r2(line.state + resident + sourced), basis: 'items',
         };
     }
-    const adjFed = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
+    const adjFed = federalAdjustments(federal);
     lines['adj'] = lineSplit('adj', adjFed);
     const sum = (f) => r2(ALLOCATION_LINES.reduce((s, l) => s + lines[l.key][f], 0));
     lines['9'] = { federal: sum('federal'), resident: sum('resident'), sourced: sum('sourced'), state: sum('state'), basis: 'items' };
@@ -473,7 +478,7 @@ export function incomeSourcedWhileResident(items, federal, home, other) {
     ALLOCATION_LINES.forEach(l => { out[l.key] = split(l.key, l.key === 's1-8z' ? line8dAnd8z(federal) - typedLine8z(federal) : l.federal(federal)); });
     const otherIncome = items.filter(i => i.line === OTHER_SCHEDULE_ONE_LINE_KEY).flatMap(i => i.parts).filter(p => p.periodState === home && p.sourceState === other);
     out['s1-8z'] = r2(out['s1-8z'] + otherIncome.reduce((t, p) => t + p.amount, 0));
-    out['adj'] = split('adj', r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result)));
+    out['adj'] = split('adj', federalAdjustments(federal));
     out['9'] = r2(ALLOCATION_LINES.reduce((s, l) => s + out[l.key], 0));
     out['11'] = r2(out['9'] - out['adj']);
     return out;

@@ -33,7 +33,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
@@ -325,7 +325,8 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
   };
 
   // ---- Lines 1-1d: federal AGI and its parts (Instruction 11), whole dollars.
-  lines['1'] = dollars(num(fed.agiCalc.result));
+  // Part-year: the nonresident period's income is subtracted from this line, so it must not stop at zero.
+  lines['1'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));
   lines['1a'] = dollars(pos(incomeLines['1z']));
   const earnedBy = (who: PersonRole) => Math.max(0, pos(fed.personIncome?.[who]?.wages) + Math.max(0, num(fed.personIncome?.[who]?.selfEmploymentProfit)));
   lines['1b'] = dollars(people.reduce((s, w) => s + earnedBy(w), 0));
@@ -531,7 +532,7 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
   CR['AA-1'] = dollars(osc.total);
   CR['B-1'] = lines['1'];
   CR['B-2'] = dollars(pos(fed.creditsCalc.childCareCredit));
-  CR['B-3'] = mdCareDecimal(lines['1'], mfj, rules);
+  CR['B-3'] = mdCareDecimal(Math.max(0, lines['1']), mfj, rules);
   CR['B-4'] = dollars(CR['B-2'] * CR['B-3']);
   CR['AA-2'] = CR['B-4'];
   CR['AA-5'] = dollars(pos(cr.ltcCredit));
@@ -567,7 +568,7 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
     const disabled = kidFacts.some(r => Number(r.dependentId) === d.id && !!r.disabledChild);
     return a < 6 || (a < 17 && disabled);
   }).length;
-  CR['CC-8'] = qualifiedKids * mdChildCreditEach(lines['1'], rules);
+  CR['CC-8'] = qualifiedKids * mdChildCreditEach(Math.max(0, lines['1']), rules);
   CR['CC-1'] = dollars(pos(cr.studentLoanDebtRelief));
   CR['CC-9'] = dollars(pos(cr.pteCredit));
   CR['CC-other'] = dollars(pos(cr.otherRefundable));
@@ -760,7 +761,7 @@ export function computeMdNonresident(ctx: StateContext, rules: MdYearRules): Sta
     let c2 = dollars(keys.filter(k => !NOT_MD_SOURCE.includes(k)).reduce((t, k) => t + num(nr.lines[k]?.state), 0));
     if (keys.some(k => NOT_MD_SOURCE.includes(k) && num(nr.lines[k]?.state) !== 0)) notSourced = true;
     if (ln === '14') {
-      lines['15-1'] = dollars(num(fed.agiCalc.result)) + dollars(num(nr.lines['adj']?.federal));
+      lines['15-1'] = dollars(federalAdjustedGrossIncomeOnForm(fed)) + dollars(num(nr.lines['adj']?.federal));
     }
     lines[`${ln}-1`] = ln === '14' ? lines['15-1'] - sum1 : c1;
     lines[`${ln}-2`] = c2;

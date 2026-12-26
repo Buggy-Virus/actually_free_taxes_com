@@ -43,9 +43,9 @@
       "testAnchor": "SC.2025.single_70_pension_40k_obbba",
       "gap": "2024: line 1 = federal taxable income, line r the negative amount, line e adds back the QBI deduction. 2025: as 2024, plus the OBBBA deductions South Carolina has not adopted (SC IL 26-4) added back on line e: the standard deduction increase ($750 / $1,125 / $1,500), senior, tip, overtime and car loan interest deductions, SALT above $10,000. Open for 2025: a filer who can be claimed as a dependent (the increase to the dependent standard deduction is not figured; a note asks for it); the OBBBA R&E and section 179 changes are typed as other additions. 2026: line 1 = federal AGI (Act 110), negative AGI on Schedule ADJ line a. Tips and overtime addbacks have no case.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://dor.sc.gov/sites/dor/files/policies/IL26-4(revised).pdf",
-        "finding": "IL 26-4 (Rev., Jan. 30, 2026): SC conforms to the IRC as of Dec. 31, 2024; 2025 returns must adjust for the OBBBA standard deduction increase, senior, tips, overtime, car loan and SALT changes. SC1040 2024/2025 line 1 federal taxable income; 2026 SC1040 (Rev. 6/22/26) line 1 federal AGI (IL 26-20, Instructions 2026 p. 11)."
+        "finding": "IL 26-4 (Rev., Jan. 30, 2026): SC conforms to the IRC as of Dec. 31, 2024; 2025 returns must adjust for the OBBBA standard deduction increase, senior, tips, overtime, car loan and SALT changes. SC1040 2024/2025 line 1 federal taxable income; 2026 SC1040 (Rev. 6/22/26) line 1 federal AGI (IL 26-20, Instructions 2026 p. 11). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal taxable income. It is added back only when \"larger than the South Carolina net operating loss being claimed\" (SC1040 instructions 2024, 2025 and the 2026 draft), typed; a note asks for it."
       },
       "engineFile": "src/state-rules/sc.ts",
       "testFile": "coverage/cases/states/SC.json"

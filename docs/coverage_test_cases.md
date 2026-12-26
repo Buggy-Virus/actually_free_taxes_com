@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
-| States + DC | 2769 | 22 | 181 | 402 | 2164 | 278 | 15 |
+| States + DC | 2811 | 22 | 181 | 402 | 2206 | 278 | 15 |
 | Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3823 | 22 | 424 | 449 | 2928 | 525 | 20 |
+| All | 3865 | 22 | 424 | 449 | 2970 | 525 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1048 | 6 | 131 | 196 | 715 |
-| 2025 | 2048 | 8 | 238 | 208 | 1594 |
+| 2024 | 1050 | 6 | 131 | 196 | 717 |
+| 2025 | 2088 | 8 | 238 | 208 | 1634 |
 | 2026 | 727 | 8 | 55 | 45 | 619 |
 
 ## By jurisdiction
@@ -30,54 +30,54 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
 | Alabama (AL) | 47 | 0 | 0 | 12 | 35 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 52 | 0 | 6 | 3 | 43 | 8 | 0 |
+| Arizona (AZ) | 55 | 0 | 6 | 3 | 46 | 8 | 0 |
 | Arkansas (AR) | 84 | 0 | 6 | 18 | 60 | 2 | 0 |
-| California (CA) | 95 | 0 | 3 | 24 | 68 | 5 | 1 |
-| Colorado (CO) | 71 | 0 | 0 | 10 | 61 | 6 | 0 |
-| Connecticut (CT) | 91 | 0 | 19 | 20 | 52 | 9 | 0 |
-| Delaware (DE) | 49 | 0 | 7 | 4 | 38 | 9 | 0 |
-| District of Columbia (DC) | 47 | 0 | 2 | 10 | 35 | 5 | 0 |
+| California (CA) | 96 | 0 | 3 | 24 | 69 | 5 | 1 |
+| Colorado (CO) | 72 | 0 | 0 | 10 | 62 | 6 | 0 |
+| Connecticut (CT) | 93 | 0 | 19 | 20 | 54 | 9 | 0 |
+| Delaware (DE) | 50 | 0 | 7 | 4 | 39 | 9 | 0 |
+| District of Columbia (DC) | 49 | 0 | 2 | 10 | 37 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 62 | 0 | 2 | 0 | 60 | 5 | 0 |
-| Hawaii (HI) | 68 | 0 | 5 | 8 | 55 | 3 | 0 |
+| Georgia (GA) | 63 | 0 | 2 | 0 | 61 | 5 | 0 |
+| Hawaii (HI) | 70 | 0 | 5 | 8 | 57 | 3 | 0 |
 | Idaho (ID) | 39 | 0 | 0 | 0 | 39 | 6 | 0 |
-| Illinois (IL) | 86 | 19 | 0 | 0 | 67 | 5 | 0 |
-| Indiana (IN) | 84 | 0 | 20 | 8 | 56 | 4 | 0 |
+| Illinois (IL) | 89 | 19 | 0 | 0 | 70 | 5 | 0 |
+| Indiana (IN) | 85 | 0 | 20 | 8 | 57 | 4 | 0 |
 | Iowa (IA) | 54 | 0 | 5 | 1 | 48 | 7 | 0 |
-| Kansas (KS) | 53 | 0 | 2 | 18 | 33 | 11 | 0 |
+| Kansas (KS) | 54 | 0 | 2 | 18 | 34 | 11 | 0 |
 | Kentucky (KY) | 60 | 0 | 3 | 20 | 37 | 6 | 1 |
-| Louisiana (LA) | 44 | 0 | 0 | 8 | 36 | 4 | 0 |
-| Maine (ME) | 64 | 0 | 1 | 14 | 49 | 7 | 0 |
-| Maryland (MD) | 71 | 0 | 3 | 12 | 56 | 4 | 0 |
+| Louisiana (LA) | 45 | 0 | 0 | 8 | 37 | 4 | 0 |
+| Maine (ME) | 65 | 0 | 1 | 14 | 50 | 7 | 0 |
+| Maryland (MD) | 73 | 0 | 3 | 12 | 58 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 51 | 0 | 4 | 2 | 45 | 9 | 1 |
-| Minnesota (MN) | 83 | 0 | 0 | 10 | 73 | 3 | 1 |
+| Minnesota (MN) | 84 | 0 | 0 | 10 | 74 | 3 | 1 |
 | Mississippi (MS) | 76 | 0 | 3 | 0 | 73 | 7 | 0 |
-| Missouri (MO) | 37 | 0 | 4 | 0 | 33 | 2 | 0 |
+| Missouri (MO) | 38 | 0 | 4 | 0 | 34 | 2 | 0 |
 | Montana (MT) | 52 | 0 | 3 | 0 | 49 | 2 | 0 |
 | Nebraska (NE) | 43 | 0 | 0 | 0 | 43 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 71 | 0 | 3 | 10 | 58 | 9 | 0 |
 | New Mexico (NM) | 53 | 0 | 9 | 3 | 41 | 9 | 0 |
-| New York (NY) | 85 | 0 | 2 | 18 | 65 | 10 | 1 |
+| New York (NY) | 90 | 0 | 2 | 18 | 70 | 10 | 1 |
 | North Carolina (NC) | 77 | 0 | 0 | 16 | 61 | 8 | 0 |
-| North Dakota (ND) | 80 | 0 | 0 | 15 | 65 | 9 | 0 |
-| Ohio (OH) | 73 | 0 | 11 | 0 | 62 | 2 | 0 |
-| Oklahoma (OK) | 54 | 0 | 3 | 12 | 39 | 6 | 0 |
-| Oregon (OR) | 64 | 0 | 7 | 9 | 48 | 4 | 1 |
+| North Dakota (ND) | 81 | 0 | 0 | 15 | 66 | 9 | 0 |
+| Ohio (OH) | 74 | 0 | 11 | 0 | 63 | 2 | 0 |
+| Oklahoma (OK) | 55 | 0 | 3 | 12 | 40 | 6 | 0 |
+| Oregon (OR) | 65 | 0 | 7 | 9 | 49 | 4 | 1 |
 | Pennsylvania (PA) | 145 | 0 | 5 | 20 | 120 | 5 | 0 |
-| Rhode Island (RI) | 52 | 1 | 2 | 13 | 36 | 7 | 0 |
-| South Carolina (SC) | 78 | 2 | 18 | 23 | 35 | 7 | 0 |
+| Rhode Island (RI) | 53 | 1 | 2 | 13 | 37 | 7 | 0 |
+| South Carolina (SC) | 80 | 2 | 18 | 23 | 37 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Utah (UT) | 62 | 0 | 0 | 0 | 62 | 8 | 0 |
-| Vermont (VT) | 93 | 0 | 2 | 16 | 75 | 7 | 0 |
-| Virginia (VA) | 74 | 0 | 8 | 6 | 60 | 13 | 0 |
+| Utah (UT) | 63 | 0 | 0 | 0 | 63 | 8 | 0 |
+| Vermont (VT) | 94 | 0 | 2 | 16 | 76 | 7 | 0 |
+| Virginia (VA) | 76 | 0 | 8 | 6 | 62 | 13 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 73 | 0 | 8 | 18 | 47 | 6 | 0 |
-| Wisconsin (WI) | 90 | 0 | 5 | 21 | 64 | 11 | 0 |
+| West Virginia (WV) | 74 | 0 | 8 | 18 | 48 | 6 | 0 |
+| Wisconsin (WI) | 91 | 0 | 5 | 21 | 65 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -323,7 +323,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.input_docs.1095_a` | Form 1095-A health insurance marketplace statement | `FED.2024.form8962_annual_repayment_limited`, `FED.2025.form8962_alaska_family_of_four_part_year`, `FED.2026.form8962_annual_net_credit` |
 | `AL.retirement_income` | Exempt Social Security, defined benefit pensions, government and military retirement; $6,000 age-65 exclusion | `AL.2024.single_69_ira_exempt_pension_ss`, `AL.2025.mfj_spouse_65_retirement_exclusion` |
 | `AK.payroll_contributions` | Alaska employee unemployment insurance contribution | `AK.2025.ui_two_employers_refund_application`, `AK.2024.ui_single_employer_over_maximum`, `AK.2026.ui_two_employers_under_maximum`, `AK.2026.ui_excess_under_five_dollars` |
-| `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest` |
+| `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest`, `AZ.2025.net_operating_loss_from_nonresident_year_added_back`, `AZ.2025.net_operating_loss_stays_in_federal_income` |
 | `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
 | `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
 | `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011`, `AZ.2025.form_4797_sales_of_business_property` |
@@ -455,7 +455,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `OK.retirement_income.pension` | Retirement exclusions (CSRS, military, $10,000 other retirement) | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension`, `OK.2025.military_and_government_retirement` |
 | `OK.standard_deduction` | Oklahoma standard deduction | `OK.2024.single_50k_wages`, `OK.2024.mfj_100k_two_children_ctc`, `OK.2024.hoh_60k_joint_column`, `OK.2025.single_50k_wages`, `OK.2025.mfj_100k_two_children_ctc`, `OK.2025.hoh_60k_joint_column`, `OK.2026.single_50k_wages`, `OK.2026.mfj_100k_two_children_ctc`, `OK.2026.hoh_60k_joint_column`, `OK.2025.itemized_schedule_511d_limit` |
 | `OK.child_dependent_credits` | Child care / child tax credit | `OK.2024.mfj_100k_two_children_ctc`, `OK.2025.mfj_100k_two_children_ctc`, `OK.2026.mfj_100k_two_children_ctc`, `OK.2025.child_care_credit_20_percent` |
-| `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages` |
+| `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages`, `OR.2025.net_operating_loss_stays_in_federal_income` |
 | `OR.retirement_income.social_security` | Subtraction of taxable Social Security and Tier 1 railroad retirement | `OR.2024.retiree_social_security_age65`, `OR.2025.retiree_social_security_age65`, `OR.2026.retiree_social_security_age65` |
 | `OR.payroll_contributions` | Paid Leave Oregon employee contributions | `OR.2025.paid_leave_two_employers_each_at_maximum`, `OR.2024.paid_leave_single_employer_over_maximum`, `OR.2026.paid_leave_under_maximum` |
 | `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt` |
@@ -466,7 +466,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `RI.child_dependent_credits` | Child and dependent care credit (25% of federal credit) | `RI.2024.child_care_25_percent` |
 | `RI.payroll_contributions` | Temporary Disability Insurance (TDI/TCI) employee contributions and excess refund | `RI.2025.tdi_two_employers_tx16_refund`, `RI.2024.tdi_single_employer_over_maximum`, `RI.2026.tdi_two_employers_under_maximum` |
 | `SC.retirement_income.social_security` | Social Security and railroad retirement subtraction | `SC.2024.single_67_social_security` |
-| `UT.starting_point` | Federal AGI starting point with rolling IRC conformity | `UT.2024.s_50000`, `UT.2024.mfs_30000`, `UT.2024.hoh_40000`, `UT.2024.mfj_90000`, `UT.2025.s_50000`, `UT.2025.mfs_30000`, `UT.2025.hoh_40000`, `UT.2025.mfj_90000`, `UT.2026.s_50000`, `UT.2026.mfs_30000`, `UT.2026.hoh_40000`, `UT.2026.mfj_90000`, `UT.2025.interest_additions_subtractions` |
+| `UT.starting_point` | Federal AGI starting point with rolling IRC conformity | `UT.2024.s_50000`, `UT.2024.mfs_30000`, `UT.2024.hoh_40000`, `UT.2024.mfj_90000`, `UT.2025.s_50000`, `UT.2025.mfs_30000`, `UT.2025.hoh_40000`, `UT.2025.mfj_90000`, `UT.2026.s_50000`, `UT.2026.mfs_30000`, `UT.2026.hoh_40000`, `UT.2026.mfj_90000`, `UT.2025.interest_additions_subtractions`, `UT.2025.net_operating_loss_stays_in_federal_income` |
 | `UT.retirement_income.social_security_credit` | Social Security benefits credit (rate times taxable benefits, income phase-out) | `UT.2024.social_security_credit_single`, `UT.2024.social_security_credit_mfj_phaseout`, `UT.2025.social_security_credit_single`, `UT.2025.social_security_credit_mfj_phaseout`, `UT.2026.social_security_credit_single`, `UT.2026.social_security_credit_mfj_phaseout`, `UT.2025.retirement_credit_beats_social_security` |
 | `UT.retirement_income.retirement_and_military` | Retirement credit ($450, born before 1953) and military retirement credit | `UT.2025.retirement_credit_born_1950`, `UT.2025.retirement_credit_beats_social_security`, `UT.2024.military_retirement_credit`, `UT.2025.military_retirement_credit`, `UT.2026.military_retirement_credit` |
 | `UT.itemized_deductions` | Federal itemized deductions less state income tax, used in the taxpayer tax credit | `UT.2025.itemizer_state_income_tax_line14`, `UT.2026.gambling_losses_90_percent` |

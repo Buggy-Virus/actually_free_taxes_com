@@ -2648,6 +2648,75 @@
         "stateReturnsCalc.OK.lines.NR1-OK-15": 6000,
         "stateReturnsCalc.OK.lines.NR1-OK-16": 66000
       }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.part_year_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. OK keeps the 60,000 of wages of the period lived there.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.NR1-OK-17": 0,
+        "stateReturnsCalc.OK.lines.NR1-OK-18": 60000
+      }
     }
   ]
 }

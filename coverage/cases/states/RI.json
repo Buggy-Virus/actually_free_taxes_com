@@ -2951,6 +2951,44 @@
         "stateReturnsCalc.RI.lines.S3-8A": 128000,
         "stateReturnsCalc.RI.lines.S3-8B": 66000
       }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: a carryforward counts \"to the extent that the carry forward is used on the federal return\". Starting point 40,000.",
+      "covers": [
+        "RI.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.startingPoint.amount": 40000
+      }
     }
   ]
 }

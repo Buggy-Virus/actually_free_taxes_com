@@ -2355,6 +2355,113 @@
         "stateReturnsCalc.DC.lines.8": 62000,
         "stateReturnsCalc.DC.lines.16": 66000
       }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.02",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: adjusted gross income has \"the same meaning as defined in section 62 of the Internal Revenue Code\"; the D-40 names no addition. Starting point 40,000.",
+      "covers": [
+        "DC.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.startingPoint.amount": 40000
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.part_year_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. DC keeps the 60,000 of wages of the period lived there.",
+      "covers": [
+        "DC.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "DC",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.4": -30000,
+        "stateReturnsCalc.DC.lines.16": 60000
+      }
     }
   ]
 }

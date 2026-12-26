@@ -44,7 +44,7 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
@@ -279,6 +279,7 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   const person = (who: PersonRole) => (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer) || {};
   const agiRaw = num(fed.agiCalc.result);
   lines['7'] = dollars(agiRaw);
+  noteFederalNetOperatingLossKept(ctx, notes, 'Oregon does not allow a loss from sources outside Oregon while you were a nonresident, and leaves U.S. bond interest out of the loss: enter the part that is not allowed as an Oregon addition.');
   const agi = lines['7'];
 
   // ---- Exemptions, lines 6a-6e.

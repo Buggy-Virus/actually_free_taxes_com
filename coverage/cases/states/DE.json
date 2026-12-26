@@ -2747,6 +2747,44 @@
         "stateReturnsCalc.DE.lines.A-15": 128000,
         "stateReturnsCalc.DE.lines.B-15": 66000
       }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: section 1106(a)(3) adds back only a carryback over 30,000. Starting point 40,000.",
+      "covers": [
+        "DE.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.startingPoint.amount": 40000
+      }
     }
   ]
 }

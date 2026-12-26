@@ -31,9 +31,9 @@
       "status": "implemented",
       "engineAnchor": "lines['1b'] = fedDeductions !== undefined ? dollars(agi - num(fedDeductions))",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
-        "finding": "Form ND-1 line 1b: federal taxable income from Form 1040 line 15, entered as a negative number when it figures below zero (p. 11). P. 2: ND \"perpetually conforms\" to federal taxable income, so the OBBBA standard deduction, senior deduction, SALT cap and tip / overtime deductions flow through. Line 1b is now federal AGI less Form 1040 line 14 (standard or itemized, QBI and Schedule 1-A deductions)."
+        "finding": "Form ND-1 line 1b: federal taxable income from Form 1040 line 15, entered as a negative number when it figures below zero (p. 11). P. 2: ND \"perpetually conforms\" to federal taxable income, so the OBBBA standard deduction, senior deduction, SALT cap and tip / overtime deductions flow through. Line 1b is now federal AGI less Form 1040 line 14 (standard or itemized, QBI and Schedule 1-A deductions). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal taxable income (booklets 2024 and 2025 name no addition; the addition in N.D.C.C. ch. 57-38 is in the corporate section 57-38-01.3)."
       },
       "testAnchor": "ND.2025.schedule_1a_deductions_in_starting_point",
       "engineFile": "src/state-rules/nd.ts",

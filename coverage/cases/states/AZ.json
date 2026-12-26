@@ -2359,6 +2359,169 @@
         "stateReturnsCalc.AZ.lines.23": 66000,
         "stateReturnsCalc.AZ.lines.23-fed": 128000
       }
+    },
+    {
+      "jurisdiction": "AZ",
+      "id": "AZ.2025.net_operating_loss_from_nonresident_year_added_back",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2013_itr13-5.pdf",
+      "sourceNote": "The amounts of the example in ruling ITR 13-5 (wages in place of its business income): income 90,000 less a 75,000 loss from a year outside Arizona = federal AGI 15,000; the addition of 75,000 (18K) gives Arizona adjusted gross income of 90,000.",
+      "covers": [
+        "AZ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 75000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "K",
+                "amount": 75000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.startingPoint.amount": 15000,
+        "stateReturnsCalc.AZ.lines.18": 75000,
+        "stateReturnsCalc.AZ.lines.19": 90000
+      }
+    },
+    {
+      "jurisdiction": "AZ",
+      "id": "AZ.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2013_itr13-5.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: ruling ITR 13-5: \"that deduction will also be included in Arizona gross income\". Starting point 40,000.",
+      "covers": [
+        "AZ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.startingPoint.amount": 40000
+      }
+    },
+    {
+      "jurisdiction": "AZ",
+      "id": "AZ.2025.part_year_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. AZ keeps the 60,000 of wages of the period lived there.",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.24": 0,
+        "stateReturnsCalc.AZ.lines.26": 60000
+      }
     }
   ]
 }

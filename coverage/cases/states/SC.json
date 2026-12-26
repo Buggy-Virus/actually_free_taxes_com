@@ -4005,6 +4005,113 @@
     "stateReturnsCalc.SC.lines.NR-16A": 128000,
     "stateReturnsCalc.SC.lines.NR-16B": 66000
    }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.net_operating_loss_stays_in_federal_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal taxable income; the loss is added back only \"when it is larger than the South Carolina net operating loss being claimed\" (60,000 - 20,000 - 15,750). Starting point 24,250.",
+   "covers": [
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "SC",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 20000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.SC.startingPoint.amount": 24250
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.part_year_net_operating_loss_larger_than_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+   "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. SC keeps the 60,000 of wages of the period lived there.",
+   "covers": [
+    "SC.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "SC",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "SC",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "netOperatingLosses": [
+      {
+       "id": 1,
+       "lossYear": 2010,
+       "amount": 150000
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "netOperatingLoss",
+      "periodId": 1
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.NR-30B": 0,
+    "stateReturnsCalc.SC.lines.NR-31B": 60000
+   }
   }
  ]
 }

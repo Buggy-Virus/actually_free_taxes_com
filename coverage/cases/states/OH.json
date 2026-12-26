@@ -3902,6 +3902,44 @@
       "expect": {
         "stateReturnsCalc.OH.lines.NRC-17": 66000
       }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal AGI; Schedule IT NOL adjusts carrybacks only. Starting point 40,000.",
+      "covers": [
+        "OH.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.startingPoint.amount": 40000
+      }
     }
   ]
 }

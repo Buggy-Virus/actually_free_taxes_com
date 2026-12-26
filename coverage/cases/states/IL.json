@@ -5149,6 +5149,155 @@
         "stateReturnsCalc.IL.lines.NR-19": 6000,
         "stateReturnsCalc.IL.lines.NR-20": 66000
       }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.net_operating_loss_limited_to_amount_used",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "Wages 60,000; 100,000 net operating loss from 2010. Amount used to reduce federal taxable income = 60,000 - 15,750 = 44,250. Line 1 = 60,000 - 44,250 = 15,750; exemption 2,850; tax 4.95% x 12,900 = 638.55, 639.",
+      "covers": [
+        "IL.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 15750,
+        "stateReturnsCalc.IL.lines.12": 639
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.net_operating_loss_limited_to_amount_used",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "Wages 60,000; 100,000 net operating loss from 2010. Amount used = 60,000 - 14,600 = 45,400. Line 1 = 14,600; exemption 2,775; tax 4.95% x 11,825 = 585.34, 585.",
+      "covers": [
+        "IL.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 14600,
+        "stateReturnsCalc.IL.lines.12": 585
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.part_year_net_operating_loss_limited_to_amount_used",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; 150,000 loss from 2010 assigned to Illinois. Amount used = 120,000 - 15,750 = 104,250. Line 1 = 15,750; Schedule NR Line 19 \"should not include any net operating loss (NOL) carryforward to this year that is available to carry forward\": Column A = Column B = -104,250; Line 20 Column B = 60,000 - 104,250 = -44,250.",
+      "covers": [
+        "IL.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 15750,
+        "stateReturnsCalc.IL.lines.NR-19A": -104250,
+        "stateReturnsCalc.IL.lines.NR-19": -104250,
+        "stateReturnsCalc.IL.lines.NR-20": -44250
+      }
     }
   ]
 }

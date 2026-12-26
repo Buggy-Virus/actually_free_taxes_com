@@ -29,12 +29,12 @@
       "form": "Form 502, line 1",
       "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
       "status": "partial",
-      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['1'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));",
       "gap": "Line 1 is federal AGI as the federal return figures it; the federal engine floors AGI at zero (WP-F6b). Decoupling modifications (Form 500DM codes l, da-dm, bb, cd) are typed amounts.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
-        "finding": "Instruction 11: line 1 is federal AGI (Form 1040 line 11); New for 2025: Maryland decoupled from OBBBA research expensing, business interest and qualified production property (Form 500DM)."
+        "finding": "Instruction 11: line 1 is federal AGI (Form 1040 line 11); New for 2025: Maryland decoupled from OBBBA research expensing, business interest and qualified production property (Form 500DM). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (Administrative Release 18). Only the part with a double benefit (Form 502 addition code h) is added back, typed."
       },
       "engineFile": "src/state-rules/md.ts",
       "testAnchor": "MD.2025.additions_subtractions_interest",

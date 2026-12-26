@@ -2680,6 +2680,44 @@
         "stateReturnsCalc.KS.lines.B12F": 128000,
         "stateReturnsCalc.KS.lines.B12K": 66000
       }
+    },
+    {
+      "jurisdiction": "KS",
+      "id": "KS.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevisor.org/statutes/chapters/ch79/079_032_0117.html",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: K.S.A. 79-32,117(b)(iii): the deduction \"shall not be added to an individual's federal adjusted gross income for tax years beginning after December 31, 2016\". Starting point 40,000.",
+      "covers": [
+        "KS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KS.startingPoint.amount": 40000
+      }
     }
   ]
 }

@@ -3898,6 +3898,44 @@
         "stateReturnsCalc.ND.lines.NR-9A": 128000,
         "stateReturnsCalc.ND.lines.NR-9B": 66000
       }
+    },
+    {
+      "jurisdiction": "ND",
+      "id": "ND.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: the return starts from federal taxable income and names no addition for the loss (60,000 - 20,000 - 15,750). Starting point 24,250.",
+      "covers": [
+        "ND.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ND.startingPoint.amount": 24250
+      }
     }
   ]
 }

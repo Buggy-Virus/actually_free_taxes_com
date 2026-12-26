@@ -3443,6 +3443,44 @@
         "stateReturnsCalc.CO.lines.PN-20": 128000,
         "stateReturnsCalc.CO.lines.PN-21": 66000
       }
+    },
+    {
+      "jurisdiction": "CO",
+      "id": "CO.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal taxable income and no addition line names the loss (60,000 - 20,000 - 15,750). Starting point 24,250.",
+      "covers": [
+        "CO.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.startingPoint.amount": 24250
+      }
     }
   ]
 }

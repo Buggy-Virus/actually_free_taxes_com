@@ -4265,6 +4265,44 @@
         "stateReturnsCalc.MN.lines.NR-15A": 128000,
         "stateReturnsCalc.MN.lines.NR-15B": 66000
       }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.095",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: subdivision 11: \"the same dollar amount allowable in the determination of federal taxable income\". Starting point 40,000.",
+      "covers": [
+        "MN.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.startingPoint.amount": 40000
+      }
     }
   ]
 }

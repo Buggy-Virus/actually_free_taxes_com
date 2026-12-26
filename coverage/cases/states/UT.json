@@ -3095,6 +3095,44 @@
         "stateReturnsCalc.UT.lines.B-18A": 66000,
         "stateReturnsCalc.UT.lines.B-18B": 128000
       }
+    },
+    {
+      "jurisdiction": "UT",
+      "id": "UT.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: \"You must treat federal net operating losses on your Utah return in the same manner as you do on your federal return\". Starting point 40,000.",
+      "covers": [
+        "UT.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.startingPoint.amount": 40000
+      }
     }
   ]
 }

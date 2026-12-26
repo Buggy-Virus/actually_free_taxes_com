@@ -2013,6 +2013,44 @@
         "stateReturnsCalc.MO.lines.NRI-B-O": 6000,
         "stateReturnsCalc.MO.lines.NRI-B-P": 66000
       }
+    },
+    {
+      "jurisdiction": "MO",
+      "id": "MO.2025.net_operating_loss_stays_in_federal_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: Form MO-A line 2 adds back only a loss carried forward more than twenty years or back more than two. Starting point 40,000.",
+      "covers": [
+        "MO.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.startingPoint.amount": 40000
+      }
     }
   ]
 }
