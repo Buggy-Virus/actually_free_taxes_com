@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 875 |
-| States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2524 |
-| Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 176 |
-| All | 1726 | 0 | 525 | 796 | 74 | 135 | 196 | 311 | 3558 |
+| Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 876 |
+| States + DC | 1214 | 0 | 278 | 612 | 65 | 70 | 189 | 240 | 2589 |
+| Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 186 |
+| All | 1726 | 0 | 525 | 796 | 74 | 135 | 196 | 311 | 3634 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1029 |
-| 2025 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1852 |
-| 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 677 |
+| 2024 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1033 |
+| 2025 | 44 | 151 | 0 of 43 | 0 of 43 | 6 of 27 | 1922 |
+| 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 679 |
 
 ## Federal forms
 
@@ -60,7 +60,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 12 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 13 |
 | Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
 | Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -133,56 +133,56 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 
 | State | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AL | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 11 | 8 | 38 |
+| AL | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 11 | 8 | 40 |
 | AK | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 4 |
-| AZ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 7 | 47 |
-| AR | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 10 | 71 |
-| CA | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 14 | 10 | 82 |
-| CO | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ❌ | ❌ | 9 | 11 | 66 |
-| CT | 🟡 | ✅ | 🟡 | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 7 | 7 | 88 |
-| DE | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ✅ | ✍️ | 🟡 | 🟡 | ❌ | 8 | 7 | 44 |
-| DC | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✍️ | ❌ | 9 | 10 | 43 |
+| AZ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 7 | 49 |
+| AR | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 10 | 73 |
+| CA | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 14 | 10 | 86 |
+| CO | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ❌ | ❌ | 9 | 11 | 68 |
+| CT | 🟡 | ✅ | 🟡 | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 7 | 7 | 89 |
+| DE | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ✅ | ✍️ | 🟡 | 🟡 | ❌ | 8 | 7 | 46 |
+| DC | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✍️ | ❌ | 9 | 10 | 44 |
 | FL | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
-| GA | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 10 | 7 | 55 |
-| HI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ❌ | 10 | 9 | 62 |
-| ID | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 8 | 34 |
-| IL | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ➖ | ✅ | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ✅ | 🟡 | ❌ | 6 | 11 | 83 |
-| IN | ✅ | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 8 | 11 | 79 |
-| IA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ❌ | 🟡 | 🟡 | ❌ | 8 | 8 | 48 |
-| KS | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ❌ | 6 | 6 | 50 |
+| GA | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 10 | 7 | 57 |
+| HI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ❌ | 10 | 9 | 65 |
+| ID | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 8 | 35 |
+| IL | 🟡 | 🟡 | 🟡 | ✅ | ➖ | ➖ | ✅ | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ✅ | 🟡 | ❌ | 6 | 11 | 84 |
+| IN | ✅ | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 8 | 11 | 81 |
+| IA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ❌ | 🟡 | 🟡 | ❌ | 8 | 8 | 49 |
+| KS | ✅ | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ❌ | 6 | 6 | 51 |
 | KY | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ✅ | 🟡 | 🟡 | ❌ | 8 | 10 | 57 |
-| LA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 7 | 41 |
-| ME | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 61 |
-| MD | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 66 |
+| LA | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 7 | 42 |
+| ME | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 62 |
+| MD | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 68 |
 | MA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ✍️ | ❌ | ❌ | ➖ | 🟡 | ❌ | ❌ | 11 | 14 | 0 |
 | MI | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ✅ | ➖ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 7 | 8 | 49 |
-| MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ✍️ | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 14 | 11 | 74 |
-| MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 66 |
-| MO | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 9 | 33 |
-| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 39 |
-| NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 37 |
+| MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ✍️ | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 14 | 11 | 78 |
+| MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 67 |
+| MO | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 9 | 34 |
+| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 43 |
+| NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 39 |
 | NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |
 | NJ | ✅ | ✅ | ✅ | 🟡 | ➖ | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 8 | 9 | 64 |
-| NM | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 9 | 6 | 48 |
-| NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ✅ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 10 | 73 |
-| NC | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ➖ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 4 | 6 | 71 |
-| ND | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ❌ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 4 | 8 | 76 |
-| OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 69 |
-| OK | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 10 | 48 |
-| OR | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 59 |
+| NM | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 9 | 6 | 49 |
+| NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ✅ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 10 | 76 |
+| NC | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ➖ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 4 | 6 | 73 |
+| ND | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ❌ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 4 | 8 | 77 |
+| OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 71 |
+| OK | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 10 | 50 |
+| OR | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 61 |
 | PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 138 |
-| RI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 7 | 9 | 49 |
-| SC | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 8 | 75 |
+| RI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 7 | 9 | 50 |
+| SC | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 8 | 76 |
 | SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | TN | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | TX | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
-| UT | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✅ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 6 | 8 | 58 |
-| VT | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 11 | 9 | 90 |
-| VA | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 57 |
+| UT | 🟡 | ✅ | 🟡 | ✅ | ➖ | ✅ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ❌ | ✅ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 6 | 8 | 59 |
+| VT | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 11 | 9 | 91 |
+| VA | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 59 |
 | WA | 🟡 | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | ✅ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ❌ | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | 🟡 | ➖ | ❌ | 5 | 4 | 27 |
-| WV | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 11 | 70 |
-| WI | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 7 | 9 | 84 |
+| WV | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 11 | 71 |
+| WI | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 7 | 9 | 86 |
 | WY | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 
 ## States and DC: year-sensitive parameters
@@ -241,18 +241,18 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | Yonkers resident income tax surcharge | NY | 3 | 🟡 | 6 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
 | Yonkers nonresident earnings tax | NY | 1 | 🟡 | 4 | https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm |
 | Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | 🟡 | 8 | https://www.tax.ny.gov/bus/mctmt/ |
-| New York City Unincorporated Business Tax | NY | 1 | 🟡 | 9 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
+| New York City Unincorporated Business Tax | NY | 1 | 🟡 | 11 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
 | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 6 | ❌ | 18 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
 | Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | 🟡 | 10 | https://dced.pa.gov/local-government/local-income-tax-information/ |
-| Philadelphia Wage, Earnings and Net Profits taxes | PA | 4 | 🟡 | 7 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
+| Philadelphia Wage, Earnings and Net Profits taxes | PA | 4 | 🟡 | 9 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
 | Philadelphia School Income Tax on residents' unearned income | PA | 2 | 🟡 | 4 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
 | Pennsylvania Local Services Tax | PA | 2 | 🟡 | 11 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | 🟡 | 11 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | 🟡 | 13 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
 | Ohio school district income tax | OH | 3 | 🟡 | 9 | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
 | Indiana county local income tax | IN | 4 | 🟡 | 9 | https://www.in.gov/dor/files/dn01.pdf |
 | Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | 6 | https://web.sos.ky.gov/occupationaltax/ |
 | Michigan city income taxes | MI | 5 | ✍️ | 10 | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
-| Kansas City and St. Louis earnings and profits taxes | MO | 3 | ✍️ | 5 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
+| Kansas City and St. Louis earnings and profits taxes | MO | 3 | ✍️ | 7 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
 | Wilmington earned income and net profits tax | DE | 2 | ❌ | 0 | https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax |
 | Alabama municipal and county occupational license taxes | AL | 2 | ❌ | 4 | https://www.birminghamal.gov/ |
 | Iowa school district income surtax and emergency medical services surtax | IA | 2 | 🟡 | 5 | https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency |
@@ -260,7 +260,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | Metro Supportive Housing Services personal income tax | OR | 1 | 🟡 | 6 | https://www.portland.gov/revenue/personal-tax |
 | Multnomah County Preschool for All personal income tax | OR | 1 | 🟡 | 2 | https://www.portland.gov/revenue/personal-tax |
 | TriMet and Lane Transit District self-employment taxes | OR | 2 | ✍️ | 3 | https://trimet.org/taxinfo/ |
-| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | OR | 1 | 🟡 | 3 | https://www.portland.gov/revenue/business-tax |
+| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | OR | 1 | 🟡 | 5 | https://www.portland.gov/revenue/business-tax |
 | Portland Arts Education and Access Income Tax | OR | 1 | 🟡 | 4 | https://www.portland.gov/revenue/personal-tax |
 | Colorado municipal occupational privilege taxes | CO | 1 | 🟡 | 3 | https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ |
 | West Virginia municipal city service fees | WV | 1 | 🟡 | 3 | https://www.charlestonwv.gov/government/city-departments/city-collectors-office |

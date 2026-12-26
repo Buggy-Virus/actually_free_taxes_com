@@ -704,7 +704,7 @@ function computeNmPartYear(ctx, rules) {
     const muniShare = intFed ? Math.min(1, Math.max(0, sumOf(['2b', '3b'], 'resident') / intFed)) : py.dayShare;
     const rows = [
         ['1', ['1z'], 'state'], ['2', ['2b', '3b'], 'resident'], ['3', ['4b', '5b', '6b'], 'resident'], ['4', ['s1-5'], 'state'],
-        ['5', ['7', 's1-4'], 'state'], ['6', [], 'state'], ['7', ['s1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z'], 'state'], ['8', ['s1-3', 's1-6'], 'state'],
+        ['5', ['7', 's1-4'], 'state'], ['6', [], 'state'], ['7', ['s1-1', 's1-2a', 's1-7', 's1-8b', 's1-8p', 's1-8z'], 'state'], ['8', ['s1-3', 's1-6'], 'state'],
     ];
     rows.forEach(([l, keys, part]) => { B[`${l}-1`] = dollars(sumOf(keys, 'federal')); B[`${l}-2`] = dollars(sumOf(keys, part)); });
     B['2-1'] += muni;

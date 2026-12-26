@@ -8,6 +8,15 @@ export const pos = (v) => Math.max(0, Number(v) || 0);
 /** A signed number from an input. */
 export const num = (v) => Number(v) || 0;
 /**
+ * Whether an amount read from the federal return is added beside a typed amount that may already hold it. A typed amount
+ * wins until the filer answers 'no' (it does not hold the federal amount).
+ */
+export function addsFederalAmountBesideTyped(typedAmount, answer) {
+    if (answer === 'no')
+        return true;
+    return answer !== 'yes' && !typedAmount;
+}
+/**
  * The retirement distributions for a state that adds up its income from the Forms 1099-R and not from federal AGI, with
  * the corrective distributions (codes 8 and P, federal line 1h) as pension rows. The amount is what box 2a adds this year,
  * with the part that pays back this year's excess deferral: these states take wages from the W-2, without that excess.
@@ -33,7 +42,7 @@ export function selfEmployedHealthInsuranceDeductionBy(federal) {
 }
 /**
  * Form 4797 by the return's own rows: `owner` picks a spouse's businesses and farms (a rental property, a sale linked to
- * nothing and amounts typed on the form are the taxpayer's); `activity` picks businesses and farms, or everything else.
+ * nothing and amounts typed on the form are the taxpayer's); `activity` picks one kind of activity, businesses and farms, or everything else.
  */
 export function form4797Amounts(input, federal, pick = {}) {
     const form = federal.form4797;
@@ -46,6 +55,13 @@ export function form4797Amounts(input, federal, pick = {}) {
             : kind === 'farm' ? (input.otherIncome?.scheduleFFarms || []).find(f => String(f.id) === id) : undefined;
         return row?.owner === 'spouse' ? 'spouse' : 'taxpayer';
     };
+    const isPickedActivity = (key) => {
+        if (!pick.activity)
+            return true;
+        if (pick.activity === 'business' || pick.activity === 'farm' || pick.activity === 'rental')
+            return key.startsWith(`${pick.activity}:`);
+        return (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') === pick.activity;
+    };
     let linkedOrdinary = 0;
     let linkedCapital = 0;
     Object.keys({ ...form.activities, ...form.casualtyActivities }).forEach(key => {
@@ -55,7 +71,7 @@ export function form4797Amounts(input, federal, pick = {}) {
         linkedCapital += a.capital + casualty.capital;
         if (pick.owner && ownerOfActivity(key) !== pick.owner)
             return;
-        if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity)
+        if (!isPickedActivity(key))
             return;
         total.ordinary += a.ordinary + casualty.ordinary;
         total.capital += a.capital + casualty.capital;
@@ -65,11 +81,11 @@ export function form4797Amounts(input, federal, pick = {}) {
         const key = row.usedIn || '';
         if (pick.owner && ownerOfActivity(key) !== pick.owner)
             return;
-        if (pick.activity && (/^(business|farm):/.test(key) ? 'businessOrFarm' : 'other') !== pick.activity)
+        if (!isPickedActivity(key))
             return;
         total.casualtyLosses += (federal.form4684?.properties || []).find(p => p.id === row.id)?.loss || 0;
     });
-    if (pick.owner !== 'spouse' && pick.activity !== 'businessOrFarm') {
+    if (pick.owner !== 'spouse' && (!pick.activity || pick.activity === 'other')) {
         const ordinary = form.scheduleOneLine4 - linkedOrdinary;
         const capital = form.longTermCapitalGain - linkedCapital;
         total.ordinary += ordinary;

@@ -401,7 +401,7 @@ function computeNyPartYear(ctx, rules) {
     // ---- Lines 1-19: federal income in both columns.
     const incomeMap = [
         ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
-        ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['13', ['s1-6']], ['14', ['s1-7']], ['15', ['6b']], ['16', ['s1-8b', 's1-8z']],
+        ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['13', ['s1-6']], ['14', ['s1-7']], ['15', ['6b']], ['16', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
     ];
     incomeMap.forEach(([line, keys]) => {
         L[line] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
@@ -414,6 +414,12 @@ function computeNyPartYear(ctx, rules) {
     L['19'] = F['19'];
     L['18'] = L['17'] - L['19'];
     L['NYS-18'] = dollars(col('adj').state);
+    // "Your NOL deduction is limited to the lesser of" the New York source part of the federal deduction and the New York
+    // State amount of federal AGI "(but not less than zero) calculated without the NOL deduction" (line 16).
+    const newYorkLoss = Math.max(0, -dollars(col('s1-8a').state));
+    const disallowedLoss = Math.max(0, newYorkLoss - Math.max(0, L['NYS-17'] - L['NYS-18'] + newYorkLoss));
+    L['NYS-16'] += disallowedLoss;
+    L['NYS-17'] += disallowedLoss;
     L['NYS-19'] = L['NYS-17'] - L['NYS-18'];
     // ---- Lines 20-31: additions and subtractions. Federal column: as on IT-201 (computeNy). NYS column: "the portion of
     // any of the additions and subtractions that relate to your New York State resident period" (IT-203-I, Part-year

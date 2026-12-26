@@ -29,14 +29,20 @@
  * residence city (box 20 names it) or for a work city (any other name); school district withholding (src/local-rules/
  * oh-school-district.ts) is left out.
  *
+ * Other taxable income (Schedule J line 25, read 2026-12-26 in the 2024 and 2025 instructions): "farm income/loss reported
+ * on Federal Schedule F ... and ordinary gains and losses reported on Federal Form 4797", and not gains "recognized as
+ * capital gains or losses for federal income tax purposes"; ORC 718.01(B)(1) and (D)(1) tax a resident's net profit from
+ * Schedules C, E and F wherever it is earned, so a resident's farm counts even outside the city.
+ *
  * Not figured (registry gaps): net operating loss carryforwards and Schedule J allocation by place (other taxable income
  * is entered as one amount); Schedule K tax on wages earned in a RITA city that were not withheld (for a resident of
  * another place); W-2G winnings; the exemption of income of people under 18; credits for pass-through entity tax
  * (line 7b); income of a part-year resident is split by days, not by the dates it was earned.
  */
 import type { PersonRole, TaxYear, W2Data } from '../types.js';
-import { dollars, num, pos, r2 } from '../state-rules/common.js';
+import { dollars, form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
 import type { StateCredit, StateDocument, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
+import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmNetProfit, typedAmountUsedNote } from './farm-and-property-income.js';
 import { isSchoolDistrictDoc } from './oh-school-district.js';
 import { getLocalTable } from './tables.js';
 import type { LocalComputation, LocalContext, LocalModule, LocalResidencePeriod, LocalYearRulesBase, LocalityDef } from './types.js';
@@ -318,11 +324,17 @@ function computeWorkCities(ctx: LocalContext): LocalComputation {
 
 // ---- Residence-city return (RITA Form 37 lines).
 
+/** Farm profit and the ordinary gains and losses of Form 4797 (Schedule J line 25), of the people on the return. */
+function farmProfitAndOrdinaryGains(ctx: LocalContext): number {
+  return r2(peopleOf(ctx).reduce((sum, who) => sum + farmNetProfit(ctx, who) + form4797Amounts(ctx.input, ctx.federal, { owner: who }).ordinary, 0));
+}
+
 function otherTaxableIncome(ctx: LocalContext): number {
   const options = panelRows(ctx, 'oh-municipal')[0] || {};
   const profits = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && peopleOf(ctx).includes(b.owner === 'spouse' ? 'spouse' : 'taxpayer'))
     .reduce((s, b) => s + b.netProfit, 0);
-  return dollars(Math.max(0, profits + num(options.otherIncome)));
+  const farmAndGains = addsFarmAndPropertyGains(num(options.otherIncome), options.farmAndGainsInTypedAmount) ? farmProfitAndOrdinaryGains(ctx) : 0;
+  return dollars(Math.max(0, profits + num(options.otherIncome) + farmAndGains));
 }
 
 function computeResidenceCity(ctx: LocalContext): LocalComputation {
@@ -388,6 +400,11 @@ function computeResidenceCity(ctx: LocalContext): LocalComputation {
     residenceWithheld = r2(residenceWithheld + lines[key('7a')]);
   });
 
+  const farmAndGains = farmProfitAndOrdinaryGains(ctx);
+  if (farmAndGains) {
+    if (addsFarmAndPropertyGains(num(options.otherIncome), options.farmAndGainsInTypedAmount)) notes.push(`Line 1b includes ${money(farmAndGains)} of farm profit (Schedule F) and ordinary gains and losses on Form 4797. Gains taxed federally as capital gains are left out (Form 37 instructions, "What Constitutes Net Profits"). Your city taxes this income wherever the farm or property is.`);
+    else if (options.farmAndGainsInTypedAmount !== 'yes') notes.push(typedAmountUsedNote(num(options.otherIncome), farmAndGains));
+  }
   const estimated = Math.max(0, num(options.estimatedPayments));
   lines['13'] = estimated;
   const payments: StatePayment[] = [];
@@ -431,10 +448,11 @@ const OH_MUNICIPAL_PANELS: StatePanelDef[] = [
   {
     key: 'oh-municipal', section: 'credits', title: 'Ohio municipal income tax: other income and payments',
     officialTitle: 'RITA Form 37 Schedule J and line 13',
-    shortExplanation: 'Schedule C profit is taken from your federal return. Add rental, partnership and other income your city taxes (not interest, dividends, pensions or Social Security), and estimated payments to your residence city.',
+    shortExplanation: 'Schedule C and farm profit and ordinary gains on business property are taken from your federal return. Add rental, partnership and other income your city taxes (not interest, dividends, pensions or Social Security), and estimated payments to your residence city.',
     ratingKey: 'credits-other-dependents', size: 'sm',
     fields: [
       { key: 'otherIncome', label: 'Rental, partnership and other taxable income (Schedule J, not Schedule C)', kind: 'signed' },
+      farmAndGainsInTypedAmountField('amount above'),
       { key: 'estimatedPayments', label: 'Estimated payments and prior-year credit (line 13 and 14)', kind: 'money' },
     ],
   },

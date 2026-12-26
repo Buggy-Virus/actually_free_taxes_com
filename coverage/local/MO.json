@@ -16,7 +16,7 @@
       "testAnchor": null,
       "gap": "Not figured: every kcmo.gov page and form (earnings-tax page, tax forms page, RD-109, RD-109NR, RD-110, showpublisheddocument links) answered HTTP 403 (Akamai 'Access Denied') to curl and to PowerShell on 2026-12-04, so the Kansas City rules could not be read from an official source. W-2 box 19 not claimed by St. Louis (box 20 not naming St. Louis, or blank for someone with no St. Louis residence or work answer) is copied as the tax and its payment on a Kansas City local return, now also for nonresidents of Missouri (net zero, as before for residents). Missing: the 1% tax on residents' and nonresidents' earnings, the RD-109 resident return when the employer did not withhold, the RD-109NR refund for days worked outside the city, the RD-110 profits return. The owner should save the Kansas City RD-109, RD-109NR and RD-110 forms and instructions by hand.",
       "verified": null,
-      "notes": "Voters renewed the tax on 2026-04-07 for five more years (secondary sources; kcmo.gov returned HTTP 403 again on 2026-12-04)."
+      "notes": "Voters renewed the tax on 2026-04-07 for five more years (secondary sources; kcmo.gov returned HTTP 403 again on 2026-12-04 and 2026-12-26, so whether farm profit and gains on business property are taxed there could not be read)."
     },
     {
       "id": "MO.earnings.st_louis",
@@ -53,11 +53,11 @@
       "authority": "https://www.stlouis-mo.gov/government/departments/collector-of-revenue/",
       "status": "partial",
       "testAnchor": "MO.2025.st_louis_resident_e234_net_profit",
-      "gap": "St. Louis E-234 (type E-2) is figured from Schedule C net profit: residents 100%, nonresidents by the Section B allocation percent they enter, the Section C-1 payroll expense tax credit from the P-10 amount entered, prepayments entered. Not figured: the Section B allocation itself (entered as a percent), partnership and corporation returns (E-3, E-4; a resident's partnership share), a part-year resident's split (figured by days lived in the city, an interpretation: the form has no part-year line), and the whole Kansas City RD-110 profits return (kcmo.gov unreadable).",
+      "gap": "St. Louis E-234 (type E-2) is figured from Schedule C net profit, Schedule F farm profit and the whole gain or loss on business and farm property (Form 4797): residents 100%, nonresidents by the Section B allocation percent they enter for the business or farm they answer is in the city, the Section C-1 payroll expense tax credit from the P-10 amount entered, prepayments entered. Not figured: the Section B allocation itself (entered as a percent), partnership and corporation returns (E-3, E-4; a resident's partnership share), a part-year resident's split (figured by days lived in the city, an interpretation: the form has no part-year line), and the whole Kansas City RD-110 profits return (kcmo.gov unreadable).",
       "verified": {
         "date": "2026-12-04",
         "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234-Instructions_2026.pdf",
-        "finding": "Every resident or nonresident individual conducting business including self-employment in the city files E-234; a city resident with a business outside the city is subject to the tax; resident businesses cannot allocate (100%); nonresident businesses within and without the city allocate by property, receipts and wages; line 10 = 1% of line 9, no tax under $1; payroll expense tax credit = lesser of 20% of P-10 tax and 25% of line 10; whole dollars."
+        "finding": "Every resident or nonresident individual conducting business including self-employment in the city files E-234; a city resident with a business outside the city is subject to the tax; resident businesses cannot allocate (100%); nonresident businesses within and without the city allocate by property, receipts and wages; line 10 = 1% of line 9, no tax under $1; payroll expense tax credit = lesser of 20% of P-10 tax and 25% of line 10; whole dollars. Read again 2026-12-26: 8.B, \"Capital gains are taxable in full and capital losses are deductible in full where property sold constitutes a business asset\"; type E-2 is for \"any type of business including self-employment, service or other activity\"."
       },
       "engineFile": "src/local-rules/mo-earnings.ts",
       "engineAnchor": "function computeStLouisProfits(",

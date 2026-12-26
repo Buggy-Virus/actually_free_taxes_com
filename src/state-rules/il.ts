@@ -333,7 +333,7 @@ export function ilScheduleNr(py: PartYearInfo, il: Record<string, number>, fed: 
   const map: [string, string[]][] = [
     ['5', ['1z']], ['6', ['2b']], ['7', ['3b']], ['8', ['s1-1']], ['9', ['s1-2a']], ['10', ['s1-3']], ['11', ['7']],
     ['12', ['s1-4']], ['13', ['4b']], ['14', ['5b']], ['15', ['s1-5']], ['16', ['s1-6']], ['17', ['s1-7']], ['18', ['6b']],
-    ['19', ['s1-8b', 's1-8z']],
+    ['19', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
   ];
   map.forEach(([line, keys]) => {
     L[`NR-${line}A`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
@@ -413,7 +413,7 @@ export function ilScheduleNr(py: PartYearInfo, il: Record<string, number>, fed: 
 /** Schedule CR Lines 1-15 with the federal line (allocation key) each one takes. */
 const CR_INCOME: [string, string[]][] = [
   ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
-  ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8b', 's1-8z']],
+  ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
 ];
 /**
  * Column B lines that can hold income (instructions): wages not shown as Illinois wages (Line 1), business, capital
@@ -422,7 +422,7 @@ const CR_INCOME: [string, string[]][] = [
  * (nonbusiness interest and dividends, refunds, alimony, IRA, pensions, Social Security): "Do not enter an amount" or
  * not non-Illinois income for a resident.
  */
-const CR_B_KEYS = ['1z', 's1-3', '7', 's1-4', 's1-5', 's1-6', 's1-7', 's1-8b'];
+const CR_B_KEYS = ['1z', 's1-3', '7', 's1-4', 's1-5', 's1-6', 's1-7', 's1-8b', 's1-8p'];
 /** Schedule CR, Line 1 Column B: "do not include any wages you received for working in Iowa, Kentucky, Michigan, or Wisconsin". */
 const IL_RECIPROCAL = ['IA', 'KY', 'MI', 'WI'];
 

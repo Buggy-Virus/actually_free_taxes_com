@@ -1,4 +1,5 @@
 import { num, pos, r2 } from '../state-rules/common.js';
+import { farmNetProfit, propertyGain } from './farm-and-property-income.js';
 const KRS_67_768 = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=40272';
 const KRS_67_780 = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23793';
 const KRS_67_788 = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23796';
@@ -60,9 +61,10 @@ function computeOccupational(ctx) {
     else {
         notes.push('If part of your work was done outside the district that withheld the tax, you can claim a refund of the tax on that part (KRS 67.788(3)): enter the W-2 under "Kentucky occupational tax: days worked outside the district".');
     }
-    const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0);
+    const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0)
+        || farmNetProfit(ctx) > 0 || propertyGain(ctx, 'business').wholeGain > 0 || propertyGain(ctx, 'farm').wholeGain > 0;
     if (ownBusiness)
-        notes.push('Net profits license tax on your business (Schedule C) is not figured: if the business operates in a Kentucky city or county with the tax, file the standard net profits return (Form OL-S) with each district by April 15 (KRS 67.767, 67.768).');
+        notes.push('Net profits license tax on your business or farm (Schedule C or F, and gains on business property) is not figured: if the business or farm operates in a Kentucky city or county with the tax, file the standard net profits return (Form OL-S) with each district by April 15 (KRS 67.767, 67.768).');
     const names = Array.from(new Set(docs.map(d => d.localityName).filter(Boolean)));
     return {
         locality: '',

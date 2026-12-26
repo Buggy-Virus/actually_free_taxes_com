@@ -25,7 +25,8 @@
  *   $1.00 not issued.
  * - Form E-1CR (documents/upload/E-1CR_2026.pdf, Rev 02/16): lines 1-6.
  * - Form E-234 and its instruction sheet (documents/upload/E-234_2026.pdf, E-234-Instructions_2026.pdf): Sections A, B,
- *   C and C-1; a city resident's business is taxed on 100% of its net profit and cannot allocate; a nonresident business
+ *   C and C-1 (read again 2026-12-26 for farms and property sales: anyone who "conducts any type of business including
+ *   self-employment, service or other activity"); a city resident's business is taxed on 100% of its net profit and cannot allocate; a nonresident business
  *   transacting business within and without the city allocates by Section B; a nonresident whose only place of business
  *   is the city cannot allocate; whole dollars; no tax under $1.00.
  * The forms carry no tax year ("calendar year") and the 1% rate has not changed, so the same rules serve 2024 to 2026.
@@ -43,7 +44,10 @@
  * of the income taxed by the other state or subdivision and the tax paid there less the Missouri MO-CR credit for it,
  * not more than line 5), 8 = balance due, 13 = overpayment (E-1 line 13 for a resident, E-1R line 7 for a nonresident).
  * Amounts in cents.
- * E-234 lines, per person: 7 = net profit of the person's Schedule C businesses (statutory employees excluded), 8a =
+ * E-234 lines, per person: 7 = net profit of the person's Schedule C businesses (statutory employees excluded) and
+ * farms (Schedule F), with the whole gain or loss on their property (line 4, Other Income or Loss; instructions 8.B:
+ * "Capital gains are taxable in full and capital losses are deductible in full where property sold constitutes a
+ * business asset"); a nonresident's farm counts only when the panel says it is in the city. 8a =
  * allocation percent (nonresidents, entered; blank = 100), 9 = taxable net profit (a resident: 100%; a part-year
  * resident: the resident share by days plus the allocated nonresident share), 10 = 1% of line 9 (whole dollars, 0 under
  * $1), 11 = payroll expense tax credit (Section C-1: the lesser of 20% of the P-10 tax paid and 25% of line 10, entered
@@ -55,6 +59,7 @@
 import type { PersonRole, TaxYear, W2Data } from '../types.js';
 import { dollars, num, pos, r2 } from '../state-rules/common.js';
 import type { StateCredit, StateDocument, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
+import { farmNetProfit, propertyGain, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { passthroughModule } from './passthrough.js';
 import { daysIn, unanswered } from './residence.js';
 import type { LocalComputation, LocalContext, LocalModule, LocalYearRulesBase, LocalityDef } from './types.js';
@@ -245,6 +250,11 @@ function scheduleCProfit(ctx: LocalContext, who: PersonRole): number {
   return r2((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && personOf(b) === who).reduce((s, b) => s + num(b.netProfit), 0));
 }
 
+/** Net profit of a person's farms, with the whole gain or loss on farm property. */
+const farmProfitAndGains = (ctx: LocalContext, who: PersonRole): number => r2(farmNetProfit(ctx, who) + propertyGain(ctx, 'farm', who).wholeGain);
+/** The Schedule C net profit with the whole gain or loss on the businesses' property. */
+const businessProfitAndGains = (ctx: LocalContext, who: PersonRole): number => r2(scheduleCProfit(ctx, who) + propertyGain(ctx, 'business', who).wholeGain);
+
 function computeStLouisProfits(ctx: LocalContext, rules: StLouisYearRules): LocalComputation {
   const lines: Record<string, number> = {};
   const steps: StateLine[] = [];
@@ -255,16 +265,23 @@ function computeStLouisProfits(ctx: LocalContext, rules: StLouisYearRules): Loca
   const residentShare = Math.min(1, residentDays / yearDays);
   const totals = { '7': 0, '9': 0, '10': 0, '11': 0, '12': 0, '13': 0 };
   (['taxpayer', 'spouse'] as PersonRole[]).forEach(who => {
-    const profit = scheduleCProfit(ctx, who);
+    const businessProfit = businessProfitAndGains(ctx, who);
+    const farmProfit = farmProfitAndGains(ctx, who);
     const row = businessRowOf(ctx, who);
-    const inCity = !!row && String(row.inCity || '') === 'yes';
+    const isBusinessInCity = !!row && String(row.inCity || '') === 'yes';
+    const isFarmInCity = !!row && String(row.farmInCity || '') === 'yes';
+    const profitInCity = r2((isBusinessInCity ? businessProfit : 0) + (isFarmInCity ? farmProfit : 0));
+    const inCity = (isBusinessInCity && businessProfit !== 0) || (isFarmInCity && farmProfit !== 0);
+    if (farmProfit !== 0 && residentShare < 1 && !isFarmInCity) notes.push(`${nameOf(who)}: farm income (${money(farmProfit)}) is ${residentShare > 0 ? 'taxed only for the time you lived in the city' : 'left out'}, because the farm is not entered as in the City of St. Louis ("St. Louis earnings tax on business profit").`);
+    // A nonresident's return has only what the panel puts in the city; a resident's has everything.
+    const profit = residentShare > 0 ? r2(businessProfit + farmProfit) : profitInCity;
     if (profit === 0 || (residentShare === 0 && !inCity)) return;
     const p = prefixOf(who);
     const key = (line: string) => `${p}-${line}`;
     const allocation = inCity ? (isEntered(row!.allocationPercent) ? Math.min(100, pos(row!.allocationPercent)) : 100) : 0;
     lines[key('7')] = dollars(profit);
     lines[key('8a')] = residentShare >= 1 ? 100 : allocation;
-    const taxable = Math.max(0, lines[key('7')] * residentShare + lines[key('7')] * (1 - residentShare) * allocation / 100);
+    const taxable = Math.max(0, lines[key('7')] * residentShare + dollars(profitInCity) * (1 - residentShare) * allocation / 100);
     lines[key('9')] = dollars(taxable);
     const tax = dollars(lines[key('9')] * rules.rate);
     lines[key('10')] = tax < 1 ? 0 : tax;
@@ -273,7 +290,7 @@ function computeStLouisProfits(ctx: LocalContext, rules: StLouisYearRules): Loca
     lines[key('12')] = Math.max(0, lines[key('10')] - lines[key('11')]);
     lines[key('13')] = dollars(pos(row?.prepaid));
     (Object.keys(totals) as (keyof typeof totals)[]).forEach(k => { totals[k] += lines[key(k)]; });
-    steps.push({ line: key('7'), label: `${nameOf(who)}: Form E-234 line 7: net profit (Schedule C)`, amount: lines[key('7')] });
+    steps.push({ line: key('7'), label: `${nameOf(who)}: Form E-234 line 7: net profit (Schedule C${farmProfit && (residentShare > 0 || isFarmInCity) ? ', Schedule F' : ''}${ctx.federal.form4797 ? ', gains on business property' : ''})`, amount: lines[key('7')] });
     if (residentShare < 1) steps.push({ line: key('8a'), label: `${nameOf(who)}: allocation percent within the city (Section B)`, amount: lines[key('8a')] });
     steps.push({ line: key('9'), label: `${nameOf(who)}: line 9: taxable net profit`, amount: lines[key('9')] });
     steps.push({ line: key('10'), label: `${nameOf(who)}: line 10: earnings tax, 1% of line 9`, amount: lines[key('10')] });
@@ -284,6 +301,8 @@ function computeStLouisProfits(ctx: LocalContext, rules: StLouisYearRules): Loca
   if (residentShare >= 1) notes.push('A City of St. Louis resident\'s business is taxed on 100% of its net profit, wherever it operates, and cannot allocate (E-234 instructions 9.D).');
   else if (residentShare > 0) notes.push(`Part-year resident: the net profit is taxed for the share of the year lived in the city (${residentDays} of ${yearDays} days) and, for the rest of the year, by the allocation percent of business done in the city. Check this split with the Collector: Form E-234 has no part-year line.`);
   else notes.push('Nonresident business: the net profit is taxed by the allocation percent of business done in the city (Section B: property, gross receipts and wages within the city over everywhere, averaged over the factors used); a nonresident whose only place of business is in the city cannot allocate (100%).');
+  if (ctx.federal.form4797) notes.push('Gains on business and farm property are counted in full, the part taxed federally as capital gain included, and losses are deducted in full (E-234 instructions 8.B).');
+  notes.push(...unlinkedSaleNotes(ctx));
   notes.push('Form E-234 (type E-2, individual) is due April 15 (extension on Form E-8 with 100% of the tax). Partnership and corporation returns (types E-3 and E-4) are not figured.');
   return {
     locality: ST_LOUIS_CITY,
@@ -334,11 +353,12 @@ const ST_LOUIS_PROFIT_PANELS: StatePanelDef[] = [
   {
     key: 'mo-st-louis-business', section: 'credits', title: 'St. Louis earnings tax on business profit (Form E-234)',
     officialTitle: 'Form E-234 Sections B, C and C-1',
-    shortExplanation: 'Self-employed (Schedule C, 1099-NEC): a City of St. Louis resident is taxed on all net profit. A nonresident who does business in the city: answer Yes and enter the allocation percent (Section B: property, receipts and wages in the city over everywhere, averaged); leave it blank when the city is your only place of business (100%).',
+    shortExplanation: 'Self-employed (Schedule C, 1099-NEC) or farming (Schedule F): a City of St. Louis resident is taxed on all net profit and on gains from selling business property. A nonresident who does business in the city: answer Yes and enter the allocation percent (Section B: property, receipts and wages in the city over everywhere, averaged); leave it blank when the city is your only place of business (100%).',
     ratingKey: 'credits-other-dependents', size: 'lg', repeatable: true, addLabel: 'Add a person',
     fields: [
       { key: 'person', label: 'Whose business', kind: 'select', options: PERSON_OPTIONS },
       { key: 'inCity', label: 'Business done in the City of St. Louis (nonresidents)', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
+      { key: 'farmInCity', label: 'Farm (Schedule F) in the City of St. Louis (nonresidents)', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
       { key: 'allocationPercent', label: 'Allocation percent within the city (Section B line 2; blank: 100)', kind: 'number' },
       { key: 'payrollExpenseTaxPaid', label: 'Payroll expense tax paid on Form P-10 for the year (Section C-1)', kind: 'money' },
       { key: 'prepaid', label: 'Extension payment and prepayments (line 13)', kind: 'money' },
@@ -391,9 +411,11 @@ export const MO_ST_LOUIS_PROFITS: LocalModule<StLouisYearRules> = {
     if (!missouriReturnOk(ctx)) return false;
     const residentDays = stLouisResidentDays(ctx);
     return (['taxpayer', 'spouse'] as PersonRole[]).some(who => {
-      if (scheduleCProfit(ctx, who) === 0) return false;
+      const businessProfit = businessProfitAndGains(ctx, who);
+      const farmProfit = farmProfitAndGains(ctx, who);
+      if (residentDays > 0) return businessProfit !== 0 || farmProfit !== 0;
       const row = businessRowOf(ctx, who);
-      return residentDays > 0 || (!!row && String(row.inCity || '') === 'yes');
+      return (businessProfit !== 0 && String(row?.inCity || '') === 'yes') || (farmProfit !== 0 && String(row?.farmInCity || '') === 'yes');
     });
   },
   compute: computeStLouisProfits,

@@ -58,11 +58,11 @@
       "authority": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
       "status": "partial",
       "testAnchor": "OH.2025.municipal_schedule_c_income",
-      "gap": "Line 1b is the federal Schedule C net profit of the filer(s) (not below 0 in total) plus an entered amount for rentals, partnerships and other taxable income; Schedule J allocation by place, net operating loss carryforwards, W-2G winnings and the exemption of income of people under 18 are not figured. A part-year resident's income is split by days lived in the city (Form 37 allocates by the dates it was earned).",
+      "gap": "Line 1b is the federal Schedule C net profit of the filer(s), Schedule F farm profit and the ordinary gains and losses of Form 4797 (not below 0 in total) plus an entered amount for rentals, partnerships and other taxable income (the entered amount is used alone until the filer says it leaves the farm and the gains out); Schedule J allocation by place, net operating loss carryforwards, W-2G winnings and the exemption of income of people under 18 are not figured. A part-year resident's income is split by days lived in the city (Form 37 allocates by the dates it was earned).",
       "verified": {
         "date": "2026-12-04",
         "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
-        "finding": "Taxable: qualifying wages (\"cannot be less than Medicare wages (Box 5)\"; \"the greater of ... Box 5 or ... Box 18\"), self-employment, rental and partnership income, gambling winnings; not taxable: interest, dividends, Social Security, pensions, unemployment, military pay, income of people under 18; Schedule C net profit not reduced by half of self-employment tax; losses do not offset W-2 income."
+        "finding": "Taxable: qualifying wages (\"cannot be less than Medicare wages (Box 5)\"; \"the greater of ... Box 5 or ... Box 18\"), self-employment, rental and partnership income, gambling winnings; not taxable: interest, dividends, Social Security, pensions, unemployment, military pay, income of people under 18; Schedule C net profit not reduced by half of self-employment tax; losses do not offset W-2 income. Read again 2026-12-26: line 25 takes Schedule F income and the ordinary gains and losses of Form 4797, not gains that are capital gains federally; ORC 718.01(B)(1) and (D)(1) tax a resident's Schedule C, E and F profit wherever earned."
       },
       "engineFile": "src/local-rules/oh-municipal.ts",
       "engineAnchor": "return dollars(Math.max(0, box5, box18));",

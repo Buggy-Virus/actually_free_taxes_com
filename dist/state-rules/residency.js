@@ -15,9 +15,49 @@ export const ALLOCATION_LINES = [
     { key: 's1-5', label: 'Rental real estate, royalties, partnerships, S corporations, trusts', federal: f => num(f.schedule1Lines?.['5']) },
     { key: 's1-6', label: 'Farm income or loss', federal: f => num(f.schedule1Lines?.['6']) },
     { key: 's1-7', label: 'Unemployment compensation', federal: f => num(f.schedule1Lines?.['7']) },
+    { key: 's1-8a', label: 'Net operating loss deduction', federal: f => num(f.schedule1Lines?.['8a']) },
     { key: 's1-8b', label: 'Gambling winnings', federal: f => num(f.schedule1Lines?.['8b']) },
+    { key: 's1-8p', label: 'Excess business loss adjustment', federal: f => num(f.schedule1Lines?.['8p']) },
     { key: 's1-8z', label: 'Other income', federal: f => num(f.schedule1Lines?.['8d']) + num(f.schedule1Lines?.['8z']) },
 ];
+/** The item of the net operating loss deduction, which the filer assigns to the state where the loss arose. */
+export const NET_OPERATING_LOSS_ITEM = 'netOperatingLoss';
+const EXCESS_BUSINESS_LOSS_ITEM = 'excessBusinessLoss';
+/** The lines whose losses the excess business loss limit (Form 461) counts. */
+const BUSINESS_LOSS_LINES = ['s1-3', 's1-4', 's1-5', 's1-6'];
+/**
+ * States whose part-year and nonresident column leaves the federal net operating loss deduction out (2025 forms and
+ * instructions, read 2026-12-26), each with what the state has in its place. Line 's1-8a' has no state part there.
+ * - AL (Form 40NR booklet, Part I line 8): "Net operating losses are not allowed as a deduction on line 8".
+ * - CA (Schedule CA (540NR) line 8a): the federal loss goes back in, in column C.
+ * - GA (Schedule 1 line 4; Schedule 3), NC (Schedule S line 7), NE (Schedule I line 7), OK (Schedule 511-NR-A line 3):
+ *   the federal loss is added back and the state's own loss is deducted on its own line.
+ * - IA (IA 1040 booklet): carryover losses "should not be used in the calculation of" the credit (Form IA 126).
+ * - ID (Form 43 line 20): "Don't include federal NOL on this line."
+ * - IN (IT-40PNR line 20): "a negative amount in Column A only".
+ * - MT (Form 2 Schedule II line 13): net operating losses and excess business loss adjustments "are not included in the
+ *   numerator or denominator".
+ * - NJ (NJ-1040NR instructions): "No carryback or carryover of losses is allowed"; PA (PA-40 instructions): "You cannot
+ *   carry forward or carry back gains or losses to other tax years."
+ * - NM (PIT-B line 7): "Do not enter a net operating loss carryforward".
+ * - WI (Form 1NPR line 15): the federal amount is in column A only; the Wisconsin loss is on Schedule M.
+ */
+const STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS = {
+    AL: 'Alabama allows a loss carryover only through Form NOL-85A, which this app does not figure.',
+    CA: 'California adds it back and allows its own loss from form FTB 3805V: enter that under "Other California adjustments".',
+    GA: 'Georgia adds it back (Schedule 1 line 4) and allows its own loss on line 15b: enter both under the Georgia inputs.',
+    IA: 'Iowa leaves loss carryovers out of the part-year and nonresident credit (Form IA 126).',
+    ID: 'Idaho adds it back and allows its own loss on Form 39NR: enter both under the Idaho inputs.',
+    IN: 'Indiana allows its own loss on Schedule C (Schedule IT-40NOL): enter it under the Indiana inputs.',
+    MT: 'Montana leaves it out of the Montana source income ratio.',
+    NC: 'North Carolina adds it back (Schedule S line 7) and allows its own loss (Form NC-NOL): enter both under the North Carolina inputs.',
+    NE: 'Nebraska adds it back (Schedule I line 7) and allows its own loss (line 27): enter both under the Nebraska inputs.',
+    NJ: 'New Jersey allows no carryover of losses.',
+    NM: 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8): enter both under the New Mexico inputs.',
+    OK: 'Oklahoma adds it back (Schedule 511-NR-A line 3) and allows its own loss (Schedule 511-NR-B line 9): enter both under the Oklahoma inputs.',
+    PA: 'Pennsylvania allows no carryover of losses.',
+    WI: 'Wisconsin allows its own loss on Schedule M: enter it under the Wisconsin inputs.',
+};
 const MS_DAY = 86400000;
 /** Days in a tax year. */
 export function daysInYear(year) {
@@ -169,6 +209,12 @@ export function incomeItems(input, federal) {
     const interest = num(input.otherIncome?.interest);
     if (interest)
         items.push({ ref: 'interest', label: 'Interest (typed total)', line: '2b', amount: interest });
+    const netOperatingLoss = num(federal.schedule1Lines?.['8a']);
+    if (netOperatingLoss)
+        items.push({ ref: NET_OPERATING_LOSS_ITEM, label: 'Net operating loss from earlier years (choose where you lived, or the source state, when the loss arose)', line: 's1-8a', amount: netOperatingLoss });
+    const excessBusinessLoss = num(federal.schedule1Lines?.['8p']);
+    if (excessBusinessLoss)
+        items.push({ ref: EXCESS_BUSINESS_LOSS_ITEM, label: 'Excess business loss adjustment', line: 's1-8p', amount: excessBusinessLoss });
     const adj = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
     if (adj)
         items.push({ ref: 'adjustments', label: 'Adjustments to income (Schedule 1 Part II)', line: 'adj', amount: adj });
@@ -185,12 +231,13 @@ function byDays(amount, periods, sourceState, how) {
  * Split every income item between the periods: the user's assignment rows first, then the default rule. Default rule:
  * a W-2's state-line wages (box 16) go to the periods in that state (or, if the filer never lived there, are sourced to
  * it and spread by days); the rest of box 1 and every other item is spread over the periods by days. An item's own state
- * (rental property) is its source state.
+ * (rental property) is its source state. The net operating loss deduction has no default part, because this year's facts do
+ * not say where the loss arose; the excess business loss adjustment is divided like the business losses it limits.
  */
 export function allocateIncome(input, federal, plan) {
     const periods = plan.periods;
     const rows = input.incomeAssignments || [];
-    return incomeItems(input, federal).map(it => {
+    const allocated = incomeItems(input, federal).map((it) => {
         const mine = rows.filter(a => a.item === it.ref);
         const parts = [];
         let rest = it.amount;
@@ -226,10 +273,17 @@ export function allocateIncome(input, federal, plan) {
                 }
                 rest = left;
             }
-            if (Math.abs(rest) > 0.004)
+            if (Math.abs(rest) > 0.004 && it.line !== 's1-8a')
                 parts.push(...byDays(rest, periods, it.ownState, 'days'));
         }
         return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts };
+    });
+    return allocated.map(it => {
+        if (it.ref !== EXCESS_BUSINESS_LOSS_ITEM || rows.some(a => a.item === it.ref))
+            return it;
+        const lossParts = allocated.filter(x => BUSINESS_LOSS_LINES.includes(x.line) && x.amount < 0).flatMap(x => x.parts);
+        const losses = lossParts.reduce((t, p) => t + p.amount, 0);
+        return losses < 0 ? { ...it, parts: lossParts.map(p => ({ ...p, amount: it.amount * p.amount / losses, how: 'follows_business_losses' })) } : it;
     });
 }
 function assignedParts(a, amount, periods, ownState) {
@@ -257,6 +311,8 @@ export function partYearInfo(code, plan, items, federal, year) {
             const st = r2(fed * dayShare);
             return { federal: r2(fed), resident: st, sourced: 0, state: st, basis: 'days' };
         }
+        if (key === 's1-8a' && STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS[code])
+            return { federal: r2(fed), resident: 0, sourced: 0, state: 0, basis: 'items' };
         let res = 0;
         let src = 0;
         on.forEach(i => i.parts.forEach(p => {
@@ -282,7 +338,14 @@ export function partYearInfo(code, plan, items, federal, year) {
     const daySplitNote = byDay.length ? `${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.` : undefined;
     if (daySplitNote)
         notes.push(daySplitNote);
-    return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}) };
+    const lossItem = items.find(i => i.ref === NET_OPERATING_LOSS_ITEM);
+    const lossRule = STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS[code];
+    const netOperatingLossNote = !lossItem || (!lossRule && lossItem.parts.length) ? undefined
+        : `Your federal net operating loss deduction of $${Math.round(Math.abs(lossItem.amount)).toLocaleString('en-US')} is not in this state's part of your income. ${lossRule
+            || 'It counts here only if the loss arose while you lived in this state or from sources in it: say so in the income list under "Moved During the Year?".'}`;
+    if (netOperatingLossNote)
+        notes.push(netOperatingLossNote);
+    return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}), ...(netOperatingLossNote ? { netOperatingLossNote } : {}) };
 }
 // ---------------------------------------------------------------------------------------------------------------------
 // WP-M2: sourcing for nonresident returns and the credit for tax paid to other states.

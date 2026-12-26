@@ -2007,6 +2007,303 @@
         "stateReturnsCalc.MT.totalTax": 2140,
         "stateReturnsCalc.MT.amountOwed": 940
       }
+    },
+    {
+      "id": "MT.2025.wmre_farm_income",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Form WMRE: line 1 military retirement 60,000; line 5 farming income (Schedule F 50,000 less 30,000) 20,000; line 6 = 20,000; line 7 = 50% of 60,000 = 30,000; line 8 = the lesser, 20,000, to Schedule I line 13.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 50000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 20000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_typed_income_wins_over_farm",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "The same with 8,000 typed as other Montana income and the question whether it includes the farm not answered: the typed amount is used alone (this app's rule against counting twice), so line 6 = 8,000 and line 8 = 8,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 50000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "wmreOtherMontanaIncome": 8000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 8000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_farm_in_another_state",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "The same farm assigned to North Dakota: line 5 takes only farming income from Montana (MCA 15-30-2120: \"net income from farming activities carried on in the state\"), so line 6 = 0 and no exemption.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 50000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "farm:1",
+            "state": "ND"
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 0
+      }
+    },
+    {
+      "id": "MT.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in MT; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the MT period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The MT part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Schedule II line 13: neither loss amount is in the numerator or the denominator: Montana 60,000 + 1,000 - 40,000 = 21,000 of 81,000.",
+      "covers": [
+        "MT.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SII-13": 0,
+        "stateReturnsCalc.MT.lines.SII-15": 21000,
+        "stateReturnsCalc.MT.lines.SII-16": 81000
+      }
     }
   ]
 }

@@ -501,7 +501,7 @@ function computeOkPartYear(ctx, rules) {
     // ---- Schedule 511-NR-A: additions. Federal column as resident Schedule 511-B (its line 2, out-of-state losses, has no
     // 511-NR line: they stay in the federal column); Oklahoma column by the line's share (typed lines by total income).
     const s9 = lineShare('9');
-    const aFrom = [['1', '1', lineShare('2b')], ['2', '3', s9], ['3', '4', s9], ['4', '5', s9], ['5', '6', s9], ['6', '7', s9], ['7', '8', s9], ['8', '9', s9]];
+    const aFrom = [['1', '1', lineShare('2b')], ['2', '3', s9], ['3', '4', col('s1-8a').federal ? 0 : s9], ['4', '5', s9], ['5', '6', s9], ['6', '7', s9], ['7', '8', s9], ['8', '9', s9]];
     aFrom.forEach(([l, b, sh]) => { SA[`F-${l}`] = r[`B-${b}`] || 0; SA[`OK-${l}`] = dollars(SA[`F-${l}`] * sh); });
     SA['F-9'] = aFrom.reduce((s, [l]) => s + SA[`F-${l}`], 0);
     SA['OK-9'] = aFrom.reduce((s, [l]) => s + SA[`OK-${l}`], 0);

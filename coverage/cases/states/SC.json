@@ -3739,6 +3739,105 @@
     "schedule1AdjustmentLines.17": 9294,
     "stateReturnsCalc.SC.lines.12": 140
    }
-  }
+  },
+    {
+      "id": "SC.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "SC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in SC; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the SC period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In SC: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
+      "covers": [
+        "SC.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "SC",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "SC",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "SC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.SC.lines.NR-15A": -5000,
+        "stateReturnsCalc.SC.lines.NR-15B": -5000,
+        "stateReturnsCalc.SC.lines.NR-16A": 76000,
+        "stateReturnsCalc.SC.lines.NR-16B": 16000
+      }
+    }
  ]
 }

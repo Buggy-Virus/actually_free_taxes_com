@@ -1,0 +1,61 @@
+import { addsFederalAmountBesideTyped, num, pos, r2 } from './common.js';
+export function otherFederalItemizedDeductions(ctx) {
+    const lines = ctx.federal.itemizedCalc.scheduleALines || {};
+    const form4684 = ctx.federal.form4684;
+    return {
+        incomeProducingPropertyLoss: pos(lines['line16_income_producing_casualty']),
+        netQualifiedDisasterLoss: form4684?.hasPersonalProperty ? form4684.netQualifiedDisasterLoss : pos(ctx.input.itemizedDeductions?.netQualifiedDisasterLoss),
+        impairmentRelatedWorkExpenses: pos(lines['line16_impairment_related_work_expenses']),
+        socialSecurityRepayment: pos(lines['line16_1341']),
+    };
+}
+/** The amounts of `otherFederalItemizedDeductions` together. */
+export const sumOfOtherFederalItemizedDeductions = (amounts) => r2(amounts.incomeProducingPropertyLoss + amounts.netQualifiedDisasterLoss + amounts.impairmentRelatedWorkExpenses + amounts.socialSecurityRepayment);
+/**
+ * Personal casualty and theft losses by the rule of a state that did not adopt the federal limits since 2018 (California,
+ * Hawaii, Minnesota): every loss counts, whatever caused it, each event less $100, less casualty gains, less 10% of the
+ * state's AGI figure. The casualty rows give the events. Without rows the typed federal amounts are used: the typed
+ * casualty loss is after the 10% floor, so the floor is taken from the typed disaster loss only when it stands alone.
+ */
+export function personalCasualtyLossWithoutFederalLimits(ctx, stateAgi) {
+    const floor = Math.max(0, stateAgi) * 0.1;
+    const form4684 = ctx.federal.form4684;
+    if (form4684?.hasPersonalProperty) {
+        const lossesOver100 = form4684.events.reduce((sum, event) => sum + Math.max(0, num(event.lines['10']) - 100), 0);
+        return r2(Math.max(0, lossesOver100 - num(form4684.lines['13']) - floor));
+    }
+    return typedCasualtyAndDisasterLoss(ctx, floor);
+}
+/**
+ * Personal casualty losses as the federal return limits them, disaster losses included, with the 10% floor on all of them
+ * at the state's own AGI (Alabama Schedule A line 19: Form 4684 "line 15 or line 16" less 10% of Alabama AGI).
+ */
+export function personalCasualtyLossWithStateFloor(ctx, stateAgi) {
+    const floor = Math.max(0, stateAgi) * 0.1;
+    const form4684 = ctx.federal.form4684;
+    if (!form4684?.hasPersonalProperty)
+        return typedCasualtyAndDisasterLoss(ctx, floor);
+    return r2(Math.max(0, form4684.netQualifiedDisasterLoss + num(form4684.lines['16']) - floor));
+}
+function typedCasualtyAndDisasterLoss(ctx, floor) {
+    const casualtyLoss = pos(ctx.federal.itemizedCalc.scheduleALines?.['15']);
+    const disasterLoss = pos(ctx.input.itemizedDeductions?.netQualifiedDisasterLoss);
+    return r2(casualtyLoss > 0 ? casualtyLoss + disasterLoss : Math.max(0, disasterLoss - floor));
+}
+/** The panel question that says whether a typed state amount already holds these federal amounts. */
+export const federalLossesInTypedAmountField = (typedAmountName) => ({
+    key: 'federalLossesInTypedAmount', kind: 'select',
+    label: `Are your casualty and disaster losses and impairment-related work expenses on federal Schedule A already in ${typedAmountName}?`,
+    options: [['', 'Not answered'], ['no', 'No: add them from my federal return'], ['yes', 'Yes: do not add them']],
+});
+/** The federal amounts to add beside a typed state amount, and the note when the typed amount is used alone. */
+export function federalLossesBesideTypedAmount(federalAmount, typedAmount, answer, lineName) {
+    if (addsFederalAmountBesideTyped(typedAmount, answer))
+        return { amount: federalAmount, notes: [] };
+    if (!federalAmount || answer === 'yes')
+        return { amount: 0, notes: [] };
+    return {
+        amount: 0,
+        notes: [`${lineName}: ${federalAmount.toLocaleString('en-US')} of casualty and disaster losses, impairment-related work expenses or repayments on your federal Schedule A is not added, because you typed ${typedAmount.toLocaleString('en-US')} there, which may already include it. Answer the question beside that amount: "No" adds it.`],
+    };
+}

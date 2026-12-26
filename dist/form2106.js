@@ -16,7 +16,7 @@
  *   AGI of $16,000 or less before the deduction; married people need a joint return unless they lived apart all year.
  */
 import { MILEAGE_RATE } from './income-docs.js';
-import { macrsTablePercent } from './form4562.js';
+import { macrsTablePercent, specialAllowanceRate } from './form4562.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
@@ -48,12 +48,6 @@ const PASSENGER_AUTOMOBILE_LIMITS = {
 };
 /** The part of the cost of a sport utility vehicle (not under the line 36 limits) that section 179 can cover. */
 const SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT = { 2024: 30500, 2025: 31300, 2026: 32000 };
-/** Special depreciation allowance: 60% (2024), 40% (2025) and 20% (2026), or 100% if acquired after January 19, 2025. */
-function vehicleSpecialAllowanceRate(year, dateAcquired) {
-    if (year >= 2025 && dateAcquired > '2025-01-19')
-        return 1;
-    return year === 2024 ? 0.6 : year === 2025 ? 0.4 : 0.2;
-}
 /** Line 34, a vehicle sold in the year and placed in service October to December: the part of the year's depreciation. */
 const yearOfSaleShare = (monthSold) => [0.125, 0.375, 0.625, 0.875][Math.floor((monthSold - 1) / 3)];
 export function enteredEmployeeBusinessExpenses(forms) {
@@ -139,7 +133,7 @@ function depreciationOfVehicle(vehicle, year, businessShare, L, notes) {
         section179 = r2(Math.min(cost, positive(vehicle.section179CostChosen), most) * businessShare);
         if (takesSpecialAllowance) {
             const dateAcquired = isDate(vehicle.dateAcquired) ? vehicle.dateAcquired : vehicle.datePlacedInService;
-            specialAllowance = r2(Math.max(0, cost * businessShare - section179) * vehicleSpecialAllowanceRate(year, dateAcquired));
+            specialAllowance = r2(Math.max(0, cost * businessShare - section179) * specialAllowanceRate(year, dateAcquired, false));
             if (L['37'] !== undefined)
                 specialAllowance = Math.min(specialAllowance, r2(Math.max(0, L['37'] - section179)));
         }
@@ -254,6 +248,6 @@ export function computeForm2106(input) {
     if (scheduleOneLine12 > 0)
         notes.push('Schedule 1 line 12: a state with its own list of adjustments (Alabama, Arkansas, Massachusetts, Mississippi, New Jersey, Pennsylvania) does not get this deduction from the federal return; look at its panel.');
     if (impairmentRelatedWorkExpenses > 0)
-        notes.push(`Schedule A line ${input.year >= 2026 ? '17j' : '16'}: impairment-related work expenses are in the federal itemized deductions. A state with its own itemized deduction schedule may need them entered there.`);
+        notes.push(`Schedule A line ${input.year >= 2026 ? '17j' : '16'}: impairment-related work expenses are in the federal itemized deductions. The states that allow them on their own itemized deduction schedule read them from here; for New York, include them on Form IT-196.`);
     return { forms, scheduleOneLine12, impairmentRelatedWorkExpenses, excessReimbursement, needsAgiBeforePerformingArtistExpenses, notes };
 }

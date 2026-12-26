@@ -502,7 +502,7 @@ function computeKsPartYear(ctx: StateContext, rules: KsYearRules): StateComputat
   const B: Record<string, number> = {};
   const income: [string, string[]][] = [
     ['1', ['1z']], ['2', ['2b', '3b']], ['3', ['4b', '5b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']],
-    ['8', ['s1-4']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', '6b', 's1-8b', 's1-8z']],
+    ['8', ['s1-4']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', '6b', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
   ];
   income.forEach(([l, keys]) => {
     B[`${l}F`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));

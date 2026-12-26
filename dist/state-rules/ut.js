@@ -404,7 +404,7 @@ function computeUtPartYear(ctx, rules) {
     // ---- Lines 1-14: Utah (A) and total (B) income, from the residency split.
     const incomeMap = [
         ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['4b', '5b']], ['5', ['6b']], ['6', ['s1-1']], ['7', ['s1-2a']],
-        ['8', ['s1-3']], ['9', ['7']], ['10', ['s1-4']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['s1-8b', 's1-8z']],
+        ['8', ['s1-3']], ['9', ['7']], ['10', ['s1-4']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
     ];
     incomeMap.forEach(([l, keys]) => {
         B[`${l}A`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));

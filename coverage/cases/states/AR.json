@@ -3344,6 +3344,159 @@
         "schedule1AdjustmentLines.17": 9294,
         "stateReturnsCalc.AR.lines.ADJ-9": 10000
       }
+    },
+    {
+      "id": "AR.2025.disaster_loss_investment_theft_and_impairment_expenses",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR4684_Casualties_and_Thefts.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). Form AR4684 and its instructions put the net qualified disaster loss (29,500) and the loss on income-producing property (4,000, line 32) on AR3 line 28; the impairment-related work expenses (3,000) are not subject to the 2% limit either. Line 28 = 36,500; line 30 = 20,000 + 36,500 = 56,500.",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-28": 36500,
+        "stateReturnsCalc.AR.lines.AR3-30": 56500
+      }
+    },
+    {
+      "id": "AR.2025.typed_casualty_loss_wins_over_federal_losses",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR4684_Casualties_and_Thefts.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). 19,900 is typed on AR3 line 18 and the question whether it includes the federal losses is not answered, so nothing is added on line 28 (this app's rule against counting twice): line 30 = 20,000 + 19,900 = 39,900.",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "itemized",
+            "itemKey": "ar-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "casualtyLoss": 19900
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-18": 19900,
+        "stateReturnsCalc.AR.lines.AR3-28": 0,
+        "stateReturnsCalc.AR.lines.AR3-30": 39900
+      }
     }
   ]
 }

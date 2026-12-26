@@ -1,4 +1,5 @@
 import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { formRatio, monthsOfResidence } from './residency.js';
 const ALDOR = 'https://www.revenue.alabama.gov';
@@ -247,7 +248,12 @@ function computeAl(ctx, rules) {
     L['P1-6'] = dollars(num(s1['6']) * R.line('s1-6'));
     // Line 7: other income (federal Schedule 1 line 9: gambling, prizes, ...; not unemployment or state refunds) and
     // the items typed (nonqualified 529 and ABLE withdrawals plus 10%, catastrophe savings withdrawals, ...).
-    L['P1-7'] = dollars(num(s1['9']) * R.line('s1-8b', 's1-8z') + panelSum(ctx, 'al-other-income'));
+    // Part-year and nonresident: "Net operating losses are not allowed as a deduction on line 8 (Other Income)" (Form 40NR
+    // booklet), and the excess business loss adjustment has its own Alabama part.
+    const splitsLosses = ctx.residency !== 'resident';
+    const federalLoss = splitsLosses ? num(s1['8a']) : 0;
+    const excessBusinessLoss = splitsLosses ? num(s1['8p']) : 0;
+    L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss) * R.line('s1-8b', 's1-8z') + excessBusinessLoss * R.line('s1-8p') + panelSum(ctx, 'al-other-income'));
     L['P1-8'] = ['1', '2', '3', '4', '5', '6', '7'].reduce((s, k) => s + L[`P1-${k}`], 0);
     L['7'] = L['P1-8'];
     L['8'] = L['5b'] + L['6'] + L['7'];
@@ -324,11 +330,13 @@ function computeAl(ctx, rules) {
     A['13'] = mo(pos(schA['9']));
     A['14'] = A['10'] + A['11c'] + A['13'];
     A['18'] = mo(pos(schA['14']));
-    A['19c'] = mo(pos(schA['15']));
+    // Line 19: "the amount of loss as shown on line 15 or line 16 (Section A) of Form 4684" less 10% of Alabama AGI. The
+    // lines are not for income-producing property, and line 25 is a closed list that names impairment-related work expenses.
+    A['19c'] = mo(personalCasualtyLossWithStateFloor(ctx, agi));
     A['22'] = mo(pos(aFacts.miscTwoPercent));
     A['23'] = Math.max(0, dollars(agi * rules.miscFloor));
     A['24'] = Math.max(0, A['22'] - A['23']);
-    A['25'] = mo(pos(schA['16']));
+    A['25'] = mo(pos(schA['16']) + otherFederalItemizedDeductions(ctx).impairmentRelatedWorkExpenses);
     A['26'] = mo(pos(aFacts.longTermCare));
     A['27'] = A['4'] + A['9'] + A['14'] + A['18'] + A['19c'] + A['24'] + A['25'] + A['26'];
     const standard = alStandardDeduction(agi, status.group, rules);
@@ -595,7 +603,7 @@ export function computeAlNonresident(ctx, rules) {
     const typedOther = panelRows(ctx, 'al-other-income').reduce((s, r) => s + num(r.amount), 0);
     const typedOtherPos = panelRows(ctx, 'al-other-income').reduce((s, r) => s + Math.max(0, num(r.amount)), 0);
     L['P1-8B'] = FL['P1-7'];
-    L['P1-8C'] = dollars(num(s1['9']) * S.line('s1-8b', 's1-8z') + typedOtherPos);
+    L['P1-8C'] = dollars((num(s1['9']) - num(s1['8a']) - num(s1['8p'])) * S.line('s1-8b', 's1-8z') + num(s1['8p']) * S.line('s1-8p') + typedOtherPos);
     if (typedOther !== typedOtherPos)
         notes.push('A negative amount typed as Alabama other income (foreign income exclusion) is taken only in Column B.');
     ['B', 'C'].forEach(c => {

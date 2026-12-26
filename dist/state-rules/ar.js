@@ -1,4 +1,5 @@
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
 /** Low Income Tax Tables 2024 (booklet pp. 24-25), every row as printed. */
@@ -652,7 +653,10 @@ function figureAr(ctx, rules, facts, code, useLowTable, step2 = false) {
     A['25'] = Math.max(0, A['22'] - A['24']);
     A['26'] = Math.min(1000, dollars(pos(ded.volunteerFirefighter)));
     A['27'] = dollars(pos(sa['16']));
-    A['28'] = dollars(pos(ded.otherMiscellaneous));
+    const federalOther = otherFederalItemizedDeductions(ctx);
+    const line28 = federalLossesBesideTypedAmount(dollars(federalOther.incomeProducingPropertyLoss + federalOther.netQualifiedDisasterLoss + federalOther.impairmentRelatedWorkExpenses), dollars(pos(ded.otherMiscellaneous) + pos(ded.casualtyLoss)), ded.federalLossesInTypedAmount, 'Arkansas AR3 lines 18 and 28');
+    notes.push(...line28.notes);
+    A['28'] = dollars(pos(ded.otherMiscellaneous)) + line28.amount;
     A['29'] = A['26'] + A['27'] + A['28'];
     A['30'] = A['4'] + A['7'] + A['12'] + A['17'] + A['18'] + A['19'] + A['25'] + A['29'];
     const choice = String(ded.choice || 'auto');
@@ -1149,6 +1153,7 @@ const PANELS = [
             { key: 'otherMiscellaneous2pct', label: 'Line 21: other deductions subject to 2% of AGI (union dues, tax preparation, ...)', kind: 'money' },
             { key: 'volunteerFirefighter', label: 'Line 26: volunteer firefighter expenses (up to $1,000)', kind: 'money' },
             { key: 'otherMiscellaneous', label: 'Line 28: other deductions not subject to the 2% limit', kind: 'money' },
+            federalLossesInTypedAmountField('the line 18 or line 28 amount'),
             { key: 'spouseItemizes', label: 'Married filing separately: my spouse itemizes', kind: 'check' },
         ],
     },

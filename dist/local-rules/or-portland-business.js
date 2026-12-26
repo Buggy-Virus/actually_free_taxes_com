@@ -1,4 +1,5 @@
 import { num, pos } from '../state-rules/common.js';
+import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmGrossIncome, farmNetProfit, propertyGain, typedAmountUsedNote, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { MULTNOMAH_LOCALITIES } from './or-portland-area.js';
 import { PORTLAND_LOCALITIES } from './or-arts-tax.js';
 const SP_2025 = 'https://www.portland.gov/revenue/sp2025instructions';
@@ -49,19 +50,34 @@ function compute(ctx) {
     const includeRentals = yes(row.includeRentals);
     const rentals = includeRentals ? num(fed.scheduleECalc?.allowableNet) : 0;
     const rentalReceipts = includeRentals ? (entered(row.rentalGrossReceipts) ? pos(row.rentalGrossReceipts) : pos(fed.scheduleECalc?.grossRents)) : 0;
-    const gross = entered(row.totalSales) ? pos(row.totalSales) : sc.grossReceipts + rentalReceipts;
+    // Line 8 (Schedule F) and the property gains of line 10. A person whose only business is farming is exempt.
+    const typedOtherIncome = num(row.otherBusinessIncome);
+    const hasOtherBusiness = (fed.scheduleC || []).some(b => !b.statutoryEmployee) || includeRentals || typedOtherIncome !== 0;
+    const hasFarm = farmNetProfit(ctx) !== 0 || farmGrossIncome(ctx) > 0;
+    const isFarmOnlyExempt = hasFarm && !hasOtherBusiness && !yes(row.farmProcessesProducts);
+    const addsFederalAmounts = addsFarmAndPropertyGains(typedOtherIncome, row.farmAndGainsInTypedAmount);
+    const farmProfit = addsFederalAmounts ? farmNetProfit(ctx) : 0;
+    const farmReceipts = addsFederalAmounts ? farmGrossIncome(ctx) : 0;
+    const activities = includeRentals ? ['business', 'farm', 'rental'] : ['business', 'farm'];
+    const gains = activities.map(activity => propertyGain(ctx, activity));
+    const wholeGain = gains.reduce((sum, g) => sum + g.wholeGain, 0);
+    const propertyGains = addsFederalAmounts ? wholeGain : 0;
+    const capitalGainReceipts = addsFederalAmounts ? Math.max(0, gains.reduce((sum, g) => sum + g.capital, 0)) : 0;
+    // Gross receipts for the exemptions, as the SP instructions add them: Schedule C lines 3 and 6, Schedule F, capital gains.
+    const gross = entered(row.totalSales) ? pos(row.totalSales) : sc.grossReceipts + rentalReceipts + farmReceipts + capitalGainReceipts;
+    const salesTakenAsLocal = Math.max(0, gross - farmReceipts);
     // Part I: apportionment.
-    L['1'] = whole(entered(row.countySales) ? pos(row.countySales) : gross);
+    L['1'] = whole(entered(row.countySales) ? pos(row.countySales) : salesTakenAsLocal);
     L['2'] = whole(gross);
     L['3-x1000000'] = Math.round(ratio(L['1'], L['2']) * 1e6);
-    L['4'] = whole(entered(row.citySales) ? pos(row.citySales) : gross);
+    L['4'] = whole(entered(row.citySales) ? pos(row.citySales) : salesTakenAsLocal);
     L['5'] = L['2'];
     L['6-x1000000'] = Math.round(ratio(L['4'], L['5']) * 1e6);
     // Part II: net income.
     L['7'] = whole(sc.net);
-    L['8'] = 0;
+    L['8'] = whole(farmProfit);
     L['9'] = -whole(num(fed.otherTaxesCalc.halfSelfEmploymentTaxDeduction)) + whole(num(row.otherAdjustments));
-    L['10'] = whole(num(row.otherBusinessIncome));
+    L['10'] = whole(typedOtherIncome + propertyGains);
     L['11'] = whole(rentals);
     L['12'] = whole(pos(row.incomeTaxAddBack));
     L['13'] = L['7'] + L['8'] + L['9'] + L['10'] + L['11'] + L['12'];
@@ -77,7 +93,7 @@ function compute(ctx) {
         L[n(6)] = L[n(4)] + L[n(5)];
         L[n(7)] = -Math.min(whole(pos(row.netOperatingLoss)), Math.max(0, whole(L[n(6)] * 0.75)));
         L[n(8)] = Math.max(0, L[n(6)] + L[n(7)]);
-        const exempt = gross < j.grossReceiptsExemption;
+        const exempt = isFarmOnlyExempt || gross < j.grossReceiptsExemption;
         L[n(9)] = exempt ? 0 : Math.max(j.minimumTax, whole(L[n(8)] * j.rate));
         return exempt;
     };
@@ -97,7 +113,7 @@ function compute(ctx) {
     const steps = [];
     const step = (line, label) => { if (L[line] !== undefined)
         steps.push({ line, label, amount: L[line] }); };
-    step('13', 'Adjusted net income (Schedule C, less deductible SE tax, plus other business income)');
+    step('13', 'Adjusted net income (Schedules C and F, less deductible SE tax, plus other business income)');
     step('16', `County owner's compensation deduction (75%, at most ${money(rules.county.ownerCompensationCap)} per owner)`);
     step('22', 'Multnomah County income subject to tax');
     step('23', countyExempt ? 'Multnomah County Business Income Tax: exempt' : 'Multnomah County Business Income Tax (2%, minimum $100)');
@@ -106,13 +122,20 @@ function compute(ctx) {
     step('33', cityExempt ? 'Portland Business License Tax: exempt' : 'Portland Business License Tax (2.6%, minimum $100)');
     step('38', 'Total business taxes');
     notes.push('Portland Business License Tax and Multnomah County Business Income Tax: Form SP, filed with the City of Portland Revenue Division (pro.portland.gov) by April 15, even when exempt (an exempt business files to claim the exemption).');
-    if (countyExempt || cityExempt)
+    if (isFarmOnlyExempt)
+        notes.push('Your only business is raising and selling your own crops or livestock: you are exempt from both taxes (Portland City Code 7.02.400, Multnomah County Code 12.400; exemption code "Farm/Ag only" on Form SP). The exemption is lost if you process the products or handle products raised by others: answer that question if so.');
+    else if (countyExempt || cityExempt)
         notes.push(`Gross receipts from all business: ${money(gross)}. Exempt under ${money(rules.city.grossReceiptsExemption)} (city) and ${money(rules.county.grossReceiptsExemption)} (county): ${[cityExempt ? 'City of Portland' : '', countyExempt ? 'Multnomah County' : ''].filter(Boolean).join(' and ')}.`);
     if (!entered(row.countySales) || !entered(row.citySales))
-        notes.push('Apportionment: all sales are taken as made in Multnomah County and in Portland. Enter the sales in each if the business also works elsewhere.');
+        notes.push(`Apportionment: all sales are taken as made in Multnomah County and in Portland${farmReceipts ? `, except the farm's (${money(farmReceipts)}), which are taken as made elsewhere` : ''}. Enter the sales in each if ${farmReceipts ? 'that is not so' : 'the business also works elsewhere'}.`);
+    if (propertyGains)
+        notes.push(`Line 10 has the gains and losses on business property from Form 4797 (${money(propertyGains)}), the part taxed federally as capital gain included.`);
+    if (!addsFederalAmounts && row.farmAndGainsInTypedAmount !== 'yes' && (farmNetProfit(ctx) || wholeGain))
+        notes.push(typedAmountUsedNote(typedOtherIncome, whole(farmNetProfit(ctx) + wholeGain)));
+    notes.push(...unlinkedSaleNotes(ctx));
     if (includeRentals)
         notes.push('Line 11 is the whole of Schedule E line 26 (rentals and royalties, not K-1 items). Owners of nine or fewer residential units with no other business are exempt from the county tax; Portland rentals also owe the residential rental registration fee (Schedule R), not figured.');
-    notes.push('Not figured: Schedule F, business gains on Form 4797 and installment interest (enter them as other business income), the Downtown Business Incentive credit, the heavy vehicle use tax, the residential rental registration fee, and penalties and quarterly underpayment interest. Quarterly estimated payments are required when the tax is over $1,000.');
+    notes.push('Not figured: installment interest and gains (enter them as other business income), the Downtown Business Incentive credit, the heavy vehicle use tax, the residential rental registration fee, and penalties and quarterly underpayment interest. Quarterly estimated payments are required when the tax is over $1,000.');
     if (rules.carriedFrom)
         notes.push(`Form SP-${ctx.year} is not published yet: the ${rules.carriedFrom} form and owner's compensation caps are used, with the city's ${money(rules.city.grossReceiptsExemption)} exemption threshold for ${ctx.year} from the business tax page.`);
     return {
@@ -144,16 +167,18 @@ export const OR_PORTLAND_BUSINESS = {
     panels: [{
             key: 'or-portland-business', section: 'credits', title: 'Portland / Multnomah County business taxes (Form SP)',
             officialTitle: 'Form SP, Business Tax Return for Individuals',
-            shortExplanation: 'For a sole proprietor (Schedule C), and rentals if you include them, doing business in Portland or Multnomah County. Leave the sales blank if all your business is there. Enter 2 owners only if both spouses own or work the business. Answer "no" to the first field if your business does not work there.',
+            shortExplanation: 'For a sole proprietor (Schedule C or F), and rentals if you include them, doing business in Portland or Multnomah County. Leave the sales blank if all your business is there. Enter 2 owners only if both spouses own or work the business. Answer "no" to the first field if your business does not work there.',
             ratingKey: 'credits-other-dependents', size: 'lg',
             fields: [
                 { key: 'doesBusinessThere', label: 'Does the business work in Portland or Multnomah County? (yes / no)', kind: 'text' },
                 { key: 'countySales', label: 'Sales in Multnomah County (line 1)', kind: 'number' },
                 { key: 'citySales', label: 'Sales in the City of Portland (line 4)', kind: 'number' },
-                { key: 'totalSales', label: 'Total gross receipts everywhere (line 2; blank = Schedule C lines 3 and 6)', kind: 'number' },
+                { key: 'totalSales', label: 'Total gross receipts everywhere (line 2; blank = Schedule C lines 3 and 6, Schedule F line 9 and capital gains on business property)', kind: 'number' },
                 { key: 'includeRentals', label: 'Include Schedule E rentals (yes / no)', kind: 'text' },
                 { key: 'rentalGrossReceipts', label: 'Rental gross receipts (Schedule E lines 23a and 23b; blank = the rents on Schedule E)', kind: 'number' },
-                { key: 'otherBusinessIncome', label: 'Other business income: business gains, installment interest (line 10)', kind: 'number' },
+                { key: 'otherBusinessIncome', label: 'Other business income: installment gains and interest (line 10)', kind: 'number' },
+                farmAndGainsInTypedAmountField('other business income above'),
+                { key: 'farmProcessesProducts', label: 'Farm (Schedule F): do you process its products, or handle products raised by others? (yes / no)', kind: 'text' },
                 { key: 'otherAdjustments', label: 'Other line 9 amounts: SE retirement and health insurance (negative), Oregon business modifications', kind: 'number' },
                 { key: 'incomeTaxAddBack', label: 'Taxes on income deducted on Schedule C (line 12)', kind: 'number' },
                 { key: 'countyModifications', label: 'Multnomah County modifications (line 14)', kind: 'number' },

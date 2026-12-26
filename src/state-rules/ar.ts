@@ -31,10 +31,16 @@
  * `computeArPartYear`. The Other State Tax Credit (WP-M2): AR1000TC line 2, `arOtherStateCredit`.
  *
  * Left to other packages: the return itself (WP-O3).
+ *
+ * AR3 line 28 (Form AR4684 2025 and its instructions, read 2026-12-26): "Individuals, enter the amount from
+ * income-producing property on AR3, line 28" (line 32), and the net qualified disaster loss of line 15 goes on "AR3 line 28
+ * as 'Net Qualified Disaster Loss'". Impairment-related work expenses are there too: the AR2106 instructions take them off
+ * line 20, and line 28 has the deductions "not subject to the two percent (2% or .02) AGI limit".
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
@@ -727,7 +733,11 @@ function figureAr(ctx: StateContext, rules: ArYearRules, facts: ArFacts, code: A
   A['25'] = Math.max(0, A['22'] - A['24']);
   A['26'] = Math.min(1000, dollars(pos(ded.volunteerFirefighter)));
   A['27'] = dollars(pos(sa['16']));
-  A['28'] = dollars(pos(ded.otherMiscellaneous));
+  const federalOther = otherFederalItemizedDeductions(ctx);
+  const line28 = federalLossesBesideTypedAmount(dollars(federalOther.incomeProducingPropertyLoss + federalOther.netQualifiedDisasterLoss + federalOther.impairmentRelatedWorkExpenses),
+    dollars(pos(ded.otherMiscellaneous) + pos(ded.casualtyLoss)), ded.federalLossesInTypedAmount, 'Arkansas AR3 lines 18 and 28');
+  notes.push(...line28.notes);
+  A['28'] = dollars(pos(ded.otherMiscellaneous)) + line28.amount;
   A['29'] = A['26'] + A['27'] + A['28'];
   A['30'] = A['4'] + A['7'] + A['12'] + A['17'] + A['18'] + A['19'] + A['25'] + A['29'];
   const choice = String(ded.choice || 'auto');
@@ -1203,6 +1213,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'otherMiscellaneous2pct', label: 'Line 21: other deductions subject to 2% of AGI (union dues, tax preparation, ...)', kind: 'money' },
       { key: 'volunteerFirefighter', label: 'Line 26: volunteer firefighter expenses (up to $1,000)', kind: 'money' },
       { key: 'otherMiscellaneous', label: 'Line 28: other deductions not subject to the 2% limit', kind: 'money' },
+      federalLossesInTypedAmountField('the line 18 or line 28 amount'),
       { key: 'spouseItemizes', label: 'Married filing separately: my spouse itemizes', kind: 'check' },
     ],
   },

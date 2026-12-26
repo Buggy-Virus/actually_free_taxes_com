@@ -2365,6 +2365,174 @@
       "expect": {
         "payrollContributions.people.de_paid_leave-taxpayer.overWithheldBySingleEmployers": 62
       }
+    },
+    {
+      "id": "DE.2025.disaster_loss_investment_theft_and_impairment_expenses",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "Single, wages 100,000, mortgage interest 20,000. A home damaged on 2025-02-10 in a qualified disaster lost 30,000 (federal Form 4684 line 15 = 30,000 - 500 = 29,500); gold coins held for investment, basis 4,000, were stolen (line 38b); impairment-related work expenses 3,000 (Form 2106). PIT-RSA line 16, \"certain other itemized deductions, as permitted under federal law\": 29,500 + 4,000 + 3,000 = 36,500; line 17 = 20,000 + 36,500 = 56,500.",
+      "covers": [
+        "DE.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        },
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "qualified",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 20000
+            },
+            {
+              "id": 2,
+              "eventNumber": 2,
+              "propertyUse": "incomeProducing",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2025-03-01",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.RSA-16": 36500,
+        "stateReturnsCalc.DE.lines.RSA-17": 56500
+      }
+    },
+    {
+      "id": "DE.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in DE; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the DE period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In DE: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
+      "covers": [
+        "DE.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "DE",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.A-14": -5000,
+        "stateReturnsCalc.DE.lines.B-14": -5000,
+        "stateReturnsCalc.DE.lines.A-15": 76000,
+        "stateReturnsCalc.DE.lines.B-15": 16000
+      }
     }
   ]
 }

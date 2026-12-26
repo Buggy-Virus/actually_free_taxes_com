@@ -1,4 +1,5 @@
-import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
@@ -251,6 +252,15 @@ function computeCa(ctx, rules) {
     add(Cc, 's1-8c', homeDebtExcluded);
     if (homeDebtExcluded > 0)
         notes.push('California taxes the canceled main home debt that federal law leaves out (Schedule CA line 8c, column C). If you were insolvent or in bankruptcy, that part may still be left out: enter it as an other subtraction.');
+    // Section B line 8a, part-year residents and nonresidents: "Enter the amount of the federal NOL included on line 8a,
+    // column A, as a positive number in column C". Additions typed as a total may hold it already, so they win unless the filer says they do not.
+    const federalLossDeduction = ctx.residency === 'resident' ? 0 : pos(-num(s1['8a']));
+    const typedAdditions = pos(panelSum(ctx, 'ca-other-adjustments', 'otherAdditions'));
+    const typedAdditionsHoldLoss = (panelRows(ctx, 'ca-other-adjustments')[0] || {}).federalNolInOtherAdditions;
+    if (addsFederalAmountBesideTyped(typedAdditions, typedAdditionsHoldLoss))
+        add(Cc, 's1-8a', federalLossDeduction);
+    else if (federalLossDeduction && typedAdditionsHoldLoss !== 'yes')
+        notes.push(`Schedule CA line 8a: the federal net operating loss of ${federalLossDeduction.toLocaleString('en-US')} is not added back, because you typed other additions, which may already include it. Answer the question beside them: "No" adds it.`);
     // Section B line 8b: California lottery winnings are not taxed.
     add(B, 's1-8b', pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLottery')));
     // Section B line 2a: alimony received under an agreement executed after 2018 (not in federal income) is taxed.
@@ -587,7 +597,9 @@ function computeCaPartYear(ctx, rules) {
     // Other subtractions and additions typed as totals (not tied to a line): by days of residence.
     const residual = (num(F['CA-10C']) - mappedC) - (num(F['CA-10B']) - mappedB);
     colD += residual;
-    colE += residual * py.dayShare;
+    // The federal loss in a typed total cancels line 8a, which column E does not hold.
+    const lossInTypedAdditions = F['CA-s1-8aC'] === undefined ? Math.min(residual, pos(-num(py.lines['s1-8a']?.federal))) : 0;
+    colE += (residual - Math.max(0, lossInTypedAdditions)) * py.dayShare;
     // Adjustments (Section C): federal adjustments less column B plus column C, in the residency split of the adjustments.
     const adjD = num(py.lines['adj']?.federal) - num(F['CA-26B']) + num(F['CA-26C']);
     colD -= adjD;
@@ -726,8 +738,14 @@ export function caItemized(ctx, rules, fedAgi, status) {
     // Charity: the federal deduction before the 2026 floor, limited to 50% of federal AGI.
     const charityFed = pos(fed.charityWorksheet?.deduction ?? A['14']);
     L['14'] = dollars(Math.min(charityFed, 0.5 * Math.max(0, fedAgi)));
-    L['15'] = dollars(pos(A['15']));
-    L['16'] = dollars(pos(A['16']) - pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLotteryLosses')));
+    // Line 15: "California allows personal casualty and theft loss and disaster loss deductions": another Form 4684 with
+    // California amounts, so a net qualified disaster loss moves here from line 16 and has the $100 and 10% reductions.
+    L['15'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, fedAgi));
+    // Line 16: "California law conforms with federal law" for impairment-related work expenses; California lottery losses and
+    // the repayment of social security benefits come off (column B).
+    const californiaGamblingLosses = dollars(pos(A['16']) - pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLotteryLosses')));
+    const federalOther = otherFederalItemizedDeductions(ctx);
+    L['16'] = californiaGamblingLosses + dollars(federalOther.incomeProducingPropertyLoss + federalOther.impairmentRelatedWorkExpenses);
     L['18'] = L['4'] + L['5'] + L['8'] + L['9'] + L['14'] + L['15'] + L['16'];
     const misc = panelRows(ctx, 'ca-misc-deductions')[0] || {};
     L['22'] = dollars(pos(misc.employeeExpenses) + pos(misc.taxPreparation) + pos(misc.otherExpenses));
@@ -849,6 +867,7 @@ const PANELS = [
             { key: 'alimonyReceivedPost2018', label: 'Alimony received under an agreement from 2019-2025, not in federal income', kind: 'money' },
             { key: 'otherSubtractions', label: 'Other Schedule CA subtractions (column B)', kind: 'money' },
             { key: 'otherAdditions', label: 'Other Schedule CA additions (column C)', kind: 'money' },
+            { key: 'federalNolInOtherAdditions', label: 'Part-year or nonresident with a federal net operating loss: is it in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
             { key: 'otherTaxes', label: 'Line 63: other taxes and credit recapture (FTB 3805P, NQDC, recapture)', kind: 'money' },
             { key: 'noFullYearCoverage', label: 'Someone in the household did not have health coverage all year', kind: 'check' },
         ],

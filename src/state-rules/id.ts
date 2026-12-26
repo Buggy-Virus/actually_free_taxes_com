@@ -525,11 +525,12 @@ function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputat
   // the Idaho period).
   const incomeMap: [string, string[]][] = [
     ['7', ['1z']], ['8', ['2b']], ['9', ['3b']], ['10', ['s1-2a']], ['11', ['s1-3']], ['12', ['7']], ['13', ['s1-4']],
-    ['14', ['4b']], ['15', ['5b']], ['16', ['s1-5']], ['17', ['s1-6']], ['18', ['s1-7']], ['19', ['s1-8b', 's1-8z', 's1-1', '6b']],
+    ['14', ['4b']], ['15', ['5b']], ['16', ['s1-5']], ['17', ['s1-6']], ['18', ['s1-7']], ['19', ['s1-8b', 's1-8p', 's1-8z', 's1-1', '6b']],
   ];
   incomeMap.forEach(([l, keys]) => { L[l] = dollars(keys.reduce((t, k) => t + col(k).state, 0)); });
   L['20'] = incomeMap.reduce((t, [l]) => t + L[l], 0);
-  const fedTotal = dollars(col('9').federal);
+  // "Federal total income ... less federal NOL" (worksheets of lines 22 and 18): total income before the loss deduction.
+  const fedTotal = dollars(col('9').federal - col('s1-8a').federal);
   const incomeRatio = fedTotal > 0 ? Math.min(1, Math.max(0, L['20'] / fedTotal)) : py.dayShare;
 
   // ---- Lines 21-27: Idaho adjustments. Line 21 IRA and HSA by earned income of the Idaho period; line 22 student loan
@@ -565,7 +566,8 @@ function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputat
   NR['A-1A'] = num(R['A-3']);
   NR['A-1B'] = dollars(NR['A-1A'] * share('2b', '3b'));
   NR['A-4A'] = num(R['A-7']) - NR['A-1A'];
-  NR['A-4B'] = NR['A-4A'];
+  // Federal net operating loss, "Column B: Leave Column B blank": line 20 does not hold the loss.
+  NR['A-4B'] = NR['A-4A'] - num(R['A-1']);
   NR['A-5A'] = NR['A-1A'] + NR['A-4A'];
   NR['A-5B'] = NR['A-1B'] + NR['A-4B'];
   // Part B: the state tax refund, U.S. government interest, child care (Idaho earned income over earned income), Social

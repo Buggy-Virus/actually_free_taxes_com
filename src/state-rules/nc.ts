@@ -234,7 +234,7 @@ export function ncSchedulePn(py: PartYearInfo, S: Record<string, number>): { lin
   };
   const income: [string, string[]][] = [
     ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
-    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8b', 's1-8z']],
+    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
   ];
   income.forEach(([l, keys]) => { L[`${l}A`] = col(keys, 'federal'); L[`${l}B`] = col(keys, 'state'); });
   L['16A'] = income.reduce((t, [l]) => t + L[`${l}A`], 0);
@@ -244,7 +244,8 @@ export function ncSchedulePn(py: PartYearInfo, S: Record<string, number>): { lin
     L[`${line}A`] = sLines.reduce((t, x) => t + (S[x] || 0), 0);
     L[`${line}B`] = sLines.reduce((t, x) => t + dollars((S[x] || 0) * part(x)), 0);
   };
-  const typedPart = () => py.dayShare;
+  // Line 7 adds back the federal net operating loss, which column B does not hold when it is on the federal return.
+  const typedPart = (sLine?: string) => (sLine === '7' && num(py.lines['s1-8a']?.federal) ? 0 : py.dayShare);
   adjust('17a', ['1'], () => share('2b'));
   adjust('17b', ['2'], typedPart);
   adjust('17c', ['3'], typedPart);

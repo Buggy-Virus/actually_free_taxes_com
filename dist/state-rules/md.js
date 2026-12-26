@@ -622,7 +622,7 @@ export function mdNonresidentTableTax(taxable, joint, rules) {
 /** Form 505 lines 1-14: the federal lines (Instruction 11) each column reads. */
 const NR_INCOME = [
     ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
-    ['9', ['4b', '5b']], ['10', ['s1-5']], ['11', ['s1-6']], ['12', ['s1-7']], ['13', ['6b']], ['14', ['s1-8b', 's1-8z']],
+    ['9', ['4b', '5b']], ['10', ['s1-5']], ['11', ['s1-6']], ['12', ['s1-7']], ['13', ['6b']], ['14', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
 ];
 /** Instruction 11: refunds, pensions, annuities, IRA distributions, unemployment and Social Security are not Maryland-source for a nonresident. */
 const NOT_MD_SOURCE = ['s1-1', '4b', '5b', 's1-7', '6b'];

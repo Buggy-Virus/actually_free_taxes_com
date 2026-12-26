@@ -508,7 +508,7 @@ function computeAzPartYear(ctx, rules) {
     // ---- Lines 15-26: FEDERAL and ARIZONA columns.
     const incomeMap = [
         ['15', ['1z']], ['16', ['2b']], ['17', ['3b']], ['18', ['s1-1']], ['19', ['s1-3', 's1-6']], ['20', ['7']], ['21', ['s1-5']],
-        ['22', ['4b', '5b', '6b', 's1-2a', 's1-4', 's1-7', 's1-8b', 's1-8z']],
+        ['22', ['4b', '5b', '6b', 's1-2a', 's1-4', 's1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
     ];
     incomeMap.forEach(([line, keys]) => {
         L[`${line}-fed`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));

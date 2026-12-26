@@ -39,6 +39,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 
 const DOR = 'https://revenuefiles.delaware.gov';
@@ -252,7 +253,8 @@ function computeDe(ctx: StateContext, rules: DeYearRules, opts: { pitNon?: boole
   RSA['10'] = dollars(pos(schA['10']));
   RSA['14'] = dollars(pos(schA['14']));
   RSA['15'] = dollars(pos(schA['15']));
-  RSA['16'] = dollars(pos(schA['16']));
+  // Line 16: "certain other itemized deductions, as permitted under federal law": all of federal line 16.
+  RSA['16'] = dollars(pos(schA['16']) + sumOfOtherFederalItemizedDeductions(otherFederalItemizedDeductions(ctx)));
   RSA['17'] = RSA['4'] + RSA['7'] + RSA['10'] + RSA['14'] + RSA['15'] + RSA['16'];
   const extraItemized = dollars(pos(tx.foreignTaxPaid)) + dollars(pos(tx.charitableMiles) * MILEAGE) + Math.min(UNION_DUES_MAX, dollars(pos(tx.unionDues)));
   const crsAdjustment = dollars(pos(tx.crsAdjustment));
@@ -633,7 +635,7 @@ function computeDePartYear(ctx: StateContext, rules: DeYearRules): StateComputat
   const incomeMap: [string, string[], 'state' | 'resident'][] = [
     ['1', ['1z'], 'state'], ['2', ['2b'], 'resident'], ['3', ['3b'], 'resident'], ['4', ['s1-1'], 'state'], ['5', ['s1-2a'], 'resident'],
     ['6', ['s1-3'], 'state'], ['7a', ['7'], 'state'], ['7b', ['s1-4'], 'state'], ['8', ['4b'], 'resident'], ['9', ['5b'], 'resident'],
-    ['10', ['s1-5'], 'state'], ['11', ['s1-6'], 'state'], ['12', ['s1-7'], 'resident'], ['13', ['6b'], 'resident'], ['14', ['s1-8b', 's1-8z'], 'state'],
+    ['10', ['s1-5'], 'state'], ['11', ['s1-6'], 'state'], ['12', ['s1-7'], 'resident'], ['13', ['6b'], 'resident'], ['14', ['s1-8a', 's1-8b', 's1-8p', 's1-8z'], 'state'],
   ];
   incomeMap.forEach(([line, keys, part]) => {
     L[`A-${line}`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));

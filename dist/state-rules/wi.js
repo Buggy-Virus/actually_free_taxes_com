@@ -713,7 +713,9 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
     L['16A'] = dollars(col('9').federal) + schedI;
     // Schedule M additions to column B: municipal interest by the interest share, the capital gain difference by the
     // capital gain share, the rest by days of residence.
-    const adShared = Object.keys(R).filter(k => /^AD-\d+$/.test(k) && k !== 'AD-33' && k !== 'AD-1' && k !== 'AD-2').reduce((t, k) => t + R[k], 0);
+    const adShared = Object.keys(R).filter(k => /^AD-\d+$/.test(k) && k !== 'AD-33' && k !== 'AD-1' && k !== 'AD-2'
+        // The federal net operating loss added back is not in column B when it is on the federal return.
+        && !(k === 'AD-5' && col('s1-8a').federal)).reduce((t, k) => t + R[k], 0);
     L['M-add'] = dollars(ad('1') * share('2b') + ad('2') * share('7') + adShared * py.dayShare);
     L['16B'] = dollars(col('9').state + schedI * py.dayShare) + L['M-add'];
     // ---- Lines 17-29: adjustments. Column A the federal adjustments; column B their Wisconsin part plus the Schedule M

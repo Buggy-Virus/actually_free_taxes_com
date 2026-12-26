@@ -475,7 +475,7 @@ export function wvScheduleE(ctx, rules, o) {
 const WV_SCHED_A_ROWS = [
     ['1', ['1z'], true], ['2', ['2b'], true], ['3', ['3b'], true], ['4', ['4b', '5b'], true], ['5', ['6b'], false], ['6', ['s1-1'], false],
     ['7', ['s1-2a'], false], ['8', ['s1-3', 's1-5'], true], ['9', ['7'], true], ['10', ['s1-4'], true], ['11', ['s1-6'], true],
-    ['12', ['s1-7'], true], ['13', ['s1-8b', 's1-8z'], true],
+    ['12', ['s1-7'], true], ['13', ['s1-8a', 's1-8b', 's1-8p', 's1-8z'], true],
 ];
 /**
  * Part-year resident (WP-M1): Form IT-140 with Schedule A, an income ratio. Lines 1-7 as for a resident; Schedule A Part I:

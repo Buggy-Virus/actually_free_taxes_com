@@ -558,7 +558,7 @@ function computeLaIt540b(ctx: StateContext, rules: LaYearRules): StateComputatio
   // ---- NPR Worksheet lines 1-12.
   const nprMap: [string, string[]][] = [
     ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-3', 's1-6']], ['5', ['7', 's1-4']], ['6', ['4b', '5b']],
-    ['7', ['s1-5']], ['8', ['6b']], ['9', ['s1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z']],
+    ['7', ['s1-5']], ['8', ['6b']], ['9', ['s1-1', 's1-2a', 's1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
   ];
   nprMap.forEach(([line, keys]) => {
     N[`F-${line}`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));

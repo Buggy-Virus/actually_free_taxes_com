@@ -1589,6 +1589,165 @@
     "localReturnsCalc.PA-lst.refund": 52,
     "localReturnsCalc.PA-lst.lines.B-3": 52
    }
-  }
+  },
+    {
+      "id": "PA.2025.philadelphia_npt_resident_farm_and_property_gains",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.phila.gov/media/20200131115216/Philadelphia-Income-Tax-Regulations-compiled-2020-january.pdf",
+      "sourceNote": "Schedule C 32,000 less 2,000 = 30,000; Schedule F 50,000 less 30,000 = 20,000; printing press of the business sold for 45,000 (cost 40,000, depreciation 25,000): gain 30,000, of which 25,000 ordinary and 5,000 capital; farm tractor sold for 14,000 (cost 20,000, depreciation 10,000): gain 4,000, all ordinary. Income Tax Regulations sections 103 and 220(b)(1)(b): net profits include gain on property used in the business; section 221: a resident is taxed wherever the business is. Worksheet A line 4 = 30,000 + 20,000 + 30,000 + 4,000 = 84,000; NPT line 2 = 84,000 x .037400 = 3,141.60 -> 3,142.",
+      "covers": [
+        "PA.philadelphia_wage.net_profits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "residentLocality": "510101",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "otherReceipts": 32000,
+              "expenses": {
+                "supplies": 2000
+              }
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 50000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Printing press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2020-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 45000,
+              "costOrOtherBasis": 40000,
+              "depreciation": 25000
+            },
+            {
+              "id": 2,
+              "description": "Tractor",
+              "usedIn": "farm:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2021-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 14000,
+              "costOrOtherBasis": 20000,
+              "depreciation": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.PA-philadelphia_npt.lines.A-1": 84000,
+        "localReturnsCalc.PA-philadelphia_npt.lines.A-2": 3142
+      }
+    },
+    {
+      "id": "PA.2025.philadelphia_npt_nonresident_real_property_and_outside_farm",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.phila.gov/media/20200131115216/Philadelphia-Income-Tax-Regulations-compiled-2020-january.pdf",
+      "sourceNote": "Schedule C 32,000 less 2,000 = 30,000; Schedule F 50,000 less 30,000 = 20,000; printing press of the business sold for 45,000 (cost 40,000, depreciation 25,000): gain 30,000, of which 25,000 ordinary and 5,000 capital; farm tractor sold for 14,000 (cost 20,000, depreciation 10,000): gain 4,000, all ordinary. Also land used in the business, in Philadelphia, sold for 60,000 (cost 50,000): gain 10,000. The filer lives in Pittsburgh with a Philadelphia apportionment factor of 50%, and the farm does no business in the city. The farm (24,000) is left out (section 222(a)); the land gain belongs to the city in full (section 224(c)). Worksheet B line 4 = 30,000 + 30,000 + 10,000 = 70,000; line 6 = 60,000 x 50% + 10,000 = 40,000. Tax at the 2025 nonresident rate 3.43% (Philadelphia tax rate history) = 1,372.",
+      "covers": [
+        "PA.philadelphia_wage.net_profits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "residentLocality": "700102",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "otherReceipts": 32000,
+              "expenses": {
+                "supplies": 2000
+              }
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 50000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Printing press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2020-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 45000,
+              "costOrOtherBasis": 40000,
+              "depreciation": 25000
+            },
+            {
+              "id": 2,
+              "description": "Tractor",
+              "usedIn": "farm:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2021-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 14000,
+              "costOrOtherBasis": 20000,
+              "depreciation": 10000
+            },
+            {
+              "id": 3,
+              "description": "Workshop land",
+              "usedIn": "business:1",
+              "propertyType": "land",
+              "dateAcquired": "2015-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 60000,
+              "costOrOtherBasis": 50000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-philadelphia-npt",
+            "amount": 0,
+            "rows": [
+              {
+                "apportionmentPercent": 50,
+                "farmInPhiladelphia": "no",
+                "realPropertySoldInPhiladelphia": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.PA-philadelphia_npt.lines.A-B-4": 70000,
+        "localReturnsCalc.PA-philadelphia_npt.lines.A-B-6": 40000,
+        "localReturnsCalc.PA-philadelphia_npt.totalTax": 1372
+      }
+    }
  ]
 }

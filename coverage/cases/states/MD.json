@@ -3009,6 +3009,183 @@
         "stateReturnsCalc.MD.lines.24": 307,
         "stateReturnsCalc.MD.totalTax": 2686
       }
+    },
+    {
+      "id": "MD.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in MD; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the MD period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In MD: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000. Form 502 for the Maryland period.",
+      "covers": [
+        "MD.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MD",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MD",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1": 76000,
+        "stateReturnsCalc.MD.lines.16": 16000
+      }
+    },
+    {
+      "id": "MD.2025.nonresident_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/nonresident-booklet.pdf",
+      "sourceNote": "Single, Texas resident all year. Wages 60,000 in Texas and 60,000 in MD; a K-1 business loss of 40,000 from MD, an earlier year's net operating loss of 20,000 assigned to MD, and an excess business loss adjustment of 15,000 that follows the K-1 loss; interest 1,000 with no state source. MD other income -5,000, total 60,000 - 40,000 - 5,000 = 15,000 of 76,000. ",
+      "covers": [
+        "MD.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "state": "MD"
+          },
+          {
+            "id": 2,
+            "item": "netOperatingLoss",
+            "state": "MD"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14-1": -5000,
+        "stateReturnsCalc.MD.lines.14-2": -5000,
+        "stateReturnsCalc.MD.lines.15-1": 76000,
+        "stateReturnsCalc.MD.lines.15-2": 15000
+      }
     }
   ]
 }

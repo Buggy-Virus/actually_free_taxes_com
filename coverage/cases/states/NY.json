@@ -3046,6 +3046,255 @@
         "payrollContributions.people.ny_disability_benefits-taxpayer.overWithheldBySingleEmployers": 0,
         "payrollContributions.people.ny_disability_benefits-taxpayer.excessAcrossEmployers": 0
       }
+    },
+    {
+      "id": "NY.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NY; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NY period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In NY: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000. The loss is under the limit (New York income before it is 36,000).",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": -5000,
+        "stateReturnsCalc.NY.lines.NYS-16": -5000,
+        "stateReturnsCalc.NY.lines.17": 76000,
+        "stateReturnsCalc.NY.lines.NYS-17": 16000
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Single, Texas resident all year. Wages 60,000 in Texas and 60,000 in NY; a K-1 business loss of 40,000 from NY, an earlier year's net operating loss of 20,000 assigned to NY, and an excess business loss adjustment of 15,000 that follows the K-1 loss; interest 1,000 with no state source. NY other income -5,000, total 60,000 - 40,000 - 5,000 = 15,000 of 76,000. ",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "state": "NY"
+          },
+          {
+            "id": 2,
+            "item": "netOperatingLoss",
+            "state": "NY"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": -5000,
+        "stateReturnsCalc.NY.lines.NYS-16": -5000,
+        "stateReturnsCalc.NY.lines.NYS-17": 15000
+      }
+    },
+    {
+      "id": "NY.2025.part_year_net_operating_loss_limited_to_new_york_income",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 12,000 in New York; an earlier year's net operating loss of 20,000 assigned to the New York period. IT-203-I line 16: the loss is limited to the New York State amount of federal AGI figured without it, 12,000, so line 16 is -12,000 and line 19 is 0.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 12000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.16": -20000,
+        "stateReturnsCalc.NY.lines.NYS-16": -12000,
+        "stateReturnsCalc.NY.lines.NYS-19": 0
+      }
     }
   ]
 }

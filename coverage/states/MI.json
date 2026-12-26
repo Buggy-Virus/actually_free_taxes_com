@@ -278,7 +278,7 @@
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "partial",
       "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Schedule NR (WP-M2). Until then the module approximates: Michigan-source income less one exemption per filer at 4.25% (the old table subtracted a $5,600 \"standard deduction\"); Schedule NR prorates the exemption allowance by Michigan income over AGI.",
+      "gap": "Schedule NR (WP-M2). Until then the module approximates: Michigan-source income less one exemption per filer at 4.25% (the old table subtracted a $5,600 \"standard deduction\"); Schedule NR prorates the exemption allowance by Michigan income over AGI. Net operating loss (federal Schedule 1 line 8a): the MI-1040 book puts the entire federal deduction in the non-Michigan column of Schedule NR, and Michigan has its own Form MI-461 for line 8p; Schedule NR is not built, so nothing changed for them on 2026-12-26.",
       "verified": null,
       "engineFile": "src/state-rules/mi.ts"
     },
@@ -289,7 +289,7 @@
       "form": "Schedule NR",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
+      "gap": "No move dates; part-year residents cannot be modeled. Net operating loss (federal Schedule 1 line 8a): the MI-1040 book puts the entire federal deduction in the non-Michigan column of Schedule NR, and Michigan has its own Form MI-461 for line 8p; Schedule NR is not built, so nothing changed for them on 2026-12-26.",
       "verified": null
     },
     {

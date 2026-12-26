@@ -553,7 +553,7 @@ function computeMoPartYear(ctx, rules) {
     const B = {};
     const partB = [
         ['A', ['1z']], ['B', ['2b']], ['C', ['3b']], ['D', ['s1-1']], ['E', ['s1-2a']], ['F', ['s1-3']], ['G', ['7']], ['H', ['s1-4']],
-        ['I', ['4b']], ['J', ['5b']], ['K', ['s1-5']], ['L', ['s1-6']], ['M', ['s1-7']], ['N', ['6b']], ['O', ['s1-8b', 's1-8z']],
+        ['I', ['4b']], ['J', ['5b']], ['K', ['s1-5']], ['L', ['s1-6']], ['M', ['s1-7']], ['N', ['6b']], ['O', ['s1-8a', 's1-8b', 's1-8p', 's1-8z']],
     ];
     partB.forEach(([l, keys]) => { B[l] = dollars(keys.reduce((t, k) => t + col(k).state, 0)); });
     B['P'] = partB.reduce((t, [l]) => t + B[l], 0);

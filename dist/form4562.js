@@ -8,6 +8,8 @@ export const SECTION_179_LIMITS = {
 };
 /** The first day after which acquired property gets the 100% special allowance (P.L. 119-21 section 70301). */
 export const FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2025-01-19';
+/** Property acquired on or before this day gets no special allowance in 2026 (Rev. Proc. 2026-15 section 2.03 (4)). */
+export const SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2017-09-27';
 const PERSONAL_PROPERTY_PERIODS = ['3', '5', '7', '10', '15', '20'];
 /** Pub. 946 Table A-1: 200% (15 and 20 years: 150%) declining balance, half-year convention, percent by recovery year. */
 const HALF_YEAR_TABLE = {
@@ -104,9 +106,11 @@ export function specialAllowanceRate(year, acquired, electFortyPercent) {
         return 0.6;
     if (year === 2025)
         return afterJanuary19 ? (electFortyPercent ? 0.4 : 1) : 0.4;
-    // 2026: 100% for property acquired after January 19, 2025. Property acquired earlier had to be placed in service
-    // before January 1, 2026 (2025 Instructions for Form 4562), so it gets none.
-    return afterJanuary19 ? 1 : 0;
+    // 2026: 100% for property acquired after January 19, 2025, and 20% for property acquired earlier, back to September
+    // 28, 2017 (Rev. Proc. 2026-15 section 2.02).
+    if (afterJanuary19)
+        return 1;
+    return acquired > SPECIAL_ALLOWANCE_ACQUIRED_AFTER ? 0.2 : 0;
 }
 /** The middle of the period in which the convention puts a date, as a fraction of the year. */
 function conventionPoint(convention, month) {

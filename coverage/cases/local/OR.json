@@ -846,6 +846,143 @@
         "localReturnsCalc.OR-portland_business.lines.38": 5042,
         "localReturnsCalc.OR-portland_business.amountOwed": 4042
       }
+    },
+    {
+      "id": "OR.2025.portland_business_farm_and_property_gains",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/revenue/sp2025instructions",
+      "sourceNote": "Schedule C 132,000 less 102,000 = 30,000 (line 7); Schedule F 50,000 less 30,000 = 20,000 (line 8); printing press gain 30,000 (5,000 capital) and tractor gain 4,000 (line 10 = 34,000: gains on business property are ordinary for both taxes). Line 9 is less half the self-employment tax: 50,000 x .9235 x 15.3% / 2 = 3,532; line 13 = 80,468; less 75% owner's compensation 60,351 = 20,117. Total sales = 132,000 + 50,000 + 5,000 = 187,000; the farm's sales are not taken as local: county and city 137,000, 137,000 / 187,000 = 0.732620: 14,738 x 2% = 295 (county) and x 2.6% = 383 (city).",
+      "covers": [
+        "OR.portland_business.net_income"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "otherReceipts": 132000,
+              "expenses": {
+                "supplies": 102000
+              }
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 50000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Printing press",
+              "usedIn": "business:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2020-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 45000,
+              "costOrOtherBasis": 40000,
+              "depreciation": 25000
+            },
+            {
+              "id": 2,
+              "description": "Tractor",
+              "usedIn": "farm:1",
+              "propertyType": "section1245",
+              "dateAcquired": "2021-03-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 14000,
+              "costOrOtherBasis": 20000,
+              "depreciation": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-portland-business",
+            "amount": 0,
+            "rows": [
+              {
+                "doesBusinessThere": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_business.lines.7": 30000,
+        "localReturnsCalc.OR-portland_business.lines.8": 20000,
+        "localReturnsCalc.OR-portland_business.lines.10": 34000,
+        "localReturnsCalc.OR-portland_business.lines.2": 187000,
+        "localReturnsCalc.OR-portland_business.lines.1": 137000,
+        "localReturnsCalc.OR-portland_business.lines.4": 137000,
+        "localReturnsCalc.OR-portland_business.lines.13": 80468,
+        "localReturnsCalc.OR-portland_business.lines.23": 295,
+        "localReturnsCalc.OR-portland_business.lines.33": 383
+      }
+    },
+    {
+      "id": "OR.2025.portland_business_only_farming_is_exempt",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/code/7/02/400",
+      "sourceNote": "A Portland resident whose only business is raising and selling their own crops: Schedule F 150,000 less 30,000 = 120,000. Portland City Code 7.02.400 and Multnomah County Code 12.400(H) exempt a person whose only business is that farming: both taxes 0, though gross receipts are over the $50,000 and $100,000 exemptions.",
+      "covers": [
+        "OR.portland_business.net_income"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Vegetables",
+              "salesOfRaisedProducts": 150000,
+              "expenses": {
+                "feed": 30000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-portland-business",
+            "amount": 0,
+            "rows": [
+              {
+                "doesBusinessThere": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_business.lines.8": 120000,
+        "localReturnsCalc.OR-portland_business.lines.23": 0,
+        "localReturnsCalc.OR-portland_business.lines.33": 0,
+        "localReturnsCalc.OR-portland_business.amountOwed": 0
+      }
     }
   ]
 }

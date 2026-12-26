@@ -565,7 +565,7 @@ function computeCoPartYear(ctx: StateContext, rules: CoYearRules): StateComputat
   // ---- Lines 4-21: federal and Colorado columns (federal line on the even line, Colorado on the odd one).
   const incomeMap: [string, string, string[]][] = [
     ['4', '5', ['1z']], ['6', '7', ['2b', '3b']], ['8', '9', ['s1-7']], ['10', '11', ['7', 's1-4']], ['12', '13', ['4b', '5b', '6b']],
-    ['14', '15', ['s1-3', 's1-6']], ['16', '17', ['s1-5']], ['18', '19', ['s1-1', 's1-2a', 's1-8b', 's1-8z']],
+    ['14', '15', ['s1-3', 's1-6']], ['16', '17', ['s1-5']], ['18', '19', ['s1-1', 's1-2a', 's1-8a', 's1-8b', 's1-8p', 's1-8z']],
   ];
   incomeMap.forEach(([f, c, keys]) => {
     P[f] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));

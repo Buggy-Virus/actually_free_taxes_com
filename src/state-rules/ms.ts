@@ -39,6 +39,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident } from './common.js';
+import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
@@ -372,12 +373,14 @@ function computeMs(ctx: StateContext, rules: MsYearRules): StateComputation {
   A['4'] = dollars(pos(sa['10']));
   A['5'] = dollars(pos(sa['14']));
   A['6'] = dollars(pos(sa['15']));
-  A['7a'] = dollars(pos(sa['16']));
+  // Line 7a: "Refer to federal instructions ... Enter the amount from Federal Form 1040, Schedule A": all of federal line 16.
+  const gamblingLosses = dollars(pos(sa['16']));
+  A['7a'] = dollars(pos(sa['16']) + sumOfOtherFederalItemizedDeductions(otherFederalItemizedDeductions(ctx)));
   // Line 7b: Mississippi gaming losses are not deductible; without the user's figure, the share of the federal gambling
   // losses that matches the share of winnings from Mississippi casinos.
   const typedMsLoss = ded.msGamingLosses;
-  A['7b'] = typedMsLoss !== undefined && String(typedMsLoss) !== '' ? Math.min(A['7a'], dollars(pos(typedMsLoss)))
-    : facts.allWinnings > 0 ? dollars(A['7a'] * facts.msWinnings / facts.allWinnings) : 0;
+  A['7b'] = typedMsLoss !== undefined && String(typedMsLoss) !== '' ? Math.min(gamblingLosses, dollars(pos(typedMsLoss)))
+    : facts.allWinnings > 0 ? dollars(gamblingLosses * facts.msWinnings / facts.allWinnings) : 0;
   A['7c'] = A['7a'] - A['7b'];
   A['8'] = A['2c'] + A['3c'] + A['4'] + A['5'] + A['6'] + A['7c'];
   const sd = rules.standardDeduction;

@@ -492,11 +492,12 @@ function computeIaPartYear(ctx: StateContext, rules: IaYearRules): StateComputat
   const retireB = st('4b', '5b') - (S('4B') + S('7B')) * share('4b', '5b');
   const ssB = st('6b') - S('5B') * share('6b');
   const typedMods = S('3A') - S('3B') + S('9A') - S('9B') + S('11A') - S('11B');
-  T['12'] = r2(st('s1-1', 's1-8z') + retireB + ssB + typedMods * py.dayShare);
+  T['12'] = r2(st('s1-1', 's1-8p', 's1-8z') + retireB + ssB + typedMods * py.dayShare);
   T['13'] = r2(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].reduce((t, l) => t + T[l], 0));
 
   // ---- Part II, lines 14-16.
-  T['14'] = r2(col('9').federal);
+  // "Carryover net operation losses should not be used in the calculation" of Form IA 126.
+  T['14'] = r2(col('9').federal - col('s1-8a').federal);
   T['15'] = r2(S('13') - S('10A'));
   T['16'] = r2(T['14'] + T['15']);
 

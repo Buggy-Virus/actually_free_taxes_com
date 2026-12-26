@@ -3565,6 +3565,182 @@
         "stateReturnsCalc.OH.lines.MED-9": 4706,
         "stateReturnsCalc.OH.lines.SA-44": 4706
       }
+    },
+    {
+      "id": "OH.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in OH; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the OH period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In OH: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000. IT NRC: the adjustment is with the business income (line 5) and the loss with the federal deductions (line 14).",
+      "covers": [
+        "OH.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.NRC-9": 35000,
+        "stateReturnsCalc.OH.lines.NRC-14": 20000,
+        "stateReturnsCalc.OH.lines.NRC-17": 16000
+      }
+    },
+    {
+      "id": "OH.2025.nonresident_net_operating_loss_and_excess_business_loss",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+      "sourceNote": "Single, Texas resident all year. Wages 60,000 in Texas and 60,000 in OH; a K-1 business loss of 40,000 from OH, an earlier year's net operating loss of 20,000 assigned to OH, and an excess business loss adjustment of 15,000 that follows the K-1 loss; interest 1,000 with no state source. OH other income -5,000, total 60,000 - 40,000 - 5,000 = 15,000 of 76,000. IT NRC line 5: -40,000 + 15,000 - 20,000 = -45,000.",
+      "covers": [
+        "OH.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "LLC",
+              "amount": -40000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "line": "8p",
+              "amount": 15000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "state": "OH"
+          },
+          {
+            "id": 2,
+            "item": "netOperatingLoss",
+            "state": "OH"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.NRC-5": -45000,
+        "stateReturnsCalc.OH.lines.NRC-17": 15000
+      }
     }
   ]
 }

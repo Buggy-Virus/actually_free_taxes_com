@@ -21,6 +21,9 @@
  *   $47,500 / $95,000 / $71,250, then 5.65%; capital gains 3% / 4.1% on the same thresholds; EITC 20% of the federal
  *   credit; HB 129 volunteer firefighter / emergency care provider subtraction ($3,000). The 65-or-older subtraction,
  *   the 529 and MSA caps and the line numbers are the 2025 ones (see provisional).
+ * - Form WMRE 2025 (V1 6/2025) and its instructions (revenuefiles.mt.gov, read 2026-12-26; the 2024 form and a 2026 form
+ *   are not posted): lines 2-5 are wages, Schedule C, partnership / S corporation and farming income in Montana, as MCA
+ *   15-30-2120(8) lists them.
  * - Tax Tables and Deductions pages for 2024 and 2025 (65 and over exemption $5,500 / $5,660; MSA $4,500 / $4,600).
  *
  * Montana starts from federal AGI less the federal standard or itemized deduction (and from 2025 the Schedule 1-A
@@ -39,7 +42,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 
@@ -327,7 +330,16 @@ function computeMt(ctx: StateContext, rules: MtYearRules): StateComputation {
   });
   const mtWages = ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + Math.max(0, d.stateIncome), 0);
   const mtBusiness = (fed.scheduleC || []).reduce((s, c) => s + num(c.netProfit), 0);
-  const wmreRetiree = Math.min(militaryRetire * 0.5, Math.max(0, mtWages + mtBusiness + pos(tx.wmreOtherMontanaIncome)));
+  // Form WMRE line 5 ("Montana source farming income. If zero or less, enter 0"): farm profit received while a Montana
+  // resident and not assigned to another state. Gains on Form 4797 are on no line of the form (line 3 is Schedule 1 line 3).
+  const farmProfitInMontana = ctx.allocation
+    ? ctx.allocation.items.filter(i => i.line === 's1-6').reduce((s, i) => s + i.parts.filter(p => p.periodState === 'MT' && p.sourceState === 'MT').reduce((t, p) => t + p.amount, 0), 0)
+    : num(fed.schedule1Lines?.['6']);
+  const typedWmreIncome = pos(tx.wmreOtherMontanaIncome);
+  const addsFarmProfit = addsFederalAmountBesideTyped(typedWmreIncome, tx.wmreTypedIncomeIncludesFarm);
+  const wmreFarmIncome = addsFarmProfit ? pos(farmProfitInMontana) : 0;
+  if (militaryRetire && !addsFarmProfit && tx.wmreTypedIncomeIncludesFarm !== 'yes' && farmProfitInMontana > 0) notes.push(`Form WMRE: farm profit on Schedule F (${dollars(farmProfitInMontana).toLocaleString('en-US')}) is not added, because you typed ${typedWmreIncome.toLocaleString('en-US')} of other Montana income, which may already include it. Answer the question beside that amount: "No" adds it.`);
+  const wmreRetiree = Math.min(militaryRetire * 0.5, Math.max(0, mtWages + mtBusiness + typedWmreIncome + wmreFarmIncome));
   put(SI.wmre, dollars(wmreRetiree + survivor * 0.5));
   put(SI.msa, P2['4']);
   put(SI.fthb, modSum('fthb_earnings'));
@@ -655,7 +667,8 @@ function computeMtPartYear(ctx: StateContext, rules: MtYearRules): StateComputat
   S['15'] = S['1'] + S['2'] + S['3'] + S['4'] + S['5'] + S['6'] + S['7'] + S['8'] + S['9'] + S['10'] + S['11'] + S['12'] + S['13'] + S['14'];
 
   // ---- Line 16: everywhere ordinary income = Form 1040 line 9 less the adjustments above and net long-term gains.
-  S['16a'] = dollars(col('9').federal);
+  // Net operating losses and excess business loss adjustments "are not included in the numerator or denominator" (line 13).
+  S['16a'] = dollars(col('9').federal - col('s1-8a').federal - col('s1-8p').federal);
   S['16b'] = dollars(seAdj + penalty + educator);
   S['16c'] = ltcg;
   S['16'] = S['16a'] - S['16b'] - S['16c'];
@@ -853,7 +866,8 @@ const PANELS: StatePanelDef[] = [
       { key: 'applyToNextYear', label: 'Line 24: overpayment to apply to next year\'s estimated tax', kind: 'money' },
       { key: 'deposit529', label: 'Line 25: overpayment to deposit into a 529 or 529A account', kind: 'money' },
       { key: 'localIncomeTaxPaid', label: 'Local income tax in Schedule A line 5a not on a W-2 (itemizers)', kind: 'money' },
-      { key: 'wmreOtherMontanaIncome', label: 'Form WMRE: Montana farm income and business income not on Schedule C', kind: 'money' },
+      { key: 'wmreOtherMontanaIncome', label: 'Form WMRE line 4: Montana partnership and S corporation income (farm profit is read from Schedule F)', kind: 'money' },
+      { key: 'wmreTypedIncomeIncludesFarm', label: 'Form WMRE: does the amount above already include your farm profit (Schedule F)?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it from my federal return'], ['yes', 'Yes: do not add it']] },
       { key: 'volunteerResponders', label: '2026: number of qualified volunteer firefighters / emergency care providers on the return', kind: 'number' },
       { key: 'tribalOrAgOrg', label: 'Enrolled tribal member on your reservation, or member of a 501(d) agricultural organization', kind: 'check' },
     ],

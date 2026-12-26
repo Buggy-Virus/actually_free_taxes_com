@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES } from './residency.js';
 const DOTAX = 'https://files.hawaii.gov/tax/forms';
 const RATES = [0.014, 0.032, 0.055, 0.064, 0.068, 0.072, 0.076, 0.079, 0.0825, 0.09, 0.10, 0.11];
@@ -221,16 +222,22 @@ function computeHi(ctx, rules) {
     W['A-13'] = dollars(pos(sa['9']));
     W['A-14'] = dollars(pos(sa['8a']) + pos(sa['8b']) + pos(sa['8d'])) + W['A-13'];
     W['A-18'] = dollars(pos(fed.itemizedCalc.charity));
-    W['A-22'] = 0;
+    // Worksheet A-5: Hawaii did not adopt the federal limit to disaster losses nor the qualified disaster rules, so all losses
+    // count by the 2017 Form 4684 ($100 an event, 10% of Hawaii AGI).
+    W['A-22'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, hiAgi));
     W['A-26'] = dollars(pos(misc.employeeExpenses) + pos(misc.taxPrepFees) + pos(misc.otherExpenses));
     W['A-28'] = dollars(Math.max(0, hiAgi * 0.02));
     W['A-29'] = Math.max(0, W['A-26'] - W['A-28']);
-    W['A-30'] = dollars(pos(sa['16']));
+    // Line 30 lists gambling losses, casualty losses of income-producing property and impairment-related work expenses; the
+    // Total Itemized Deductions Worksheet (line 2d) spares the first two from the limitation.
+    const federalOther = otherFederalItemizedDeductions(ctx);
+    W['A-30-notLimited'] = dollars(pos(sa['16']) + federalOther.incomeProducingPropertyLoss);
+    W['A-30'] = W['A-30-notLimited'] + dollars(federalOther.impairmentRelatedWorkExpenses);
     W['A-31'] = W['A-29'] + W['A-30'];
     W['A-32'] = W['A-4'] + W['A-9'] + W['A-14'] + W['A-18'] + W['A-22'] + W['A-31'];
     const threshold = mfs ? rules.itemizedLimit.mfsThreshold : rules.itemizedLimit.threshold;
     W['T-1'] = W['A-32'];
-    W['T-3'] = W['A-4'] + W['A-13'] + W['A-22'] + W['A-30'];
+    W['T-3'] = W['A-4'] + W['A-13'] + W['A-22'] + W['A-30-notLimited'];
     W['T-11'] = W['T-1'];
     if (W['T-3'] < W['T-1'] && hiAgi > threshold) {
         W['T-5'] = dollars((W['T-1'] - W['T-3']) * 0.8);
@@ -582,7 +589,8 @@ function computeHiPartYear(ctx, rules) {
     // Total Itemized Deductions Worksheet on line 35, column B.
     const threshold = st.key === 'mfs' ? rules.itemizedLimit.mfsThreshold : rules.itemizedLimit.threshold;
     W['T-1'] = nr ? NR['35'] : W['63'];
-    W['T-3'] = nr ? NR['7'] + NR['23'] + NR['33'] : W['7'] + dollars(num(F['W-A-13']) * ratio) + W['43'] + W['61'];
+    const line30NotLimited = dollars(num(F['W-A-30-notLimited']) * ratio);
+    W['T-3'] = nr ? NR['7'] + NR['23'] + line30NotLimited : W['7'] + dollars(num(F['W-A-13']) * ratio) + W['43'] + line30NotLimited;
     W['T-11'] = W['T-1'];
     if (W['T-3'] < W['T-1'] && L['B-35'] > threshold) {
         W['T-5'] = dollars((W['T-1'] - W['T-3']) * 0.8);
@@ -615,6 +623,8 @@ function computeHiPartYear(ctx, rules) {
         L['39'] = W['T-11'];
         notes.push('Hawaii itemized deductions (Worksheets PY-1 to PY-6): taxes, interest and other deductions tied to Hawaii or to your period of residency are allowed in full and those tied to the nonresident period not at all; the return cannot tell them apart, so all are prorated by the line 37 ratio here. Adjust them on your N-15 if that applies.');
     }
+    if (num(F['W-A-22']) > 0)
+        notes.push('Your personal casualty or theft loss is left out of the Hawaii itemized deductions of this Form N-15, which take only losses in Hawaii or in your period of residency: add it on Worksheet PY-5 or NR-5 if it is one.');
     L['41'] = L['B-35'] - (itemize ? L['39'] : L['40b']);
     L['42a'] = F['25'];
     L['42b'] = dollars(L['42a'] * ratio);
