@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 876 | 0 | 224 | 42 | 610 | 238 | 6 |
-| States + DC | 2589 | 22 | 181 | 402 | 1984 | 278 | 16 |
+| States + DC | 2595 | 22 | 181 | 402 | 1990 | 278 | 16 |
 | Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3634 | 22 | 424 | 449 | 2739 | 525 | 22 |
+| All | 3640 | 22 | 424 | 449 | 2745 | 525 | 22 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1033 | 6 | 131 | 196 | 700 |
-| 2025 | 1922 | 8 | 238 | 208 | 1468 |
-| 2026 | 679 | 8 | 55 | 45 | 571 |
+| 2024 | 1035 | 6 | 131 | 196 | 702 |
+| 2025 | 1925 | 8 | 238 | 208 | 1471 |
+| 2026 | 680 | 8 | 55 | 45 | 572 |
 
 ## By jurisdiction
 
@@ -32,7 +32,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 49 | 0 | 6 | 3 | 40 | 8 | 0 |
 | Arkansas (AR) | 73 | 0 | 6 | 18 | 49 | 2 | 0 |
-| California (CA) | 86 | 0 | 3 | 24 | 59 | 5 | 1 |
+| California (CA) | 92 | 0 | 3 | 24 | 65 | 5 | 1 |
 | Colorado (CO) | 68 | 0 | 0 | 10 | 58 | 6 | 0 |
 | Connecticut (CT) | 89 | 0 | 19 | 20 | 50 | 9 | 0 |
 | Delaware (DE) | 46 | 0 | 7 | 4 | 35 | 9 | 0 |
