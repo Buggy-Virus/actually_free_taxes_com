@@ -17,7 +17,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Booklet p. 3 and Form 760 line 9: file if VAGI is $11,950 (Filing Status 1 or 3) or $23,900 (2) or more, otherwise the tax is $0; p. 9: statuses 1, 2, 3, head of household oval on status 1. tax.virginia.gov/filing-status: Single, Head of Household or Qualifying Widow(er) use Filing Status 1. Same thresholds in the 2024 booklet and the 2026 Form 760ES."
+        "finding": "Booklet p. 3 and Form 760 line 9: file if VAGI is $11,950 (Filing Status 1 or 3) or $23,900 (2) or more, otherwise the tax is $0; p. 9: statuses 1, 2, 3, head of household oval on status 1. tax.virginia.gov/filing-status: Single, Head of Household or Qualifying Widow(er) use Filing Status 1. Same thresholds in the 2024 booklet and the 2026 Form 760ES. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -49,11 +49,11 @@
       "status": "partial",
       "engineAnchor": "adj['1'] = dollars(Math.max(0, Math.max(0, exemptInterest)",
       "testAnchor": "VA.2025.unemployment_treasury_and_other_state_muni",
-      "gap": "Figured from the documents: other states' bond interest (1099-INT box 8 and 1099-DIV box 12 less the Virginia part the user enters), U.S. obligation interest (1099-INT box 3), unemployment (code 37, 1099-G box 1), the state income tax refund (line 6), and from per-person facts codes 28, 38, 39 and 60 with their limits and the bar on combining 28, 38 and 39 with the low-income credit or Virginia EIC. Left (WP-S1 follow-up): conformity additions and subtractions (bonus depreciation recomputation, H.R. 1 expensing) and the remaining codes (additions 10-20 and 99; subtractions 20-59 and 99) are typed amounts by code, with no facts behind them; lump-sum distribution income (code 12) is not taken from Form 4972.",
+      "gap": "Figured from the documents: other states' bond interest (1099-INT box 8 and 1099-DIV box 12 less the Virginia part the user enters), U.S. obligation interest (1099-INT box 3), unemployment (code 37, 1099-G box 1), the state income tax refund (line 6), and from per-person facts codes 28, 38, 39 and 60 with their limits and the bar on combining 28, 38 and 39 with the low-income credit or Virginia EIC. Left (WP-S1 follow-up): conformity additions and subtractions (bonus depreciation recomputation, H.R. 1 expensing) and the remaining codes (additions 10-20 and 99; subtractions 20-59 and 99) are typed amounts by code, with no facts behind them; lump-sum distribution income (code 12) is not taken from Form 4972. Deduction code 118 (eligible educators, up to $500 for each, 2024 and 2026, none for 2025) and code 119 (2026 on) are typed. Typed conformity items also hold the 2026 cannabis deduction (line 6a) and the section 179 addition (Virginia keeps limits of $1,280,000 and $3,200,000 for 2026).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Schedule ADJ instructions (booklet pp. 17-22, 2024 and 2025): lines 1-7 and every addition and subtraction code; code 38 $15,000 reduced $1 for $1 to zero at $30,000; code 28 39 days or $5,500; code 39 salary of $15,000 or less; codes 28, 38, 39 bar the low-income credit and EIC."
+        "finding": "Schedule ADJ instructions (booklet pp. 17-22, 2024 and 2025): lines 1-7 and every addition and subtraction code; code 38 $15,000 reduced $1 for $1 to zero at $30,000; code 28 39 days or $5,500; code 39 salary of $15,000 or less; codes 28, 38, 39 bar the low-income credit and EIC. 2026-12-26: read the final 2026 Form 760 booklet (Rev. 12/26) and compared it word by word with the 2025 one: codes 118 and 119 are the only new codes."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -87,7 +87,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Booklet pp. 9-11 (2025; 2024 the same with 1960): born on or before January 1, 1939 $12,000; born January 2, 1939 to January 1, 1961 income-based: $12,000 each reduced $1 for $1 of AFAGI over $50,000 single / $75,000 married (joint AFAGI for every married taxpayer, joint deduction split in half when both claim); one of age deduction or disability subtraction per person; not with the low-income credit or EIC. Married filing separately uses the spouse's FAGI and benefits, which the user enters."
+        "finding": "Booklet pp. 9-11 (2025; 2024 the same with 1960): born on or before January 1, 1939 $12,000; born January 2, 1939 to January 1, 1961 income-based: $12,000 each reduced $1 for $1 of AFAGI over $50,000 single / $75,000 married (joint AFAGI for every married taxpayer, joint deduction split in half when both claim); one of age deduction or disability subtraction per person; not with the low-income credit or EIC. Married filing separately uses the spouse's FAGI and benefits, which the user enters. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "engineAnchor": "export function vaIncomeBasedAgeDeduction",
@@ -108,7 +108,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Subtraction code 60 (2024 booklet p. 21, 2025 booklet p. 22): military retirement, IRC 134 benefits and survivor benefits, up to $30,000 for 2024 and $40,000 for Taxable Year 2025 and after, per spouse."
+        "finding": "Subtraction code 60 (2024 booklet p. 21, 2025 booklet p. 22): military retirement, IRC 134 benefits and survivor benefits, up to $30,000 for 2024 and $40,000 for Taxable Year 2025 and after, per spouse. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -131,7 +131,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Line 11: 2024 $8,500 / $17,000 / $8,500 (2024 booklet p. 13); 2025 and 2026 $8,750 / $17,500 / $8,750 (\"Taxable Years 2025 and 2026\", 2025 booklet pp. 1 and 11); a dependent's deduction is limited to earned income (p. 13); standard federally means standard in Virginia."
+        "finding": "Line 11: 2024 $8,500 / $17,000 / $8,500 (2024 booklet p. 13); 2025 and 2026 $8,750 / $17,500 / $8,750 (\"Taxable Years 2025 and 2026\", 2025 booklet pp. 1 and 11); a dependent's deduction is limited to earned income (p. 13); standard federally means standard in Virginia. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -172,7 +172,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Booklet p. 9 (2024 and 2025) and the 2026 Form 760ES worksheet line 4: $930 for you, a spouse on Filing Status 2 and each dependent; $800 for each 65-or-over (by January 1 of the next year) and blind box; not with the low-income credit. tax.virginia.gov/exemptions: \"Each filer is allowed one personal exemption.\""
+        "finding": "Booklet p. 9 (2024 and 2025) and the 2026 Form 760ES worksheet line 4: $930 for you, a spouse on Filing Status 2 and each dependent; $800 for each 65-or-over (by January 1 of the next year) and blind box; not with the low-income credit. tax.virginia.gov/exemptions: \"Each filer is allowed one personal exemption.\" 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -195,7 +195,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Tax Rate Schedule (booklet p. 35, 2024 and 2025; 2026 Form 760ES): 2% to $3,000; $60 + 3% to $5,000; $120 + 5% to $17,000; $720 + 5.75% over $17,000, one schedule for every status, rounded to whole dollars. Every row of the 2025 tax table equals the schedule at the row midpoint."
+        "finding": "Tax Rate Schedule (booklet p. 35, 2024 and 2025; 2026 Form 760ES): 2% to $3,000; $60 + 3% to $5,000; $120 + 5% to $17,000; $720 + 5.75% over $17,000, one schedule for every status, rounded to whole dollars. Every row of the 2025 tax table equals the schedule at the row midpoint. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json",
@@ -221,7 +221,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Booklet pp. 12-13 (2024 and 2025): STA Worksheet Parts 1 and 2 and the separate VAGI worksheet; the $259 shortcut when line 5 is over $17,000 and line 4 over $34,000; the Smiths example ($47,000, STA $220). The 2026 Form 760ES lists the STA among tax adjustments."
+        "finding": "Booklet pp. 12-13 (2024 and 2025): STA Worksheet Parts 1 and 2 and the separate VAGI worksheet; the $259 shortcut when line 5 is over $17,000 and line 4 over $34,000; the Smiths example ($47,000, STA $220). The 2026 Form 760ES lists the STA among tax adjustments. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       }
     },
     {
@@ -258,7 +258,7 @@
       "form": "Schedule ADJ; Schedule CR / Form 502PTET",
       "authority": "https://www.tax.virginia.gov/pass-through-entity-elective-tax",
       "status": "partial",
-      "gap": "Business income comes through FAGI. The business interest deduction (code 116) is figured from the federally disallowed interest the user enters (50% for 2024, 20% for 2025; 2026 carries 20%). Left (WP-S1 follow-up): the bonus depreciation and H.R. 1 expensing recomputations are typed conformity amounts; the PTET add-back (addition code 20) and the PTET credit (Schedule CR) are typed.",
+      "gap": "Business income comes through FAGI. The business interest deduction (code 116) is figured from the federally disallowed interest the user enters (50% for 2024, 20% for 2025 and 2026). Left (WP-S1 follow-up): the bonus depreciation and H.R. 1 expensing recomputations are typed conformity amounts; the PTET add-back (addition code 20) and the PTET credit (Schedule CR) are typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
@@ -277,11 +277,11 @@
       "status": "partial",
       "engineAnchor": "export function vaScheduleOsc(",
       "testAnchor": "VA.2025.resident_pa_1099nec_osc",
-      "gap": "Schedule OSC is figured per state for 2024 and 2025 (2026 on the 2025 form). Resident and part-year (Form 760, 760PY): no credit for income taxed by Arizona, California, Oregon (claimed on their nonresident returns) or the District of Columbia; line 3 the qualifying income (earned income, business income, capital gains) the income split sources to that state while a Virginia resident, without wages of a DC, KY, MD, PA or WV job (exempt there), at most that state's income; line 4 Virginia taxable income; line 5 the other state's tax after its own credits, in the share of line 3 in its income; line 7 Virginia tax; line 8 line 3 / line 4, one decimal (the Border State Computation's 100% when the only other state is KY, MD, NC or WV, the income is wages or business income and line 4 is at least line 3); line 9 = line 7 x line 8; line 10 the lesser of lines 5 and 9. Nonresident (Form 763): credit for residents of AZ, CA, DC and OR only; line 3 the home state's taxable income, line 4 line 17, line 5 its tax, line 7 line 18, line 8 line 4 / line 3, line 10 the lesser of lines 7 and 9. Remaining: line 3 for a resident is the other state's income as its return defines it, not its taxable income after its own deductions (the app's reading); S-corporation tax paid by the entity, pass-through entity taxes, dual residents and local taxes are not asked.",
+      "gap": "Schedule OSC is figured per state for 2024, 2025 and 2026. Resident and part-year (Form 760, 760PY): no credit for income taxed by Arizona, California, Oregon (claimed on their nonresident returns) or the District of Columbia; line 3 the qualifying income (earned income, business income, capital gains) the income split sources to that state while a Virginia resident, without wages of a DC, KY, MD, PA or WV job (exempt there), at most that state's income; line 4 Virginia taxable income; line 5 the other state's tax after its own credits, in the share of line 3 in its income; line 7 Virginia tax; line 8 line 3 / line 4, one decimal (the Border State Computation's 100% when the only other state is KY, MD, NC or WV, the income is wages or business income and line 4 is at least line 3); line 9 = line 7 x line 8; line 10 the lesser of lines 5 and 9. Nonresident (Form 763): credit for residents of AZ, CA, DC and OR only; line 3 the home state's taxable income, line 4 line 17, line 5 its tax, line 7 line 18, line 8 line 4 / line 3, line 10 the lesser of lines 7 and 9. Remaining: line 3 for a resident is the other state's income as its return defines it, not its taxable income after its own deductions (the app's reading); S-corporation tax paid by the entity, pass-through entity taxes, dual residents and local taxes are not asked.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "2024 and 2025 Schedule OSC (taxforms schedule-osc-<year>.pdf) and the Schedule OSC instructions in the 2024 and 2025 Form 760 and Form 763 booklets read 2026-12-03 (the separate OSC instruction PDFs return 404). Lines 1-10 per state; line 8 'If filing Form 760 or Form 760PY, divide Line 3 by Line 4. If filing Form 763, divide Line 4 by Line 3. Compute to one decimal place'; line 9 'If filing Form 763, multiply Line 5 by Line 8'; line 10 'If filing Form 763, enter the lesser of Line 7 or Line 9'. 760 booklet: no credit to Virginia residents for tax paid to Arizona, California, Oregon (claim it there) or the District of Columbia; qualifying income is earned or business income and gains from tangible property. 763 booklet line 24: nonresidents of Arizona, California, DC and Oregon claim Schedule OSC. No worked example with figures."
+        "finding": "2024 and 2025 Schedule OSC (taxforms schedule-osc-<year>.pdf) and the Schedule OSC instructions in the 2024 and 2025 Form 760 and Form 763 booklets read 2026-12-03 (the separate OSC instruction PDFs return 404). Lines 1-10 per state; line 8 'If filing Form 760 or Form 760PY, divide Line 3 by Line 4. If filing Form 763, divide Line 4 by Line 3. Compute to one decimal place'; line 9 'If filing Form 763, multiply Line 5 by Line 8'; line 10 'If filing Form 763, enter the lesser of Line 7 or Line 9'. 760 booklet: no credit to Virginia residents for tax paid to Arizona, California, Oregon (claim it there) or the District of Columbia; qualifying income is earned or business income and gains from tangible property. 763 booklet line 24: nonresidents of Arizona, California, DC and Oregon claim Schedule OSC. No worked example with figures. 2026-12-26: the final 2026 forms and instructions have the same lines and rules as the 2025 ones."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -313,11 +313,11 @@
       "status": "partial",
       "engineAnchor": "export function vaNonresidentAllocation(",
       "testAnchor": "VA.2025.nonresident_nv_wages",
-      "gap": "Form 763 is figured for 2024 and 2025 (2026 on the 2025 form): lines 1-15 as for a resident (federal AGI, Schedule 763 ADJ, the whole standard deduction and exemptions); the Nonresident Allocation Percentage Table (lines 1-11 column A the whole-year income by kind, column B the Virginia-source part from the income split; lines 12 and 14 totals; line 15 column B / column A, one decimal, 0.1%-100%); line 17 = line 15 x line 16; line 18 tax on line 17 from the rate schedule; no Spouse Tax Adjustment; the Virginia EIC 20% nonrefundable (or the low-income credit) after Schedule OSC; Virginia wages of residents of DC, KY, MD, PA and WV left out of column B (reciprocity). Remaining: the table's lines 2-11 use the income split's kinds (no separate lump-sum distribution or Virginia-source pass-through amounts on line 13); Virginia Schedule A on Form 763 is the whole-year amount as the instructions say; the Filing Status 4 (married, one spouse nonresident) combined return and the 763 military-spouse exemption are not asked. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built.",
+      "gap": "Form 763 is figured for 2024, 2025 and 2026: lines 1-15 as for a resident (federal AGI, Schedule 763 ADJ, the whole standard deduction and exemptions); the Nonresident Allocation Percentage Table (lines 1-11 column A the whole-year income by kind, column B the Virginia-source part from the income split; lines 12 and 14 totals; line 15 column B / column A, one decimal, 0.1%-100%); line 17 = line 15 x line 16; line 18 tax on line 17 from the rate schedule; no Spouse Tax Adjustment; the Virginia EIC 20% nonrefundable (or the low-income credit) after Schedule OSC; Virginia wages of residents of DC, KY, MD, PA and WV left out of column B (reciprocity). Remaining: the table's lines 2-11 use the income split's kinds (no separate lump-sum distribution or Virginia-source pass-through amounts on line 13); Virginia Schedule A on Form 763 is the whole-year amount as the instructions say; the Filing Status 4 (married, one spouse nonresident) combined return and the 763 military-spouse exemption are not asked. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
-        "finding": "2024 and 2025 Form 763 (taxforms 763-<year>.pdf) and instructions read 2026-12-03: line 16 'Percentage from Nonresident Allocation Percentage Table'; table line 15 'Divide Line 14, Column B, by Line 14, Column A ... one decimal place, showing no more than 100% or less than 0%. Example: 0.3163 becomes 31.6%'; line 17 'Multiply Line 15 by the decimal on Line 16'; line 24 Schedule OSC for nonresidents of Arizona, California, the District of Columbia and Oregon. Losses on federal Schedule 1 lines 8a and 8p: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf read 2026-12-26."
+        "finding": "2024 and 2025 Form 763 (taxforms 763-<year>.pdf) and instructions read 2026-12-03: line 16 'Percentage from Nonresident Allocation Percentage Table'; table line 15 'Divide Line 14, Column B, by Line 14, Column A ... one decimal place, showing no more than 100% or less than 0%. Example: 0.3163 becomes 31.6%'; line 17 'Multiply Line 15 by the decimal on Line 16'; line 24 Schedule OSC for nonresidents of Arizona, California, the District of Columbia and Oregon. Losses on federal Schedule 1 lines 8a and 8p: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf read 2026-12-26. 2026-12-26: the final 2026 forms and instructions have the same lines and rules as the 2025 ones."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -329,11 +329,11 @@
       "form": "Form 760PY, Virginia Schedule of Income, Schedule 760PY ADJ",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
       "status": "partial",
-      "gap": "Form 760PY is figured for 2024 and 2025 (2026 uses the module's 2026 figures, as the resident return): line 1 federal AGI; the Schedule of Income from the residency split (W-2 state lines; other items by days unless assigned) with line 7 the income of the period outside Virginia; lines 5 and 6 and the computed Schedule 760PY ADJ amounts (other-state bond interest, U.S. obligation interest, unemployment) limited to the Virginia-period share; the age deduction and all exemptions times the Ratio Schedule factor (days on a 365-day calendar, three places; exemptions not prorated when all income is of the Virginia period); the standard deduction times the Standard Deductions Worksheet percentage (three places), after the dependent's earned-income limit; the low-income credit or the 20% nonrefundable Virginia EIC on whole-year family income, limited to the tax (no refundable EIC on 760PY); no Spouse Tax Adjustment. Remaining: Virginia Schedule A itemized deductions are each prorated by days of residence (the app has no payment dates; 760PY allows only expenses paid while a resident); typed Schedule ADJ additions, subtractions and deductions and conformity modifications are taken as entered for the Virginia period; one residency period for both spouses (760PY prorates each spouse by his or her own period) and no Filing Status 4 combined return; Virginia-source income received in the nonresident period goes on a separate Form 763 (the 760PY instructions, 'Which Form to File'), which the app does not file for a part-year resident. Schedule OSC is figured for the Virginia period (VA.credit_other_states). The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) is divided since 2026-12-26 by the period each item is assigned to, or by days until then; stock options (8k) and the Medicaid waiver exclusion (8s) follow the wages. Prizes, hobby income, stock options, rental of personal property and wages earned while incarcerated can have a source in another state, so an unassigned one gets a note.",
+      "gap": "Form 760PY is figured for 2024, 2025 and 2026: line 1 federal AGI; the Schedule of Income from the residency split (W-2 state lines; other items by days unless assigned) with line 7 the income of the period outside Virginia; lines 5 and 6 and the computed Schedule 760PY ADJ amounts (other-state bond interest, U.S. obligation interest, unemployment) limited to the Virginia-period share; the age deduction and all exemptions times the Ratio Schedule factor (days on a 365-day calendar, three places; exemptions not prorated when all income is of the Virginia period); the standard deduction times the Standard Deductions Worksheet percentage (three places), after the dependent's earned-income limit; the low-income credit or the 20% nonrefundable Virginia EIC on whole-year family income, limited to the tax (no refundable EIC on 760PY); no Spouse Tax Adjustment. Remaining: Virginia Schedule A itemized deductions are each prorated by days of residence (the app has no payment dates; 760PY allows only expenses paid while a resident); typed Schedule ADJ additions, subtractions and deductions and conformity modifications are taken as entered for the Virginia period; one residency period for both spouses (760PY prorates each spouse by his or her own period) and no Filing Status 4 combined return; Virginia-source income received in the nonresident period goes on a separate Form 763 (the 760PY instructions, 'Which Form to File'), which the app does not file for a part-year resident. Schedule OSC is figured for the Virginia period (VA.credit_other_states). The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) is divided since 2026-12-26 by the period each item is assigned to, or by days until then; stock options (8k) and the Medicaid waiver exclusion (8s) follow the wages. Prizes, hobby income, stock options, rental of personal property and wages earned while incarcerated can have a source in another state, so an unassigned one gets a note.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
-        "finding": "2025 and 2024 Form 760PY instructions, Forms 760PY and Schedules of Income (taxforms/individual-income-tax/<year>/760py-<year>.pdf, 760py-schedule-income-<year>.pdf) read 2026-12-02. Which Form to File: Virginia-source income received while living elsewhere goes on Form 763. Lines 1-10: Schedule of Income line 7 column 1 on line 1; line 5 Social Security attributable to the period of residence; line 6 refunds received while a resident; line 7 Schedule of Income line 9 column 3. Line 11 itemized: expenses paid while a resident, limitations on the Virginia-period income. Line 12 Standard Deductions Worksheet: Virginia-period income / federal AGI as a percentage, not over 100%, one decimal of a percent (0.3163 becomes 31.6%), times $8,750 / $17,500 (2025) or $8,500 / $17,000 (2024), dependent's limit first (example: 51.9% x $1,200 = $622.80 = $623). Line 13 / Schedule of Income Part 2: ($930 x personal and dependent + $800 x 65-or-over and blind) x Ratio Schedule factor, rounded ($930 x .504 for a July 1 move = $469); no proration when 100% of FAGI was earned while a resident. Age Deduction Worksheet column B: the Ratio Schedule factor. Ratio Schedule p. 39 (2025) / 2024: a 365-day calendar without February 29, factor = days of residence including the move date / 365, three places (Jan 1 1.000, Mar 15 in .800, Jul 1 in .504, Oct 19 out .800, Mar 1 out .164; 2024 Feb 1 in .915, Mar 1 in .838). Schedule 760PY ADJ lines 10-17: worksheet income for the whole year, $300 per exemption or 20% of federal EIC, line 17 the lower of line 16 and the tax (nonrefundable). Losses on federal Schedule 1 lines 8a and 8p: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf read 2026-12-26."
+        "finding": "2025 and 2024 Form 760PY instructions, Forms 760PY and Schedules of Income (taxforms/individual-income-tax/<year>/760py-<year>.pdf, 760py-schedule-income-<year>.pdf) read 2026-12-02. Which Form to File: Virginia-source income received while living elsewhere goes on Form 763. Lines 1-10: Schedule of Income line 7 column 1 on line 1; line 5 Social Security attributable to the period of residence; line 6 refunds received while a resident; line 7 Schedule of Income line 9 column 3. Line 11 itemized: expenses paid while a resident, limitations on the Virginia-period income. Line 12 Standard Deductions Worksheet: Virginia-period income / federal AGI as a percentage, not over 100%, one decimal of a percent (0.3163 becomes 31.6%), times $8,750 / $17,500 (2025) or $8,500 / $17,000 (2024), dependent's limit first (example: 51.9% x $1,200 = $622.80 = $623). Line 13 / Schedule of Income Part 2: ($930 x personal and dependent + $800 x 65-or-over and blind) x Ratio Schedule factor, rounded ($930 x .504 for a July 1 move = $469); no proration when 100% of FAGI was earned while a resident. Age Deduction Worksheet column B: the Ratio Schedule factor. Ratio Schedule p. 39 (2025) / 2024: a 365-day calendar without February 29, factor = days of residence including the move date / 365, three places (Jan 1 1.000, Mar 15 in .800, Jul 1 in .504, Oct 19 out .800, Mar 1 out .164; 2024 Feb 1 in .915, Mar 1 in .838). Schedule 760PY ADJ lines 10-17: worksheet income for the whole year, $300 per exemption or 20% of federal EIC, line 17 the lower of line 16 and the tax (nonrefundable). Losses on federal Schedule 1 lines 8a and 8p: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf read 2026-12-26. 2026-12-26: the final 2026 forms and instructions have the same lines and rules as the 2025 ones."
       },
       "engineFile": "src/state-rules/va.ts",
       "engineAnchor": "export function vaRatioFactor(",
@@ -353,7 +353,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Schedule ADJ lines 14-17: 2024 nonrefundable 20% of the federal EIC (or the low-income credit, the greater, line 16a, limited to line 18) or refundable 15% (line 16b); 2025 lines 15 and 16a reserved, refundable 20% for 2025 and 2026, or the nonrefundable low-income credit limited to line 18 less Schedule OSC. Not with the age deduction, the 65 / blind exemptions or codes 28, 38, 39, nor for a dependent; the module figures the return both ways and keeps the smaller tax."
+        "finding": "Schedule ADJ lines 14-17: 2024 nonrefundable 20% of the federal EIC (or the low-income credit, the greater, line 16a, limited to line 18) or refundable 15% (line 16b); 2025 lines 15 and 16a reserved, refundable 20% for 2025 and 2026, or the nonrefundable low-income credit limited to line 18 less Schedule OSC. Not with the age deduction, the 65 / blind exemptions or codes 28, 38, 39, nor for a dependent; the module figures the return both ways and keeps the smaller tax. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -398,7 +398,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Deduction code 104 (2024 and 2025 booklets): lesser of $4,000 or the amount contributed to each Commonwealth Savers account, excess carried forward, the whole amount at age 70 or older by December 31, owner of record only; code 115 ABLEnow $2,000 per account with the same carryforward and age 70 rule."
+        "finding": "Deduction code 104 (2024 and 2025 booklets): lesser of $4,000 or the amount contributed to each Commonwealth Savers account, excess carried forward, the whole amount at age 70 or older by December 31, owner of record only; code 115 ABLEnow $2,000 per account with the same carryforward and age 70 rule. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
       },
       "engineFile": "src/state-rules/va.ts",
       "testFile": "coverage/cases/states/VA.json"
@@ -409,12 +409,11 @@
       "title": "Credit for Low-Income Individuals ($300 per exemption, income at or below federal poverty guidelines)",
       "form": "Form 760 line 23; Schedule ADJ Section D",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-      "status": "partial",
-      "gap": "2024 and 2025 are figured (family VAGI against the year's Poverty Guideline Table, $300 per personal and dependent exemption, nonrefundable, the better of this and the EIC, not with the age deduction, 65 / blind exemptions or codes 28, 38, 39, nor for a dependent). 2026 uses the 2025 Poverty Guideline Table until the 2026 Form 760 instructions are published.",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Schedule ADJ lines 10-13 and the Poverty Guideline Table: 2024 $15,060 for 1 to $52,720 for 8, +$5,380 each; 2025 $15,650 to $54,150, +$5,500 each."
+        "finding": "Schedule ADJ lines 10-13 and the Poverty Guideline Table: 2024 $15,060 for 1 to $52,720 for 8, +$5,380 each; 2025 $15,650 to $54,150, +$5,500 each. 2026-12-26: read the final 2026 Form 760 booklet (Rev. 12/26) and compared it word by word with the 2025 one: the 2026 Poverty Guideline Table is $15,960 for one, $5,680 more for each other up to $55,720 for eight, and $5,680 for each one over eight; $300 per exemption and the eligibility rules are unchanged."
       },
       "engineFile": "src/state-rules/va.ts",
       "engineAnchor": "export function vaPovertyGuideline",
@@ -423,7 +422,7 @@
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       }
     },
     {
@@ -474,7 +473,7 @@
       "status": "partial",
       "engineAnchor": "const other = paymentsFromPanel(ctx, { estimated: '20', priorYearOverpayment: '21', extension: '22' });",
       "testAnchor": "VA.2025.payments_use_tax_contributions",
-      "gap": "Withholding on every W-2, 1099 and W-2G for Virginia (lines 19a and 19b per spouse), estimated payments, the prior-year overpayment and extension payments are figured. Left: the Form 760C / 760F addition to tax and the extension, late payment and late filing penalties and interest (Schedule ADJ lines 18-21, Form 760 line 32) are not figured; VK-1 withholding has no input.",
+      "gap": "Withholding on every W-2, 1099 and W-2G for Virginia (lines 19a and 19b per spouse), estimated payments, the prior-year overpayment and extension payments are figured. Left: the Form 760C / 760F addition to tax and the extension, late payment and late filing penalties and interest (Schedule ADJ lines 18-21, Form 760 line 32) are not figured; VK-1 withholding has no input. (From 2026 the Form 760C threshold is $1,000 of underpayment, before $150.)",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",

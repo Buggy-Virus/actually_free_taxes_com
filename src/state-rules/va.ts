@@ -14,8 +14,10 @@
  *   and exemptions pages (www.tax.virginia.gov/filing-status, /exemptions).
  * 2026 uses what the 2026 Form 760ES and the 2025 booklet state for 2026, and the final 2026 Virginia Schedule A (Rev.
  * 10/26, taxforms/.../2026/schedule-2026.pdf) with its instructions (Rev. 11/26, vatax-pdf/2026-sch-a-instructions.pdf),
- * read 2026-12-26. The 2026 Form 760 and booklet are posted since but not built in; the figures that are still the 2025
- * ones are listed in VA_RULES[2026].provisional.
+ * read 2026-12-26. The final 2026 Form 760 booklet (Rev. 12/26, vatax-pdf/2026-760-instructions.pdf), the 760PY and 763
+ * instructions (2026-760py-instructions.pdf, 2026-763-instructions.pdf) and the 2026 Forms 760, 760PY and 763, Schedules
+ * ADJ, 760PY ADJ, 763 ADJ, OSC and Schedule of Income were compared with the 2025 ones on 2026-12-26: the line numbers
+ * and the Ratio Schedule are the same; the Poverty Guideline Table and deduction codes 118 and 119 changed.
  *
  * Choices the booklet leaves to the filer: the Credit for Low-Income Individuals and the Virginia EIC cannot be claimed
  * with the age deduction, the age 65 / blind exemptions or subtraction codes 28, 38 and 39 ("Claim the deduction or
@@ -85,6 +87,8 @@ export interface VaYearRules extends StateYearRulesBase {
   /** Deduction code 109: 20% of the sales tax paid, up to these amounts; code 110: organ donor expenses up to these. */
   energySalesTax: { rate: number; max: number; maxJoint: number };
   organDonor: { max: number; maxJoint: number };
+  /** Deduction code 118: classroom expenses of each eligible educator, up to this; 0 in a year without the deduction. */
+  educatorExpensesMax: number;
   /** Deduction code 105: share of the unreimbursed teacher tuition; code 116: share of the federally disallowed business interest. */
   teacherEducationRate: number;
   businessInterestRate: number;
@@ -136,6 +140,7 @@ export const VA_RULES: Partial<Record<TaxYear, VaYearRules>> = {
     // Booklet p. 25 Poverty Guideline Table (2024).
     lowIncome: { perExemption: 300, poverty: [15060, 20440, 25820, 31200, 36580, 41960, 47340, 52720], perAdditional: 5380 },
     militaryBenefitsMax: 30000, // code 60: "$30,000 for Taxable Year 2024"
+    educatorExpensesMax: 500, // code 118: "on and after January 1, 2022, but before January 1, 2025 ... up to $500"
     businessInterestRate: 0.50, // code 116: "50% of business interest disallowed"
     // 2024 Schedule A instructions, Total Itemized Deductions.
     itemizedLimit: { joint: 388400, hoh: 356000, single: 323650, separate: 194200, rate: 0.03, maxShare: 0.80 },
@@ -150,25 +155,23 @@ export const VA_RULES: Partial<Record<TaxYear, VaYearRules>> = {
     eic: { refundableRate: 0.20, nonrefundableEicRate: null, nonrefundableAfterOsc: true },
     lowIncome: { perExemption: 300, poverty: [15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150], perAdditional: 5500 }, // booklet p. 25
     militaryBenefitsMax: 40000, // code 60: "$40,000 for Taxable Year 2025 and after"
+    educatorExpensesMax: 0, // 2026 booklet p. 1: "This deduction was not available during Taxable Year 2025"
     businessInterestRate: 0.20, // code 116 and What's New: "reduced to 20% for Taxable Year 2025"
     itemizedLimit: { joint: 399200, hoh: 365950, single: 332700, separate: 199600, rate: 0.03, maxShare: 0.80 }, // 2025 Schedule A line 17
     provisional: [],
   },
-  // 2026: rates, exemptions and the filing threshold are on the 2026 Form 760ES (Rev. 09/25); the standard deduction
-  // ("Taxable Years 2025 and 2026 ... $8,750 ... $17,500"), the 20% refundable EIC ("taxable years 2025 and 2026") and
-  // the $40,000 military benefits subtraction ("2025 and after") are stated in the 2025 booklet. The rest is listed.
+  // 2026: every figure is in the final 2026 Form 760 booklet (Rev. 12/26).
   2026: {
     ...COMMON,
-    sources: [`${FORMS}/2025/760es-2026-2025.pdf`, `${PDF}/2025-760-instructions.pdf`, `${FORMS}/2026/schedule-2026.pdf`, `${PDF}/2026-sch-a-instructions.pdf`],
+    sources: [`${PDF}/2026-760-instructions.pdf`, `${FORMS}/2026/760-2026.pdf`, `${FORMS}/2026/schedule-adj-2026.pdf`, `${FORMS}/2026/schedule-2026.pdf`, `${PDF}/2026-sch-a-instructions.pdf`],
     standardDeduction: { single: 8750, joint: 17500, separate: 8750 },
     eic: { refundableRate: 0.20, nonrefundableEicRate: null, nonrefundableAfterOsc: true },
-    lowIncome: { perExemption: 300, poverty: [15650, 21150, 26650, 32150, 37650, 43150, 48650, 54150], perAdditional: 5500 },
+    lowIncome: { perExemption: 300, poverty: [15960, 21640, 27320, 33000, 38680, 44360, 50040, 55720], perAdditional: 5680 }, // booklet p. 26
     militaryBenefitsMax: 40000,
-    businessInterestRate: 0.20,
+    educatorExpensesMax: 500, // code 118: "for taxable years beginning on and after January 1, 2026 ... up to $500"
+    businessInterestRate: 0.20, // booklet p. 1: "reduced to 20% for taxable years beginning on or after January 1, 2025"
     itemizedLimit: { joint: 408900, hoh: 374800, single: 340750, separate: 204450, rate: 0.03, maxShare: 0.80 }, // 2026 Schedule A line 17
-    provisional: [
-      'The Poverty Guideline Table for the Credit for Low-Income Individuals and the 20% business interest deduction rate are the 2025 figures: the 2026 Form 760 booklet is not built in yet.',
-    ],
+    provisional: [],
   },
 };
 
@@ -289,7 +292,8 @@ const DEDUCTION_CODES: [string, string][] = [
   ['110', '110 Organ and tissue donor expenses'], ['111', '111 Charitable mileage'], ['112', '112 Virginia bank franchise tax (minus for a loss)'],
   ['113', '113 Income from dealer disposition of property'], ['114', '114 Prepaid funeral, medical or dental insurance premiums'],
   ['116', '116 Business interest disallowed federally (enter the disallowed interest; the Virginia share is deducted)'],
-  ['117', '117 Business interest deduction recovery (enter as a positive amount)'], ['199', '199 Other'],
+  ['117', '117 Business interest deduction recovery (enter as a positive amount)'], ['118', '118 Eligible educator expenses (2024 and 2026; one row for each educator, up to $500 each)'],
+  ['119', '119 Utility interconnect triggering project expense (2026 on)'], ['199', '199 Other'],
 ];
 const OWNER: [string, string][] = [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']];
 
@@ -669,13 +673,19 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     else if (c === '109') addDed(c, Math.min(joint ? rules.energySalesTax.maxJoint : rules.energySalesTax.max, dollars(pos(amt) * rules.energySalesTax.rate)));
     else if (c === '110') addDed(c, Math.min(joint ? rules.organDonor.maxJoint : rules.organDonor.max, dollars(pos(amt))));
     else if (c === '116') addDed(c, dollars(pos(amt) * rules.businessInterestRate));
-    else if (c === '117') addDed(c, -dollars(Math.abs(amt)));
+    else if (c === '118') {
+      addDed(c, Math.min(rules.educatorExpensesMax, dollars(pos(amt))));
+      if (!rules.educatorExpensesMax && pos(amt)) carryNotes.push(`Deduction code 118 (eligible educators) does not exist for ${year}: the $${dollars(pos(amt))} entered is not deducted.`);
+    } else if (c === '119' && year < 2026) {
+      if (pos(amt)) carryNotes.push(`Deduction code 119 starts in 2026: the $${dollars(pos(amt))} entered is not deducted.`);
+    } else if (c === '117') addDed(c, -dollars(Math.abs(amt)));
     else if (c === '112') addDed(c, dollars(amt));
     else addDed(c, dollars(pos(amt)));
   });
   // Codes 109 and 110 are limited per return above; the yearly totals are capped again in case of several rows.
   if (ded['109']) ded['109'] = Math.min(ded['109'], joint ? rules.energySalesTax.maxJoint : rules.energySalesTax.max);
   if (ded['110']) ded['110'] = Math.min(ded['110'], joint ? rules.organDonor.maxJoint : rules.organDonor.max);
+  if (ded['118']) ded['118'] = Math.min(ded['118'], (joint ? 2 : 1) * rules.educatorExpensesMax);
   Object.entries(ded).forEach(([c, v]) => { adj[`ded-${c}`] = v; });
   adj['9'] = Object.values(ded).reduce((s, v) => s + v, 0);
   lines['13'] = adj['9'];

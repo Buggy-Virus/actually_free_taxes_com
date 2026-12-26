@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
-| States + DC | 2723 | 22 | 181 | 402 | 2118 | 277 | 15 |
+| States + DC | 2729 | 22 | 181 | 402 | 2124 | 278 | 15 |
 | Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3777 | 22 | 424 | 449 | 2882 | 524 | 20 |
+| All | 3783 | 22 | 424 | 449 | 2888 | 525 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1046 | 6 | 131 | 196 | 713 |
-| 2025 | 2009 | 8 | 238 | 208 | 1555 |
-| 2026 | 722 | 8 | 55 | 45 | 614 |
+| 2024 | 1047 | 6 | 131 | 196 | 714 |
+| 2025 | 2010 | 8 | 238 | 208 | 1556 |
+| 2026 | 726 | 8 | 55 | 45 | 618 |
 
 ## By jurisdiction
 
@@ -74,7 +74,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 61 | 0 | 0 | 0 | 61 | 8 | 0 |
 | Vermont (VT) | 92 | 0 | 2 | 16 | 74 | 7 | 0 |
-| Virginia (VA) | 66 | 0 | 8 | 6 | 52 | 12 | 0 |
+| Virginia (VA) | 72 | 0 | 8 | 6 | 58 | 13 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 72 | 0 | 8 | 18 | 46 | 6 | 0 |
 | Wisconsin (WI) | 89 | 0 | 5 | 21 | 63 | 11 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (363)
+## 2. Implemented entries whose only cases are hand calculations (364)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -486,6 +486,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `VA.eitc` | Virginia Earned Income Credit (20% nonrefundable or refundable 15% (2024) / 20% (2025-2026)) and low-income credit alternative | `VA.2025.hoh_two_children_refundable_eic`, `VA.2024.hoh_two_children_refundable_eic_15pct` |
 | `VA.child_dependent_credits` | Child and dependent care expense subtraction | `VA.2025.child_care_deduction_form_2441` |
 | `VA.education_529` | Virginia529 / CollegeAmerica contribution deduction (up to $4,000 per account per year, unlimited at age 70+) | `VA.2025.savers_529_two_accounts`, `VA.2025.savers_529_owner_70` |
+| `VA.other_credits.low_income` | Credit for Low-Income Individuals ($300 per exemption, income at or below federal poverty guidelines) | `VA.2024.military_benefits_30000_and_low_income_credit`, `VA.2025.hoh_two_children_refundable_eic`, `VA.2025.low_income_credit_interest_income`, `VA.2026.low_income_credit_interest_income`, `VA.2025.low_income_credit_over_poverty_line`, `VA.2025.age_deduction_kept_when_credit_no_better`, `VA.2026.low_income_credit_poverty_line_one_person`, `VA.2026.low_income_credit_over_poverty_line`, `VA.2026.low_income_credit_nine_people` |
 | `VA.other_lines` | Consumer use tax, voluntary contributions, refund credited to next year | `VA.2025.payments_use_tax_contributions` |
 | `WA.starting_point` | Starting point: federal net long-term capital gain | `WA.2024.single_370k_ltcg_short_loss_not_netted`, `WA.2025.mfj_1_5m_tiered`, `WA.2026.single_400k`, `WA.2025.real_estate_exempt_8949`, `WA.2025.capital_gain_distributions`, `WA.2025.wages_only_no_tax` |
 | `WA.itemized_deductions` | Capital gains tax charitable donation deduction | `WA.2025.charitable_capped`, `WA.2024.charitable_under_cap` |
