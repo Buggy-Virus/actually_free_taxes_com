@@ -54,7 +54,7 @@ Do these two steps when the last rule of a state, a local regime or the federal 
 **Git**
 
 - `npm test` must exit 0 before each commit. Check the exit code itself; do not pipe the command into something that hides it.
-- After a change to a screen (`src/app.ts`, a `*-ui.ts` file, a panel catalog, `css/styles.css`), run the matching part of the browser check (docs/browser_check.md). It runs headless and needs no approval. It was built on the branch `claude/browser-check-d1-a72447`, which is not merged yet; the screen faults it found are fixed there.
+- After a change to a screen (`src/app.ts`, a `*-ui.ts` file, a panel catalog, `css/styles.css`), run the matching part of the browser check (docs/browser_check.md). It runs headless and needs no approval. It was merged with the screen faults it found fixed (23d9e4a).
 - Commit in small steps (one state, one form). Do not push unless the owner asks.
 - When a step needs the owner's own work (a document a site will not let you download, a registration, a signature, a decision, an approval at the desktop), do not work around it. Add a row to [owner_actions.md](./owner_actions.md) saying what to do, why a session cannot, and what it unblocks, then carry on with the rest.
 
