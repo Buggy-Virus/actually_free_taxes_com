@@ -553,11 +553,12 @@ body {
   background: #e2e8f0;
   padding: 1rem;
   display: flex;
-  justify-content: center;
 }
 
+/* Centered by its margins: centered by the parent, its left part could not be scrolled to on a small screen. */
 .w2-literal-container {
   position: relative;
+  margin: 0 auto;
   width: 100%;
   max-width: 960px;
   min-width: 800px;
@@ -973,6 +974,14 @@ select.w2-input {
     flex-direction: column;
     padding: 0 1rem;
     gap: 1.5rem;
+  }
+  /* No wider than the screen: the W-2 picture inside scrolls by itself. */
+  .main-content {
+    width: 100%;
+    min-width: 0;
+  }
+  .menu-bar {
+    flex-wrap: wrap;
   }
   .toc-sidebar {
     width: 100%;
@@ -1741,6 +1750,10 @@ body.filter-hide-niche .priority-skip {
   border-radius: 6px;
   padding: 1rem 1.25rem;
   position: relative;
+}
+
+.unified-ledger-scroll {
+  overflow-x: auto;
 }
 
 .unified-ledger-table {
