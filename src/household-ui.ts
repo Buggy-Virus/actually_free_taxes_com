@@ -53,7 +53,7 @@ function rowHtml(p: DependentPerson): string {
   return `
     <div class="dependent-row" data-dep-id="${p.id}">
       <div class="dependent-row-head">
-        <input type="text" class="w2-input" data-dep-field="name" value="${esc(p.name)}" placeholder="Name" style="text-align: left; max-width: 240px;">
+        <input type="text" class="w2-input" data-dep-field="name" value="${esc(p.name)}" placeholder="Name" aria-label="Name of this person" style="text-align: left; max-width: 240px;">
         <button type="button" class="btn btn-sm" data-dep-remove="${p.id}" title="Remove this person">✕</button>
       </div>
       <div class="dependent-row-fields">

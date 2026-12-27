@@ -41,25 +41,51 @@ export function markRecognizedBox14Contribution(w2, item) {
     return true;
 }
 /** The box 14 amounts editor and a line on what each box 12 code entered does, shown under a W-2. */
+/**
+ * Boxes 3 to 6 and 16 follow box 1 while it is typed, as on most W-2s, until one of them holds an amount of its own.
+ * `wagesBefore` is box 1 before the last key.
+ */
+export function fillBoxesThatFollowBox1(w2, wagesBefore, socialSecurityWageBase) {
+    const cents = (n) => Math.round(n * 100) / 100;
+    const boxesFor = (wages) => {
+        const socialSecurityWages = Math.min(wages, socialSecurityWageBase);
+        return { box3: socialSecurityWages, box4: cents(socialSecurityWages * 0.062), box5: wages, box6: cents(wages * 0.0145) };
+    };
+    const before = boxesFor(wagesBefore), now = boxesFor(w2.box1);
+    if (w2.box3 === before.box3 && w2.box4 === before.box4) {
+        w2.box3 = now.box3;
+        w2.box4 = now.box4;
+    }
+    if (w2.box5 === before.box5 && w2.box6 === before.box6) {
+        w2.box5 = now.box5;
+        w2.box6 = now.box6;
+    }
+    if (w2.states && w2.states.length === 1 && w2.states[0].stateWages === wagesBefore)
+        w2.states[0].stateWages = w2.box1;
+}
+/** What the box 12 codes of a W-2 stand for, as HTML. */
+export function box12CodeMeanings(w2) {
+    const codes = w2Box12Entries(w2).map(e => `${esc(e.code)}: ${esc(W2_BOX12_CODES[e.code] || 'code not recognized; check the W-2 instructions')}`);
+    return codes.length ? `Box 12: ${codes.join('; ')}.` : '';
+}
 export function renderW2Box14Items(w2) {
     const items = w2.box14Items || [];
     const rows = items.map((it, i) => `
     <div class="w2-extra-row" data-box14-row="${w2.id}-${i}">
-      <input type="text" class="w2-input" style="padding-left:0.5rem;max-width:180px" placeholder="Label as printed" value="${esc(it.label)}" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="label">
-      <div class="w2-input-wrapper" style="max-width:140px"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" value="${Number(it.amount) || 0}" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="amount"></div>
-      <select class="w2-input" style="max-width:320px" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="kind">
+      <input type="text" class="w2-input" style="padding-left:0.5rem;max-width:180px" placeholder="Label as printed" aria-label="Box 14 label" value="${esc(it.label)}" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="label">
+      <div class="w2-input-wrapper" style="max-width:140px"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" value="${Number(it.amount) || 0}" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="amount" aria-label="Box 14 amount"></div>
+      <select class="w2-input" style="max-width:320px" data-box14-w2="${w2.id}" data-box14-index="${i}" data-box14-field="kind" aria-label="What the box 14 amount is">
         ${BOX14_KINDS.map(([k, label]) => `<option value="${k}" ${(it.kind || 'other') === k ? 'selected' : ''}>${esc(label)}</option>`).join('')}
       </select>
       ${it.kind === 'state_benefit_fund' ? renderBox14ContributionChoice(w2, it, i) : ''}
       <button type="button" class="btn btn-sm" data-box14-remove="${w2.id}" data-box14-index="${i}" title="Remove">✕</button>
     </div>`).join('');
-    const codes = w2Box12Entries(w2).map(e => `${esc(e.code)}: ${esc(W2_BOX12_CODES[e.code] || 'code not recognized; check the W-2 instructions')}`);
     return `
     <div class="w2-extra-section" id="w2-${w2.id}-extras">
       <div class="w2-extra-title">Box 14 amounts that matter for the return</div>
       ${rows || '<div class="w2-extra-hint">None entered. Add railroad (RRTA) amounts, or state contributions shown in box 14 (disability, family leave, unemployment: CA SDI, NJ UI/WF/SWF, DI and FLI, NY PFL, RI TDI, ...).</div>'}
       <button type="button" class="btn btn-outline btn-sm" data-box14-add="${w2.id}">+ Add box 14 amount</button>
-      ${codes.length ? `<div class="w2-extra-hint">Box 12: ${codes.join('; ')}.</div>` : ''}
+      <div class="w2-extra-hint" id="w2-${w2.id}-box12-meanings">${box12CodeMeanings(w2)}</div>
     </div>`;
 }
 export function bindW2Box14Items(w2, onChange, rerender) {
@@ -236,23 +262,48 @@ export function renderSourceBoxFields(src, businesses = []) {
             f = { ...f, options: [['', 'Not linked (Business Expenses total applies)'], ...businesses.map(b => [String(b.id), b.name || `Business ${b.id}`])] };
         }
         const v = src[String(f.field)];
-        const attrs = `data-src-id="${src.id}" data-src-field="${String(f.field)}"`;
+        const inputId = `input-source-${src.id}-${String(f.field)}`;
+        const attrs = `id="${inputId}" data-src-id="${src.id}" data-src-field="${String(f.field)}"`;
         const title = f.title ? ` title="${esc(f.title)}"` : '';
         if (f.kind === 'check') {
             return `<div${title}><label class="panel-input-label" style="display:flex;align-items:center;gap:0.4rem;"><input type="checkbox" ${attrs} ${v ? 'checked' : ''}><span>${esc(f.label)}</span></label></div>`;
         }
         if (f.kind === 'select') {
             const opts = (f.options || []).map(([val, label]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(label)}</option>`).join('');
-            return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><select class="w2-input" ${attrs}>${opts}</select></div>`;
+            return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><select class="w2-input" ${attrs}>${opts}</select></div>`;
         }
         if (f.kind === 'text' || f.kind === 'date') {
-            return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><input type="${f.kind}" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${esc(v)}"></div>`;
+            return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><input type="${f.kind}" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${esc(v)}"></div>`;
         }
         if (f.kind === 'number') {
-            return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${Number(v) || 0}"></div>`;
+            return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${amountShown(v)}" placeholder="0"></div>`;
         }
-        return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${Number(v) || 0}" placeholder="0"></div></div>`;
+        return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${amountShown(v)}" placeholder="0"></div></div>`;
     }).join('');
+}
+/**
+ * A choice without an empty first option shows its first option as chosen, so save it: until the user picked something
+ * else the row held nothing, and the engine ignored the amount beside it. Returns true when a choice was filled in.
+ */
+export function saveChoicesShownFirst(row, fields) {
+    let isChanged = false;
+    fields.forEach(f => {
+        const first = f.kind === 'select' && f.options && f.options.length ? f.options[0][0] : '';
+        if (!first || f.key.includes('.') || (row[f.key] !== undefined && row[f.key] !== null && row[f.key] !== ''))
+            return;
+        row[f.key] = first;
+        isChanged = true;
+    });
+    return isChanged;
+}
+/** An amount not entered yet shows as an empty box, because several inputs use another figure when they are left empty. */
+const amountShown = (v) => (v === undefined || v === null || v === '' ? '' : String(Number(v) || 0));
+/** Saves a typed amount. A box the filer cleared counts as not entered, which for some inputs differs from zero. */
+export function saveAmount(target, key, typed) {
+    if (typed === '')
+        delete target[key];
+    else
+        target[key] = Number(typed) || 0;
 }
 /** HTML for a list of document rows. `list` names the list in data attributes; each row is a plain object. */
 export function renderDocList(list, title, rows, fields, addLabel, rowNote, noRemove = false) {
@@ -271,7 +322,7 @@ export function renderDocList(list, title, rows, fields, addLabel, rowNote, noRe
                 return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem" ${a} value="${esc(v)}"></label>`;
             const step = f.kind === 'number' ? '1' : 'any';
             const min = f.kind === 'signed' ? '' : ' min="0"';
-            return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${Number(v) || 0}"></label>`;
+            return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${amountShown(v)}" placeholder="0"></label>`;
         }).join('');
         return `<div class="doc-list-row" data-doclist-row="${list}-${i}">
       ${noRemove ? '' : `<div class="doc-list-head"><strong>${esc(String(row.description || row.name || row.lender || `${title} ${i + 1}`))}</strong>
@@ -309,7 +360,7 @@ export function bindDocList(list, getRows, makeRow, onChange, rerender, onRemove
             if (kind === 'check')
                 target[k] = el.checked;
             else if (kind === 'money' || kind === 'signed' || kind === 'number')
-                target[k] = Number(el.value) || 0;
+                saveAmount(target, k, el.value);
             else
                 target[k] = el.value;
             onChange();

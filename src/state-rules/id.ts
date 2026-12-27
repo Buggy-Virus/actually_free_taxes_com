@@ -343,13 +343,14 @@ function computeId(ctx: StateContext, rules: IdYearRules): StateComputation {
   // Line 43: food tax (grocery) credit for you, your spouse and your dependents, not if you can be claimed as a
   // dependent; months with food stamps or incarceration are left out.
   const food = rules.foodCredit;
-  const monthsOf = (who: string) => { const r = panelRows(ctx, 'id-food-months').find(x => String(x.who) === who); return r ? Math.max(0, Math.min(12, Math.round(pos(r.months)))) : 12; };
+  const hasMonths = (r: Record<string, unknown>) => r.months !== undefined && r.months !== ''; // not answered yet: no change
+  const monthsOf = (who: string) => { const r = panelRows(ctx, 'id-food-months').find(x => String(x.who) === who && hasMonths(x)); return r ? Math.max(0, Math.min(12, Math.round(pos(r.months)))) : 12; };
   const foodFor = (months: number, older: boolean) => (months >= 12 ? (older ? food.perPerson65 : food.perPerson) : (older ? food.perMonth65 : food.perMonth) * months);
   let foodCredit = 0;
   if (!claimable('taxpayer')) {
     foodCredit += foodFor(monthsOf('taxpayer'), is65('taxpayer'));
     if (joint && !claimable('spouse')) foodCredit += foodFor(monthsOf('spouse'), is65('spouse'));
-    const depRows = panelRows(ctx, 'id-food-months').filter(x => String(x.who) === 'dependent').slice(0, dependents);
+    const depRows = panelRows(ctx, 'id-food-months').filter(x => String(x.who) === 'dependent' && hasMonths(x)).slice(0, dependents);
     foodCredit += (dependents - depRows.length) * food.perPerson + depRows.reduce((s, r) => s + food.perMonth * Math.max(0, Math.min(12, Math.round(pos(r.months)))), 0);
   }
   lines['43'] = facts.donateFoodCredit ? 0 : dollars(foodCredit);
@@ -625,13 +626,14 @@ function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputat
   const is65 = (who: PersonRole) => { const dob = (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer)?.dateOfBirth; return !!dob && dob <= `${year - 64}-01-01`; };
   const claimable = (who: PersonRole) => !!(who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer)?.canBeClaimedAsDependent;
   const foodRows = panelRows(ctx, 'id-food-months');
-  const monthsOf = (who: string) => { const r = foodRows.find(x => String(x.who) === who); return r ? Math.min(months, Math.max(0, Math.round(pos(r.months)))) : months; };
+  const hasMonths = (r: Record<string, unknown>) => r.months !== undefined && r.months !== ''; // not answered yet: no change
+  const monthsOf = (who: string) => { const r = foodRows.find(x => String(x.who) === who && hasMonths(x)); return r ? Math.min(months, Math.max(0, Math.round(pos(r.months)))) : months; };
   const foodFor = (m: number, older: boolean) => (m >= 12 ? (older ? food.perPerson65 : food.perPerson) : (older ? food.perMonth65 : food.perMonth) * m);
   let foodRaw = 0;
   if (!claimable('taxpayer')) {
     foodRaw += foodFor(monthsOf('taxpayer'), is65('taxpayer'));
     if (joint && !claimable('spouse')) foodRaw += foodFor(monthsOf('spouse'), is65('spouse'));
-    const depRows = foodRows.filter(x => String(x.who) === 'dependent').slice(0, L['6c']);
+    const depRows = foodRows.filter(x => String(x.who) === 'dependent' && hasMonths(x)).slice(0, L['6c']);
     foodRaw += (L['6c'] - depRows.length) * foodFor(months, false) + depRows.reduce((s, r) => s + foodFor(Math.min(months, Math.max(0, Math.round(pos(r.months)))), false), 0);
   }
   W['FTC-6'] = dollars(foodRaw);

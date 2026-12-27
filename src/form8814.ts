@@ -92,7 +92,7 @@ export function computeForm8814(year: TaxYear, rows: Form8814Child[]): Form8814R
     const age = ageAtYearEnd(row.dateOfBirth, year);
     const reasons: string[] = [];
     if (age !== undefined && (age >= 24 || (age >= 19 && !row.fullTimeStudent))) reasons.push(`the child was ${age} at the end of the year${age < 24 ? ' and not a full-time student' : ''}`);
-    if (L[4] >= A.grossIncomeLimit) reasons.push(`line 4 is ${A.grossIncomeLimit.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })} or more`);
+    if (L[4] >= A.grossIncomeLimit) reasons.push(`line 4 is ${A.grossIncomeLimit.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 })} or more`);
     if (row.hadOtherIncomeWithholdingOrEstimatedPayments) reasons.push('the child had other income, withholding or estimated tax payments');
     if (reasons.length) {
       child.eligible = false;

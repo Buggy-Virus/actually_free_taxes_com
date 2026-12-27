@@ -18,7 +18,8 @@ import { enteredLumpSums } from './form4972.js';
 import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
+import { escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -308,6 +309,36 @@ function scheduleJBaseYearRow(state, baseYear) {
     if (!row)
         rows.push(row = { year: baseYear });
     return row;
+}
+/** What each field drawn over the picture of a W-2 is. The words are in the picture, which a screen reader cannot read. */
+const W2_FIELD_NAMES = {
+    employeeSsn: 'Box a: employee\'s social security number', ein: 'Box b: employer identification number', employer: 'Box c: employer\'s name and address',
+    controlNumber: 'Box d: control number', employeeName: 'Box e: employee\'s name', employeeAddress: 'Box f: employee\'s address',
+    box1: 'Box 1: wages, tips, other compensation', box2: 'Box 2: federal income tax withheld', box3: 'Box 3: social security wages', box4: 'Box 4: social security tax withheld',
+    box5: 'Box 5: Medicare wages and tips', box6: 'Box 6: Medicare tax withheld', box7: 'Box 7: social security tips', box8: 'Box 8: allocated tips',
+    box10: 'Box 10: dependent care benefits', box11: 'Box 11: nonqualified plans',
+    box12aCode: 'Box 12a: code', box12aAmount: 'Box 12a: amount', box12bCode: 'Box 12b: code', box12bAmount: 'Box 12b: amount',
+    box12cCode: 'Box 12c: code', box12cAmount: 'Box 12c: amount', box12dCode: 'Box 12d: code', box12dAmount: 'Box 12d: amount',
+    box13Statutory: 'Box 13: statutory employee', box13Retirement: 'Box 13: retirement plan', box13ThirdPartySick: 'Box 13: third-party sick pay',
+    box14: 'Box 14: other', box14bLeft: 'Box 14b: left part', box14bRight: 'Box 14b: right part',
+    state: 'Box 15: state', stateId: 'Box 15: employer\'s state ID number', stateWages: 'Box 16: state wages', stateTaxWithheld: 'Box 17: state income tax',
+    localWages: 'Box 18: local wages', localTaxWithheld: 'Box 19: local income tax', localityName: 'Box 20: locality name',
+};
+/** The federal and the state copies of a W-2 show the same employer and employee: what is typed on one shows on the others. */
+function showOnOtherCopies(card, typed) {
+    const field = typed.dataset ? typed.dataset.w2Field : undefined;
+    if (!field || typed.type === 'checkbox')
+        return;
+    card.querySelectorAll(`[data-w2-field="${field}"]`).forEach(el => { if (el !== typed)
+        el.value = typed.value; });
+}
+function nameW2Fields(group) {
+    group.querySelectorAll('.w2-literal-container input, .w2-literal-container select, .w2-literal-container textarea').forEach(el => {
+        const name = W2_FIELD_NAMES[el.dataset.w2Field || el.dataset.stateField || (/-(box\d+)$/.exec(el.id) || [])[1] || ''];
+        if (name)
+            el.setAttribute('aria-label', name);
+    });
+    group.querySelectorAll('[data-w2-owner]').forEach(el => el.setAttribute('aria-label', 'Whose W-2'));
 }
 /** The fields of a panel in order, to tell whether a newly drawn panel offers the same fields. */
 function fieldsOfPanel(panel) {
@@ -1473,6 +1504,8 @@ class TaxApp {
             yearSelect.addEventListener('change', (e) => {
                 this.state.year = parseInt(e.target.value, 10);
                 this.renderYearBadges();
+                // The Schedule 1-A and box 14 inputs under each W-2 differ by year.
+                this.renderW2Forms();
                 this.recalculateAndRender();
             });
         }
@@ -3318,6 +3351,7 @@ class TaxApp {
           </span>
         </div>
       `;
+            nameW2Fields(group);
             container.appendChild(group);
         });
         this.bindW2Events();
@@ -3360,6 +3394,14 @@ class TaxApp {
             bindTextProp('employeeName');
             bindTextProp('employeeAddress');
             // Box 12 codes and amounts, boxes 7 and 10 and the box 13 checkboxes change the return (WP-F4), so they recalculate.
+            const card = document.getElementById(`w2-card-${w2.id}`);
+            if (card)
+                card.addEventListener('input', e => {
+                    showOnOtherCopies(card, e.target);
+                    const meanings = document.getElementById(`w2-${w2.id}-box12-meanings`);
+                    if (meanings)
+                        meanings.innerHTML = box12CodeMeanings(w2);
+                });
             const bindCodeProp = (field) => {
                 document.querySelectorAll(`[data-w2-field="${String(field)}"][data-w2-id="${w2.id}"]`).forEach(el => {
                     el.addEventListener('input', () => {
@@ -3409,37 +3451,27 @@ class TaxApp {
             bindNumProp('box12cAmount');
             bindNumProp('box12dAmount');
             // Federal Box 1 - 6
-            const bindW2Field = (boxNum, propName, autoFillFICA = false) => {
+            const bindW2Field = (boxNum, propName, fillsOtherBoxes = false) => {
                 const inputId = `w2-${w2.id}-box${boxNum}`;
                 const inputEl = document.getElementById(inputId);
                 if (!inputEl)
                     return;
                 inputEl.addEventListener('input', (e) => {
                     const val = Number(e.target.value) || 0;
+                    const wagesBefore = w2.box1;
                     w2[propName] = val;
-                    if (autoFillFICA && (w2.box3 === 0 || w2.box3 === w2.box1)) {
-                        w2.box3 = val;
-                        w2.box4 = Math.round(val * 0.062 * 100) / 100;
-                        w2.box5 = val;
-                        w2.box6 = Math.round(val * 0.0145 * 100) / 100;
-                        const b3 = document.getElementById(`w2-${w2.id}-box3`);
-                        const b4 = document.getElementById(`w2-${w2.id}-box4`);
-                        const b5 = document.getElementById(`w2-${w2.id}-box5`);
-                        const b6 = document.getElementById(`w2-${w2.id}-box6`);
-                        if (b3)
-                            b3.value = String(w2.box3);
-                        if (b4)
-                            b4.value = String(w2.box4);
-                        if (b5)
-                            b5.value = String(w2.box5);
-                        if (b6)
-                            b6.value = String(w2.box6);
-                        if (w2.states && w2.states.length === 1 && (w2.states[0].stateWages === 0 || w2.states[0].stateWages === val)) {
-                            w2.states[0].stateWages = val;
-                            const sw = document.getElementById(`w2-${w2.id}-state-${w2.states[0].id}-box16`);
-                            if (sw)
-                                sw.value = String(val);
-                        }
+                    if (fillsOtherBoxes) {
+                        fillBoxesThatFollowBox1(w2, wagesBefore, SCHEDULE_H_AMOUNTS[this.state.year].socialSecurityWageBase);
+                        const show = (id, amount) => {
+                            const box = document.getElementById(id);
+                            if (box && Number(box.value) !== amount)
+                                box.value = String(amount);
+                        };
+                        show(`w2-${w2.id}-box3`, w2.box3);
+                        show(`w2-${w2.id}-box4`, w2.box4);
+                        show(`w2-${w2.id}-box5`, w2.box5);
+                        show(`w2-${w2.id}-box6`, w2.box6);
+                        w2.states.forEach(st => show(`w2-${w2.id}-state-${st.id}-box16`, st.stateWages));
                     }
                     this.recalculateAndRender();
                 });
@@ -5676,7 +5708,7 @@ class TaxApp {
                     src[field] = el.checked;
                 }
                 else if (el.type === 'number') {
-                    src[field] = Number(el.value) || 0;
+                    saveAmount(src, field, el.value);
                 }
                 else {
                     src[field] = el.value;
