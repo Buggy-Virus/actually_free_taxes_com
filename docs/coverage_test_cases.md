@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
-| States + DC | 2849 | 22 | 181 | 402 | 2244 | 278 | 15 |
+| States + DC | 2858 | 22 | 181 | 402 | 2253 | 280 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 3904 | 22 | 424 | 449 | 3009 | 525 | 20 |
+| All | 3913 | 22 | 424 | 449 | 3018 | 527 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1050 | 6 | 131 | 196 | 717 |
 | 2025 | 2127 | 8 | 238 | 208 | 1673 |
-| 2026 | 727 | 8 | 55 | 45 | 619 |
+| 2026 | 736 | 8 | 55 | 45 | 628 |
 
 ## By jurisdiction
 
@@ -39,7 +39,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
-| Hawaii (HI) | 71 | 0 | 5 | 8 | 58 | 3 | 0 |
+| Hawaii (HI) | 80 | 0 | 5 | 8 | 67 | 5 | 0 |
 | Idaho (ID) | 40 | 0 | 0 | 0 | 40 | 6 | 0 |
 | Illinois (IL) | 90 | 19 | 0 | 0 | 71 | 5 | 0 |
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
@@ -356,7 +356,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `GA.rates_brackets` | Flat income tax rate | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.mfs_50k`, `GA.2024.zero_income`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.mfs_50k`, `GA.2025.zero_income`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.mfs_50k`, `GA.2026.zero_income` |
 | `GA.capital_gains` | Capital gains taxed as ordinary income | `GA.2024.single_long_term_gain`, `GA.2025.single_long_term_gain`, `GA.2026.single_long_term_gain` |
 | `GA.other_lines` | Voluntary contributions, refund applied to next year, use tax | `GA.2025.payments_and_contributions` |
-| `HI.capital_gains` | Alternative tax on net capital gain (maximum 7.25%) | `HI.2024.capital_gains_worksheet_725`, `HI.2025.capital_gains_worksheet_725`, `HI.2026.capital_gains_worksheet_725` |
+| `HI.capital_gains` | Alternative tax on net capital gain (maximum 7.25%) | `HI.2024.capital_gains_worksheet_725`, `HI.2025.capital_gains_worksheet_725`, `HI.2026.capital_gains_worksheet_725`, `HI.2026.capital_gains_worksheet_not_used_at_48000` |
 | `ID.starting_point` | Starting point is federal AGI; Idaho conforms to the IRC including OBBBA for 2025 | `ID.2024.single_50k`, `ID.2025.single_60k`, `ID.2025.resident_federal_net_operating_loss_larger_than_income` |
 | `ID.retirement_income.social_security` | Social Security and railroad retirement subtracted | `ID.2025.senior_ss_schedule_1a`, `ID.2025.retirement_benefits_csrs` |
 | `ID.surtaxes_amt_recapture.building_fund` | Permanent building fund tax ($10) | `ID.2024.single_50k`, `ID.2024.grocery_credit_65`, `ID.2025.single_60k`, `ID.2025.zero_income_food_credit`, `ID.2025.use_tax_and_blind_no_pbf` |

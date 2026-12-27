@@ -1444,8 +1444,8 @@
       "id": "HI.2026.single_50k_wages",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Line 7 = 50,000; no modifications; line 23 = 8,000; line 25 = 1 x 1,144; line 26 = 40,856; line 27: no 2026 table is published; row 40,850-40,900 built as in 2024 and 2025 (Act 46 schedule at the midpoint 40,875) = 2026.00, rounded 2026. Food/excise credit: single, federal AGI 40,000 or more: 0. Withholding 2,500.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Line 7 = 50,000; no modifications; line 23 = 8,000; line 25 = 1 x 1,144; line 28 = 40,856; line 29: 2026 Tax Table row 40,850-40,900 (schedule at the midpoint 40,875) = 2026.00, rounded 2026. Food/excise credit: single, federal AGI 40,000 or more: 0. Withholding 2,500.",
       "covers": [
         "HI.rates_brackets",
         "HI.standard_deduction",
@@ -1475,9 +1475,9 @@
         "stateReturnsCalc.HI.lines.20": 50000,
         "stateReturnsCalc.HI.lines.23": 8000,
         "stateReturnsCalc.HI.lines.25": 1144,
-        "stateReturnsCalc.HI.lines.26": 40856,
-        "stateReturnsCalc.HI.lines.27": 2026,
-        "stateReturnsCalc.HI.lines.28": 0,
+        "stateReturnsCalc.HI.lines.28": 40856,
+        "stateReturnsCalc.HI.lines.29": 2026,
+        "stateReturnsCalc.HI.lines.30": 0,
         "stateReturnsCalc.HI.refund": 474
       }
     },
@@ -1486,8 +1486,8 @@
       "id": "HI.2026.booklet_tax_table_example_brown",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "2026: the 2025 example income (taxable 23,275) with the Act 46 schedule: no 2026 table is published; row 23,250-23,300 built as in 2024 and 2025 (Act 46 schedule at the midpoint 23,275) = 399.40, rounded 399. Built as joint wages 41,563 less the 16,000 standard deduction and 2 exemptions. Food/excise credit: federal AGI 41,563, joint: 90 x 2 = 180.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "2026: the 2025 example income (taxable 23,275) with the Act 46 schedule: 2026 Tax Table row 23,250-23,300 (schedule at the midpoint 23,275) = 399.40, rounded 399. Built as joint wages 41,563 less the 16,000 standard deduction and 2 exemptions. Food/excise credit: federal AGI 41,563, joint: 90 x 2 = 180.",
       "covers": [
         "HI.rates_brackets",
         "HI.other_credits.food_excise"
@@ -1509,9 +1509,9 @@
         "residentState": "HI"
       },
       "expect": {
-        "stateReturnsCalc.HI.lines.26": 23275,
-        "stateReturnsCalc.HI.lines.27": 399,
-        "stateReturnsCalc.HI.lines.28": 180
+        "stateReturnsCalc.HI.lines.28": 23275,
+        "stateReturnsCalc.HI.lines.29": 399,
+        "stateReturnsCalc.HI.lines.30": 180
       }
     },
     {
@@ -1519,8 +1519,8 @@
       "id": "HI.2026.mfj_90k_two_children",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Joint, wages 90,000, two children: line 6e = 4; line 25 = 4 x 1,144 = 4,576; line 23 = 16,000; line 26 = 69,424; line 27: no 2026 table is published; row 69,400-69,450 built as in 2024 and 2025 (Act 46 schedule at the midpoint 69,425) = 3174.90, rounded 3175. No food/excise credit (AGI 60,000 or more).",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Joint, wages 90,000, two children: line 6e = 4; line 25 = 4 x 1,144 = 4,576; line 23 = 16,000; line 28 = 69,424; line 29: 2026 Tax Table row 69,400-69,450 (schedule at the midpoint 69,425) = 3174.90, rounded 3175. No food/excise credit (AGI 60,000 or more).",
       "covers": [
         "HI.rates_brackets",
         "HI.standard_deduction",
@@ -1567,9 +1567,9 @@
         "stateReturnsCalc.HI.stateFilingStatus": "2",
         "stateReturnsCalc.HI.lines.6e": 4,
         "stateReturnsCalc.HI.lines.25": 4576,
-        "stateReturnsCalc.HI.lines.26": 69424,
-        "stateReturnsCalc.HI.lines.27": 3175,
-        "stateReturnsCalc.HI.lines.28": 0
+        "stateReturnsCalc.HI.lines.28": 69424,
+        "stateReturnsCalc.HI.lines.29": 3175,
+        "stateReturnsCalc.HI.lines.30": 0
       }
     },
     {
@@ -1577,8 +1577,8 @@
       "id": "HI.2026.hoh_60k_one_child",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Head of household, wages 60,000, one child (age 10): line 23 = 12,000; line 25 = 2 x 1,144; line 26 = 45,712; line 27: no 2026 table is published; row 45,700-45,750 built as in 2024 and 2025 (Act 46 schedule at the midpoint 45,725) = 1950.30, rounded 1950.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Head of household, wages 60,000, one child (age 10): line 23 = 12,000; line 25 = 2 x 1,144; line 28 = 45,712; line 29: 2026 Tax Table row 45,700-45,750 (schedule at the midpoint 45,725) = 1950.30, rounded 1950.",
       "covers": [
         "HI.rates_brackets",
         "HI.standard_deduction",
@@ -1617,8 +1617,8 @@
       "expect": {
         "stateReturnsCalc.HI.stateFilingStatus": "4",
         "stateReturnsCalc.HI.lines.23": 12000,
-        "stateReturnsCalc.HI.lines.26": 45712,
-        "stateReturnsCalc.HI.lines.27": 1950
+        "stateReturnsCalc.HI.lines.28": 45712,
+        "stateReturnsCalc.HI.lines.29": 1950
       }
     },
     {
@@ -1626,8 +1626,8 @@
       "id": "HI.2026.mfs_60k",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Married filing separately, wages 60,000: line 23 = 8,000; line 25 = 1,144; line 26 = 50,856; line 27: no 2026 table is published; row 50,850-50,900 built as in 2024 and 2025 (Act 46 schedule at the midpoint 50,875) = 2757.50, rounded 2758 (single / MFS column).",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Married filing separately, wages 60,000: line 23 = 8,000; line 25 = 1,144; line 28 = 50,856; line 29: 2026 Tax Table row 50,850-50,900 (schedule at the midpoint 50,875) = 2757.50, rounded 2758 (single / MFS column).",
       "covers": [
         "HI.rates_brackets",
         "HI.standard_deduction",
@@ -1651,8 +1651,8 @@
       },
       "expect": {
         "stateReturnsCalc.HI.stateFilingStatus": "3",
-        "stateReturnsCalc.HI.lines.26": 50856,
-        "stateReturnsCalc.HI.lines.27": 2758
+        "stateReturnsCalc.HI.lines.28": 50856,
+        "stateReturnsCalc.HI.lines.29": 2758
       }
     },
     {
@@ -1661,7 +1661,7 @@
       "year": 2026,
       "kind": "hand_calculation",
       "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2023/SLH2023_Act163.pdf",
-      "sourceNote": "No income: line 26 = 0, line 27 = 0. Form N-311: one qualified exemption, federal AGI under 15,000 (single): 220 (refundable, line 28). Line 34 = -220; refund 220.",
+      "sourceNote": "No income: line 28 = 0, line 29 = 0. Form N-311: one qualified exemption, federal AGI under 15,000 (single): 220 (refundable, line 30). Line 36 = -220; refund 220.",
       "covers": [
         "HI.rates_brackets",
         "HI.standard_deduction",
@@ -1673,10 +1673,10 @@
         "residentState": "HI"
       },
       "expect": {
-        "stateReturnsCalc.HI.lines.26": 0,
-        "stateReturnsCalc.HI.lines.27": 0,
-        "stateReturnsCalc.HI.lines.28": 220,
-        "stateReturnsCalc.HI.lines.34": -220,
+        "stateReturnsCalc.HI.lines.28": 0,
+        "stateReturnsCalc.HI.lines.29": 0,
+        "stateReturnsCalc.HI.lines.30": 220,
+        "stateReturnsCalc.HI.lines.36": -220,
         "stateReturnsCalc.HI.refund": 220
       }
     },
@@ -1685,8 +1685,8 @@
       "id": "HI.2026.single_120k_rate_schedule",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, wages 120,000: line 26 = 110,856 (100,000 or more: rate schedule I); 2025 rate schedule (single / MFS) on 110,856 = 7316.06, rounded 7316.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 120,000: line 28 = 110,856 (100,000 or more: rate schedule I); 2026 Tax Rate Schedule (single / MFS) on 110,856 = 7316.06, rounded 7316.",
       "covers": [
         "HI.rates_brackets"
       ],
@@ -1707,8 +1707,8 @@
         "residentState": "HI"
       },
       "expect": {
-        "stateReturnsCalc.HI.lines.26": 110856,
-        "stateReturnsCalc.HI.lines.27": 7316
+        "stateReturnsCalc.HI.lines.28": 110856,
+        "stateReturnsCalc.HI.lines.29": 7316
       }
     },
     {
@@ -1716,8 +1716,8 @@
       "id": "HI.2026.single_70_pension_and_social_security",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, 70: employer-funded pension 30,000 (1099-R marked pension), Social Security 20,000: federal taxable benefits 9,600, federal AGI 39,600. Line 13 = 30,000; line 14 = 9,600; Hawaii AGI 0; line 26 = 0. Food/excise: one qualified exemption, single, AGI under 40,000: 110.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, 70: employer-funded pension 30,000 (1099-R marked pension), Social Security 20,000: federal taxable benefits 9,600, federal AGI 39,600. Line 13 = 30,000; line 14 = 9,600; Hawaii AGI 0; line 28 = 0. Food/excise: one qualified exemption, single, AGI under 40,000: 110.",
       "covers": [
         "HI.retirement_income",
         "HI.other_credits.food_excise"
@@ -1768,8 +1768,8 @@
         "stateReturnsCalc.HI.lines.13": 30000,
         "stateReturnsCalc.HI.lines.14": 9600,
         "stateReturnsCalc.HI.lines.20": 0,
-        "stateReturnsCalc.HI.lines.26": 0,
-        "stateReturnsCalc.HI.lines.28": 110,
+        "stateReturnsCalc.HI.lines.28": 0,
+        "stateReturnsCalc.HI.lines.30": 110,
         "stateReturnsCalc.HI.lines.6a": 2
       }
     },
@@ -1778,8 +1778,8 @@
       "id": "HI.2026.capital_gains_worksheet_725",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, wages 80,000, capital gain distributions 20,000 (Schedule D lines 15 and 16 = 20,000); line 26 = 90,856, over 24,000. Tax on Capital Gains Worksheet: line 10 = 20,000; line 11 = 70,856; line 13 = 70,856; line 14 = 20,000; line 15: no 2026 table is published; row 70,850-70,900 built as in 2024 and 2025 (Act 46 schedule at the midpoint 70,875) = 4277.50, rounded 4278; line 16 = 7.25% x 20,000 = 1,450; line 17 = 5,728; line 18: no 2026 table is published; row 90,850-90,900 built as in 2024 and 2025 (Act 46 schedule at the midpoint 90,875) = 5797.50, rounded 5798; line 19 = 5,728.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 80,000, capital gain distributions 20,000 (Schedule D lines 15 and 16 = 20,000); line 28 = 90,856, over 48,000. Tax on Capital Gains Worksheet: line 10 = 20,000; line 11 = 70,856; line 13 = 70,856; line 14 = 20,000; line 15: 2026 Tax Table row 70,850-70,900 (schedule at the midpoint 70,875) = 4277.50, rounded 4278; line 16 = 7.25% x 20,000 = 1,450; line 17 = 5,728; line 18: 2026 Tax Table row 90,850-90,900 (schedule at the midpoint 90,875) = 5797.50, rounded 5798; line 19 = 5,728.",
       "covers": [
         "HI.capital_gains",
         "HI.rates_brackets"
@@ -1813,12 +1813,12 @@
       },
       "expect": {
         "agiCalc.result": 100000,
-        "stateReturnsCalc.HI.lines.26": 90856,
+        "stateReturnsCalc.HI.lines.28": 90856,
         "stateReturnsCalc.HI.lines.W-CG-14": 20000,
         "stateReturnsCalc.HI.lines.W-CG-15": 4278,
         "stateReturnsCalc.HI.lines.W-CG-16": 1450,
         "stateReturnsCalc.HI.lines.W-CG-18": 5798,
-        "stateReturnsCalc.HI.lines.27": 5728
+        "stateReturnsCalc.HI.lines.29": 5728
       }
     },
     {
@@ -1826,8 +1826,8 @@
       "id": "HI.2026.itemized_limitation_no_state_tax",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Joint, wages 250,000 (Hawaii withholding 15,000), real estate tax 8,000, mortgage interest 30,000, gifts 10,000. Worksheet A-2: state income taxes not deductible (federal AGI not under 200,000), real estate 8,000; A-3 30,000; A-4 10,000; total 48,000 (no Hawaii SALT cap). Total Itemized Deductions Worksheet: line 5 = 80% x 48,000 = 38,400; line 9 = 3% x (250,000 - 166,800) = 2,496; line 11 = 45,504. Line 26 = 250,000 - 45,504 - 2,288 = 202,208; line 27: 2025 rate schedule (married filing jointly) on 202,208 = 13149.81, rounded 13150.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Joint, wages 250,000 (Hawaii withholding 15,000), real estate tax 8,000, mortgage interest 30,000, gifts 10,000. Worksheet A-2: state income taxes not deductible (federal AGI not under 200,000), real estate 8,000; A-3 30,000; A-4 (2026) 10,000 - 0.5% x 250,000 = 8,750; total 46,750 (no Hawaii SALT cap). Total Itemized Deductions Worksheet: line 5 = 80% x 46,750 = 37,400; line 9 = 3% x (250,000 - 166,800) = 2,496; line 11 = 44,254. Line 28 = 250,000 - 44,254 - 2,288 = 203,458; line 29: 2026 Tax Rate Schedule (married filing jointly) on 203,458 = 13244.81, rounded 13245.",
       "covers": [
         "HI.itemized_deductions",
         "HI.rates_brackets"
@@ -1860,9 +1860,9 @@
         "stateReturnsCalc.HI.lines.W-A-14": 30000,
         "stateReturnsCalc.HI.lines.W-A-18": 10000,
         "stateReturnsCalc.HI.lines.W-T-9": 2496,
-        "stateReturnsCalc.HI.lines.22": 45504,
-        "stateReturnsCalc.HI.lines.26": 202208,
-        "stateReturnsCalc.HI.lines.27": 13150
+        "stateReturnsCalc.HI.lines.22": 44254,
+        "stateReturnsCalc.HI.lines.28": 203458,
+        "stateReturnsCalc.HI.lines.29": 13245
       }
     },
     {
@@ -1870,8 +1870,8 @@
       "id": "HI.2026.mfj_dependent_care_schedule_x",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://files.hawaii.gov/tax/forms/2025/schx_i.pdf",
-      "sourceNote": "Joint, wages 30,000 each, one child age 5, care expenses 3,000. Schedule X Part II: line 22 = 3,000 (limit 10,000); line 25 = 3,000; Hawaii AGI 60,000: decimal .15; line 28 = 450 (refundable, line 30). Line 26 = 40,568; line 27: no 2026 table is published; row 40,550-40,600 built as in 2024 and 2025 (Act 46 schedule at the midpoint 40,575) = 1243.20, rounded 1243; line 34 = 793.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/schx_i.pdf",
+      "sourceNote": "Joint, wages 30,000 each, one child age 5, care expenses 3,000. Schedule X Part II: line 22 = 3,000 (limit 10,000); line 25 = 3,000; Hawaii AGI 60,000: decimal .15; line 30 = 450 (refundable, line 32). Line 28 = 40,568; line 29: 2026 Tax Table row 40,550-40,600 (schedule at the midpoint 40,575) = 1243.20, rounded 1243; line 36 = 793.",
       "covers": [
         "HI.child_dependent_credits"
       ],
@@ -1919,9 +1919,9 @@
       "expect": {
         "stateReturnsCalc.HI.lines.X-22": 3000,
         "stateReturnsCalc.HI.lines.X-27": 15,
-        "stateReturnsCalc.HI.lines.30": 450,
-        "stateReturnsCalc.HI.lines.27": 1243,
-        "stateReturnsCalc.HI.lines.34": 793
+        "stateReturnsCalc.HI.lines.32": 450,
+        "stateReturnsCalc.HI.lines.29": 1243,
+        "stateReturnsCalc.HI.lines.36": 793
       }
     },
     {
@@ -1929,8 +1929,8 @@
       "id": "HI.2026.single_renter_credits",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://files.hawaii.gov/tax/forms/2025/schx_i.pdf",
-      "sourceNote": "Single, 30, wages 20,000, rent 9,000. Schedule X Part I: Hawaii AGI under 30,000, rent over 1,000: 1 x 50 = 50 (line 29). Form N-311: single, 20,000 under 25,000: 170 (line 28). Line 26 = 10,856; line 27: no 2026 table is published; row 10,850-10,900 built as in 2024 and 2025 (Act 46 schedule at the midpoint 10,875) = 174.80, rounded 175; line 34 = -45.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/schx_i.pdf",
+      "sourceNote": "Single, 30, wages 20,000, rent 9,000. Schedule X Part I: Hawaii AGI under 30,000, rent over 1,000: 1 x 50 = 50 (line 31). Form N-311: single, 20,000 under 25,000: 170 (line 30). Line 28 = 10,856; line 29: 2026 Tax Table row 10,850-10,900 (schedule at the midpoint 10,875) = 174.80, rounded 175; line 36 = -45.",
       "covers": [
         "HI.property_rent_credits",
         "HI.other_credits.food_excise"
@@ -1970,10 +1970,10 @@
         "residentState": "HI"
       },
       "expect": {
-        "stateReturnsCalc.HI.lines.29": 50,
-        "stateReturnsCalc.HI.lines.28": 170,
-        "stateReturnsCalc.HI.lines.27": 175,
-        "stateReturnsCalc.HI.lines.34": -45,
+        "stateReturnsCalc.HI.lines.31": 50,
+        "stateReturnsCalc.HI.lines.30": 170,
+        "stateReturnsCalc.HI.lines.29": 175,
+        "stateReturnsCalc.HI.lines.36": -45,
         "stateReturnsCalc.HI.refund": 45
       }
     },
@@ -1982,8 +1982,8 @@
       "id": "HI.2026.military_reserve_exclusion",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, wages 60,000 including 10,000 of reserve duty pay: line 15 = smaller of 8,636 and 10,000 = 8,636 (2026 carries the 2025 amount). Line 26 = 42,220; line 27: no 2026 table is published; row 42,200-42,250 built as in 2024 and 2025 (Act 46 schedule at the midpoint 42,225) = 2123.20, rounded 2123.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 60,000 including 10,000 of reserve duty pay: line 15 = smaller of 9,030 (2026) and 10,000 = 9,030. Line 28 = 60,000 - 9,030 - 8,000 - 1,144 = 41,826; line 29: 2026 Tax Table row 41,800-41,850 = 2,094.",
       "covers": [
         "HI.additions_subtractions"
       ],
@@ -2020,9 +2020,9 @@
         "residentState": "HI"
       },
       "expect": {
-        "stateReturnsCalc.HI.lines.15": 8636,
-        "stateReturnsCalc.HI.lines.26": 42220,
-        "stateReturnsCalc.HI.lines.27": 2123
+        "stateReturnsCalc.HI.lines.15": 9030,
+        "stateReturnsCalc.HI.lines.28": 41826,
+        "stateReturnsCalc.HI.lines.29": 2094
       }
     },
     {
@@ -2030,8 +2030,8 @@
       "id": "HI.2026.disability_exemption",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, wages 40,000, certified blind on Form N-172: line 25 = 7,000 (in lieu of 1,144). Line 26 = 25,000; line 27: no 2026 table is published; row 25,000-25,050 built as in 2024 and 2025 (Act 46 schedule at the midpoint 25,025) = 928.70, rounded 929.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 40,000, certified blind on Form N-172: line 25 = 7,000 (in lieu of 1,144). Line 28 = 25,000; line 29: 2026 Tax Table row 25,000-25,050 (schedule at the midpoint 25,025) = 928.70, rounded 929.",
       "covers": [
         "HI.personal_exemptions"
       ],
@@ -2069,8 +2069,8 @@
       },
       "expect": {
         "stateReturnsCalc.HI.lines.25": 7000,
-        "stateReturnsCalc.HI.lines.26": 25000,
-        "stateReturnsCalc.HI.lines.27": 929
+        "stateReturnsCalc.HI.lines.28": 25000,
+        "stateReturnsCalc.HI.lines.29": 929
       }
     },
     {
@@ -2078,8 +2078,8 @@
       "id": "HI.2026.dependent_filer_standard_deduction",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, can be claimed as a dependent, wages 3,000: Standard Deduction for Dependents: larger of 3,000 and 500 = 3,000 (not over the full amount); no exemption; line 26 = 0; no food/excise credit for a dependent.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, can be claimed as a dependent, wages 3,000: Standard Deduction for Dependents: larger of 3,000 and 500 = 3,000 (not over the full amount); no exemption; line 28 = 0; no food/excise credit for a dependent.",
       "covers": [
         "HI.standard_deduction",
         "HI.personal_exemptions"
@@ -2106,8 +2106,8 @@
       "expect": {
         "stateReturnsCalc.HI.lines.23": 3000,
         "stateReturnsCalc.HI.lines.25": 0,
-        "stateReturnsCalc.HI.lines.26": 0,
-        "stateReturnsCalc.HI.lines.28": 0
+        "stateReturnsCalc.HI.lines.28": 0,
+        "stateReturnsCalc.HI.lines.30": 0
       }
     },
     {
@@ -2115,8 +2115,8 @@
       "id": "HI.2026.interest_us_obligations_and_other_state_bonds",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 500, box 8 800. Federal AGI 41,500; line 9 = 800; line 18 = 500; Hawaii AGI 41,800; line 26 = 32,656; line 27: no 2026 table is published; row 32,650-32,700 built as in 2024 and 2025 (Act 46 schedule at the midpoint 32,675) = 1448.90, rounded 1449.",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 500, box 8 800. Federal AGI 41,500; line 9 = 800; line 18 = 500; Hawaii AGI 41,800; line 28 = 32,656; line 29: 2026 Tax Table row 32,650-32,700 (schedule at the midpoint 32,675) = 1448.90, rounded 1449.",
       "covers": [
         "HI.additions_subtractions",
         "HI.starting_point"
@@ -2154,8 +2154,8 @@
         "stateReturnsCalc.HI.lines.9": 800,
         "stateReturnsCalc.HI.lines.18": 500,
         "stateReturnsCalc.HI.lines.20": 41800,
-        "stateReturnsCalc.HI.lines.26": 32656,
-        "stateReturnsCalc.HI.lines.27": 1449
+        "stateReturnsCalc.HI.lines.28": 32656,
+        "stateReturnsCalc.HI.lines.29": 1449
       }
     },
     {
@@ -3599,6 +3599,439 @@
         "stateReturnsCalc.HI.lines.7": -49000,
         "stateReturnsCalc.HI.lines.20": 21000,
         "stateReturnsCalc.HI.lines.26": 15456
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.qualified_tips_deduction_reduced_above_150000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 171,500 with 20,000 of qualified tips (box 12 code TP, listed occupation). Hawaii Qualified Tips Deduction worksheet: A = 20,000; B = 171,500; C = 150,000; D = 21,500; E = 21.5, decreased to 21; F = 2,100; G = 17,900 (line 26). Line 27 = 1,144 + 17,900 = 19,044; line 28 = 171,500 - 8,000 - 19,044 = 144,456.",
+      "covers": [
+        "HI.standard_deduction",
+        "HI.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 171500,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 171500
+              }
+            ],
+            "box7": 20000,
+            "box12aCode": "TP",
+            "box12aAmount": 20000,
+            "tippedOccupationCodes": "102"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.23": 8000,
+        "stateReturnsCalc.HI.lines.25": 1144,
+        "stateReturnsCalc.HI.lines.26": 17900,
+        "stateReturnsCalc.HI.lines.27": 19044,
+        "stateReturnsCalc.HI.lines.28": 144456
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.qualified_tips_no_deduction_when_itemizing",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 60,000 with 5,000 of qualified tips, mortgage interest 20,000. The itemized deductions (20,000) are larger than the standard deduction and the tips together (13,000); the tips deduction is only for people who do not itemize: line 26 = 0. Line 28 = 60,000 - 20,000 - 1,144 = 38,856.",
+      "covers": [
+        "HI.standard_deduction",
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ],
+            "box7": 5000,
+            "box12aCode": "TP",
+            "box12aAmount": 5000,
+            "tippedOccupationCodes": "102"
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.22": 20000,
+        "stateReturnsCalc.HI.lines.26": 0,
+        "stateReturnsCalc.HI.lines.28": 38856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.qualified_tips_and_standard_deduction_larger_than_itemized",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 60,000 with 5,000 of qualified tips, mortgage interest 12,000. Standard deduction 8,000 + tips 5,000 = 13,000 is larger than the itemized deductions of 12,000: line 26 = 5,000; line 28 = 60,000 - 8,000 - 1,144 - 5,000 = 45,856.",
+      "covers": [
+        "HI.standard_deduction",
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ],
+            "box7": 5000,
+            "box12aCode": "TP",
+            "box12aAmount": 5000,
+            "tippedOccupationCodes": "102"
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.23": 8000,
+        "stateReturnsCalc.HI.lines.26": 5000,
+        "stateReturnsCalc.HI.lines.28": 45856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.mfj_cash_gifts_beside_standard_deduction",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Joint, wages 60,000, cash gifts 5,000. Line 23 worksheet: standard deduction 16,000 plus the smaller of the cash gifts and 2,000 = 18,000. Line 28 = 60,000 - 18,000 - 2,288 = 39,712.",
+      "covers": [
+        "HI.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 5000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.23": 18000,
+        "stateReturnsCalc.HI.lines.25": 2288,
+        "stateReturnsCalc.HI.lines.28": 39712
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.gifts_smaller_than_floor_and_theft_without_disaster",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 50,000, mortgage interest 20,000, gifts 200, a car worth 20,000 stolen. Worksheet A-4: 200 is less than 0.5% of 50,000 = 250, line 21 = 0. Worksheet A-5: Act 35 disallows personal casualty and theft losses outside declared disasters: 0. Line 22 = 20,000; line 28 = 50,000 - 20,000 - 1,144 = 28,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 20000,
+          "charity": 200
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "none",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2026-02-10",
+              "totallyDestroyedOrStolen": true,
+              "costOrOtherBasis": 20000,
+              "fairMarketValueBefore": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.21e": 0,
+        "stateReturnsCalc.HI.lines.22": 20000,
+        "stateReturnsCalc.HI.lines.28": 28856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.federal_disaster_loss_educator_and_employee_expenses",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 60,000, mortgage interest 10,000, a home damaged by 20,000 in a federally declared disaster, 350 of educator expenses not on Schedule 1, 4,000 of employee expenses. Worksheet A-5: Form 4684 line 16 = 20,000 - 100 = 19,900, less 10% of 60,000 = 13,900 (line 25). Worksheet A-6 has no line for employee expenses in 2026; line 35 = 350. Line 22 = 10,000 + 13,900 + 350 = 24,250; line 28 = 60,000 - 24,250 - 1,144 = 34,606.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 10000
+        },
+        "otherIncome": {
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "eventNumber": 1,
+              "propertyUse": "personal",
+              "disaster": "federal",
+              "dateAcquired": "2015-01-04",
+              "dateOfCasualty": "2026-02-10",
+              "costOrOtherBasis": 50000,
+              "fairMarketValueBefore": 50000,
+              "fairMarketValueAfter": 30000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "itemized",
+            "itemKey": "hi-itemized",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "employeeExpenses": 4000,
+                "educatorExpenses": 350
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.21e": 13900,
+        "stateReturnsCalc.HI.lines.21f": 350,
+        "stateReturnsCalc.HI.lines.22": 24250,
+        "stateReturnsCalc.HI.lines.28": 34606
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.capital_gains_worksheet_not_used_at_48000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 37,144, capital gain distributions 20,000: line 28 = 57,144 - 8,000 - 1,144 = 48,000. The 2026 Tax on Capital Gains Worksheet is for taxable income over 48,000 (24,000 in 2025): not used, and line 29 is the Tax Table amount for 48,000-48,050, single.",
+      "covers": [
+        "HI.capital_gains",
+        "HI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 37144,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 37144
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.28": 48000,
+        "stateReturnsCalc.HI.lines.29": 2541
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.part_year_tips_and_cash_gifts",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n15ins.pdf",
+      "sourceNote": "Single; Texas January 1 - June 30, Hawaii July 1 - December 31, 2026. Texas wages 30,000, Hawaii wages 30,000 with 4,000 of qualified tips, cash gifts 3,000. Line 37 = 30,000 / 60,000 = .50. Line 40a = 8,000 + 1,000 of cash gifts = 9,000, line 40b = 4,500; line 42b = 1,144 x .50 = 572; line 43 = 4,000 (worksheet, Hawaii AGI under 150,000, not multiplied by the ratio); line 44 = 4,572; line 45 = 30,000 - 4,500 - 4,572 = 20,928.",
+      "covers": [
+        "HI.part_year",
+        "HI.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 30000
+              }
+            ],
+            "box7": 4000,
+            "box12aCode": "TP",
+            "box12aAmount": 4000,
+            "tippedOccupationCodes": "102"
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 3000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.40a": 9000,
+        "stateReturnsCalc.HI.lines.40b": 4500,
+        "stateReturnsCalc.HI.lines.42b": 572,
+        "stateReturnsCalc.HI.lines.43": 4000,
+        "stateReturnsCalc.HI.lines.44": 4572,
+        "stateReturnsCalc.HI.lines.45": 20928
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.nonresident_gifts_above_the_floor",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n15ins.pdf",
+      "sourceNote": "Single, Nevada resident, Hawaii wages 50,000, Nevada wages 50,000, gifts 20,000. Line 37 = .50. Worksheet NR-4: line 19 = 20,000; line 21 = 0.5% of column B 50,000 = 250; line 22 = 19,750; line 23 = 9,875, more than the prorated standard deduction with 1,000 of cash gifts (4,500). Line 42b = 572; line 45 = 50,000 - 9,875 - 572 = 39,553.",
+      "covers": [
+        "HI.nonresident_sourcing",
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 20000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 9875,
+        "stateReturnsCalc.HI.lines.39": 9875,
+        "stateReturnsCalc.HI.lines.43": 0,
+        "stateReturnsCalc.HI.lines.45": 39553
       }
     }
   ]

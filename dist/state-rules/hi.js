@@ -44,16 +44,59 @@ export const HI_RULES = {
         provisional: [],
     },
     2026: {
-        sources: ['https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf', 'https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2023/SLH2023_Act163.pdf', `${DOTAX}/2025/n11ins.pdf`],
+        sources: [`${DOTAX}/2026/n11ins.pdf`, `${DOTAX}/2026/n11_i.pdf`, `${DOTAX}/2026/n15ins.pdf`, `${DOTAX}/2026/schx_i.pdf`, `${DOTAX}/2026/n311_i.pdf`, `${DOTAX}/2026/n356_i.pdf`],
         limits: { single: S25, joint: scale(S25, 2), hoh: scale(S25, 1.5) },
         standardDeduction: { single: 8000, joint: 16000, hoh: 12000 },
-        reserveExclusion: 8636,
+        reserveExclusion: 9030,
         ...COMMON,
-        provisional: [
-            'The 2026 Hawaii Form N-11 is not published yet: the tax table is built as in 2024 and 2025 from the rate schedules Act 46 sets for 2026, and the $1,144 exemption, the military reserve exclusion and the worksheet thresholds are the 2025 ones.',
-        ],
+        capitalGains: { threshold: { single: 48000, hoh: 72000, joint: 96000 }, rate: 0.0725 },
+        act35: {
+            giftFloorShare: 0.005,
+            cashGiftsBesideStandard: { single: 1000, joint: 2000 },
+            qualifiedTips: { max: 25000, threshold: { single: 150000, joint: 300000 }, reductionPer1000: 100 },
+        },
+        provisional: [],
     },
 };
+/** Where the Itemized Deductions Worksheet keeps the totals Form N-15 divides: the 2026 worksheet has its own numbers. */
+const itemizedWorksheetLines = (rules) => (rules.act35
+    ? { gifts: 'A-18', casualty: 'A-25', expensesAbove2Percent: '', other: 'A-36', otherNotLimited: 'A-36', total: 'A-37' }
+    : { gifts: 'A-18', casualty: 'A-22', expensesAbove2Percent: 'A-26', other: 'A-30', otherNotLimited: 'A-30-notLimited', total: 'A-32' });
+/**
+ * Hawaii Qualified Tips Deduction worksheet (Form N-11 line 26, Form N-15 line 43, from 2026): the federal qualified tips
+ * up to $25,000, less $100 for each whole $1,000 of Hawaii AGI over $150,000 ($300,000 joint). Not for a married person
+ * filing separately, whose federal Schedule 1-A has no tips.
+ */
+function hiQualifiedTipsDeduction(ctx, rules, hawaiiAgi) {
+    const tips = rules.act35?.qualifiedTips;
+    if (!tips)
+        return 0;
+    const joint = ctx.input.filingStatus === 'married_joint';
+    const lineA = Math.min(tips.max, pos(ctx.federal.additionalDeductionsCalc?.tips?.lines['6']));
+    const over = Math.max(0, hawaiiAgi - (joint ? tips.threshold.joint : tips.threshold.single));
+    return dollars(Math.max(0, lineA - Math.floor(over / 1000) * tips.reductionPer1000));
+}
+/**
+ * The 2026 Forms N-11 and N-15 print the qualified tips deduction on a line of its own, which moves every later line by
+ * two. `firstMovedLine` is the first line that moves: 26 on Form N-11 (taxable income), 43 on Form N-15.
+ */
+function hiFormLines2026(computation, firstMovedLine, exemptionsLine) {
+    const formLine = (line) => {
+        const number = /^(\d+)(a?)$/.exec(line);
+        return number && Number(number[1]) >= firstMovedLine ? `${Number(number[1]) + 2}${number[2]}` : line;
+    };
+    const source = computation.lines;
+    const lines = {};
+    Object.keys(source).forEach(key => { if (key !== 'tips')
+        lines[formLine(key)] = source[key]; });
+    lines[String(firstMovedLine)] = source.tips || 0;
+    lines[String(firstMovedLine + 1)] = (source[exemptionsLine] || 0) + (source.tips || 0);
+    const renamed = (rows) => rows.map(row => (row.line ? { ...row, line: formLine(row.line) } : row));
+    const steps = renamed(computation.steps || []);
+    if (source.tips)
+        steps.splice(steps.findIndex(s => s.line === exemptionsLine) + 1, 0, { line: String(firstMovedLine), label: 'Qualified tips deduction', amount: source.tips });
+    return { ...computation, lines, steps, credits: renamed(computation.credits), payments: renamed(computation.payments || []), otherTaxes: renamed(computation.otherTaxes || []) };
+}
 /** Form N-11 filing status (ovals 1-5) and its rate schedule. */
 export function hiFilingStatus(status) {
     switch (status) {
@@ -221,23 +264,48 @@ function computeHi(ctx, rules) {
     W['A-9'] = W['A-5'] + W['A-6'] + W['A-7'];
     W['A-13'] = dollars(pos(sa['9']));
     W['A-14'] = dollars(pos(sa['8a']) + pos(sa['8b']) + pos(sa['8d'])) + W['A-13'];
-    W['A-18'] = dollars(pos(fed.itemizedCalc.charity));
-    // Worksheet A-5: Hawaii did not adopt the federal limit to disaster losses nor the qualified disaster rules, so all losses
-    // count by the 2017 Form 4684 ($100 an event, 10% of Hawaii AGI).
-    W['A-22'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, hiAgi));
-    W['A-26'] = dollars(pos(misc.employeeExpenses) + pos(misc.taxPrepFees) + pos(misc.otherExpenses));
-    W['A-28'] = dollars(Math.max(0, hiAgi * 0.02));
-    W['A-29'] = Math.max(0, W['A-26'] - W['A-28']);
-    // Line 30 lists gambling losses, casualty losses of income-producing property and impairment-related work expenses; the
-    // Total Itemized Deductions Worksheet (line 2d) spares the first two from the limitation.
     const federalOther = otherFederalItemizedDeductions(ctx);
-    W['A-30-notLimited'] = dollars(pos(sa['16']) + federalOther.incomeProducingPropertyLoss);
-    W['A-30'] = W['A-30-notLimited'] + dollars(federalOther.impairmentRelatedWorkExpenses);
-    W['A-31'] = W['A-29'] + W['A-30'];
-    W['A-32'] = W['A-4'] + W['A-9'] + W['A-14'] + W['A-18'] + W['A-22'] + W['A-31'];
+    const K = itemizedWorksheetLines(rules);
+    if (rules.act35) {
+        // Worksheet A-4 (2026): the gifts after the percentage limits, with the carryover, above 0.5% of Hawaii AGI.
+        W['A-18'] = dollars(pos(fed.itemizedCalc.charityWorksheet?.deduction ?? fed.itemizedCalc.charity));
+        W['A-20'] = dollars(Math.max(0, hiAgi) * rules.act35.giftFloorShare);
+        W['A-21'] = Math.max(0, W['A-18'] - W['A-20']);
+        // Worksheet A-5 (2026): only disaster losses, Form 4684 line 16, above 10% of Hawaii AGI. A net qualified disaster loss
+        // (line 15) is on Worksheet A-6 line 27 in full.
+        const form4684 = fed.form4684;
+        const disasterCasualtyLoss = form4684?.hasPersonalProperty ? Math.max(0, num(form4684.lines['16']) - Math.max(0, hiAgi) * 0.1) : pos(sa['15']);
+        W['A-25'] = dollars(disasterCasualtyLoss);
+        // Worksheet A-6 (2026): no expenses above 2% of AGI. Line 26 is the federal gambling loss, limited to 90% of the losses.
+        W['A-26'] = dollars(pos(sa['16']));
+        W['A-27'] = dollars(federalOther.netQualifiedDisasterLoss);
+        W['A-28'] = dollars(federalOther.incomeProducingPropertyLoss);
+        W['A-34'] = dollars(federalOther.impairmentRelatedWorkExpenses);
+        W['A-35'] = dollars(pos(misc.educatorExpenses));
+        W['A-36'] = W['A-26'] + W['A-27'] + W['A-28'] + W['A-34'] + W['A-35'];
+        if (pos(misc.employeeExpenses) + pos(misc.taxPrepFees) + pos(misc.otherExpenses) > 0)
+            notes.push('Unreimbursed employee expenses, tax preparation fees and investment expenses are not deducted: Hawaii ended them for 2026 (Act 35, SLH 2026). Educator expenses still count: enter them in their own field.');
+    }
+    else {
+        W['A-18'] = dollars(pos(fed.itemizedCalc.charity));
+        // Worksheet A-5: Hawaii did not adopt the federal limit to disaster losses nor the qualified disaster rules, so all losses
+        // count by the 2017 Form 4684 ($100 an event, 10% of Hawaii AGI).
+        W['A-22'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, hiAgi));
+        W['A-26'] = dollars(pos(misc.employeeExpenses) + pos(misc.taxPrepFees) + pos(misc.otherExpenses));
+        W['A-28'] = dollars(Math.max(0, hiAgi * 0.02));
+        W['A-29'] = Math.max(0, W['A-26'] - W['A-28']);
+        // Line 30 lists gambling losses, casualty losses of income-producing property and impairment-related work expenses; the
+        // Total Itemized Deductions Worksheet (line 2d) spares the first two from the limitation.
+        W['A-30-notLimited'] = dollars(pos(sa['16']) + federalOther.incomeProducingPropertyLoss);
+        W['A-30'] = W['A-30-notLimited'] + dollars(federalOther.impairmentRelatedWorkExpenses);
+        W['A-31'] = W['A-29'] + W['A-30'];
+    }
+    const giftsAllowed = rules.act35 ? W['A-21'] : W['A-18'];
+    const otherAllowed = rules.act35 ? W['A-36'] : W['A-31'];
+    W[K.total] = W['A-4'] + W['A-9'] + W['A-14'] + giftsAllowed + W[K.casualty] + otherAllowed;
     const threshold = mfs ? rules.itemizedLimit.mfsThreshold : rules.itemizedLimit.threshold;
-    W['T-1'] = W['A-32'];
-    W['T-3'] = W['A-4'] + W['A-13'] + W['A-22'] + W['A-30-notLimited'];
+    W['T-1'] = W[K.total];
+    W['T-3'] = W['A-4'] + W['A-13'] + W[K.casualty] + W[K.otherNotLimited];
     W['T-11'] = W['T-1'];
     if (W['T-3'] < W['T-1'] && hiAgi > threshold) {
         W['T-5'] = dollars((W['T-1'] - W['T-3']) * 0.8);
@@ -253,14 +321,21 @@ function computeHi(ctx, rules) {
         standard = Math.min(full, Math.max(rules.dependentMinimum, dollars(earned)));
         lines['SD-E'] = standard;
     }
-    const itemize = W['T-11'] > standard || (mfs && !!facts.spouseItemizes);
+    if (rules.act35) {
+        // Line 23 worksheet (2026): the cash gifts of the year beside the standard deduction, for people who do not itemize.
+        lines['23-cashGifts'] = dollars(Math.min(joint ? rules.act35.cashGiftsBesideStandard.joint : rules.act35.cashGiftsBesideStandard.single, pos(ctx.input.itemizedDeductions?.charity)));
+        standard += lines['23-cashGifts'];
+    }
+    const tipsWithoutItemizing = hiQualifiedTipsDeduction(ctx, rules, hiAgi);
+    const itemize = W['T-11'] > standard + tipsWithoutItemizing || (mfs && !!facts.spouseItemizes);
+    lines['tips'] = itemize ? 0 : tipsWithoutItemizing;
     if (itemize) {
         lines['21a'] = W['A-4'];
         lines['21b'] = W['A-9'];
         lines['21c'] = W['A-14'];
-        lines['21d'] = W['A-18'];
-        lines['21e'] = W['A-22'];
-        lines['21f'] = W['A-31'];
+        lines['21d'] = giftsAllowed;
+        lines['21e'] = W[K.casualty];
+        lines['21f'] = otherAllowed;
         lines['22'] = W['T-11'];
     }
     else
@@ -276,7 +351,7 @@ function computeHi(ctx, rules) {
     else {
         lines['25'] = lines['6e'] * rules.exemption;
     }
-    lines['26'] = Math.max(0, lines['24'] - lines['25']);
+    lines['26'] = Math.max(0, lines['24'] - lines['25'] - lines['tips']);
     // ---- Line 27: tax table / schedule, or the Tax on Capital Gains Worksheet.
     const regular = hiTax(lines['26'], st.sched, rules);
     let tax = regular;
@@ -392,7 +467,7 @@ function computeHi(ctx, rules) {
     lines['47a'] = lines['45'] - lines['46'];
     lines['48'] = Math.max(0, lines['36'] - lines['41']);
     if (lines['44'] + lines['46'] > 0)
-        notes.push(`$${lines['44'] + lines['46']} of the overpayment goes to contributions or next year's estimated tax (lines 44, 46).`);
+        notes.push(`$${lines['44'] + lines['46']} of the overpayment goes to contributions or next year's estimated tax (lines ${rules.act35 ? '46, 48' : '44, 46'}).`);
     // ---- Filing requirement (gross income thresholds).
     if (lines['7'] <= standard + lines['25'] && lines['41'] === 0 && lines['33'] === 0)
         notes.push('Income is below the Hawaii filing threshold for your status: a return is needed only to claim refundable credits or a refund.');
@@ -519,6 +594,8 @@ function computeHiPartYear(ctx, rules) {
     // ---- Lines 38a-39: Itemized Deductions Worksheet for Part-Year Residents. The amounts the federal return cannot split
     // (taxes, interest and losses tied to Hawaii or to the period of residency, PY lines 13-14, 24-25, 36-37, 48-49, 57-58)
     // are taken as zero, so every deduction is prorated by line 37; a note says so.
+    const K = itemizedWorksheetLines(rules);
+    const giftsOverFloor = (gifts) => (rules.act35 ? Math.max(0, gifts - dollars(Math.max(0, L['B-35']) * rules.act35.giftFloorShare)) : gifts);
     const W = {};
     W['1'] = L['B-35'];
     W['2'] = L['A-35'];
@@ -541,18 +618,30 @@ function computeHiPartYear(ctx, rules) {
         NR['9'] = 0;
         NR['10'] = NR['8'] + NR['9'];
         NR['15'] = 0;
-        NR['19'] = num(F['W-A-18']);
-        NR['20'] = dollars(NR['19'] * ratio);
-        NR['23'] = 0;
-        NR['26'] = num(F['W-A-26']);
-        NR['27'] = dollars(NR['26'] * ratio);
-        NR['28'] = NR['27'];
-        NR['29'] = dollars(Math.max(0, NR['1'] * 0.02));
-        NR['30'] = Math.max(0, NR['28'] - NR['29']);
-        NR['32'] = num(F['W-A-30']);
-        NR['33'] = dollars(NR['32'] * ratio);
-        NR['34'] = NR['30'] + NR['33'];
-        NR['35'] = NR['7'] + NR['10'] + NR['15'] + NR['20'] + NR['23'] + NR['34'];
+        if (rules.act35) {
+            // Worksheets NR-4 to NR-6 of 2026: the gift floor is 0.5% of column B, before the ratio.
+            NR['19'] = num(F[`W-${K.gifts}`]);
+            NR['22'] = giftsOverFloor(NR['19']);
+            NR['21'] = dollars(Math.max(0, L['B-35']) * rules.act35.giftFloorShare);
+            NR['23'] = dollars(NR['22'] * ratio);
+            NR['26'] = 0;
+            NR['37'] = dollars(num(F[`W-${K.other}`]) * ratio);
+            NR['38'] = NR['7'] + NR['10'] + NR['15'] + NR['23'] + NR['26'] + NR['37'];
+        }
+        else {
+            NR['19'] = num(F['W-A-18']);
+            NR['20'] = dollars(NR['19'] * ratio);
+            NR['23'] = 0;
+            NR['26'] = num(F['W-A-26']);
+            NR['27'] = dollars(NR['26'] * ratio);
+            NR['28'] = NR['27'];
+            NR['29'] = dollars(Math.max(0, NR['1'] * 0.02));
+            NR['30'] = Math.max(0, NR['28'] - NR['29']);
+            NR['32'] = num(F['W-A-30']);
+            NR['33'] = dollars(NR['32'] * ratio);
+            NR['34'] = NR['30'] + NR['33'];
+            NR['35'] = NR['7'] + NR['10'] + NR['15'] + NR['20'] + NR['23'] + NR['34'];
+        }
     }
     W['4'] = num(F['W-A-1']);
     W['5'] = dollars(W['4'] * ratio);
@@ -572,25 +661,41 @@ function computeHiPartYear(ctx, rules) {
     W['27'] = W['23'];
     W['28'] = dollars(W['27'] * ratio);
     W['29'] = W['28'];
-    W['33'] = num(F['W-A-18']);
-    W['34'] = dollars(W['33'] * ratio);
-    W['43'] = 0;
-    W['47'] = num(F['W-A-26']);
-    W['51'] = W['47'];
-    W['52'] = dollars(W['51'] * ratio);
-    W['53'] = W['52'];
-    W['54'] = dollars(Math.max(0, W['1'] * 0.02));
-    W['55'] = Math.max(0, W['53'] - W['54']);
-    W['56'] = num(F['W-A-30']);
-    W['60'] = W['56'];
-    W['61'] = dollars(W['60'] * ratio);
-    W['62'] = W['55'] + W['61'];
-    W['63'] = W['7'] + W['18'] + W['29'] + W['34'] + W['43'] + W['62'];
+    if (rules.act35) {
+        // Worksheets PY-4 to PY-6 of 2026.
+        W['33'] = num(F[`W-${K.gifts}`]);
+        W['35'] = dollars(Math.max(0, W['1']) * rules.act35.giftFloorShare);
+        W['36'] = giftsOverFloor(W['33']);
+        W['37'] = dollars(W['36'] * ratio);
+        W['46'] = 0;
+        W['57'] = num(F[`W-${K.other}`]);
+        W['58'] = dollars(W['57'] * ratio);
+        W['59'] = W['7'] + W['18'] + W['29'] + W['37'] + W['46'] + W['58'];
+    }
+    else {
+        W['33'] = num(F['W-A-18']);
+        W['34'] = dollars(W['33'] * ratio);
+        W['43'] = 0;
+        W['47'] = num(F['W-A-26']);
+        W['51'] = W['47'];
+        W['52'] = dollars(W['51'] * ratio);
+        W['53'] = W['52'];
+        W['54'] = dollars(Math.max(0, W['1'] * 0.02));
+        W['55'] = Math.max(0, W['53'] - W['54']);
+        W['56'] = num(F['W-A-30']);
+        W['60'] = W['56'];
+        W['61'] = dollars(W['60'] * ratio);
+        W['62'] = W['55'] + W['61'];
+        W['63'] = W['7'] + W['18'] + W['29'] + W['34'] + W['43'] + W['62'];
+    }
     // Total Itemized Deductions Worksheet on line 35, column B.
     const threshold = st.key === 'mfs' ? rules.itemizedLimit.mfsThreshold : rules.itemizedLimit.threshold;
-    W['T-1'] = nr ? NR['35'] : W['63'];
-    const line30NotLimited = dollars(num(F['W-A-30-notLimited']) * ratio);
-    W['T-3'] = nr ? NR['7'] + NR['23'] + line30NotLimited : W['7'] + dollars(num(F['W-A-13']) * ratio) + W['43'] + line30NotLimited;
+    // The gifts, casualty, other and total lines of the nonresident and part-year worksheets, which 2026 renumbers.
+    const worksheet = nr ? NR : W;
+    const [giftsLine, casualtyLine, otherLine, totalLine] = nr ? (rules.act35 ? ['23', '26', '37', '38'] : ['20', '23', '34', '35']) : (rules.act35 ? ['37', '46', '58', '59'] : ['34', '43', '62', '63']);
+    W['T-1'] = worksheet[totalLine];
+    const otherNotLimited = dollars(num(F[`W-${K.otherNotLimited}`]) * ratio);
+    W['T-3'] = nr ? NR['7'] + NR[casualtyLine] + otherNotLimited : W['7'] + dollars(num(F['W-A-13']) * ratio) + W[casualtyLine] + otherNotLimited;
     W['T-11'] = W['T-1'];
     if (W['T-3'] < W['T-1'] && L['B-35'] > threshold) {
         W['T-5'] = dollars((W['T-1'] - W['T-3']) * 0.8);
@@ -600,16 +705,17 @@ function computeHiPartYear(ctx, rules) {
     }
     // ---- Lines 40a-43.
     const fullStd = st.sched === 'joint' ? rules.standardDeduction.joint : st.sched === 'hoh' ? rules.standardDeduction.hoh : rules.standardDeduction.single;
-    L['40a'] = F['SD-E'] !== undefined ? F['SD-E'] : fullStd;
+    L['40a'] = (F['SD-E'] !== undefined ? F['SD-E'] : fullStd) + num(F['23-cashGifts']);
     L['40b'] = dollars(L['40a'] * ratio);
-    const itemize = W['T-11'] > L['40b'] || (st.key === 'mfs' && !!facts.spouseItemizes);
+    const tipsWithoutItemizing = hiQualifiedTipsDeduction(ctx, rules, L['B-35']);
+    const itemize = W['T-11'] > L['40b'] + tipsWithoutItemizing || (st.key === 'mfs' && !!facts.spouseItemizes);
     if (itemize && nr) {
         L['38a'] = NR['7'];
         L['38b'] = NR['10'];
         L['38c'] = NR['15'];
-        L['38d'] = NR['20'];
-        L['38e'] = NR['23'];
-        L['38f'] = NR['34'];
+        L['38d'] = NR[giftsLine];
+        L['38e'] = NR[casualtyLine];
+        L['38f'] = NR[otherLine];
         L['39'] = W['T-11'];
         notes.push('Hawaii itemized deductions for a nonresident (Worksheets NR-1 to NR-6): only Hawaii income taxes, real estate taxes and home mortgage interest on Hawaii property, and casualty losses in Hawaii count, and medical expenses and gifts are prorated by the line 37 ratio. The return cannot tell which property a real estate tax or mortgage is on, so those are left out here: add them on your N-15 if the property is in Hawaii.');
     }
@@ -617,18 +723,19 @@ function computeHiPartYear(ctx, rules) {
         L['38a'] = W['7'];
         L['38b'] = W['18'];
         L['38c'] = W['29'];
-        L['38d'] = W['34'];
-        L['38e'] = W['43'];
-        L['38f'] = W['62'];
+        L['38d'] = W[giftsLine];
+        L['38e'] = W[casualtyLine];
+        L['38f'] = W[otherLine];
         L['39'] = W['T-11'];
         notes.push('Hawaii itemized deductions (Worksheets PY-1 to PY-6): taxes, interest and other deductions tied to Hawaii or to your period of residency are allowed in full and those tied to the nonresident period not at all; the return cannot tell them apart, so all are prorated by the line 37 ratio here. Adjust them on your N-15 if that applies.');
     }
-    if (num(F['W-A-22']) > 0)
+    if (num(F[`W-${K.casualty}`]) > 0)
         notes.push('Your personal casualty or theft loss is left out of the Hawaii itemized deductions of this Form N-15, which take only losses in Hawaii or in your period of residency: add it on Worksheet PY-5 or NR-5 if it is one.');
     L['41'] = L['B-35'] - (itemize ? L['39'] : L['40b']);
     L['42a'] = F['25'];
     L['42b'] = dollars(L['42a'] * ratio);
-    L['43'] = Math.max(0, L['41'] - L['42b']);
+    L['tips'] = itemize ? 0 : tipsWithoutItemizing;
+    L['43'] = Math.max(0, L['41'] - L['42b'] - L['tips']);
     // ---- Line 44: tax table / schedules, or the Tax on Capital Gains Worksheet with column B's gain.
     const regular = hiTax(L['43'], st.sched, rules);
     let tax = regular;
@@ -752,6 +859,13 @@ function computeHiPartYear(ctx, rules) {
         creditBase: { income: L['B-35'], tax: Math.max(0, L['53']) + otherStatesAllowed },
     };
 }
+const computeHiResidentReturn = (ctx, rules) => (rules.act35 ? hiFormLines2026(computeHi(ctx, rules), 26, '25') : withoutTipsLine(computeHi(ctx, rules)));
+const computeHiPartYearReturn = (ctx, rules) => (rules.act35 ? hiFormLines2026(computeHiPartYear(ctx, rules), 43, '42b') : withoutTipsLine(computeHiPartYear(ctx, rules)));
+/** The 2024 and 2025 forms have no tips line. */
+function withoutTipsLine(computation) {
+    delete computation.lines.tips;
+    return computation;
+}
 const TYPED_LINES = [
     ['10', 'Line 10: other Hawaii additions (Hawaii Additions Worksheet: IHA distributions, depreciation, Form 2555 exclusion, 529 K-12 distributions, PTE tax, ...)'],
     ['17', 'Line 17: exceptional trees deduction'],
@@ -785,7 +899,7 @@ const PANELS = [
     },
     {
         key: 'hi-facts', section: 'adjustments', title: 'Hawaii facts',
-        officialTitle: 'Form N-11 lines 6b, 16, 28-31; Schedule X',
+        officialTitle: 'Form N-11 lines 6b, 16, 28-31 (2026: 30-33); Schedule X',
         shortExplanation: 'Facts the federal return does not hold.',
         ratingKey: 'credits-other-dependents', size: 'lg',
         fields: [
@@ -794,7 +908,7 @@ const PANELS = [
             { key: 'spouseAgi', label: 'Married filing separately: your spouse\'s AGI (food/excise and renters credits)', kind: 'money' },
             { key: 'mfsCareEligible', label: 'Married filing separately: you lived apart the last 6 months and qualify for the dependent care credit', kind: 'check' },
             { key: 'housingAccountPayments', label: 'Line 16: cash paid into an individual housing account', kind: 'money' },
-            { key: 'childRestraint', label: 'Line 31: you bought a new child passenger restraint system', kind: 'check' },
+            { key: 'childRestraint', label: 'Line 31 (2026: line 33): you bought a new child passenger restraint system', kind: 'check' },
             { key: 'notInHawaii9Months', label: 'You were not present in Hawaii for more than nine months (no food/excise or renters credit)', kind: 'check' },
         ],
     },
@@ -812,12 +926,13 @@ const PANELS = [
     {
         key: 'hi-itemized', section: 'itemized', title: 'Hawaii miscellaneous itemized deductions',
         officialTitle: 'Worksheet A-6',
-        shortExplanation: 'Hawaii still allows unreimbursed employee expenses, tax preparation fees and investment expenses above 2% of Hawaii AGI. The other itemized deductions come from your federal entries.',
+        shortExplanation: 'For 2024 and 2025 Hawaii allows unreimbursed employee expenses, tax preparation fees and investment expenses above 2% of Hawaii AGI. From 2026 only educator expenses count. The other itemized deductions come from your federal entries.',
         ratingKey: 'adj-ira', size: 'sm',
         fields: [
-            { key: 'employeeExpenses', label: 'Line 23: unreimbursed employee business expenses', kind: 'money' },
-            { key: 'taxPrepFees', label: 'Line 24: tax preparation fees', kind: 'money' },
-            { key: 'otherExpenses', label: 'Line 25: other expenses (investment, safe deposit box, ...)', kind: 'money' },
+            { key: 'employeeExpenses', label: '2024 and 2025, line 23: unreimbursed employee business expenses', kind: 'money' },
+            { key: 'taxPrepFees', label: '2024 and 2025, line 24: tax preparation fees', kind: 'money' },
+            { key: 'otherExpenses', label: '2024 and 2025, line 25: other expenses (investment, safe deposit box, ...)', kind: 'money' },
+            { key: 'educatorExpenses', label: '2026, line 35: educator expenses not deducted on federal Schedule 1', kind: 'money' },
         ],
     },
     {
@@ -843,13 +958,13 @@ const PANELS = [
     {
         ...paymentsPanel('HI'),
         title: 'Hawaii estimated and other payments',
-        officialTitle: 'Form N-11 lines 38-40, 43 and 46',
+        officialTitle: 'Form N-11 lines 38-40, 43 and 46 (2026: 40-42, 45 and 48)',
         fields: [
             ...(paymentsPanel('HI').fields || []),
-            { key: 'schools', label: 'Line 43a: $2 to the Hawaii Schools Repairs and Maintenance Fund (each spouse on a joint return)', kind: 'check' },
-            { key: 'libraries', label: 'Line 43b: $5 to the Hawaii Public Libraries Fund', kind: 'check' },
-            { key: 'childrenFund', label: 'Line 43c: $5 to the Domestic and Sexual Violence / Child Abuse and Neglect Funds', kind: 'check' },
-            { key: 'applyToNextYear', label: 'Line 46: overpayment to apply to next year\'s estimated tax', kind: 'money' },
+            { key: 'schools', label: 'Line 43a (2026: 45a): $2 to the Hawaii Schools Repairs and Maintenance Fund (each spouse on a joint return)', kind: 'check' },
+            { key: 'libraries', label: 'Line 43b (2026: 45b): $5 to the Hawaii Public Libraries Fund', kind: 'check' },
+            { key: 'childrenFund', label: 'Line 43c (2026: 45c): $5 to the Domestic and Sexual Violence / Child Abuse and Neglect Funds', kind: 'check' },
+            { key: 'applyToNextYear', label: 'Line 46 (2026: line 48): overpayment to apply to next year\'s estimated tax', kind: 'money' },
         ],
     },
 ];
@@ -858,11 +973,11 @@ export const HI = {
     name: 'Hawaii',
     forms: { resident: 'Form N-11', nonresident: 'Form N-15' },
     years: HI_RULES,
-    computeResident: computeHi,
+    computeResident: computeHiResidentReturn,
     // WP-M1: Form N-15 with columns A and B; deductions and exemptions times the line 37 ratio.
-    partYear: { method: 'prorated_deductions', form: 'Form N-15 (part-year resident)', compute: computeHiPartYear },
+    partYear: { method: 'prorated_deductions', form: 'Form N-15 (part-year resident)', compute: computeHiPartYearReturn },
     // WP-M2: Form N-15 for a nonresident, Hawaii-source income in column B, deductions and exemptions times line 37.
-    nonresident: { method: 'prorated_deductions', form: 'Form N-15 (nonresident)', compute: computeHiPartYear },
+    nonresident: { method: 'prorated_deductions', form: 'Form N-15 (nonresident)', compute: computeHiPartYearReturn },
     // WP-M2: Schedule CR line 12 (line 11 in 2024), Other State and Foreign Tax Credit Worksheet; none for nonresidents.
     otherStateCredit: { form: 'Schedule CR line 12 (Other State and Foreign Tax Credit Worksheet)', compute: hiOtherStateCredit },
     // Pre-M2: Hawaii-source income less the standard deduction, from the year's table (the old table used the 2025
