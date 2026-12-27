@@ -1,3 +1,38 @@
+/**
+ * Form 4562, Depreciation and Amortization (WP-F8): Part I (section 179), Part II line 14 (special depreciation
+ * allowance), Part III lines 17 and 19 (MACRS GDS) and line 22, for 3-, 5-, 7-, 10-, 15-, 20-, 27.5- and 39-year
+ * property (3, 10, 15 and 20 years and the farm assets added with Schedule F, 2026-12-25).
+ *
+ * Sources, read 2026-12-23:
+ * - Instructions for Form 4562 (2024, 2025; the 2026 instructions are not out, and the draft found is the 2025 one):
+ *   section 179 limits $1,220,000 / $3,050,000 (2024) and $2,500,000 / $4,000,000 (2025), the separate return half,
+ *   line 11 business income limit and line 13 carryover; the special depreciation allowance: 60% for 2024; for 2025
+ *   100% for property acquired after January 19, 2025 (40% by election) and 40% for property acquired before
+ *   January 20, 2025; the mid-quarter convention
+ *   (more than 40% of the year's depreciable bases placed in service in the last 3 months).
+ * - Rev. Proc. 2026-15 section 2.02, the 2026 Instructions for Form 2106 (line 31 note) and IRC 168(k)(6)(A)(v) before
+ *   P.L. 119-21 (read 2026-12-26): property acquired after September 27, 2017 and before January 20, 2025, and placed
+ *   in service in 2026, gets 20%. The 2025 instructions' "placed in service before January 1, 2026" is only the limit
+ *   of that year's 40% rate.
+ * - Property acquired before September 28, 2017 (read 2026-12-26): the 2024 and 2025 instructions give the allowance only
+ *   to "certain qualified property acquired after September 27, 2017"; P.L. 115-97 section 13201(h) applies the present
+ *   IRC 168(k) only to property acquired after that day (not later than its written binding contract), and the older
+ *   allowance ended for property placed in service after 2019 (2020 with a long production period). So the rate is 0.
+ * - Rev. Proc. 2025-32 section 4.24: 2026 section 179 limit $2,560,000, reduced above $4,090,000.
+ * - Pub. 225 (2026) Table 7-1 and chapter 7: farm recovery periods (new farm machinery 5 years, used 7, single purpose
+ *   agricultural structures 10, drainage tile 15, farm buildings 20, breeding hogs 3), the 200% declining balance method
+ *   for 3- to 10-year farm property placed in service after 2017 (150% for 15- and 20-year property, as Tables A-1 to A-5
+ *   have it), and drainage tile among the property that can qualify for the section 179 deduction.
+ * - Pub. 946 (2025) chapter 4, Sale or Other Disposition Before the Recovery Period Ends (read 2026-12-25, with Form
+ *   4797): the year of sale gets half a year's depreciation (half-year convention), 12.5%, 37.5%, 62.5% or 87.5% by the
+ *   quarter of sale (mid-quarter), or the months in service with half a month for the month of sale (mid-month);
+ *   property placed in service and disposed of in the same year gets none and is not in the mid-quarter test.
+ * - Pub. 946 (2024, 2025) Appendix A Tables A-1 (half-year), A-2 to A-5 (mid-quarter), A-6 (27.5 years, mid-month) and
+ *   A-7a (39 years, mid-month); section 179 business income limit (wages count; figured without the section 179
+ *   deduction and the self-employment tax deduction); property expensed under section 179 is left out of the
+ *   mid-quarter test.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const amount = (v) => Math.max(0, Number(v) || 0);
 /** Form 4562 lines 1 and 3. */
@@ -207,7 +242,7 @@ export function computeForm4562(input) {
     lines['12'] = Math.min(r2(lines['9'] + lines['10']), lines['11']);
     lines['13'] = r2(lines['9'] + lines['10'] - lines['12']);
     if (lines['13'] > 0)
-        notes.push(`Form 4562 line 13: ${lines['13'].toFixed(2)} of section 179 deduction is carried to next year (business income limit or dollar limit).`);
+        notes.push(`Form 4562 line 13: ${dollarsAndCents(lines['13'])} of section 179 deduction is carried to next year (business income limit or dollar limit).`);
     // Each asset's basis is reduced by its share of line 9 (the elected cost within the dollar limit), even when the
     // business income limit carries part of it over.
     const basisReduction = (id) => (lines['8'] > 0 ? r2((elected[id] || 0) * lines['9'] / lines['8']) : 0);

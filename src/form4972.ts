@@ -10,6 +10,7 @@
  *   Part II alone, "report only the ordinary income portion of the distribution" there.
  * - Line 30 is added to Form 1040 line 16. It is left out of Form 6251 line 10 and Form 1116 line 20.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { FilerInfo, IncomeSource, LumpSumDistributionRow, PersonRole } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -214,7 +215,7 @@ export function figureLumpSumDistributions(input: {
   const tax = r2(forms.reduce((t, f) => t + f.tax, 0));
   const taxedAmount = r2(forms.reduce((t, f) => t + (f.lines['6'] || 0) + (f.lines['10'] || 0), 0));
   if (tax > 0) {
-    notes.unshift(`Line 16: includes ${tax.toFixed(2)} of tax on a lump-sum distribution from Form 4972 (check box 2).`);
+    notes.unshift(`Line 16: includes ${dollarsAndCents(tax)} of tax on a lump-sum distribution from Form 4972 (check box 2).`);
     notes.push('A state that taxes lump sums has its own line for the amount or the tax from Form 4972. Kansas, Missouri, Nebraska, North Dakota and Vermont get it from this form; in any other state, look at its panel.');
   }
   return { form4972: { forms, tax, taxedAmount, notes }, sources: input.sources.map(s => replaced.get(s.id) || s) };

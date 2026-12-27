@@ -52,6 +52,7 @@
  * Worksheet for Line 18 (line 36 x 0.1071, line 33 x 0.2857, line 30 x 0.4643, line 23 in full); line 20 is Form 6251
  * line 7.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -520,10 +521,10 @@ export function computeForm1116(input: Form1116Input): Form1116Result {
   else if (adjusted && exceptionAvailable) notes.push('Form 1116: the adjustment exception was available; adjusting the qualified dividends and capital gains gives the larger credit' + (input.declineAdjustmentException ? ' (and the exception was declined).' : '.'));
   chosen.categories.forEach(c => {
     const name = c.category === 'passive' ? 'passive category' : 'general category';
-    if (c.carrybackToPriorYear > 0) notes.push(`Form 1116 (${name}): ${c.carrybackToPriorYear.toFixed(2)} of this year's unused foreign tax is carried back to ${input.year - 1}; file Form 1040-X for ${input.year - 1} with a revised Form 1116.`);
+    if (c.carrybackToPriorYear > 0) notes.push(`Form 1116 (${name}): ${dollarsAndCents(c.carrybackToPriorYear)} of this year's unused foreign tax is carried back to ${input.year - 1}; file Form 1040-X for ${input.year - 1} with a revised Form 1116.`);
     const forward = r2(c.carryoversToNextYear.reduce((t, x) => t + x.amount, 0));
-    if (forward > 0) notes.push(`Form 1116 (${name}): ${forward.toFixed(2)} of unused foreign tax carries over to ${input.year + 1} (Schedule B (Form 1116)): ${c.carryoversToNextYear.map(x => `${x.originYear} ${x.amount.toFixed(2)}`).join(', ')}.`);
-    if (c.expiredCarryovers > 0) notes.push(`Form 1116 (${name}): ${c.expiredCarryovers.toFixed(2)} of carryover from ${input.year - FOREIGN_TAX_CARRYOVER_YEARS} expires unused.`);
+    if (forward > 0) notes.push(`Form 1116 (${name}): ${dollarsAndCents(forward)} of unused foreign tax carries over to ${input.year + 1} (Schedule B (Form 1116)): ${c.carryoversToNextYear.map(x => `${x.originYear} ${dollarsAndCents(x.amount)}`).join(', ')}.`);
+    if (c.expiredCarryovers > 0) notes.push(`Form 1116 (${name}): ${dollarsAndCents(c.expiredCarryovers)} of carryover from ${input.year - FOREIGN_TAX_CARRYOVER_YEARS} expires unused.`);
   });
   return { categories: chosen.categories, summary: chosen.summary, credit: chosen.summary['35'], adjustedForCapitalGainRates: adjusted, adjustmentExceptionUsed, line18Worksheet: worksheet, notes };
 }

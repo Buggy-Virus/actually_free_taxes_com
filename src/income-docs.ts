@@ -6,6 +6,7 @@
  * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { computeForm8829, hasForm8829Facts, Form8829Result } from './form8829.js';
 import { CapitalAssetSale, FilingStatus, Form1098, PriorYearDeductions, RecoveryResult, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
@@ -842,7 +843,7 @@ export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: Per
   const typedDepreciation = pos(e.depreciation);
   if (depreciationFromForm4562 !== undefined) {
     L['13'] = r2(depreciationFromForm4562);
-    if (typedDepreciation > 0) notes.push(`Line 13: the depreciation typed (${typedDepreciation.toFixed(2)}) is ignored; Form 4562 figures ${L['13'].toFixed(2)} from the assets entered.`);
+    if (typedDepreciation > 0) notes.push(`Line 13: the depreciation typed (${dollarsAndCents(typedDepreciation)}) is ignored; Form 4562 figures ${dollarsAndCents(L['13'])} from the assets entered.`);
   } else {
     L['13'] = r2(typedDepreciation);
     if (typedDepreciation > 0) notes.push('Line 13: depreciation is the amount typed; enter the assets on Form 4562 to have it figured.');
@@ -861,7 +862,7 @@ export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: Per
     L['30'] = form8829.lines['36'];
     notes.push(...form8829.notes);
     if (sqft > 0) notes.push('Line 30: Form 8829 is entered, so the simplified method square footage is ignored.');
-    if (pos(b.homeOfficeForm8829) > 0) notes.push(`Line 30: the Form 8829 amount typed (${pos(b.homeOfficeForm8829).toFixed(2)}) is ignored; Form 8829 figures ${L['30'].toFixed(2)}.`);
+    if (pos(b.homeOfficeForm8829) > 0) notes.push(`Line 30: the Form 8829 amount typed (${dollarsAndCents(pos(b.homeOfficeForm8829))}) is ignored; Form 8829 figures ${dollarsAndCents(L['30'])}.`);
   } else if (sqft > 0) {
     L['30'] = Math.max(0, Math.min(Math.max(0, L['29']), r2(5 * sqft)));
   } else {

@@ -22,6 +22,7 @@
  * 6198 itself (its result is entered), business use of the home (enter the Pub. 587 result on line 32) and the
  * weather-related livestock deferral (leave the deferred sale out of line 1a or 2).
  */
+import { dollarsAndCents } from './amount-text.js';
 import { PersonRole, ScheduleFExpenseKey, ScheduleFFarm, TaxYear } from './types.js';
 import { MILEAGE_RATE } from './income-docs.js';
 
@@ -85,7 +86,7 @@ function farmIncomeLines(farm: ScheduleFFarm, notes: string[]): Record<string, n
   L['6d'] = r2(positive(farm.cropInsuranceDeferredFromLastYear));
   if (deferred > 0) {
     L['6c'] = 1; // the election box
-    notes.push(`line 6c: ${deferred.toFixed(2)} of crop insurance is put off to next year. Attach the statement Pub. 225 chapter 3 describes; every eligible payment of this farm must be put off, and it goes on line 6d of next year's return.`);
+    notes.push(`line 6c: ${dollarsAndCents(deferred)} of crop insurance is put off to next year. Attach the statement Pub. 225 chapter 3 describes; every eligible payment of this farm must be put off, and it goes on line 6d of next year's return.`);
   }
   L['7'] = r2(positive(farm.customHireIncome));
   L['8'] = r2(Number(farm.otherFarmIncome) || 0);
@@ -131,12 +132,12 @@ export function computeScheduleFs(farms: ScheduleFFarm[], options: ScheduleFOpti
     L['12'] = Math.min(conservation, conservationLimitLeft[owner]);
     conservationLimitLeft[owner] = r2(conservationLimitLeft[owner] - L['12']);
     const conservationCarryover = r2(conservation - L['12']);
-    if (conservationCarryover > 0) notes.push(`line 12: conservation expenses are limited to 25% of gross income from farming; ${conservationCarryover.toFixed(2)} is carried to next year.`);
+    if (conservationCarryover > 0) notes.push(`line 12: conservation expenses are limited to 25% of gross income from farming; ${dollarsAndCents(conservationCarryover)} is carried to next year.`);
     const figuredDepreciation = options.depreciationFromForm4562(farm.id);
     const typedDepreciation = r2(positive(e.depreciation));
     if (figuredDepreciation !== undefined) {
       L['14'] = r2(figuredDepreciation);
-      if (typedDepreciation > 0) notes.push(`line 14: the depreciation typed (${typedDepreciation.toFixed(2)}) is ignored; Form 4562 figures ${L['14'].toFixed(2)} from the assets entered.`);
+      if (typedDepreciation > 0) notes.push(`line 14: the depreciation typed (${dollarsAndCents(typedDepreciation)}) is ignored; Form 4562 figures ${dollarsAndCents(L['14'])} from the assets entered.`);
     } else {
       L['14'] = typedDepreciation;
       if (typedDepreciation > 0) notes.push('line 14: depreciation is the amount typed; enter the assets on Form 4562 to have it figured.');
@@ -152,7 +153,7 @@ export function computeScheduleFs(farms: ScheduleFFarm[], options: ScheduleFOpti
       const limit = r2(Math.max(0, expenseTotal() + L['32f'] - prepaid) * 0.5);
       let excess = r2(Math.max(0, prepaid - limit));
       if (excess > 0) {
-        notes.push(`prepaid farm supplies are limited to 50% of the other farm expenses; ${excess.toFixed(2)} is taken off lines 16, 26, 17, 28 and 32a (in that order) and is deductible in the year the supplies are used.`);
+        notes.push(`prepaid farm supplies are limited to 50% of the other farm expenses; ${dollarsAndCents(excess)} is taken off lines 16, 26, 17, 28 and 32a (in that order) and is deductible in the year the supplies are used.`);
         L.prepaidFarmSuppliesNotDeducted = excess;
         PREPAID_SUPPLY_LINES.forEach(line => {
           const off = Math.min(excess, L[line]);
@@ -171,7 +172,7 @@ export function computeScheduleFs(farms: ScheduleFFarm[], options: ScheduleFOpti
         L['36b'] = 1;
         afterAtRisk = -r2(Math.min(-beforeLimits, positive(farm.lossAllowedOnForm6198))) || 0;
         const notAllowed = r2(afterAtRisk - beforeLimits);
-        if (notAllowed > 0) notes.push(`line 36b: some investment is not at risk, so the loss is limited to the amount Form 6198 allows (${(-afterAtRisk).toFixed(2)} entered); ${notAllowed.toFixed(2)} is a deduction of this farm next year.`);
+        if (notAllowed > 0) notes.push(`line 36b: some investment is not at risk, so the loss is limited to the amount Form 6198 allows (${dollarsAndCents(-afterAtRisk)} entered); ${dollarsAndCents(notAllowed)} is a deduction of this farm next year.`);
       } else {
         L['36a'] = 1;
       }
@@ -183,7 +184,7 @@ export function computeScheduleFs(farms: ScheduleFFarm[], options: ScheduleFOpti
       const allowed = options.passiveLossAllowed?.[farm.id] ?? 0;
       netProfit = r2(Math.max(0, afterAtRisk) - allowed);
       const unallowed = r2(Math.max(0, -afterAtRisk) + priorUnallowed - allowed);
-      if (options.passiveLossAllowed && unallowed > 0) notes.push(`you did not materially participate: Form 8582 allows ${allowed.toFixed(2)} of the farm's losses this year; ${unallowed.toFixed(2)} is carried to next year.`);
+      if (options.passiveLossAllowed && unallowed > 0) notes.push(`you did not materially participate: Form 8582 allows ${dollarsAndCents(allowed)} of the farm's losses this year; ${dollarsAndCents(unallowed)} is carried to next year.`);
     }
     L['34'] = netProfit;
     return {

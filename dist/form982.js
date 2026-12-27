@@ -1,3 +1,22 @@
+/**
+ * Form 982, Reduction of Tax Attributes Due to Discharge of Indebtedness (WP-F8), for an individual: how much canceled
+ * debt (Form 1099-C) is left out of income, how much is income and on which line, and the reduction of losses, credits
+ * and basis that pays for the exclusion.
+ *
+ * Sources, read 2026-12-25: Form 982 (Rev. March 2018) and instructions (Rev. December 2021, revised for debts discharged
+ * before 2026 or under an arrangement in writing before 2026; irs-pdf/f982, irs-pdf/i982) and their drafts (irs-dft);
+ * Pub. 4681 for 2024 (irs-prior), 2025 (irs-pdf) and the 2026 draft (irs-dft/p4681, August 5, 2026); 26 U.S.C. 108 and
+ * 1017; Treas. Reg. 1.1017-1.
+ *
+ * - Order of the exclusions: bankruptcy (title 11) for the whole debt; qualified principal residence debt, unless the
+ *   filer elects insolvency instead; insolvency; then qualified farm debt or qualified real property business debt for what
+ *   is left.
+ * - Order of the reductions: line 5 (depreciable property first, by election), then lines 6 to 13. The farm limit counts
+ *   the attributes "after any reduction" for insolvency, and the real property limit the basis after both.
+ * - "The reductions ... shall be made after the determination of the tax imposed by this chapter for the taxable year of the
+ *   discharge" (26 U.S.C. 108(b)(4)(A)), so this year's tax does not change; only what carries to next year does.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 const isEntered = (v) => v !== undefined && v !== null && String(v) !== '';
@@ -209,11 +228,11 @@ export function computeForm982(input) {
     const boxesChecked = ['1a', '1b', '1c', '1d', '1e'].filter(box => totalOf(box) > 0);
     const taxable = r2(debts.reduce((t, d) => t + d.taxable, 0));
     if (lines['2'] > 0)
-        notes.push(`Attach Form 982: box ${boxesChecked.map(box => box.slice(1)).join(', ')} on line 1, and ${lines['2'].toFixed(2)} on line 2. Attach a statement about any property whose basis it lowers.`);
+        notes.push(`Attach Form 982: box ${boxesChecked.map(box => box.slice(1)).join(', ')} on line 1, and ${dollarsAndCents(lines['2'])} on line 2. Attach a statement about any property whose basis it lowers.`);
     if (lines['5'] > 0 || lines['4'] > 0)
         notes.push('The choices on lines 1d and 5 must be made on a return filed on time, including extensions (or an amended return within 6 months of the due date).');
     if (properties.length && lines['4'] + lines['5'] + lines['10a'] + lines['11a'] + lines['11b'] + lines['11c'] > 0) {
-        notes.push(`Basis on the first day of next year: ${properties.filter(p => basis.get(p.id) !== r2(positive(p.adjustedBasis))).map(p => `${p.description || 'property'} ${(basis.get(p.id) || 0).toFixed(2)}`).join(', ')}. Use it for next year's depreciation and for a sale.`);
+        notes.push(`Basis on the first day of next year: ${properties.filter(p => basis.get(p.id) !== r2(positive(p.adjustedBasis))).map(p => `${p.description || 'property'} ${dollarsAndCents((basis.get(p.id) || 0))}`).join(', ')}. Use it for next year's depreciation and for a sale.`);
     }
     return {
         debts, lines, boxesChecked, insolvencyWorksheet: worksheet, taxable,

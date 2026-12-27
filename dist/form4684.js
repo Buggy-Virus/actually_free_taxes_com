@@ -1,3 +1,25 @@
+/**
+ * Form 4684, Casualties and Thefts (WP-F8): Section A (personal-use property) and Section B (business and
+ * income-producing property), for an individual.
+ *
+ * Sources, read 2026-12-25:
+ * - Form 4684 (2024, 2025, and the 2026 form created 11/23/26) and its instructions (2024, 2025; no 2026 instructions
+ *   are published): lines 1-18 with Worksheet 1-1 for line 14, lines 19-39, the qualified disaster loss definition.
+ * - Instructions for Schedule A (2024, 2025; 2026 draft): line 15 (16 in 2026), line 16 (17b-17d in 2026).
+ * - Pub. 547 (2024, 2025): Deduction Limits and Figuring the Deduction, with their examples.
+ *
+ * Rules by year: a personal loss is deductible when a federally declared disaster caused it, from 2026 also when a
+ * state-declared disaster did (P.L. 119-21); any other personal loss only offsets personal casualty gains. Each event is
+ * reduced by $100, and the total by 10% of AGI. A qualified disaster loss is reduced by $500 instead and has no 10% floor;
+ * it is deducted with the standard deduction too. The disaster must be a major disaster declared by February 10, 2025
+ * that ended by January 11, 2025 (2024 instructions), or declared by September 2, 2025 and ended by August 3, 2025 (2025
+ * instructions; the law that extended it reaches 2024 returns too, so the later dates are used for every year).
+ *
+ * Not modeled: Section C (Ponzi-type schemes, safe harbor) and Section D (the election to deduct a disaster loss in the
+ * year before: enter the loss on that year's return); the home office part (Form 8829 lines 9, 29 and 35); inventory;
+ * the basis and later depreciation of a damaged Form 4562 asset; postponing a gain is an amount the user gives.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 /** The last day an incident period could end for a qualified disaster loss. */
@@ -64,7 +86,7 @@ export function computeForm4684(year, rows) {
     const otherLossesUsed = Math.min(otherLosses, L['13']); // Worksheet 1-1 line 3
     L['14'] = r2(sumLine12(e => e.treatment !== 'other') + otherLossesUsed);
     if (otherLosses > otherLossesUsed)
-        notes.push(`Form 4684: ${r2(otherLosses - otherLossesUsed).toFixed(2)} of personal casualty and theft losses is not deductible, because no ${year >= 2026 ? 'federally or state-declared' : 'federally declared'} disaster caused it and there are no more casualty gains to offset.`);
+        notes.push(`Form 4684: ${dollarsAndCents(r2(otherLosses - otherLossesUsed))} of personal casualty and theft losses is not deductible, because no ${year >= 2026 ? 'federally or state-declared' : 'federally declared'} disaster caused it and there are no more casualty gains to offset.`);
     let shortTermGain = 0;
     let longTermGain = 0;
     let netQualifiedDisasterLoss = 0;

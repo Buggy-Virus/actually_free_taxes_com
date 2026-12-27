@@ -24,6 +24,7 @@
  * credit: IA 130 (iaForm130, WP-M2). The school district and EMS surtaxes (line 19) are the local
  * module src/local-rules/ia-surtaxes.ts (WP-L3). Left to other packages: the return itself (WP-O3).
  */
+import { dollarsAndCents } from '../amount-text.js';
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
@@ -436,7 +437,7 @@ export function iaForm130(ctx: StateContext, home: OtherStateCreditHome, py?: { 
     out.total = r2(out.total + allowed);
   });
   if (out.credited.length) {
-    out.notes.push(`Out-of-state tax credit (IA 130, line 15): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed.toFixed(2)}`).join(', ')}. Line 13 is the income ${py ? 'received while an Iowa resident and ' : ''}taxed by the other state, read from the income split; line 20 is that state's tax as this app figures it. Tax paid by a pass-through entity or mutual fund (line 21) and lump-sum taxes are not included: add them by hand if they apply.`);
+    out.notes.push(`Out-of-state tax credit (IA 130, line 15): ${out.credited.map(c => `${c.fromState} ${dollarsAndCents(c.creditAllowed)}`).join(', ')}. Line 13 is the income ${py ? 'received while an Iowa resident and ' : ''}taxed by the other state, read from the income split; line 20 is that state's tax as this app figures it. Tax paid by a pass-through entity or mutual fund (line 21) and lump-sum taxes are not included: add them by hand if they apply.`);
   }
   if (ilWages) out.notes.push('Illinois wages are not on the IA 130: under the Iowa-Illinois reciprocal agreement Illinois does not tax them (file IL-W-5-NR with your employer; ask Illinois for a refund of any Illinois tax withheld).');
   return out;

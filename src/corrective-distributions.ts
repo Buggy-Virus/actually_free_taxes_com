@@ -19,6 +19,7 @@
  * The excess deferral of this year is already on line 1h from W-2 box 12 (src/excess-elective-deferrals.ts), so the part
  * of a code 8 form that pays it back is taken off here.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { CorrectiveDistribution, IncomeSource, PersonRole } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -52,7 +53,7 @@ export function figureCorrectiveDistributions(input: {
     const total = unansweredTotal(owner);
     paysWholeExcess[owner] = excess > 0 && total >= excess;
     if (excess > 0 && total > 0 && total < excess) {
-      notes.push(`Form 1040 line 1h: ${owner === 'spouse' ? 'your spouse has' : 'you have'} an excess elective deferral of ${input.excessDeferralOnLine1h[owner].toFixed(2)} on line 1h and a Form 1099-R with code 8 for less. If the form pays back part of that excess, enter that part on the form, so it is not taxed twice.`);
+      notes.push(`Form 1040 line 1h: ${owner === 'spouse' ? 'your spouse has' : 'you have'} an excess elective deferral of ${dollarsAndCents(input.excessDeferralOnLine1h[owner])} on line 1h and a Form 1099-R with code 8 for less. If the form pays back part of that excess, enter that part on the form, so it is not taxed twice.`);
     }
   });
 
@@ -68,14 +69,14 @@ export function figureCorrectiveDistributions(input: {
     if (codes.includes('P')) {
       if (!source.correctiveReceivedAfterApril15) {
         line1h = 0;
-        if (taxableOnForm > 0) notes.push(`Form 1040 line 1h, Form 1099-R from ${payer}, code P: ${taxableOnForm.toFixed(2)} belongs on the return for the year of the deferral (last year's, or an earlier one), not on this one. If it was not in income there, amend that return with Form 1040-X. If you received it after April 15, check that box on the form: it is then taxed this year too.`);
+        if (taxableOnForm > 0) notes.push(`Form 1040 line 1h, Form 1099-R from ${payer}, code P: ${dollarsAndCents(taxableOnForm)} belongs on the return for the year of the deferral (last year's, or an earlier one), not on this one. If it was not in income there, amend that return with Form 1040-X. If you received it after April 15, check that box on the form: it is then taxed this year too.`);
       }
     } else if (paysBackPreTaxExcess(source)) {
       const wanted = positive(source.correctiveExcessDeferralOfThisYear) || (isUnanswered(source) && paysWholeExcess[owner] ? excessLeft[owner] : 0);
       excessAlreadyOnLine1h = r2(Math.min(wanted, taxableOnForm, excessLeft[owner]));
       excessLeft[owner] = r2(excessLeft[owner] - excessAlreadyOnLine1h);
       line1h = r2(taxableOnForm - excessAlreadyOnLine1h);
-      if (excessAlreadyOnLine1h > 0) notes.push(`Form 1040 line 1h, Form 1099-R from ${payer}, code 8: ${excessAlreadyOnLine1h.toFixed(2)} pays back this year's excess elective deferral, which is already on line 1h from W-2 box 12, so only the other ${line1h.toFixed(2)} is added.`);
+      if (excessAlreadyOnLine1h > 0) notes.push(`Form 1040 line 1h, Form 1099-R from ${payer}, code 8: ${dollarsAndCents(excessAlreadyOnLine1h)} pays back this year's excess elective deferral, which is already on line 1h from W-2 box 12, so only the other ${dollarsAndCents(line1h)} is added.`);
     }
     if (positive(source.rolledOver) > 0) notes.push(`Form 1040 line 1h, Form 1099-R from ${payer}: a corrective distribution can't be rolled over; the rollover entered is not used.`);
     figured.set(source.id, { id: source.id, payer, owner, codes, taxableOnForm, excessAlreadyOnLine1h, line1h, loss: positive(source.correctiveDistributionLoss) });

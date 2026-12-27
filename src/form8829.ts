@@ -9,6 +9,7 @@
  * the line 41 table (39-year mid-month percent by the month first used in the year; 2.564% for a home first used in an
  * earlier year after May 12, 1993). Pub. 587 (2024, 2025) gives the worked example used as a case.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { TaxYear, Form8829Facts } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -99,7 +100,7 @@ export function computeForm8829(year: TaxYear, f: Form8829Facts, tentativeProfit
   L['43'] = r2(Math.max(0, L['26'] - L['27']));
   L['44'] = r2(Math.max(0, L['32'] - L['33']));
   if (L['43'] > 0 || L['44'] > 0) {
-    notes.push(`Form 8829: the gross income limit carries ${L['43'].toFixed(2)} of operating expenses (line 43) and ${L['44'].toFixed(2)} of depreciation (line 44) to next year.`);
+    notes.push(`Form 8829: the gross income limit carries ${dollarsAndCents(L['43'])} of operating expenses (line 43) and ${dollarsAndCents(L['44'])} of depreciation (line 44) to next year.`);
   }
   return {
     lines: L,

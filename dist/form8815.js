@@ -1,3 +1,17 @@
+/**
+ * Form 8815, Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989 (WP-F8).
+ *
+ * Sources, read 2026-12-25: Form 8815 with its instructions (2024, 2025 and the final 2026 form created 5/7/26, which has
+ * the form pages only; the 2025 instructions are used for 2026), Pub. 970 (2024, 2025) "Education Savings Bond Program",
+ * Pub. 550 (2025) chapter 1.
+ *
+ * Line 9, the modified AGI, is the AGI figured without this exclusion and without the student loan interest deduction,
+ * plus the Form 2555, Form 4563, Puerto Rico and adoption benefit exclusions. The taxable social security, IRA deduction
+ * and passive losses in it add the exclusion back in their own worksheets, so they are the same with and without it.
+ *
+ * Not modeled: the dummy Form 4952 for royalty interest expense, and the Form 8818 record of the bonds.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 /** Line 10, where the phase-out begins; it ends $15,000 later ($30,000 on a joint return). */
@@ -44,7 +58,7 @@ export function computeForm8815(input) {
     const range = joint ? 30000 : 15000;
     L['10'] = FORM_8815_PHASEOUT_START[year][joint ? 'joint' : 'other'];
     if (L['9'] >= L['10'] + range)
-        return stop(`no exclusion, because modified AGI of ${L['9'].toFixed(2)} is ${L['10'] + range} or more.`);
+        return stop(`no exclusion, because modified AGI of ${dollarsAndCents(L['9'])} is ${dollarsAndCents(L['10'] + range)} or more.`);
     L['11'] = r2(Math.max(0, L['9'] - L['10']));
     L['12'] = Math.round((L['11'] / range) * 1000000) / 1000000;
     L['13'] = r2(L['8'] * L['12']);

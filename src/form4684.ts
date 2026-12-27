@@ -19,6 +19,7 @@
  * year before: enter the loss on that year's return); the home office part (Form 8829 lines 9, 29 and 35); inventory;
  * the basis and later depreciation of a damaged Form 4562 asset; postponing a gain is an amount the user gives.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { CasualtyPropertyRow, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -140,7 +141,7 @@ export function computeForm4684(year: TaxYear, rows: CasualtyPropertyRow[]): For
   const otherLosses = sumLine12(e => e.treatment === 'other');
   const otherLossesUsed = Math.min(otherLosses, L['13']); // Worksheet 1-1 line 3
   L['14'] = r2(sumLine12(e => e.treatment !== 'other') + otherLossesUsed);
-  if (otherLosses > otherLossesUsed) notes.push(`Form 4684: ${r2(otherLosses - otherLossesUsed).toFixed(2)} of personal casualty and theft losses is not deductible, because no ${year >= 2026 ? 'federally or state-declared' : 'federally declared'} disaster caused it and there are no more casualty gains to offset.`);
+  if (otherLosses > otherLossesUsed) notes.push(`Form 4684: ${dollarsAndCents(r2(otherLosses - otherLossesUsed))} of personal casualty and theft losses is not deductible, because no ${year >= 2026 ? 'federally or state-declared' : 'federally declared'} disaster caused it and there are no more casualty gains to offset.`);
   let shortTermGain = 0;
   let longTermGain = 0;
   let netQualifiedDisasterLoss = 0;

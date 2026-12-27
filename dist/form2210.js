@@ -1,3 +1,22 @@
+/**
+ * Form 2210, Underpayment of Estimated Tax by Individuals, Estates, and Trusts (WP-F8): Part I (the required annual
+ * payment and the tests that end the form), Part II (the boxes), Part III Section A, the penalty worksheet (Section B)
+ * and Schedule AI (the annualized income installment method).
+ *
+ * Sources, read 2026-12-24: Form 2210 and its instructions for 2024 and 2025; the 2026 Form 2210 is a draft (created
+ * 4/16/26) and the 2026 instructions are not out, so 2026 uses the 2025 instructions with the 2026 dates, the 2026
+ * Schedule AI figures of the draft form and the quarterly rates the IRS has published. Pub. 505 (2025, 2026) for the
+ * required annual payment example. The short method no longer exists: the 2024 and 2025 forms have only the regular
+ * method (Part III) and Schedule AI.
+ *
+ * The penalty: each payment (withholding as one quarter on each due date unless the actual amounts are entered, box D;
+ * estimated payments on their dates; the balance paid with the return on the filing date or April 15, whichever is
+ * earlier) is applied first to the earliest installment not yet paid (IRC 6654; instructions, Section B: "Your payments
+ * are applied first to any underpayment balance on an earlier installment"). Each part of an installment paid late
+ * bears interest for the days between the due date and the payment, in each rate period at that period's rate over the
+ * days in that year (366 in 2024). A payment on the next business day after a weekend due date is on time.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const amount = (v) => Math.max(0, Number(v) || 0);
 /**
@@ -279,7 +298,7 @@ export function computeForm2210(input) {
             chosen = annualized;
             boxes.C = true;
             result.sectionA = sectionA(ai.map(c => c['27']));
-            notes.push(`Form 2210 box C: the annualized income installment method (Schedule AI) gives a smaller penalty (${annualized.total.toFixed(2)} instead of ${regular.total.toFixed(2)}).`);
+            notes.push(`Form 2210 box C: the annualized income installment method (Schedule AI) gives a smaller penalty (${dollarsAndCents(annualized.total)} instead of ${dollarsAndCents(regular.total)}).`);
         }
     }
     result.lateParts = chosen.parts;
@@ -287,7 +306,7 @@ export function computeForm2210(input) {
     const waiver = Math.min(chosen.total, amount(facts.waiverAmountRequested));
     result.penalty = r2(chosen.total - waiver);
     if (waiver > 0)
-        notes.push(`Form 2210 box B: a waiver of ${waiver.toFixed(2)} is asked and taken off line 19; the IRS decides it, and a statement must be attached.`);
+        notes.push(`Form 2210 box B: a waiver of ${dollarsAndCents(waiver)} is asked and taken off line 19; the IRS decides it, and a statement must be attached.`);
     if (boxes.E)
         notes.push('Form 2210 box E: a joint return in one of the two years but not both, with line 8 smaller than line 5; file page 1 of Form 2210.');
     if (chosen.total === 0 && result.sectionA.every(c => c['17'] === 0))

@@ -1,3 +1,30 @@
+/**
+ * Iowa (WP-S3): resident Form IA 1040 for tax years 2024, 2025 and 2026, line by line, with IA 1040 Schedule 1, the
+ * low-income exemption, the Alternate Tax Worksheet (41-145), the Income Tax Reduction Worksheet (41-146), the exemption
+ * credits, the tuition and textbook, volunteer, child and dependent care / early childhood and earned income credits.
+ *
+ * Sources, read 2026-11-30 on revenue.iowa.gov (media/<id>/download):
+ * - 2024 IA 1040 Expanded Instructions (media/4152) and 2025 IA 1040 Expanded Instructions (media/4435): What's New, Who
+ *   Must File, filing status, Step 3 exemption credits, lines 1a-37, Schedule 1 lines 1-21.
+ * - 2025 IA 1040 (media/4400, 41-001 a-f): the line numbers (2024 is the same except line 1f and Schedule 1 lines 14 and
+ *   18, "reserved" in 2024, the 529 deduction then being line 19 code "g").
+ * - 2024 Tax Calculation Worksheet (41-026, media/4093): the 2024 schedules and their two examples.
+ * - Alternate Tax Worksheet 41-145 for 2024 (media/4098) and 2025 (media/4386); Income Tax Reduction Worksheet 41-146
+ *   for 2024 (media/4099) and 2025 (media/4387).
+ * - 2026: only the 2026 IA 1040ES instructions (45-009, media/2725) are published: rate 3.8%, the low-income exemption
+ *   thresholds and the credits named. The other 2026 amounts (alternate tax rate, exemption credits, 529 limit, care
+ *   percentages, EITC rate) carry the 2025 figures and are listed in `provisional`.
+ *
+ * Iowa starts from federal taxable income (line 2, which may be negative), adds the Schedule 1 modifications to reach
+ * Iowa taxable income (line 4), taxes it (2024 graduated, 2025 on 3.8%; the alternate tax for statuses 2-5), and
+ * subtracts the exemption and other credits. Amounts are kept to the cent: Iowa allows whole-dollar rounding but
+ * computes adjustments to the cent.
+ *
+ * Part-year residents and full-year nonresidents: IA 126 (computeIaPartYear, WP-M1 and WP-M2). The out-of-state tax
+ * credit: IA 130 (iaForm130, WP-M2). The school district and EMS surtaxes (line 19) are the local
+ * module src/local-rules/ia-surtaxes.ts (WP-L3). Left to other packages: the return itself (WP-O3).
+ */
+import { dollarsAndCents } from '../amount-text.js';
 import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
@@ -397,7 +424,7 @@ export function iaForm130(ctx, home, py) {
         out.total = r2(out.total + allowed);
     });
     if (out.credited.length) {
-        out.notes.push(`Out-of-state tax credit (IA 130, line 15): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed.toFixed(2)}`).join(', ')}. Line 13 is the income ${py ? 'received while an Iowa resident and ' : ''}taxed by the other state, read from the income split; line 20 is that state's tax as this app figures it. Tax paid by a pass-through entity or mutual fund (line 21) and lump-sum taxes are not included: add them by hand if they apply.`);
+        out.notes.push(`Out-of-state tax credit (IA 130, line 15): ${out.credited.map(c => `${c.fromState} ${dollarsAndCents(c.creditAllowed)}`).join(', ')}. Line 13 is the income ${py ? 'received while an Iowa resident and ' : ''}taxed by the other state, read from the income split; line 20 is that state's tax as this app figures it. Tax paid by a pass-through entity or mutual fund (line 21) and lump-sum taxes are not included: add them by hand if they apply.`);
     }
     if (ilWages)
         out.notes.push('Illinois wages are not on the IA 130: under the Iowa-Illinois reciprocal agreement Illinois does not tax them (file IL-W-5-NR with your employer; ask Illinois for a refund of any Illinois tax withheld).');

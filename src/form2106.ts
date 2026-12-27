@@ -15,6 +15,7 @@
  * - Performing artists: two employers that each paid $200 or more, expenses over 10% of the performing-arts income, and
  *   AGI of $16,000 or less before the deduction; married people need a joint return unless they lived apart all year.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { MILEAGE_RATE } from './income-docs.js';
 import { macrsTablePercent, specialAllowanceRate } from './form4562.js';
 import { EmployeeBusinessExpenseForm, EmployeeVehicle, PersonRole, TaxYear } from './types.js';
@@ -256,7 +257,7 @@ export function computeForm2106(input: {
     const excess = r2(Math.max(0, L['7A'] - L['6A']));
     if (excess > 0) {
       excessReimbursement = r2(excessReimbursement + excess);
-      notes.push(`Form 2106 line 8: reimbursements are ${excess.toFixed(2)} more than the expenses other than meals; the excess is income on Form 1040 line 1a.`);
+      notes.push(`Form 2106 line 8: reimbursements are ${dollarsAndCents(excess)} more than the expenses other than meals; the excess is income on Form 1040 line 1a.`);
     }
 
     let deduction = L['10'];
@@ -279,7 +280,7 @@ export function computeForm2106(input: {
     const ownForms = forms.filter(form => form.owner === owner);
     const reimbursements = r2(ownForms.reduce((t, form) => t + form.lines['7A'] + form.lines['7B'], 0));
     if (ownForms.length > 0 && input.reimbursementsInBox12CodeL[owner] > reimbursements) {
-      notes.push(`Form 2106 line 7: Form W-2 box 12 code L shows ${input.reimbursementsInBox12CodeL[owner].toFixed(2)}, more than the reimbursements entered. Include it in line 7.`);
+      notes.push(`Form 2106 line 7: Form W-2 box 12 code L shows ${dollarsAndCents(input.reimbursementsInBox12CodeL[owner])}, more than the reimbursements entered. Include it in line 7.`);
     }
   });
 
@@ -296,7 +297,7 @@ export function computeForm2106(input: {
     const failed = input.isMarriedFilingSeparately && !input.livedApartFromSpouseAllYear ? 'a married person must file a joint return unless the spouses lived apart all year'
       : employers < PERFORMING_ARTIST_MINIMUM_EMPLOYERS ? 'at least two employers must each have paid $200 or more for performing-arts work'
         : expenses <= performingArtsIncome * PERFORMING_ARTIST_EXPENSE_SHARE_OF_INCOME ? 'the expenses must be more than 10% of the performing-arts income'
-          : agi !== undefined && agi > PERFORMING_ARTIST_AGI_LIMIT ? `adjusted gross income before the deduction (${agi.toFixed(2)}) must be $16,000 or less`
+          : agi !== undefined && agi > PERFORMING_ARTIST_AGI_LIMIT ? `adjusted gross income before the deduction (${dollarsAndCents(agi)}) must be $16,000 or less`
             : undefined;
     if (failed === undefined && agi === undefined) needsAgiBeforePerformingArtistExpenses = true;
     if (failed !== undefined || agi === undefined) artistForms.forEach(form => { form.deduction = 0; });

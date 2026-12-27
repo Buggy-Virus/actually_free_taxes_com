@@ -11,6 +11,7 @@
  *
  * Not modeled: the dummy Form 4952 for royalty interest expense, and the Form 8818 record of the bonds.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { FilingStatus, SavingsBondFacts, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -69,7 +70,7 @@ export function computeForm8815(input: {
   const joint = input.filingStatus === 'married_joint';
   const range = joint ? 30000 : 15000;
   L['10'] = FORM_8815_PHASEOUT_START[year][joint ? 'joint' : 'other'];
-  if (L['9'] >= L['10'] + range) return stop(`no exclusion, because modified AGI of ${L['9'].toFixed(2)} is ${L['10'] + range} or more.`);
+  if (L['9'] >= L['10'] + range) return stop(`no exclusion, because modified AGI of ${dollarsAndCents(L['9'])} is ${dollarsAndCents(L['10'] + range)} or more.`);
   L['11'] = r2(Math.max(0, L['9'] - L['10']));
   L['12'] = Math.round((L['11'] / range) * 1000000) / 1000000;
   L['13'] = r2(L['8'] * L['12']);

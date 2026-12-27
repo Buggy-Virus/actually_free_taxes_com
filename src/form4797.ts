@@ -18,6 +18,7 @@
  * 26d); qualified opportunity fund deferrals; property not used in a trade or business; the worksheet for section 179
  * property of a partnership or S corporation; the 2026 change in use of qualified production property.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { BusinessPropertySale, DepreciableAssetRow, Form4797Facts, TaxYear } from './types.js';
 import { depreciationThroughSale } from './form4562.js';
 import { Form4684ToForm4797 } from './form4684.js';
@@ -188,7 +189,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
     if (!acquired && !s.inherited) notes.push(`Form 4797: ${description} has no date acquired, so it is taken as held long enough for Part I or III.`);
     const typedDepreciation = positive(s.depreciation);
     const depreciation = r2(typedDepreciation > 0 || !figured ? typedDepreciation : figured.total);
-    if (figured && typedDepreciation <= 0) notes.push(`Form 4797, ${description}: depreciation of ${depreciation.toFixed(2)} (line ${form4797LineNumber('22', year)}) is figured from the Form 4562 asset, the year of sale included.`);
+    if (figured && typedDepreciation <= 0) notes.push(`Form 4797, ${description}: depreciation of ${dollarsAndCents(depreciation)} (line ${form4797LineNumber('22', year)}) is figured from the Form 4562 asset, the year of sale included.`);
     const cost = positive(s.costOrOtherBasis) > 0 || !figured ? positive(s.costOrOtherBasis) : figured.businessBasis;
     if (figured && figured.businessBasis < positive(asset!.cost)) notes.push(`Form 4797, ${description}: enter only the business part of the sales price; the personal part of the property is a personal sale.`);
     const costPlusExpenseOfSale = r2(cost + positive(s.expenseOfSale));
@@ -200,7 +201,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
     };
     // Sale of a home used for business: the exclusion can't cover gain up to the depreciation.
     const homeExclusion = Math.min(positive(s.homeSaleExclusion), r2(Math.max(0, gain - depreciation)));
-    if (positive(s.homeSaleExclusion) > homeExclusion) notes.push(`Form 4797, ${description}: the section 121 exclusion is limited to ${homeExclusion.toFixed(2)}, the gain over the depreciation.`);
+    if (positive(s.homeSaleExclusion) > homeExclusion) notes.push(`Form 4797, ${description}: the section 121 exclusion is limited to ${dollarsAndCents(homeExclusion)}, the gain over the depreciation.`);
     if (propertyType === 'ordinaryOnly' || !heldLongTerm) {
       result.ordinaryGainOrLoss = r2(gain - homeExclusion);
       return result;
@@ -273,7 +274,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
       L['9'] = r2(Math.max(0, netSection1231Gain - nonrecaptured));
       L['12'] = L['9'] > 0 ? nonrecaptured : netSection1231Gain;
       longTermCapitalGain = L['9'];
-      notes.push(`Form 4797 line ${form4797LineNumber('8', year)}: ${L['12'].toFixed(2)} of this year's net section 1231 gain is ordinary income because of net section 1231 losses of the last 5 years.`);
+      notes.push(`Form 4797 line ${form4797LineNumber('8', year)}: ${dollarsAndCents(L['12'])} of this year's net section 1231 gain is ordinary income because of net section 1231 losses of the last 5 years.`);
     } else {
       longTermCapitalGain = netSection1231Gain;
       if (!hasForm4797Facts(facts)) notes.push('Form 4797: the net section 1231 gain is long-term capital gain. If you deducted a net section 1231 loss in the last 5 years, enter those years\' amounts, because part of the gain is then ordinary income.');
@@ -306,7 +307,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
     a.capital = r2(partI * capitalShare);
     a.ordinary = r2(partI - a.capital + a.partIIBeforeLimit + (notAllowed[key]?.partII || 0));
     const unallowed = r2((notAllowed[key]?.partI || 0) + (notAllowed[key]?.partII || 0));
-    if (unallowed > 0) notes.push(`Form 4797: ${unallowed.toFixed(2)} of loss from a passive activity is not allowed this year (Form 8582 Part IX) and carries to next year.`);
+    if (unallowed > 0) notes.push(`Form 4797: ${dollarsAndCents(unallowed)} of loss from a passive activity is not allowed this year (Form 8582 Part IX) and carries to next year.`);
   });
 
   const casualtyActivities: Form4797Result['casualtyActivities'] = {};

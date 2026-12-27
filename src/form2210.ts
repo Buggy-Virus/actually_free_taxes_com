@@ -16,6 +16,7 @@
  * bears interest for the days between the due date and the payment, in each rate period at that period's rate over the
  * days in that year (366 in 2024). A payment on the next business day after a weekend due date is on time.
  */
+import { dollarsAndCents } from './amount-text.js';
 import type { TaxYear, FilingStatus, PriorYearReturnFacts, Form2210Facts, EstimatedTaxPaymentRow } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -354,14 +355,14 @@ export function computeForm2210(input: {
       chosen = annualized;
       boxes.C = true;
       result.sectionA = sectionA(ai.map(c => c['27']));
-      notes.push(`Form 2210 box C: the annualized income installment method (Schedule AI) gives a smaller penalty (${annualized.total.toFixed(2)} instead of ${regular.total.toFixed(2)}).`);
+      notes.push(`Form 2210 box C: the annualized income installment method (Schedule AI) gives a smaller penalty (${dollarsAndCents(annualized.total)} instead of ${dollarsAndCents(regular.total)}).`);
     }
   }
   result.lateParts = chosen.parts;
   result.penaltyBeforeWaiver = chosen.total;
   const waiver = Math.min(chosen.total, amount(facts.waiverAmountRequested));
   result.penalty = r2(chosen.total - waiver);
-  if (waiver > 0) notes.push(`Form 2210 box B: a waiver of ${waiver.toFixed(2)} is asked and taken off line 19; the IRS decides it, and a statement must be attached.`);
+  if (waiver > 0) notes.push(`Form 2210 box B: a waiver of ${dollarsAndCents(waiver)} is asked and taken off line 19; the IRS decides it, and a statement must be attached.`);
   if (boxes.E) notes.push('Form 2210 box E: a joint return in one of the two years but not both, with line 8 smaller than line 5; file page 1 of Form 2210.');
   if (chosen.total === 0 && result.sectionA.every(c => c['17'] === 0)) return finish('no_underpayment');
   return finish(chosen.total > 0 || result.sectionA.some(c => c['17'] > 0) ? 'penalty' : 'no_underpayment');
