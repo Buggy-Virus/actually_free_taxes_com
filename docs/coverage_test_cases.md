@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 2903 | 22 | 181 | 402 | 2298 | 286 | 15 |
+| States + DC | 2913 | 22 | 181 | 402 | 2308 | 287 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 3959 | 22 | 424 | 449 | 3064 | 533 | 20 |
+| All | 3969 | 22 | 424 | 449 | 3074 | 534 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1051 | 6 | 131 | 196 | 718 |
-| 2025 | 2155 | 8 | 238 | 208 | 1701 |
-| 2026 | 753 | 8 | 55 | 45 | 645 |
+| 2024 | 1053 | 6 | 131 | 196 | 720 |
+| 2025 | 2162 | 8 | 238 | 208 | 1708 |
+| 2026 | 754 | 8 | 55 | 45 | 646 |
 
 ## By jurisdiction
 
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 88 | 0 | 3 | 10 | 75 | 15 | 0 |
+| New Jersey (NJ) | 98 | 0 | 3 | 10 | 85 | 16 | 0 |
 | New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
 | New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (369)
+## 2. Implemented entries whose only cases are hand calculations (370)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -419,6 +419,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
+| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
 | `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
 | `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |
