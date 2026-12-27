@@ -313,7 +313,7 @@ function computeWv(ctx: StateContext, rules: WvYearRules): StateComputation {
     setM('senior', w, Math.max(0, c - d));
   });
   if (st.joint && people.some(w => is65(w) || !!personFacts(w).disabled) && [undefined, null, ''].includes(seniorPanelIncome('spouse') as null)) {
-    notes.push(...noteForTypedAmountsWithoutPerson({ ...typedBySpouse, withoutPerson: typedBySpouse.withoutPerson.filter(a => !/^line (19a|24)/.test(a)) }, 'counted as yours for the senior citizen or disability deduction'));
+    notes.push(...noteForTypedAmountsWithoutPerson({ ...typedBySpouse, adjustmentsWithoutPerson: [] }, 'counted as yours for the senior citizen or disability deduction'));
   }
   // Surviving spouse deduction: the year after the spouse's death, if the spouse was 65 or older or disabled, $8,000
   // less lines 29-34 and the senior line of the survivor's column (never below zero).

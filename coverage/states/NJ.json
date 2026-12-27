@@ -188,23 +188,22 @@
       "title": "Net gains from disposition of property (no loss offset, no carryover)",
       "form": "Form NJ-1040, line 19; Schedule NJ-BUS / Schedule B",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
-        "2024": "partial",
-        "2025": "partial",
+        "2024": "implemented",
+        "2025": "implemented",
         "2026": "implemented"
       },
-      "gap": "2024 and 2025: small business stock gain that the filer leaves out federally (Form 8949 code Q, section 1202) is also left out of Schedule NJ-DOP, although the exemption is only on the 2026 list of exempt income; a 2025 return with such a sale shows too little New Jersey gain (found 2026-12-26, not fixed).",
       "engineAnchor": "lines['19'] = Math.max(0, lines['DOP-4']);",
       "verified": {
-        "date": "2026-12-26",
-        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses. 2026-12-26: 2026 booklet p. 9, new on the list of exempt income: \"Net gains or income from the sale, exchange, or other disposition of qualified small business stock to the extent the gains are excluded for federal income tax purposes\"; the 2025 booklet does not have it."
+        "date": "2026-12-27",
+        "source": "https://pub.njleg.state.nj.us/Bills/2024/PL25/67_.HTM",
+        "finding": "Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses. 2026-12-26: 2026 booklet p. 9, new on the list of exempt income: \"Net gains or income from the sale, exchange, or other disposition of qualified small business stock to the extent the gains are excluded for federal income tax purposes\"; the 2025 booklet does not have it. 2026-12-27: P.L. 2025, c. 67 (C.54A:6-34), approved June 30, 2025, exempts gain on small business stock exempt under IRC 1202 for \"taxable years beginning on or after the January 1 next following the date of enactment\", so from 2026; the 2024 and 2025 NJ-1040 and NJ-1040NR booklets (other_forms/tgi-ee/<year>/) do not list it, and the gain left out federally is added back in those years."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
       "testAnchor": "NJ.2025.capital_loss_not_netted",
-      "notes": "Uses the federal basis; NJ basis differences for S corporation shares and partnership interests are entered on the NJ income panel."
+      "notes": "Uses the federal basis; NJ basis differences for S corporation shares and partnership interests are entered on the NJ income panel. Federal sales left out for another reason (code R, section 1045 rollovers) follow the federal amount; whether New Jersey accepts that deferral was not checked."
     },
     {
       "id": "NJ.surtaxes_amt_recapture",
@@ -285,9 +284,9 @@
       "engineAnchor": "function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateComputation {",
       "gap": "Form NJ-1040NR is figured for 2024 to 2026: column A lines 15-29 the NJ-1040 categories from everywhere (exemptions on line 30 not prorated for a full-year nonresident; lines 31-38 as on the NJ-1040); column B line 15 the New Jersey wages (0 for a Pennsylvania resident: the Reciprocal Agreement), lines 16-21, 23, 24 and 26 the New Jersey-source share of each category from the income split, line 22 pensions and line 25 alimony 0 ('not taxable to nonresidents'), line 28b column B as column A; line 39; line 40 the tax table under $100,000, else the rate schedules; line 41 = line 29 B / line 29 A, four places, not capped at 100%; line 42; credits lines 43-45; withholding and payments lines 50-56; no tax when line 29 A is not over the filing threshold. Remaining: interest and dividends in column B follow the user's New Jersey tag (the instructions allow only those from a business carried on in New Jersey; a note says so); multi-state business income is not allocated (Schedule NJ-NR-A) and Part II day-count wage allocation is not asked (the W-2 state wages stand); Schedule NJ-BUS-1/BUS-2 detail, NJ-2210NR interest, and the partnership tax paid on the filer's behalf (line 52) are not figured; a part-year resident's second return (NJ-1040NR for the nonresident period) is not filed. No amount from federal Schedule 1 lines 8a and 8p belongs here: the NJ-1040 and NJ-1040NR instructions (read 2026-12-26) say \"No carryback or carryover of losses is allowed\", and income is reported by New Jersey's own classes. Schedule 1 lines 8c, 8e to 8o and 8q to 8v that the state taxes follow their own items of the split (src/state-rules/schedule-one-other-income.ts), so an amount the filer assigns to a period or state is counted whole there.",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
-        "finding": "2024 and 2025 Form NJ-1040NR (other_forms/tgi-ee/2024/1040nr.pdf, current/1040nr.pdf) and instructions read 2026-12-03: columns A (everywhere) and B (New Jersey sources) for lines 15-29; line 22 and line 25 column B 'not taxable to nonresidents'; lines 16 and 17 column B only interest and dividends from a business carried on in New Jersey; line 30 exemptions ($1,000 x line 13a, $1,500 x line 13b, $6,000 x line 13c; part-year nonresidents prorate by months); line 39 = line 29 column A less line 38; line 40 table under $100,000; line 41 'Divide the amount on line 29, column B by the amount on line 29, column A. Carry your result to four decimal places' (example 66.67%; another example 125%); line 42 = line 40 x line 41; Pennsylvania Residents (compensation not taxed, line 15 column B is 0; other income reported). Losses on federal Schedule 1 lines 8a and 8p: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf read 2026-12-26. 2026-12-26: the final 2026 NJ-1040NR and instructions (current/1040nr.pdf, current/1040nri.pdf) read against 2025: lines 15-64, the table and the amounts are unchanged; small business stock gain excluded federally is on the list of exempt income."
+        "finding": "2024 and 2025 Form NJ-1040NR (other_forms/tgi-ee/2024/1040nr.pdf, current/1040nr.pdf) and instructions read 2026-12-03: columns A (everywhere) and B (New Jersey sources) for lines 15-29; line 22 and line 25 column B 'not taxable to nonresidents'; lines 16 and 17 column B only interest and dividends from a business carried on in New Jersey; line 30 exemptions ($1,000 x line 13a, $1,500 x line 13b, $6,000 x line 13c; part-year nonresidents prorate by months); line 39 = line 29 column A less line 38; line 40 table under $100,000; line 41 'Divide the amount on line 29, column B by the amount on line 29, column A. Carry your result to four decimal places' (example 66.67%; another example 125%); line 42 = line 40 x line 41; Pennsylvania Residents (compensation not taxed, line 15 column B is 0; other income reported). Losses on federal Schedule 1 lines 8a and 8p: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf read 2026-12-26. 2026-12-26: the final 2026 NJ-1040NR and instructions (current/1040nr.pdf, current/1040nri.pdf) read against 2025: lines 15-64, the table and the amounts are unchanged; small business stock gain excluded federally is on the list of exempt income. 2026-12-27: N.J.S.A. 54A:5-8a (as printed in P.L. 2023, c. 125): income from sources in the state is from \"real or tangible personal property in this State\", a business there, or \"intangible personal property employed in\" one; so small business stock gain left out federally (2024, 2025) is in line 19 column A only."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",

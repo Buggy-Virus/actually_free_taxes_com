@@ -718,7 +718,7 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     const entered = sta.spouseFagi !== undefined && sta.spouseFagi !== '' && sta.spouseFagi !== null;
     const spouseFagi = entered ? num(sta.spouseFagi) : estimateSpouseFagi(ctx);
     if (!entered && num(fed.adjustmentsCalc?.result) > 0) {
-      notes.push('Spouse Tax Adjustment: the spouse\'s share of federal AGI was estimated from the documents marked as the spouse\'s, with every adjustment to income counted as yours unless it is marked as your spouse\'s. Enter the spouse\'s share under "Virginia Spouse Tax Adjustment" to make it exact.');
+      notes.push('Spouse Tax Adjustment: the spouse\'s share of federal AGI was estimated from the documents and amounts marked as the spouse\'s, less the adjustments to income that belong to the spouse. Enter the spouse\'s share under "Virginia Spouse Tax Adjustment" to make it exact.');
     }
     if (!entered) notes.push(...noteForTypedAmountsWithoutPerson(typedAmountsOfEachSpouse(ctx), 'counted as yours on the Spouse Tax Adjustment worksheet'));
     const spouseVagi = dollars(spouseFagi + addBy.spouse - subBy.spouse);
@@ -914,8 +914,8 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
  * The spouse's share of federal AGI for the STA worksheet (Step 1), from the documents marked as the spouse's: wages,
  * self-employment profit, interest, dividends, retirement distributions, unemployment, gambling and other income,
  * Social Security (the taxable part in proportion to the spouse's benefits) and the spouse's sales of property.
- * The amounts typed on the federal return count for the person chosen beside them; the other adjustments to income are not
- * split (they stay with the taxpayer).
+ * The amounts typed on the federal return count for the person chosen beside them, and each adjustment to income for the
+ * person it belongs to (worksheet line 10); one with no person chosen stays with the taxpayer.
  */
 export function estimateSpouseFagi(ctx: StateContext): number {
   const fed = ctx.federal;

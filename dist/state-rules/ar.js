@@ -424,8 +424,8 @@ function gatherFacts(ctx, rules) {
         iraPersons.forEach((p, i) => { adj['3'][joint && i === 1 ? 'spouse' : 'taxpayer'] += pos(p.deduction); });
     else
         adj['3'].taxpayer += pos(sa?.ira?.deduction);
-    // Line 5: HSA (Form 8889) by account holder (taxpayer, then spouse).
-    (sa?.hsa?.forms || []).forEach((f, i) => { adj['5'][joint && i === 1 ? 'spouse' : 'taxpayer'] += pos(f.deduction); });
+    // Line 5: HSA (Form 8889) by account holder.
+    (sa?.hsa?.forms || []).forEach(f => { adj['5'][ownerOf(f)] += pos(f.deduction); });
     // Line 10: Keogh, SEP and SIMPLE plans; line 9: self-employed health insurance; line 11: early withdrawal penalty;
     // line 12: alimony paid.
     (sa?.seRetirement?.plans || []).forEach(p => { adj['10'][joint && p.owner === 'spouse' ? 'spouse' : 'taxpayer'] += pos(p.deduction); });
@@ -434,7 +434,8 @@ function gatherFacts(ctx, rules) {
     const adjIn = input.adjustments || {};
     const healthInsurance = arkansasSelfEmployedHealthInsurance(fed);
     WHO.forEach(who => { adj['9'][joint ? who : 'taxpayer'] += healthInsurance[who]; });
-    adj['11'].taxpayer += pos(adjIn.earlyWithdrawalPenalty) + sources.filter(s => s.type === '1099-INT').reduce((s, x) => s + pos(x.earlyWithdrawalPenalty), 0);
+    sources.filter(s => s.type === '1099-INT').forEach(s => { adj['11'][ownerOf(s)] += pos(s.earlyWithdrawalPenalty); });
+    adj['11'][ownerOf({ owner: adjIn.earlyWithdrawalPenaltyOwner })] += pos(adjIn.earlyWithdrawalPenalty);
     adj['12'].taxpayer += pos(adjIn.alimonyPaid);
     // Lines typed per line: Texarkana, tuition savings, MSA, intergenerational trust, moving, disabled individuals, organ
     // donor, military reserve, reforestation, teachers, ABLE.

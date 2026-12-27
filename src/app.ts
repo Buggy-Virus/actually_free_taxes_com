@@ -51,7 +51,7 @@ import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
 import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
-import { escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -5124,6 +5124,9 @@ class TaxApp {
       ...(this.state.otherIncome?.scheduleCBusinesses || []).map(b => [`business:${b.id}`, `Schedule C: ${b.name || `business ${b.id}`}`] as [string, string]),
       ...(this.state.otherIncome?.scheduleFFarms || []).map(f => [`farm:${f.id}`, `Schedule F: ${f.principalCropOrActivity || `farm ${f.id}`}`] as [string, string]),
       ...(this.state.otherIncome?.rentalProperties || []).map(r => [`rental:${r.id}`, `Schedule E: ${r.address || `property ${r.id}`}`] as [string, string])];
+    /** Whose an adjustment is, asked on a joint return only, for the states that split a couple's income. */
+    const personOfAdjustment = (list: string, fields: typeof STUDENT_LOAN_INTEREST_PERSON_FIELDS) => (this.state.filingStatus !== 'married_joint' ? ''
+      : renderDocList(list, 'For states that split a couple\'s income', [this.state.adjustments] as unknown as Record<string, unknown>[], fields, '', undefined, true));
     const numBox = (id: string, label?: string, isCount: boolean = false) => {
       const nameWithoutLabel = label ? '' : ` aria-label="${entry.title}"`;
       return `
@@ -5506,7 +5509,8 @@ class TaxApp {
           ${numBox('input-moving-miles', late ? 'Line 2: miles driven in your own vehicle before July 1, 2026 (20.5 cents a mile)' : 'Line 2: miles driven in your own vehicle (21 cents a mile)')}
           ${late ? numBox('input-moving-miles-after-june', 'Line 2: miles driven after June 30, 2026 (23.5 cents a mile)') : ''}
         </div>
-        <div class="w2-extra-hint">${f ? `Line 3 ${formatCurrency(f['3'])}; line 4 (W-2 box 12 code P) ${formatCurrency(f['4'])}; line 5 (Schedule 1 line 14) ${formatCurrency(f['5'])}.${f.reimbursementOverExpenses > 0 ? ` The reimbursement over the expenses, ${formatCurrency(f.reimbursementOverExpenses)}, is income on Form 1040 line 1h.` : ''}` : 'Don\'t include moving or storage services the government provided, or expenses paid by an allowance you don\'t include in income.'}</div>`;
+        <div class="w2-extra-hint">${f ? `Line 3 ${formatCurrency(f['3'])}; line 4 (W-2 box 12 code P) ${formatCurrency(f['4'])}; line 5 (Schedule 1 line 14) ${formatCurrency(f['5'])}.${f.reimbursementOverExpenses > 0 ? ` The reimbursement over the expenses, ${formatCurrency(f.reimbursementOverExpenses)}, is income on Form 1040 line 1h.` : ''}` : 'Don\'t include moving or storage services the government provided, or expenses paid by an allowance you don\'t include in income.'}</div>
+        ${personOfAdjustment('movingexpensesperson', MOVING_EXPENSES_PERSON_FIELDS)}`;
     } else if (entry.key === 'adj-educator') {
       // Schedule 1 line 11: each eligible educator's qualified expenses, each limited to $300 ($350 from 2026).
       const adj = this.state.adjustments;
@@ -5645,6 +5649,9 @@ class TaxApp {
         <div class="w2-extra-hint">These excluded amounts are added back to AGI for the Schedule 1-A deductions and the state and local tax limit (MAGI ${formatCurrency(this.figureReturn().additionalDeductionsCalc?.magi || 0)}).</div>`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
+    } else if (entry.key === 'adj-student-loan' || entry.key === 'adj-early-withdrawal-penalty') {
+      inputsHtml = `${numBox(entry.inputIds[0])}
+        ${entry.key === 'adj-student-loan' ? personOfAdjustment('studentloaninterestperson', STUDENT_LOAN_INTEREST_PERSON_FIELDS) : personOfAdjustment('earlywithdrawalpenaltyperson', EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS)}`;
     } else {
       inputsHtml = numBox(entry.inputIds[0]);
     }
@@ -5789,6 +5796,8 @@ class TaxApp {
       id => ({ id, person: 'taxpayer', planId: this.state.adjustments.selfEmployedHealthPlans?.[0]?.id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('healthdeductionmethod', () => [this.state.adjustments] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    ['studentloaninterestperson', 'earlywithdrawalpenaltyperson', 'movingexpensesperson'].forEach(list => bindDocList(list, () => [this.state.adjustments] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections()));
     bindDocList('schedulejfacts', () => [(this.state.otherIncome.scheduleJFacts ??= {})] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     [1, 2, 3].forEach(yearsBefore => bindDocList(`schedulejbaseyear${yearsBefore}`, () => [scheduleJBaseYearRow(this.state, Number(this.state.year) - yearsBefore)] as unknown as Record<string, unknown>[],
@@ -6094,7 +6103,7 @@ class TaxApp {
       case 'form-4797-business-property-sales': this.state.otherIncome.form4797Sales = undefined; this.state.otherIncome.form4797Facts = undefined; break;
       case 'form-4562-depreciation': this.state.otherIncome.depreciableAssets = undefined; this.state.otherIncome.form4562Facts = undefined; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; this.state.otherIncome.rentalProperties = undefined; break;
-      case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
+      case 'adj-student-loan': this.state.adjustments.studentLoan = 0; delete this.state.adjustments.studentLoanInterestPaidBySpouse; break;
       case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.iraContributions = undefined; this.state.adjustments.form8606Facts = undefined; break;
       case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaAccounts = undefined; this.state.adjustments.hsaDistributions = undefined; break;
       case 'adj-educator': this.state.adjustments.educatorExpenses = 0; delete this.state.adjustments.educatorExpensesByPerson; break;
@@ -6131,8 +6140,8 @@ class TaxApp {
       case 'unreported-tips-4137': this.state.otherIncome.unreportedTips = 0; this.state.otherIncome.unreportedTipsSpouse = 0; this.state.otherIncome.tipEmployers = undefined; this.state.otherIncome.allocatedTipsRecordsShowLess = false; break;
       case 'adj-archer-msa': this.state.adjustments.archerMsaAccounts = []; this.state.adjustments.msaDistributions = undefined; break;
       case 'adj-employee-business-expenses': delete this.state.adjustments.employeeBusinessExpenseForms; delete this.state.adjustments.employeeVehicles; break;
-      case 'adj-military-moving': this.state.adjustments.militaryMoving = 0; this.state.adjustments.movingExpenseForm = undefined; break;
-      case 'adj-early-withdrawal-penalty': this.state.adjustments.earlyWithdrawalPenalty = 0; break;
+      case 'adj-military-moving': this.state.adjustments.militaryMoving = 0; this.state.adjustments.movingExpenseForm = undefined; delete this.state.adjustments.movingExpensesOwner; break;
+      case 'adj-early-withdrawal-penalty': this.state.adjustments.earlyWithdrawalPenalty = 0; delete this.state.adjustments.earlyWithdrawalPenaltyOwner; break;
       case 'adj-jury-duty': this.state.adjustments.juryDutyPay = 0; break;
       case 's1a-tips': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedTips = 0; break;
       case 's1a-overtime': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedOvertime = 0; break;

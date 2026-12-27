@@ -2062,6 +2062,7 @@ function computeReturn(state, opts) {
         const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
         hsaForms.push(computeForm8889PartI(year, {
             account,
+            owner: who,
             age55: (ageAtEndOfYear(info.dateOfBirth, year) ?? 0) >= 55,
             married: filingStatus === 'married_joint' || filingStatus === 'married_separate',
             dependent: !!info.canBeClaimedAsDependent,
@@ -2077,8 +2078,10 @@ function computeReturn(state, opts) {
     const educatorByPerson = state.adjustments?.educatorExpensesByPerson;
     const educatorLimited = (v) => Math.min(rules.educatorExpenseMax, Math.max(0, Number(v) || 0));
     const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
-    const educatorExpenses = educatorByPerson
-        ? r2(educatorLimited(educatorByPerson.taxpayer) + (isJointReturn ? educatorLimited(educatorByPerson.spouse) : 0))
+    const educatorExpensesBy = educatorByPerson
+        ? { taxpayer: educatorLimited(educatorByPerson.taxpayer), spouse: isJointReturn ? educatorLimited(educatorByPerson.spouse) : 0 } : undefined;
+    const educatorExpenses = educatorExpensesBy
+        ? r2(educatorExpensesBy.taxpayer + educatorExpensesBy.spouse)
         : Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
     // Schedule 1 line 16 (src/adjustments.ts): each self-employed plan with Pub. 560's limits, from the owner's net
     // profit and line 15 deduction. A return saved before the plan rows holds one typed amount, kept as the taxpayer's.
@@ -4769,7 +4772,7 @@ function computeReturn(state, opts) {
         overpaymentLines,
         digitalAssetsAnswer,
         form1040Notes,
-        schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
+        schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, educatorExpensesBy, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
         retirementDistributions,
         correctiveDistributions: corrective.distributions.length > 0 ? corrective.distributions : undefined,
         w2Summary,

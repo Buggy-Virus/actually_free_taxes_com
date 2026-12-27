@@ -155,7 +155,7 @@ function computeMo(ctx, rules) {
         if (typedS === null)
             notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'divided between lines 1Y and 1S in proportion to the other income'));
         if (typedS === null && rS > 0)
-            notes.push('Line 1Y / 1S: federal AGI is split by each spouse\'s own income items (adjustments and joint items in proportion); enter the spouse\'s share on the Missouri facts panel to use your own split.');
+            notes.push('Line 1Y / 1S: federal AGI is split by each spouse\'s own income items less their own adjustments (amounts with no person chosen in proportion); enter the spouse\'s share on the Missouri facts panel to use your own split.');
     }
     else {
         lines['1Y'] = fagi;

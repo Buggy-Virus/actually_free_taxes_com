@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 2903 | 22 | 181 | 402 | 2298 | 286 | 15 |
+| States + DC | 3022 | 22 | 181 | 402 | 2417 | 287 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 3959 | 22 | 424 | 449 | 3064 | 533 | 20 |
+| All | 4078 | 22 | 424 | 449 | 3183 | 534 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1051 | 6 | 131 | 196 | 718 |
-| 2025 | 2155 | 8 | 238 | 208 | 1701 |
-| 2026 | 753 | 8 | 55 | 45 | 645 |
+| 2024 | 1083 | 6 | 131 | 196 | 750 |
+| 2025 | 2211 | 8 | 238 | 208 | 1757 |
+| 2026 | 784 | 8 | 55 | 45 | 676 |
 
 ## By jurisdiction
 
@@ -31,34 +31,34 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Alabama (AL) | 47 | 0 | 0 | 12 | 35 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 56 | 0 | 6 | 3 | 47 | 8 | 0 |
-| Arkansas (AR) | 84 | 0 | 6 | 18 | 60 | 2 | 0 |
+| Arkansas (AR) | 87 | 0 | 6 | 18 | 63 | 2 | 0 |
 | California (CA) | 97 | 0 | 3 | 24 | 70 | 5 | 1 |
 | Colorado (CO) | 72 | 0 | 0 | 10 | 62 | 6 | 0 |
 | Connecticut (CT) | 94 | 0 | 19 | 20 | 55 | 9 | 0 |
-| Delaware (DE) | 54 | 0 | 7 | 4 | 43 | 9 | 0 |
+| Delaware (DE) | 66 | 0 | 7 | 4 | 55 | 9 | 0 |
 | District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
-| Hawaii (HI) | 80 | 0 | 5 | 8 | 67 | 5 | 0 |
+| Hawaii (HI) | 110 | 0 | 5 | 8 | 97 | 5 | 0 |
 | Idaho (ID) | 40 | 0 | 0 | 0 | 40 | 6 | 0 |
 | Illinois (IL) | 90 | 19 | 0 | 0 | 71 | 5 | 0 |
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
 | Iowa (IA) | 55 | 0 | 5 | 1 | 49 | 7 | 0 |
 | Kansas (KS) | 55 | 0 | 2 | 18 | 35 | 11 | 0 |
-| Kentucky (KY) | 66 | 0 | 3 | 20 | 43 | 6 | 1 |
+| Kentucky (KY) | 79 | 0 | 3 | 20 | 56 | 6 | 1 |
 | Louisiana (LA) | 46 | 0 | 0 | 8 | 38 | 4 | 0 |
 | Maine (ME) | 66 | 0 | 1 | 14 | 51 | 7 | 0 |
-| Maryland (MD) | 77 | 0 | 3 | 12 | 62 | 4 | 0 |
+| Maryland (MD) | 89 | 0 | 3 | 12 | 74 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
-| Mississippi (MS) | 76 | 0 | 3 | 0 | 73 | 7 | 0 |
-| Missouri (MO) | 42 | 0 | 4 | 0 | 38 | 2 | 0 |
+| Mississippi (MS) | 82 | 0 | 3 | 0 | 79 | 7 | 0 |
+| Missouri (MO) | 56 | 0 | 4 | 0 | 52 | 2 | 0 |
 | Montana (MT) | 54 | 0 | 3 | 0 | 51 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 88 | 0 | 3 | 10 | 75 | 15 | 0 |
+| New Jersey (NJ) | 98 | 0 | 3 | 10 | 85 | 16 | 0 |
 | New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
 | New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
@@ -74,9 +74,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 64 | 0 | 0 | 0 | 64 | 8 | 0 |
 | Vermont (VT) | 95 | 0 | 2 | 16 | 77 | 7 | 0 |
-| Virginia (VA) | 81 | 0 | 8 | 6 | 67 | 13 | 0 |
+| Virginia (VA) | 94 | 0 | 8 | 6 | 80 | 13 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 78 | 0 | 8 | 18 | 52 | 6 | 0 |
+| West Virginia (WV) | 84 | 0 | 8 | 18 | 58 | 6 | 0 |
 | Wisconsin (WI) | 92 | 0 | 5 | 21 | 66 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (369)
+## 2. Implemented entries whose only cases are hand calculations (370)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -419,6 +419,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
+| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
 | `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
 | `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |

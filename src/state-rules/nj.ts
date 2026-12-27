@@ -12,7 +12,9 @@
  *   whole with 2025: the lines, rates, Tax Table and amounts are the same, except the child tax credit (line 65), the
  *   NJEITC amount for filers who miss only the federal age test (line 58) and a new item on the list of exempt income,
  *   gain on qualified small business stock "to the extent the gains are excluded for federal income tax purposes"
- *   (p. 9). Form NJ-1040X is discontinued for 2026: an amended return is a new NJ-1040 with an oval filled in.
+ *   (p. 9). That exemption is P.L. 2025, c. 67 (C.54A:6-34), for "taxable years beginning on or after the January 1 next
+ *   following the date of enactment" (June 30, 2025; read 2026-12-27 at pub.njleg.state.nj.us/Bills/2024/PL25/67_.HTM), so
+ *   2024 and 2025 returns add back the gain left out federally. Form NJ-1040X is discontinued for 2026: an amended return is a new NJ-1040 with an oval filled in.
  *
  * New Jersey does not start from federal AGI. It adds up categories of income (wages from W-2 box 16, interest,
  * dividends, net business profits, net gains, pensions, partnership and S corporation income, rents, gambling,
@@ -37,7 +39,7 @@ import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { BracketDef } from '../types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
-import { monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
+import { dayOfYear, monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 import type { PayrollContributionId } from '../types.js';
@@ -116,6 +118,8 @@ export interface NjYearRules extends StateYearRulesBase {
   childTaxCredit: { upTo: number; amount: number }[];
   /** Worksheet K: use tax rate and the Estimated Use Tax Chart by NJ gross income. */
   useTax: { rate: number; chart: { upTo: number; amount: number }[]; overShare: number; overMax: number };
+  /** Gain on small business stock left out federally under section 1202 is exempt too (C.54A:6-34, from 2026). */
+  smallBusinessStockGainExcludedFederallyIsExempt: boolean;
   /** Figures of this year that no published NJ-1040 for the year confirms (shown as a note on every return). */
   provisional: string[];
 }
@@ -169,6 +173,7 @@ export const NJ_RULES: Partial<Record<TaxYear, NjYearRules>> = {
     ...COMMON,
     childTaxCredit: CHILD_TAX_CREDIT_THROUGH_2025,
     eitc: { share: 0.40, ageException: 253 }, // 2024 booklet line 58: "40% of the federal EIC"; "enter $253 on line 58"
+    smallBusinessStockGainExcludedFederallyIsExempt: false,
     provisional: [],
   },
   2025: {
@@ -176,6 +181,7 @@ export const NJ_RULES: Partial<Record<TaxYear, NjYearRules>> = {
     ...COMMON,
     childTaxCredit: CHILD_TAX_CREDIT_THROUGH_2025,
     eitc: { share: 0.40, ageException: 260 }, // 2025 booklet line 58: "enter $260 on line 58"
+    smallBusinessStockGainExcludedFederallyIsExempt: false,
     provisional: [],
   },
   2026: {
@@ -184,6 +190,7 @@ export const NJ_RULES: Partial<Record<TaxYear, NjYearRules>> = {
     // 2026 booklet line 65 (p. 44): "The New Jersey Child Tax Credit increased for Tax Year 2026."
     childTaxCredit: [{ upTo: 30000, amount: 1250 }, { upTo: 40000, amount: 1000 }, { upTo: 50000, amount: 750 }, { upTo: 60000, amount: 500 }, { upTo: 80000, amount: 250 }],
     eitc: { share: 0.40, ageException: 266 }, // 2026 booklet line 58 (p. 42): "enter $266 on line 58"
+    smallBusinessStockGainExcludedFederallyIsExempt: true, // P.L. 2025, c. 67
     provisional: [],
   },
 };
@@ -270,6 +277,21 @@ const njOtherIncomeOnLines = (ctx: StateContext): OtherIncomeOnStateLines => {
   if (typedLine8z) out.notes.push(`Not added: $${dollars(typedLine8z).toLocaleString('en-US')} of other income (Schedule 1 line 8z). New Jersey has a list of exempt income and a line for each category. ${NJ_ENTER_BY_LINE}`);
   return out;
 };
+
+/** Each Form 8949 sale with code Q (section 1202) and the gain its column (g) leaves out of federal income. */
+export function njSmallBusinessStockGainLeftOutFederally(sales: { adjustmentCode?: string; adjustmentAmount?: number; dateSold?: string }[] | undefined): { gain: number; dateSold?: string; hasOtherCodes: boolean }[] {
+  return (sales || []).map(sale => {
+    const codes = String(sale.adjustmentCode || '').toUpperCase().replace(/[^A-Z]/g, '');
+    return { gain: codes.includes('Q') ? Math.max(0, -num(sale.adjustmentAmount)) : 0, dateSold: sale.dateSold, hasOtherCodes: codes.replace(/Q/g, '') !== '' };
+  }).filter(sale => sale.gain > 0);
+}
+
+/** 1 when the date sold falls in a New Jersey period, 0 when it does not, `shareWithoutDate` when there is no date in the year. */
+function njShareOfSaleWhileResident(dateSold: string | undefined, year: number, info: PartYearInfo, shareWithoutDate: number): number {
+  const day = dayOfYear(String(dateSold || ''), year);
+  if (day === null || day < 1 || day > info.yearDays) return shareWithoutDate;
+  return info.periods.some(p => day >= p.startDay && day <= p.endDay) ? 1 : 0;
+}
 
 function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): StateComputation {
   const fed = ctx.federal;
@@ -374,14 +396,28 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   if (fed.form4797) notes.push('Form 4797 sales: gains on business and farm property are in line 18 and the others in line 19, before the federal passive loss limit. If special depreciation or section 179 was deducted, the New Jersey gain differs (Worksheet GIT-DEP): enter the difference as New Jersey income by line.');
   lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
   // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains. The federal
-  // column (g) amount is used, so small business stock gain left out there (code Q) is left out here, as the 2026 booklet says.
+  // column (g) amount is used, so small business stock gain left out there (code Q) is left out here too: right from 2026,
+  // and added back below for 2024 and 2025.
   let gains = cgDist;
   (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
   const cg = input.otherIncome?.capitalGains;
   if (cg) gains += num(cg.shortTerm) + num(cg.longTerm);
   if (fed.form4684 && fed.form4684.lines['13'] > 0) notes.push('Form 4684: a casualty gain on personal-use property is not added to Schedule NJ-DOP; enter it as New Jersey income by line (line 19) if it is taxable.');
   gains += form4797Amounts(input, fed, { activity: 'other' }).wholeGain;
-  lines['DOP-4'] = dollars(gains * resShare('7') + typedLine('19') * daysShare);
+  // 2024 and 2025: the gain excluded federally under section 1202 is taxed. Part-year: a sale counts when its date falls in a
+  // New Jersey period, because a gain left out in full is not on federal line 7, which the residency split divides.
+  let smallBusinessStockGain = 0;
+  if (!rules.smallBusinessStockGainExcludedFederallyIsExempt) {
+    const salesWithGainLeftOut = njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales);
+    salesWithGainLeftOut.forEach(sale => { smallBusinessStockGain += sale.gain * (py ? njShareOfSaleWhileResident(sale.dateSold, year, py.info, resShare('7')) : 1); });
+    if (salesWithGainLeftOut.length) {
+      notes.push(`New Jersey taxes the gain on small business stock that your federal return leaves out (Form 8949 code Q, section 1202): $${dollars(smallBusinessStockGain).toLocaleString('en-US')} is added on line 19. New Jersey exempts this gain only from tax year 2026 (P.L. 2025, c. 67).${py ? ' A sale counts when you lived in New Jersey on the date sold.' : ''}`);
+      if (salesWithGainLeftOut.some(sale => sale.hasOtherCodes)) notes.push('A small business stock sale also has another adjustment code. All of its negative adjustment is added back as small business stock gain: enter the part that is for the other reason as New Jersey income by line (line 19), with a minus.');
+      if (py && salesWithGainLeftOut.some(sale => !sale.dateSold)) notes.push('Enter the date sold of your small business stock: without it, the gain left out federally is divided like your other capital gains.');
+    }
+  }
+  lines['DOP-smallBusinessStock'] = dollars(smallBusinessStockGain);
+  lines['DOP-4'] = dollars(gains * resShare('7') + smallBusinessStockGain + typedLine('19') * daysShare);
   lines['19'] = Math.max(0, lines['DOP-4']);
   // Lines 20a / 20b: pensions, annuities and IRA withdrawals: the federally taxable amount unless the NJ amount
   // (Worksheets A-C) is entered; military pensions are not taxable.
@@ -744,7 +780,11 @@ function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateCompu
     const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : 0;
     B[nrLine] = Math.max(0, dollars((A[nrLine] - otherIncomeOnLine(njLine, 'amount')) * restShare + otherIncomeOnLine(njLine, 'stateAmount')));
   });
-  B['19'] = Math.max(0, dollars(num(F['DOP-4']) * share('7')));
+  // Gain on small business stock left out federally (2024, 2025) is in column A only. A nonresident's income "from sources
+  // within this State" is from "real or tangible personal property in this State" (N.J.S.A. 54A:5-8a(1)), not from shares,
+  // and this gain is not on federal line 7, whose New Jersey share is used here.
+  B['19'] = Math.max(0, dollars((num(F['DOP-4']) - num(F['DOP-smallBusinessStock'])) * share('7')));
+  if (F['DOP-smallBusinessStock']) notes.push(`The small business stock gain that your federal return leaves out ($${num(F['DOP-smallBusinessStock']).toLocaleString('en-US')}) is in column A only: New Jersey exempts it only from tax year 2026, and a nonresident's sale of shares is not New Jersey income. It can raise the tax on your New Jersey income.`);
   B['20'] = Math.max(0, dollars((A['20'] - otherIncomeOnLine('23', 'amount')) * itemShare(ref => ref === 'rental') + otherIncomeOnLine('23', 'stateAmount')));
   const k1Share = itemShare(ref => ref.startsWith('source:'));
   B['23'] = Math.max(0, dollars(A['23'] * (k1Share || share('s1-5'))));

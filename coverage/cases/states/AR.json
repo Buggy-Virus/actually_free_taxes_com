@@ -4212,6 +4212,198 @@
         "stateReturnsCalc.AR.lines.22": 8000,
         "stateReturnsCalc.AR.lines.C-22": 6000
       }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.only_the_spouse_has_an_hsa_and_an_early_withdrawal_penalty",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Filing status 4 has a column for each spouse's own income and adjustments (AR1000ADJ). Taxpayer's wages 90,000, spouse's wages 40,000 and interest 1,000. Only the spouse has an HSA (deduction 4,000) and an early withdrawal penalty (200): both are in the spouse's column. ",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "contributions": 4000,
+              "coverage": "family"
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "earlyWithdrawalPenalty": 200,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.24": 0,
+        "stateReturnsCalc.AR.lines.24-B": 4200,
+        "stateReturnsCalc.AR.lines.25": 90000,
+        "stateReturnsCalc.AR.lines.25-B": 36800
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.only_the_spouse_has_an_hsa_and_an_early_withdrawal_penalty",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Filing status 4 has a column for each spouse's own income and adjustments (AR1000ADJ). Taxpayer's wages 90,000, spouse's wages 40,000 and interest 1,000. Only the spouse has an HSA (deduction 4,000) and an early withdrawal penalty (200): both are in the spouse's column. ",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "contributions": 4000,
+              "coverage": "family"
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "earlyWithdrawalPenalty": 200,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.24": 0,
+        "stateReturnsCalc.AR.lines.24-B": 4200,
+        "stateReturnsCalc.AR.lines.25": 90000,
+        "stateReturnsCalc.AR.lines.25-B": 36800
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.only_the_spouse_has_an_hsa_and_an_early_withdrawal_penalty",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Filing status 4 has a column for each spouse's own income and adjustments (AR1000ADJ). Taxpayer's wages 90,000, spouse's wages 40,000 and interest 1,000. Only the spouse has an HSA (deduction 4,000) and an early withdrawal penalty (200): both are in the spouse's column. ",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "contributions": 4000,
+              "coverage": "family"
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "earlyWithdrawalPenalty": 200,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.24": 0,
+        "stateReturnsCalc.AR.lines.24-B": 4200,
+        "stateReturnsCalc.AR.lines.25": 90000,
+        "stateReturnsCalc.AR.lines.25-B": 36800
+      }
     }
   ]
 }

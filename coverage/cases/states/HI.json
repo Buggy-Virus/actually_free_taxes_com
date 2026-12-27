@@ -4033,6 +4033,1569 @@
         "stateReturnsCalc.HI.lines.43": 0,
         "stateReturnsCalc.HI.lines.45": 39553
       }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.cash_gifts_over_60_percent_of_hawaii_agi",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, cash gifts 50,000: 60% of 60,000 = 36,000. Worksheet A-4 line 18 = 36,000. Line 26 = 60,000 - 36,000 - 1,144 = 22,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 50000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 36000,
+        "stateReturnsCalc.HI.lines.21d": 36000,
+        "stateReturnsCalc.HI.lines.26": 22856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.gifts_limited_by_hawaii_agi_not_federal_agi",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 40,000 and an employer-funded pension of 60,000 that Hawaii does not tax: federal AGI 100,000, Hawaii AGI 40,000. Cash gifts 30,000: 60% of 40,000 = 24,000 (60% of federal AGI would allow all). Worksheet A-4 line 18 = 24,000. Line 26 = 40,000 - 24,000 - 1,144 = 14,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Employer pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 30000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "adjustments",
+            "itemKey": "hi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "pension"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 40000,
+        "stateReturnsCalc.HI.lines.W-A-18": 24000,
+        "stateReturnsCalc.HI.lines.21d": 24000,
+        "stateReturnsCalc.HI.lines.26": 14856,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.gift_carryover_from_earlier_years",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, cash gifts 10,000 and a carryover of 5,000 of cash gifts (line 17), with no different Hawaii amount entered: 15,000, under 60% of 60,000. Worksheet A-4 line 18 = 15,000. Line 26 = 60,000 - 15,000 - 1,144 = 43,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 10000,
+          "charityCarryover": {
+            "cash60": 5000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 15000,
+        "stateReturnsCalc.HI.lines.21d": 15000,
+        "stateReturnsCalc.HI.lines.26": 43856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.hawaii_gift_carryover_different_from_federal",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 40,000 and an untaxed pension of 60,000. Cash gifts 5,000; federal carryover 1,000, but the Hawaii carryover entered is 12,000 of cash and 4,000 of other property. Cash 17,000, under 60% of 40,000 = 24,000; other property up to 50% of 40,000 less the cash = 3,000. Total 20,000. Worksheet A-4 line 18 = 20,000. Line 26 = 40,000 - 20,000 - 1,144 = 18,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Employer pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 5000,
+          "charityCarryover": {
+            "cash60": 1000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "adjustments",
+            "itemKey": "hi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "pension"
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "state": "HI",
+            "section": "itemized",
+            "itemKey": "hi-gift-carryover",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "differsFromFederal": true,
+                "cash60": 12000,
+                "noncash50": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 40000,
+        "stateReturnsCalc.HI.lines.W-A-18": 20000,
+        "stateReturnsCalc.HI.lines.21d": 20000,
+        "stateReturnsCalc.HI.lines.26": 18856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.joint_gifts_of_cash_and_property_over_the_limits",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Married filing jointly, wages 60,000 and 40,000. Gifts to 50% limit organizations: cash 20,000, other property 10,000, capital gain property 45,000; and 2,000 to other organizations. Worksheet 2: cash 20,000; other property 10,000; capital gain property the smallest of 45,000, 50,000 - 30,000 = 20,000 and 30% = 30,000, so 20,000; other organizations 50,000 - 75,000, so 0. Total 50,000. Worksheet A-4 line 18 = 50,000. Line 26 = 100,000 - 50,000 - 2,288 = 47,712.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 20000,
+          "charityNoncash50": 10000,
+          "charityCapitalGain50": 45000,
+          "charityOther30": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 100000,
+        "stateReturnsCalc.HI.lines.W-A-18": 50000,
+        "stateReturnsCalc.HI.lines.21d": 50000,
+        "stateReturnsCalc.HI.lines.26": 47712
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.no_gifts_with_other_itemized_deductions",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, real estate tax 9,000, no gifts and no carryover. Worksheet A-4 line 18 = 0. Line 26 = 60,000 - 9,000 - 1,144 = 49,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 0,
+          "realEstateTax": 9000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 0,
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.26": 49856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.negative_hawaii_agi_allows_no_gifts",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 20,000, Schedule C receipts 10,000 less supplies 80,000: federal and Hawaii AGI = 20,000 - 70,000 = -50,000. Real estate tax 12,000, cash gifts 5,000 and carryover 2,000: a percentage of a negative AGI is zero, so Worksheet A-4 line 18 = 0 and the itemized deductions are 12,000. Line 26 is zero.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 5000,
+          "realEstateTax": 12000,
+          "charityCarryover": {
+            "cash60": 2000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": -50000,
+        "stateReturnsCalc.HI.lines.W-A-18": 0,
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.22": 12000,
+        "stateReturnsCalc.HI.lines.26": 0
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.gifts_with_negative_federal_and_positive_hawaii_agi",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 20,000, taxable interest 1,000, a Schedule C loss of 70,000 and 70,000 of other states' bond interest that Hawaii taxes: federal AGI -49,000, Hawaii AGI 21,000. Cash gifts 15,000: 60% of 21,000 = 12,600. Worksheet A-4 line 18 = 12,600. Line 26 = 21,000 - 12,600 - 1,144 = 7,256.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 15000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 21000,
+        "stateReturnsCalc.HI.lines.W-A-18": 12600,
+        "stateReturnsCalc.HI.lines.21d": 12600,
+        "stateReturnsCalc.HI.lines.26": 7256,
+        "stateReturnsCalc.HI.lines.7": -49000
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.part_year_gifts_limited_by_column_b",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n15ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, moved from Texas to Hawaii on July 1, wages 50,000 from Texas and 50,000 from Hawaii. Line 35: column A 100,000, column B (Hawaii AGI) 50,000; line 37 = .50. Cash gifts 25,000 and carryover 15,000 = 40,000, limited to 60% of 50,000 = 30,000. Worksheet PY-4 lines 30-34: times .50 = 15,000. Line 43 = 50,000 - 15,000 - 572 = 34,428.",
+      "covers": [
+        "HI.itemized_deductions",
+        "HI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000,
+          "charityCarryover": {
+            "cash60": 15000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.B-35": 50000,
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 15000,
+        "stateReturnsCalc.HI.lines.43": 34428
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2024.nonresident_gifts_limited_by_column_b",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n15ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, Nevada resident, wages 50,000 from Nevada and 50,000 from Hawaii. Line 35: column A 100,000, column B (Hawaii AGI) 50,000; line 37 = .50. Cash gifts 25,000 and carryover 15,000 = 40,000, limited to 60% of 50,000 = 30,000. Worksheet NR-4 lines 16-20: times .50 = 15,000. Line 43 = 50,000 - 15,000 - 572 = 34,428.",
+      "covers": [
+        "HI.itemized_deductions",
+        "HI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000,
+          "charityCarryover": {
+            "cash60": 15000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.B-35": 50000,
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 15000,
+        "stateReturnsCalc.HI.lines.43": 34428
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.cash_gifts_over_60_percent_of_hawaii_agi",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, cash gifts 50,000: 60% of 60,000 = 36,000. Worksheet A-4 line 18 = 36,000. Line 26 = 60,000 - 36,000 - 1,144 = 22,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 50000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 36000,
+        "stateReturnsCalc.HI.lines.21d": 36000,
+        "stateReturnsCalc.HI.lines.26": 22856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.gifts_limited_by_hawaii_agi_not_federal_agi",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 40,000 and an employer-funded pension of 60,000 that Hawaii does not tax: federal AGI 100,000, Hawaii AGI 40,000. Cash gifts 30,000: 60% of 40,000 = 24,000 (60% of federal AGI would allow all). Worksheet A-4 line 18 = 24,000. Line 26 = 40,000 - 24,000 - 1,144 = 14,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Employer pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 30000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "adjustments",
+            "itemKey": "hi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "pension"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 40000,
+        "stateReturnsCalc.HI.lines.W-A-18": 24000,
+        "stateReturnsCalc.HI.lines.21d": 24000,
+        "stateReturnsCalc.HI.lines.26": 14856,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.gift_carryover_from_earlier_years",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, cash gifts 10,000 and a carryover of 5,000 of cash gifts (line 17), with no different Hawaii amount entered: 15,000, under 60% of 60,000. Worksheet A-4 line 18 = 15,000. Line 26 = 60,000 - 15,000 - 1,144 = 43,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 10000,
+          "charityCarryover": {
+            "cash60": 5000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 15000,
+        "stateReturnsCalc.HI.lines.21d": 15000,
+        "stateReturnsCalc.HI.lines.26": 43856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.hawaii_gift_carryover_different_from_federal",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 40,000 and an untaxed pension of 60,000. Cash gifts 5,000; federal carryover 1,000, but the Hawaii carryover entered is 12,000 of cash and 4,000 of other property. Cash 17,000, under 60% of 40,000 = 24,000; other property up to 50% of 40,000 less the cash = 3,000. Total 20,000. Worksheet A-4 line 18 = 20,000. Line 26 = 40,000 - 20,000 - 1,144 = 18,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Employer pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 5000,
+          "charityCarryover": {
+            "cash60": 1000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "adjustments",
+            "itemKey": "hi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "pension"
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "state": "HI",
+            "section": "itemized",
+            "itemKey": "hi-gift-carryover",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "differsFromFederal": true,
+                "cash60": 12000,
+                "noncash50": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 40000,
+        "stateReturnsCalc.HI.lines.W-A-18": 20000,
+        "stateReturnsCalc.HI.lines.21d": 20000,
+        "stateReturnsCalc.HI.lines.26": 18856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.joint_gifts_of_cash_and_property_over_the_limits",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Married filing jointly, wages 60,000 and 40,000. Gifts to 50% limit organizations: cash 20,000, other property 10,000, capital gain property 45,000; and 2,000 to other organizations. Worksheet 2: cash 20,000; other property 10,000; capital gain property the smallest of 45,000, 50,000 - 30,000 = 20,000 and 30% = 30,000, so 20,000; other organizations 50,000 - 75,000, so 0. Total 50,000. Worksheet A-4 line 18 = 50,000. Line 26 = 100,000 - 50,000 - 2,288 = 47,712.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 20000,
+          "charityNoncash50": 10000,
+          "charityCapitalGain50": 45000,
+          "charityOther30": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 100000,
+        "stateReturnsCalc.HI.lines.W-A-18": 50000,
+        "stateReturnsCalc.HI.lines.21d": 50000,
+        "stateReturnsCalc.HI.lines.26": 47712
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.no_gifts_with_other_itemized_deductions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, real estate tax 9,000, no gifts and no carryover. Worksheet A-4 line 18 = 0. Line 26 = 60,000 - 9,000 - 1,144 = 49,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 0,
+          "realEstateTax": 9000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 0,
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.26": 49856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.negative_hawaii_agi_allows_no_gifts",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 20,000, Schedule C receipts 10,000 less supplies 80,000: federal and Hawaii AGI = 20,000 - 70,000 = -50,000. Real estate tax 12,000, cash gifts 5,000 and carryover 2,000: a percentage of a negative AGI is zero, so Worksheet A-4 line 18 = 0 and the itemized deductions are 12,000. Line 26 is zero.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 5000,
+          "realEstateTax": 12000,
+          "charityCarryover": {
+            "cash60": 2000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": -50000,
+        "stateReturnsCalc.HI.lines.W-A-18": 0,
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.22": 12000,
+        "stateReturnsCalc.HI.lines.26": 0
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.gifts_with_negative_federal_and_positive_hawaii_agi",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 20,000, taxable interest 1,000, a Schedule C loss of 70,000 and 70,000 of other states' bond interest that Hawaii taxes: federal AGI -49,000, Hawaii AGI 21,000. Cash gifts 15,000: 60% of 21,000 = 12,600. Worksheet A-4 line 18 = 12,600. Line 26 = 21,000 - 12,600 - 1,144 = 7,256.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 15000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 21000,
+        "stateReturnsCalc.HI.lines.W-A-18": 12600,
+        "stateReturnsCalc.HI.lines.21d": 12600,
+        "stateReturnsCalc.HI.lines.26": 7256,
+        "stateReturnsCalc.HI.lines.7": -49000
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.part_year_gifts_limited_by_column_b",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, moved from Texas to Hawaii on July 1, wages 50,000 from Texas and 50,000 from Hawaii. Line 35: column A 100,000, column B (Hawaii AGI) 50,000; line 37 = .50. Cash gifts 25,000 and carryover 15,000 = 40,000, limited to 60% of 50,000 = 30,000. Worksheet PY-4 lines 30-34: times .50 = 15,000. Line 43 = 50,000 - 15,000 - 572 = 34,428.",
+      "covers": [
+        "HI.itemized_deductions",
+        "HI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000,
+          "charityCarryover": {
+            "cash60": 15000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.B-35": 50000,
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 15000,
+        "stateReturnsCalc.HI.lines.43": 34428
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2025.nonresident_gifts_limited_by_column_b",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, Nevada resident, wages 50,000 from Nevada and 50,000 from Hawaii. Line 35: column A 100,000, column B (Hawaii AGI) 50,000; line 37 = .50. Cash gifts 25,000 and carryover 15,000 = 40,000, limited to 60% of 50,000 = 30,000. Worksheet NR-4 lines 16-20: times .50 = 15,000. Line 43 = 50,000 - 15,000 - 572 = 34,428.",
+      "covers": [
+        "HI.itemized_deductions",
+        "HI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000,
+          "charityCarryover": {
+            "cash60": 15000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.B-35": 50000,
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 15000,
+        "stateReturnsCalc.HI.lines.43": 34428
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.cash_gifts_over_60_percent_of_hawaii_agi",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, cash gifts 50,000: 60% of 60,000 = 36,000. Worksheet A-4 line 18 = 36,000. Line 20 = 0.5% of 60,000 = 300; line 21 = 35,700. Line 28 = 60,000 - 35,700 - 1,144 = 23,156.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 50000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 36000,
+        "stateReturnsCalc.HI.lines.21d": 35700,
+        "stateReturnsCalc.HI.lines.28": 23156
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.gifts_limited_by_hawaii_agi_not_federal_agi",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 40,000 and an employer-funded pension of 60,000 that Hawaii does not tax: federal AGI 100,000, Hawaii AGI 40,000. Cash gifts 30,000: 60% of 40,000 = 24,000 (60% of federal AGI would allow all). Worksheet A-4 line 18 = 24,000. Line 20 = 0.5% of 40,000 = 200; line 21 = 23,800. Line 28 = 40,000 - 23,800 - 1,144 = 15,056.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Employer pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 30000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "adjustments",
+            "itemKey": "hi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "pension"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 40000,
+        "stateReturnsCalc.HI.lines.W-A-18": 24000,
+        "stateReturnsCalc.HI.lines.21d": 23800,
+        "stateReturnsCalc.HI.lines.28": 15056,
+        "agiCalc.result": 100000
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.gift_carryover_from_earlier_years",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, cash gifts 10,000 and a carryover of 5,000 of cash gifts (line 17), with no different Hawaii amount entered: 15,000, under 60% of 60,000. Worksheet A-4 line 18 = 15,000. Line 20 = 0.5% of 60,000 = 300; line 21 = 14,700. Line 28 = 60,000 - 14,700 - 1,144 = 44,156.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 10000,
+          "charityCarryover": {
+            "cash60": 5000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 15000,
+        "stateReturnsCalc.HI.lines.21d": 14700,
+        "stateReturnsCalc.HI.lines.28": 44156
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.hawaii_gift_carryover_different_from_federal",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 40,000 and an untaxed pension of 60,000. Cash gifts 5,000; federal carryover 1,000, but the Hawaii carryover entered is 12,000 of cash and 4,000 of other property. Cash 17,000, under 60% of 40,000 = 24,000; other property up to 50% of 40,000 less the cash = 3,000. Total 20,000. Worksheet A-4 line 18 = 20,000. Line 20 = 0.5% of 40,000 = 200; line 21 = 19,800. Line 28 = 40,000 - 19,800 - 1,144 = 19,056.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Employer pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 5000,
+          "charityCarryover": {
+            "cash60": 1000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "HI",
+            "section": "adjustments",
+            "itemKey": "hi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "pension"
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "state": "HI",
+            "section": "itemized",
+            "itemKey": "hi-gift-carryover",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "differsFromFederal": true,
+                "cash60": 12000,
+                "noncash50": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 40000,
+        "stateReturnsCalc.HI.lines.W-A-18": 20000,
+        "stateReturnsCalc.HI.lines.21d": 19800,
+        "stateReturnsCalc.HI.lines.28": 19056
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.joint_gifts_of_cash_and_property_over_the_limits",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Married filing jointly, wages 60,000 and 40,000. Gifts to 50% limit organizations: cash 20,000, other property 10,000, capital gain property 45,000; and 2,000 to other organizations. Worksheet 2: cash 20,000; other property 10,000; capital gain property the smallest of 45,000, 50,000 - 30,000 = 20,000 and 30% = 30,000, so 20,000; other organizations 50,000 - 75,000, so 0. Total 50,000. Worksheet A-4 line 18 = 50,000. Line 20 = 0.5% of 100,000 = 500; line 21 = 49,500. Line 28 = 100,000 - 49,500 - 2,288 = 48,212.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 20000,
+          "charityNoncash50": 10000,
+          "charityCapitalGain50": 45000,
+          "charityOther30": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 100000,
+        "stateReturnsCalc.HI.lines.W-A-18": 50000,
+        "stateReturnsCalc.HI.lines.21d": 49500,
+        "stateReturnsCalc.HI.lines.28": 48212
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.no_gifts_with_other_itemized_deductions",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 60,000, real estate tax 9,000, no gifts and no carryover. Worksheet A-4 line 18 = 0. Line 20 = 0.5% of 60,000 = 300; line 21 = 0. Line 28 = 60,000 - 9,000 - 1,144 = 49,856.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 0,
+          "realEstateTax": 9000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 60000,
+        "stateReturnsCalc.HI.lines.W-A-18": 0,
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.28": 49856
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.negative_hawaii_agi_allows_no_gifts",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 20,000, Schedule C receipts 10,000 less supplies 80,000: federal and Hawaii AGI = 20,000 - 70,000 = -50,000. Real estate tax 12,000, cash gifts 5,000 and carryover 2,000: a percentage of a negative AGI is zero, so Worksheet A-4 line 18 = 0 and the itemized deductions are 12,000. Line 28 is zero.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 5000,
+          "realEstateTax": 12000,
+          "charityCarryover": {
+            "cash60": 2000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": -50000,
+        "stateReturnsCalc.HI.lines.W-A-18": 0,
+        "stateReturnsCalc.HI.lines.21d": 0,
+        "stateReturnsCalc.HI.lines.22": 12000,
+        "stateReturnsCalc.HI.lines.28": 0
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.gifts_with_negative_federal_and_positive_hawaii_agi",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, wages 20,000, taxable interest 1,000, a Schedule C loss of 70,000 and 70,000 of other states' bond interest that Hawaii taxes: federal AGI -49,000, Hawaii AGI 21,000. Cash gifts 15,000: 60% of 21,000 = 12,600. Worksheet A-4 line 18 = 12,600. Line 20 = 0.5% of 21,000 = 105; line 21 = 12,495. Line 28 = 21,000 - 12,495 - 1,144 = 7,361.",
+      "covers": [
+        "HI.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "charity": 15000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.20": 21000,
+        "stateReturnsCalc.HI.lines.W-A-18": 12600,
+        "stateReturnsCalc.HI.lines.21d": 12495,
+        "stateReturnsCalc.HI.lines.28": 7361,
+        "stateReturnsCalc.HI.lines.7": -49000
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.part_year_gifts_limited_by_column_b",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n15ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, moved from Texas to Hawaii on July 1, wages 50,000 from Texas and 50,000 from Hawaii. Line 35: column A 100,000, column B (Hawaii AGI) 50,000; line 37 = .50. Cash gifts 25,000 and carryover 15,000 = 40,000, limited to 60% of 50,000 = 30,000. Worksheet PY-4 lines 30-37: less 0.5% of 50,000 = 250, times .50 = 14,875. Line 45 = 50,000 - 14,875 - 572 = 34,553.",
+      "covers": [
+        "HI.itemized_deductions",
+        "HI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000,
+          "charityCarryover": {
+            "cash60": 15000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.B-35": 50000,
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 14875,
+        "stateReturnsCalc.HI.lines.45": 34553
+      }
+    },
+    {
+      "jurisdiction": "HI",
+      "id": "HI.2026.nonresident_gifts_limited_by_column_b",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n15ins.pdf",
+      "sourceNote": "Instructions, gifts to charity: Pub. 526 limits, on Hawaii AGI. Single, Nevada resident, wages 50,000 from Nevada and 50,000 from Hawaii. Line 35: column A 100,000, column B (Hawaii AGI) 50,000; line 37 = .50. Cash gifts 25,000 and carryover 15,000 = 40,000, limited to 60% of 50,000 = 30,000. Worksheet NR-4 lines 16-23: less 0.5% of 50,000 = 250, times .50 = 14,875. Line 45 = 50,000 - 14,875 - 572 = 34,553.",
+      "covers": [
+        "HI.itemized_deductions",
+        "HI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000,
+          "charityCarryover": {
+            "cash60": 15000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.B-35": 50000,
+        "stateReturnsCalc.HI.lines.37-x100": 50,
+        "stateReturnsCalc.HI.lines.38d": 14875,
+        "stateReturnsCalc.HI.lines.45": 34553
+      }
     }
   ]
 }
