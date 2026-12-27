@@ -216,11 +216,19 @@ class HeadlessBrowser:
     def click(self, selector):
         """Scrolls the element into view and clicks its middle. Says what lies on top when something covers it."""
         place = self.run('''async (selector) => {
-            const el = typeof selector === 'string' ? document.querySelector(selector) : null;
+            let el = typeof selector === 'string' ? document.querySelector(selector) : null;
+            if (!el) return { fault: 'missing' };
+            // The app brings its results up to date 150 ms after the last change, which can move the page. Nobody finds
+            // and clicks the next field that fast, so wait for it first.
+            await new Promise(done => setTimeout(done, 170));
+            if (!el.isConnected) el = document.querySelector(selector);
             if (!el) return { fault: 'missing' };
             // The page may still be scrolling to something it added: wait until the element stands still.
             let box = null;
             for (let still = 0, tries = 0; still < 2 && tries < 100; tries++) {
+                // A panel draws its results again after a pause in typing, which can replace this element.
+                if (!el.isConnected) el = document.querySelector(selector);
+                if (!el) return { fault: 'missing' };
                 el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
                 await new Promise(done => setTimeout(done, 8));
                 const now = el.getBoundingClientRect();

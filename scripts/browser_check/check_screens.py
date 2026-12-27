@@ -460,7 +460,8 @@ def check_federal(checker, year=2025, only=None):
                     checker.fault('panel stays after removing it')
             except RuntimeError as problem:
                 checker.fault('panel cannot be removed', detail=problem)
-            left = {k: v for k, v in changed_paths(start, checker.draft()).items() if v not in (None, 0, '', False)}
+            # Last year's return belongs to two panels (clean vehicles and estimated tax), so it stays when one is removed.
+            left = {k: v for k, v in changed_paths(start, checker.draft()).items() if v not in (None, 0, '', False) and not k.startswith('priorYearReturn.')}
             if left:
                 checker.fault('left in the draft after removing the panel', detail=left)
             checker.note_problems()
