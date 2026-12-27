@@ -1519,6 +1519,8 @@ export interface ScheduleOneOtherAdjustmentItem {
    */
   relatedIncomeIncluded?: number;
   description?: string;
+  /** Whose adjustment on a joint return; a spouse's counts only there. Without it, states that split income ask. */
+  owner?: PersonRole;
 }
 
 /**
@@ -1566,6 +1568,8 @@ export interface AlimonyAgreement {
   modifiedToExcludeFromIncome?: boolean;
   /** Line 19b: the recipient's SSN or ITIN (alimony paid). */
   recipientSsn?: string;
+  /** Who received or paid it on a joint return; a spouse's counts only there. Without it, states that split income ask. */
+  owner?: PersonRole;
 }
 
 export interface OtherIncome {

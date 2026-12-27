@@ -1,4 +1,5 @@
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 const WVD = 'https://tax.wv.gov/Documents';
 const sched = (rates, step) => [
     { rate: rates[0], min: 0, max: step[0] },
@@ -212,7 +213,8 @@ function computeWv(ctx, rules) {
         return s;
     }, 0);
     const totalIncome = num(fed.incomeLines?.['9'] ?? fed.grossIncomeCalc.result);
-    const identifiable = (w) => pos(fed.personIncome?.[w]?.wages) + num(fed.personIncome?.[w]?.selfEmploymentProfit) + sourceIncome(w)
+    const typedBySpouse = typedAmountsOfEachSpouse(ctx);
+    const identifiable = (w) => typedBySpouse.income[w] + pos(fed.personIncome?.[w]?.wages) + num(fed.personIncome?.[w]?.selfEmploymentProfit) + sourceIncome(w)
         + (fed.retirementDistributions || []).filter(d => d.line !== 'none' && ownerOf(d) === w).reduce((s, d) => s + pos(d.taxable), 0) + (M[`34c${col(w)}`] || 0);
     const income = (w) => {
         const typedIncome = seniorPanelIncome(w);
@@ -234,6 +236,9 @@ function computeWv(ctx, rules) {
         M[`senior-d${col(w)}`] = d;
         setM('senior', w, Math.max(0, c - d));
     });
+    if (st.joint && people.some(w => is65(w) || !!personFacts(w).disabled) && [undefined, null, ''].includes(seniorPanelIncome('spouse'))) {
+        notes.push(...noteForTypedAmountsWithoutPerson({ ...typedBySpouse, withoutPerson: typedBySpouse.withoutPerson.filter(a => !/^line (19a|24)/.test(a)) }, 'counted as yours for the senior citizen or disability deduction'));
+    }
     // Surviving spouse deduction: the year after the spouse's death, if the spouse was 65 or older or disabled, $8,000
     // less lines 29-34 and the senior line of the survivor's column (never below zero).
     if (died === year - 1 && !facts.remarried && facts.decedentSeniorOrDisabled) {

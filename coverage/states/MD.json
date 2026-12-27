@@ -47,11 +47,11 @@
       "form": "Form 502, line 14",
       "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
       "status": "partial",
-      "gap": "Each spouse's income on Worksheet 13D is approximated from the person's own wages, self-employment, 1099-R, 1099-INT / DIV / G / MISC and W-2G amounts less the person's own pension, military and public safety subtractions; capital gains, Schedule 1 adjustments and jointly held income are not split.",
+      "gap": "Each spouse's income on Worksheet 13D is approximated from the person's own wages, self-employment, 1099-R, 1099-INT / DIV / G / MISC and W-2G amounts less the person's own pension, military and public safety subtractions; capital gains, Schedule 1 adjustments and jointly held income are not split. The amounts typed line by line on the federal return (Schedule 1 lines 2a, 8a to 8z, 19a and 24, Form 1040 lines 1b, 1d and 1h) count for the person chosen beside each one; an amount with no person chosen is treated as before, with a note. A loss entered by loss year names no person, and the IRA, HSA, self-employment and student loan adjustments are not divided by person.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
-        "finding": "Instruction 13 line 14 and Worksheet 13D (2024, 2025): smaller of each spouse's FAGI plus additions less subtractions, up to $1,200."
+        "finding": "Instruction 13 line 14 and Worksheet 13D (2024, 2025): smaller of each spouse's FAGI plus additions less subtractions, up to $1,200. 2026-12-26 (WP-F8 part 11): Worksheet 13D line 1 takes \"the portion of federal adjusted gross income ... attributable to each spouse\"; an amount typed on Schedule 1 for the spouse is the spouse's."
       },
       "engineAnchor": "W13D['7'] = Math.min(rules.twoIncomeMax, W13D['6']);",
       "engineFile": "src/state-rules/md.ts",

@@ -60,6 +60,19 @@ function sharesOfItem(ctx: StateContext, stateCode: string, scheduleOneLine: str
   return { state: sum(p => p.periodState === stateCode || p.sourceState === stateCode), resident: sum(p => p.periodState === stateCode) };
 }
 
+/** Form 8853 income (lines 8 and 12) of each spouse: one form for both, divided by each one's own distributions. */
+export function medicalSavingsAccountIncomeOfEachSpouse(ctx: StateContext): Record<PersonRole, number> {
+  const joint = ctx.input.filingStatus === 'married_joint';
+  const distributions = ctx.input.adjustments?.msaDistributions || [];
+  const form8853Income = (rows: typeof distributions) => { const { lines } = computeForm8853PartII(rows, joint); return num(lines['8']) + num(lines['12']); };
+  const all = distributions.length ? form8853Income(distributions) : 0;
+  if (!all) return { taxpayer: 0, spouse: 0 };
+  const alone = (owner: PersonRole) => form8853Income(distributions.filter(d => (joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer') === owner));
+  const taxpayer = alone('taxpayer');
+  const spouse = joint ? alone('spouse') : 0;
+  return { taxpayer: all * taxpayer / (taxpayer + spouse), spouse: all * spouse / (taxpayer + spouse) };
+}
+
 /**
  * The amounts, as the federal return figures them: line 8c after Form 982, line 8e with Form 8853 lines 8 and 12, line 8f
  * from Form 8889 when it is filled in. Lines 8t and 8u that a W-2 also has in box 1 are left out: the state wages have them.
@@ -73,19 +86,14 @@ export function scheduleOneOtherIncomeAmounts(ctx: StateContext, stateCode: stri
     const owner: PersonRole = item.owner === 'spouse' ? 'spouse' : 'taxpayer';
     inW2[owner][item.line] = (inW2[owner][item.line] || 0) + pos(item.amount);
   });
-  // Form 8853 is one form for both spouses; its income is divided by each one's own distributions.
-  const distributions = ctx.input.adjustments?.msaDistributions || [];
-  const form8853Income = (lines: Record<string, number>) => num(lines['8']) + num(lines['12']);
-  const msaIncome = distributions.length ? form8853Income(computeForm8853PartII(distributions, joint).lines) : 0;
-  const msaIncomeAlone = (owner: PersonRole) => form8853Income(computeForm8853PartII(distributions.filter(d => (joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer') === owner), joint).lines);
-  const msaAlone = { taxpayer: msaIncome ? msaIncomeAlone('taxpayer') : 0, spouse: msaIncome && joint ? msaIncomeAlone('spouse') : 0 };
+  const medicalSavingsIncome = medicalSavingsAccountIncomeOfEachSpouse(ctx);
   const form8889 = ctx.federal.form8889PartsIIAndIII || [];
   const amounts: ScheduleOneOtherIncomeAmount[] = [];
   PEOPLE.forEach(owner => {
     (Object.keys(SCHEDULE_ONE_OTHER_INCOME_LABELS) as ScheduleOneOtherIncomeKind[]).forEach(kind => {
       const line = kind.slice(0, 2);
       let amount = num(typed[owner][line]) - num(inW2[owner][line]);
-      if (kind === '8e medical savings account') amount = msaIncome ? msaIncome * msaAlone[owner] / (msaAlone.taxpayer + msaAlone.spouse) : 0;
+      if (kind === '8e medical savings account') amount = medicalSavingsIncome[owner];
       if (kind === '8f' && form8889.length) amount = form8889.filter(f => f.owner === owner).reduce((t, f) => t + f.income, 0);
       if (!amount) return;
       const share = sharesOfItem(ctx, stateCode, line);

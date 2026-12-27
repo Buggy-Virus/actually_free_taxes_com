@@ -1368,6 +1368,12 @@ export const ELECTIVE_DEFERRAL_FACT_FIELDS: DocListField[] = [
   { key: 'rothExcessDistributed', label: 'Part of the excess I told the plan was Roth contributions and was paid back', kind: 'money', title: 'Leave blank unless you told the plan which contributions were the excess. Otherwise the excess counts as pre-tax deferrals first.' },
 ];
 
+/** Whose typed amount it is on a joint return, for the states that split a couple's income. */
+const WHOSE_TYPED_AMOUNT_FIELD: DocListField = {
+  key: 'owner', label: 'Whose', kind: 'select', options: [['', 'Not chosen'], ['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']],
+  title: 'Delaware, Kentucky, Maryland, Missouri, Virginia and West Virginia split a couple\'s income between the spouses.',
+};
+
 /** Schedule 1 lines 24b and 24d-24k, one row per item (WP-F7). */
 export const OTHER_ADJUSTMENT_FIELDS: DocListField[] = [
   { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [
@@ -1379,6 +1385,7 @@ export const OTHER_ADJUSTMENT_FIELDS: DocListField[] = [
   { key: 'amount', label: 'Amount', kind: 'money' },
   { key: 'relatedIncomeIncluded', label: 'Lines 24h, 24i: income from the action, or award, included in income this year (the limit)', kind: 'money' },
   { key: 'description', label: 'Note', kind: 'text' },
+  WHOSE_TYPED_AMOUNT_FIELD,
 ];
 
 /** Schedule 1 lines 2a-2b (received) or 19a-19c (paid), one row per divorce or separation agreement (WP-F7). */
@@ -1469,6 +1476,7 @@ export const ALIMONY_FIELDS: DocListField[] = [
   { key: 'amount', label: 'Alimony for the year', kind: 'money' },
   { key: 'agreementDate', label: 'Date of the original divorce or separation agreement', kind: 'date', title: 'Alimony counts only under an agreement entered into on or before December 31, 2018.' },
   { key: 'modifiedToExcludeFromIncome', label: 'Changed after 2018 to say alimony is not income to the recipient', kind: 'check' },
+  WHOSE_TYPED_AMOUNT_FIELD,
 ];
 export const ALIMONY_PAID_FIELDS: DocListField[] = [
   ...ALIMONY_FIELDS,

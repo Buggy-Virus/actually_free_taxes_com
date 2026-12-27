@@ -3553,6 +3553,138 @@
         "stateReturnsCalc.MD.lines.16": 21000,
         "stateReturnsCalc.MD.lines.20": 14450
       }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.prize_of_spouse_typed_on_schedule_1",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, the spouse's only income a prize of 900 typed on line 8i. Worksheet 13D line 5: 60,000 and 900; line 6 = 900; line 7 = the smaller of 1,200 and 900: line 14 = 900; line 16 = 60,900 - 900 = 60,000.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 900,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13D-5a": 60000,
+        "stateReturnsCalc.MD.lines.13D-5b": 900,
+        "stateReturnsCalc.MD.lines.14": 900,
+        "stateReturnsCalc.MD.lines.16": 60000
+      }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.prize_with_no_person_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "The same return with no person chosen beside the prize (a return saved without the choice): it is in neither column of Worksheet 13D, as before, and a note asks whose it is. Line 14 = 0.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 900
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 0,
+        "stateReturnsCalc.MD.lines.16": 60900
+      }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.loss_of_spouse_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, spouse's wages 1,000 and the spouse's net operating loss deduction 5,000 typed on line 8a. Worksheet 13D line 5: 60,000 and -4,000; line 6 \"not less than zero\": line 14 = 0.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13D-5a": 60000,
+        "stateReturnsCalc.MD.lines.13D-5b": -4000,
+        "stateReturnsCalc.MD.lines.14": 0
+      }
     }
   ]
 }

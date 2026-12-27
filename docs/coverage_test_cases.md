@@ -10,15 +10,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
-| States + DC | 2858 | 22 | 181 | 402 | 2253 | 280 | 15 |
+| Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
+| States + DC | 2879 | 22 | 181 | 402 | 2274 | 280 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 3913 | 22 | 424 | 449 | 3018 | 527 | 20 |
+| All | 3935 | 22 | 424 | 449 | 3040 | 527 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1050 | 6 | 131 | 196 | 717 |
-| 2025 | 2127 | 8 | 238 | 208 | 1673 |
+| 2025 | 2149 | 8 | 238 | 208 | 1695 |
 | 2026 | 736 | 8 | 55 | 45 | 628 |
 
 ## By jurisdiction
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
+| Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
 | Alabama (AL) | 47 | 0 | 0 | 12 | 35 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 56 | 0 | 6 | 3 | 47 | 8 | 0 |
@@ -35,7 +35,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | California (CA) | 97 | 0 | 3 | 24 | 70 | 5 | 1 |
 | Colorado (CO) | 72 | 0 | 0 | 10 | 62 | 6 | 0 |
 | Connecticut (CT) | 94 | 0 | 19 | 20 | 55 | 9 | 0 |
-| Delaware (DE) | 51 | 0 | 7 | 4 | 40 | 9 | 0 |
+| Delaware (DE) | 54 | 0 | 7 | 4 | 43 | 9 | 0 |
 | District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
@@ -45,15 +45,15 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
 | Iowa (IA) | 55 | 0 | 5 | 1 | 49 | 7 | 0 |
 | Kansas (KS) | 55 | 0 | 2 | 18 | 35 | 11 | 0 |
-| Kentucky (KY) | 62 | 0 | 3 | 20 | 39 | 6 | 1 |
+| Kentucky (KY) | 66 | 0 | 3 | 20 | 43 | 6 | 1 |
 | Louisiana (LA) | 46 | 0 | 0 | 8 | 38 | 4 | 0 |
 | Maine (ME) | 66 | 0 | 1 | 14 | 51 | 7 | 0 |
-| Maryland (MD) | 74 | 0 | 3 | 12 | 59 | 4 | 0 |
+| Maryland (MD) | 77 | 0 | 3 | 12 | 62 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
 | Mississippi (MS) | 76 | 0 | 3 | 0 | 73 | 7 | 0 |
-| Missouri (MO) | 38 | 0 | 4 | 0 | 34 | 2 | 0 |
+| Missouri (MO) | 42 | 0 | 4 | 0 | 38 | 2 | 0 |
 | Montana (MT) | 54 | 0 | 3 | 0 | 51 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -74,9 +74,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 64 | 0 | 0 | 0 | 64 | 8 | 0 |
 | Vermont (VT) | 95 | 0 | 2 | 16 | 77 | 7 | 0 |
-| Virginia (VA) | 77 | 0 | 8 | 6 | 63 | 13 | 0 |
+| Virginia (VA) | 81 | 0 | 8 | 6 | 67 | 13 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 75 | 0 | 8 | 18 | 49 | 6 | 0 |
+| West Virginia (WV) | 78 | 0 | 8 | 18 | 52 | 6 | 0 |
 | Wisconsin (WI) | 92 | 0 | 5 | 21 | 66 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
@@ -208,7 +208,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.11` | Schedule 1 line 11: Educator expenses | `FED.2024.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_limit_each_spouse`, `FED.2026.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_single_ignores_spouse` |
 | `FED.sch1.14` | Schedule 1 line 14: Moving expenses for members of the Armed Forces (Form 3903) | `FED.2024.form3903_moving_deduction`, `FED.2025.form3903_reimbursement_over_expenses`, `FED.2025.form3903_not_certified`, `FED.2026.form3903_two_mileage_rates` |
 | `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings | `FED.2025.int_schedule_b_part1_adjustments` |
-| `FED.sch1.19a` | Schedule 1 line 19a: Alimony paid | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
+| `FED.sch1.19a` | Schedule 1 line 19a: Alimony paid | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates`, `FED.2025.alimony_of_spouse_left_out_of_separate_return` |
 | `FED.sch1.19b` | Schedule 1 line 19b: Recipient's SSN | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
 | `FED.sch1.19c` | Schedule 1 line 19c: Date of original divorce or separation agreement | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
 | `FED.sch1.23` | Schedule 1 line 23: Archer MSA deduction | `FED.2024.form8853_archer_msa_self_only`, `FED.2025.form8853_archer_msa_family_part_year`, `FED.2025.form8853_employer_contribution_no_deduction`, `FED.2026.form8853_archer_msa_self_employed` |

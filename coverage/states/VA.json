@@ -217,11 +217,11 @@
       "engineAnchor": "export function vaSpouseTaxAdjustment",
       "testFile": "coverage/cases/states/VA.json",
       "testAnchor": "VA.2025.sta_smiths_example",
-      "gap": "The worksheet is figured exactly from each spouse's separate VAGI. When the user does not enter the spouse's share of FAGI it is estimated from the documents marked as the spouse's, with every adjustment to income (IRA, HSA, half of SE tax, student loan interest) counted as the taxpayer's, so a couple whose spouse has adjustments can get a slightly wrong STA (WP-S1 follow-up: per-person adjustments from the federal return).",
+      "gap": "The worksheet is figured exactly from each spouse's separate VAGI. When the user does not enter the spouse's share of FAGI it is estimated from the documents marked as the spouse's, with the adjustments to income that name no person (IRA, HSA, half of SE tax, student loan interest) counted as the taxpayer's, so a couple whose spouse has adjustments can get a slightly wrong STA (WP-S1 follow-up: per-person adjustments from the federal return). The amounts typed line by line on the federal return (Schedule 1 lines 2a, 8a to 8z, 19a and 24, Form 1040 lines 1b, 1d and 1h) count for the person chosen beside each one; an amount with no person chosen is treated as before, with a note. A loss entered by loss year names no person, and the IRA, HSA, self-employment and student loan adjustments are not divided by person.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Booklet pp. 12-13 (2024 and 2025): STA Worksheet Parts 1 and 2 and the separate VAGI worksheet; the $259 shortcut when line 5 is over $17,000 and line 4 over $34,000; the Smiths example ($47,000, STA $220). The 2026 Form 760ES lists the STA among tax adjustments. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet."
+        "finding": "Booklet pp. 12-13 (2024 and 2025): STA Worksheet Parts 1 and 2 and the separate VAGI worksheet; the $259 shortcut when line 5 is over $17,000 and line 4 over $34,000; the Smiths example ($47,000, STA $220). The 2026 Form 760ES lists the STA among tax adjustments. 2026-12-26: same rule and figures in the final 2026 Form 760 booklet. 2026-12-26 (WP-F8 part 11): the worksheet determines a separate federal adjusted gross income for each spouse; an amount typed on Schedule 1 for the spouse is the spouse's."
       }
     },
     {

@@ -3730,6 +3730,146 @@
         "stateReturnsCalc.WV.lines.4": 21000,
         "stateReturnsCalc.WV.lines.7": 19000
       }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.prize_of_spouse_typed_on_schedule_1",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000; the spouse, 70, has only a prize of 5,000 typed on line 8i. Schedule M line 47, column B: box (c) all income of the spouse 5,000 (at most 8,000), box (d) 0: deduction 5,000. Line 4 = 65,000 - 5,000 = 60,000.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1955-05-05"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.M-senior-cB": 5000,
+        "stateReturnsCalc.WV.lines.M-47B": 5000,
+        "stateReturnsCalc.WV.lines.3": 5000,
+        "stateReturnsCalc.WV.lines.4": 60000
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.prize_with_no_person_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "The same return with no person chosen beside the prize (a return saved without the choice): it is the taxpayer's, as before, and a note asks whose it is. No deduction: line 4 = 65,000.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 5000
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1955-05-05"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.M-47B": 0,
+        "stateReturnsCalc.WV.lines.4": 65000
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.loss_of_spouse_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000; the spouse, 70, has taxable interest of 3,000 and a net operating loss deduction of 9,000 typed on line 8a. The spouse's income is below zero: box (c) 0, no deduction. Line 4 = 54,000.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 9000,
+              "owner": "spouse"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1955-05-05"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.M-senior-cB": 0,
+        "stateReturnsCalc.WV.lines.M-47B": 0,
+        "stateReturnsCalc.WV.lines.4": 54000
+      }
     }
   ]
 }

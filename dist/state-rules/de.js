@@ -1,4 +1,5 @@
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 const DOR = 'https://revenuefiles.delaware.gov';
@@ -175,6 +176,8 @@ function computeDe(ctx, rules, opts = {}) {
         P[who].ss = ssAll > 0 ? ss6b * mine / ssAll : 0;
         P[who].income += P[who].ss;
     });
+    const typedBySpouse = typedAmountsOfEachSpouse(ctx);
+    people.forEach(who => { P[who].income += typedBySpouse.income[who] - typedBySpouse.adjustments[who]; });
     const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // Spouse's share of federal AGI for status 4: own income less a share of the adjustments by income.
     const totalIncome = P.taxpayer.income + P.spouse.income;
@@ -345,6 +348,8 @@ function computeDe(ctx, rules, opts = {}) {
             cols = combined;
             status = '4';
         }
+        if (choice !== 'joint' && P.spouse.income)
+            notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'counted as yours when Delaware compares filing separately on one return (filing status 4)'));
         if (status === '4')
             notes.push('Married filing combined separate (filing status 4) gives the lower Delaware tax: each spouse\'s income, deductions and credits are figured in their own column (column A is the spouse).');
     }

@@ -36,6 +36,7 @@
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 
 const WVD = 'https://tax.wv.gov/Documents';
 
@@ -291,7 +292,8 @@ function computeWv(ctx: StateContext, rules: WvYearRules): StateComputation {
     return s;
   }, 0);
   const totalIncome = num(fed.incomeLines?.['9'] ?? fed.grossIncomeCalc.result);
-  const identifiable = (w: PersonRole) => pos(fed.personIncome?.[w]?.wages) + num(fed.personIncome?.[w]?.selfEmploymentProfit) + sourceIncome(w)
+  const typedBySpouse = typedAmountsOfEachSpouse(ctx);
+  const identifiable = (w: PersonRole) => typedBySpouse.income[w] + pos(fed.personIncome?.[w]?.wages) + num(fed.personIncome?.[w]?.selfEmploymentProfit) + sourceIncome(w)
     + (fed.retirementDistributions || []).filter(d => d.line !== 'none' && ownerOf(d) === w).reduce((s, d) => s + pos(d.taxable), 0) + (M[`34c${col(w)}`] || 0);
   const income = (w: PersonRole): number => {
     const typedIncome = seniorPanelIncome(w);
@@ -310,6 +312,9 @@ function computeWv(ctx: StateContext, rules: WvYearRules): StateComputation {
     M[`senior-d${col(w)}`] = d;
     setM('senior', w, Math.max(0, c - d));
   });
+  if (st.joint && people.some(w => is65(w) || !!personFacts(w).disabled) && [undefined, null, ''].includes(seniorPanelIncome('spouse') as null)) {
+    notes.push(...noteForTypedAmountsWithoutPerson({ ...typedBySpouse, withoutPerson: typedBySpouse.withoutPerson.filter(a => !/^line (19a|24)/.test(a)) }, 'counted as yours for the senior citizen or disability deduction'));
+  }
   // Surviving spouse deduction: the year after the spouse's death, if the spouse was 65 or older or disabled, $8,000
   // less lines 29-34 and the senior line of the survivor's column (never below zero).
   if (died === year - 1 && !facts.remarried && facts.decedentSeniorOrDisabled) {

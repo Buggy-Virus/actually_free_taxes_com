@@ -3553,6 +3553,220 @@
         "stateReturnsCalc.VA.lines.9": 21000,
         "stateReturnsCalc.VA.lines.15": 11320
       }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.prize_of_spouse_typed_on_schedule_1",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, spouse's wages 10,000 and a prize of 20,000 typed on Schedule 1 line 8i for the spouse. Federal AGI 90,000: taxpayer 60,000, spouse 30,000. Spouse Tax Adjustment Worksheet: line 1 60,000 and 30,000, less 930 each: 59,070 and 29,070; line 5 = 29,070 is more than 17,000 and line 4 = 70,640 more than 34,000, so the credit is 259.",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 20000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 30000,
+        "stateReturnsCalc.VA.lines.STA-5": 29070,
+        "stateReturnsCalc.VA.lines.STA-4": 70640,
+        "stateReturnsCalc.VA.lines.17": 259
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.prize_with_no_person_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "The same return with no person chosen beside the prize (a return saved without the choice): the prize is counted as it was before, and a note asks whose it is. Line 1 80,000 and 10,000; line 5 = 9,070; line 6 = 61,570; line 7 = 35,320; line 12 = 197.",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 10000,
+        "stateReturnsCalc.VA.lines.STA-5": 9070,
+        "stateReturnsCalc.VA.lines.17": 197
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.alimony_paid_by_spouse_typed_on_schedule_1",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, spouse's wages 10,000, a prize of 20,000 (line 8i) and 5,000 of alimony paid under an agreement of 2015 (line 19a), both the spouse's. Federal AGI 85,000: taxpayer 60,000, spouse 25,000. Worksheet line 1: 60,000 and 25,000.",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 20000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 5000,
+              "agreementDate": "2015-03-01",
+              "owner": "spouse",
+              "recipientSsn": "900000001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 25000,
+        "stateReturnsCalc.VA.lines.STA-5": 24070
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.loss_of_spouse_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Joint, taxpayer's wages 100,000, spouse's wages 10,000 and the spouse's net operating loss deduction 50,000 typed on line 8a. Federal AGI 60,000: taxpayer 100,000, spouse -40,000. Worksheet line 3 is below zero for the spouse: \"If either amount is 0 or less, stop here; you do not qualify for this credit\": line 17 = 0.",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 50000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.9": 60000,
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": -40000,
+        "stateReturnsCalc.VA.lines.17": 0
+      }
     }
   ]
 }

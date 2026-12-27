@@ -37461,6 +37461,48 @@
         "itemizedCalc.scheduleALines.16": 6000,
         "taxableIncomeCalc.result": 60000
       }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.alimony_of_spouse_left_out_of_separate_return",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Married filing separately, wages 50,000; an agreement of 2015 with 6,000 of alimony received marked as the spouse's (line 2a) and 1,000 of line 24b expenses marked as the spouse's. A separate return reports only one's own income and deductions: AGI 50,000.",
+      "covers": [
+        "FED.sch1.19a"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2015-03-01",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24b",
+              "amount": 1000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 50000
+      }
     }
   ]
 }

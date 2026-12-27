@@ -1601,10 +1601,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Schedule 1 lines 2a and 2b: with agreement rows, only alimony under an agreement entered into before 2019 and not
   // changed to exclude it (src/schedule1-other-lines.ts); returns saved before the rows keep the one typed amount.
   const scheduleOneNotes: string[] = [];
-  const alimonyReceivedRows = state.otherIncome?.alimonyReceivedAgreements;
+  const countsOnThisReturn = (row: { owner?: PersonRole }) => isJointReturn || row.owner !== 'spouse';
+  const alimonyReceivedRows = state.otherIncome?.alimonyReceivedAgreements?.filter(countsOnThisReturn);
   const alimonyReceivedResult = alimonyReceivedRows ? alimonyUnderAgreements(alimonyReceivedRows, false) : undefined;
   if (alimonyReceivedResult) scheduleOneNotes.push(...alimonyReceivedResult.notes);
   const alimonyReceived = alimonyReceivedResult ? alimonyReceivedResult.amount : Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
+  const alimonyReceivedBySpouse = alimonyUnderAgreements((alimonyReceivedRows || []).filter(row => row.owner === 'spouse'), false).amount;
   const feieLimit = rules.foreignEarnedIncomeExclusion;
   const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
   // Form 1040 line 1c / Form 4137 line 4, for each person. Form 4137 (2024, 2025 and 2026), "Allocated tips": line 1c
@@ -2374,7 +2376,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     archer.parts.forEach(p => scheduleOneNotes.push(...p.notes));
   }
   // Schedule 1 lines 19a-19c: the same pre-2019 rule as line 2a.
-  const alimonyPaidRows = state.adjustments?.alimonyPaidAgreements;
+  const alimonyPaidRows = state.adjustments?.alimonyPaidAgreements?.filter(countsOnThisReturn);
   const alimonyPaidResult = alimonyPaidRows ? alimonyUnderAgreements(alimonyPaidRows, true) : undefined;
   if (alimonyPaidResult) scheduleOneNotes.push(...alimonyPaidResult.notes);
   const alimonyPaid = alimonyPaidResult ? alimonyPaidResult.amount : Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
@@ -2389,7 +2391,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   if (juryDutyPay < juryDutyPayTyped) scheduleOneNotes.push('Schedule 1 line 24a is limited to the jury duty pay entered on line 8h.');
   // Lines 24b and 24d-24k (24h and 24i limited to the income from the action or award). Line 24z: "Leave line 24z
   // blank" (2024, 2025 and 2026 draft instructions).
-  const otherAdjustmentLines = scheduleOneOtherAdjustments(state.adjustments?.otherAdjustmentItems);
+  const otherAdjustmentLines = scheduleOneOtherAdjustments(state.adjustments?.otherAdjustmentItems?.filter(countsOnThisReturn));
   const otherAdjustmentsTyped = r2(Object.values(otherAdjustmentLines).reduce((t, v) => t + v, 0));
 
   // Schedule 1 lines 11-19a, 23 and 25: every adjustment except the IRA deduction (line 20) and student loan interest
@@ -2422,7 +2424,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     || k1PassiveSources.some(s => (Number(s.amount) || 0) < 0 || (Number(s.k1PriorYearUnallowedLoss) || 0) > 0);
 
   const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy,
-    { taxpayer: alimonyReceived + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
+    { taxpayer: alimonyReceived - alimonyReceivedBySpouse + unreportedTipsBy.taxpayer + wageLines.householdWagesBy.taxpayer + form8919WagesBy.taxpayer, spouse: alimonyReceivedBySpouse + unreportedTipsBy.spouse + wageLines.householdWagesBy.spouse + form8919WagesBy.spouse });
   const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
     : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
       : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');

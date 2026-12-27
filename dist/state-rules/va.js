@@ -1,4 +1,5 @@
 import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 const PDF = 'https://www.tax.virginia.gov/sites/default/files/vatax-pdf';
 const FORMS = 'https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax';
@@ -666,8 +667,10 @@ function figureVa(ctx, rules, creditPath) {
         const entered = sta.spouseFagi !== undefined && sta.spouseFagi !== '' && sta.spouseFagi !== null;
         const spouseFagi = entered ? num(sta.spouseFagi) : estimateSpouseFagi(ctx);
         if (!entered && num(fed.adjustmentsCalc?.result) > 0) {
-            notes.push('Spouse Tax Adjustment: the spouse\'s share of federal AGI was estimated from the documents marked as the spouse\'s, with every adjustment to income counted as yours. Enter the spouse\'s share under "Virginia Spouse Tax Adjustment" to make it exact.');
+            notes.push('Spouse Tax Adjustment: the spouse\'s share of federal AGI was estimated from the documents marked as the spouse\'s, with every adjustment to income counted as yours unless it is marked as your spouse\'s. Enter the spouse\'s share under "Virginia Spouse Tax Adjustment" to make it exact.');
         }
+        if (!entered)
+            notes.push(...noteForTypedAmountsWithoutPerson(typedAmountsOfEachSpouse(ctx), 'counted as yours on the Spouse Tax Adjustment worksheet'));
         const spouseVagi = dollars(spouseFagi + addBy.spouse - subBy.spouse);
         const youVagi = lines['9'] - spouseVagi;
         const ownExemption = (who) => rules.exemption + boxes[who] * rules.ageBlindExemption;
@@ -876,7 +879,8 @@ function figureVa(ctx, rules, creditPath) {
  * The spouse's share of federal AGI for the STA worksheet (Step 1), from the documents marked as the spouse's: wages,
  * self-employment profit, interest, dividends, retirement distributions, unemployment, gambling and other income,
  * Social Security (the taxable part in proportion to the spouse's benefits) and the spouse's sales of property.
- * Adjustments to income are not split (they stay with the taxpayer).
+ * The amounts typed on the federal return count for the person chosen beside them; the other adjustments to income are not
+ * split (they stay with the taxpayer).
  */
 export function estimateSpouseFagi(ctx) {
     const fed = ctx.federal;
@@ -906,6 +910,8 @@ export function estimateSpouseFagi(ctx) {
     });
     const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
     t += spouseForm4797.ordinary + spouseForm4797.capital;
+    const typed = typedAmountsOfEachSpouse(ctx);
+    t += typed.income.spouse - typed.adjustments.spouse;
     return dollars(t);
 }
 /** Schedule OSC: residents claim no credit for these states' tax (AZ, CA, OR credit it on their nonresident return; DC refunds it). On Form 763 Virginia credits residents of these states. */
