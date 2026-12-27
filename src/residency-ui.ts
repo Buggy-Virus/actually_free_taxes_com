@@ -113,7 +113,7 @@ export function renderIncomeAssignments(state: TaxAppState, summary: TaxCalculat
   const focusedRow = focused && box.contains(focused) ? focused.closest('[data-asg-item]') as HTMLElement | null : null;
   const pLabel = (p: ResidencyPeriod, i: number) => `Period ${i + 1}: ${p.state}${p.from ? ` from ${p.from}` : ''}`;
   box.innerHTML = `
-    <div class="panel-short-desc" style="margin-top: 8px;">Where was each item received? Unassigned items are split by default: W-2 wages by the state lines on the W-2, everything else by days lived in each state.</div>
+    <div class="panel-short-desc" style="margin-top: 8px;">${periods.length ? 'Where was each item received? Unassigned items are split by default: W-2 wages by the state lines on the W-2, everything else by days lived in each state.' : 'Enter a state for an item that came from another state than your own.'}</div>
     ${items.map(it => {
       const mine = rows.filter(r => r.item === it.ref);
       const mode = modeOf(it.ref);
@@ -123,11 +123,11 @@ export function renderIncomeAssignments(state: TaxAppState, summary: TaxCalculat
       <div class="dependent-row" data-asg-item="${esc(it.ref)}">
         <div class="dependent-row-fields">
           <label style="min-width: 220px;">${esc(it.label)} <span class="muted">($${Math.round(it.amount).toLocaleString('en-US')})</span>
-            <select class="w2-input" data-asg-field="mode">
+            ${!periods.length ? '' : `<select class="w2-input" data-asg-field="mode">
               <option value="default" ${mode === 'default' ? 'selected' : ''}>Default split</option>
               ${periods.map((p, i) => `<option value="p:${p.id}" ${mode === `p:${p.id}` ? 'selected' : ''}>All while living in ${esc(pLabel(p, i))}</option>`).join('')}
               <option value="split" ${mode === 'split' ? 'selected' : ''}>Split by amount</option>
-            </select></label>
+            </select>`}</label>
           ${mode === 'split' ? periods.map((p, i) => `<label>${esc(pLabel(p, i))} ($) <input type="number" step="any" class="w2-input" data-asg-field="amount" data-asg-period="${p.id}" value="${esc(amountFor(p.id))}" placeholder="${i === periods.length - 1 ? 'the rest' : '0'}"></label>`).join('') : ''}
           <label title="Only when the income came from another state than the one you lived in (wages for work done there, rent from property there). Used for nonresident returns.">Sourced to state <input type="text" maxlength="2" class="w2-input" data-asg-field="state" value="${esc(src)}" placeholder="—" style="width: 4em;"></label>
         </div>
