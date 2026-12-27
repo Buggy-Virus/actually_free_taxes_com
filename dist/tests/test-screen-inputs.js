@@ -3,6 +3,9 @@
  * themselves are driven by scripts/browser_check, which needs a browser and is not part of `npm test`.
  */
 import assert from 'assert';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { makeState } from './helpers.js';
 import { calculateTaxes } from '../tax-engine.js';
 import { getStateCatalogForSection, saveChoicesShownInStatePanels } from '../state-panel-catalog.js';
@@ -69,4 +72,34 @@ for (const year of [2024, 2025, 2026])
         state.statePanels = [{ id: 1, state: 'AR', section: table.section, itemKey: table.key, amount: 0, rows: [{ id: 1, [field.key]: 'low' }] }];
         assert.doesNotThrow(() => calculateTaxes(state));
     }
+// The rules read every field of a state or local panel. A field they do not name is saved for nothing. The fields below
+// only describe something for the form or the filer's records.
+{
+    const onlyDescribe = new Set(['ga-retirement-exclusion.disabilityDate', 'il-529-deduction.gift', 'il-able-deduction.gift', 'il-property-tax.propertyNumber',
+        'il-k12-expenses.grade', 'il-k12-expenses.schoolType', 'il-volunteer-emergency-worker.taxpayerCertificate', 'il-volunteer-emergency-worker.spouseCertificate',
+        'pa-schedule-oc.awardSource', 'pa-schedule-oc.awardNumber', 'pa-filing.finalReason']);
+    // Some rules put the name together from the person: `${who}Income`.
+    const nameWithoutPerson = (key) => {
+        const rest = key.replace(/^(taxpayer|spouse)(?=[A-Z])/, '');
+        return [rest, rest.charAt(0).toLowerCase() + rest.slice(1)];
+    };
+    const compiled = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const rules = ['state-rules', 'local-rules'].reduce((all, folder) => all.concat(fs.readdirSync(path.join(compiled, folder))
+        .filter(name => name.endsWith('.js')).map(name => ({ name, code: fs.readFileSync(path.join(compiled, folder, name), 'utf8') }))), []);
+    const unread = [];
+    for (const code of STATES) {
+        // The state's own files and the ones shared by all states, without the lines that define the fields.
+        const lines = rules.filter(r => !/^[a-z]{2}(-|\.)/.test(r.name) || r.name.startsWith(code.toLowerCase()))
+            .map(r => r.code.split('\n').filter(line => !/\bkey: '/.test(line)).join('\n')).join('\n');
+        const words = new Set(lines.match(/[A-Za-z_$][\w$]*/g) || []);
+        for (const section of SECTIONS)
+            for (const entry of getStateCatalogForSection(code, section))
+                for (const field of entry.fields || []) {
+                    const name = `${entry.key}.${field.key}`;
+                    if (!words.has(field.key) && !onlyDescribe.has(name) && !nameWithoutPerson(field.key).some(word => words.has(word)))
+                        unread.push(name);
+                }
+    }
+    assert.deepStrictEqual(unread, [], 'fields no rule reads');
+}
 console.log('test-screen-inputs: all passed');
