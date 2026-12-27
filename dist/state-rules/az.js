@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 const DOC = 'https://azdor.gov/sites/default/files/document';
 /** Form 140PTC 2024 and 2025 page 2: income rows and credits (Schedule 1 in $100 steps from $1,750, Schedule 2 in $150 steps from $2,500). */
@@ -148,7 +148,7 @@ function computeAz(ctx, rules) {
     box10b = Math.max(0, box10b - Math.max(0, Math.round(num(ex.dependentsClaimedAsParentsOrOther))));
     Object.assign(L, { '8': box8, '9': box9, '10a': box10a, '10b': box10b, '11a': box11a });
     // ---- Line 12-14: federal AGI; no small business income election (Form 140-SBI is not offered).
-    L['12'] = dollars(fed.agiCalc.result);
+    L['12'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     L['13'] = 0;
     L['14'] = L['12'] - L['13'];
     // ---- Additions, lines 15-19.

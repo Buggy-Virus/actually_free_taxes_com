@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES } from './residency.js';
 const DOTAX = 'https://files.hawaii.gov/tax/forms';
@@ -181,7 +181,7 @@ function computeHi(ctx, rules) {
     const depCount = depCalc.fromList ? deps.length : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
     lines['6c'] = dependentFiler ? 0 : depCount;
     lines['6e'] = lines['6a'] + lines['6b'] + lines['6c'];
-    lines['7'] = dollars(num(fed.agiCalc.result));
+    lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Additions, lines 8-11.
     lines['8'] = dollars((ctx.input.w2s || []).reduce((s, w) => s + (w.states || []).filter(x => (x.state || '').toUpperCase() === 'HI').reduce((t, x) => t + Math.max(0, num(x.stateWages) - num(w.box1)), 0), 0));
     const interestFacts = panelRows(ctx, 'hi-interest-facts');

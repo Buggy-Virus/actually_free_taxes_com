@@ -31,9 +31,9 @@
       "status": "implemented",
       "engineAnchor": "L['2'] = federalTaxable > 0 ? federalTaxable : r2(L['1c'] - belowAgi);",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenue.iowa.gov/media/4435/download?inline",
-        "finding": "Line 2: federal taxable income (Form 1040 line 15); when it is zero, line 1c less lines 1d, 1e and line 13b, which may be negative (2024 and 2025 instructions). Line 4 = line 2 + Schedule 1 line 21."
+        "finding": "Line 2: federal taxable income (Form 1040 line 15); when it is zero, line 1c less lines 1d, 1e and line 13b, which may be negative (2024 and 2025 instructions). Line 4 = line 2 + Schedule 1 line 21. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the IA 1040 instructions name no zero limit; line 2 is then line 1c less the deductions."
       },
       "testAnchor": "IA.2024.low_income_exemption_dependent_filer",
       "engineFile": "src/state-rules/ia.ts",

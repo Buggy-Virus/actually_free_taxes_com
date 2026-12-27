@@ -2244,6 +2244,88 @@
       "expect": {
         "stateReturnsCalc.NE.lines.III-1": 66000
       }
+    },
+    {
+      "jurisdiction": "NE",
+      "id": "NE.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 1040N line 5 -40,000; line 11 = -40,000 - 8,600 = -48,600; Schedule I line 7 adds 100,000 (line 12); line 14 = 51,400.",
+      "covers": [
+        "NE.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.5": -40000,
+        "stateReturnsCalc.NE.lines.11": -48600,
+        "stateReturnsCalc.NE.lines.12": 100000,
+        "stateReturnsCalc.NE.lines.14": 51400
+      }
+    },
+    {
+      "jurisdiction": "NE",
+      "id": "NE.2025.resident_net_operating_loss_by_year_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Single, wages 60,000, a net operating loss of 100,000 from 2010, deducted in full (losses from before 2018 have no 80% limit): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 1040N line 5 -40,000; line 11 = -40,000 - 8,600 = -48,600; Schedule I line 7 adds 100,000 (line 12); line 14 = 51,400.",
+      "covers": [
+        "NE.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.5": -40000,
+        "stateReturnsCalc.NE.lines.11": -48600,
+        "stateReturnsCalc.NE.lines.12": 100000,
+        "stateReturnsCalc.NE.lines.14": 51400
+      }
     }
   ]
 }

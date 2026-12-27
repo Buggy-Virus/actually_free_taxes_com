@@ -3133,6 +3133,57 @@
       "expect": {
         "stateReturnsCalc.UT.startingPoint.amount": 40000
       }
+    },
+    {
+      "jurisdiction": "UT",
+      "id": "UT.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. TC-40 line 9 = 21,000; x 4.5% = 945 (line 10).",
+      "covers": [
+        "UT.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.4": -49000,
+        "stateReturnsCalc.UT.lines.9": 21000,
+        "stateReturnsCalc.UT.lines.10": 945
+      }
     }
   ]
 }

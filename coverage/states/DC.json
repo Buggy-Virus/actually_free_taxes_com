@@ -29,11 +29,11 @@
       "form": "Form D-40, Line 3; Schedule I",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['4'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));",
+      "engineAnchor": "lines['4'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
         "date": "2026-12-26",
         "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
-        "finding": "D-40 line 4: federal adjusted gross income from Form 1040; New for 2025 (p. 4): items DC does not recognize go on Schedule I Calculation A line 7. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: D.C. Code 47-1803.02(b) gives adjusted gross income the meaning of IRC section 62, and the 2025 D-40 book names no addition. The limits of 47-1803.03(a)(14) are for corporations, unincorporated businesses and financial institutions."
+        "finding": "D-40 line 4: federal adjusted gross income from Form 1040; New for 2025 (p. 4): items DC does not recognize go on Schedule I Calculation A line 7. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: D.C. Code 47-1803.02(b) gives adjusted gross income the meaning of IRC section 62, and the 2025 D-40 book names no addition. The limits of 47-1803.03(a)(14) are for corporations, unincorporated businesses and financial institutions. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the D-40 has a loss oval at line 4."
       },
       "testAnchor": "DC.2025.subtractions_ui_treasury_muni",
       "notes": "D-40 line 4 is federal AGI. The OBBBA items DC does not follow that change AGI (business interest limit, production-property depreciation, QSBS exclusion) are Schedule I Calculation A additions: see DC.additions_subtractions and DC.capital_gains. The Schedule 1-A deductions are below AGI and do not reach line 4.",
@@ -229,7 +229,7 @@
       "form": "Form D-40, Line 3",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "partial",
-      "engineAnchor": "lines['4'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));",
+      "engineAnchor": "lines['4'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "gap": "Resident Schedule C/E/K-1 income reaches the D-40 through federal AGI. Booklet lines b and d: gross business or rental income over $12,000 from an unincorporated business belongs on a D-30, not the D-40 (not modeled: see DC.business_income.ubt). DC depreciation and 163(j) differences are typed Calculation A additions / Calculation B line 5 subtractions.",
       "verified": {
         "date": "2026-11-30",

@@ -29,11 +29,11 @@
       "form": "Form D-400, line 6",
       "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "status": "implemented",
-      "engineAnchor": "lines['6'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['6'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
-        "finding": "Line 6: \"The starting point for determining North Carolina taxable income is federal adjusted gross income\" (pp. 12-13). Schedule S (p. 17): the Code as of January 1, 2023 for 2025; S.L. 2026-31 section 12.(a) and the NCDOR notice of July 23, 2026 (updated Oct. 9, 2026) move the reference to July 5, 2025."
+        "finding": "Line 6: \"The starting point for determining North Carolina taxable income is federal adjusted gross income\" (pp. 12-13). Schedule S (p. 17): the Code as of January 1, 2023 for 2025; S.L. 2026-31 section 12.(a) and the NCDOR notice of July 23, 2026 (updated Oct. 9, 2026) move the reference to July 5, 2025. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: D-401 2024 and 2025: \"If federal adjusted gross income is negative, enter the amount on Line 6 and fill in the circle\"."
       },
       "engineFile": "src/state-rules/nc.ts",
       "testFile": "coverage/cases/states/NC.json",

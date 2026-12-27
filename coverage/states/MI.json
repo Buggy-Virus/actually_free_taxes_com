@@ -29,11 +29,11 @@
       "form": "MI-1040 (AGI from federal return)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['10'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['10'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-        "finding": "Line 10 (p. 10): \"Enter your AGI from your U.S. Form 1040\"; lines 11-16 add Schedule 1 additions, subtract Schedule 1 subtractions and the exemption allowance."
+        "finding": "Line 10 (p. 10): \"Enter your AGI from your U.S. Form 1040\"; lines 11-16 add Schedule 1 additions, subtract Schedule 1 subtractions and the exemption allowance. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: MI-1040 book 2024 and 2025, line 10; Schedule 1 line 7 adds the federal loss back."
       },
       "engineFile": "src/state-rules/mi.ts",
       "testFile": "coverage/cases/states/MI.json",

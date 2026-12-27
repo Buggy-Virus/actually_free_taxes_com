@@ -311,7 +311,7 @@ function computeDc(ctx: StateContext, rules: DcYearRules, py?: DcPartYear): Stat
 
   // ---- Lines 4-7: federal AGI, franchise tax deducted, Schedule I Calculation A.
   // Part-year: "Fill in if loss". Line 8 takes the nonresident period's income off this line, so it must not stop at zero.
-  lines['4'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));
+  lines['4'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   lines['5'] = modSum('franchise_tax');
   // Calculation A line 7 (from 2025): interest on other states' and their localities' bonds (1099-INT box 8 less box
   // 13, 1099-DIV box 12), less the part from DC, U.S. territories, DC Water, WMATA and DCHFA bonds, which stays exempt.

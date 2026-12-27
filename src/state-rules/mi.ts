@@ -24,7 +24,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 
 const FORMS = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT';
@@ -310,7 +310,7 @@ function computeMi(ctx: StateContext, rules: MiYearRules): StateComputation {
   lines['9f'] = lines['9a'] + lines['9b'] + lines['9c'] + lines['9d'] + lines['9e'];
 
   // ---- Line 10: federal AGI.
-  lines['10'] = dollars(num(fed.agiCalc.result));
+  lines['10'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- Schedule 1 additions.
   const interestFacts = panelRows(ctx, 'mi-interest-facts')[0] || {};

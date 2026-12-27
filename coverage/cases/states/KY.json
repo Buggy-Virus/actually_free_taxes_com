@@ -2592,6 +2592,118 @@
         "stateReturnsCalc.KY.lines.A-12": 9000,
         "stateReturnsCalc.KY.lines.A-15": 39000
       }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 740 line 5 -40,000; Schedule M line 4 adds 100,000; line 9 = 60,000 - 3,270 = 56,730 x 4% = 2,269.",
+      "covers": [
+        "KY.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.5": -40000,
+        "stateReturnsCalc.KY.lines.M-4": 100000,
+        "stateReturnsCalc.KY.lines.9": 60000,
+        "stateReturnsCalc.KY.lines.11": 56730,
+        "stateReturnsCalc.KY.lines.12": 2269
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.combined_return_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Married, federal joint return, status 2 (separately on a combined return): taxpayer's wages 30,000, spouse's 50,000, the taxpayer's net operating loss deduction 100,000. Federal AGI = -20,000 = column A 50,000 (spouse) + column B 30,000 - 100,000 = -70,000 (packet: \"Each spouse must claim his or her own income and deductions\"). Schedule M line 4, column B adds 100,000. Line 9: A 50,000, B 30,000; less 3,270 each: 46,730 and 26,730.",
+      "covers": [
+        "KY.starting_point",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 50000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "adjustments",
+            "itemKey": "ky-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "status": "2"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.5-A": 50000,
+        "stateReturnsCalc.KY.lines.5": -70000,
+        "stateReturnsCalc.KY.lines.M-4": 100000,
+        "stateReturnsCalc.KY.lines.9-A": 50000,
+        "stateReturnsCalc.KY.lines.9": 30000,
+        "stateReturnsCalc.KY.lines.11-A": 46730,
+        "stateReturnsCalc.KY.lines.11": 26730
+      }
     }
   ]
 }

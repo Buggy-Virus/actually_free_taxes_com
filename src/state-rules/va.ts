@@ -45,7 +45,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 import type { NonresidentInfo } from './residency.js';
 
@@ -351,7 +351,7 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   const subBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
 
   // ---- Line 1: federal adjusted gross income.
-  lines['1'] = dollars(fed.agiCalc.result);
+  lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- 760PY: Virginia Schedule of Income, Part 1. Column 1 the federal amount, Column 2 the part "attributable to your
   // period of residence in Virginia", Column 3 the balance (Form 760PY line 7). Income sourced to Virginia while living

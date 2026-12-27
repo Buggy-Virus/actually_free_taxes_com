@@ -29,12 +29,12 @@
       "form": "Form IT-40, Line 1",
       "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
       "status": "partial",
-      "engineAnchor": "const fedAgi = dollars(num(fed.agiCalc.result));",
-      "gap": "Line 1 is federal AGI as the federal return figures it; the federal engine floors AGI at zero (src/tax-engine.ts), so a net loss never reaches line 1 (WP-F6b). The 2025 conformity add-backs (codes 120 / 147) and the qualified production property add-back (code 157) are typed amounts on the other add-backs panel.",
+      "engineAnchor": "const fedAgi = dollars(federalAdjustedGrossIncomeOnForm(fed));",
+      "gap": "The 2025 conformity add-backs (codes 120 / 147) and the qualified production property add-back (code 157) are typed amounts on the other add-backs panel.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.in.gov/dor/files/tax-chapter.pdf",
-        "finding": "Tax Chapter (Oct. 2026): Line 1 assumes conformity with the IRC in effect January 1, 2026; for 2026 only, deductions for qualified overtime (code 647), vehicle loan interest (648) and tips (649), each limited to the federal deduction, MFS not eligible for overtime; code 157 qualified production property add-back. Booklet 2025 p. 8: line 1 is Form 1040 line 11."
+        "finding": "Tax Chapter (Oct. 2026): Line 1 assumes conformity with the IRC in effect January 1, 2026; for 2026 only, deductions for qualified overtime (code 647), vehicle loan interest (648) and tips (649), each limited to the federal deduction, MFS not eligible for overtime; code 157 qualified production property add-back. Booklet 2025 p. 8: line 1 is Form 1040 line 11. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: IT-40 booklet 2024 and 2025: \"When reporting a loss or negative entry, use a negative sign\"; Schedule 1 line 2 adds the whole loss back."
       },
       "byYear": {
         "2024": "partial",
@@ -200,7 +200,7 @@
       "form": "Form IT-40, Line 1",
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "implemented",
-      "engineAnchor": "const fedAgi = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "const fedAgi = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "gap": null,
       "verified": {
         "date": "2026-11-30",

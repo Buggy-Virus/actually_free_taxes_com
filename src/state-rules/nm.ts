@@ -33,7 +33,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
@@ -294,7 +294,7 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   lines['5'] = (claimable('taxpayer') ? 0 : 1) + (joint && !claimable('spouse') ? 1 : 0) + dependents;
 
   // ---- Line 9: federal AGI.
-  const agiExact = num(fed.agiCalc.result);
+  const agiExact = federalAdjustedGrossIncomeOnForm(fed);
   lines['9'] = dollars(agiExact);
   const agi = lines['9'];
 

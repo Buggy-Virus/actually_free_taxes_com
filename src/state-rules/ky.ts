@@ -30,7 +30,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const KYDOR = 'https://revenue.ky.gov/Forms';
 
@@ -219,7 +219,7 @@ function gatherFacts(ctx: StateContext, rules: KyYearRules): KyFacts {
   const both = (): Record<PersonRole, number> => ({ taxpayer: 0, spouse: 0 });
   const M: Record<string, Record<PersonRole, number>> = {};
   ['1', '2', '3', '4', '5', '7', '8', '9', '10', '11', '12', '13', '14', '16'].forEach(l => { M[l] = both(); });
-  const agi = dollars(num(fed.agiCalc.result));
+  const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // Line 1: interest from other states' bonds (1099-INT box 8, 1099-DIV box 12) less the Kentucky part, plus any not on
   // a 1099 (Schedule M instructions, line 1).
@@ -337,7 +337,9 @@ export function kyEstimateSpouseAgi(ctx: StateContext): number {
   });
   const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
   t += spouseForm4797.ordinary + spouseForm4797.capital;
-  return Math.min(dollars(t), dollars(num(fed.agiCalc.result)));
+  // At most the couple's AGI, taken before the federal net operating loss that Schedule M line 4 adds back in the
+  // taxpayer's column: the loss does not lower the spouse's own income.
+  return Math.min(dollars(t), dollars(federalAdjustedGrossIncomeOnForm(fed) + pos(-num(fed.schedule1Lines?.['8a']))));
 }
 
 /** One complete Form 740 for a given status. */
@@ -643,7 +645,7 @@ function figureKy(ctx: StateContext, rules: KyYearRules, facts: KyFacts, code: '
     notes,
     creditedStates: osc.credited,
   };
-  return { comp, liability: lines['28'], bothHadIncome: L5.A > 0 && L5.B > 0 };
+  return { comp, liability: lines['28'], bothHadIncome: L5.A + M['4'].A > 0 && L5.B + M['4'].B > 0 };
 }
 
 function computeKy(ctx: StateContext, rules: KyYearRules): StateComputation {

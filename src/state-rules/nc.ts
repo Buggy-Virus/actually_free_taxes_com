@@ -33,7 +33,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import type { PartYearInfo } from './residency.js';
 
 const NCDOR = 'https://www.ncdor.gov';
@@ -321,7 +321,7 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
   const sources = ctx.input.otherIncome?.sources || [];
 
   // ---- Line 6: federal adjusted gross income, in whole dollars (D-401 p. 4: round to the nearest whole dollar).
-  lines['6'] = dollars(num(fed.agiCalc.result));
+  lines['6'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- Schedule S, Part A (additions). Line 1: interest on obligations of other states, not in federal AGI: 1099-INT
   // box 8 and 1099-DIV box 12, less the part from NC obligations (D-401 p. 17).

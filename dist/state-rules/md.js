@@ -233,7 +233,7 @@ function computeMd(ctx, rules) {
     };
     // ---- Lines 1-1d: federal AGI and its parts (Instruction 11), whole dollars.
     // Part-year: the nonresident period's income is subtracted from this line, so it must not stop at zero.
-    lines['1'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     lines['1a'] = dollars(pos(incomeLines['1z']));
     const earnedBy = (who) => Math.max(0, pos(fed.personIncome?.[who]?.wages) + Math.max(0, num(fed.personIncome?.[who]?.selfEmploymentProfit)));
     lines['1b'] = dollars(people.reduce((s, w) => s + earnedBy(w), 0));

@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { monthsOfResidence } from './residency.js';
 const UP = 'https://tax.idaho.gov/wp-content/uploads/forms';
 const STAT = 'https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30';
@@ -106,7 +106,7 @@ function computeId(ctx, rules) {
     lines['6c'] = dependents;
     lines['6d'] = lines['6a'] + lines['6b'] + lines['6c'];
     // ---- Line 7: federal AGI.
-    lines['7'] = dollars(num(fed.agiCalc.result));
+    lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Form 39R Part A: additions.
     // Line 1: "Enter any NOL carryover from your federal return" (Form 39R).
     A['1'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('A1'), 'Form 39R Part A line 1', 'Enter an Idaho loss carryover (Part B line 1) under the Idaho inputs.'));
@@ -489,7 +489,7 @@ function computeIdPartYear(ctx, rules) {
     L['26'] = L['21'] + L['22'] + L['23'] + L['24'] + L['25'];
     L['27'] = L['20'] - L['26'];
     // ---- Lines 28-31: federal (A) and Idaho (B) columns. Column A takes the resident Form 39R totals.
-    L['28A'] = dollars(num(fed.agiCalc.result));
+    L['28A'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     L['28B'] = L['27'];
     const NR = {};
     // Part A: non-Idaho bond interest earned while a resident (in the proportion of the Idaho interest and dividends); the

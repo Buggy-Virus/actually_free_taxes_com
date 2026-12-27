@@ -4449,6 +4449,47 @@
         "stateReturnsCalc.WI.lines.29B": 0,
         "stateReturnsCalc.WI.lines.30": 60000
       }
+    },
+    {
+      "jurisdiction": "WI",
+      "id": "WI.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 1 line 1 -40,000 (\"To indicate a negative number, use a negative sign\"); Schedule AD line 5 adds 100,000 (line 4); line 5 = 60,000 of income; sliding-scale standard deduction 8,676; less 700: line 11 = 50,624.",
+      "covers": [
+        "WI.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.1": -40000,
+        "stateReturnsCalc.WI.lines.4": 100000,
+        "stateReturnsCalc.WI.lines.5": 60000,
+        "stateReturnsCalc.WI.lines.11": 50624
+      }
     }
   ]
 }

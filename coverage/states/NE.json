@@ -29,11 +29,11 @@
       "form": "Form 1040N, line 5",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['5'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['5'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
-        "finding": "Line 5: federal AGI (Form 1040 line 11a); line 14 = line 11 + line 12 - line 13, not less than zero."
+        "finding": "Line 5: federal AGI (Form 1040 line 11a); line 14 = line 11 + line 12 - line 13, not less than zero. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: Schedule I line 7: a net operating loss \"must\" be entered \"as an increase to AGI\"; the text speaks of a negative line 5."
       },
       "testAnchor": "NE.2025.single_60k",
       "engineFile": "src/state-rules/ne.ts",

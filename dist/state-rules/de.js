@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 const DOR = 'https://revenuefiles.delaware.gov';
@@ -175,7 +175,7 @@ function computeDe(ctx, rules, opts = {}) {
         P[who].ss = ssAll > 0 ? ss6b * mine / ssAll : 0;
         P[who].income += P[who].ss;
     });
-    const agi = dollars(num(fed.agiCalc.result));
+    const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // Spouse's share of federal AGI for status 4: own income less a share of the adjustments by income.
     const totalIncome = P.taxpayer.income + P.spouse.income;
     const adjustments = Math.max(0, totalIncome - agi);

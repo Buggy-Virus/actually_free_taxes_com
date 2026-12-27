@@ -4704,6 +4704,47 @@
         "stateReturnsCalc.CA.lines.CANR-27D": 120000,
         "stateReturnsCalc.CA.lines.CANR-27E": 60000
       }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 540 line 13 -40,000; Schedule CA line 8a column C adds 100,000 back (line 16); line 17 = 60,000; standard deduction 5,706; line 19 = 54,294.",
+      "covers": [
+        "CA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": -40000,
+        "stateReturnsCalc.CA.lines.16": 100000,
+        "stateReturnsCalc.CA.lines.17": 60000,
+        "stateReturnsCalc.CA.lines.19": 54294
+      }
     }
   ]
 }

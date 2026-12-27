@@ -1,4 +1,4 @@
-import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 const PDF = 'https://www.tax.virginia.gov/sites/default/files/vatax-pdf';
 const FORMS = 'https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax';
@@ -248,7 +248,7 @@ function figureVa(ctx, rules, creditPath) {
     const addBy = { taxpayer: 0, spouse: 0 };
     const subBy = { taxpayer: 0, spouse: 0 };
     // ---- Line 1: federal adjusted gross income.
-    lines['1'] = dollars(fed.agiCalc.result);
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- 760PY: Virginia Schedule of Income, Part 1. Column 1 the federal amount, Column 2 the part "attributable to your
     // period of residence in Virginia", Column 3 the balance (Form 760PY line 7). Income sourced to Virginia while living
     // elsewhere is not in Column 2: it goes on a Form 763 (instructions p. 7), which is WP-M2.

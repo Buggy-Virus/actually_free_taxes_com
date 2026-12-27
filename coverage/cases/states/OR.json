@@ -3091,6 +3091,57 @@
       "expect": {
         "stateReturnsCalc.OR.startingPoint.amount": 40000
       }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. OR-40 line 9 = 21,000 less the standard deduction 2,835 = 18,165 (line 19).",
+      "covers": [
+        "OR.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": -49000,
+        "stateReturnsCalc.OR.lines.9": 21000,
+        "stateReturnsCalc.OR.lines.19": 18165
+      }
     }
   ]
 }

@@ -27,7 +27,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
@@ -228,7 +228,7 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
   lines['4'] = lines['4a'] + lines['4b'] + lines['4c'];
 
   // ---- Line 5: federal AGI.
-  lines['5'] = dollars(num(fed.agiCalc.result));
+  lines['5'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- Lines 6-10: standard deduction or Nebraska itemized deductions.
   const chart = neStandardDeduction(st.key, lines['2a'], rules);

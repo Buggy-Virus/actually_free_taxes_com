@@ -29,11 +29,11 @@
       "form": "Form 40, Line 7",
       "authority": "https://tax.idaho.gov/pressrelease/whats-new-for-2025-income-tax-returns/",
       "status": "implemented",
-      "engineAnchor": "lines['7'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "Line 7: federal AGI (Form 1040 line 11); line 18 subtracts Form 1040 lines 13a and 13b (QBI and Schedule 1-A deductions)."
+        "finding": "Line 7: federal AGI (Form 1040 line 11); line 18 subtracts Form 1040 lines 13a and 13b (QBI and Schedule 1-A deductions). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: Form 40 line 11: \"If your total adjusted income is negative, see Form 56\"; Form 39R line A1 adds the whole loss back (EIN00046, 2024 and 2025)."
       },
       "testAnchor": "ID.2025.single_60k",
       "engineFile": "src/state-rules/id.ts",

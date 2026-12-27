@@ -1,5 +1,5 @@
 import { formRatio } from './residency.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const RIDOT = 'https://tax.ri.gov/sites/g/files/xkgbur541/files';
 const M_LETTERS_2025 = { s529: '1g', ss: '1s', pension: '1t', military: '1v' };
 const EIC_RATE = 0.16; // RI Schedule EIC line 40: "16%"
@@ -150,7 +150,7 @@ function computeRi(ctx, rules) {
     const sources = input.otherIncome?.sources || [];
     const tx = panelRows(ctx, 'ri-credits')[0] || {};
     // ---- Line 1: federal AGI.
-    const agi = r2(num(fed.agiCalc.result));
+    const agi = r2(federalAdjustedGrossIncomeOnForm(fed));
     lines['1'] = agi;
     // ---- Schedule M.
     const intFacts = panelRows(ctx, 'ri-interest');

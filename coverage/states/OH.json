@@ -29,11 +29,11 @@
       "form": "IT 1040, line 1",
       "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "gap": "A federal net loss reaches line 1 as zero because the federal engine floors AGI at zero (src/tax-engine.ts, const agi = Math.round(Math.max(0, ...))). Federal fix: WP-F6b. Ohio conformity changes are typed on Schedule of Adjustments lines 11 and 31.",
+      "gap": "Ohio conformity changes are typed on Schedule of Adjustments lines 11 and 31.",
       "verified": {
         "date": "2026-12-26",
         "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-        "finding": "IT 1040 line 1: federal AGI (1040 line 11 for 2024, 11a for 2025); \"Place a - in the box if negative\". 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (booklets 2024 and 2025). Schedule IT NOL is for carrybacks only. The booklet also bars the deduction of prior years' 168(k) and 179 add-backs in a year with a loss carryforward; that deduction is typed and not checked."
+        "finding": "IT 1040 line 1: federal AGI (1040 line 11 for 2024, 11a for 2025); \"Place a - in the box if negative\". 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (booklets 2024 and 2025). Schedule IT NOL is for carrybacks only. The booklet also bars the deduction of prior years' 168(k) and 179 add-backs in a year with a loss carryforward; that deduction is typed and not checked. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the booklet speaks of a \"Zero or Negative Federal AGI\"."
       },
       "engineFile": "src/state-rules/oh.ts",
       "engineAnchor": "L['1'] = dollars(agi);",

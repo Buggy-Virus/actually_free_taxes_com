@@ -28,7 +28,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 import type { AllocationPart, PartYearInfo } from './residency.js';
@@ -273,7 +273,7 @@ function figureWi(ctx: StateContext, rules: WiYearRules, claimRetirement67: bool
   const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
 
   // ---- Lines 1-3: federal AGI and the Schedule I adjustment (typed: Wisconsin's Internal Revenue Code differences).
-  F['1'] = dollars(num(fed.agiCalc.result));
+  F['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   F['2'] = dollars(num(opts.scheduleI));
   F['3'] = F['1'] + F['2'];
 

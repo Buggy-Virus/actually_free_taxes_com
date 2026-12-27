@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const DOCS = 'https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual';
 const ORC_02 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.02';
 const ORC_025 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.025';
@@ -216,7 +216,7 @@ function computeOh(ctx, rules, py) {
     const A = {}; // Schedule of Adjustments, 2025 numbering
     const B = {}; // Schedule of Business Income
     const C = {}; // Schedule of Credits, 2025 numbering
-    const agi = num(fed.agiCalc.result);
+    const agi = federalAdjustedGrossIncomeOnForm(fed);
     const fedLines = fed.incomeLines || {};
     const sch1 = fed.schedule1Lines || {};
     const ownerOf = (x) => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');

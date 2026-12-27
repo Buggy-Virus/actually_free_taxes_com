@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 const MRS = 'https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files';
 const PTFC_2024 = { maxBase: { single: 2450, hoh: [3200, 3200, 3900], joint: [3200, 3900, 3900] }, maxBase65: 4000, incomeLimit: { single: 61250, hoh: [80000, 80000, 97500], joint: [80000, 97500, 97500] }, incomeLimit65: 100000, cap: 1000, cap65: 2000 };
@@ -175,7 +175,7 @@ function computeMe(ctx, rules, py) {
     const depPeople = depCalc.fromList ? depCalc.people.filter(p => p.childTaxCredit || p.otherDependentCredit) : [];
     lines['13a'] = depCalc.fromList ? depPeople.length : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
     const young = depPeople.filter(p => p.age !== null && p.age < 6).length;
-    lines['14'] = dollars(num(fed.agiCalc.result));
+    lines['14'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Schedule 1A: additions.
     const interestFacts = panelRows(ctx, 'me-interest-facts');
     const muni = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) - pos(src.taxExemptBondPremium) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);

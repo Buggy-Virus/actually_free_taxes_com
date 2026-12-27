@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const NCDOR = 'https://www.ncdor.gov';
 const CHILD_TABLE = {
     // D-401 p. 13 (2024 and 2025, identical) and G.S. 105-153.5(a1): "Up to $40,000 $3,000; Over $40,000 - Up to $60,000
@@ -238,7 +238,7 @@ function computeNc(ctx, rules) {
     const A = {};
     const sources = ctx.input.otherIncome?.sources || [];
     // ---- Line 6: federal adjusted gross income, in whole dollars (D-401 p. 4: round to the nearest whole dollar).
-    lines['6'] = dollars(num(fed.agiCalc.result));
+    lines['6'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Schedule S, Part A (additions). Line 1: interest on obligations of other states, not in federal AGI: 1099-INT
     // box 8 and 1099-DIV box 12, less the part from NC obligations (D-401 p. 17).
     const interestFacts = panelRows(ctx, 'nc-interest-facts')[0] || {};

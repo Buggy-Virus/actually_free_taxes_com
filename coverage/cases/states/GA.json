@@ -3555,6 +3555,162 @@
         "stateReturnsCalc.GA.lines.S3-6C": 0,
         "stateReturnsCalc.GA.lines.S3-8C": 60000
       }
+    },
+    {
+      "jurisdiction": "GA",
+      "id": "GA.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 500 line 8 -40,000; Schedule 1 line 4 adds 100,000 (line 9); line 10 = 60,000; standard deduction 12,000; 48,000 x 5.19% = 2,491.20, 2,491 (line 16). Low income credit (federal AGI under 6,000) 26: 2,465.",
+      "covers": [
+        "GA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.8": -40000,
+        "stateReturnsCalc.GA.lines.9": 100000,
+        "stateReturnsCalc.GA.lines.10": 60000,
+        "stateReturnsCalc.GA.lines.15a": 48000,
+        "stateReturnsCalc.GA.lines.16": 2491,
+        "stateReturnsCalc.GA.lines.22": 26,
+        "stateReturnsCalc.GA.lines.23": 2465
+      }
+    },
+    {
+      "jurisdiction": "GA",
+      "id": "GA.2025.resident_net_operating_loss_larger_than_income_typed_on_schedule_1_line_4",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 500 line 8 -40,000; Schedule 1 line 4 adds 100,000 (line 9); line 10 = 60,000; standard deduction 12,000; 48,000 x 5.19% = 2,491.20, 2,491 (line 16). Low income credit (federal AGI under 6,000) 26: 2,465. The same 100,000 is also typed on Schedule 1 line 4: the typed amount is used alone, once.",
+      "covers": [
+        "GA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "GA",
+            "section": "other-income",
+            "itemKey": "ga-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "4",
+                "amount": 100000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.8": -40000,
+        "stateReturnsCalc.GA.lines.9": 100000,
+        "stateReturnsCalc.GA.lines.10": 60000,
+        "stateReturnsCalc.GA.lines.15a": 48000,
+        "stateReturnsCalc.GA.lines.16": 2491,
+        "stateReturnsCalc.GA.lines.22": 26,
+        "stateReturnsCalc.GA.lines.23": 2465
+      }
+    },
+    {
+      "jurisdiction": "GA",
+      "id": "GA.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Schedule 1 adds the 70,000: line 10 = 21,000 less 12,000 = 9,000 x 5.19% = 467 (line 16).",
+      "covers": [
+        "GA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.8": -49000,
+        "stateReturnsCalc.GA.lines.10": 21000,
+        "stateReturnsCalc.GA.lines.15a": 9000,
+        "stateReturnsCalc.GA.lines.16": 467
+      }
     }
   ]
 }

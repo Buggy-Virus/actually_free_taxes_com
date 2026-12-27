@@ -3502,6 +3502,57 @@
         "stateReturnsCalc.VA.lines.SOI-6-2": 0,
         "stateReturnsCalc.VA.lines.10": 60000
       }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. Form 760 line 9 = 21,000 less 8,750 and 930 = 11,320 (line 15).",
+      "covers": [
+        "VA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.1": -49000,
+        "stateReturnsCalc.VA.lines.9": 21000,
+        "stateReturnsCalc.VA.lines.15": 11320
+      }
     }
   ]
 }

@@ -32,7 +32,7 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
@@ -265,7 +265,7 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
   const notes: string[] = [];
   const lines: Record<string, number> = {};
   const fed = ctx.federal;
-  const fedAgi = num(fed.agiCalc.result);
+  const fedAgi = federalAdjustedGrossIncomeOnForm(fed);
   const inc = fed.incomeLines || {};
   const s1 = fed.schedule1Lines || {};
   const sources = ctx.input.otherIncome?.sources || [];

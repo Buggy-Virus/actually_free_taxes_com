@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 const FORMS = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT';
 const USE_TAX = {
@@ -213,7 +213,7 @@ function computeMi(ctx, rules) {
     lines['9e'] = dependentOfOther ? rules.dependentOfAnother : 0;
     lines['9f'] = lines['9a'] + lines['9b'] + lines['9c'] + lines['9d'] + lines['9e'];
     // ---- Line 10: federal AGI.
-    lines['10'] = dollars(num(fed.agiCalc.result));
+    lines['10'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Schedule 1 additions.
     const interestFacts = panelRows(ctx, 'mi-interest-facts')[0] || {};
     const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);

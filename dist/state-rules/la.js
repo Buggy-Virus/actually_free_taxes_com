@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, netTaxOf } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, netTaxOf, federalAdjustedGrossIncomeOnForm } from './common.js';
 const LDR = 'https://dam.ldr.la.gov/taxforms';
 const COMMON = {
     start: { single: 2400, joint: 4800 },
@@ -149,7 +149,8 @@ function computeLa(ctx, rules) {
     const is65 = (p) => (ages[p] ?? 0) >= 65;
     const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));
     // ---- Schedule E: Louisiana adjusted gross income.
-    E['1'] = fagi;
+    // "If the amount is less than zero, mark the box on Line 1": a loss stays below zero here; IT-540 line 7 without Schedule E is zero.
+    E['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     const intFacts = panelRows(ctx, 'la-interest-facts')[0] || {};
     const exemptInterest = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
     E['2A'] = dollars(Math.max(0, exemptInterest - pos(intFacts.louisianaObligationInterest)));

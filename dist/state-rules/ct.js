@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const CTDRS = 'https://portal.ct.gov/-/media/drs/forms';
 const SRC = (year, file) => `${CTDRS}/${year}/income/${file}`;
 const TCS_SOURCES = (y) => [SRC(y, `${y}-ct-1040-instructions_12${String(y).slice(2)}.pdf`), SRC(y, `ct-1040-tcs_12${String(y).slice(2)}.pdf`), SRC(y, `${y}-income-tax-tables.pdf`)];
@@ -193,7 +193,7 @@ function computeCt(ctx, rules) {
     const L = {};
     const sources = input.otherIncome?.sources || [];
     // ---- Line 1: federal adjusted gross income.
-    L['1'] = dollars(num(fed.agiCalc.result));
+    L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Schedule 1 additions.
     const interest = panelRows(ctx, 'ct-interest')[0] || {};
     const typed = panelRows(ctx, 'ct-schedule-1');

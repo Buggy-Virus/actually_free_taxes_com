@@ -2210,6 +2210,48 @@
       "expect": {
         "stateReturnsCalc.MI.lines.S1-23": 9000
       }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. MI-1040 line 10 -40,000; Schedule 1 line 7 adds 100,000; line 14 = 60,000 - 5,800 exemption = 54,200 x 4.25% = 2,303.50, 2,304.",
+      "covers": [
+        "MI.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": -40000,
+        "stateReturnsCalc.MI.lines.11": 100000,
+        "stateReturnsCalc.MI.lines.14": 60000,
+        "stateReturnsCalc.MI.lines.16": 54200,
+        "stateReturnsCalc.MI.lines.17": 2304
+      }
     }
   ]
 }

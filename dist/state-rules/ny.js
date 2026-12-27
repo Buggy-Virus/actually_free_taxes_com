@@ -1,4 +1,4 @@
-import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const PDF = 'https://www.tax.ny.gov/pdf';
 // IT-201-I 2025 (and 2024) p. 33, New York State tax rate schedule.
 const SCHED_2024_2025 = {
@@ -173,7 +173,7 @@ function computeNy(ctx, rules) {
             : `Form IT-225 addition A-215 (${asDollars(federalLoss.notUsed)} of your net operating loss deduction) is taken to be in the other additions you typed. If it is not, answer the question there.`);
     }
     L['A-215'] = addsLossLimitation ? dollars(federalLoss.notUsed) : 0;
-    L['19'] = dollars(federalLoss.notUsed ? federalLoss.adjustedGrossIncomeWithoutFloor : fedAgi);
+    L['19'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Lines 20-24: additions.
     // Line 20: interest on other states' bonds (1099-INT box 8, 1099-DIV box 12) less the New York part.
     let l20 = 0;

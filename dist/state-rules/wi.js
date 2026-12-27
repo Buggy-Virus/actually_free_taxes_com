@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const WIDOR = 'https://www.revenue.wi.gov';
@@ -206,7 +206,7 @@ function figureWi(ctx, rules, claimRetirement67) {
     const ageOf = (who) => ageAtEndOfYear((who === 'spouse' ? input.spouse : input.taxpayer)?.dateOfBirth, year);
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
     // ---- Lines 1-3: federal AGI and the Schedule I adjustment (typed: Wisconsin's Internal Revenue Code differences).
-    F['1'] = dollars(num(fed.agiCalc.result));
+    F['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     F['2'] = dollars(num(opts.scheduleI));
     F['3'] = F['1'] + F['2'];
     // ---- Schedule SB (subtractions), lines figured from federal amounts.

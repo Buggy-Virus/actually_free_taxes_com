@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const KYDOR = 'https://revenue.ky.gov/Forms';
 /** Build the printed table from its columns of bounds (100%, 90%, ... 10%). */
 const fam = (bounds) => bounds.map((notOver, i) => ({ notOver, pct: 100 - 10 * i }));
@@ -129,7 +129,7 @@ function gatherFacts(ctx, rules) {
     const both = () => ({ taxpayer: 0, spouse: 0 });
     const M = {};
     ['1', '2', '3', '4', '5', '7', '8', '9', '10', '11', '12', '13', '14', '16'].forEach(l => { M[l] = both(); });
-    const agi = dollars(num(fed.agiCalc.result));
+    const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // Line 1: interest from other states' bonds (1099-INT box 8, 1099-DIV box 12) less the Kentucky part, plus any not on
     // a 1099 (Schedule M instructions, line 1).
     const interestFacts = panelRows(ctx, 'ky-interest-facts');
@@ -257,7 +257,9 @@ export function kyEstimateSpouseAgi(ctx) {
     });
     const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
     t += spouseForm4797.ordinary + spouseForm4797.capital;
-    return Math.min(dollars(t), dollars(num(fed.agiCalc.result)));
+    // At most the couple's AGI, taken before the federal net operating loss that Schedule M line 4 adds back in the
+    // taxpayer's column: the loss does not lower the spouse's own income.
+    return Math.min(dollars(t), dollars(federalAdjustedGrossIncomeOnForm(fed) + pos(-num(fed.schedule1Lines?.['8a']))));
 }
 function figureKy(ctx, rules, facts, code) {
     const fed = ctx.federal;
@@ -583,7 +585,7 @@ function figureKy(ctx, rules, facts, code) {
         notes,
         creditedStates: osc.credited,
     };
-    return { comp, liability: lines['28'], bothHadIncome: L5.A > 0 && L5.B > 0 };
+    return { comp, liability: lines['28'], bothHadIncome: L5.A + M['4'].A > 0 && L5.B + M['4'].B > 0 };
 }
 function computeKy(ctx, rules) {
     const facts = gatherFacts(ctx, rules);

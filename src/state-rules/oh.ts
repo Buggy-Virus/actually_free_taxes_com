@@ -35,7 +35,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import type { PartYearInfo } from './residency.js';
 
 const DOCS = 'https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual';
@@ -291,7 +291,7 @@ function computeOh(ctx: StateContext, rules: OhYearRules, py?: PartYearInfo): St
   const A: Record<string, number> = {}; // Schedule of Adjustments, 2025 numbering
   const B: Record<string, number> = {}; // Schedule of Business Income
   const C: Record<string, number> = {}; // Schedule of Credits, 2025 numbering
-  const agi = num(fed.agiCalc.result);
+  const agi = federalAdjustedGrossIncomeOnForm(fed);
   const fedLines = fed.incomeLines || {};
   const sch1 = fed.schedule1Lines || {};
   const ownerOf = (x: { owner?: PersonRole }): PersonRole => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');

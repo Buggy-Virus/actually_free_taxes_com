@@ -41,7 +41,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { StateReturnCalculation } from '../types.js';
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -402,7 +402,7 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
 
   // ---- Line 1: federal adjusted gross income (booklet p. 8), whole dollars (p. 5). Part-year (IT-40PNR): Schedule A
   // line 36B, the Indiana income; the federal AGI (line 36A) still sets the income tests.
-  const fedAgi = dollars(num(fed.agiCalc.result));
+  const fedAgi = dollars(federalAdjustedGrossIncomeOnForm(fed));
   const SA = py ? inScheduleA(ctx, py) : null;
   const share = SA ? SA.share : () => 1;
   const ratio = SA ? SA.ratio : 1;

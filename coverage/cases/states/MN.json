@@ -4303,6 +4303,57 @@
       "expect": {
         "stateReturnsCalc.MN.startingPoint.amount": 40000
       }
+    },
+    {
+      "jurisdiction": "MN",
+      "id": "MN.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. M1 line 1 (\"less than zero, enter as a negative number\"); line 3 = 21,000 less 14,950 = 6,050 (line 9).",
+      "covers": [
+        "MN.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": -49000,
+        "stateReturnsCalc.MN.lines.3": 21000,
+        "stateReturnsCalc.MN.lines.9": 6050
+      }
     }
   ]
 }

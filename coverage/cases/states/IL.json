@@ -2971,7 +2971,7 @@
       "year": 2024,
       "kind": "vendor_scenario",
       "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
-      "sourceNote": "IL-1371 Test Case 6 (tax year 2024): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,550; 10b 2,000; 10d 2,775; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward. Lines 1 and 9 are not checked: the federal engine reports a negative AGI as zero (src/tax-engine.ts, const agi = ... Math.max(0, ...)), so Line 1 is 0 here; Line 14 is 0 either way.",
+      "sourceNote": "IL-1371 Test Case 6 (tax year 2024): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,550; 10b 2,000; 10d 2,775; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward.",
       "covers": [
         "IL.starting_point",
         "IL.additions_subtractions",
@@ -3051,6 +3051,7 @@
         "residentState": "IL"
       },
       "expect": {
+        "stateReturnsCalc.IL.lines.1": -11555,
         "stateReturnsCalc.IL.lines.3": 2110,
         "stateReturnsCalc.IL.lines.10a": 5550,
         "stateReturnsCalc.IL.lines.10b": 2000,
@@ -3477,7 +3478,7 @@
       "year": 2025,
       "kind": "vendor_scenario",
       "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
-      "sourceNote": "IL-1371 Test Case 6 (tax year 2025): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,700; 10b 2,000; 10d 2,850; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward. Lines 1 and 9 are not checked: the federal engine reports a negative AGI as zero (src/tax-engine.ts, const agi = ... Math.max(0, ...)), so Line 1 is 0 here; Line 14 is 0 either way.",
+      "sourceNote": "IL-1371 Test Case 6 (tax year 2025): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,700; 10b 2,000; 10d 2,850; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward.",
       "covers": [
         "IL.starting_point",
         "IL.additions_subtractions",
@@ -3557,6 +3558,7 @@
         "residentState": "IL"
       },
       "expect": {
+        "stateReturnsCalc.IL.lines.1": -11555,
         "stateReturnsCalc.IL.lines.3": 2110,
         "stateReturnsCalc.IL.lines.10a": 5700,
         "stateReturnsCalc.IL.lines.10b": 2000,
@@ -3983,7 +3985,7 @@
       "year": 2026,
       "kind": "vendor_scenario",
       "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
-      "sourceNote": "IL-1371 Test Case 6 (tax year 2026): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,850; 10b 2,000; 10d 2,925; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward. Lines 1 and 9 are not checked: the federal engine reports a negative AGI as zero (src/tax-engine.ts, const agi = ... Math.max(0, ...)), so Line 1 is 0 here; Line 14 is 0 either way.",
+      "sourceNote": "IL-1371 Test Case 6 (tax year 2026): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,850; 10b 2,000; 10d 2,925; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward.",
       "covers": [
         "IL.starting_point",
         "IL.additions_subtractions",
@@ -4063,6 +4065,7 @@
         "residentState": "IL"
       },
       "expect": {
+        "stateReturnsCalc.IL.lines.1": -11555,
         "stateReturnsCalc.IL.lines.3": 2110,
         "stateReturnsCalc.IL.lines.10a": 5850,
         "stateReturnsCalc.IL.lines.10b": 2000,
@@ -5297,6 +5300,58 @@
         "stateReturnsCalc.IL.lines.NR-19A": -104250,
         "stateReturnsCalc.IL.lines.NR-19": -104250,
         "stateReturnsCalc.IL.lines.NR-20": -44250
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. IL-1040 line 9 = 21,000 less the 2,850 exemption = 18,150 x 4.95% = 898.",
+      "covers": [
+        "IL.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": -49000,
+        "stateReturnsCalc.IL.lines.9": 21000,
+        "stateReturnsCalc.IL.lines.11": 18150,
+        "stateReturnsCalc.IL.lines.12": 898
       }
     }
   ]

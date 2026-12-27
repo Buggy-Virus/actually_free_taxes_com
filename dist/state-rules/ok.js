@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
 const OTC = 'https://oklahoma.gov/content/dam/ok/en/tax/documents/forms';
 const OLD_S = [
@@ -117,7 +117,7 @@ function computeOk(ctx, rules) {
     const ownerOf = (x) => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
     const typed = panelRows(ctx, 'ok-schedules');
     const typedSum = (line) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
-    lines['1'] = dollars(num(fed.agiCalc.result));
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Schedule 511-A: subtractions.
     const interest = panelRows(ctx, 'ok-interest-facts');
     A['1'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.treasuryInterest) - pos(src.treasuryBondPremium) : 0), 0) + interest.reduce((s, r) => s + pos(r.usObligationIncomeOther), 0));

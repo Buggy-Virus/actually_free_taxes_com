@@ -28,7 +28,7 @@
  */
 import type { FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 
 const KDOR = 'https://www.ksrevenue.gov/pdf';
@@ -201,7 +201,7 @@ function computeKs(ctx: StateContext, rules: KsYearRules): StateComputation {
   lines['EX-count'] = (joint ? 2 : 1) + (status === 'hoh' ? 1 : 0) + dependents + newborns + stillborn + veterans;
 
   // ---- Line 1: federal AGI. Line 2: Schedule S Part A.
-  lines['1'] = dollars(num(fed.agiCalc.result));
+  lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   const S: Record<string, number> = {};
   const add = (key: keyof KsLineNumbers['S'], v: number) => { const ln = L.S[key]; if (ln) S[ln] = (S[ln] || 0) + v; };
   // A1: interest on other states' bonds (1099-INT box 8, 1099-DIV box 12) less the Kansas bonds part.

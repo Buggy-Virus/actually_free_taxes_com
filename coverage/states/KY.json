@@ -31,9 +31,9 @@
       "status": "implemented",
       "engineAnchor": "if (combined) { L5.A = facts.spouseAgi; L5.B = facts.agi - facts.spouseAgi; } else L5.B = facts.agi;",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
-        "finding": "Line 5: \"Enter the total amount of your federal adjusted gross income from your federal income tax return in Column B if Filing Status 1, 3 or 4 is used\"; packet p. 7: Kentucky law follows the IRC in effect on December 31, 2024 (HB 775); qualified tips, overtime and car loan interest are nondeductible (Schedule 1-A items, below AGI, so not subtracted). Form 740 (2024) line 5 the same (Form 1040 line 11)."
+        "finding": "Line 5: \"Enter the total amount of your federal adjusted gross income from your federal income tax return in Column B if Filing Status 1, 3 or 4 is used\"; packet p. 7: Kentucky law follows the IRC in effect on December 31, 2024 (HB 775); qualified tips, overtime and car loan interest are nondeductible (Schedule 1-A items, below AGI, so not subtracted). Form 740 (2024) line 5 the same (Form 1040 line 11). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: 740 packet 2025, line 5 is the federal AGI and Schedule M line 4 adds the net operating loss; on a combined return the loss stays in the column of the spouse it belongs to (\"Each spouse must claim his or her own income and deductions\")."
       },
       "engineFile": "src/state-rules/ky.ts",
       "testFile": "coverage/cases/states/KY.json",

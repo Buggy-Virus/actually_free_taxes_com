@@ -29,11 +29,11 @@
       "form": "CT-1040, line 1",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "implemented",
-      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
         "date": "2026-12-26",
         "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11a (2024-2026 instructions p. 2). Lines 2-5: additions (Schedule 1 line 38) and subtractions (line 50) give Connecticut AGI. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (CT-1040 instructions 2025 name no modification for it). Chapter 229 (cga.ct.gov) bases a nonresident's loss on Connecticut sources, as the split does once the loss is assigned."
+        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11a (2024-2026 instructions p. 2). Lines 2-5: additions (Schedule 1 line 38) and subtractions (line 50) give Connecticut AGI. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (CT-1040 instructions 2025 name no modification for it). Chapter 229 (cga.ct.gov) bases a nonresident's loss on Connecticut sources, as the split does once the loss is assigned. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the CT-1040 instructions name no zero limit on line 1."
       },
       "testAnchor": "CT.2025.interest_modifications",
       "engineFile": "src/state-rules/ct.ts",
@@ -177,7 +177,7 @@
       "form": "CT-1040, line 1",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "implemented",
-      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "notes": "CT taxes gains through federal AGI at ordinary rates with no exclusion; the engine follows that. The CT AMT on preference items is covered separately.",
       "verified": {
         "date": "2026-11-30",

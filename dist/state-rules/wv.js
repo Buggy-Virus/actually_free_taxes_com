@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const WVD = 'https://tax.wv.gov/Documents';
 const sched = (rates, step) => [
     { rate: rates[0], min: 0, max: step[0] },
@@ -149,7 +149,7 @@ function computeWv(ctx, rules) {
     const died = Math.floor(pos(facts.spouseDiedYear));
     lines['Ed'] = died >= year - 2 && died <= year - 1 && !facts.remarried ? 1 : 0;
     lines['Ee'] = lines['Ea'] + lines['Eb'] + lines['Ec'] + lines['Ed'];
-    lines['1'] = dollars(num(fed.agiCalc.result));
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Schedule M, modifications decreasing federal AGI (column A you, column B spouse).
     const col = (who) => (who === 'spouse' ? 'B' : 'A');
     const setM = (key, who, v) => { const n = m[key]; if (n)
