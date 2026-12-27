@@ -5,7 +5,7 @@
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState, TaxCalculationSummary } from './types.js';
 import { incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
-import { codeOf, datalistId, searchableInput, SELECT_LIMIT } from './locality-input.js';
+import { codeOf, datalistId, displayOf, searchableInput, SELECT_LIMIT } from './locality-input.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -58,12 +58,21 @@ function periodRow(p: ResidencyPeriod, n: number): string {
     </div>`;
 }
 
-/** Draw the periods from state (after load, add or remove). */
+/** Draw the periods from state (after load, add or remove, and once a state's list of localities has loaded). */
 export function renderResidencyPeriods(state: TaxAppState): void {
   const box = byId<HTMLDivElement>('residency-periods-list');
   if (!box) return;
   const list = state.residencyPeriods || [];
+  const focused = document.activeElement as HTMLInputElement | null;
+  const focusedRow = focused && box.contains(focused) ? focused.closest('[data-res-id]') as HTMLElement | null : null;
   box.innerHTML = list.map((p, i) => periodRow(p, i + 1)).join('');
+  if (focused && focusedRow && focused.dataset.resField) {
+    const twin = box.querySelector<HTMLInputElement>(`[data-res-id="${focusedRow.dataset.resId}"] [data-res-field="${focused.dataset.resField}"]`);
+    if (twin) {
+      if (twin.type === 'text' && focused.type === 'text') twin.value = focused.value;
+      twin.focus();
+    }
+  }
   lastAssignmentKey = '';
 }
 
@@ -87,34 +96,49 @@ export function renderIncomeAssignments(state: TaxAppState, summary: TaxCalculat
   // Without a move only the items a nonresident return may need a source state for are listed: the net operating loss
   // and other Schedule 1 income such as prizes, a hobby or stock options.
   const items = incomeItems(state, summary).filter(i => i.amount && (periods.length >= 2 || incomeItemSourceMayDiffer(i.ref)));
-  // Redraw only when the items, periods or assignments change, so typing is not interrupted.
-  const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount)]), periods, state.incomeAssignments || []]);
+  const rows = state.incomeAssignments || [];
+  const modeOf = (ref: string) => {
+    const mine = rows.filter(r => r.item === ref);
+    // A row with only a source state leaves the split at its default.
+    if (mine.every(r => r.periodId === undefined && r.amount === undefined)) return 'default';
+    return mine.length === 1 && mine[0].amount === undefined ? `p:${mine[0].periodId}` : 'split';
+  };
+  // Redraw only when the items, periods or kinds of split change. An amount or a state typed here is on the screen
+  // already, and redrawing would take the field the filer moves to next from under them.
+  const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount), modeOf(i.ref)]), periods]);
   if (key === lastAssignmentKey) return;
   lastAssignmentKey = key;
   if (!items.length) { box.innerHTML = ''; return; }
-  const rows = state.incomeAssignments || [];
+  const focused = document.activeElement as HTMLElement | null;
+  const focusedRow = focused && box.contains(focused) ? focused.closest('[data-asg-item]') as HTMLElement | null : null;
   const pLabel = (p: ResidencyPeriod, i: number) => `Period ${i + 1}: ${p.state}${p.from ? ` from ${p.from}` : ''}`;
   box.innerHTML = `
-    <div class="panel-short-desc" style="margin-top: 8px;">Where was each item received? Unassigned items are split by default: W-2 wages by the state lines on the W-2, everything else by days lived in each state.</div>
+    <div class="panel-short-desc" style="margin-top: 8px;">${periods.length ? 'Where was each item received? Unassigned items are split by default: W-2 wages by the state lines on the W-2, everything else by days lived in each state.' : 'Enter a state for an item that came from another state than your own.'}</div>
     ${items.map(it => {
       const mine = rows.filter(r => r.item === it.ref);
-      const mode = !mine.length ? 'default' : mine.length === 1 && mine[0].amount === undefined && mine[0].periodId !== undefined ? `p:${mine[0].periodId}` : 'split';
+      const mode = modeOf(it.ref);
       const src = mine.find(r => r.state)?.state || '';
       const amountFor = (pid: number) => { const r = mine.find(x => String(x.periodId) === String(pid)); return r && r.amount !== undefined ? String(r.amount) : ''; };
       return `
       <div class="dependent-row" data-asg-item="${esc(it.ref)}">
         <div class="dependent-row-fields">
           <label style="min-width: 220px;">${esc(it.label)} <span class="muted">($${Math.round(it.amount).toLocaleString('en-US')})</span>
-            <select class="w2-input" data-asg-field="mode">
+            ${!periods.length ? '' : `<select class="w2-input" data-asg-field="mode">
               <option value="default" ${mode === 'default' ? 'selected' : ''}>Default split</option>
               ${periods.map((p, i) => `<option value="p:${p.id}" ${mode === `p:${p.id}` ? 'selected' : ''}>All while living in ${esc(pLabel(p, i))}</option>`).join('')}
               <option value="split" ${mode === 'split' ? 'selected' : ''}>Split by amount</option>
-            </select></label>
+            </select>`}</label>
           ${mode === 'split' ? periods.map((p, i) => `<label>${esc(pLabel(p, i))} ($) <input type="number" step="any" class="w2-input" data-asg-field="amount" data-asg-period="${p.id}" value="${esc(amountFor(p.id))}" placeholder="${i === periods.length - 1 ? 'the rest' : '0'}"></label>`).join('') : ''}
           <label title="Only when the income came from another state than the one you lived in (wages for work done there, rent from property there). Used for nonresident returns.">Sourced to state <input type="text" maxlength="2" class="w2-input" data-asg-field="state" value="${esc(src)}" placeholder="—" style="width: 4em;"></label>
         </div>
       </div>`;
     }).join('')}`;
+  if (focused && focusedRow) {
+    const row = Array.from(box.querySelectorAll<HTMLElement>('[data-asg-item]')).find(r => r.dataset.asgItem === focusedRow.dataset.asgItem);
+    const twin = row && Array.from(row.querySelectorAll<HTMLElement>('[data-asg-field]'))
+      .find(el => el.dataset.asgField === focused.dataset.asgField && el.dataset.asgPeriod === focused.dataset.asgPeriod);
+    if (twin) twin.focus();
+  }
 }
 
 /** Wire the panel: add / remove / edit periods, and the assignment table. */
@@ -162,12 +186,17 @@ export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => 
       const rec = p as unknown as Record<string, unknown>;
       if ((field === 'locality' || field === 'schoolDistrict') && el.getAttribute('list')) {
         // WP-L2: a searchable input stores the code of "Name (code)" or of a name in the list.
-        rec[field] = codeOf(el.value, field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []));
+        const choices = field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []);
+        rec[field] = codeOf(el.value, choices);
+        el.value = displayOf(rec[field] as string | undefined, choices);
       } else {
         rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' || field === 'schoolDistrict' ? undefined : ''));
       }
       // A locality belongs to its state: a new state starts unanswered, with that state's localities offered.
-      if (field === 'state') { delete p.locality; delete p.schoolDistrict; renderResidencyPeriods(s); }
+      if (field === 'state') {
+        delete p.locality; delete p.schoolDistrict;
+        renderResidencyPeriods(s);
+      }
       syncResidentState(s);
       onChange();
     });
@@ -196,6 +225,7 @@ export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => 
       if (r) r.amount = v; else mine.push({ id: nextId(), item: ref, periodId: pid, amount: v, ...(src ? { state: src } : {}) } as IncomeAssignment);
     } else if (field === 'state') {
       const v = el.value.toUpperCase().trim() || undefined;
+      el.value = v || '';
       if (!mine.length && v) mine = [{ id: nextId(), item: ref, state: v }];
       mine.forEach(a => { a.state = v; });
       mine = mine.filter(a => a.periodId !== undefined || a.state || a.amount !== undefined);

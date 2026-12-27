@@ -1,3 +1,16 @@
+/**
+ * Form 4972, Tax on Lump-Sum Distributions (WP-F8): the 20% capital gain election and the 10-year tax option for the whole
+ * balance of a qualified plan whose participant was born before January 2, 1936.
+ *
+ * Sources, read 2026-12-25: Form 4972 with its instructions for 2024 and 2025 (irs-prior/f4972--2024.pdf, --2025.pdf) and
+ * 2026 (irs-pdf/f4972.pdf, created 11/6/26); Pub. 575 (2024), Lump-Sum Distributions, with two filled-in examples (the
+ * 2025 edition refers to the 2024 one). The three years have the same lines and the same Tax Rate Schedule.
+ *
+ * - "If you use Part III of Form 4972, don't include any part of the distribution on Form 1040 ... lines 5a and 5b." With
+ *   Part II alone, "report only the ordinary income portion of the distribution" there.
+ * - Line 30 is added to Form 1040 line 16. It is left out of Form 6251 line 10 and Form 1116 line 20.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 /** The participant must be "born before January 2, 1936". */
@@ -167,7 +180,7 @@ export function figureLumpSumDistributions(input) {
     const tax = r2(forms.reduce((t, f) => t + f.tax, 0));
     const taxedAmount = r2(forms.reduce((t, f) => t + (f.lines['6'] || 0) + (f.lines['10'] || 0), 0));
     if (tax > 0) {
-        notes.unshift(`Line 16: includes ${tax.toFixed(2)} of tax on a lump-sum distribution from Form 4972 (check box 2).`);
+        notes.unshift(`Line 16: includes ${dollarsAndCents(tax)} of tax on a lump-sum distribution from Form 4972 (check box 2).`);
         notes.push('A state that taxes lump sums has its own line for the amount or the tax from Form 4972. Kansas, Missouri, Nebraska, North Dakota and Vermont get it from this form; in any other state, look at its panel.');
     }
     return { form4972: { forms, tax, taxedAmount, notes }, sources: input.sources.map(s => replaced.get(s.id) || s) };

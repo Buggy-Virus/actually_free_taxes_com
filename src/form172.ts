@@ -16,6 +16,7 @@
  *   above, "so that NOLs unused due to the 80% limitation may be carried forward".
  * - The deduction for seniors is in section 151, so it is an exemption here, as it is on Form 6251 line 1a.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { Form172Facts, NetOperatingLossRow, TaxCalculationSummary, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -96,7 +97,7 @@ export function computeNetOperatingLossDeduction(input: {
   const usable = input.rows.filter(row => {
     const lossYear = Number(row.lossYear) || 0;
     if (lossYear < 1900 || lossYear >= input.year) {
-      notes.push(`Net operating loss of ${positive(row.amount).toFixed(2)}: enter the earlier year it comes from; it is not deducted until then.`);
+      notes.push(`Net operating loss of ${dollarsAndCents(positive(row.amount))}: enter the earlier year it comes from; it is not deducted until then.`);
       return false;
     }
     if (lossYear < FIRST_YEAR_OF_80_PERCENT_LIMIT_LOSSES && lossYear + CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018 < input.year) {
@@ -134,7 +135,7 @@ export function computeNetOperatingLossDeduction(input: {
     modifiedTaxableIncomeLeft = r2(modifiedTaxableIncomeLeft - absorbed);
     const expires = isBefore2018(row) && Number(row.lossYear) + CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018 <= input.year;
     const unused = r2(amount - absorbed);
-    if (expires && unused > 0) notes.push(`${unused.toFixed(2)} of the net operating loss from ${row.lossYear} expires with this return: its 20 years are over.`);
+    if (expires && unused > 0) notes.push(`${dollarsAndCents(unused)} of the net operating loss from ${row.lossYear} expires with this return: its 20 years are over.`);
     const alternativeTaxAmount = row.alternativeTaxAmount === undefined || row.alternativeTaxAmount === null || String(row.alternativeTaxAmount) === ''
       ? amount : positive(row.alternativeTaxAmount);
     return {
@@ -147,10 +148,10 @@ export function computeNetOperatingLossDeduction(input: {
   const deduction = r2(losses.reduce((t, loss) => t + loss.deducted, 0));
   const carriedForward = r2(losses.reduce((t, loss) => t + loss.carriedForward, 0));
   if (lossesAfter2017 > eightyPercentLimit) {
-    notes.push(`Losses from 2018 and later are limited to 80% of taxable income (${eightyPercentLimit.toFixed(2)}).`);
+    notes.push(`Losses from 2018 and later are limited to 80% of taxable income (${dollarsAndCents(eightyPercentLimit)}).`);
   }
   if (carriedForward > 0) {
-    notes.push(`To carry to next year: ${losses.filter(loss => loss.carriedForward > 0).map(loss => `${loss.carriedForward.toFixed(2)} of the ${loss.lossYear} loss`).join(', ')}.`);
+    notes.push(`To carry to next year: ${losses.filter(loss => loss.carriedForward > 0).map(loss => `${dollarsAndCents(loss.carriedForward)} of the ${loss.lossYear} loss`).join(', ')}.`);
   }
   return {
     losses, deduction, lossesBefore2018, lossesAfter2017, taxableIncomeBeforeDeduction: r2(input.taxableIncomeBeforeDeduction),
@@ -231,11 +232,11 @@ export function computeNetOperatingLossOfYear(input: { result: TaxCalculationSum
   const farmingLoss = r2(Math.min(farmLossWithinThreshold, netOperatingLoss));
   const carriedBackAndUsed = facts?.waivesFarmingLossCarryback ? 0 : Math.min(farmingLoss, positive(facts?.farmingLossCarriedBackAndUsed));
   const carriedForward = r2(netOperatingLoss - carriedBackAndUsed + excessBusinessLoss);
-  const notes: string[] = [`This year's net operating loss (Form 172) is ${netOperatingLoss.toFixed(2)}${excessBusinessLoss > 0 ? `, and the excess business loss of ${excessBusinessLoss.toFixed(2)} is added to it` : ''}. To carry to next year: ${carriedForward.toFixed(2)}.`];
+  const notes: string[] = [`This year's net operating loss (Form 172) is ${dollarsAndCents(netOperatingLoss)}${excessBusinessLoss > 0 ? `, and the excess business loss of ${dollarsAndCents(excessBusinessLoss)} is added to it` : ''}. To carry to next year: ${dollarsAndCents(carriedForward)}.`];
   if (farmingLoss > 0 && facts?.waivesFarmingLossCarryback) {
     notes.push('To give up the 2-year carryback of the farming loss, attach a statement to a return filed on time (with extensions) that says you waive the carryback period under section 172(b).');
   } else if (farmingLoss > 0) {
-    notes.push(`${farmingLoss.toFixed(2)} of it is a farming loss, which must first be carried back two years, unless you waive that. The app does not prepare Form 1045 or the amended return; enter the part used in those years.`);
+    notes.push(`${dollarsAndCents(farmingLoss)} of it is a farming loss, which must first be carried back two years, unless you waive that. The app does not prepare Form 1045 or the amended return; enter the part used in those years.`);
   }
   return { lines: L, netOperatingLoss: r2(netOperatingLoss), excessBusinessLoss: r2(excessBusinessLoss), farmingLoss, carriedForward, notes };
 }

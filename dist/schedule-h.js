@@ -1,3 +1,26 @@
+/**
+ * Schedule H (Form 1040), Household Employment Taxes (WP-F8): lines A-C, Part I (social security, Medicare, Additional
+ * Medicare Tax withholding and federal income tax withheld), Part II (FUTA tax, Section A or Section B with Worksheet 1
+ * for late state contributions and Worksheet 2 for a credit reduction state) and Part III (line 26 to Schedule 2 line 9).
+ *
+ * Sources, read 2026-12-24: Schedule H and its instructions for 2024 (irs-prior/f1040sh--2024, i1040sh--2024) and 2025
+ * (irs-prior/f1040sh--2025, i1040sh--2025), and the final 2026 Schedule H (created 5/8/26) and 2026 instructions
+ * (irs-pdf/f1040sh, i1040sh); Pub. 926 for 2024, 2025 and 2026 (the Mary Brown example).
+ *
+ * The cash wage test (line A): $2,700 (2024), $2,800 (2025), $3,000 (2026) paid to any one employee, not counting the
+ * employer's spouse, child under 21, parent (unless the parent exception applies) or an employee under 18 at any time in
+ * the year (unless household work is that employee's principal occupation and the employee is not a student). Social
+ * security wages stop at the wage base ($168,600 / $176,100 / $184,500); Additional Medicare Tax withholding is on wages
+ * over $200,000 to one employee. FUTA (line C / line 9): $1,000 of cash wages in any calendar quarter of this year or
+ * last, to all employees other than the spouse, a child under 21 and a parent; the first $7,000 of each employee's cash
+ * wages. Credit reduction rates (Worksheet 2): 2024 California and New York 0.009, Virgin Islands 0.042; 2025 California
+ * 0.012, Virgin Islands 0.045; 2026 California 0.015.
+ *
+ * Not modeled: noncash wages and the transportation benefit limits (enter cash wages subject to the taxes), state
+ * disability payments treated as wages, more than one state or more than one experience rate period on line 17, and
+ * fiscal year filers. Part IV (filing Schedule H without Form 1040) does not apply here.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const amount = (v) => Math.max(0, Number(v) || 0);
 /** A yes/no answer saved as a boolean or as the select's 'true' / 'false'; undefined when not answered. */
@@ -128,7 +151,7 @@ export function computeScheduleH(year, rows, facts) {
                 W[5] = r2(Math.max(0, W[1] - W[4]));
                 result.worksheet2 = W;
                 line23 = W[5];
-                notes.push(`Schedule H Worksheet 2: ${state} is a credit reduction state for ${year} (${reductionRate}); the credit is reduced by ${W[4].toFixed(2)}.`);
+                notes.push(`Schedule H Worksheet 2: ${state} is a credit reduction state for ${year} (${reductionRate}); the credit is reduced by ${dollarsAndCents(W[4])}.`);
             }
             L[23] = r2(line23);
             L[24] = r2(L[21] - L[23]);

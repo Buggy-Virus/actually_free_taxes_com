@@ -1,3 +1,15 @@
+/**
+ * Form 8829, Expenses for Business Use of Your Home (WP-F8): the regular method for one Schedule C business, Parts I,
+ * II (the gross income limit in three tiers), III (depreciation of the home) and IV (carryover to next year).
+ *
+ * Sources, read 2026-12-23: Form 8829 (2026) and its instructions (2024, 2025, 2026 and the 2026 draft; the lines are
+ * the same each year): line 8 (Schedule C line 29 when all the business's gross income comes from the home), columns
+ * (a) direct and (b) indirect, lines 10-11 only when itemizing (with the standard deduction the mortgage interest and
+ * real estate taxes go on lines 16 and 17), lines 25 and 31 carryovers, line 36 to Schedule C line 30, lines 37-42 and
+ * the line 41 table (39-year mid-month percent by the month first used in the year; 2.564% for a home first used in an
+ * earlier year after May 12, 1993). Pub. 587 (2024, 2025) gives the worked example used as a case.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const amount = (v) => Math.max(0, Number(v) || 0);
 /** Line 41 when the home was first used for business this year, by month (the 39-year mid-month first-year percent). */
@@ -83,7 +95,7 @@ export function computeForm8829(year, f, tentativeProfit, itemizes) {
     L['43'] = r2(Math.max(0, L['26'] - L['27']));
     L['44'] = r2(Math.max(0, L['32'] - L['33']));
     if (L['43'] > 0 || L['44'] > 0) {
-        notes.push(`Form 8829: the gross income limit carries ${L['43'].toFixed(2)} of operating expenses (line 43) and ${L['44'].toFixed(2)} of depreciation (line 44) to next year.`);
+        notes.push(`Form 8829: the gross income limit carries ${dollarsAndCents(L['43'])} of operating expenses (line 43) and ${dollarsAndCents(L['44'])} of depreciation (line 44) to next year.`);
     }
     return {
         lines: L,

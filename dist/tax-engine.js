@@ -2,6 +2,7 @@
  * Actually Free Taxes - Tax Calculation Engine (TypeScript)
  * Supports 2024, 2025 & 2026 IRS federal tax rules (2025+ per the One, Big, Beautiful Bill Act), brackets, and transparent formula builders.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
@@ -2319,7 +2320,7 @@ function computeReturn(state, opts) {
                 return r;
             const figured = form4562.byActivity[`rental:${r.id}`] || 0;
             if ((Number(r.depreciation) || 0) > 0)
-                rentalNotes.push(`Schedule E line 18 for ${(r.address || '').trim() || `property ${r.id}`}: the depreciation typed (${(Number(r.depreciation) || 0).toFixed(2)}) is ignored; Form 4562 figures ${figured.toFixed(2)}.`);
+                rentalNotes.push(`Schedule E line 18 for ${(r.address || '').trim() || `property ${r.id}`}: the depreciation typed (${dollarsAndCents((Number(r.depreciation) || 0))}) is ignored; Form 4562 figures ${dollarsAndCents(figured)}.`);
             return { ...r, depreciation: figured };
         });
         const rows = rentalPropertyRows.length ? withForm4562
@@ -2352,7 +2353,7 @@ function computeReturn(state, opts) {
             if (saleOnForm4797) {
                 const figured = r2(saleOnForm4797.partIBeforeLimit + saleOnForm4797.partIIBeforeLimit);
                 if (p.disposedOfEntireInterest && p.dispositionGain !== 0 && p.dispositionGain !== figured)
-                    rentalNotes.push(`${p.label}: the gain on the sale typed (${p.dispositionGain.toFixed(2)}) is ignored; Form 4797 figures ${figured.toFixed(2)}.`);
+                    rentalNotes.push(`${p.label}: the gain on the sale typed (${dollarsAndCents(p.dispositionGain)}) is ignored; Form 4797 figures ${dollarsAndCents(figured)}.`);
                 p.dispositionGain = figured;
             }
             rentalNotes.push(...p.notes);
@@ -2386,7 +2387,7 @@ function computeReturn(state, opts) {
                     // Disposition of an entire interest with an overall loss: not on Form 8582; every loss is allowed.
                     p.lines['22'] = r2(Math.min(0, net) - p.priorYearUnallowedLoss);
                     rentalAmountsInModifiedAgi += r2(net - p.priorYearUnallowedLoss);
-                    rentalNotes.push(`${p.label}: entire interest disposed of with an overall loss of ${(-overall).toFixed(2)}, so its current and earlier losses are allowed in full (Instructions for Form 8582, Disposition of an Entire Interest).`);
+                    rentalNotes.push(`${p.label}: entire interest disposed of with an overall loss of ${dollarsAndCents(-overall)}, so its current and earlier losses are allowed in full (Instructions for Form 8582, Disposition of an Entire Interest).`);
                     return;
                 }
                 const amounts = saleOnForm4797 ? activityAmounts(`rental:${p.id}`, net)
@@ -2462,7 +2463,7 @@ function computeReturn(state, opts) {
                 k1AmountOnReturn.set(s.id, allowedAmount);
                 k1Change += allowedAmount - k1Amount;
                 if (a.unallowedLoss > 0)
-                    rentalNotes.push(`Schedule K-1 ${s.payer || 'entity'}: ${a.unallowedLoss.toFixed(2)} of passive loss is not allowed this year (Form 8582) and carries to next year.`);
+                    rentalNotes.push(`Schedule K-1 ${s.payer || 'entity'}: ${dollarsAndCents(a.unallowedLoss)} of passive loss is not allowed this year (Form 8582) and carries to next year.`);
             });
             k1Change = r2(k1Change);
             k1IncomeTotal = r2(k1IncomeTotal + k1Change);

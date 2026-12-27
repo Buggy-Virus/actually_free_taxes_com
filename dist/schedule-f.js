@@ -1,3 +1,28 @@
+/**
+ * Schedule F (Form 1040), Profit or Loss From Farming (WP-F8), cash method: Part I (lines 1a-9), Part II (lines 10-33)
+ * and lines 34 and 36.
+ *
+ * Sources, read 2026-12-25: Schedule F 2024 and 2025 (irs-prior/f1040sf--2024, --2025) and the final 2026 form (irs-pdf/
+ * f1040sf, created 4/24/26); Instructions for Schedule F 2024, 2025 (irs-prior/i1040sf--2024, --2025) and the final 2026
+ * instructions (irs-pdf/i1040sf); Pub. 225 for 2026 (irs-pdf/p225, November 27, 2026): chapter 3 (income), chapter 4
+ * (prepaid farm supplies) and chapter 5 (conservation expenses), whose examples are cases.
+ *
+ * - Line 5c: "If you didn't elect to report the loan proceeds as income, also include the forfeited amount on line 5c."
+ * - Lines 6a-6d: all proceeds received on line 6a, 6b without the part put off to next year, 6d the part put off last year.
+ * - Line 10: 67 cents a mile (2024), 70 cents (2025), 72.5 cents to June 30 and 76 cents from July 1 (2026).
+ * - Line 12: "Your deduction can't exceed 25% of your gross income from farming (excluding certain gains from selling assets
+ *   such as farm machinery and land)"; gains on draft, breeding or dairy livestock count; the excess is carried forward.
+ * - Prepaid farm supplies: deductible in the year paid up to 50% of the other deductible farm expenses ("all Schedule F
+ *   deductions, including depreciation and amortization expenses, except prepaid farm supplies"), with two exceptions.
+ * - Line 21b is vehicle loan interest from 2026 on, and other interest is line 21c; before that both are on line 21b.
+ * - Line 34: a loss only after the at-risk rules (line 36b, Form 6198) and then the passive loss rules (line E "No", Form
+ *   8582); with a profit, earlier years' unallowed passive losses may be used up to what Form 8582 allows.
+ *
+ * Not modeled: the accrual method (Part III), Form 4835 (a landowner who does not materially participate), Schedule J, Form
+ * 6198 itself (its result is entered), business use of the home (enter the Pub. 587 result on line 32) and the
+ * weather-related livestock deferral (leave the deferred sale out of line 1a or 2).
+ */
+import { dollarsAndCents } from './amount-text.js';
 import { MILEAGE_RATE } from './income-docs.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
@@ -39,7 +64,7 @@ function farmIncomeLines(farm, notes) {
     L['6d'] = r2(positive(farm.cropInsuranceDeferredFromLastYear));
     if (deferred > 0) {
         L['6c'] = 1; // the election box
-        notes.push(`line 6c: ${deferred.toFixed(2)} of crop insurance is put off to next year. Attach the statement Pub. 225 chapter 3 describes; every eligible payment of this farm must be put off, and it goes on line 6d of next year's return.`);
+        notes.push(`line 6c: ${dollarsAndCents(deferred)} of crop insurance is put off to next year. Attach the statement Pub. 225 chapter 3 describes; every eligible payment of this farm must be put off, and it goes on line 6d of next year's return.`);
     }
     L['7'] = r2(positive(farm.customHireIncome));
     L['8'] = r2(Number(farm.otherFarmIncome) || 0);
@@ -77,13 +102,13 @@ export function computeScheduleFs(farms, options) {
         conservationLimitLeft[owner] = r2(conservationLimitLeft[owner] - L['12']);
         const conservationCarryover = r2(conservation - L['12']);
         if (conservationCarryover > 0)
-            notes.push(`line 12: conservation expenses are limited to 25% of gross income from farming; ${conservationCarryover.toFixed(2)} is carried to next year.`);
+            notes.push(`line 12: conservation expenses are limited to 25% of gross income from farming; ${dollarsAndCents(conservationCarryover)} is carried to next year.`);
         const figuredDepreciation = options.depreciationFromForm4562(farm.id);
         const typedDepreciation = r2(positive(e.depreciation));
         if (figuredDepreciation !== undefined) {
             L['14'] = r2(figuredDepreciation);
             if (typedDepreciation > 0)
-                notes.push(`line 14: the depreciation typed (${typedDepreciation.toFixed(2)}) is ignored; Form 4562 figures ${L['14'].toFixed(2)} from the assets entered.`);
+                notes.push(`line 14: the depreciation typed (${dollarsAndCents(typedDepreciation)}) is ignored; Form 4562 figures ${dollarsAndCents(L['14'])} from the assets entered.`);
         }
         else {
             L['14'] = typedDepreciation;
@@ -100,7 +125,7 @@ export function computeScheduleFs(farms, options) {
             const limit = r2(Math.max(0, expenseTotal() + L['32f'] - prepaid) * 0.5);
             let excess = r2(Math.max(0, prepaid - limit));
             if (excess > 0) {
-                notes.push(`prepaid farm supplies are limited to 50% of the other farm expenses; ${excess.toFixed(2)} is taken off lines 16, 26, 17, 28 and 32a (in that order) and is deductible in the year the supplies are used.`);
+                notes.push(`prepaid farm supplies are limited to 50% of the other farm expenses; ${dollarsAndCents(excess)} is taken off lines 16, 26, 17, 28 and 32a (in that order) and is deductible in the year the supplies are used.`);
                 L.prepaidFarmSuppliesNotDeducted = excess;
                 PREPAID_SUPPLY_LINES.forEach(line => {
                     const off = Math.min(excess, L[line]);
@@ -119,7 +144,7 @@ export function computeScheduleFs(farms, options) {
                 afterAtRisk = -r2(Math.min(-beforeLimits, positive(farm.lossAllowedOnForm6198))) || 0;
                 const notAllowed = r2(afterAtRisk - beforeLimits);
                 if (notAllowed > 0)
-                    notes.push(`line 36b: some investment is not at risk, so the loss is limited to the amount Form 6198 allows (${(-afterAtRisk).toFixed(2)} entered); ${notAllowed.toFixed(2)} is a deduction of this farm next year.`);
+                    notes.push(`line 36b: some investment is not at risk, so the loss is limited to the amount Form 6198 allows (${dollarsAndCents(-afterAtRisk)} entered); ${dollarsAndCents(notAllowed)} is a deduction of this farm next year.`);
             }
             else {
                 L['36a'] = 1;
@@ -133,7 +158,7 @@ export function computeScheduleFs(farms, options) {
             netProfit = r2(Math.max(0, afterAtRisk) - allowed);
             const unallowed = r2(Math.max(0, -afterAtRisk) + priorUnallowed - allowed);
             if (options.passiveLossAllowed && unallowed > 0)
-                notes.push(`you did not materially participate: Form 8582 allows ${allowed.toFixed(2)} of the farm's losses this year; ${unallowed.toFixed(2)} is carried to next year.`);
+                notes.push(`you did not materially participate: Form 8582 allows ${dollarsAndCents(allowed)} of the farm's losses this year; ${dollarsAndCents(unallowed)} is carried to next year.`);
         }
         L['34'] = netProfit;
         return {

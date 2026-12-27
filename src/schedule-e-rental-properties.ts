@@ -11,6 +11,7 @@
  * The passive activity limit (Form 8582) is applied afterwards in src/form8582.ts; this module says which part of
  * Form 8582 each property belongs to.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { RentalPropertyRow } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -157,7 +158,7 @@ export function computeRentalProperty(row: RentalPropertyRow, itemizes: boolean,
     base.operatingExpenseCarryover = w['7a'];
     base.depreciationCarryover = w['7b'];
     if (w['7a'] > 0 || w['7b'] > 0) {
-      notes.push(`${label}: Pub. 527 Worksheet 5-1 limits the expenses to the rent; ${w['7a'].toFixed(2)} of operating expenses and ${w['7b'].toFixed(2)} of depreciation carry to next year.`);
+      notes.push(`${label}: Pub. 527 Worksheet 5-1 limits the expenses to the rent; ${dollarsAndCents(w['7a'])} of operating expenses and ${dollarsAndCents(w['7b'])} of depreciation carry to next year.`);
     }
   } else {
     RENTAL_EXPENSE_LINES.forEach(e => { lines[e.line] = rentalPart[e.line]; });

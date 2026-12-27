@@ -37,6 +37,11 @@
   padding: 0;
 }
 
+/* An element with the hidden attribute stays hidden, also when a class below sets its display. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
@@ -548,11 +553,12 @@ body {
   background: #e2e8f0;
   padding: 1rem;
   display: flex;
-  justify-content: center;
 }
 
+/* Centered by its margins: centered by the parent, its left part could not be scrolled to on a small screen. */
 .w2-literal-container {
   position: relative;
+  margin: 0 auto;
   width: 100%;
   max-width: 960px;
   min-width: 800px;
@@ -969,6 +975,14 @@ select.w2-input {
     padding: 0 1rem;
     gap: 1.5rem;
   }
+  /* No wider than the screen: the W-2 picture inside scrolls by itself. */
+  .main-content {
+    width: 100%;
+    min-width: 0;
+  }
+  .menu-bar {
+    flex-wrap: wrap;
+  }
   .toc-sidebar {
     width: 100%;
     position: static;
@@ -1106,8 +1120,8 @@ select.w2-input {
   color: #052e16;
 }
 .circle-savings.circle-save-3 {
-  background: #16a34a;
-  border: 1.5px solid #15803d;
+  background: #15803d;
+  border: 1.5px solid #166534;
   color: #ffffff;
   font-weight: 900;
 }
@@ -1738,6 +1752,10 @@ body.filter-hide-niche .priority-skip {
   position: relative;
 }
 
+.unified-ledger-scroll {
+  overflow-x: auto;
+}
+
 .unified-ledger-table {
   width: 100%;
   border-collapse: collapse;
@@ -2224,7 +2242,7 @@ body.filter-hide-niche .priority-skip {
 }
 
 .snapshot-value.is-refund {
-  color: #16a34a;
+  color: #15803d;
 }
 
 .snapshot-value.is-owed {
@@ -2248,7 +2266,7 @@ body.filter-hide-niche .priority-skip {
   padding: 0.65rem 1rem;
   font-size: 0.84rem;
   font-weight: 750;
-  color: #64748b;
+  color: #475569;
   cursor: pointer;
   border-radius: 8px 8px 0 0;
   transition: all 0.15s ease;
@@ -2367,7 +2385,7 @@ body.filter-hide-niche .priority-skip {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #10b981;
+  background: #047857;
   color: #ffffff;
   font-weight: 800;
   font-size: 0.75rem;
@@ -3096,7 +3114,7 @@ input[type="number"] {
 .rating-circle.circle-attention.circle-att-4.is-max {
   background: #f97316 !important;
   border-color: #ea580c !important;
-  color: #ffffff !important;
+  color: #422006 !important;
 }
 
 /* 3-Row Info Modal */
@@ -3335,7 +3353,7 @@ input[type="number"] {
 
 .irs-line-tag.intermediate-tag {
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
   border-color: #cbd5e1;
 }
 
@@ -3355,7 +3373,7 @@ input[type="number"] {
 }
 
 .formula-var.var-empty {
-  color: #94a3b8;
+  color: #64748b;
   border-bottom-color: #cbd5e1;
   opacity: 0.65;
 }

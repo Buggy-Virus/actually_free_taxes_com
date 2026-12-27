@@ -11,6 +11,7 @@
  * The amounts in the law ($25,000, $100,000, $150,000) are not indexed, so the three years figure alike. Commercial
  * revitalization deductions (Part I line 3 and the line 9 worksheet) are not modeled: none can arise after 2009.
  */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 /** The special allowance for rental real estate with active participation (IRC 469(i)). */
 export const PASSIVE_LOSS_SPECIAL_ALLOWANCE = { other: 25000, separateLivedApart: 12500 };
@@ -117,6 +118,6 @@ export function computeForm8582(input) {
         a.allowedLoss = r2(activity.netLoss + activity.priorYearUnallowedLoss - a.unallowedLoss);
     });
     const totalUnallowedLoss = r2(results.reduce((t, a) => t + a.unallowedLoss, 0));
-    notes.push(`Form 8582: passive losses allowed ${lines['11'].toFixed(2)} (line 11); ${totalUnallowedLoss.toFixed(2)} is not allowed this year and carries to next year (Part VIII column (b)).`);
+    notes.push(`Form 8582: passive losses allowed ${dollarsAndCents(lines['11'])} (line 11); ${dollarsAndCents(totalUnallowedLoss)} is not allowed this year and carries to next year (Part VIII column (b)).`);
     return { lines, activities: results, allLossesAllowed: false, totalUnallowedLoss, notes };
 }

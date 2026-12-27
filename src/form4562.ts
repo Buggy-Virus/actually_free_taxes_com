@@ -32,6 +32,7 @@
  *   deduction and the self-employment tax deduction); property expensed under section 179 is left out of the
  *   mid-quarter test.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { DepreciableAssetRow, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -286,7 +287,7 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
   lines['11'] = input.businessIncome === undefined ? lines['5'] : Math.min(lines['5'], r2(Math.max(0, input.businessIncome)));
   lines['12'] = Math.min(r2(lines['9'] + lines['10']), lines['11']);
   lines['13'] = r2(lines['9'] + lines['10'] - lines['12']);
-  if (lines['13'] > 0) notes.push(`Form 4562 line 13: ${lines['13'].toFixed(2)} of section 179 deduction is carried to next year (business income limit or dollar limit).`);
+  if (lines['13'] > 0) notes.push(`Form 4562 line 13: ${dollarsAndCents(lines['13'])} of section 179 deduction is carried to next year (business income limit or dollar limit).`);
   // Each asset's basis is reduced by its share of line 9 (the elected cost within the dollar limit), even when the
   // business income limit carries part of it over.
   const basisReduction = (id: number) => (lines['8'] > 0 ? r2((elected[id] || 0) * lines['9'] / lines['8']) : 0);

@@ -6,6 +6,7 @@
  * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
+import { dollarsAndCents } from './amount-text.js';
 import { computeForm8829, hasForm8829Facts } from './form8829.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const pos = (v) => Math.max(0, Number(v) || 0);
@@ -787,7 +788,7 @@ export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages,
     if (depreciationFromForm4562 !== undefined) {
         L['13'] = r2(depreciationFromForm4562);
         if (typedDepreciation > 0)
-            notes.push(`Line 13: the depreciation typed (${typedDepreciation.toFixed(2)}) is ignored; Form 4562 figures ${L['13'].toFixed(2)} from the assets entered.`);
+            notes.push(`Line 13: the depreciation typed (${dollarsAndCents(typedDepreciation)}) is ignored; Form 4562 figures ${dollarsAndCents(L['13'])} from the assets entered.`);
     }
     else {
         L['13'] = r2(typedDepreciation);
@@ -810,7 +811,7 @@ export function computeScheduleC(b, year, owner, linkedReceipts, statutoryWages,
         if (sqft > 0)
             notes.push('Line 30: Form 8829 is entered, so the simplified method square footage is ignored.');
         if (pos(b.homeOfficeForm8829) > 0)
-            notes.push(`Line 30: the Form 8829 amount typed (${pos(b.homeOfficeForm8829).toFixed(2)}) is ignored; Form 8829 figures ${L['30'].toFixed(2)}.`);
+            notes.push(`Line 30: the Form 8829 amount typed (${dollarsAndCents(pos(b.homeOfficeForm8829))}) is ignored; Form 8829 figures ${dollarsAndCents(L['30'])}.`);
     }
     else if (sqft > 0) {
         L['30'] = Math.max(0, Math.min(Math.max(0, L['29']), r2(5 * sqft)));

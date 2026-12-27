@@ -1,3 +1,58 @@
+/**
+ * Form 1116, Foreign Tax Credit (Individual, Estate, or Trust), for the passive and general categories (WP-F8).
+ *
+ * Sources, read 2026-12-23: Form 1116 for 2024 (irs-prior/f1116--2024.pdf) and 2026 (irs-pdf/f1116.pdf, created
+ * 7/1/26); Instructions for Form 1116 for 2024 (irs-prior/i1116--2024.pdf) and 2025 (irs-pdf/i1116.pdf, also the HTML
+ * page) and the 2026 draft (irs-dft/i1116--dft.pdf; the final 2026 instructions are not out); Schedule B (Form 1116)
+ * and its instructions (Rev. December 2026); Pub. 514 for 2024 and 2025; Instructions for Form 6251 for 2024, 2025 and
+ * the 2026 draft, line 8 (AMT foreign tax credit).
+ *
+ * Part I, for each category: line 1a is the gross foreign income of the category (qualified dividends, capital gain
+ * distributions and long-term gains adjusted as below); line 2 the expenses definitely related to it; line 3a the
+ * standard deduction, or the Schedule A medical expenses, general sales taxes, real estate taxes and personal property
+ * taxes when itemizing (the taxes not over Schedule A line 5e); line 3b the Schedule 1 Part II adjustments other than
+ * interest (student loan interest is "other interest expense", line 4b; the senior deduction of Schedule 1-A is left
+ * out); 3d the gross foreign income of the category before the adjustments (with income excluded on Form 2555); 3e the
+ * gross income from all sources (same on every Form 1116); 3f = 3d / 3e rounded to four places, not over 1; 3g =
+ * 3c x 3f. Line 4a: home mortgage interest x (gross foreign income of the category / gross income, both without the
+ * Form 2555 exclusion, rounded to four places), when the gross foreign income of all categories (with the exclusion) is
+ * over $5,000; otherwise all interest is allocated to U.S. income ("you can allocate"). Line 4b, "other interest
+ * expense" apportioned by the asset method, is entered. Line 5 holds foreign capital losses. Line 7 = 1a - 6.
+ *
+ * Foreign qualified dividends and capital gains (instructions, "Foreign Qualified Dividends and Capital Gains
+ * (Losses)" and "Worksheet for Line 18"): when the Qualified Dividends and Capital Gain Tax Worksheet line 5 (Schedule D
+ * Tax Worksheet line 18) is more than zero and its line 23 is less than line 24 (line 45 less than 46), the foreign
+ * amounts taxed at 15% are multiplied by 0.4054 and at 20% by 0.5405, those taxed at 0% are left off line 1a, and line
+ * 18 is the Worksheet for Line 18 (multipliers 0.2432, 0.3243, 0.4595, 0.5946 on the worldwide 28%, 25%, 20% and 15%
+ * amounts, and the 0% amount taken off in full). The adjustment exception (line 5 not over $383,900 / $191,950 for
+ * 2024, $394,600 / $197,300 for 2025, $403,550 / $201,775 for the 2026 draft, $201,750 head of household; foreign
+ * qualified dividends and capital gain not over $20,000) lets the filer make neither adjustment; when it is available
+ * both ways are figured and the larger credit is used unless the filer declines the exception. Which part of the
+ * foreign amounts is taxed at 0%, 15% and 20% is taken pro rata from the worksheet's amounts at each rate. Worksheet A
+ * (the U.S. capital loss adjustment) reduces the foreign capital gain of each category by its share of the excess of
+ * foreign capital gain net income over Schedule D line 16.
+ *
+ * Part III: line 9 the foreign taxes of the category; line 10 the carryovers (Schedule B (Form 1116) line 3, column
+ * (xiv)); line 12 reductions (entered); line 14 = 11 - 12. Line 16 allocates a foreign loss of one category to the
+ * other category's income, then a U.S. loss (taxable income below the foreign income) pro rata. Line 17 = 15 + 16; 18
+ * is Form 1040 line 15 for 2024, and line 11b minus line 14 plus the Schedule 1-A senior deduction (2025 line 37, 2026
+ * line 43) after that; 19 = 17 / 18 (1 when 17 is more); 20 = Form 1040 line 16 plus Schedule 2 line 1z; 21 = 20 x 19;
+ * 24 the smaller of 14 and 23. Part IV: 32 adds line 24 of both categories, 33 the smaller of 20 and 32, 35 = 33 to
+ * Schedule 3 line 1 (no boycott reduction).
+ *
+ * Carryback and carryover (instructions, line 10; Pub. 514 "Carryback and Carryover"): the current year's taxes are
+ * used first, then the carryovers from the earliest year; the unused tax of the year is carried back one year up to that
+ * year's excess limit (entered) and the rest forward ten years. A carryover more than ten years old expires.
+ *
+ * AMT foreign tax credit (Form 6251 instructions, line 8): an AMT Form 1116 for each category with AMT amounts. Part I
+ * keeps the regular income and deductions except those not allowed for the AMT (the standard deduction and the taxes on
+ * line 3a); the qualified dividend multipliers are 0.5357 and 0.7143 when Form 6251 line 38 is less than line 39 and
+ * line 17 is more than zero (not needed under the adjustment exception when line 17 is not over the 28% breakpoint);
+ * with the simplified limitation election line 17 is the regular line 17. Line 18 is Form 6251 line 4, or the AMT
+ * Worksheet for Line 18 (line 36 x 0.1071, line 33 x 0.2857, line 30 x 0.4643, line 23 in full); line 20 is Form 6251
+ * line 7.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const pos = (v) => Math.max(0, Number(v) || 0);
 const roundToFourPlaces = (n) => Math.round(n * 10000) / 10000;
@@ -308,12 +363,12 @@ export function computeForm1116(input) {
     chosen.categories.forEach(c => {
         const name = c.category === 'passive' ? 'passive category' : 'general category';
         if (c.carrybackToPriorYear > 0)
-            notes.push(`Form 1116 (${name}): ${c.carrybackToPriorYear.toFixed(2)} of this year's unused foreign tax is carried back to ${input.year - 1}; file Form 1040-X for ${input.year - 1} with a revised Form 1116.`);
+            notes.push(`Form 1116 (${name}): ${dollarsAndCents(c.carrybackToPriorYear)} of this year's unused foreign tax is carried back to ${input.year - 1}; file Form 1040-X for ${input.year - 1} with a revised Form 1116.`);
         const forward = r2(c.carryoversToNextYear.reduce((t, x) => t + x.amount, 0));
         if (forward > 0)
-            notes.push(`Form 1116 (${name}): ${forward.toFixed(2)} of unused foreign tax carries over to ${input.year + 1} (Schedule B (Form 1116)): ${c.carryoversToNextYear.map(x => `${x.originYear} ${x.amount.toFixed(2)}`).join(', ')}.`);
+            notes.push(`Form 1116 (${name}): ${dollarsAndCents(forward)} of unused foreign tax carries over to ${input.year + 1} (Schedule B (Form 1116)): ${c.carryoversToNextYear.map(x => `${x.originYear} ${dollarsAndCents(x.amount)}`).join(', ')}.`);
         if (c.expiredCarryovers > 0)
-            notes.push(`Form 1116 (${name}): ${c.expiredCarryovers.toFixed(2)} of carryover from ${input.year - FOREIGN_TAX_CARRYOVER_YEARS} expires unused.`);
+            notes.push(`Form 1116 (${name}): ${dollarsAndCents(c.expiredCarryovers)} of carryover from ${input.year - FOREIGN_TAX_CARRYOVER_YEARS} expires unused.`);
     });
     return { categories: chosen.categories, summary: chosen.summary, credit: chosen.summary['35'], adjustedForCapitalGainRates: adjusted, adjustmentExceptionUsed, line18Worksheet: worksheet, notes };
 }

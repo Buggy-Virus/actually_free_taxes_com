@@ -1,3 +1,17 @@
+/**
+ * Schedule E (Form 1040) Part I, rental real estate, one property at a time (WP-F8).
+ *
+ * Sources, read for 2024, 2025 and 2026 (the 2026 Schedule E instructions are a draft):
+ * - Instructions for Schedule E, line 2 (days of personal use, use as a home, rented fewer than 15 days), lines 3-22.
+ * - Pub. 527 (2024, 2025) chapter 5: Dividing Expenses (rental days over rental plus personal days; a day rented at a
+ *   fair price is a rental day even if you used it, but a personal day for the home test), Dwelling Unit Used as a Home
+ *   (personal use more than the greater of 14 days or 10% of the days rented at a fair price), and Worksheet 5-1
+ *   (the order of deduction when the rents are less than the expenses, and the carryover to next year).
+ *
+ * The passive activity limit (Form 8582) is applied afterwards in src/form8582.ts; this module says which part of
+ * Form 8582 each property belongs to.
+ */
+import { dollarsAndCents } from './amount-text.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const amount = (v) => Math.max(0, Number(v) || 0);
 /** Schedule E lines 5-19 for one property. */
@@ -103,7 +117,7 @@ export function computeRentalProperty(row, itemizes, separateReturnLivingTogethe
         base.operatingExpenseCarryover = w['7a'];
         base.depreciationCarryover = w['7b'];
         if (w['7a'] > 0 || w['7b'] > 0) {
-            notes.push(`${label}: Pub. 527 Worksheet 5-1 limits the expenses to the rent; ${w['7a'].toFixed(2)} of operating expenses and ${w['7b'].toFixed(2)} of depreciation carry to next year.`);
+            notes.push(`${label}: Pub. 527 Worksheet 5-1 limits the expenses to the rent; ${dollarsAndCents(w['7a'])} of operating expenses and ${dollarsAndCents(w['7b'])} of depreciation carry to next year.`);
         }
     }
     else {

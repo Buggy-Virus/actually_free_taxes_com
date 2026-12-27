@@ -177,7 +177,12 @@ export class ArrowEngine {
         this.animationFrame = requestAnimationFrame(() => this.redraw());
     }
     updateSvgDimensions() {
-        const docWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, window.innerWidth);
+        // Measure the page without the arrow layers: with them it could never get narrower or shorter again.
+        [this.svg, this.highlightSvg].forEach(el => {
+            el.style.width = '0';
+            el.style.height = '0';
+        });
+        const docWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
         const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight);
         [this.svg, this.highlightSvg].forEach(el => {
             el.setAttribute('width', String(docWidth));

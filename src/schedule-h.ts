@@ -20,6 +20,7 @@
  * disability payments treated as wages, more than one state or more than one experience rate period on line 17, and
  * fiscal year filers. Part IV (filing Schedule H without Form 1040) does not apply here.
  */
+import { dollarsAndCents } from './amount-text.js';
 import type { TaxYear, HouseholdEmployee, ScheduleHFacts } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -165,7 +166,7 @@ export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts
         W[5] = r2(Math.max(0, W[1] - W[4]));
         result.worksheet2 = W;
         line23 = W[5];
-        notes.push(`Schedule H Worksheet 2: ${state} is a credit reduction state for ${year} (${reductionRate}); the credit is reduced by ${W[4].toFixed(2)}.`);
+        notes.push(`Schedule H Worksheet 2: ${state} is a credit reduction state for ${year} (${reductionRate}); the credit is reduced by ${dollarsAndCents(W[4])}.`);
       }
       L[23] = r2(line23);
       L[24] = r2(L[21] - L[23]);

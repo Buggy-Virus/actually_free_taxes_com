@@ -50,10 +50,11 @@ import { enteredLumpSums } from './form4972.js';
 import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
+import { escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
-import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
+import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
 
 export const US_STATES = [
   { code: 'AL', name: 'Alabama', noIncomeTax: false },
@@ -375,6 +376,86 @@ function scheduleJBaseYearRow(state: TaxAppState, baseYear: number): ScheduleJBa
   return row;
 }
 
+/** What each field drawn over the picture of a W-2 is. The words are in the picture, which a screen reader cannot read. */
+const W2_FIELD_NAMES: Record<string, string> = {
+  employeeSsn: 'Box a: employee\'s social security number', ein: 'Box b: employer identification number', employer: 'Box c: employer\'s name and address',
+  controlNumber: 'Box d: control number', employeeName: 'Box e: employee\'s name', employeeAddress: 'Box f: employee\'s address',
+  box1: 'Box 1: wages, tips, other compensation', box2: 'Box 2: federal income tax withheld', box3: 'Box 3: social security wages', box4: 'Box 4: social security tax withheld',
+  box5: 'Box 5: Medicare wages and tips', box6: 'Box 6: Medicare tax withheld', box7: 'Box 7: social security tips', box8: 'Box 8: allocated tips',
+  box10: 'Box 10: dependent care benefits', box11: 'Box 11: nonqualified plans',
+  box12aCode: 'Box 12a: code', box12aAmount: 'Box 12a: amount', box12bCode: 'Box 12b: code', box12bAmount: 'Box 12b: amount',
+  box12cCode: 'Box 12c: code', box12cAmount: 'Box 12c: amount', box12dCode: 'Box 12d: code', box12dAmount: 'Box 12d: amount',
+  box13Statutory: 'Box 13: statutory employee', box13Retirement: 'Box 13: retirement plan', box13ThirdPartySick: 'Box 13: third-party sick pay',
+  box14: 'Box 14: other', box14bLeft: 'Box 14b: left part', box14bRight: 'Box 14b: right part',
+  state: 'Box 15: state', stateId: 'Box 15: employer\'s state ID number', stateWages: 'Box 16: state wages', stateTaxWithheld: 'Box 17: state income tax',
+  localWages: 'Box 18: local wages', localTaxWithheld: 'Box 19: local income tax', localityName: 'Box 20: locality name',
+};
+
+/** The federal and the state copies of a W-2 show the same employer and employee: what is typed on one shows on the others. */
+function showOnOtherCopies(card: HTMLElement, typed: HTMLInputElement): void {
+  const field = typed.dataset ? typed.dataset.w2Field : undefined;
+  if (!field || typed.type === 'checkbox') return;
+  card.querySelectorAll<HTMLInputElement>(`[data-w2-field="${field}"]`).forEach(el => { if (el !== typed) el.value = typed.value; });
+}
+
+function nameW2Fields(group: HTMLElement): void {
+  group.querySelectorAll<HTMLElement>('.w2-literal-container input, .w2-literal-container select, .w2-literal-container textarea').forEach(el => {
+    const name = W2_FIELD_NAMES[el.dataset.w2Field || el.dataset.stateField || (/-(box\d+)$/.exec(el.id) || [])[1] || ''];
+    if (name) el.setAttribute('aria-label', name);
+  });
+  group.querySelectorAll('[data-w2-owner]').forEach(el => el.setAttribute('aria-label', 'Whose W-2'));
+}
+
+/** The fields of a panel in order, to tell whether a newly drawn panel offers the same fields. */
+function fieldsOfPanel(panel: Element): string {
+  return Array.from(panel.querySelectorAll<HTMLElement>('input, select, textarea'))
+    .map(el => el.id || `${el.dataset.doclist}|${el.dataset.docIndex}|${el.dataset.docField}`).join(' ');
+}
+
+/**
+ * Puts the children of `fresh` in place of the children of `live`, but leaves `kept`, whose newly drawn twin is
+ * `freshTwin`, where it is. A field that is replaced while someone types in it loses its place: the browser puts the
+ * cursor of a new number field at its start, so 1234 came out as 4321, and "12." lost its point.
+ */
+function replaceChildrenAround(live: HTMLElement, kept: HTMLElement, freshTwin: HTMLElement): void {
+  // From the kept element up to `live`: replace what stands before and after, never an element that holds it.
+  for (let at = kept, freshAt = freshTwin; at !== live; at = at.parentElement!, freshAt = freshAt.parentElement!) {
+    Array.from(at.parentElement!.childNodes).forEach(node => { if (node !== at) node.remove(); });
+    const siblings = Array.from(freshAt.parentElement!.childNodes);
+    const place = siblings.indexOf(freshAt);
+    at.before(...siblings.slice(0, place));
+    at.after(...siblings.slice(place + 1));
+  }
+}
+
+/** The state sections: keeps the panel with the focused field, unless it now has other fields. Returns true when kept. */
+function replaceChildrenAroundTypedPanel(live: HTMLElement, fresh: HTMLElement): boolean {
+  const field = document.activeElement;
+  const panel = field && live.contains(field) && field.matches('input, select, textarea') ? field.closest<HTMLElement>('.input-panel') : null;
+  const freshPanel = panel && panel.id ? fresh.querySelector<HTMLElement>(`#${CSS.escape(panel.id)}`) : null;
+  if (!panel || !freshPanel || fieldsOfPanel(panel) !== fieldsOfPanel(freshPanel)) {
+    live.replaceChildren(...Array.from(fresh.childNodes));
+    return false;
+  }
+  replaceChildrenAround(live, panel, freshPanel);
+  return true;
+}
+
+/** The tags from an element up to the panel that holds it, to tell whether two drawings place it alike. */
+function pathInPanel(el: Element, panel: Element): string {
+  const tags: string[] = [];
+  for (let at: Element | null = el; at && at !== panel; at = at.parentElement) tags.push(at.tagName);
+  return tags.join('<');
+}
+
+/** The element of a newly drawn panel that does what `el` does in the panel on the page. */
+function twinInFreshPanel(el: HTMLElement, panel: HTMLElement, fresh: HTMLElement): HTMLElement | null {
+  const names = ['id', 'data-doclist', 'data-doc-index', 'data-doc-field', 'data-doclist-add', 'data-doclist-remove', 'data-src-id', 'data-src-field', 'data-close-panel', 'data-rating-field'];
+  const selector = names.filter(name => el.hasAttribute(name)).map(name => `[${name}="${CSS.escape(el.getAttribute(name)!)}"]`).join('');
+  const twin = selector ? fresh.querySelector<HTMLElement>(el.tagName + selector) : null;
+  return twin && pathInPanel(twin, fresh) === pathInPanel(el, panel) ? twin : null;
+}
+
 class TaxApp {
   private state: TaxAppState = getDefaultTaxAppState();
 
@@ -382,6 +463,15 @@ class TaxApp {
   private w2Counter: number = 1;
   private stateLineCounter: number = 1;
   private incomeSourceCounter: number = 1;
+  private statesWithReturn: string[] = [];
+  /** Draws each federal panel on the page again, by the panel's element id. */
+  private federalPanelDrawers = new Map<string, () => HTMLElement>();
+  /** How each federal panel looked when it was drawn, to find the ones that would look different now. */
+  private federalPanelHtmlWhenDrawn = new WeakMap<HTMLElement, string>();
+  private federalPanelRefreshTimer: number | null = null;
+  private isPointerDown: boolean = false;
+  private elementsWithPanelListeners = new WeakSet<Element>();
+  private figuredReturn: { draft: string; summary: TaxCalculationSummary } | null = null;
   private scrollspyAttached: boolean = false;
   private isTosAccepted: boolean = false;
   private collapseState: CollapseState = this.loadCollapseState();
@@ -1508,12 +1598,20 @@ class TaxApp {
   }
 
   private bindGlobalEvents(): void {
+    // Federal panels are brought up to date when the user leaves them, and never in the middle of a click.
+    document.addEventListener('pointerdown', () => { this.isPointerDown = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(kind => document.addEventListener(kind, () => { this.isPointerDown = false; }, true));
+    document.addEventListener('focusout', e => {
+      if ((e.target as HTMLElement | null)?.closest?.('.input-panel')) this.refreshFederalPanelsSoon();
+    });
     const yearSelect = document.getElementById('select-tax-year') as HTMLSelectElement | null;
     if (yearSelect) {
       yearSelect.value = String(this.state.year);
       yearSelect.addEventListener('change', (e: Event) => {
         this.state.year = parseInt((e.target as HTMLSelectElement).value, 10) as TaxYear;
         this.renderYearBadges();
+        // The Schedule 1-A and box 14 inputs under each W-2 differ by year.
+        this.renderW2Forms();
         this.recalculateAndRender();
       });
     }
@@ -2325,26 +2423,24 @@ class TaxApp {
 
   public addW2(): void {
     const newId = this.w2Counter++;
-    // Default to a different state for multi-state scenario demo (e.g. NY for W-2 #2)
-    const defaultState = newId === 1 ? 'NY' : (newId === 2 ? 'TX' : 'WA');
-
+    // Empty, so that no amount the filer did not enter gets on the return.
     this.state.w2s.push({
       id: newId,
-      employer: `Employer #${newId + 1}`,
-      ein: `88-${1000000 + newId}`,
-      box1: 50000,
-      box2: 5800,
-      box3: 50000,
-      box4: 3100,
-      box5: 50000,
-      box6: 725,
+      employer: '',
+      ein: '',
+      box1: 0,
+      box2: 0,
+      box3: 0,
+      box4: 0,
+      box5: 0,
+      box6: 0,
       states: [
         {
           id: this.stateLineCounter++,
-          state: defaultState,
-          stateId: `${defaultState}-ID-${newId + 1}`,
-          stateWages: 50000,
-          stateTaxWithheld: defaultState === 'TX' || defaultState === 'WA' ? 0 : 2250,
+          state: this.state.residentState || 'CA',
+          stateId: '',
+          stateWages: 0,
+          stateTaxWithheld: 0,
           localWages: 0,
           localTaxWithheld: 0,
           localityName: ''
@@ -2383,10 +2479,10 @@ class TaxApp {
     const newId = this.stateLineCounter++;
     w2.states.push({
       id: newId,
-      state: 'NY',
+      state: w2.states.some(line => line.state === this.state.residentState) ? 'NY' : (this.state.residentState || 'NY'),
       stateId: '',
-      stateWages: Math.round(w2.box1 * 0.5),
-      stateTaxWithheld: Math.round(w2.box1 * 0.5 * 0.05),
+      stateWages: 0,
+      stateTaxWithheld: 0,
       localWages: 0,
       localTaxWithheld: 0,
       localityName: ''
@@ -3392,6 +3488,7 @@ class TaxApp {
         </div>
       `;
 
+      nameW2Fields(group);
       container.appendChild(group);
     });
 
@@ -3435,6 +3532,12 @@ class TaxApp {
       bindTextProp('employeeName');
       bindTextProp('employeeAddress');
       // Box 12 codes and amounts, boxes 7 and 10 and the box 13 checkboxes change the return (WP-F4), so they recalculate.
+      const card = document.getElementById(`w2-card-${w2.id}`);
+      if (card) card.addEventListener('input', e => {
+        showOnOtherCopies(card, e.target as HTMLInputElement);
+        const meanings = document.getElementById(`w2-${w2.id}-box12-meanings`);
+        if (meanings) meanings.innerHTML = box12CodeMeanings(w2);
+      });
       const bindCodeProp = (field: keyof W2Data) => {
         document.querySelectorAll<HTMLInputElement>(`[data-w2-field="${String(field)}"][data-w2-id="${w2.id}"]`).forEach(el => {
           el.addEventListener('input', () => {
@@ -3487,35 +3590,27 @@ class TaxApp {
       bindNumProp('box12dAmount');
 
       // Federal Box 1 - 6
-      const bindW2Field = (boxNum: number, propName: keyof W2Data, autoFillFICA = false) => {
+      const bindW2Field = (boxNum: number, propName: keyof W2Data, fillsOtherBoxes = false) => {
         const inputId = `w2-${w2.id}-box${boxNum}`;
         const inputEl = document.getElementById(inputId) as HTMLInputElement | null;
         if (!inputEl) return;
 
         inputEl.addEventListener('input', (e: Event) => {
           const val = Number((e.target as HTMLInputElement).value) || 0;
+          const wagesBefore = w2.box1;
           (w2 as any)[propName] = val;
 
-          if (autoFillFICA && (w2.box3 === 0 || w2.box3 === w2.box1)) {
-            w2.box3 = val;
-            w2.box4 = Math.round(val * 0.062 * 100) / 100;
-            w2.box5 = val;
-            w2.box6 = Math.round(val * 0.0145 * 100) / 100;
-
-            const b3 = document.getElementById(`w2-${w2.id}-box3`) as HTMLInputElement | null;
-            const b4 = document.getElementById(`w2-${w2.id}-box4`) as HTMLInputElement | null;
-            const b5 = document.getElementById(`w2-${w2.id}-box5`) as HTMLInputElement | null;
-            const b6 = document.getElementById(`w2-${w2.id}-box6`) as HTMLInputElement | null;
-            if (b3) b3.value = String(w2.box3);
-            if (b4) b4.value = String(w2.box4);
-            if (b5) b5.value = String(w2.box5);
-            if (b6) b6.value = String(w2.box6);
-
-            if (w2.states && w2.states.length === 1 && (w2.states[0].stateWages === 0 || w2.states[0].stateWages === val)) {
-              w2.states[0].stateWages = val;
-              const sw = document.getElementById(`w2-${w2.id}-state-${w2.states[0].id}-box16`) as HTMLInputElement | null;
-              if (sw) sw.value = String(val);
-            }
+          if (fillsOtherBoxes) {
+            fillBoxesThatFollowBox1(w2, wagesBefore, SCHEDULE_H_AMOUNTS[this.state.year].socialSecurityWageBase);
+            const show = (id: string, amount: number) => {
+              const box = document.getElementById(id) as HTMLInputElement | null;
+              if (box && Number(box.value) !== amount) box.value = String(amount);
+            };
+            show(`w2-${w2.id}-box3`, w2.box3);
+            show(`w2-${w2.id}-box4`, w2.box4);
+            show(`w2-${w2.id}-box5`, w2.box5);
+            show(`w2-${w2.id}-box6`, w2.box6);
+            w2.states.forEach(st => show(`w2-${w2.id}-state-${st.id}-box16`, st.stateWages));
           }
 
           this.recalculateAndRender();
@@ -4094,9 +4189,25 @@ class TaxApp {
 
   private recalculateAndRender(): void {
     // WP-L1: rate tables of the states in play load on demand; once loaded, figure again.
-    void ensureLocalTables(this.state).then(loaded => { if (loaded) this.recalculateAndRender(); });
+    void ensureLocalTables(this.state).then(loaded => {
+      if (!loaded) return;
+      renderResidencyPeriods(this.state);
+      this.recalculateAndRender();
+    });
     this.renderResidentLocality();
-    const taxData = calculateTaxes(this.state);
+    saveChoicesShownInStatePanels(this.state.statePanels || []);
+    let taxData: TaxCalculationSummary;
+    try {
+      taxData = calculateTaxes(this.state);
+    } catch (error) {
+      // Keep what was entered and say so, rather than stop with old results on the screen and the entry lost.
+      console.error('The return could not be figured:', error);
+      this.saveDraft();
+      const statusText = document.getElementById('storage-status-text');
+      if (statusText) statusText.textContent = 'Saved, but the return could not be figured with the last entry. The results below are from before it.';
+      return;
+    }
+    this.statesWithReturn = (taxData.stateReturnsCalc || []).map(sr => sr.state.toUpperCase());
     renderHouseholdResults(this.state, taxData);
     renderIncomeAssignments(this.state, taxData);
     this.currentAutoPanels = buildAutoPanels(this.state, taxData);
@@ -4123,6 +4234,7 @@ class TaxApp {
     this.updateTableOfContents();
     this.bindRatingPillEvents();
     this.saveDraft();
+    this.refreshFederalPanelsSoon();
   }
 
   private renderStateReturns(taxData: TaxCalculationSummary): void {
@@ -4702,6 +4814,13 @@ class TaxApp {
     ];
 
     const openMap = this.uiPrefs.openPanels || { '1099-int': true };
+    this.federalPanelDrawers.clear();
+    const addPanel = (grid: HTMLElement, drawPanel: () => HTMLElement) => {
+      const panel = drawPanel();
+      this.federalPanelDrawers.set(panel.id, drawPanel);
+      this.federalPanelHtmlWhenDrawn.set(panel, panel.innerHTML);
+      grid.appendChild(panel);
+    };
 
     sections.forEach(({ cat, gridId }) => {
       // 1. Populate Add Panel Dropdown
@@ -4767,11 +4886,11 @@ class TaxApp {
           }
           matchingSources.forEach(src => {
             renderedCount++;
-            grid.appendChild(this.createSourcePanelElement(entry, src));
+            addPanel(grid, () => this.createSourcePanelElement(entry, src));
           });
         } else {
           renderedCount++;
-          grid.appendChild(this.createSingleFieldPanelElement(entry));
+          addPanel(grid, () => this.createSingleFieldPanelElement(entry));
         }
       });
 
@@ -4784,6 +4903,61 @@ class TaxApp {
     });
 
     this.bindDynamicPanelEvents();
+  }
+
+  /** The return as it stands, figured once for all panels that show results. */
+  private figureReturn(): TaxCalculationSummary {
+    const draft = JSON.stringify(this.state);
+    if (!this.figuredReturn || this.figuredReturn.draft !== draft) {
+      try {
+        this.figuredReturn = { draft, summary: calculateTaxes(this.state) };
+      } catch (error) {
+        // recalculateAndRender reports it; the panels keep showing the last results.
+        if (!this.figuredReturn) throw error;
+      }
+    }
+    return this.figuredReturn.summary;
+  }
+
+  /** Waits for a pause in typing, then brings the open federal panels up to date. */
+  private refreshFederalPanelsSoon(): void {
+    if (this.federalPanelRefreshTimer !== null) window.clearTimeout(this.federalPanelRefreshTimer);
+    this.federalPanelRefreshTimer = window.setTimeout(() => {
+      this.federalPanelRefreshTimer = null;
+      // Not between pressing and releasing the mouse button: the click would be lost with the element under it.
+      if (this.isPointerDown) this.refreshFederalPanelsSoon(); else this.refreshFederalPanels();
+    }, 150);
+  }
+
+  /**
+   * Draws the open federal panels again where they would look different: the results they show, labels that depend on
+   * the year or filing status, and typed amounts that give way to rows. The element in use stays in place; when the
+   * panel would now drop it (an older amount cleared to type another), the panel waits until the user leaves it.
+   */
+  private refreshFederalPanels(): void {
+    let isAnyReplaced = false;
+    this.federalPanelDrawers.forEach((drawPanel, id) => {
+      const live = document.getElementById(id);
+      if (!live) return;
+      const fresh = drawPanel();
+      const html = fresh.innerHTML;
+      if (html === this.federalPanelHtmlWhenDrawn.get(live)) return;
+      const active = document.activeElement as HTMLElement | null;
+      const wasOpen = Array.from(live.querySelectorAll('details')).map(d => d.open);
+      fresh.querySelectorAll('details').forEach((d, i) => { if (wasOpen[i]) d.open = true; });
+      if (active && active !== live && live.contains(active)) {
+        const twin = twinInFreshPanel(active, live, fresh);
+        if (!twin) return;
+        replaceChildrenAround(live, active, twin);
+      } else {
+        live.replaceChildren(...Array.from(fresh.childNodes));
+      }
+      this.federalPanelHtmlWhenDrawn.set(live, html);
+      isAnyReplaced = true;
+    });
+    if (!isAnyReplaced) return;
+    this.bindDynamicPanelEvents();
+    this.bindRatingPillEvents();
   }
 
   private createPanelShell(entry: PanelCatalogEntry, panelDomId: string, inputsHtml: string, closeAttr: string): HTMLElement {
@@ -4811,12 +4985,12 @@ class TaxApp {
 
   private createSourcePanelElement(entry: PanelCatalogEntry, src: IncomeSource): HTMLElement {
     const extraInputs = src.type === '1099-DIV'
-      ? `<div><label class="panel-input-label">Box 1b Qualified dividends</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" data-src-id="${src.id}" data-src-field="qualifiedDividends" value="${src.qualifiedDividends || 0}" placeholder="0"></div></div>`
+      ? `<div><label class="panel-input-label" for="input-source-${src.id}-qualified-dividends">Box 1b Qualified dividends</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input id="input-source-${src.id}-qualified-dividends" type="number" step="any" class="w2-input" data-src-id="${src.id}" data-src-field="qualifiedDividends" value="${src.qualifiedDividends || 0}" placeholder="0"></div></div>`
       : '';
     // Self-employment income is taxed per person on a joint return (Schedule SE), so say whose form it is.
     // Also per person: QCD limit and Form 8880 (1099-R), the lump-sum election (SSA-1099).
     const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F' || src.type === '1099-R' || src.type === 'SSA-1099' || src.type === 'Schedule K-1')
-      ? `<div><label class="panel-input-label">Whose Form</label><select class="w2-input" id="select-income-owner-${src.id}" data-src-id="${src.id}" data-src-field="owner" title="Whose income this is (used on a joint return for self-employment tax)">
+      ? `<div><label class="panel-input-label" for="select-income-owner-${src.id}">Whose Form</label><select class="w2-input" id="select-income-owner-${src.id}" data-src-id="${src.id}" data-src-field="owner" title="Whose income this is (used on a joint return for self-employment tax)">
           <option value="taxpayer" ${src.owner !== 'spouse' ? 'selected' : ''}>Taxpayer</option>
           <option value="spouse" ${src.owner === 'spouse' ? 'selected' : ''}>Spouse</option>
         </select></div>`
@@ -4825,11 +4999,11 @@ class TaxApp {
     const inputsHtml = `
       <div class="panel-multi-inputs">
         <div>
-          <label class="panel-input-label">Payer Name</label>
-          <input type="text" class="w2-input" style="padding-left:0.65rem;" data-src-id="${src.id}" data-src-field="payer" value="${src.payer || ''}" placeholder="${entry.title} Payer">
+          <label class="panel-input-label" for="input-source-${src.id}-payer">Payer Name</label>
+          <input id="input-source-${src.id}-payer" type="text" class="w2-input" style="padding-left:0.65rem;" data-src-id="${src.id}" data-src-field="payer" value="${src.payer || ''}" placeholder="${entry.title} Payer">
         </div>
         <div>
-          <label class="panel-input-label">${SOURCE_AMOUNT_LABEL[src.type] || 'Amount'}</label>
+          <label class="panel-input-label" for="input-source-${src.id}-amount">${SOURCE_AMOUNT_LABEL[src.type] || 'Amount'}</label>
           <div class="w2-input-wrapper">
             <span class="currency-symbol">$</span>
             <input type="number" step="any" class="w2-input" id="input-source-${src.id}-amount" data-src-id="${src.id}" data-src-field="amount" value="${src.amount || 0}" placeholder="0">
@@ -4840,24 +5014,24 @@ class TaxApp {
         ${ownerInput}
         ${src.type === 'SSA-1099' || src.type === 'Schedule K-1' ? '' : `
         <div>
-          <label class="panel-input-label">State (of the form's state boxes)</label>
-          <select class="w2-input" data-src-id="${src.id}" data-src-field="state" title="Empty: your resident state">
+          <label class="panel-input-label" for="select-source-${src.id}-state">State (of the form's state boxes)</label>
+          <select id="select-source-${src.id}-state" class="w2-input" data-src-id="${src.id}" data-src-field="state" title="Empty: your resident state">
             <option value="">Resident state</option>
             ${US_STATES.map(s => `<option value="${s.code}" ${src.state === s.code ? 'selected' : ''}>${s.code}</option>`).join('')}
           </select>
         </div>
         <div>
-          <label class="panel-input-label">State income tax withheld</label>
+          <label class="panel-input-label" for="input-source-${src.id}-state-withheld">State income tax withheld</label>
           <div class="w2-input-wrapper">
             <span class="currency-symbol">$</span>
             <input type="number" step="any" class="w2-input" id="input-source-${src.id}-state-withheld" data-src-id="${src.id}" data-src-field="stateTaxWithheld" value="${src.stateTaxWithheld || 0}" placeholder="0">
           </div>
         </div>`}
         <div>
-          <label class="panel-input-label">Federal Tax Withheld</label>
+          <label class="panel-input-label" for="input-source-${src.id}-federal-withheld">Federal Tax Withheld</label>
           <div class="w2-input-wrapper">
             <span class="currency-symbol">$</span>
-            <input type="number" step="any" class="w2-input" data-src-id="${src.id}" data-src-field="federalTaxWithheld" value="${src.federalTaxWithheld || 0}" placeholder="0">
+            <input id="input-source-${src.id}-federal-withheld" type="number" step="any" class="w2-input" data-src-id="${src.id}" data-src-field="federalTaxWithheld" value="${src.federalTaxWithheld || 0}" placeholder="0">
           </div>
         </div>
       </div>
@@ -4950,14 +5124,17 @@ class TaxApp {
       ...(this.state.otherIncome?.scheduleCBusinesses || []).map(b => [`business:${b.id}`, `Schedule C: ${b.name || `business ${b.id}`}`] as [string, string]),
       ...(this.state.otherIncome?.scheduleFFarms || []).map(f => [`farm:${f.id}`, `Schedule F: ${f.principalCropOrActivity || `farm ${f.id}`}`] as [string, string]),
       ...(this.state.otherIncome?.rentalProperties || []).map(r => [`rental:${r.id}`, `Schedule E: ${r.address || `property ${r.id}`}`] as [string, string])];
-    const numBox = (id: string, label?: string, isCount: boolean = false) => `
+    const numBox = (id: string, label?: string, isCount: boolean = false) => {
+      const nameWithoutLabel = label ? '' : ` aria-label="${entry.title}"`;
+      return `
       <div>
         ${label ? `<label for="${id}" class="panel-input-label">${label}</label>` : ''}
         ${isCount
-          ? `<input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" id="${id}" value="${val(id)}" placeholder="0">`
-          : `<div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" id="${id}" value="${val(id)}" placeholder="0"></div>`}
+          ? `<input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" id="${id}"${nameWithoutLabel} value="${val(id)}" placeholder="0">`
+          : `<div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" id="${id}"${nameWithoutLabel} value="${val(id)}" placeholder="0"></div>`}
       </div>
     `;
+    };
 
     let inputsHtml = '';
     if (entry.key === 'capital-gains') {
@@ -4976,7 +5153,7 @@ class TaxApp {
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []) as unknown as Record<string, unknown>[], [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS, ...FORM_8829_FIELDS], '+ Add business')}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>
         ${(() => {
-          const withForm8829 = (calculateTaxes(this.state).scheduleC || []).filter(c => c.form8829);
+          const withForm8829 = (this.figureReturn().scheduleC || []).filter(c => c.form8829);
           return withForm8829.length ? `<div class="w2-extra-hint">Form 8829 (regular method, used when its areas are entered): ${withForm8829.map(c => `${escapeHtml(c.name)}: line 36 ${formatCurrencyExact(c.form8829!.lines['36'])} to Schedule C line 30, carried to next year ${formatCurrencyExact(c.form8829!.lines['43'])} operating and ${formatCurrencyExact(c.form8829!.lines['44'])} depreciation`).join('; ')}.</div>` : '';
         })()}
         ${(() => {
@@ -4984,22 +5161,22 @@ class TaxApp {
           const people = [(this.state.taxpayer ??= {})];
           if (joint) people.push((this.state.spouse ??= {}));
           const rows = people.map(p => (p.selfEmploymentTaxFacts ??= {}));
-          const se = calculateTaxes(this.state).otherTaxesCalc?.scheduleSEBy || {};
+          const se = this.figureReturn().otherTaxesCalc?.scheduleSEBy || {};
           const shown = (['taxpayer', 'spouse'] as const).filter(w => se[w]).map(w => `${w === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(se[w]!.lines['3'] || 0)}, line 4c ${formatCurrency(se[w]!.lines['4c'] || 0)}, tax ${formatCurrency(se[w]!.tax)}${se[w]!.notes.length ? ' ' + se[w]!.notes.map(escapeHtml).join(' ') : ''}`).join('; ');
           return `${renderDocList('selfemploymentfacts', joint ? 'Schedule SE facts: you (first row) and your spouse (second row)' : 'Schedule SE facts', rows as unknown as Record<string, unknown>[], SELF_EMPLOYMENT_TAX_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">The optional methods can raise net earnings for social security credit and some credits, and can also raise the self-employment tax.${shown ? ' ' + shown + '.' : ''}</div>`;
         })()}
         <div class="panel-multi-inputs">${numBox('input-qbi-loss-carryforward', 'Qualified business loss carried from last year (Form 8995 line 3)')}${numBox('input-reit-loss-carryforward', 'REIT / PTP loss carried from last year (line 7)')}</div>
-        ${(() => { const q = calculateTaxes(this.state).qbi; return q ? `<div class="w2-extra-hint">QBI deduction ${formatCurrency(q.deduction)} (Form ${q.form})${q.qbiLossCarryforward ? `; ${formatCurrency(q.qbiLossCarryforward)} of qualified business loss carries to next year` : ''}.${q.notes.length ? ' ' + q.notes.map(escapeHtml).join(' ') : ''}</div>` : ''; })()}`;
+        ${(() => { const q = this.figureReturn().qbi; return q ? `<div class="w2-extra-hint">QBI deduction ${formatCurrency(q.deduction)} (Form ${q.form})${q.qbiLossCarryforward ? `; ${formatCurrency(q.qbiLossCarryforward)} of qualified business loss carries to next year` : ''}.${q.notes.length ? ' ' + q.notes.map(escapeHtml).join(' ') : ''}</div>` : ''; })()}`;
     } else if (entry.key === 'itemized-mortgage') {
-      const hm = calculateTaxes(this.state).itemizedCalc.homeMortgage;
+      const hm = this.figureReturn().itemizedCalc.homeMortgage;
       const typed = Number(this.state.itemizedDeductions?.mortgageInterest) || 0;
       inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
         ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []) as unknown as Record<string, unknown>[], FORM_1098_FIELDS, '+ Add Form 1098')}
         <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
     } else if (entry.key === 'cred-adoption') {
       const rows = this.state.dependents.adoptionChildren || [];
-      const f = calculateTaxes(this.state).form8839;
+      const f = this.figureReturn().form8839;
       const late = this.state.year >= 2025;
       inputsHtml = `${rows.length ? '' : numBox(entry.inputIds[0], 'Adoption credit as one amount (older entry; capped once for the return, with no income limit; enter each child below instead)')}
         ${renderDocList('adoptionchild', 'Adopted children (Form 8839)', rows as unknown as Record<string, unknown>[], ADOPTION_CHILD_FIELDS, '+ Add child')}
@@ -5007,7 +5184,7 @@ class TaxApp {
         <div class="w2-extra-hint">${f ? `Credit before the tax limit ${formatCurrency(f.nonrefundableBeforeLimit)}${late ? `, refundable (Form 1040 line 30) ${formatCurrency(f.refundableCredit)}` : ''}, nonrefundable (Schedule 3 line 6c) ${formatCurrency(f.partII[late ? '18' : '16'] || 0)}, carried forward ${formatCurrency(f.partII.carryforwardToNextYear || 0)}. Taxable employer benefits (Form 1040 line 1f) ${formatCurrency(f.taxableBenefits)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}` : 'Each child is limited to the maximum, and the credit and the benefits exclusion phase out above the income limit (Form 8839 lines 7-9 and 25-27).'}</div>`;
     } else if (entry.key === 'cred-clean-energy') {
       // Form 5695 (WP-F8): its facts; the typed amounts stay for returns saved without them.
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const s3 = r.creditsCalc.schedule3;
       const f5695 = r.form5695;
       const late = this.state.year >= 2026;
@@ -5023,7 +5200,7 @@ class TaxApp {
         <div class="w2-extra-hint">Each credit is limited to the tax left after the credits before it; the child tax credit comes after these.${s3 ? ` Allowed: line 5a ${formatCurrency(s3['5a'] || 0)}, line 5b ${formatCurrency(s3['5b'] || 0)}${s3['6f'] !== undefined ? `, line 6f ${formatCurrency(s3['6f'])}` : ''}${s3['6m'] !== undefined ? `, line 6m ${formatCurrency(s3['6m'])}` : ''}.` : ''}${f5695 ? ` Form 5695: Part I before the tax limit ${formatCurrencyExact(f5695.residentialCleanEnergyBeforeLimit)}, carried to next year ${formatCurrencyExact(f5695.carryforwardToNextYear)}${late ? '' : `; Part II before the tax limit ${formatCurrencyExact(f5695.homeImprovementBeforeLimit)}`}.${f5695.notes.map(n => ' ' + escapeHtml(n)).join('')}` : ''}</div>`;
     } else if (entry.key === 'cred-aotc' || entry.key === 'cred-llc') {
       const rows = this.state.dependents.educationStudents;
-      const f = calculateTaxes(this.state).creditsCalc.form8863;
+      const f = this.figureReturn().creditsCalc.form8863;
       const typed = entry.key === 'cred-aotc' ? this.state.dependents.educationExpensesAotc : this.state.dependents.educationExpensesLlc;
       const list = entry.key === 'cred-aotc'
         ? renderDocList('edustudent', 'Students (Form 8863 Part III)', (rows || []) as unknown as Record<string, unknown>[], EDUCATION_STUDENT_FIELDS, '+ Add student', i => {
@@ -5035,13 +5212,13 @@ class TaxApp {
         ${list}
         ${f ? `<div class="w2-extra-hint">AOTC ${formatCurrency(f.lines['7'] || 0)} (${formatCurrency(f.refundable)} refundable on line 29), lifetime learning ${formatCurrency(f.lines['18'] || 0)}; nonrefundable after the tax limit ${formatCurrency(f.nonrefundable)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}</div>` : ''}`;
     } else if (entry.key === 'itemized-real-estate') {
-      const ic = calculateTaxes(this.state).itemizedCalc;
+      const ic = this.figureReturn().itemizedCalc;
       const L = ic.scheduleALines || {};
       inputsHtml = `${numBox(entry.inputIds[0], 'Line 5b: real estate taxes you paid (not counting Form 1098 box 10)')}
         ${renderDocList('saltdetail', 'Other state and local taxes', [this.state.itemizedDeductions || {}] as unknown as Record<string, unknown>[], SALT_DETAIL_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Line 5a is W-2 boxes 17 and 19 plus the other income taxes above, or general sales taxes if you check the box (you can't deduct both). Line 5e: ${formatCurrency(L['5a'] || 0)} + ${formatCurrency(L['5b'] || 0)} + ${formatCurrency(L['5c'] || 0)} = ${formatCurrency(L['5d'] || 0)}, limited to ${formatCurrency(ic.saltCap ?? 0)} = ${formatCurrency(L['5e'] || 0)}. The optional sales tax tables are not built in: use the IRS Sales Tax Deduction Calculator (IRS.gov/SalesTax).</div>`;
     } else if (entry.key === 'itemized-charity') {
-      const ic = calculateTaxes(this.state).itemizedCalc;
+      const ic = this.figureReturn().itemizedCalc;
       const cw = ic.charityWorksheet;
       inputsHtml = `${numBox(entry.inputIds[0], 'Cash to 50% limit organizations (churches, schools, hospitals, public charities)')}
         ${renderDocList('charitydetail', 'Other gifts and carryovers (Pub. 526)', [this.state.itemizedDeductions || {}] as unknown as Record<string, unknown>[], CHARITY_FIELDS, '', undefined, true)}
@@ -5054,13 +5231,13 @@ class TaxApp {
       inputsHtml = renderDocList('lumpsum', 'Lump-sum payments for earlier years', (this.state.otherIncome.socialSecurityLumpSums || []) as unknown as Record<string, unknown>[], LUMP_SUM_FIELDS, '+ Add earlier year');
     } else if (entry.key === 'sch1-other-income-lines') {
       // Schedule 1 lines 8a-8z (WP-F7).
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const L = r.schedule1Lines || {};
       const shown = Object.keys(L).filter(k => /^8[a-z]$/.test(k) && L[k] !== 0).sort().map(k => `${k} ${formatCurrency(L[k])}`).join(', ');
       inputsHtml = `${renderDocList('otherincomeline', 'Schedule 1 line 8 items', (this.state.otherIncome.otherIncomeItems || []) as unknown as Record<string, unknown>[], OTHER_INCOME_LINE_FIELDS, '+ Add income item')}
         <div class="w2-extra-hint">Line 8b takes the winnings on your Forms W-2G by itself: enter only winnings on no Form W-2G here. The Form 2555 exclusion comes from its own panel (line 8d). Once any item is entered here, enter jury duty pay here on line 8h: line 24a is limited to it. Line 8m is subtracted again on line 24c when AGI with it is not more than $1,000,000 ($500,000 married filing separately).${shown ? ` Line 8: ${shown}; line 9 ${formatCurrency(L['9'] || 0)}.` : ''}${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
     } else if (entry.key === 'wage-lines-1b-1h') {
-      const wageResult = calculateTaxes(this.state);
+      const wageResult = this.figureReturn();
       const I = wageResult.incomeLines || {};
       const jointDeferrals = this.state.filingStatus === 'married_joint';
       const deferralPeople = [(this.state.taxpayer ??= {})];
@@ -5077,24 +5254,24 @@ class TaxApp {
       const people = [(this.state.taxpayer ??= {})];
       if (joint) people.push((this.state.spouse ??= {}));
       const rows = people.map(p => (p.medicaidWaiverPayments ??= {}));
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       inputsHtml = `${renderDocList('medicaid', joint ? 'You (first row) and your spouse (second row)' : 'Your payments', rows as unknown as Record<string, unknown>[], MEDICAID_WAIVER_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Line 1d ${formatCurrency(r.incomeLines?.['1d'] || 0)}; Schedule 1 line 8s ${formatCurrency(r.schedule1Lines?.['8s'] || 0)}. Payments that are not chosen as earned income are subtracted from earned income for the EIC (Step 5 line 2) and the additional child tax credit (Earned Income Worksheet line 4).</div>`;
     } else if (entry.key === 'sch1-other-adjustments') {
-      const A = calculateTaxes(this.state).schedule1AdjustmentLines || {};
+      const A = this.figureReturn().schedule1AdjustmentLines || {};
       inputsHtml = `${renderDocList('otheradjustment', 'Schedule 1 line 24 items', (this.state.adjustments.otherAdjustmentItems || []) as unknown as Record<string, unknown>[], OTHER_ADJUSTMENT_FIELDS, '+ Add adjustment')}
         <div class="w2-extra-hint">Line 24a (jury duty pay) has its own panel; line 24c is figured from line 8m; line 24z is left blank. Line 25 ${formatCurrency(A['25'] || 0)}.</div>`;
     } else if (entry.key === 'alimony-received' || entry.key === 'adj-alimony') {
       const received = entry.key === 'alimony-received';
       const rows = received ? this.state.otherIncome.alimonyReceivedAgreements : this.state.adjustments.alimonyPaidAgreements;
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const counted = received ? (r.schedule1Lines?.['2a'] || 0) : (r.schedule1AdjustmentLines?.['19a'] || 0);
       inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], `Alimony ${received ? 'received' : 'paid'} as one amount (older entry; counted as entered until an agreement is added below)`)}
         ${renderDocList(received ? 'alimonyreceived' : 'alimonypaid', 'Divorce or separation agreements', (rows || []) as unknown as Record<string, unknown>[], received ? ALIMONY_FIELDS : ALIMONY_PAID_FIELDS, '+ Add agreement')}
         <div class="w2-extra-hint">Counted on line ${received ? '2a' : '19a'}: ${formatCurrency(counted)}.${(r.scheduleOneNotes || []).length ? ' ' + (r.scheduleOneNotes || []).map(escapeHtml).join(' ') : ''}</div>`;
     } else if (entry.key === 'adj-ira') {
       const rows = this.state.adjustments.iraContributions;
-      const iraTaxes = calculateTaxes(this.state);
+      const iraTaxes = this.figureReturn();
       const ira = iraTaxes.schedule1Adjustments?.ira;
       const who = ['You', 'Spouse'];
       const form8606Summary = (iraTaxes.form8606 || []).map(f => ` Form 8606 (${f.owner === 'spouse' ? 'spouse' : 'you'}): basis carried forward (line 14) ${formatCurrencyExact(f.lines['14'] || 0)}, taxable traditional IRA distributions (line 15c) ${formatCurrencyExact(f.traditionalTaxable)}, taxable conversions (line 18) ${formatCurrencyExact(f.conversionTaxable)}, taxable Roth IRA distributions (line 25c) ${formatCurrencyExact(f.rothTaxable)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}`).join('');
@@ -5105,15 +5282,15 @@ class TaxApp {
         <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel. Form 8606 line 1 is the nondeductible amount figured here; distributions and conversions come from your Forms 1099-R.${result ? ` ${result}.` : ''}${form8606Summary}</div>`;
     } else if (entry.key === 'adj-hsa') {
       const rows = this.state.adjustments.hsaAccounts;
-      const hsa = calculateTaxes(this.state).schedule1Adjustments?.hsa;
+      const hsa = this.figureReturn().schedule1Adjustments?.hsa;
       const result = hsa ? hsa.forms.map(f => `limit ${formatCurrencyExact(f.lines['12'])}, deduction ${formatCurrencyExact(f.deduction)}${f.excessContributions > 0 ? `, ${formatCurrencyExact(f.excessContributions)} over the limit (withdraw it by the due date or pay the 6% tax on Form 5329)` : ''}`).join('; ') : '';
       inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'HSA contributions as one amount (older entry; counted as yours with family coverage all year until an account is added below)')}
         ${renderDocList('hsa', 'HSAs (Form 8889 Parts I and III)', (rows || []) as unknown as Record<string, unknown>[], HSA_FIELDS, '+ Add HSA')}
         ${renderDocList('hsadistribution', 'HSA distributions (Form 1099-SA, Form 8889 Part II)', (this.state.adjustments.hsaDistributions || []) as unknown as Record<string, unknown>[], HSA_DISTRIBUTION_FIELDS, '+ Add Form 1099-SA')}
-        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 and 65 tests come from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}${(calculateTaxes(this.state).form8889PartsIIAndIII || []).map(f => ` ${f.owner === 'spouse' ? 'Spouse' : 'You'}: taxable distributions (line 16) ${formatCurrencyExact(f.lines['16'])}, additional 20% tax (line 17b) ${formatCurrencyExact(f.lines['17b'])}, testing-period income (line 20) ${formatCurrencyExact(f.lines['20'])} and 10% tax (line 21) ${formatCurrencyExact(f.lines['21'])}.`).join('')}</div>`;
+        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 and 65 tests come from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}${(this.figureReturn().form8889PartsIIAndIII || []).map(f => ` ${f.owner === 'spouse' ? 'Spouse' : 'You'}: taxable distributions (line 16) ${formatCurrencyExact(f.lines['16'])}, additional 20% tax (line 17b) ${formatCurrencyExact(f.lines['17b'])}, testing-period income (line 20) ${formatCurrencyExact(f.lines['20'])} and 10% tax (line 21) ${formatCurrencyExact(f.lines['21'])}.`).join('')}</div>`;
     } else if (entry.key === 'adj-se-retirement') {
       const rows = this.state.adjustments.seRetirementPlans;
-      const se = calculateTaxes(this.state).schedule1Adjustments?.seRetirement;
+      const se = this.figureReturn().schedule1Adjustments?.seRetirement;
       const result = se && se.plans.length ? se.plans.map(p => `${p.planType.replace('_', ' ')}: maximum ${formatCurrency(p.maxDeduction)}, deduction ${formatCurrency(p.deduction)}`).join('; ') : '';
       inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Plan deduction as one amount (older entry; used as entered until a plan is added below)')}
         ${renderDocList('seplan', 'Self-employed retirement plans', (rows || []) as unknown as Record<string, unknown>[], SE_PLAN_FIELDS, '+ Add plan')}
@@ -5122,7 +5299,7 @@ class TaxApp {
       // Schedule E Part I by property and Form 8582 (WP-F8); the typed amounts stay for returns without property rows.
       const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
       const properties = this.state.otherIncome?.rentalProperties || [];
-      const rentalResult = calculateTaxes(this.state);
+      const rentalResult = this.figureReturn();
       const propertySummary = (rentalResult.rentalProperties || []).map(p => ` ${escapeHtml(p.label)}: line 21 ${formatCurrencyExact(p.lines['21'] || 0)}${p.lines['22'] ? `, line 22 ${formatCurrencyExact(p.lines['22'])}` : ''}${p.treatment === 'used_as_home' ? ' (used as a home)' : p.treatment === 'not_reported' ? ' (not reported)' : p.treatment === 'nonpassive' ? ' (not passive)' : ''}.`).join('');
       const f8582 = rentalResult.form8582;
       const rentalSummary = rentalResult.rentalProperties
@@ -5145,17 +5322,17 @@ class TaxApp {
     } else if (entry.key === 'schedule-f-farms') {
       // Schedule F (WP-F8): one row for each farm; it replaces the typed farm amount.
       const farms = this.state.otherIncome?.scheduleFFarms || [];
-      const figured = calculateTaxes(this.state).scheduleF || [];
+      const figured = this.figureReturn().scheduleF || [];
       inputsHtml = `${renderDocList('schedulef', 'Farms (Schedule F, cash method)', farms as unknown as Record<string, unknown>[], SCHEDULE_F_FARM_FIELDS, '+ Add farm')}
         <div class="w2-extra-hint">Farm machinery, buildings and breeding stock: enter each asset in the Depreciation panel and choose this farm.</div>
         ${figured.map(f => `<div class="w2-extra-hint">${escapeHtml(f.name)}: gross income (line 9) ${formatCurrencyExact(f.lines['9'])}, expenses (line 33) ${formatCurrencyExact(f.lines['33'])}, line 34 ${formatCurrencyExact(f.netProfit)} to Schedule 1 line 6 and Schedule SE line 1a.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>`).join('')}`;
     } else if (entry.key === 'form-461-business-loss-limit') {
-      const f = calculateTaxes(this.state).form461;
+      const f = this.figureReturn().form461;
       inputsHtml = `${renderDocList('form461facts', 'Limit on business losses (Form 461)', [(this.state.otherIncome.form461Facts ??= {})] as unknown as Record<string, unknown>[], FORM_461_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">${f ? `Net business income or loss (line 14) ${formatCurrencyExact(f.lines['14'])}; limit (line 15) ${formatCurrency(f.threshold)}; excess business loss (line 16) ${formatCurrencyExact(f.excessBusinessLoss)}.` : 'Your business losses are under the limit, so this form is not needed.'}</div>
         ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'schedule-j-farm-income-averaging') {
-      const averaging = calculateTaxes(this.state);
+      const averaging = this.figureReturn();
       const j = averaging.scheduleJ;
       const taxYear = Number(this.state.year);
       inputsHtml = `${renderDocList('schedulejfacts', 'Farm or fishing income to average', [(this.state.otherIncome.scheduleJFacts ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_J_FACT_FIELDS, '', undefined, true)}
@@ -5166,7 +5343,7 @@ class TaxApp {
         ${j ? `<div class="w2-extra-hint">Schedule J: line 4 ${formatCurrencyExact(j.lines['4'])}, line 8 ${formatCurrencyExact(j.lines['8'])}, line 12 ${formatCurrencyExact(j.lines['12'])}, line 16 ${formatCurrencyExact(j.lines['16'])}, line 22 ${formatCurrencyExact(j.lines['22'])}, tax on line 23 ${formatCurrencyExact(j.lines['23'])}.</div>` : ''}
         ${(averaging.form1040Notes || []).filter(n => n.startsWith('Schedule J')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'form-172-net-operating-losses') {
-      const f = calculateTaxes(this.state).form172;
+      const f = this.figureReturn().form172;
       const losses = this.state.otherIncome?.netOperatingLosses || [];
       inputsHtml = `${renderDocList('netoperatinglosses', 'Losses from earlier years', losses as unknown as Record<string, unknown>[], NET_OPERATING_LOSS_FIELDS, '+ Add year')}
         ${f?.carriedToYear ? `<div class="w2-extra-hint">Deduction on Schedule 1 line 8a: ${formatCurrencyExact(f.carriedToYear.deduction)}. Taxable income without it: ${formatCurrencyExact(f.carriedToYear.taxableIncomeBeforeDeduction)}. Left to carry to next year: ${formatCurrencyExact(f.carriedToYear.carriedForward)}.</div>` : ''}
@@ -5174,7 +5351,7 @@ class TaxApp {
         ${renderDocList('form172facts', 'This year\'s own loss (Form 172 Part I)', [(this.state.otherIncome.form172Facts ??= {})] as unknown as Record<string, unknown>[], FORM_172_FACT_FIELDS, '', undefined, true)}
         ${(f?.ofYear?.notes || ['This year\'s return has no net operating loss.']).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'form-4972-lump-sum') {
-      const f = calculateTaxes(this.state).form4972;
+      const f = this.figureReturn().form4972;
       const pensionForms = (this.state.otherIncome.sources || []).filter(s => s.type === '1099-R');
       const lumpSumFields = [{ key: 'sourceId', label: 'Form 1099-R', kind: 'select' as const, options: [['', 'Choose the form'], ...pensionForms.map(s => [String(s.id), `${s.payer || 'Payer'}: ${formatCurrency(Number(s.amount) || 0)}`])] as [string, string][] }, ...LUMP_SUM_DISTRIBUTION_FIELDS];
       inputsHtml = `${renderDocList('lumpsumdistributions', 'Lump sums from a pension or profit-sharing plan', (this.state.otherIncome.lumpSumDistributions || []) as unknown as Record<string, unknown>[], lumpSumFields, '+ Add lump sum')}
@@ -5182,7 +5359,7 @@ class TaxApp {
         ${(f?.forms || []).map(form => `<div class="w2-extra-hint">Form 4972 for ${escapeHtml(form.participant)}: ${form.usesCapitalGainElection ? `line 7 ${formatCurrencyExact(form.lines['7'])}. ` : ''}${form.usesTenYearOption ? `Line 10 ${formatCurrencyExact(form.lines['10'])}, line 29 ${formatCurrencyExact(form.lines['29'])}. ` : ''}Tax added to Form 1040 line 16: ${formatCurrencyExact(form.tax)}.</div>`).join('')}
         ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'form-982-canceled-debt') {
-      const f = calculateTaxes(this.state).form982;
+      const f = this.figureReturn().form982;
       const debtFields = [...CANCELED_DEBT_FIELDS, { key: 'usedIn', label: 'Business, farm or rental debt: used in', kind: 'select' as const, options: businessFarmAndRentalOptions('None of these') }];
       const facts = [(this.state.otherIncome.form982Facts ??= {})] as unknown as Record<string, unknown>[];
       const attributeLines = ['4', '5', '6', '7', '8', '9', '10a', '10b', '11a', '11b', '11c', '12', '13'];
@@ -5195,7 +5372,7 @@ class TaxApp {
         <div class="w2-extra-hint">${attributeLines.filter(line => f.lines[line] > 0).map(line => `Line ${line}: ${formatCurrencyExact(f.lines[line])}`).join('. ')}</div>` : ''}
         ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'form-8815-savings-bonds') {
-      const f = calculateTaxes(this.state).form8815;
+      const f = this.figureReturn().form8815;
       inputsHtml = `${renderDocList('savingsbondfacts', 'Bonds and education expenses (Form 8815)', [(this.state.otherIncome.savingsBondFacts ??= {})] as unknown as Record<string, unknown>[], SAVINGS_BOND_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Also enter the bond interest on a Form 1099-INT (box 3) with the whole amount.${f ? ` Interest left out of income (line 14): ${formatCurrencyExact(f.exclusion)}${f.lines['9'] !== undefined ? `; modified AGI (line 9) ${formatCurrencyExact(f.lines['9'])}` : ''}.` : ''}</div>
         ${(f?.notes || []).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
@@ -5206,7 +5383,7 @@ class TaxApp {
         ...(this.state.otherIncome?.depreciableAssets || []).map(a => [String(a.id), a.description || `asset ${a.id}`] as [string, string])];
       const saleFields = [{ key: 'usedIn', label: 'Used in', kind: 'select' as const, options: businessFarmAndRentalOptions('The asset\'s business, or none of these') },
         { key: 'depreciableAssetId', label: 'Asset in the Depreciation panel', kind: 'select' as const, options: assetOptions }, ...BUSINESS_PROPERTY_SALE_FIELDS];
-      const f4797 = calculateTaxes(this.state).form4797;
+      const f4797 = this.figureReturn().form4797;
       inputsHtml = `${renderDocList('form4797sale', 'Sales of business property (Form 4797)', sales as unknown as Record<string, unknown>[], saleFields, '+ Add sale')}
         ${renderDocList('form4797facts', 'Form 4797 amounts from earlier years and other forms', [(this.state.otherIncome.form4797Facts ??= {})] as unknown as Record<string, unknown>[], FORM_4797_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Sell a building and its land as two rows, each with its part of the price. If a rental or farm was sold whole, mark that on the rental property too, so its earlier unallowed losses are released.</div>
@@ -5216,13 +5393,13 @@ class TaxApp {
       const assets = this.state.otherIncome?.depreciableAssets || [];
       const usedInOptions = businessFarmAndRentalOptions('Choose the business, farm or rental property');
       const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select' as const, options: usedInOptions }, ...DEPRECIABLE_ASSET_FIELDS];
-      const f4562 = calculateTaxes(this.state).form4562;
+      const f4562 = this.figureReturn().form4562;
       inputsHtml = `${renderDocList('depreciableasset', 'Depreciable assets (Form 4562)', assets as unknown as Record<string, unknown>[], assetFields, '+ Add asset')}
         ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [(this.state.otherIncome.form4562Facts ??= {})] as unknown as Record<string, unknown>[], FORM_4562_FACT_FIELDS, '', undefined, true)}
         <div class="w2-extra-hint">Add the business (Business Expenses), the farm (Farm by Line) or the rental property (Rental Real Estate) first. Its depreciation then comes from here and the amount typed there is ignored.</div>
         ${f4562 ? `<div class="w2-extra-hint">Form 4562: section 179 ${formatCurrencyExact(f4562.lines['12'])} (carried to next year ${formatCurrencyExact(f4562.lines['13'])}), special allowance ${formatCurrencyExact(f4562.lines['14'])}, MACRS ${formatCurrencyExact(f4562.lines['17'] + f4562.lines['19'])}${f4562.midQuarterConvention ? ' (mid-quarter convention)' : ''}; line 22 ${formatCurrencyExact(f4562.lines['22'])}.${f4562.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
     } else if (entry.key === 's1a-tips') {
-      const tips = calculateTaxes(this.state).additionalDeductionsCalc.tips;
+      const tips = this.figureReturn().additionalDeductionsCalc.tips;
       const typed = Number(this.state.additionalDeductions?.qualifiedTips) || 0;
       const rows = tips ? [
         ...tips.employee.filter(r => r.qualified > 0 || r.note).map(r => `${escapeHtml(r.employer)}: ${formatCurrency(r.qualified)}${r.note ? ` (${escapeHtml(r.note)})` : ''}`),
@@ -5231,14 +5408,14 @@ class TaxApp {
       inputsHtml = `${typed > 0 ? numBox(entry.inputIds[0], 'Qualified tips as one amount (older entry; used only while no tip details are entered on W-2s or 1099s)') : ''}
         <div class="w2-extra-hint">Tips come from each W-2 (occupation code, box 7 / box 14 for 2025, code TP for 2026, Form 4137) and from 1099-NEC and 1099-K panels (qualified tips and occupation code), for a person with an SSN valid for employment. Not allowed when married filing separately.${rows.length ? ` Counted: ${rows.join('; ')}.` : ''}${tips ? ` Deduction ${formatCurrency(tips.deduction)}.` : ''}</div>`;
     } else if (entry.key === 's1a-overtime') {
-      const ot = calculateTaxes(this.state).additionalDeductionsCalc.overtime;
+      const ot = this.figureReturn().additionalDeductionsCalc.overtime;
       const typed = Number(this.state.additionalDeductions?.qualifiedOvertime) || 0;
       const rows = ot ? ot.rows.map(r => `${escapeHtml(r.payer)}: ${formatCurrency(r.qualified)} (${escapeHtml(r.how)})`) : [];
       inputsHtml = `${typed > 0 ? numBox(entry.inputIds[0], 'Qualified overtime as one amount (older entry; used only while no overtime details are entered on W-2s or 1099s)') : ''}
         <div class="w2-extra-hint">Overtime comes from each W-2 (2025: an overtime amount from your pay records or box 14; 2026: box 12 code TT) and from 1099-NEC / 1099-MISC panels, for a person with an SSN valid for employment. Not allowed when married filing separately.${rows.length ? ` Counted: ${rows.join('; ')}.` : ''}${ot ? ` Deduction ${formatCurrency(ot.deduction)}.` : ''}</div>`;
     } else if (entry.key === 's1a-car-loan') {
       const loans = this.state.additionalDeductions?.vehicleLoans;
-      const car = calculateTaxes(this.state).additionalDeductionsCalc.carLoan;
+      const car = this.figureReturn().additionalDeductionsCalc.carLoan;
       inputsHtml = `${loans ? '' : numBox(entry.inputIds[0], 'Car loan interest as one amount (older entry; used until a vehicle is added below)')}
         ${renderDocList('vehicleloan', 'Vehicle loans (Schedule 1-A line 22)', (loans || []) as unknown as Record<string, unknown>[], VEHICLE_LOAN_FIELDS, '+ Add vehicle', i => {
           const r = car?.rows[i];
@@ -5246,7 +5423,7 @@ class TaxApp {
         })}
         ${car ? `<div class="w2-extra-hint">Deduction ${formatCurrency(car.deduction)} (limit $10,000, reduced by $200 per $1,000 or part of modified AGI over $100,000 / $200,000 joint).</div>` : ''}`;
     } else if (entry.key === 's1a-seniors') {
-      const sr = calculateTaxes(this.state).additionalDeductionsCalc.senior;
+      const sr = this.figureReturn().additionalDeductionsCalc.senior;
       const names: Record<string, string> = { taxpayer: 'You', spouse: 'Spouse' };
       const people = sr && !sr.fromTypedCount ? sr.people.map(p => `${names[p.who]}: ${p.qualifies ? 'yes' : `no${p.reason ? ` (${escapeHtml(p.reason)})` : ''}`}`).join('; ') : '';
       inputsHtml = `${sr?.fromTypedCount ? numBox(entry.inputIds[0], 'Number of you and your spouse age 65 or older (older entry; used until a date of birth is entered in the household panel)', true) : ''}
@@ -5255,7 +5432,7 @@ class TaxApp {
       // Form 2441 line 9b, Worksheet A (WP-F6b): last year's expenses paid this year, with last year's figures.
       const py = this.state.year - 1;
       const sp = this.state.dependents?.priorYearCareExpenses?.priorSpouseEarnedIncome;
-      const wa = calculateTaxes(this.state).creditsCalc.form2441WorksheetA;
+      const wa = this.figureReturn().creditsCalc.form2441WorksheetA;
       inputsHtml = `${numBox(entry.inputIds[0])}
         <details style="margin-top:0.5rem;"${(Number(this.state.dependents?.priorYearCareExpenses?.paidThisYear) || 0) > 0 ? ' open' : ''}>
           <summary>${py} care expenses paid in ${this.state.year} (Form 2441 line 9b)</summary>
@@ -5274,7 +5451,7 @@ class TaxApp {
         </details>
         ${(() => {
           const facts = (this.state.dependents.dependentCareBenefitFacts ??= {});
-          const p3 = calculateTaxes(this.state).form2441PartIII;
+          const p3 = this.figureReturn().form2441PartIII;
           return `${renderDocList('carebenefitfacts', 'Dependent care benefits beyond W-2 box 10 (Form 2441 Part III)', [facts] as unknown as Record<string, unknown>[], DEPENDENT_CARE_BENEFIT_FACT_FIELDS, '', undefined, true)}
           ${p3 ? `<div class="w2-extra-hint">Part III: line 15 ${formatCurrency(p3.lines['15'])}, excluded (line 25) ${formatCurrency(p3.lines['25'])}, deductible (line 24) ${formatCurrency(p3.lines['24'])}, taxable on Form 1040 line 1e (line 26) ${formatCurrency(p3.lines['26'])}.</div>` : ''}`;
         })()}`;
@@ -5282,7 +5459,7 @@ class TaxApp {
       // Form 1040 line 1c / Form 4137: tips not reported to the employer, at least the W-2 box 8 allocated tips.
       const oi = this.state.otherIncome;
       const joint = this.state.filingStatus === 'married_joint';
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const box8 = (this.state.w2s || []).reduce((t, w) => t + (Number(w.box8) || 0), 0);
       inputsHtml = `<div class="panel-multi-inputs">
           ${numBox(entry.inputIds[0], joint ? 'Your tips not reported to your employer' : 'Tips not reported to your employer')}
@@ -5293,20 +5470,20 @@ class TaxApp {
         <div class="w2-extra-hint">${box8 > 0 ? `W-2 box 8 allocated tips: ${formatCurrency(box8)}. Unless the box above is checked, line 1c includes at least that amount for each person. ` : ''}Line 1c: ${formatCurrency(r.incomeLines?.['1c'] || 0)}; Form 4137 social security and Medicare tax: ${formatCurrencyExact(r.otherTaxesCalc.unreportedTipsFicaTax || 0)}.</div>`;
     } else if (entry.key === 'wages-form-8919') {
       // Form 1040 line 1g / Form 8919: wages from firms that treated the worker as an independent contractor.
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const missingCode = (this.state.otherIncome.uncollectedTaxWageFirms || []).some(f => (Number(f.wages) || 0) > 0 && !f.reasonCode);
       inputsHtml = `${renderDocList('form8919firm', 'Firms (Form 8919 lines 1-5)', (this.state.otherIncome.uncollectedTaxWageFirms || []) as unknown as Record<string, unknown>[], FORM_8919_FIRM_FIELDS, '+ Add firm')}
         <div class="w2-extra-hint">Line 1g: ${formatCurrency(r.incomeLines?.['1g'] || 0)}; Form 8919 social security and Medicare tax (Schedule 2 line 6): ${formatCurrencyExact(r.otherTaxesCalc.uncollectedWagesFicaTax || 0)}. If none of the reason codes applies, use code G and file Form SS-8 by the date you file the return.${missingCode ? ' Choose a reason code for each firm.' : ''}</div>`;
     } else if (entry.key === 'adj-archer-msa') {
       // Schedule 1 line 23 / Form 8853 Part I.
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const parts = r.form8853PartI || [];
       inputsHtml = `${renderDocList('archermsa', 'Archer MSAs (Form 8853 Part I)', (this.state.adjustments.archerMsaAccounts || []) as unknown as Record<string, unknown>[], ARCHER_MSA_FIELDS, '+ Add account')}
         ${renderDocList('msadistribution', 'Distributions (Form 8853 Part II and Section B)', (this.state.adjustments.msaDistributions || []) as unknown as Record<string, unknown>[], MSA_DISTRIBUTION_FIELDS, '+ Add distributions')}
         ${r.form8853PartII ? `<div class="w2-extra-hint">Taxable (Schedule 1 line 8e): line 8 ${formatCurrency(r.form8853PartII['8'])}, line 12 ${formatCurrency(r.form8853PartII['12'])}; additional tax: line 9b ${formatCurrency(r.form8853PartII['9b'])} (Schedule 2 line 17e), line 13b ${formatCurrency(r.form8853PartII['13b'])} (line 17f).</div>` : ''}
         <div class="w2-extra-hint">Schedule 1 line 23: ${formatCurrency(r.schedule1AdjustmentLines?.['23'] || 0)}.${parts.map(p => ` ${p.owner === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(p.lines['3'] || 0)}, line 4 ${formatCurrency(p.lines['4'] || 0)}, line 5 ${formatCurrency(p.lines['5'] || 0)}.`).join('')}${parts.flatMap(p => p.notes).map(n => ' ' + escapeHtml(n)).join('')}</div>`;
     } else if (entry.key === 'adj-employee-business-expenses') {
-      const result = calculateTaxes(this.state).form2106;
+      const result = this.figureReturn().form2106;
       const joint = this.state.filingStatus === 'married_joint';
       const forms = this.state.adjustments.employeeBusinessExpenseForms || [];
       const expenseFields = [...(joint ? [{ key: 'owner', label: 'Whose', kind: 'select' as const, options: [['taxpayer', 'You'], ['spouse', 'Your spouse']] as [string, string][] }] : []), ...EMPLOYEE_BUSINESS_EXPENSE_FIELDS];
@@ -5318,7 +5495,7 @@ class TaxApp {
     } else if (entry.key === 'adj-military-moving') {
       // Schedule 1 line 14 / Form 3903.
       const mf = this.state.adjustments.movingExpenseForm || {};
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const f = r.form3903;
       const late = this.state.year >= 2026;
       inputsHtml = `${f ? '' : numBox(entry.inputIds[0], 'Moving expense deduction as one amount (older entry; used until the form below is filled in)')}
@@ -5345,7 +5522,7 @@ class TaxApp {
       // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet.
       const adj = this.state.adjustments;
       const joint = this.state.filingStatus === 'married_joint';
-      const seHealthResult = calculateTaxes(this.state);
+      const seHealthResult = this.figureReturn();
       const ws = seHealthResult.selfEmployedHealthInsuranceWorksheet;
       const healthPlans = adj.selfEmployedHealthPlans || [];
       const planBusinessOptions: [string, string][] = [...businessFarmAndRentalOptions('Self-employment income not linked to a business').filter(([key]) => !key.startsWith('rental:')),
@@ -5371,7 +5548,7 @@ class TaxApp {
         ${(seHealthResult.scheduleOneNotes || []).filter(n => n.startsWith('Schedule 1 line 17') || n.startsWith('Form 7206')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'cred-estimated-payments') {
       // Form 1040 line 26, and line 36 (the part of the overpayment applied to next year's estimated tax).
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const o = r.overpaymentLines;
       inputsHtml = `<div class="panel-multi-inputs">
           ${numBox('input-estimated-payments', 'Estimated tax paid for this year, with last year\'s overpayment applied to it (line 26)')}
@@ -5387,7 +5564,7 @@ class TaxApp {
     } else if (entry.key === 'itemized-casualty') {
       // Form 4684 (WP-F8): one row for each property; the typed amounts stay for returns without personal property rows.
       const casualtyRows = this.state.otherIncome?.casualtyProperties || [];
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const f = r.form4684;
       const casualtyFields = [...CASUALTY_PROPERTY_FIELDS, { key: 'usedIn', label: 'Business property: used in', kind: 'select' as const, options: businessFarmAndRentalOptions('None of these') }];
       inputsHtml = `${!f?.hasPersonalProperty ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty loss as one amount (Form 4684 line 18 figured elsewhere; used until a personal property is entered)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss as one amount (Form 4684 line 15)')}</div>` : ''}
@@ -5399,7 +5576,7 @@ class TaxApp {
       // Form 1116 (WP-F8): foreign income rows, carryovers and facts; the typed credit stays for returns without them.
       const d = this.state.dependents;
       const hasFacts = (d.form1116IncomeRows || []).length > 0 || (d.foreignTaxCarryovers || []).length > 0 || Object.values(d.form1116Facts || {}).some(v => Boolean(v));
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const f = r.form1116;
       const categorySummary = f ? f.categories.map(c => ` ${c.category === 'passive' ? 'Passive' : 'General'}: foreign taxable income ${formatCurrencyExact(c.lines['17'])}, limit ${formatCurrencyExact(c.lines['23'])}, taxes available ${formatCurrencyExact(c.lines['14'])}, credit ${formatCurrencyExact(c.lines['24'])}.`).join('') : '';
       inputsHtml = `${!hasFacts ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Foreign tax credit as one amount (figured on a Form 1116 elsewhere; used until Form 1116 facts are entered)')}</div>` : ''}
@@ -5411,7 +5588,7 @@ class TaxApp {
     } else if (entry.key === 'cred-ptc-8962') {
       // Form 8962 (WP-F8): Forms 1095-A and the facts not on them; the two typed amounts remain for returns without a 1095-A.
       const statements = this.state.dependents.marketplaceStatements || [];
-      const f = calculateTaxes(this.state).form8962;
+      const f = this.figureReturn().form8962;
       const repayLine = this.state.year >= 2026 ? '27' : '29';
       inputsHtml = `${statements.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Net premium tax credit as one amount (older entry; used until a Form 1095-A is entered)')}${numBox(entry.inputIds[1], `Excess advance credit to repay as one amount (Form 8962 line ${repayLine}; older entry)`)}</div>` : ''}
         ${renderDocList('marketplacestatement', 'Forms 1095-A (Health Insurance Marketplace Statement)', statements as unknown as Record<string, unknown>[], MARKETPLACE_STATEMENT_FIELDS, '+ Add Form 1095-A')}
@@ -5422,7 +5599,7 @@ class TaxApp {
       const d = this.state.dependents;
       const facts = (d.scheduleRFacts ??= {});
       const hasFacts = Object.values(facts).some(v => v !== undefined && v !== null && v !== '');
-      const sr = calculateTaxes(this.state).scheduleR;
+      const sr = this.figureReturn().scheduleR;
       inputsHtml = `${!hasFacts ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Credit as one amount (figured on a Schedule R elsewhere; used until the facts below are entered)')}</div>` : ''}
         ${renderDocList('schedulerfacts', 'Schedule R facts', [facts] as unknown as Record<string, unknown>[], SCHEDULE_R_FACT_FIELDS, '', undefined, true)}
         ${sr ? `<div class="w2-extra-hint">Schedule R: ${sr.box ? `box ${sr.box}, line 12 ${formatCurrencyExact(sr.lines['12'])}, line 18 ${formatCurrencyExact(sr.lines['18'])}, ` : ''}line 22 (Schedule 3 line 6d) ${formatCurrencyExact(sr.credit)}.${sr.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
@@ -5430,7 +5607,7 @@ class TaxApp {
       // Schedule H (WP-F8): employee rows and answers; the typed total stays for returns without employees.
       const d = this.state.dependents;
       const rows = d.householdEmployees || [];
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const h = r.scheduleH;
       inputsHtml = `${rows.length === 0 ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Household employment taxes as one amount (figured on a Schedule H elsewhere; used until employees are entered)')}</div>` : ''}
         ${renderDocList('householdemployees', 'Household employees (Schedule H)', rows as unknown as Record<string, unknown>[], HOUSEHOLD_EMPLOYEE_FIELDS, '+ Add employee')}
@@ -5438,23 +5615,23 @@ class TaxApp {
         ${h ? `<div class="w2-extra-hint">Schedule H: social security and Medicare and withheld tax (line 8) ${formatCurrencyExact(h.lines['8'] || 0)}, FUTA ${formatCurrencyExact(h.lines['16'] ?? h.lines['24'] ?? 0)}, line 26 (Schedule 2 line 9) ${formatCurrencyExact(h.total)}.${h.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
     } else if (entry.key === 'tax-form-8814') {
       // Form 8814 (WP-F8): one row for each child whose interest and dividends the parents report.
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const f = r.form8814;
       inputsHtml = `${renderDocList('form8814children', 'Form 8814: each child', (this.state.dependents.form8814Children || []) as unknown as Record<string, unknown>[], FORM_8814_CHILD_FIELDS, '+ Add child')}
         ${f ? `<div class="w2-extra-hint">Form 8814: qualified dividends to lines 3a and 3b ${formatCurrencyExact(f.qualifiedDividends)}, capital gain distributions to Schedule D line 13 ${formatCurrencyExact(f.capitalGainDistributions)}, Schedule 1 line 8z ${formatCurrencyExact(f.otherIncome)}, tax added to line 16 ${formatCurrencyExact(f.tax)}.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
     } else if (entry.key === 'tax-form-8615') {
       // Form 8615 (WP-F8): the parent's facts turn the form on; without them line 16 stays at the child's rate.
-      const r = calculateTaxes(this.state);
+      const r = this.figureReturn();
       const f = r.form8615;
       inputsHtml = `<div class="w2-extra-hint">For a child under 18 at the end of the year, or 18, or a full-time student 19-23, whose earned income was not more than half of their support, with a parent alive at the end of the year and not filing jointly. The date of birth, full-time student and support answers are in the household section.</div>
         ${renderDocList('form8615facts', 'Form 8615: the parent\'s return', [(this.state.dependents.form8615Facts ??= {})] as unknown as Record<string, unknown>[], FORM_8615_FACT_FIELDS, '', undefined, true)}
         ${f ? `<div class="w2-extra-hint">Form 8615: line 1 ${formatCurrencyExact(f.lines['1'])}, line 5 ${formatCurrencyExact(f.lines['5'])}${f.applies ? `, line 13 ${formatCurrencyExact(f.lines['13'])}, line 16 ${formatCurrencyExact(f.lines['16'])}, line 17 ${formatCurrencyExact(f.lines['17'])}, line 18 (Form 1040 line 16) ${formatCurrencyExact(f.lines['18'])}` : ''}.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Form 8615')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
     } else if (entry.key === 'sched3-other-credits') {
-      const lines = calculateTaxes(this.state).creditsCalc.schedule3;
+      const lines = this.figureReturn().creditsCalc.schedule3;
       inputsHtml = `${renderDocList('schedulethreeothercredits', 'Amounts from other forms', [(this.state.dependents.scheduleThreeOtherCredits ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_THREE_OTHER_CREDIT_FIELDS, '', undefined, true)}
         ${lines ? `<div class="w2-extra-hint">Schedule 3: line 7 ${formatCurrency(lines['7'] || 0)}, line 8 (Form 1040 line 20) ${formatCurrency(lines['8'] || 0)}, line 14 ${formatCurrency(lines['14'] || 0)}, line 15 (Form 1040 line 31) ${formatCurrency(lines['15'] || 0)}. A nonrefundable credit is limited to the tax left after the credits before it.</div>` : ''}`;
     } else if (entry.key === 'sched2-other-taxes') {
-      const sched2Taxes = calculateTaxes(this.state);
+      const sched2Taxes = this.figureReturn();
       const lines = sched2Taxes.otherTaxesCalc.scheduleTwo;
       const form5329Summary = (sched2Taxes.form5329 || []).map(f => ` Form 5329 (${f.owner === 'spouse' ? 'spouse' : 'you'}): early distributions ${formatCurrencyExact(f.lines['1'] || 0)}, excepted ${formatCurrencyExact(f.lines['2'] || 0)}${f.exceptionNumber ? ` (exception ${f.exceptionNumber})` : ''}, total additional taxes ${formatCurrencyExact(f.total)}.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}`).join('');
       inputsHtml = `${renderDocList('scheduletwoothertaxes', 'Amounts from other forms', [(this.state.dependents.scheduleTwoOtherTaxes ??= {})] as unknown as Record<string, unknown>[], SCHEDULE_TWO_OTHER_TAX_FIELDS, '', undefined, true)}
@@ -5465,7 +5642,7 @@ class TaxApp {
       // Schedule 1-A lines 2a and 2d and Schedule A SALT worksheet lines 3a and 3d (WP-F7).
       inputsHtml = `${numBox(entry.inputIds[0])}
         <div class="panel-multi-inputs">${numBox('input-puerto-rico-excluded', 'Income from sources within Puerto Rico that you excluded (bona fide resident)')}${numBox('input-form4563-exclusion', 'American Samoa possession exclusion (Form 4563 line 15)')}</div>
-        <div class="w2-extra-hint">These excluded amounts are added back to AGI for the Schedule 1-A deductions and the state and local tax limit (MAGI ${formatCurrency(calculateTaxes(this.state).additionalDeductionsCalc?.magi || 0)}).</div>`;
+        <div class="w2-extra-hint">These excluded amounts are added back to AGI for the Schedule 1-A deductions and the state and local tax limit (MAGI ${formatCurrency(this.figureReturn().additionalDeductionsCalc?.magi || 0)}).</div>`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
@@ -5476,8 +5653,18 @@ class TaxApp {
   }
 
   private bindDynamicPanelEvents(): void {
+    // Called again after a panel is drawn again: elements that stayed on the page keep the listeners they have.
+    const isNew = (el: Element): boolean => {
+      if (this.elementsWithPanelListeners.has(el)) return false;
+      this.elementsWithPanelListeners.add(el);
+      return true;
+    };
+    const newElement = <T extends HTMLElement>(id: string): T | null => {
+      const el = document.getElementById(id) as T | null;
+      return el && isNew(el) ? el : null;
+    };
     const bindNum = (id: string, setter: (v: number) => void) => {
-      const el = document.getElementById(id) as HTMLInputElement | null;
+      const el = newElement<HTMLInputElement>(id);
       if (!el) return;
       el.addEventListener('input', () => {
         setter(Number(el.value) || 0);
@@ -5561,7 +5748,7 @@ class TaxApp {
     bindNum('input-sched-e-expenses', v => getSchedE().expenses = v);
     bindNum('input-sched-e-depreciation', v => getSchedE().depreciation = v);
 
-    const schedEState = document.getElementById('select-sched-e-state') as HTMLSelectElement | null;
+    const schedEState = newElement<HTMLSelectElement>('select-sched-e-state');
     if (schedEState) {
       schedEState.addEventListener('change', () => {
         getSchedE().propertyState = schedEState.value;
@@ -5733,7 +5920,7 @@ class TaxApp {
     bindNum('input-adj-se-retirement', v => this.state.adjustments.seRetirement = v);
     bindNum('input-adj-se-health', v => this.state.adjustments.seHealthInsurance = v);
     bindNum('input-adj-se-health-scorp-wages', v => this.state.adjustments.seHealthInsuranceSCorpMedicareWages = v);
-    const seHealthOwnerSelect = document.getElementById('select-adj-se-health-owner') as HTMLSelectElement | null;
+    const seHealthOwnerSelect = newElement<HTMLSelectElement>('select-adj-se-health-owner');
     seHealthOwnerSelect?.addEventListener('change', () => {
       this.state.adjustments.seHealthInsuranceOwner = seHealthOwnerSelect.value === 'spouse' ? 'spouse' : 'taxpayer';
       this.recalculateAndRender();
@@ -5754,7 +5941,7 @@ class TaxApp {
     bindNum('input-moving-travel', v => movingForm().travel = v);
     bindNum('input-moving-miles', v => movingForm().miles = v);
     bindNum('input-moving-miles-after-june', v => movingForm().milesAfterJune30 = v);
-    const movingCertified = document.getElementById('check-moving-certified') as HTMLInputElement | null;
+    const movingCertified = newElement<HTMLInputElement>('check-moving-certified');
     movingCertified?.addEventListener('change', () => { movingForm().certified = movingCertified.checked; this.recalculateAndRender(); this.renderFederalPanelSections(); });
     bindNum('input-adj-early-withdrawal', v => this.state.adjustments.earlyWithdrawalPenalty = v);
     bindNum('input-adj-jury-duty', v => this.state.adjustments.juryDutyPay = v);
@@ -5771,7 +5958,7 @@ class TaxApp {
     bindNum('input-form4563-exclusion', v => this.state.otherIncome.americanSamoaExclusionForm4563 = v);
     bindNum('input-unreported-tips', v => this.state.otherIncome.unreportedTips = v);
     bindNum('input-unreported-tips-spouse', v => this.state.otherIncome.unreportedTipsSpouse = v);
-    const tipsRecordsCheck = document.getElementById('check-allocated-tips-records') as HTMLInputElement | null;
+    const tipsRecordsCheck = newElement<HTMLInputElement>('check-allocated-tips-records');
     tipsRecordsCheck?.addEventListener('change', () => {
       this.state.otherIncome.allocatedTipsRecordsShowLess = tipsRecordsCheck.checked;
       this.recalculateAndRender();
@@ -5792,7 +5979,7 @@ class TaxApp {
     bindNum('input-care-prior-earned', v => { priorCare().priorEarnedIncome = v; });
     bindNum('input-care-prior-line6', v => { priorCare().priorLine6 = v; });
     bindNum('input-care-prior-agi', v => { priorCare().priorAgi = v; });
-    const spouseEarned = document.getElementById('input-care-prior-spouse-earned') as HTMLInputElement | null;
+    const spouseEarned = newElement<HTMLInputElement>('input-care-prior-spouse-earned');
     if (spouseEarned) spouseEarned.addEventListener('input', () => {
       const v = Number(spouseEarned.value);
       priorCare().priorSpouseEarnedIncome = spouseEarned.value === '' || isNaN(v) ? undefined : Math.max(0, v);
@@ -5832,6 +6019,7 @@ class TaxApp {
 
     // Dynamic 1099 sources
     document.querySelectorAll<HTMLInputElement>('[data-src-id]').forEach(el => {
+      if (!isNew(el)) return;
       const id = parseInt(el.dataset.srcId || '', 10);
       const field = el.dataset.srcField as keyof IncomeSource;
       const src = (this.state.otherIncome.sources || []).find(s => s.id === id);
@@ -5841,7 +6029,7 @@ class TaxApp {
         if (el.type === 'checkbox') {
           (src as any)[field] = el.checked;
         } else if (el.type === 'number') {
-          (src as any)[field] = Number(el.value) || 0;
+          saveAmount(src as unknown as Record<string, unknown>, field, el.value);
         } else {
           (src as any)[field] = el.value;
         }
@@ -5851,6 +6039,7 @@ class TaxApp {
 
     // Close panel buttons (works for ALL panels, including 1099-INT!)
     document.querySelectorAll<HTMLElement>('[data-close-panel]').forEach(btn => {
+      if (!isNew(btn)) return;
       btn.addEventListener('click', () => {
         const panelKey = btn.dataset.closePanel;
         const srcIdStr = btn.dataset.closeSourceId;
@@ -5876,6 +6065,7 @@ class TaxApp {
 
     // "More Info" buttons open the guidance modal
     document.querySelectorAll<HTMLElement>('.btn-more-info[data-rating-field]').forEach(btn => {
+      if (!isNew(btn)) return;
       btn.addEventListener('click', () => {
         const key = btn.dataset.ratingField;
         if (key) this.openGuidanceModal(key);
@@ -5884,9 +6074,13 @@ class TaxApp {
   }
 
   private resetPanelStateValues(panelKey: string): void {
+    const removeItemizedAmounts = (fields: { key: string }[]) => {
+      const amounts = this.state.itemizedDeductions as unknown as Record<string, unknown> | undefined;
+      if (amounts) fields.forEach(f => { delete amounts[f.key.split('.')[0]]; });
+    };
     switch (panelKey) {
       case '1099-int': this.state.otherIncome.interest = 0; break;
-      case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; this.state.otherIncome.scheduleCBusinesses = []; break;
+      case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; this.state.otherIncome.scheduleCBusinesses = []; this.state.otherIncome.qbiLossCarryforward = undefined; this.state.otherIncome.reitPtpLossCarryforward = undefined; [this.state.taxpayer, this.state.spouse].forEach(p => { if (p) delete p.selfEmploymentTaxFacts; }); break;
       case 'ssa-lump-sum': this.state.otherIncome.socialSecurityLumpSums = []; break;
       case 'prior-year-deductions': this.state.otherIncome.priorYearDeductions = undefined; this.state.otherIncome.otherItemizedRecoveries = 0; break;
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
@@ -5901,25 +6095,25 @@ class TaxApp {
       case 'form-4562-depreciation': this.state.otherIncome.depreciableAssets = undefined; this.state.otherIncome.form4562Facts = undefined; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; this.state.otherIncome.rentalProperties = undefined; break;
       case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
-      case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.form8606Facts = undefined; break;
-      case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaDistributions = undefined; break;
+      case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.iraContributions = undefined; this.state.adjustments.form8606Facts = undefined; break;
+      case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaAccounts = undefined; this.state.adjustments.hsaDistributions = undefined; break;
       case 'adj-educator': this.state.adjustments.educatorExpenses = 0; delete this.state.adjustments.educatorExpensesByPerson; break;
-      case 'adj-se-retirement': this.state.adjustments.seRetirement = 0; break;
+      case 'adj-se-retirement': this.state.adjustments.seRetirement = 0; this.state.adjustments.seRetirementPlans = undefined; break;
       case 'adj-se-health': this.state.adjustments.seHealthInsurance = 0; delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages; delete this.state.adjustments.seHealthInsuranceOwner; delete this.state.adjustments.selfEmployedHealthPlans; delete this.state.adjustments.longTermCareInsured; delete this.state.adjustments.healthDeductionWithPremiumTaxCreditMethod; break;
       case 'adj-alimony': this.state.adjustments.alimonyPaid = 0; this.state.adjustments.alimonyPaidAgreements = undefined; break;
       case 'cred-children': this.state.dependents.childrenCount = 0; break;
       case 'cred-other-dependents': this.state.dependents.otherDependentsCount = 0; break;
       case 'cred-age-blind': this.state.dependents.age65OrBlindCount = 0; break;
-      case 'cred-child-care': this.state.dependents.childCareExpenses = 0; break;
-      case 'cred-aotc': this.state.dependents.educationExpensesAotc = 0; break;
+      case 'cred-child-care': this.state.dependents.childCareExpenses = 0; this.state.dependents.priorYearCareExpenses = undefined; this.state.dependents.dependentCareBenefitFacts = undefined; break;
+      case 'cred-aotc': this.state.dependents.educationExpensesAotc = 0; this.state.dependents.educationStudents = undefined; break;
       case 'cred-llc': this.state.dependents.educationExpensesLlc = 0; break;
       case 'cred-foreign-tax': this.state.dependents.foreignTaxCredit = 0; this.state.dependents.form1116IncomeRows = undefined; this.state.dependents.foreignTaxCarryovers = undefined; this.state.dependents.form1116Facts = undefined; break;
       case 'cred-clean-energy': this.state.dependents.cleanEnergyCredit = 0; this.state.dependents.residentialCleanEnergyCredit = 0; this.state.dependents.form5695Facts = undefined; this.state.dependents.cleanVehicles = undefined; break;
       case 'cred-estimated-payments': this.state.dependents.estimatedTaxPayments = 0; this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = 0; this.state.dependents.otherFormsWithholding = 0; this.state.dependents.estimatedTaxPaymentRows = []; this.state.dependents.form2210Facts = {}; if (this.state.priorYearReturn) { delete this.state.priorYearReturn.totalTax; delete this.state.priorYearReturn.hasNoFullYearReturn; } break;
       case 'itemized-medical': if (this.state.itemizedDeductions) this.state.itemizedDeductions.medicalExpenses = 0; break;
-      case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; break;
+      case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; removeItemizedAmounts(SALT_DETAIL_FIELDS); break;
       case 'itemized-mortgage': if (this.state.itemizedDeductions) { this.state.itemizedDeductions.mortgageInterest = 0; this.state.itemizedDeductions.form1098s = []; } break;
-      case 'itemized-charity': if (this.state.itemizedDeductions) this.state.itemizedDeductions.charity = 0; break;
+      case 'itemized-charity': if (this.state.itemizedDeductions) this.state.itemizedDeductions.charity = 0; removeItemizedAmounts(CHARITY_FIELDS); break;
       case 'itemized-gambling-losses': if (this.state.itemizedDeductions) this.state.itemizedDeductions.gamblingLosses = 0; break;
       case 'itemized-investment-interest': if (this.state.itemizedDeductions) this.state.itemizedDeductions.investmentInterest = 0; break;
       case 'itemized-casualty': this.state.otherIncome.casualtyProperties = undefined; if (this.state.itemizedDeductions) { this.state.itemizedDeductions.casualtyLoss = 0; this.state.itemizedDeductions.netQualifiedDisasterLoss = undefined; } break;
@@ -5942,7 +6136,7 @@ class TaxApp {
       case 'adj-jury-duty': this.state.adjustments.juryDutyPay = 0; break;
       case 's1a-tips': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedTips = 0; break;
       case 's1a-overtime': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedOvertime = 0; break;
-      case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
+      case 's1a-car-loan': if (this.state.additionalDeductions) { this.state.additionalDeductions.carLoanInterest = 0; this.state.additionalDeductions.vehicleLoans = undefined; } break;
       case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
       case 'cred-adoption': this.state.dependents.adoptionCredit = 0; this.state.dependents.adoptionChildren = []; this.state.dependents.adoptionCreditCarryforward = 0; break;
       case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; this.state.dependents.marketplaceStatements = undefined; this.state.dependents.premiumTaxCreditFacts = undefined; break;
@@ -5968,7 +6162,11 @@ class TaxApp {
     });
     const propState = this.state.otherIncome?.scheduleERental?.propertyState;
     if (propState) codes.add(propState.toUpperCase());
-    return Array.from(codes);
+    // Every state lived in, and every state the engine figures a return for (rental property, a 1099's state, "Sourced
+    // to state"), so that the panels and results of those returns can be reached.
+    (this.state.residencyPeriods || []).forEach(p => { if (p.state) codes.add(p.state.toUpperCase()); });
+    this.statesWithReturn.forEach(code => codes.add(code));
+    return Array.from(codes).filter(code => US_STATES.some(s => s.code === code));
   }
 
   private renderAutoPanelCardHtml(item: AutoPanelItem): string {
@@ -6012,16 +6210,17 @@ class TaxApp {
   }
 
   private renderStateSections(taxData?: TaxCalculationSummary): void {
-    const container = document.getElementById('state-sections-container');
-    if (!container) return;
+    const liveContainer = document.getElementById('state-sections-container');
+    if (!liveContainer) return;
+    // The sections are built here and put on the page at the end, around the panel the user is typing in.
+    const container = document.createElement('div');
     // Keep the focused input focused across the re-render (state panels re-render on every keystroke).
     const active = document.activeElement as HTMLInputElement | null;
-    const focusKey = active && container.contains(active)
+    const focusKey = active && liveContainer.contains(active)
       ? (active.id ? `#${active.id}` : (active.dataset.doclist ? `${active.dataset.doclist}|${active.dataset.docIndex}|${active.dataset.docField}` : ''))
       : '';
     let caret: number | null = null;
     try { caret = active ? active.selectionStart : null; } catch { caret = null; }
-    container.innerHTML = '';
     this.currentStateCalcBlocks = [];
 
     const activeStates = this.getActiveStateCodes();
@@ -6084,7 +6283,7 @@ class TaxApp {
               <div class="panel-inputs">
                 <div class="w2-input-wrapper">
                   <span class="currency-symbol">$</span>
-                  <input type="number" step="any" class="w2-input state-panel-amount-input" id="input-state-panel-${item.id}" data-state-panel-id="${item.id}" value="${item.amount || 0}" placeholder="0">
+                  <input type="number" step="any" class="w2-input state-panel-amount-input" id="input-state-panel-${item.id}" data-state-panel-id="${item.id}" aria-label="${entry.title}" value="${item.amount || 0}" placeholder="0">
                 </div>
               </div>
               <div class="panel-short-desc">${entry.shortExplanation}</div>
@@ -6210,7 +6409,7 @@ class TaxApp {
             row.addEventListener('click', () => {
               wrap.classList.remove('open');
               const newId = Date.now() + Math.floor(Math.random() * 1000);
-              statePanels.push({
+              (this.state.statePanels ??= []).push({
                 id: newId,
                 state: stCode,
                 section: sec,
@@ -6225,21 +6424,6 @@ class TaxApp {
         }
       });
     });
-
-    statePanels.forEach(item => {
-      if (!item.rows || !getStateCatalogEntry(item.itemKey)?.fields) return;
-      bindDocList(`statepanel-${item.id}`, () => (item.rows ??= []), id => ({ id }),
-        () => this.recalculateAndRender(), () => this.recalculateAndRender());
-    });
-    if (focusKey) {
-      const el = focusKey.startsWith('#')
-        ? document.getElementById(focusKey.slice(1)) as HTMLInputElement | null
-        : container.querySelector<HTMLInputElement>(`[data-doclist="${focusKey.split('|')[0]}"][data-doc-index="${focusKey.split('|')[1]}"][data-doc-field="${focusKey.split('|')[2]}"]`);
-      if (el) {
-        el.focus();
-        try { if (caret !== null) el.setSelectionRange(caret, caret); } catch { /* number inputs have no selection */ }
-      }
-    }
 
     // Bind state panel inputs, close buttons, More Info buttons, and click-to-select
     container.querySelectorAll<HTMLInputElement>('.state-panel-amount-input').forEach(inp => {
@@ -6256,7 +6440,7 @@ class TaxApp {
     container.querySelectorAll<HTMLElement>('[data-remove-state-panel]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = parseInt(btn.dataset.removeStatePanel || '', 10);
-        this.state.statePanels = statePanels.filter(p => p.id !== id);
+        this.state.statePanels = (this.state.statePanels || []).filter(p => p.id !== id);
         this.recalculateAndRender();
       });
     });
@@ -6294,6 +6478,23 @@ class TaxApp {
         this.arrowEngine?.setSelectedNode(curr === card.id ? null : card.id);
       });
     });
+
+    // The listeners above are on the new elements only, so a panel that stays on the page keeps the ones it has.
+    const isTypedPanelKept = replaceChildrenAroundTypedPanel(liveContainer, container);
+    statePanels.forEach(item => {
+      if (!item.rows || !getStateCatalogEntry(item.itemKey)?.fields) return;
+      bindDocList(`statepanel-${item.id}`, () => (item.rows ??= []), id => ({ id }),
+        () => this.recalculateAndRender(), () => this.recalculateAndRender());
+    });
+    if (focusKey && !isTypedPanelKept) {
+      const el = focusKey.startsWith('#')
+        ? document.getElementById(focusKey.slice(1)) as HTMLInputElement | null
+        : liveContainer.querySelector<HTMLInputElement>(`[data-doclist="${focusKey.split('|')[0]}"][data-doc-index="${focusKey.split('|')[1]}"][data-doc-field="${focusKey.split('|')[2]}"]`);
+      if (el) {
+        el.focus();
+        try { if (caret !== null) el.setSelectionRange(caret, caret); } catch { /* number inputs have no selection */ }
+      }
+    }
   }
 
   /* --------------------------------------------------------------------------

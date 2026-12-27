@@ -82,3 +82,6 @@ You can also open `index.html` directly in any modern browser.
 ```bash
 npm test
 ```
+
+### Check the Screens in a Browser
+`python scripts/browser_check/check_screens.py` drives every panel in a headless browser; see `docs/browser_check.md`.

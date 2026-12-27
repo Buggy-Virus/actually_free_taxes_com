@@ -1,3 +1,24 @@
+/**
+ * Form 4797, Sales of Business Property (WP-F8): Part I (section 1231 transactions and the five-year lookback), Part II
+ * (ordinary gains and losses) and Part III (recapture under sections 1245, 1250, 1252, 1254 and 1255), for an individual.
+ *
+ * Sources, read 2026-12-25:
+ * - Form 4797 (2024, 2025; draft of the 2026 form dated 10/1/26) and its instructions (2024, 2025; 2026 draft of
+ *   December 9, 2026): Where To Make First Entry for Certain Items (holding periods: more than 1 year; cattle and horses
+ *   24 months; other livestock 12 months; farmland under 10 years), lines 2-9 with the line 8 example, lines 10-18b,
+ *   Part III lines 19-32 (line 26: no additional depreciation on 27.5- and 39-year property; line 27b percentages;
+ *   line 29a), Sale of Home Used for Business (section 121 exclusion as a loss on line 2, never against depreciation).
+ * - The 2026 draft adds line 7 (section 1231 livestock) and line 18 (other livestock) and renumbers what follows. The
+ *   result's `lines` use the numbers printed for the return's year.
+ * - Pub. 544 (2024, 2025, 2026 draft) chapter 3: nonrecaptured section 1231 losses are applied from the earliest year.
+ * - Instructions for Schedule D (2024, 2025, 2026 draft): Unrecaptured Section 1250 Gain Worksheet lines 1-9.
+ *
+ * Not modeled: Part IV (enter the recapture as other income of the business or farm), installment sales (Form 6252) and
+ * like-kind exchanges (Form 8824), whose results are typed; the corporate line 26f; depreciation before 1976 (line
+ * 26d); qualified opportunity fund deferrals; property not used in a trade or business; the worksheet for section 179
+ * property of a partnership or S corporation; the 2026 change in use of qualified production property.
+ */
+import { dollarsAndCents } from './amount-text.js';
 import { depreciationThroughSale } from './form4562.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
@@ -96,7 +117,7 @@ export function computeForm4797(input) {
         const typedDepreciation = positive(s.depreciation);
         const depreciation = r2(typedDepreciation > 0 || !figured ? typedDepreciation : figured.total);
         if (figured && typedDepreciation <= 0)
-            notes.push(`Form 4797, ${description}: depreciation of ${depreciation.toFixed(2)} (line ${form4797LineNumber('22', year)}) is figured from the Form 4562 asset, the year of sale included.`);
+            notes.push(`Form 4797, ${description}: depreciation of ${dollarsAndCents(depreciation)} (line ${form4797LineNumber('22', year)}) is figured from the Form 4562 asset, the year of sale included.`);
         const cost = positive(s.costOrOtherBasis) > 0 || !figured ? positive(s.costOrOtherBasis) : figured.businessBasis;
         if (figured && figured.businessBasis < positive(asset.cost))
             notes.push(`Form 4797, ${description}: enter only the business part of the sales price; the personal part of the property is a personal sale.`);
@@ -110,7 +131,7 @@ export function computeForm4797(input) {
         // Sale of a home used for business: the exclusion can't cover gain up to the depreciation.
         const homeExclusion = Math.min(positive(s.homeSaleExclusion), r2(Math.max(0, gain - depreciation)));
         if (positive(s.homeSaleExclusion) > homeExclusion)
-            notes.push(`Form 4797, ${description}: the section 121 exclusion is limited to ${homeExclusion.toFixed(2)}, the gain over the depreciation.`);
+            notes.push(`Form 4797, ${description}: the section 121 exclusion is limited to ${dollarsAndCents(homeExclusion)}, the gain over the depreciation.`);
         if (propertyType === 'ordinaryOnly' || !heldLongTerm) {
             result.ordinaryGainOrLoss = r2(gain - homeExclusion);
             return result;
@@ -183,7 +204,7 @@ export function computeForm4797(input) {
             L['9'] = r2(Math.max(0, netSection1231Gain - nonrecaptured));
             L['12'] = L['9'] > 0 ? nonrecaptured : netSection1231Gain;
             longTermCapitalGain = L['9'];
-            notes.push(`Form 4797 line ${form4797LineNumber('8', year)}: ${L['12'].toFixed(2)} of this year's net section 1231 gain is ordinary income because of net section 1231 losses of the last 5 years.`);
+            notes.push(`Form 4797 line ${form4797LineNumber('8', year)}: ${dollarsAndCents(L['12'])} of this year's net section 1231 gain is ordinary income because of net section 1231 losses of the last 5 years.`);
         }
         else {
             longTermCapitalGain = netSection1231Gain;
@@ -222,7 +243,7 @@ export function computeForm4797(input) {
         a.ordinary = r2(partI - a.capital + a.partIIBeforeLimit + (notAllowed[key]?.partII || 0));
         const unallowed = r2((notAllowed[key]?.partI || 0) + (notAllowed[key]?.partII || 0));
         if (unallowed > 0)
-            notes.push(`Form 4797: ${unallowed.toFixed(2)} of loss from a passive activity is not allowed this year (Form 8582 Part IX) and carries to next year.`);
+            notes.push(`Form 4797: ${dollarsAndCents(unallowed)} of loss from a passive activity is not allowed this year (Form 8582 Part IX) and carries to next year.`);
     });
     const casualtyActivities = {};
     Object.keys(input.casualties?.activities || {}).forEach(key => {

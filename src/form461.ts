@@ -15,6 +15,7 @@
  * - Income and deductions of the trade or business of being an employee are left out: wages are on none of the lines.
  * - The excess is a net operating loss carryover to next year (Form 172).
  */
+import { dollarsAndCents } from './amount-text.js';
 import { FilingStatus, Form461Facts, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -87,7 +88,7 @@ export function computeForm461(input: Form461Input): Form461Result {
   const isRequired = excessBusinessLoss > 0 || ['2', '3', '4', '5', '6', '8'].some(line => L[line] < -singleThreshold / 2);
   const notes: string[] = [];
   if (excessBusinessLoss > 0) {
-    notes.push(`Form 461: business losses are over the ${threshold.toLocaleString('en-US')} limit for this return, so ${excessBusinessLoss.toFixed(2)} (line 16) is added back on Schedule 1 line 8p. Keep a record of it: it is a net operating loss you can carry to next year.`);
+    notes.push(`Form 461: business losses are over the ${threshold.toLocaleString('en-US')} limit for this return, so ${dollarsAndCents(excessBusinessLoss)} (line 16) is added back on Schedule 1 line 8p. Keep a record of it: it is a net operating loss you can carry to next year.`);
   } else if (isRequired) {
     notes.push('Form 461 must be attached because one of its lines is a large loss, but nothing is added back.');
   }
