@@ -293,9 +293,32 @@ class ScreenChecker:
             return out; }""", root):
             self.fault(*problem)
 
+    def check_contrast(self, root):
+        """Text whose contrast with the color behind it is under 4.5 to 1 (3 to 1 for large text), as WCAG 2 level AA asks."""
+        for selector, detail in self.browser.run("""(root) => {
+            const parse = c => { const n = (c.match(/[\\d.]+/g) || []).map(Number); return { rgb: n.slice(0, 3), alpha: n.length > 3 ? n[3] : 1 }; };
+            const over = (top, under) => top.rgb.map((c, i) => c * top.alpha + under[i] * (1 - top.alpha));
+            const light = rgb => rgb.map(c => c / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+            const behind = el => { const layers = []; for (let at = el; at; at = at.parentElement) { const style = getComputedStyle(at); if (style.backgroundImage !== 'none') return null;
+                const color = parse(style.backgroundColor); if (color.alpha) layers.push(color); if (color.alpha === 1) break; } return layers.reverse().reduce((under, top) => over(top, under), [255, 255, 255]); };
+            const seen = {};
+            document.querySelectorAll(root + ' *').forEach(el => {
+                if (!Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim()) || !screenCheck.isShown(el) || el.disabled) return;
+                const style = getComputedStyle(el), under = behind(el);
+                if (!under) return;
+                const text = light(over(parse(style.color), under)), back = light(under);
+                const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05), size = parseFloat(style.fontSize);
+                if (ratio < (size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5)) {
+                    const key = el.tagName.toLowerCase() + '.' + (el.className.baseVal === undefined ? el.className : '') + ' ' + style.color + ' on ' + under.map(Math.round);
+                    seen[key] = seen[key] || ratio.toFixed(2) + ': ' + el.textContent.trim().slice(0, 60);
+                } });
+            return Object.entries(seen); }""", root):
+            self.fault('low contrast', selector, detail)
+
     def check_phone_layout(self, root):
         self.check_layout(root)
         self.browser.set_window(390, 844, True)
+        self.browser.run('new Promise(done => setTimeout(done, 100))')
         self.check_layout(root)
         self.browser.set_window(1280, 900)
 
@@ -418,6 +441,7 @@ def check_federal(checker, year=2025, only=None):
             checker.fill_everything_in(root, done)
             checker.note_problems()
             checker.check_reload(root)
+            checker.check_contrast(root)
             checker.check_phone_layout(root)
             checker.filled_drafts.append(dict(group=checker.group, panel=title, draft=checker.draft()))
             try:
@@ -448,6 +472,8 @@ def check_basic(checker):
             browser.set_window(width, height, size == 'phone')
             checker.load(sample_return(year, 'CA'))
             checker.check_layout('body')
+            if size == 'desktop':
+                checker.check_contrast('body')
             checker.note_problems()
     browser.set_window(1280, 900)
     for year in (2024, 2025, 2026):
@@ -457,6 +483,14 @@ def check_basic(checker):
             checker.load(sample_return(year, 'CA'))
             if root == '#panel-household':
                 browser.click('#btn-add-dependent')
+            else:
+                browser.click('[data-box14-add]')
+                browser.click('[data-box14-field="label"]')
+                browser.type_text('CA SDI')
+                browser.press('Tab')
+                kinds = [item.get('kind') for item in checker.draft()['w2s'][0]['box14Items']]
+                if kinds != ['state_benefit_fund']:
+                    checker.fault('a known box 14 label is not marked', '[data-box14-field="kind"]', kinds)
             checker.fill_everything_in(root)
             checker.check_reload(root)
             checker.note_problems()
@@ -466,6 +500,73 @@ def check_basic(checker):
         browser.click('#btn-add-residency-period')
         checker.fill_everything_in('#panel-residency')
         checker.check_reload('#panel-residency')
+        checker.note_problems()
+        checker.panel = 'Income list without a move'
+        draft = sample_return(year, 'OH')
+        draft['otherIncome']['netOperatingLosses'] = [{'id': 1, 'lossYear': 2022, 'amount': 5000}]
+        draft['otherIncome']['otherIncomeItems'] = [{'id': 1, 'line': '8i', 'amount': 700}, {'id': 2, 'line': '8z', 'amount': 800}, {'id': 3, 'line': '8b', 'amount': 900}]
+        checker.load(draft)
+        items = browser.run("Array.from(document.querySelectorAll('[data-asg-item]')).map(e => e.dataset.asgItem)")
+        checker.notes.append(dict(group=checker.group, panel=checker.panel, items=items))
+        if len(items) < 4:
+            checker.fault('an income item is not listed', detail=items)
+        checker.fill_everything_in('#residency-assignments')
+        checker.check_reload('#residency-assignments')
+        checker.note_problems()
+
+
+def check_localities(checker, year=2025):
+    """Where the filer lived: the list or search box of each state with local taxes, on the state and on a residency period."""
+    browser = checker.browser
+    checker.group = 'localities %d' % year
+
+    def answer(selector, saved_path, choice):
+        """Picks a choice as [code, name], by keyboard text for a search box. Returns whether it was saved."""
+        shown = browser.run('(s) => { const e = document.querySelector(s); return e && screenCheck.isShown(e) ? e.tagName : null; }', selector)
+        if shown is None:
+            checker.fault('not shown', selector)
+            return
+        control = [c for c in browser.run('() => screenCheck.controls("body")', None) if c['selector'] == selector]
+        checker.fields.append(dict(group=checker.group, panel=checker.panel, field=selector, type=shown, name=control[0]['name'] if control else '', saved={}))
+        if control and not control[0]['name']:
+            checker.fault('no accessible name', selector)
+        if shown == 'SELECT':
+            browser.run('(s, v) => screenCheck.chooseOption(s, v)', selector, choice[0])
+        else:
+            browser.click(selector)
+            browser.press('a', ctrl=True)
+            browser.type_text(choice[1])
+            browser.press('Tab')
+        browser.run('new Promise(done => setTimeout(done, 100))')
+        saved = flatten(checker.draft()).get(saved_path)
+        if saved != choice[0]:
+            checker.fault('saved another value', selector, 'chose %s, saved %s' % (choice, saved))
+        value = browser.run('(s) => document.querySelector(s).value', selector)
+        checker.reload()
+        browser.run('new Promise(done => setTimeout(done, 300))')
+        again = browser.run('(s) => document.querySelector(s).value', selector)
+        if again != value or not again:
+            checker.fault('different after reload', selector, '%s became %s' % (value, again))
+
+    checker.load(sample_return(year, 'TX'))
+    lists = browser.run("""async (codes) => { const local = await import('/dist/local-rules/index.js'); const tables = await import('/dist/local-rules/tables.js'); await tables.loadAllLocalTables();
+        const few = list => [0, Math.floor(list.length / 2), list.length - 1].map(i => [list[i].code, list[i].name]);
+        const out = {}; codes.forEach(c => { const l = local.localitiesOf(c), d = local.schoolDistrictsOf(c); if (l.length || d) out[c] = { localities: l.length ? few(l) : [], districts: d ? few(d.list) : [], count: l.length }; }); return out; }""", STATE_CODES)
+    for code, found in lists.items():
+        checker.panel = 'Primary State %s (%d localities)' % (code, found['count'])
+        checker.load(sample_return(year, code))
+        box = '#input-resident-locality' if found['count'] > 100 else '#select-resident-locality'
+        for choice in found['localities']:
+            answer(box, 'residentLocality', choice)
+        for choice in found['districts']:
+            answer('#input-resident-school-district', 'residentSchoolDistrict', choice)
+        checker.panel = 'Moved During the Year? %s' % code
+        checker.load(sample_return(year, code))
+        browser.click('#btn-add-residency-period')
+        for choice in found['localities'][1:]:
+            answer('[data-res-id="1"] [data-res-field="locality"]', 'residencyPeriods[0].locality', choice)
+        for choice in found['districts'][1:]:
+            answer('[data-res-id="1"] [data-res-field="schoolDistrict"]', 'residencyPeriods[0].schoolDistrict', choice)
         checker.note_problems()
 
 
@@ -477,7 +578,7 @@ def main():
         at = arguments.index('--out')
         out = arguments[at + 1]
         del arguments[at:at + 2]
-    groups = arguments or ['basic', 'federal'] + ['state:' + code for code in STATE_CODES]
+    groups = arguments or ['basic', 'localities', 'federal'] + ['state:' + code for code in STATE_CODES]
     address = start_file_server()
     with HeadlessBrowser() as browser:
         checker = ScreenChecker(browser, address)
@@ -486,6 +587,8 @@ def main():
             name, _, detail = group.partition(':')
             if name == 'state':
                 check_state(checker, detail)
+            elif name == 'localities':
+                check_localities(checker)
             elif name == 'basic':
                 check_basic(checker)
             elif name == 'federal':

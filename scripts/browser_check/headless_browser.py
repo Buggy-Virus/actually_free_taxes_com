@@ -215,11 +215,18 @@ class HeadlessBrowser:
 
     def click(self, selector):
         """Scrolls the element into view and clicks its middle. Says what lies on top when something covers it."""
-        place = self.run('''(selector) => {
+        place = self.run('''async (selector) => {
             const el = typeof selector === 'string' ? document.querySelector(selector) : null;
             if (!el) return { fault: 'missing' };
-            el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-            const box = el.getBoundingClientRect();
+            // The page may still be scrolling to something it added: wait until the element stands still.
+            let box = null;
+            for (let still = 0, tries = 0; still < 2 && tries < 100; tries++) {
+                el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+                await new Promise(done => setTimeout(done, 8));
+                const now = el.getBoundingClientRect();
+                still = box && Math.abs(now.top - box.top) < 1 ? still + 1 : 0;
+                box = now;
+            }
             if (!box.width || !box.height) return { fault: 'not visible' };
             const x = box.left + box.width / 2, y = box.top + box.height / 2;
             const top = document.elementFromPoint(x, y);
