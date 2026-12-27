@@ -429,6 +429,62 @@
     "localReturnsCalc.MI-detroit.lines.11": 60000,
     "localReturnsCalc.MI-detroit.lines.16": 1426
    }
+  },
+  {
+   "jurisdiction": "MI",
+   "id": "MI.2025.detroit_resident_net_operating_loss_larger_than_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+   "sourceNote": "Detroit resident, wages 60,000, federal net operating loss deduction 100,000. Form 5118 line 9, federal AGI: -40,000; the federal loss is entered with the other additions, line 28 (booklet: \"Enter federal NOL subtracted in determining AGI\"): 100,000; line 11 60,000; less 600 = 59,400 x 2.4% = 1,426.",
+   "covers": [
+    "MI.city.detroit_resident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "residentLocality": "DETROIT",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 100000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "MI",
+      "section": "local",
+      "itemKey": "mi-detroit",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "otherAdditions": 100000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.9": -40000,
+    "localReturnsCalc.MI-detroit.lines.11": 60000,
+    "localReturnsCalc.MI-detroit.totalTax": 1426
+   }
   }
  ]
 }

@@ -29,12 +29,12 @@
       "form": "Form M1, line 1",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "gap": "Line 1 is federal AGI. Schedule M1NC (federal changes Minnesota has not adopted) and the business additions of Schedule M1MB are typed amounts on Schedule M1M lines 9 and 39.",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11a. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: Minn. Stat. 290.095 subd. 11 allows an individual the federal dollar amount. Schedule M1M additions are for losses of 2018 to 2020 that Minnesota disallowed (290.0131 subd. 20), typed."
+        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11a. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: Minn. Stat. 290.095 subd. 11 allows an individual the federal dollar amount. Schedule M1M additions are for losses of 2018 to 2020 that Minnesota disallowed (290.0131 subd. 20), typed. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: M1 instructions, line 1: \"less than zero, enter as a negative number\"."
       },
       "engineFile": "src/state-rules/mn.ts",
       "testFile": "coverage/cases/states/MN.json",
@@ -193,7 +193,7 @@
       "form": "Form M1, line 1 (federal AGI)",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "implemented",
-      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "notes": "MN has no capital gains exclusion or preferential rate; gains flow in through federal AGI and are taxed at regular rates. The 1% net investment income tax is a separate entry.",
       "verified": null,
       "engineFile": "src/state-rules/mn.ts",

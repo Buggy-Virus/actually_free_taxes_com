@@ -1,4 +1,5 @@
 import { form4797Amounts, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf, lumpSumFigure } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 const DOR = 'https://dor.mo.gov/forms';
 /** Chart rows from the bracket width: base = cumulative tax rounded to the dollar (the rule the 2024 / 2025 charts use). */
 function chartFromWidth(width, rates) {
@@ -138,17 +139,21 @@ function computeMo(ctx, rules) {
     const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));
     if (combined) {
         const sales = ctx.input.otherIncome?.capitalSales || [];
+        const typedBySpouse = typedAmountsOfEachSpouse(ctx);
         const raw = (who) => Math.max(0, pos(fed.personIncome?.[who]?.wages) + num(fed.personIncome?.[who]?.selfEmploymentProfit)
             + sources.filter(s => ownerOf(s.owner) === who && ['1099-INT', '1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other', 'Schedule K-1'].includes(s.type)).reduce((t, s) => t + num(s.amount), 0)
             + dists.filter(d => ownerOf(d.owner) === who).reduce((t, d) => t + pos(d.taxable), 0)
             + taxableSs * ssShare(who)
             + sales.filter(s => ownerOf(s.owner) === who).reduce((t, s) => t + num(s.proceeds) - num(s.costBasis), 0)
-            + form4797Amounts(ctx.input, fed, { owner: who }).ordinary + form4797Amounts(ctx.input, fed, { owner: who }).capital);
+            + form4797Amounts(ctx.input, fed, { owner: who }).ordinary + form4797Amounts(ctx.input, fed, { owner: who }).capital
+            + typedBySpouse.income[who] - typedBySpouse.adjustments[who]);
         const rY = raw('taxpayer');
         const rS = raw('spouse');
         const typedS = facts.spouseFagi !== undefined && facts.spouseFagi !== '' && facts.spouseFagi !== null ? Math.min(fagi, Math.max(0, dollars(num(facts.spouseFagi)))) : null;
         lines['1S'] = typedS !== null ? typedS : (rY + rS > 0 ? dollars(fagi * rS / (rY + rS)) : 0);
         lines['1Y'] = fagi - lines['1S'];
+        if (typedS === null)
+            notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'divided between lines 1Y and 1S in proportion to the other income'));
         if (typedS === null && rS > 0)
             notes.push('Line 1Y / 1S: federal AGI is split by each spouse\'s own income items (adjustments and joint items in proportion); enter the spouse\'s share on the Missouri facts panel to use your own split.');
     }

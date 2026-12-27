@@ -32,7 +32,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const UTFORMS = 'https://files.tax.utah.gov/tax/forms';
 
@@ -195,7 +195,7 @@ function computeUt(ctx: StateContext, rules: UtYearRules): StateComputation {
   L['2d'] = L['2a'] + L['2b'] + L['2c'];
 
   // ---- Line 4: federal AGI; line 5 additions (TC-40A Part 1).
-  L['4'] = dollars(num(fed.agiCalc.result));
+  L['4'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   const box8 = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
   A['57'] = dollars(Math.max(0, box8 - pos(facts.utahExemptInterest)));
   ADDITION_CODES.filter(c => c !== '57').forEach(c => { A[c] = typedCode(c); });

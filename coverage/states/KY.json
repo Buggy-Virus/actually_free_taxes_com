@@ -12,11 +12,11 @@
       "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
       "status": "partial",
       "engineAnchor": "export function kyFilingStatus(",
-      "gap": "Statuses 1-4 are figured; a federal joint return gets status 2 (separately on a combined return) when both spouses had income and it gives less tax, else status 3. Status 2 needs each spouse's own federal AGI: unless the user enters the spouse's part, it is estimated from the documents marked as the spouse's, with every adjustment to income kept in the taxpayer's column. The filing requirement (Chart A by family size and MGI, Chart B by KY AGI) is noted only for 2025: the 2024 Form 740 packet could not be opened (only the 2024 740-NP packet, which has no Chart B) and the 2026 packet is not published; the self-employment gross receipts test is not checked.",
+      "gap": "Statuses 1-4 are figured; a federal joint return gets status 2 (separately on a combined return) when both spouses had income and it gives less tax, else status 3. Status 2 needs each spouse's own federal AGI: unless the user enters the spouse's part, it is estimated from the documents marked as the spouse's, with the other adjustments to income kept in the taxpayer's column. The filing requirement (Chart A by family size and MGI, Chart B by KY AGI) is noted only for 2025: the 2024 Form 740 packet could not be opened (only the 2024 740-NP packet, which has no Chart B) and the 2026 packet is not published; the self-employment gross receipts test is not checked. The amounts typed line by line on the federal return (Schedule 1 lines 2a, 8a to 8z, 19a and 24, Form 1040 lines 1b, 1d and 1h) count for the person chosen beside each one; an amount with no person chosen is treated as before, with a note. A loss entered by loss year names no person, and the IRA, HSA, self-employment and student loan adjustments are not divided by person.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
-        "finding": "Packet p. 9-11: Chart A (family size thresholds $15,650 / $21,150 / $26,650 / $32,150 for 2025) and Chart B (KY AGI over $3,270 / $4,270 / $5,270); Filing Status 1 single (also federal head of household and qualifying widow(er)), 2 married filing separately on a combined return (if both had income, \"usually results in a lower tax than Filing Status 3\"), 3 joint, 4 separate returns. Form 740 (2024) has the same four statuses."
+        "finding": "Packet p. 9-11: Chart A (family size thresholds $15,650 / $21,150 / $26,650 / $32,150 for 2025) and Chart B (KY AGI over $3,270 / $4,270 / $5,270); Filing Status 1 single (also federal head of household and qualifying widow(er)), 2 married filing separately on a combined return (if both had income, \"usually results in a lower tax than Filing Status 3\"), 3 joint, 4 separate returns. Form 740 (2024) has the same four statuses. 2026-12-26 (WP-F8 part 11): the packet says \"Each spouse must claim his or her own income and deductions\", and \"The total of line 5, Columns A and B, must equal the combined federal adjusted gross income\"; an amount typed on Schedule 1 for the spouse is the spouse's."
       },
       "engineFile": "src/state-rules/ky.ts",
       "testFile": "coverage/cases/states/KY.json",
@@ -31,9 +31,9 @@
       "status": "implemented",
       "engineAnchor": "if (combined) { L5.A = facts.spouseAgi; L5.B = facts.agi - facts.spouseAgi; } else L5.B = facts.agi;",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
-        "finding": "Line 5: \"Enter the total amount of your federal adjusted gross income from your federal income tax return in Column B if Filing Status 1, 3 or 4 is used\"; packet p. 7: Kentucky law follows the IRC in effect on December 31, 2024 (HB 775); qualified tips, overtime and car loan interest are nondeductible (Schedule 1-A items, below AGI, so not subtracted). Form 740 (2024) line 5 the same (Form 1040 line 11)."
+        "finding": "Line 5: \"Enter the total amount of your federal adjusted gross income from your federal income tax return in Column B if Filing Status 1, 3 or 4 is used\"; packet p. 7: Kentucky law follows the IRC in effect on December 31, 2024 (HB 775); qualified tips, overtime and car loan interest are nondeductible (Schedule 1-A items, below AGI, so not subtracted). Form 740 (2024) line 5 the same (Form 1040 line 11). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: 740 packet 2025, line 5 is the federal AGI and Schedule M line 4 adds the net operating loss; on a combined return the loss stays in the column of the spouse it belongs to (\"Each spouse must claim his or her own income and deductions\")."
       },
       "engineFile": "src/state-rules/ky.ts",
       "testFile": "coverage/cases/states/KY.json",

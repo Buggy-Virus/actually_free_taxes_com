@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 const FORMS = 'https://forms.in.gov/Download.aspx?id=';
 const RENTER = { other: 3000, mfs: 1500 }; // Schedule 2 line 1 (2024, 2025)
@@ -300,7 +300,7 @@ function computeIn(ctx, rules, py) {
     const mfsApart = mfs && !!ded.mfsLivedApart;
     // ---- Line 1: federal adjusted gross income (booklet p. 8), whole dollars (p. 5). Part-year (IT-40PNR): Schedule A
     // line 36B, the Indiana income; the federal AGI (line 36A) still sets the income tests.
-    const fedAgi = dollars(num(fed.agiCalc.result));
+    const fedAgi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     const SA = py ? inScheduleA(ctx, py) : null;
     const share = SA ? SA.share : () => 1;
     const ratio = SA ? SA.ratio : 1;

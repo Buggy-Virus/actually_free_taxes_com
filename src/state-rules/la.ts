@@ -22,7 +22,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, netTaxOf } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, netTaxOf, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const LDR = 'https://dam.ldr.la.gov/taxforms';
 
@@ -219,7 +219,8 @@ function computeLa(ctx: StateContext, rules: LaYearRules): StateComputation {
   const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));
 
   // ---- Schedule E: Louisiana adjusted gross income.
-  E['1'] = fagi;
+  // "If the amount is less than zero, mark the box on Line 1": a loss stays below zero here; IT-540 line 7 without Schedule E is zero.
+  E['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   const intFacts = panelRows(ctx, 'la-interest-facts')[0] || {};
   const exemptInterest = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
   E['2A'] = dollars(Math.max(0, exemptInterest - pos(intFacts.louisianaObligationInterest)));

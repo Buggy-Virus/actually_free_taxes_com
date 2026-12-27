@@ -12,11 +12,11 @@
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
       "engineAnchor": "export function moFilingStatus(status: FilingStatus, dependent: boolean)",
-      "gap": "Married filing combined: federal AGI is split by each spouse's own income items, with adjustments and unassigned items in proportion (the user can enter the spouse's share); joint property income is not split by ownership share. The filing requirement is a note.",
+      "gap": "Married filing combined: federal AGI is split by each spouse's own income items, with adjustments and unassigned items in proportion (the user can enter the spouse's share); joint property income is not split by ownership share. The filing requirement is a note. The amounts typed line by line on the federal return (Schedule 1 lines 2a, 8a to 8z, 19a and 24, Form 1040 lines 1b, 1d and 1h) count for the person chosen beside each one; an amount with no person chosen is treated as before, with a note. A loss entered by loss year names no person, and the IRA, HSA, self-employment and student loan adjustments are not divided by person.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "Booklet 2025 pp. 3, 6-7: same status as federal; \"Claimed as a dependent\"; a combined return splits federal AGI (Worksheet for Line 1) and figures a tax for each spouse; no return needed under $1,200 of Missouri AGI or under the standard deduction."
+        "finding": "Booklet 2025 pp. 3, 6-7: same status as federal; \"Claimed as a dependent\"; a combined return splits federal AGI (Worksheet for Line 1) and figures a tax for each spouse; no return needed under $1,200 of Missouri AGI or under the standard deduction. 2026-12-26 (WP-F8 part 11): the Adjusted Gross Income Worksheet splits line 8 (federal additional income) and line 10 (federal adjustments) between the spouses; an amount typed on Schedule 1 for the spouse is the spouse's."
       },
       "engineFile": "src/state-rules/mo.ts",
       "testAnchor": "MO.2025.combined_split_two_taxes",

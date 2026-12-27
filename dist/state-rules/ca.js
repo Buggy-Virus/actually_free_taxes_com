@@ -1,4 +1,4 @@
-import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
@@ -181,7 +181,7 @@ function computeCa(ctx, rules) {
     const notes = [];
     const lines = {};
     const fed = ctx.federal;
-    const fedAgi = num(fed.agiCalc.result);
+    const fedAgi = federalAdjustedGrossIncomeOnForm(fed);
     const inc = fed.incomeLines || {};
     const s1 = fed.schedule1Lines || {};
     const sources = ctx.input.otherIncome?.sources || [];

@@ -29,11 +29,11 @@
       "form": "Form 1040ME; Schedule 1A/1S",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['14'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['14'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-        "finding": "Line 14 federal AGI; line 16 = line 14 + line 15a (Schedule 1A) - line 15b (Schedule 1S). Same in 2024. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI. Schedule 1A line 2 adds back only a loss already used against Maine additions, typed (general instructions 2025; 36 M.R.S. 5122)."
+        "finding": "Line 14 federal AGI; line 16 = line 14 + line 15a (Schedule 1A) - line 15b (Schedule 1S). Same in 2024. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI. Schedule 1A line 2 adds back only a loss already used against Maine additions, typed (general instructions 2025; 36 M.R.S. 5122). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: Form 1040ME 2025 lines 14 to 16 name no zero limit (read in a browser; the site refuses other requests)."
       },
       "engineFile": "src/state-rules/me.ts",
       "testFile": "coverage/cases/states/ME.json",

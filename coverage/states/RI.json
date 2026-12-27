@@ -34,7 +34,7 @@
       "verified": {
         "date": "2026-12-26",
         "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-        "finding": "Line 1 - Federal AGI from Form 1040 line 11a; line 3 modified federal AGI = line 1 + Schedule M. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (RI-1040 instructions 2025: a carryforward counts \"to the extent that the carry forward is used on the federal return\"; no line adds anything back). The statute pages 44-30-2.8 and 44-30-87.1 were not reachable."
+        "finding": "Line 1 - Federal AGI from Form 1040 line 11a; line 3 modified federal AGI = line 1 + Schedule M. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (RI-1040 instructions 2025: a carryforward counts \"to the extent that the carry forward is used on the federal return\"; no line adds anything back). The statute pages 44-30-2.8 and 44-30-87.1 were not reachable. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the RI-1040 instructions name no zero limit on line 1."
       },
       "engineFile": "src/state-rules/ri.ts",
       "testFile": "coverage/cases/states/RI.json"

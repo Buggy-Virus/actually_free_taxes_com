@@ -29,11 +29,11 @@
       "form": "Form K-40, line 1",
       "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
-        "finding": "K-40 line 1 federal AGI, line 2 Schedule S Part A modifications, line 3 Kansas AGI (p. 6). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: K.S.A. 79-32,117(b)(iii) ended the addition for individuals for tax years after December 31, 2016; the 2024, 2025 and 2026 booklets name none."
+        "finding": "K-40 line 1 federal AGI, line 2 Schedule S Part A modifications, line 3 Kansas AGI (p. 6). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: K.S.A. 79-32,117(b)(iii) ended the addition for individuals for tax years after December 31, 2016; the 2024, 2025 and 2026 booklets name none. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the K-40 has a box for a negative amount."
       },
       "testAnchor": "KS.2025.single_50k_wages",
       "engineFile": "src/state-rules/ks.ts",
@@ -186,7 +186,7 @@
       "form": "Form K-40",
       "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": null,
       "notes": "KS taxes capital gains at ordinary rates through federal AGI; the narrow KS-business capital gain subtraction is not modeled.",
       "engineFile": "src/state-rules/ks.ts",

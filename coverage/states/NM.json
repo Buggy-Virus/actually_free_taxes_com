@@ -31,9 +31,9 @@
       "status": "implemented",
       "engineAnchor": "lines['9'] = dollars(agiExact);",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
-        "finding": "Line 9: federal adjusted gross income from Form 1040 line 11; line 17 = lines 9 + 10 + 11 - 12 - 13 - 14 - 15 (2024 also - 16), not less than zero."
+        "finding": "Line 9: federal adjusted gross income from Form 1040 line 11; line 17 = lines 9 + 10 + 11 - 12 - 13 - 14 - 15 (2024 also - 16), not less than zero. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: PIT-1 2024 and 2025: \"To show a loss on PIT-1, line 9, place a minus sign\"; PIT-ADJ line 2 adds the federal loss."
       },
       "testAnchor": "NM.2025.single_60k",
       "testFile": "coverage/cases/states/NM.json",

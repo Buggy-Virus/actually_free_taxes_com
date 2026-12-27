@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 const KDOR = 'https://www.ksrevenue.gov/pdf';
 const LINES_2024 = {
@@ -132,7 +132,7 @@ function computeKs(ctx, rules) {
     lines['EX-total'] = lines['EX-filers'] + lines['EX-hoh'] + lines['EX-dependents'] + lines['EX-newborn'] + lines['EX-stillborn'] + lines['EX-veteran'];
     lines['EX-count'] = (joint ? 2 : 1) + (status === 'hoh' ? 1 : 0) + dependents + newborns + stillborn + veterans;
     // ---- Line 1: federal AGI. Line 2: Schedule S Part A.
-    lines['1'] = dollars(num(fed.agiCalc.result));
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     const S = {};
     const add = (key, v) => { const ln = L.S[key]; if (ln)
         S[ln] = (S[ln] || 0) + v; };

@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const IADOR = 'https://revenue.iowa.gov/media';
@@ -100,7 +100,7 @@ function computeIa(ctx, rules) {
     const dependentFiler = !!(input.taxpayer?.canBeClaimedAsDependent || facts.claimedOnIowaReturn);
     // ---- Step 4 lines 1a-2.
     const dl = fed.deductionLines || {};
-    L['1c'] = r2(num(fed.agiCalc.result));
+    L['1c'] = r2(federalAdjustedGrossIncomeOnForm(fed));
     L['1d'] = r2(pos(dl['12e'] ?? fed.deductionCalc.result));
     L['1e'] = r2(pos(fed.qbiDeduction));
     L['1f'] = rules.seniorAddBack ? r2(pos(fed.additionalDeductionsCalc?.seniorDeduction)) : 0;

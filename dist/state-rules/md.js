@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
 // Rate schedules I and II under $100,000 / $150,000 are the same in 2024 and 2025 (booklet Instruction 17).
@@ -233,7 +234,7 @@ function computeMd(ctx, rules) {
     };
     // ---- Lines 1-1d: federal AGI and its parts (Instruction 11), whole dollars.
     // Part-year: the nonresident period's income is subtracted from this line, so it must not stop at zero.
-    lines['1'] = dollars(py ? federalAdjustedGrossIncomeOnForm(fed) : num(fed.agiCalc.result));
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     lines['1a'] = dollars(pos(incomeLines['1z']));
     const earnedBy = (who) => Math.max(0, pos(fed.personIncome?.[who]?.wages) + Math.max(0, num(fed.personIncome?.[who]?.selfEmploymentProfit)));
     lines['1b'] = dollars(people.reduce((s, w) => s + earnedBy(w), 0));
@@ -357,18 +358,22 @@ function computeMd(ctx, rules) {
     SU['total'] = SU['ab'] + SU['u'] + SU['v'] + SU['xa'] + SU['xb'] + SU['xd'] + SU['hh'] + SU['other'];
     lines['13'] = SU['total'];
     // Line 14: two-income subtraction (Worksheet 13D): the smaller spouse's income (wages, self-employment, their own
-    // 1099s and retirement less their subtractions), up to $1,200.
+    // 1099s, retirement and amounts typed on the federal return less their subtractions), up to $1,200.
     const W13D = {};
     if (mfj) {
+        const typedBySpouse = typedAmountsOfEachSpouse(ctx);
         for (const who of people) {
             const p = who === 'spouse' ? 'b' : 'a';
             const own = pos(fed.personIncome?.[who]?.wages) + num(fed.personIncome?.[who]?.selfEmploymentProfit)
                 + dists.filter(d => ownerOf(d.owner) === who).reduce((t, d) => t + pos(d.taxable), 0)
-                + sources.filter(s => ownerOf(s.owner) === who && ['1099-INT', '1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other'].includes(s.type)).reduce((t, s) => t + num(s.amount), 0);
+                + sources.filter(s => ownerOf(s.owner) === who && ['1099-INT', '1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other'].includes(s.type)).reduce((t, s) => t + num(s.amount), 0)
+                + typedBySpouse.income[who] - typedBySpouse.adjustments[who];
             W13D[`5${p}`] = dollars(own - subBy[who] - dists.filter(d => ownerOf(d.owner) === who && kindOf(d.id) === 'railroad').reduce((t, d) => t + pos(d.taxable), 0));
         }
         W13D['6'] = Math.max(0, Math.min(W13D['5a'], W13D['5b']));
         W13D['7'] = Math.min(rules.twoIncomeMax, W13D['6']);
+        if (W13D['7'] < rules.twoIncomeMax)
+            notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'left out of both columns of the two-income subtraction worksheet (line 14)'));
     }
     lines['14'] = W13D['7'] || 0;
     lines['15'] = lines['8'] + lines['9'] + lines['10a'] + lines['10b'] + lines['11'] + lines['12'] + lines['13'] + lines['14'];

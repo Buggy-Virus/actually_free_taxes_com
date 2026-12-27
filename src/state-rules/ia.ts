@@ -26,7 +26,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 
@@ -159,7 +159,7 @@ function computeIa(ctx: StateContext, rules: IaYearRules): StateComputation {
 
   // ---- Step 4 lines 1a-2.
   const dl = fed.deductionLines || {};
-  L['1c'] = r2(num(fed.agiCalc.result));
+  L['1c'] = r2(federalAdjustedGrossIncomeOnForm(fed));
   L['1d'] = r2(pos(dl['12e'] ?? fed.deductionCalc.result));
   L['1e'] = r2(pos(fed.qbiDeduction));
   L['1f'] = rules.seniorAddBack ? r2(pos(fed.additionalDeductionsCalc?.seniorDeduction)) : 0;

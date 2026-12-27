@@ -29,11 +29,11 @@
       "form": "Form 511, line 1",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
-        "finding": "Line 1: federal AGI from Form 1040; amounts rounded to the nearest dollar (Before you begin); line 4 out-of-state income, line 7 Oklahoma AGI."
+        "finding": "Line 1: federal AGI from Form 1040; amounts rounded to the nearest dollar (Before you begin); line 4 out-of-state income, line 7 Oklahoma AGI. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: 511 packets 2024 and 2025: line 1 names no zero limit, and \"The federal NOL(s) shall be added on Schedule 511-B, line 4\"."
       },
       "engineFile": "src/state-rules/ok.ts",
       "testFile": "coverage/cases/states/OK.json",

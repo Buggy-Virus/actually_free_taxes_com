@@ -4609,6 +4609,48 @@
         "stateReturnsCalc.IN.lines.SA-35B": 0,
         "stateReturnsCalc.IN.lines.SA-36B": 60000
       }
+    },
+    {
+      "jurisdiction": "IN",
+      "id": "IN.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. IT-40 line 1 -40,000 (\"When reporting a loss or negative entry, use a negative sign\"); Schedule 1 line 2 adds 100,000; line 3 = 60,000 - 1,000 exemption = 59,000 x 3% = 1,770.",
+      "covers": [
+        "IN.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": -40000,
+        "stateReturnsCalc.IN.lines.2": 100000,
+        "stateReturnsCalc.IN.lines.3": 60000,
+        "stateReturnsCalc.IN.lines.7": 59000,
+        "stateReturnsCalc.IN.lines.8": 1770
+      }
     }
   ]
 }

@@ -32,9 +32,9 @@
       "engineAnchor": "const line2Base = dollars(allDeductions - qbi);",
       "gap": "2024 and 2025 are figured as the forms say: line 1 federal AGI, line 2 the federal standard or itemized deduction (2025: Form 1040 lines 12e and 13b, the Schedule 1-A deductions) without the QBI deduction. 2026: the 2026 Form 2 is not published; line 2 assumes the 2026 Form 1040 deductions other than QBI (12e, 12f and the Schedule 1-A deductions).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
-        "finding": "Line 1 Form 1040 line 11b; line 2 'Report the total of Form 1040, lines 12e and 13b'; 'Do not include the federal qualified business income deduction'. 2024 instructions p. 7: line 2 federal standard deduction or Worksheet A."
+        "finding": "Line 1 Form 1040 line 11b; line 2 'Report the total of Form 1040, lines 12e and 13b'; 'Do not include the federal qualified business income deduction'. 2024 instructions p. 7: line 2 federal standard deduction or Worksheet A. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: Form 2 (2024 and 2025) line 1 and line 3, \"Subtract line 2 from line 1\", have no zero limit; only line 7 \"cannot be less than zero\". Line 3 is also below zero when the deductions are larger than the income."
       },
       "engineFile": "src/state-rules/mt.ts",
       "testFile": "coverage/cases/states/MT.json",

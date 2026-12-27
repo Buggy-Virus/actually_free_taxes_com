@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, sourcedWhileResident, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, sourcedWhileResident, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 const SCDOR = 'https://dor.sc.gov/sites/dor/files';
 const COMMON = {
@@ -258,7 +258,7 @@ function computeSc(ctx, rules) {
     if (!typedSum('other_addition'))
         noteFederalNetOperatingLossKept(ctx, notes, 'If your South Carolina net operating loss is smaller (for example because of bonus depreciation), enter the difference as an other addition.');
     // ---- Shared amounts (each is a line in both layouts).
-    const agi = dollars(num(fed.agiCalc.result));
+    const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // Interest on obligations of other states, exempt federally: 1099-INT box 8 and 1099-DIV box 12, less the SC part.
     const interestFacts = panelRows(ctx, 'sc-interest-facts')[0] || {};
     const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
@@ -376,7 +376,7 @@ function computeSc(ctx, rules) {
         const fedTi = dollars(num(fed.taxableIncomeCalc.result));
         const line14 = num(fed.deductionLines?.['14'] ?? (num(fed.deductionCalc.result) + num(fed.qbiDeduction) + num(fed.additionalDeductionsCalc?.total)));
         L['1'] = Math.max(0, fedTi);
-        const negativeTi = dollars(Math.max(0, line14 - num(fed.agiCalc.result)));
+        const negativeTi = dollars(Math.max(0, line14 - federalAdjustedGrossIncomeOnForm(fed)));
         // Line e (other additions): typed items, the QBI deduction (Instructions: "Add back the qualified business income
         // deduction under IRC Section 199A") and, for 2025, the OBBBA deductions South Carolina has not adopted (IL 26-4).
         L['e-typed'] = typedSum('other_addition');

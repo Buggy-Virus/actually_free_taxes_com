@@ -26,7 +26,7 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 
 const DOC = 'https://azdor.gov/sites/default/files/document';
@@ -205,7 +205,7 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
   Object.assign(L, { '8': box8, '9': box9, '10a': box10a, '10b': box10b, '11a': box11a });
 
   // ---- Line 12-14: federal AGI; no small business income election (Form 140-SBI is not offered).
-  L['12'] = dollars(fed.agiCalc.result);
+  L['12'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   L['13'] = 0;
   L['14'] = L['12'] - L['13'];
 

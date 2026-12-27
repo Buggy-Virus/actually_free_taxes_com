@@ -44,7 +44,7 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
@@ -277,7 +277,7 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   const sources = ctx.input.otherIncome?.sources || [];
   const facts = panelRows(ctx, 'or-facts')[0] || {};
   const person = (who: PersonRole) => (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer) || {};
-  const agiRaw = num(fed.agiCalc.result);
+  const agiRaw = federalAdjustedGrossIncomeOnForm(fed);
   lines['7'] = dollars(agiRaw);
   noteFederalNetOperatingLossKept(ctx, notes, 'Oregon does not allow a loss from sources outside Oregon while you were a nonresident, and leaves U.S. bond interest out of the loss: enter the part that is not allowed as an Oregon addition.');
   const agi = lines['7'];
@@ -354,7 +354,7 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   const ded = panelRows(ctx, 'or-deduction')[0] || {};
   A['1'] = dollars(pos(sa['1']));
   A['2'] = agi;
-  A['3'] = dollars(agi * 0.075);
+  A['3'] = dollars(Math.max(0, agi) * 0.075);
   A['4'] = Math.max(0, A['1'] - A['3']);
   const orWithheld = stateWithholding(ctx).amount;
   A['5'] = ctx.input.itemizedDeductions?.salesTaxElection ? 0 : Math.max(0, dollars(pos(sa['5a']) - orWithheld - pos(ded.oregonIncomeTaxPaid)));

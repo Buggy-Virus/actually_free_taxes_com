@@ -29,12 +29,12 @@
       "form": "Form IT-201, lines 1-19 (federal amounts)",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "L['19'] = dollars(federalLoss.notUsed ? federalLoss.adjustedGrossIncomeWithoutFloor : fedAgi);",
+      "engineAnchor": "L['19'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "gap": "Line 19 is federal AGI and lines 20-33 are figured to New York AGI. Not done: New York's decoupling from post-2017 federal changes that change AGI (for example bonus depreciation on Form IT-398) and the IT-225 modifications other than as entered totals. Not done in this session; still WP-S1. The net operating loss limit (Form IT-225 addition A-215) takes federal taxable income without the loss before the qualified business income deduction, as Form 172 does; the 2026 Form IT-225 is not published, so 2026 uses the 2025 rule.",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
-        "finding": "IT-201-I lines 1-33. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: New York allows the lesser of it and federal taxable income figured without it; the rest is added back as A-215 on line 23 (IT-225-I 2024 and 2025, NOL worksheet), and line 19 is then below zero."
+        "finding": "IT-201-I lines 1-33. 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: New York allows the lesser of it and federal taxable income figured without it; the rest is added back as A-215 on line 23 (IT-225-I 2024 and 2025, NOL worksheet), and line 19 is then below zero. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: IT-201 instructions: losses are entered with a minus sign."
       },
       "engineFile": "src/state-rules/ny.ts",
       "testFile": "coverage/cases/states/NY.json",
@@ -198,7 +198,7 @@
       "form": "Form IT-201, line 7",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "implemented",
-      "engineAnchor": "L['19'] = dollars(federalLoss.notUsed ? federalLoss.adjustedGrossIncomeWithoutFloor : fedAgi);",
+      "engineAnchor": "L['19'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "gap": null,
       "verified": null,
       "notes": "NY has no capital gains exclusion or preferential rate; gains flow in through federal AGI and NY is correctly absent from the LTCG exclusion list. NY capital loss carryovers follow federal.",

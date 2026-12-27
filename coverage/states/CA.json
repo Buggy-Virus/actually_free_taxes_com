@@ -32,9 +32,9 @@
       "engineAnchor": "lines['13'] = dollars(fedAgi);",
       "gap": "Line 13 is federal AGI and lines 14-17 come from Schedule CA (540) Part I: U.S. obligation interest, other-state bond interest, employer and federal HSA amounts, Social Security, unemployment, state refunds, California lottery, post-2018 alimony, educator expenses, student loan interest by California's own worksheet, military retirement (2025 on); other column B / C items are entered as totals. Not done (still WP-S1): the employee / independent contractor reclassification, NOL (FTB 3805V), RDP pro forma AGI, foreign earned income and treaty items, and the Schedule CA lines tied to OBBBA nonconformity beyond those above.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
-        "finding": "Form 540 lines 12-17 and Schedule CA (540) Part I instructions (pp. 58-66): column B and C items listed; \"In general, California R&TC does not conform to the OBBBA\"; IRC conformity date January 1, 2025 for 2025 on (Tax News Oct. 2026, SB 711 / SB 1435)."
+        "finding": "Form 540 lines 12-17 and Schedule CA (540) Part I instructions (pp. 58-66): column B and C items listed; \"In general, California R&TC does not conform to the OBBBA\"; IRC conformity date January 1, 2025 for 2025 on (Tax News Oct. 2026, SB 711 / SB 1435). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: 540 booklet 2024 and 2025, line 15: \"If the amount on line 13 is less than zero, combine ... enter the result in parentheses\"; Schedule CA line 8a column C adds the whole loss back."
       },
       "engineFile": "src/state-rules/ca.ts",
       "testFile": "coverage/cases/states/CA.json",

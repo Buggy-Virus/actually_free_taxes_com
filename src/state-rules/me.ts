@@ -39,7 +39,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -262,7 +262,7 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
   lines['13a'] = depCalc.fromList ? depPeople.length : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
   const young = depPeople.filter(p => p.age !== null && p.age < 6).length;
 
-  lines['14'] = dollars(num(fed.agiCalc.result));
+  lines['14'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- Schedule 1A: additions.
   const interestFacts = panelRows(ctx, 'me-interest-facts');

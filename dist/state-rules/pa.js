@@ -503,9 +503,19 @@ function computePa(ctx, rules) {
     c.taxpayer.gambling += pos(typedOtherIncome.taxpayer['8b']);
     if (joint)
         c.spouse.gambling += pos(typedOtherIncome.spouse['8b']);
-    // Gambling: winnings less the cost of wagers, never below zero for a person (Schedule T).
+    // Gambling: each person's winnings less that person's own cost of wagers, never below zero (Schedule T). Booklet: "Spouses
+    // must report their winnings separately" (line 8) and "may not use each other's expenses to reduce income". The federal
+    // Schedule A holds one amount for the couple: the spouse's part is asked, and the rest is the taxpayer's.
     const gamblingCosts = pos(ctx.input.itemizedDeductions?.gamblingLosses);
-    c.taxpayer.gambling = Math.max(0, c.taxpayer.gambling - gamblingCosts);
+    const typedSpouseCosts = (panelRows(ctx, 'pa-gambling-costs')[0] || {}).costsOfSpouse;
+    const spouseCostsAnswered = typedSpouseCosts !== undefined && typedSpouseCosts !== null && String(typedSpouseCosts) !== '';
+    const costsOfSpouse = isJointPa(fedStatus) ? Math.min(gamblingCosts, pos(typedSpouseCosts)) : 0;
+    if (joint && gamblingCosts && c.spouse.gambling > 0 && !spouseCostsAnswered)
+        notes.push(`Line 8: your $${dollars(gamblingCosts).toLocaleString('en-US')} of gambling losses is taken off your own winnings only, because spouses may not use each other's costs. Enter your spouse's part under "PA gambling costs of each spouse" to take it off your spouse's winnings.`);
+    if (joint && pos(typedSpouseCosts) > gamblingCosts)
+        notes.push(`Line 8: your spouse's gambling costs are limited to the $${dollars(gamblingCosts).toLocaleString('en-US')} of gambling losses typed with your itemized deductions. Enter the losses of both of you there.`);
+    c.taxpayer.gambling = Math.max(0, c.taxpayer.gambling - (gamblingCosts - costsOfSpouse));
+    c.spouse.gambling = Math.max(0, c.spouse.gambling - costsOfSpouse);
     // PA income by class (PA Schedule RK-1 / NRK-1 amounts, estate or trust income, and other income).
     panelRows(ctx, 'pa-income-by-class').forEach(r => {
         if (spouseOnly(r))
@@ -1062,6 +1072,15 @@ const PANELS = [
         fields: [
             { key: 'code', label: 'Fund', kind: 'select', options: [['A', 'A Breast and Cervical Cancer Research'], ['B', 'B Wild Resource Conservation'], ['C', 'C Military Family Relief Assistance'], ['D', 'D Organ and Tissue Donation Awareness'], ['E', 'E Juvenile (Type 1) Diabetes Cure Research'], ['F', 'F PA Children\'s Trust Fund'], ['G', 'G American Red Cross'], ['H', 'H PA 529 College and Career Savings (Schedule P)'], ['I', 'I Pediatric Cancer Research'], ['J', 'J Veterans\' Trust Fund']] },
             { key: 'amount', label: 'Amount', kind: 'money' },
+        ],
+    },
+    {
+        key: 'pa-gambling-costs', section: 'itemized', title: 'PA gambling costs of each spouse',
+        officialTitle: 'PA Schedule T; PA-40 line 8',
+        shortExplanation: 'Each spouse takes only their own cost of wagers off their own winnings. The gambling losses in your itemized deductions are for both of you.',
+        ratingKey: 'credits-other-dependents', size: 'sm',
+        fields: [
+            { key: 'costsOfSpouse', label: 'Your spouse\'s part of the gambling losses typed with your itemized deductions (0 if none)', kind: 'money' },
         ],
     },
     {

@@ -4385,6 +4385,57 @@
       "expect": {
         "stateReturnsCalc.VT.startingPoint.amount": 40000
       }
+    },
+    {
+      "jurisdiction": "VT",
+      "id": "VT.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. IN-111 line 3 = 21,000 less 7,650 and 5,300 = 8,050 (line 7).",
+      "covers": [
+        "VT.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": -49000,
+        "stateReturnsCalc.VT.lines.3": 21000,
+        "stateReturnsCalc.VT.lines.7": 8050
+      }
     }
   ]
 }

@@ -2677,6 +2677,47 @@
     "stateReturnsCalc.NM.lines.B-9-1": 128000,
     "stateReturnsCalc.NM.lines.B-9-2": 66000
    }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.resident_federal_net_operating_loss_larger_than_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. PIT-1 line 9 -40,000 (\"To show a loss on PIT-1, line 9, place a minus sign\"); PIT-ADJ line 2 adds 100,000 (line 11); less the standard deduction 15,750 and the 2,500 exemption: line 17 = 41,750.",
+   "covers": [
+    "NM.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "NM",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "otherIncomeItems": [
+      {
+       "id": 1,
+       "line": "8a",
+       "amount": 100000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.9": -40000,
+    "stateReturnsCalc.NM.lines.11": 100000,
+    "stateReturnsCalc.NM.lines.14": 2500,
+    "stateReturnsCalc.NM.lines.17": 41750
+   }
   }
  ]
 }

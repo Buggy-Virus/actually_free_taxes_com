@@ -2,15 +2,17 @@
  * New Jersey (WP-S1): resident Form NJ-1040 for tax years 2024, 2025 and 2026, line by line.
  *
  * Sources, read 2026-11-30 on nj.gov (treasury/taxation/pdf/...):
- * - NJ-1040 instruction booklets: other_forms/tgi-ee/2024/1040i.pdf and current/1040i.pdf (2025): filing threshold
+ * - NJ-1040 instruction booklets: other_forms/tgi-ee/2024/1040i.pdf and tgi-ee/2025/1040i.pdf: filing threshold
  *   (p. 3), rounding (p. 4), exemptions lines 6-13 (pp. 6-7), income lines 15-27 (pp. 7-20) with Schedule NJ-DOP,
  *   pension exclusions lines 28a-28c and Worksheet D (pp. 20-22), deductions lines 30-39 with Worksheet F (pp. 23-25),
  *   property tax deduction / credit with Worksheets G and H (pp. 25-30), line 43 and the Tax Table (pp. 31, 54-62),
  *   Tax Rate Schedules (p. 63), use tax Worksheet K (pp. 35-36), credits and payments lines 55-80 (pp. 41-45).
  * - Form NJ-1040 for 2024 and 2025; the Tax Rate Schedules (current/njtaxratesch.pdf).
- * - 2026: the NJ-1040 is not published. The 2026 NJ-1040-ES instructions (current/1040esi.pdf, "2026 Form NJ-1040-ES")
- *   give the rate schedules and the exemptions; the other amounts are fixed in the Gross Income Tax Act as in 2025 and
- *   are listed in NJ_RULES[2026].provisional.
+ * - 2026 (read 2026-12-26): current/1040.pdf, current/1040i.pdf, current/1040nr.pdf and current/1040nri.pdf, final. Compared
+ *   whole with 2025: the lines, rates, Tax Table and amounts are the same, except the child tax credit (line 65), the
+ *   NJEITC amount for filers who miss only the federal age test (line 58) and a new item on the list of exempt income,
+ *   gain on qualified small business stock "to the extent the gains are excluded for federal income tax purposes"
+ *   (p. 9). Form NJ-1040X is discontinued for 2026: an amended return is a new NJ-1040 with an oval filled in.
  *
  * New Jersey does not start from federal AGI. It adds up categories of income (wages from W-2 box 16, interest,
  * dividends, net business profits, net gains, pensions, partnership and S corporation income, rents, gambling,
@@ -19,11 +21,11 @@
  *
  * Part-year residents (WP-M1): NJ-1040 for the resident period, `computeNjPartYear`.
  *
- * Nonresidents (WP-M2): Form NJ-1040NR, `computeNjNonresident` (2024 and 2025 NJ-1040NR and instructions, read
- * 2026-12-03 at other_forms/tgi-ee/2024/1040nr(i).pdf and current/1040nr(i).pdf): column A the NJ-1040 lines 15-39 as
+ * Nonresidents (WP-M2): Form NJ-1040NR, `computeNjNonresident` (2024 to 2026 NJ-1040NR and instructions, read
+ * 2026-12-03 and 2026-12-26 at other_forms/tgi-ee/<year>/1040nr(i).pdf and current/1040nr(i).pdf): column A the NJ-1040 lines 15-39 as
  * for a resident, column B the New Jersey source part, the tax on line 39 times line 29 B / line 29 A. Credit for taxes
  * paid to other jurisdictions (WP-M2): Schedule NJ-COJ with Worksheet I, `njScheduleCoj` (NJ-1040 instructions pp.
- * 31-35, 2024 and 2025).
+ * 31-35, 2024 to 2026).
  *
  * Excess UI/WF/SWF, DI and FLI contributions (WP-P1): Form NJ-2450 for each person, `njForm2450`, from the W-2 amounts
  * read by src/state-rules/payroll-contributions.ts (rates, wage bases and maxima there), on NJ-1040 lines 59-61 and
@@ -118,7 +120,7 @@ export interface NjYearRules extends StateYearRulesBase {
   provisional: string[];
 }
 
-// Tax Rate Schedules (njtaxratesch.pdf, "Schedule used for 2020 and after"; the 2026 NJ-1040-ES prints the same).
+// Tax Rate Schedules (njtaxratesch.pdf, "Schedule used for 2020 and after"; the 2026 booklet p. 63 prints the same).
 const TABLE_A: BracketDef[] = [
   { rate: 0.014, min: 0, max: 20000 }, { rate: 0.0175, min: 20000, max: 35000 }, { rate: 0.035, min: 35000, max: 40000 },
   { rate: 0.05525, min: 40000, max: 75000 }, { rate: 0.0637, min: 75000, max: 500000 }, { rate: 0.0897, min: 500000, max: 1000000 },
@@ -130,10 +132,13 @@ const TABLE_B: BracketDef[] = [
   { rate: 0.0897, min: 500000, max: 1000000 }, { rate: 0.1075, min: 1000000, max: Infinity },
 ];
 
+/** Line 65 (2024 and 2025 booklets p. 44): "$30,000 or less $1,000; Over $30,000 Not over $40,000 $800; ... $60,000 - $80,000 $200". */
+const CHILD_TAX_CREDIT_THROUGH_2025 = [{ upTo: 30000, amount: 1000 }, { upTo: 40000, amount: 800 }, { upTo: 50000, amount: 600 }, { upTo: 60000, amount: 400 }, { upTo: 80000, amount: 200 }];
+
 const COMMON = {
   schedules: { A: TABLE_A, B: TABLE_B } as Record<NjSchedule, BracketDef[]>,
   taxTableBelow: 100000, // line 43: "If the income on line 42 is less than $100,000, use the Tax Table"
-  // Lines 6-12 (2024 and 2025 booklets pp. 6-7; 2026 NJ-1040-ES): $1,000, $1,000, $1,000, $6,000, $1,500, $1,000.
+  // Lines 6-12 (booklets pp. 6-7, 2024 to 2026): $1,000, $1,000, $1,000, $6,000, $1,500, $1,000.
   exemptions: { regular: 1000, senior: 1000, blindDisabled: 1000, veteran: 6000, dependent: 1500, college: 1000 },
   filingThreshold: { single: 10000, joint: 20000 }, // booklet p. 3
   // Line 28a chart (p. 20): $100,000 / $75,000 / $50,000 up to $100,000 of income; 50% / 37.5% / 25% to $125,000;
@@ -150,8 +155,6 @@ const COMMON = {
   propertyTax: { deductionCap: 15000, credit: 50, rentShare: 0.18 }, // pp. 25-29
   // Worksheet J (p. 43).
   careCredit: [{ upTo: 30000, share: 0.5 }, { upTo: 60000, share: 0.4 }, { upTo: 90000, share: 0.3 }, { upTo: 120000, share: 0.2 }, { upTo: 150000, share: 0.1 }],
-  // Line 65 (p. 44): "$30,000 or less $1,000; Over $30,000 Not over $40,000 $800; ... $60,000 - $80,000 $200".
-  childTaxCredit: [{ upTo: 30000, amount: 1000 }, { upTo: 40000, amount: 800 }, { upTo: 50000, amount: 600 }, { upTo: 60000, amount: 400 }, { upTo: 80000, amount: 200 }],
   // Worksheet K (pp. 35-36): 6.625%; Estimated Use Tax Chart by NJ gross income, ".0852% ... or $494, whichever is less".
   useTax: {
     rate: 0.06625,
@@ -164,24 +167,24 @@ export const NJ_RULES: Partial<Record<TaxYear, NjYearRules>> = {
   2024: {
     sources: [`${TAXATION}/other_forms/tgi-ee/2024/1040i.pdf`, `${TAXATION}/other_forms/tgi-ee/2024/1040.pdf`, `${TAXATION}/current/njtaxratesch.pdf`],
     ...COMMON,
+    childTaxCredit: CHILD_TAX_CREDIT_THROUGH_2025,
     eitc: { share: 0.40, ageException: 253 }, // 2024 booklet line 58: "40% of the federal EIC"; "enter $253 on line 58"
     provisional: [],
   },
   2025: {
-    sources: [`${TAXATION}/current/1040i.pdf`, `${TAXATION}/current/1040.pdf`, `${TAXATION}/current/njtaxratesch.pdf`],
+    sources: [`${TAXATION}/other_forms/tgi-ee/2025/1040i.pdf`, `${TAXATION}/other_forms/tgi-ee/2025/1040.pdf`, `${TAXATION}/current/njtaxratesch.pdf`],
     ...COMMON,
+    childTaxCredit: CHILD_TAX_CREDIT_THROUGH_2025,
     eitc: { share: 0.40, ageException: 260 }, // 2025 booklet line 58: "enter $260 on line 58"
     provisional: [],
   },
-  // 2026: rates and exemptions from the 2026 NJ-1040-ES; the rest are the Act's fixed amounts as printed for 2025, except
-  // the NJEITC amount for filers who miss only the federal age test (adjusted each year; 2025 figure carried).
   2026: {
-    sources: [`${TAXATION}/current/1040esi.pdf`, `${TAXATION}/current/1040i.pdf`],
+    sources: [`${TAXATION}/current/1040i.pdf`, `${TAXATION}/current/1040.pdf`, `${TAXATION}/current/njtaxratesch.pdf`],
     ...COMMON,
-    eitc: { share: 0.40, ageException: 260 },
-    provisional: [
-      'The 2026 NJ-1040 is not published: the rates and exemptions are from the 2026 NJ-1040-ES; the Tax Table rule, the retirement exclusions, property tax deduction and credit, child, child care and earned income credit tables and the use tax chart are the 2025 figures. The $260 NJEITC for filers who miss only the federal age test is the 2025 amount.',
-    ],
+    // 2026 booklet line 65 (p. 44): "The New Jersey Child Tax Credit increased for Tax Year 2026."
+    childTaxCredit: [{ upTo: 30000, amount: 1250 }, { upTo: 40000, amount: 1000 }, { upTo: 50000, amount: 750 }, { upTo: 60000, amount: 500 }, { upTo: 80000, amount: 250 }],
+    eitc: { share: 0.40, ageException: 266 }, // 2026 booklet line 58 (p. 42): "enter $266 on line 58"
+    provisional: [],
   },
 };
 
@@ -370,7 +373,8 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   const businessPropertyGain = form4797Amounts(input, fed, { activity: 'businessOrFarm' }).wholeGain;
   if (fed.form4797) notes.push('Form 4797 sales: gains on business and farm property are in line 18 and the others in line 19, before the federal passive loss limit. If special depreciation or section 179 was deducted, the New Jersey gain differs (Worksheet GIT-DEP): enter the difference as New Jersey income by line.');
   lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
-  // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains.
+  // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains. The federal
+  // column (g) amount is used, so small business stock gain left out there (code Q) is left out here, as the 2026 booklet says.
   let gains = cgDist;
   (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
   const cg = input.otherIncome?.capitalGains;
@@ -542,7 +546,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   // Line 58: NJEITC, 40% of the federal EIC; or the fixed amount for a filer who meets every federal requirement but age.
   const fedEic = pos(fed.creditsCalc.eitc);
   const mfsEicOk = !mfs || !!cr.mfsEicQualifies;
-  // Part-year: "prorate your federal EIC amount by the number of months you were a New Jersey resident" (and the $260 / $253).
+  // Part-year: "prorate your federal EIC amount by the number of months you were a New Jersey resident" (and the fixed amount for the age test).
   if (fedEic > 0 && mfsEicOk) lines['58'] = dollars(fedEic * monthShare * rules.eitc.share);
   else if (cr.eicAgeException && fed.dependentsCalc.eicChildren === 0 && !input.taxpayer?.canBeClaimedAsDependent) lines['58'] = dollars(rules.eitc.ageException * monthShare);
   else lines['58'] = 0;
@@ -695,7 +699,7 @@ const NJ_NR_ROWS: [string, string, string[]][] = [
 ];
 
 /**
- * WP-M2: Form NJ-1040NR (2024 and 2025 forms and instructions). Column A (income from everywhere) is the NJ-1040 as for
+ * WP-M2: Form NJ-1040NR (2024 to 2026 forms and instructions). Column A (income from everywhere) is the NJ-1040 as for
  * a full-year resident: lines 15-29, exemptions (not prorated for a full-year nonresident) and deductions, line 39
  * taxable income, line 40 the tax (table under $100,000, else the rate schedules). Column B: line 15 the New Jersey
  * wages (a Pennsylvania resident's compensation left out: the Reciprocal Agreement, "enter 0 on line 15, column B");

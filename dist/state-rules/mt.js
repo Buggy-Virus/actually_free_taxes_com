@@ -1,4 +1,4 @@
-import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 const SCHED_I_2024 = {
     muni: '1', recoveries: '2', savingsNq: '3', stateTax: '4', creditExpenses: '5', otherAdd: '6', transitionAdd: '7', federalRecovery: '8', addTotal: '9',
@@ -162,7 +162,7 @@ function computeMt(ctx, rules) {
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
     const ownerOf = (o) => (joint && o === 'spouse' ? 'spouse' : 'taxpayer');
     // ---- Lines 1-3: federal AGI less the deductions Montana allows (not the QBI deduction).
-    lines['1'] = dollars(num(fed.agiCalc.result));
+    lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     const dl = fed.deductionLines || {};
     const allDeductions = pos(dl['14'] ?? (num(fed.deductionCalc.result) + pos(fed.qbiDeduction)));
     const qbi = pos(fed.qbiDeduction);
@@ -184,7 +184,8 @@ function computeMt(ctx, rules) {
     }
     const line2Base = dollars(allDeductions - qbi);
     lines['2'] = rules.itemizedOnLine2 ? line2Base - stateTaxInItemized : line2Base;
-    lines['3'] = Math.max(0, lines['1'] - lines['2']);
+    // Form 2 line 3: "Subtract line 2 from line 1", with no zero limit (line 7 alone "cannot be less than zero").
+    lines['3'] = lines['1'] - lines['2'];
     if (qbi > 0)
         notes.push('Montana does not allow the federal qualified business income deduction: it is left out of line 2.');
     // ---- Schedule I Part I.

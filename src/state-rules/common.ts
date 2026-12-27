@@ -38,6 +38,9 @@ export function federalNetOperatingLossAddBack(ctx: StateContext, notes: string[
   const asDollars = (amount: number) => `$${dollars(amount).toLocaleString('en-US')}`;
   if (typedAmount > 0) {
     if (federalDeduction && dollars(typedAmount) !== dollars(federalDeduction)) notes.push(`${line}: the ${asDollars(typedAmount)} you typed is added back, not your federal net operating loss deduction of ${asDollars(federalDeduction)} (Schedule 1 line 8a). Delete the typed amount to use the federal one.`);
+    // The starting line is the federal AGI below zero (WP-F8 part 11): a typed add-back of only the part of the loss that
+    // was used would leave out the rest.
+    if (dollars(typedAmount) < dollars(federalDeduction) && federalAdjustedGrossIncomeOnForm(ctx.federal) < 0) notes.push(`${line}: your federal adjusted gross income is below zero on this return, so the whole loss of ${asDollars(federalDeduction)} belongs on this line. The smaller amount you typed makes your state income too low.`);
     return typedAmount;
   }
   if (federalDeduction && ctx.residency === 'resident') notes.push(`${line}: your federal net operating loss deduction of ${asDollars(federalDeduction)} is added back. If you already typed it with other additions, take it out there. ${ownLossAdvice}`);

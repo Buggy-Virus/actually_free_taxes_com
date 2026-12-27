@@ -83,17 +83,17 @@
       "title": "Pension/retirement income exclusion and other retirement income exclusion",
       "form": "Form NJ-1040, lines 28a-28c",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
+      "status": "implemented",
+      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Line 28a chart (p. 20): $100,000 / $75,000 / $50,000 up to $100,000 of line 27, then 50% / 37.5% / 25% and 25% / 18.75% / 12.5% of line 20a to $150,000; Worksheet D (p. 21) prints the same shares \"of line 27\"; Special Exclusion $6,000 / $3,000. 2024 the same."
+        "finding": "Line 28a chart (p. 20): $100,000 / $75,000 / $50,000 up to $100,000 of line 27, then 50% / 37.5% / 25% and 25% / 18.75% / 12.5% of line 20a to $150,000; Worksheet D (p. 21) prints the same shares \"of line 27\"; Special Exclusion $6,000 / $3,000. 2024 the same. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: the line 28a chart, Worksheets D and E and the Special Exclusion are unchanged."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/nj.ts",
       "engineAnchor": "export function njPensionExclusionMax(",
@@ -166,18 +166,17 @@
       "title": "NJ tax rate schedules Table A (single, MFS) and Table B (MFJ, HOH, QSS)",
       "form": "Form NJ-1040, line 43; NJ-1040 Tax Rate Schedules",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "export function njTax(",
-      "gap": "2026: the rate schedules are confirmed by the 2026 NJ-1040-ES; the Tax Table for income under $100,000 is not published, so the 2025 table rule (each $50 row taxed at its midpoint, which reproduces every printed 2024 and 2025 row) is used.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Line 43 (p. 31): Tax Table under $100,000, Tax Rate Schedules at $100,000 or more. Table A (single, MFS) and Table B (MFJ, HOH, QW) as printed; head of household is on Table B. All 2,000 rows of the 2024 and 2025 Tax Tables were checked against the midpoint rule with no difference."
+        "finding": "Line 43 (p. 31): Tax Table under $100,000, Tax Rate Schedules at $100,000 or more. Table A (single, MFS) and Table B (MFJ, HOH, QW) as printed; head of household is on Table B. All 2,000 rows of the 2024 and 2025 Tax Tables were checked against the midpoint rule with no difference. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: the Tax Rate Schedules (p. 63) and the figures of the Tax Table (pp. 54-62) equal those of 2025."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -189,12 +188,18 @@
       "title": "Net gains from disposition of property (no loss offset, no carryover)",
       "form": "Form NJ-1040, line 19; Schedule NJ-BUS / Schedule B",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "gap": "2024 and 2025: small business stock gain that the filer leaves out federally (Form 8949 code Q, section 1202) is also left out of Schedule NJ-DOP, although the exemption is only on the 2026 list of exempt income; a 2025 return with such a sale shows too little New Jersey gain (found 2026-12-26, not fixed).",
       "engineAnchor": "lines['19'] = Math.max(0, lines['DOP-4']);",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses."
+        "finding": "Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses. 2026-12-26: 2026 booklet p. 9, new on the list of exempt income: \"Net gains or income from the sale, exchange, or other disposition of qualified small business stock to the extent the gains are excluded for federal income tax purposes\"; the 2025 booklet does not have it."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -242,11 +247,11 @@
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
       "engineAnchor": "export function njScheduleCoj(ctx: StateContext, rules: NjYearRules",
-      "gap": "Schedule NJ-COJ is figured per state for residents and part-year residents (2024, 2025; 2026 on the 2025 form), with Worksheet I: line 1 the income of the resident period the income split sources to that state, without interest and dividends, unemployment and Social Security, and without Pennsylvania compensation (the Reciprocal Agreement), at most the income its return taxes and at most line 2; line 2 NJ-1040 line 29; line 3 seven places; column A (line 5 the property tax deduction, Worksheet H line 2) and column B (none): line 6, line 7 the tax table or schedules, line 8 = line 7 x line 3; box 9a the other state's tax after its own credits (in the share of line 1 in its income); line 9 the lesser of line 8 and box 9a. Worksheet I: the deduction when column B's balance less column A's is $50 or more (the credit amount, $25 for separate filers sharing a home, prorated for part-year residents), else the property tax credit and column B. Nonresidents get none. Remaining: line 1 is the other state's income as its return defines it, not the 'gross amount received after adjustments made by the other jurisdiction' line by line (the app's reading); interest and dividends from a business carried on elsewhere or reported on two resident returns, local taxes (Philadelphia wage tax and the other jurisdictions in the code chart), the 'same income taxed by more than one jurisdiction' combined schedule, S corporation limits and New York lump-sum distributions are not asked.",
+      "gap": "Schedule NJ-COJ is figured per state for residents and part-year residents (2024 to 2026), with Worksheet I: line 1 the income of the resident period the income split sources to that state, without interest and dividends, unemployment and Social Security, and without Pennsylvania compensation (the Reciprocal Agreement), at most the income its return taxes and at most line 2; line 2 NJ-1040 line 29; line 3 seven places; column A (line 5 the property tax deduction, Worksheet H line 2) and column B (none): line 6, line 7 the tax table or schedules, line 8 = line 7 x line 3; box 9a the other state's tax after its own credits (in the share of line 1 in its income); line 9 the lesser of line 8 and box 9a. Worksheet I: the deduction when column B's balance less column A's is $50 or more (the credit amount, $25 for separate filers sharing a home, prorated for part-year residents), else the property tax credit and column B. Nonresidents get none. Remaining: line 1 is the other state's income as its return defines it, not the 'gross amount received after adjustments made by the other jurisdiction' line by line (the app's reading); interest and dividends from a business carried on elsewhere or reported on two resident returns, local taxes (Philadelphia wage tax and the other jurisdictions in the code chart), the 'same income taxed by more than one jurisdiction' combined schedule, S corporation limits and New York lump-sum distributions are not asked.",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2024 and 2025 NJ-1040 instructions (other_forms/tgi-ee/2024/1040i.pdf, current/1040i.pdf) read 2026-12-03: line 44 and the jurisdiction codes (p. 31); Schedule NJ-COJ lines 1-9 and box 9a (pp. 31-35: line 1 criteria and exclusions, 'Compensation From Pennsylvania', 'Part-Year Residents. Enter on line 1 only the income derived from the other jurisdiction during the period of time you were a New Jersey resident', line 3 'Carry your results to seven decimal places', line 8 'multiply the amount on line 7 by the percentage on line 3', line 9 'the lesser of line 8 or the amount in box 9a', box 9a 'the total tax liability to the other jurisdiction from the other jurisdiction's tax return'); Worksheet I lines 1-5 and the part-year proration of the $50. The schedule's worked example is the city-and-state split (no full line-by-line figures)."
+        "finding": "2024 and 2025 NJ-1040 instructions (other_forms/tgi-ee/2024/1040i.pdf, current/1040i.pdf) read 2026-12-03: line 44 and the jurisdiction codes (p. 31); Schedule NJ-COJ lines 1-9 and box 9a (pp. 31-35: line 1 criteria and exclusions, 'Compensation From Pennsylvania', 'Part-Year Residents. Enter on line 1 only the income derived from the other jurisdiction during the period of time you were a New Jersey resident', line 3 'Carry your results to seven decimal places', line 8 'multiply the amount on line 7 by the percentage on line 3', line 9 'the lesser of line 8 or the amount in box 9a', box 9a 'the total tax liability to the other jurisdiction from the other jurisdiction's tax return'); Worksheet I lines 1-5 and the part-year proration of the $50. The schedule's worked example is the city-and-state split (no full line-by-line figures). 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: Schedule NJ-COJ and Worksheet I are unchanged."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -278,11 +283,11 @@
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
       "status": "partial",
       "engineAnchor": "function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateComputation {",
-      "gap": "Form NJ-1040NR is figured for 2024 and 2025 (2026 on the provisional 2026 figures): column A lines 15-29 the NJ-1040 categories from everywhere (exemptions on line 30 not prorated for a full-year nonresident; lines 31-38 as on the NJ-1040); column B line 15 the New Jersey wages (0 for a Pennsylvania resident: the Reciprocal Agreement), lines 16-21, 23, 24 and 26 the New Jersey-source share of each category from the income split, line 22 pensions and line 25 alimony 0 ('not taxable to nonresidents'), line 28b column B as column A; line 39; line 40 the tax table under $100,000, else the rate schedules; line 41 = line 29 B / line 29 A, four places, not capped at 100%; line 42; credits lines 43-45; withholding and payments lines 50-56; no tax when line 29 A is not over the filing threshold. Remaining: interest and dividends in column B follow the user's New Jersey tag (the instructions allow only those from a business carried on in New Jersey; a note says so); multi-state business income is not allocated (Schedule NJ-NR-A) and Part II day-count wage allocation is not asked (the W-2 state wages stand); Schedule NJ-BUS-1/BUS-2 detail, NJ-2210NR interest, and the partnership tax paid on the filer's behalf (line 52) are not figured; a part-year resident's second return (NJ-1040NR for the nonresident period) is not filed. No amount from federal Schedule 1 lines 8a and 8p belongs here: the NJ-1040 and NJ-1040NR instructions (read 2026-12-26) say \"No carryback or carryover of losses is allowed\", and income is reported by New Jersey's own classes. Schedule 1 lines 8c, 8e to 8o and 8q to 8v that the state taxes follow their own items of the split (src/state-rules/schedule-one-other-income.ts), so an amount the filer assigns to a period or state is counted whole there.",
+      "gap": "Form NJ-1040NR is figured for 2024 to 2026: column A lines 15-29 the NJ-1040 categories from everywhere (exemptions on line 30 not prorated for a full-year nonresident; lines 31-38 as on the NJ-1040); column B line 15 the New Jersey wages (0 for a Pennsylvania resident: the Reciprocal Agreement), lines 16-21, 23, 24 and 26 the New Jersey-source share of each category from the income split, line 22 pensions and line 25 alimony 0 ('not taxable to nonresidents'), line 28b column B as column A; line 39; line 40 the tax table under $100,000, else the rate schedules; line 41 = line 29 B / line 29 A, four places, not capped at 100%; line 42; credits lines 43-45; withholding and payments lines 50-56; no tax when line 29 A is not over the filing threshold. Remaining: interest and dividends in column B follow the user's New Jersey tag (the instructions allow only those from a business carried on in New Jersey; a note says so); multi-state business income is not allocated (Schedule NJ-NR-A) and Part II day-count wage allocation is not asked (the W-2 state wages stand); Schedule NJ-BUS-1/BUS-2 detail, NJ-2210NR interest, and the partnership tax paid on the filer's behalf (line 52) are not figured; a part-year resident's second return (NJ-1040NR for the nonresident period) is not filed. No amount from federal Schedule 1 lines 8a and 8p belongs here: the NJ-1040 and NJ-1040NR instructions (read 2026-12-26) say \"No carryback or carryover of losses is allowed\", and income is reported by New Jersey's own classes. Schedule 1 lines 8c, 8e to 8o and 8q to 8v that the state taxes follow their own items of the split (src/state-rules/schedule-one-other-income.ts), so an amount the filer assigns to a period or state is counted whole there.",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
-        "finding": "2024 and 2025 Form NJ-1040NR (other_forms/tgi-ee/2024/1040nr.pdf, current/1040nr.pdf) and instructions read 2026-12-03: columns A (everywhere) and B (New Jersey sources) for lines 15-29; line 22 and line 25 column B 'not taxable to nonresidents'; lines 16 and 17 column B only interest and dividends from a business carried on in New Jersey; line 30 exemptions ($1,000 x line 13a, $1,500 x line 13b, $6,000 x line 13c; part-year nonresidents prorate by months); line 39 = line 29 column A less line 38; line 40 table under $100,000; line 41 'Divide the amount on line 29, column B by the amount on line 29, column A. Carry your result to four decimal places' (example 66.67%; another example 125%); line 42 = line 40 x line 41; Pennsylvania Residents (compensation not taxed, line 15 column B is 0; other income reported). Losses on federal Schedule 1 lines 8a and 8p: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf read 2026-12-26."
+        "finding": "2024 and 2025 Form NJ-1040NR (other_forms/tgi-ee/2024/1040nr.pdf, current/1040nr.pdf) and instructions read 2026-12-03: columns A (everywhere) and B (New Jersey sources) for lines 15-29; line 22 and line 25 column B 'not taxable to nonresidents'; lines 16 and 17 column B only interest and dividends from a business carried on in New Jersey; line 30 exemptions ($1,000 x line 13a, $1,500 x line 13b, $6,000 x line 13c; part-year nonresidents prorate by months); line 39 = line 29 column A less line 38; line 40 table under $100,000; line 41 'Divide the amount on line 29, column B by the amount on line 29, column A. Carry your result to four decimal places' (example 66.67%; another example 125%); line 42 = line 40 x line 41; Pennsylvania Residents (compensation not taxed, line 15 column B is 0; other income reported). Losses on federal Schedule 1 lines 8a and 8p: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf read 2026-12-26. 2026-12-26: the final 2026 NJ-1040NR and instructions (current/1040nr.pdf, current/1040nri.pdf) read against 2025: lines 15-64, the table and the amounts are unchanged; small business stock gain excluded federally is on the list of exempt income."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -295,11 +300,11 @@
       "form": "Form NJ-1040 (part-year resident), Worksheet E; Form NJ-1040NR for the nonresident period",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "gap": "NJ-1040 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 NJ-1040 is not published): the return is figured for the entire year (income tests) and for the resident period; income lines 15-26 are the parts received while a New Jersey resident (each W-2's state wages by its residency split; other items by the split of their federal line, days of residence unless assigned; partnership and S corporation income and typed amounts by days of residence), NJ tax withheld follows each W-2's split; months of residence count 15 days or more; line 30 exemptions, the line 28a maximum exclusion and Worksheet E (income for the entire year up to $100,000), the property tax credit, the sheltered workshop credit, the NJEITC (and the age-exception amount), the child and dependent care credit and the child tax credit are prorated by months; the filing threshold and the line 64/65 eligibility use income for the entire year. Remaining: deductions on lines 31-37 and the property taxes or rent on line 40a are taken as entered (the user must enter the resident-period amounts); the property tax credit is prorated by months of residence, not by months the home was occupied; partnership income uses calendar-year days, not the partnership's fiscal year; the college affordability income limit uses the resident-period gross income; Schedule NJ-COJ (line 44) is figured on the income of the resident period (NJ.credit_other_states); the NJ-1040NR for New Jersey-source income of the nonresident period is not filed for a part-year resident (a note says so); Schedule NJ-HCC (line 53c) is entered, not prorated. No amount from federal Schedule 1 lines 8a and 8p belongs here: the NJ-1040 and NJ-1040NR instructions (read 2026-12-26) say \"No carryback or carryover of losses is allowed\", and income is reported by New Jersey's own classes. Schedule 1 lines 8c, 8e to 8o and 8q to 8v that the state taxes follow their own items of the split (src/state-rules/schedule-one-other-income.ts), so an amount the filer assigns to a period or state is counted whole there.",
+      "gap": "NJ-1040 for part-year residents is figured for 2024 to 2026: the return is figured for the entire year (income tests) and for the resident period; income lines 15-26 are the parts received while a New Jersey resident (each W-2's state wages by its residency split; other items by the split of their federal line, days of residence unless assigned; partnership and S corporation income and typed amounts by days of residence), NJ tax withheld follows each W-2's split; months of residence count 15 days or more; line 30 exemptions, the line 28a maximum exclusion and Worksheet E (income for the entire year up to $100,000), the property tax credit, the sheltered workshop credit, the NJEITC (and the age-exception amount), the child and dependent care credit and the child tax credit are prorated by months; the filing threshold and the line 64/65 eligibility use income for the entire year. Remaining: deductions on lines 31-37 and the property taxes or rent on line 40a are taken as entered (the user must enter the resident-period amounts); the property tax credit is prorated by months of residence, not by months the home was occupied; partnership income uses calendar-year days, not the partnership's fiscal year; the college affordability income limit uses the resident-period gross income; Schedule NJ-COJ (line 44) is figured on the income of the resident period (NJ.credit_other_states); the NJ-1040NR for New Jersey-source income of the nonresident period is not filed for a part-year resident (a note says so); Schedule NJ-HCC (line 53c) is entered, not prorated. No amount from federal Schedule 1 lines 8a and 8p belongs here: the NJ-1040 and NJ-1040NR instructions (read 2026-12-26) say \"No carryback or carryover of losses is allowed\", and income is reported by New Jersey's own classes. Schedule 1 lines 8c, 8e to 8o and 8q to 8v that the state taxes follow their own items of the split (src/state-rules/schedule-one-other-income.ts), so an amount the filer assigns to a period or state is counted whole there.",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 NJ-1040 instructions (and 2024, same part-year text) read 2026-12-01: p. 5 \"There is no part-year resident return\"; must file if income for the entire year is over the threshold; \"Only report income you earned while a New Jersey resident\"; prorate exemptions, deductions, credits and the retirement exclusions by months, 15 days or more is a month. Line 15 box 16 wages earned while a resident; lines 16a-26 amounts received while a resident; partnership and S corporation income prorated by days of the entity's fiscal year; line 28a and Worksheet E: income for the entire year $150,000 or less, the maximum prorated by months when it is $100,000 or less, Worksheet E earned income for the entire year; line 30 line 13 prorated by months; line 40a taxes or 18% of rent due and paid while a resident, the $50 property tax credit prorated by months occupied; line 46 prorated by months; line 55 withholding from wages earned while a resident; line 58 federal EIC (or $260 / $253) prorated by months; lines 64 and 65 eligibility on taxable income for the entire year, credit prorated by months. GIT-6 (May 2026): the same rules (\"January 27 to July 21\" is six months) and the Patel sample return (2025), reproduced as a case. Losses on federal Schedule 1 lines 8a and 8p: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf read 2026-12-26."
+        "finding": "2025 NJ-1040 instructions (and 2024, same part-year text) read 2026-12-01: p. 5 \"There is no part-year resident return\"; must file if income for the entire year is over the threshold; \"Only report income you earned while a New Jersey resident\"; prorate exemptions, deductions, credits and the retirement exclusions by months, 15 days or more is a month. Line 15 box 16 wages earned while a resident; lines 16a-26 amounts received while a resident; partnership and S corporation income prorated by days of the entity's fiscal year; line 28a and Worksheet E: income for the entire year $150,000 or less, the maximum prorated by months when it is $100,000 or less, Worksheet E earned income for the entire year; line 30 line 13 prorated by months; line 40a taxes or 18% of rent due and paid while a resident, the $50 property tax credit prorated by months occupied; line 46 prorated by months; line 55 withholding from wages earned while a resident; line 58 federal EIC (or $260 / $253) prorated by months; lines 64 and 65 eligibility on taxable income for the entire year, credit prorated by months. GIT-6 (May 2026): the same rules (\"January 27 to July 21\" is six months) and the Patel sample return (2025), reproduced as a case. Losses on federal Schedule 1 lines 8a and 8p: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf read 2026-12-26. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: the part-year rules are unchanged; the $266 of line 58 is prorated."
       },
       "engineFile": "src/state-rules/nj.ts",
       "engineAnchor": "function computeNjPartYear(ctx: StateContext, rules: NjYearRules)",
@@ -312,18 +317,18 @@
       "title": "NJ Earned Income Tax Credit (40% of federal EIC)",
       "form": "Form NJ-1040, line 58",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "lines['58'] = dollars(fedEic * monthShare * rules.eitc.share);",
-      "gap": "40% of the federal EIC, refundable. The fixed amount for filers who meet every federal rule but age ($253 for 2024, $260 for 2025) and the MFS exception rely on the filer's answers on the panel. 2026: the age-exception amount is not published; $260 is carried.",
+      "gap": "40% of the federal EIC, refundable. The fixed amount for filers who meet every federal rule but age ($253 for 2024, $260 for 2025, $266 for 2026) and the MFS exception rely on the filer's answers on the panel.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Line 58 (p. 42): \"The NJEITC is 40% of the federal EIC\"; filers 18 or older without a qualifying child who miss only the federal age test enter $260 (2024 booklet: $253); MFS only with a qualifying child and living apart the last six months."
+        "finding": "Line 58 (p. 42): \"The NJEITC is 40% of the federal EIC\"; filers 18 or older without a qualifying child who miss only the federal age test enter $260 (2024 booklet: $253); MFS only with a qualifying child and living apart the last six months. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: line 58 (p. 42) 40%; \"enter $266 on line 58\", prorated for a part-year resident."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -335,18 +340,18 @@
       "title": "NJ Child Tax Credit for children age 5 and under",
       "form": "Form NJ-1040, line 65",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "lines['65'] = !mfs && ctcRow ? dollars(young * ctcRow.amount * monthShare) : 0;",
-      "gap": "Figured per dependent 5 or younger from the dependent list, by NJ taxable income, not for MFS; refundable. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
+      "gap": "Figured per dependent 5 or younger from the dependent list, by NJ taxable income, not for MFS; refundable.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Line 65 (p. 44): taxable income $80,000 or less; per dependent age 5 or younger: $1,000 to $30,000, $800 to $40,000, $600 to $50,000, $400 to $60,000, $200 to $80,000; MFS not eligible. 2024 the same."
+        "finding": "Line 65 (p. 44): taxable income $80,000 or less; per dependent age 5 or younger: $1,000 to $30,000, $800 to $40,000, $600 to $50,000, $400 to $60,000, $200 to $80,000; MFS not eligible. 2024 the same. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: line 65 (p. 44) \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -358,17 +363,17 @@
       "title": "NJ Child and Dependent Care Credit",
       "form": "Form NJ-1040, line 64",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "gap": "Worksheet J share of the federal credit by NJ taxable income, refundable; civil union couples who file separate federal returns (mock joint federal credit) are not figured. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
+      "status": "implemented",
+      "gap": "Worksheet J share of the federal credit by NJ taxable income, refundable; civil union couples who file separate federal returns (mock joint federal credit) are not figured.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Worksheet J (p. 43): 50% / 40% / 30% / 20% / 10% of the federal credit to $30,000 / $60,000 / $90,000 / $120,000 / $150,000 of line 42; none above."
+        "finding": "Worksheet J (p. 43): 50% / 40% / 30% / 20% / 10% of the federal credit to $30,000 / $60,000 / $90,000 / $120,000 / $150,000 of line 42; none above. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: Worksheet J (p. 43) is unchanged."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/nj.ts",
       "engineAnchor": "lines['64'] = careRow && (!mfs || !!cr.mfsCareQualifies)",
@@ -381,18 +386,18 @@
       "title": "Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent",
       "form": "Form NJ-1040, lines 40a-41, 56; Worksheet H/I",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "lines['H-7'] = taxWithout - taxWith;",
-      "gap": "Worksheet H is figured (deduction up to $15,000, $7,500 for MFS sharing a home; 18% of rent; the $50 / $25 credit when the deduction saves less; eligibility over the threshold or 65+/disabled). Not figured: Senior Freeze base-year amounts, part-year proration; Worksheet G shares are entered. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up). Worksheet I (the choice when a Schedule NJ-COJ credit is claimed) is figured with NJ.credit_other_states.",
+      "gap": "Worksheet H is figured (deduction up to $15,000, $7,500 for MFS sharing a home; 18% of rent; the $50 / $25 credit when the deduction saves less; eligibility over the threshold or 65+/disabled). Not figured: Senior Freeze base-year amounts, part-year proration; Worksheet G shares are entered. Worksheet I (the choice when a Schedule NJ-COJ credit is claimed) is figured with NJ.credit_other_states.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Lines 40a-41, 56 and Worksheets G, H (pp. 25-30); 2024 the same."
+        "finding": "Lines 40a-41, 56 and Worksheets G, H (pp. 25-30); 2024 the same. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: Worksheets G, H and I (pp. 26-34) have the same amounts."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -495,17 +500,17 @@
       "title": "Use tax due on out-of-state purchases",
       "form": "Form NJ-1040, line 51",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "gap": "Worksheet K (6.625%, the Estimated Use Tax Chart or exact purchases, purchases of $1,000 or more, other states' tax) is figured. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
+      "status": "implemented",
+      "gap": "Worksheet K (6.625%, the Estimated Use Tax Chart or exact purchases, purchases of $1,000 or more, other states' tax) is figured.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Worksheet K and the Estimated Use Tax Chart (pp. 35-36): $14 to $15,000 ... $170 to $200,000, then 0.0852% up to $494; same in 2024."
+        "finding": "Worksheet K and the Estimated Use Tax Chart (pp. 35-36): $14 to $15,000 ... $170 to $200,000, then 0.0852% up to $494; same in 2024. 2026-12-26: the final 2026 NJ-1040 and booklet (current/1040.pdf, current/1040i.pdf) read whole against 2025: Worksheet K and the chart (p. 36) are unchanged."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/nj.ts",
       "engineAnchor": "export function njUseTaxChart(",

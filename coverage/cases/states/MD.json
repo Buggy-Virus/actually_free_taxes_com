@@ -3502,6 +3502,189 @@
         "stateReturnsCalc.MD.lines.1": -30000,
         "stateReturnsCalc.MD.lines.16": 60000
       }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. Form 502 line 16 = 21,000 less the 3,350 standard deduction and the 3,200 exemption = 14,450 (line 20).",
+      "covers": [
+        "MD.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1": -49000,
+        "stateReturnsCalc.MD.lines.16": 21000,
+        "stateReturnsCalc.MD.lines.20": 14450
+      }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.prize_of_spouse_typed_on_schedule_1",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, the spouse's only income a prize of 900 typed on line 8i. Worksheet 13D line 5: 60,000 and 900; line 6 = 900; line 7 = the smaller of 1,200 and 900: line 14 = 900; line 16 = 60,900 - 900 = 60,000.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 900,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13D-5a": 60000,
+        "stateReturnsCalc.MD.lines.13D-5b": 900,
+        "stateReturnsCalc.MD.lines.14": 900,
+        "stateReturnsCalc.MD.lines.16": 60000
+      }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.prize_with_no_person_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "The same return with no person chosen beside the prize (a return saved without the choice): it is in neither column of Worksheet 13D, as before, and a note asks whose it is. Line 14 = 0.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 900
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 0,
+        "stateReturnsCalc.MD.lines.16": 60900
+      }
+    },
+    {
+      "jurisdiction": "MD",
+      "id": "MD.2025.loss_of_spouse_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, spouse's wages 1,000 and the spouse's net operating loss deduction 5,000 typed on line 8a. Worksheet 13D line 5: 60,000 and -4,000; line 6 \"not less than zero\": line 14 = 0.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13D-5a": 60000,
+        "stateReturnsCalc.MD.lines.13D-5b": -4000,
+        "stateReturnsCalc.MD.lines.14": 0
+      }
     }
   ]
 }

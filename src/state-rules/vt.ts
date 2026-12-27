@@ -42,7 +42,7 @@
  */
 import type { FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const VTD = 'https://tax.vermont.gov/sites/tax/files/documents';
 
@@ -236,7 +236,7 @@ function computeVt(ctx: StateContext, rules: VtYearRules): StateComputation {
   const cr = panelRows(ctx, 'vt-credits')[0] || {};
 
   // ---- Line 1: federal AGI (may be negative).
-  const agi = num(fed.agiCalc.result);
+  const agi = federalAdjustedGrossIncomeOnForm(fed);
   lines['1'] = dollars(agi);
 
   // ---- Schedule IN-112 Part I. Additions.

@@ -43,7 +43,7 @@
  */
 import type { BracketDef, FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const CTDRS = 'https://portal.ct.gov/-/media/drs/forms';
 const SRC = (year: number, file: string) => `${CTDRS}/${year}/income/${file}`;
@@ -296,7 +296,7 @@ function computeCt(ctx: StateContext, rules: CtYearRules): StateComputation {
   const sources = input.otherIncome?.sources || [];
 
   // ---- Line 1: federal adjusted gross income.
-  L['1'] = dollars(num(fed.agiCalc.result));
+  L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- Schedule 1 additions.
   const interest = panelRows(ctx, 'ct-interest')[0] || {};

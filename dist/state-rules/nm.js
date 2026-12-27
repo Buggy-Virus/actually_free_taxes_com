@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
 const PACKET_2025 = `${REPO}/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf`;
@@ -203,7 +203,7 @@ function computeNm(ctx, rules) {
     const dependents = depCalc.fromList ? depCalc.people.filter(p => p.dependent).length : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
     lines['5'] = (claimable('taxpayer') ? 0 : 1) + (joint && !claimable('spouse') ? 1 : 0) + dependents;
     // ---- Line 9: federal AGI.
-    const agiExact = num(fed.agiCalc.result);
+    const agiExact = federalAdjustedGrossIncomeOnForm(fed);
     lines['9'] = dollars(agiExact);
     const agi = lines['9'];
     // ---- Line 10: state and local tax add-back for itemizers (Line 10 Worksheet).

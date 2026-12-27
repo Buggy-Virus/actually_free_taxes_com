@@ -2105,6 +2105,48 @@
         "stateReturnsCalc.ID.lines.19": 6000,
         "stateReturnsCalc.ID.lines.20": 66000
       }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 40 line 7 -40,000; Form 39R line A1 adds 100,000; line 11 = 60,000 - standard deduction 15,750 = 44,250; (44,250 - 4,811) x 5.3% = 2,090.",
+      "covers": [
+        "ID.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ID",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.7": -40000,
+        "stateReturnsCalc.ID.lines.8": 100000,
+        "stateReturnsCalc.ID.lines.9": 60000,
+        "stateReturnsCalc.ID.lines.19": 44250,
+        "stateReturnsCalc.ID.lines.20": 2090
+      }
     }
   ]
 }

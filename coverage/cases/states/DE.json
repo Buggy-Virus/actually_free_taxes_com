@@ -2785,6 +2785,224 @@
       "expect": {
         "stateReturnsCalc.DE.startingPoint.amount": 40000
       }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. PIT-RES line 12 = 21,000 less 3,250 = 17,750 (line 23).",
+      "covers": [
+        "DE.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": -49000,
+        "stateReturnsCalc.DE.lines.12": 21000,
+        "stateReturnsCalc.DE.lines.23": 17750
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.prize_of_spouse_typed_on_schedule_1",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, spouse's wages 10,000 and a prize of 20,000 typed on Schedule 1 line 8i for the spouse. Federal AGI 90,000: taxpayer 60,000, spouse 30,000. Filing status 4: column A (spouse) 30,000 - 3,250 = 26,750, tax table (26,775) 1,100; column B 60,000 - 3,250 = 56,750, tax 2,765; less a personal credit of 110 each: 990 + 2,655 = 3,645.",
+      "covers": [
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 20000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.A-1": 30000,
+        "stateReturnsCalc.DE.lines.1": 60000,
+        "stateReturnsCalc.DE.lines.A-23": 26750,
+        "stateReturnsCalc.DE.lines.A-24": 1100,
+        "stateReturnsCalc.DE.lines.23": 56750,
+        "stateReturnsCalc.DE.lines.24": 2765,
+        "stateReturnsCalc.DE.lines.41": 3645
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.prize_with_no_person_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "The same return with no person chosen beside the prize (a return saved without the choice): the prize is counted as it was before, and a note asks whose it is. Column A 10,000, column B 80,000.",
+      "covers": [
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8i",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.A-1": 10000,
+        "stateReturnsCalc.DE.lines.1": 80000,
+        "stateReturnsCalc.DE.lines.41": 3964
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.rental_of_personal_property_of_spouse_with_expenses",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "Joint, taxpayer's wages 60,000, spouse's wages 10,000, the spouse's rental of personal property 20,000 (line 8l) with expenses of 5,000 (line 24b). Federal AGI 85,000: column A 10,000 + 20,000 - 5,000 = 25,000, column B 60,000.",
+      "covers": [
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 10000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8l",
+              "amount": 20000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "adjustments": {
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24b",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.A-1": 25000,
+        "stateReturnsCalc.DE.lines.1": 60000,
+        "stateReturnsCalc.DE.lines.A-23": 21750,
+        "stateReturnsCalc.DE.lines.23": 56750
+      }
     }
   ]
 }

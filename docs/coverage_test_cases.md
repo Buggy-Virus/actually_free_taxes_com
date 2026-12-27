@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
-| States + DC | 2811 | 22 | 181 | 402 | 2206 | 278 | 15 |
-| Local | 186 | 0 | 19 | 5 | 162 | 9 | 0 |
-| All | 3865 | 22 | 424 | 449 | 2970 | 525 | 20 |
+| Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
+| States + DC | 2903 | 22 | 181 | 402 | 2298 | 286 | 15 |
+| Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
+| All | 3959 | 22 | 424 | 449 | 3064 | 533 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1050 | 6 | 131 | 196 | 717 |
-| 2025 | 2088 | 8 | 238 | 208 | 1634 |
-| 2026 | 727 | 8 | 55 | 45 | 619 |
+| 2024 | 1051 | 6 | 131 | 196 | 718 |
+| 2025 | 2155 | 8 | 238 | 208 | 1701 |
+| 2026 | 753 | 8 | 55 | 45 | 645 |
 
 ## By jurisdiction
 
@@ -27,57 +27,57 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 885 | 0 | 224 | 42 | 619 | 238 | 5 |
+| Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
 | Alabama (AL) | 47 | 0 | 0 | 12 | 35 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 55 | 0 | 6 | 3 | 46 | 8 | 0 |
+| Arizona (AZ) | 56 | 0 | 6 | 3 | 47 | 8 | 0 |
 | Arkansas (AR) | 84 | 0 | 6 | 18 | 60 | 2 | 0 |
-| California (CA) | 96 | 0 | 3 | 24 | 69 | 5 | 1 |
+| California (CA) | 97 | 0 | 3 | 24 | 70 | 5 | 1 |
 | Colorado (CO) | 72 | 0 | 0 | 10 | 62 | 6 | 0 |
-| Connecticut (CT) | 93 | 0 | 19 | 20 | 54 | 9 | 0 |
-| Delaware (DE) | 50 | 0 | 7 | 4 | 39 | 9 | 0 |
-| District of Columbia (DC) | 49 | 0 | 2 | 10 | 37 | 5 | 0 |
+| Connecticut (CT) | 94 | 0 | 19 | 20 | 55 | 9 | 0 |
+| Delaware (DE) | 54 | 0 | 7 | 4 | 43 | 9 | 0 |
+| District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 63 | 0 | 2 | 0 | 61 | 5 | 0 |
-| Hawaii (HI) | 70 | 0 | 5 | 8 | 57 | 3 | 0 |
-| Idaho (ID) | 39 | 0 | 0 | 0 | 39 | 6 | 0 |
-| Illinois (IL) | 89 | 19 | 0 | 0 | 70 | 5 | 0 |
-| Indiana (IN) | 85 | 0 | 20 | 8 | 57 | 4 | 0 |
-| Iowa (IA) | 54 | 0 | 5 | 1 | 48 | 7 | 0 |
-| Kansas (KS) | 54 | 0 | 2 | 18 | 34 | 11 | 0 |
-| Kentucky (KY) | 60 | 0 | 3 | 20 | 37 | 6 | 1 |
-| Louisiana (LA) | 45 | 0 | 0 | 8 | 37 | 4 | 0 |
-| Maine (ME) | 65 | 0 | 1 | 14 | 50 | 7 | 0 |
-| Maryland (MD) | 73 | 0 | 3 | 12 | 58 | 4 | 0 |
+| Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
+| Hawaii (HI) | 80 | 0 | 5 | 8 | 67 | 5 | 0 |
+| Idaho (ID) | 40 | 0 | 0 | 0 | 40 | 6 | 0 |
+| Illinois (IL) | 90 | 19 | 0 | 0 | 71 | 5 | 0 |
+| Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
+| Iowa (IA) | 55 | 0 | 5 | 1 | 49 | 7 | 0 |
+| Kansas (KS) | 55 | 0 | 2 | 18 | 35 | 11 | 0 |
+| Kentucky (KY) | 66 | 0 | 3 | 20 | 43 | 6 | 1 |
+| Louisiana (LA) | 46 | 0 | 0 | 8 | 38 | 4 | 0 |
+| Maine (ME) | 66 | 0 | 1 | 14 | 51 | 7 | 0 |
+| Maryland (MD) | 77 | 0 | 3 | 12 | 62 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Michigan (MI) | 51 | 0 | 4 | 2 | 45 | 9 | 1 |
-| Minnesota (MN) | 84 | 0 | 0 | 10 | 74 | 3 | 1 |
+| Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
+| Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
 | Mississippi (MS) | 76 | 0 | 3 | 0 | 73 | 7 | 0 |
-| Missouri (MO) | 38 | 0 | 4 | 0 | 34 | 2 | 0 |
-| Montana (MT) | 52 | 0 | 3 | 0 | 49 | 2 | 0 |
-| Nebraska (NE) | 43 | 0 | 0 | 0 | 43 | 10 | 0 |
+| Missouri (MO) | 42 | 0 | 4 | 0 | 38 | 2 | 0 |
+| Montana (MT) | 54 | 0 | 3 | 0 | 51 | 2 | 0 |
+| Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 71 | 0 | 3 | 10 | 58 | 9 | 0 |
-| New Mexico (NM) | 53 | 0 | 9 | 3 | 41 | 9 | 0 |
-| New York (NY) | 90 | 0 | 2 | 18 | 70 | 10 | 1 |
-| North Carolina (NC) | 77 | 0 | 0 | 16 | 61 | 8 | 0 |
+| New Jersey (NJ) | 88 | 0 | 3 | 10 | 75 | 15 | 0 |
+| New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
+| New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
+| North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
 | North Dakota (ND) | 81 | 0 | 0 | 15 | 66 | 9 | 0 |
-| Ohio (OH) | 74 | 0 | 11 | 0 | 63 | 2 | 0 |
-| Oklahoma (OK) | 55 | 0 | 3 | 12 | 40 | 6 | 0 |
-| Oregon (OR) | 65 | 0 | 7 | 9 | 49 | 4 | 1 |
-| Pennsylvania (PA) | 145 | 0 | 5 | 20 | 120 | 5 | 0 |
-| Rhode Island (RI) | 53 | 1 | 2 | 13 | 37 | 7 | 0 |
-| South Carolina (SC) | 80 | 2 | 18 | 23 | 37 | 7 | 0 |
+| Ohio (OH) | 75 | 0 | 11 | 0 | 64 | 2 | 0 |
+| Oklahoma (OK) | 56 | 0 | 3 | 12 | 41 | 6 | 0 |
+| Oregon (OR) | 66 | 0 | 7 | 9 | 50 | 4 | 1 |
+| Pennsylvania (PA) | 152 | 0 | 5 | 20 | 127 | 5 | 0 |
+| Rhode Island (RI) | 54 | 1 | 2 | 13 | 38 | 7 | 0 |
+| South Carolina (SC) | 81 | 2 | 18 | 23 | 38 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Utah (UT) | 63 | 0 | 0 | 0 | 63 | 8 | 0 |
-| Vermont (VT) | 94 | 0 | 2 | 16 | 76 | 7 | 0 |
-| Virginia (VA) | 76 | 0 | 8 | 6 | 62 | 13 | 0 |
+| Utah (UT) | 64 | 0 | 0 | 0 | 64 | 8 | 0 |
+| Vermont (VT) | 95 | 0 | 2 | 16 | 77 | 7 | 0 |
+| Virginia (VA) | 81 | 0 | 8 | 6 | 67 | 13 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 74 | 0 | 8 | 18 | 48 | 6 | 0 |
-| Wisconsin (WI) | 91 | 0 | 5 | 21 | 65 | 11 | 0 |
+| West Virginia (WV) | 78 | 0 | 8 | 18 | 52 | 6 | 0 |
+| Wisconsin (WI) | 92 | 0 | 5 | 21 | 66 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -98,7 +98,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
-| Michigan city income taxes `MI.city` | 10 | 0 | 0 | 0 | 10 | 0 | 0 |
+| Michigan city income taxes `MI.city` | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
 | Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 7 | 0 | 0 | 0 | 7 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (364)
+## 2. Implemented entries whose only cases are hand calculations (369)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -208,7 +208,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.11` | Schedule 1 line 11: Educator expenses | `FED.2024.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_limit_each_spouse`, `FED.2026.sch1_11_educator_limit_each_spouse`, `FED.2025.sch1_11_educator_single_ignores_spouse` |
 | `FED.sch1.14` | Schedule 1 line 14: Moving expenses for members of the Armed Forces (Form 3903) | `FED.2024.form3903_moving_deduction`, `FED.2025.form3903_reimbursement_over_expenses`, `FED.2025.form3903_not_certified`, `FED.2026.form3903_two_mileage_rates` |
 | `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings | `FED.2025.int_schedule_b_part1_adjustments` |
-| `FED.sch1.19a` | Schedule 1 line 19a: Alimony paid | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
+| `FED.sch1.19a` | Schedule 1 line 19a: Alimony paid | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates`, `FED.2025.alimony_of_spouse_left_out_of_separate_return` |
 | `FED.sch1.19b` | Schedule 1 line 19b: Recipient's SSN | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
 | `FED.sch1.19c` | Schedule 1 line 19c: Date of original divorce or separation agreement | `FED.2024.alimony_agreement_dates`, `FED.2025.alimony_agreement_dates`, `FED.2026.alimony_agreement_dates` |
 | `FED.sch1.23` | Schedule 1 line 23: Archer MSA deduction | `FED.2024.form8853_archer_msa_self_only`, `FED.2025.form8853_archer_msa_family_part_year`, `FED.2025.form8853_employer_contribution_no_deduction`, `FED.2026.form8853_archer_msa_self_employed` |
@@ -323,7 +323,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.input_docs.1095_a` | Form 1095-A health insurance marketplace statement | `FED.2024.form8962_annual_repayment_limited`, `FED.2025.form8962_alaska_family_of_four_part_year`, `FED.2026.form8962_annual_net_credit` |
 | `AL.retirement_income` | Exempt Social Security, defined benefit pensions, government and military retirement; $6,000 age-65 exclusion | `AL.2024.single_69_ira_exempt_pension_ss`, `AL.2025.mfj_spouse_65_retirement_exclusion` |
 | `AK.payroll_contributions` | Alaska employee unemployment insurance contribution | `AK.2025.ui_two_employers_refund_application`, `AK.2024.ui_single_employer_over_maximum`, `AK.2026.ui_two_employers_under_maximum`, `AK.2026.ui_excess_under_five_dollars` |
-| `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest`, `AZ.2025.net_operating_loss_from_nonresident_year_added_back`, `AZ.2025.net_operating_loss_stays_in_federal_income` |
+| `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest`, `AZ.2025.net_operating_loss_from_nonresident_year_added_back`, `AZ.2025.net_operating_loss_stays_in_federal_income`, `AZ.2025.business_loss_makes_federal_income_negative` |
 | `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
 | `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
 | `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011`, `AZ.2025.form_4797_sales_of_business_property` |
@@ -356,8 +356,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `GA.rates_brackets` | Flat income tax rate | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.mfs_50k`, `GA.2024.zero_income`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.mfs_50k`, `GA.2025.zero_income`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.mfs_50k`, `GA.2026.zero_income` |
 | `GA.capital_gains` | Capital gains taxed as ordinary income | `GA.2024.single_long_term_gain`, `GA.2025.single_long_term_gain`, `GA.2026.single_long_term_gain` |
 | `GA.other_lines` | Voluntary contributions, refund applied to next year, use tax | `GA.2025.payments_and_contributions` |
-| `HI.capital_gains` | Alternative tax on net capital gain (maximum 7.25%) | `HI.2024.capital_gains_worksheet_725`, `HI.2025.capital_gains_worksheet_725`, `HI.2026.capital_gains_worksheet_725` |
-| `ID.starting_point` | Starting point is federal AGI; Idaho conforms to the IRC including OBBBA for 2025 | `ID.2024.single_50k`, `ID.2025.single_60k` |
+| `HI.capital_gains` | Alternative tax on net capital gain (maximum 7.25%) | `HI.2024.capital_gains_worksheet_725`, `HI.2025.capital_gains_worksheet_725`, `HI.2026.capital_gains_worksheet_725`, `HI.2026.capital_gains_worksheet_not_used_at_48000` |
+| `ID.starting_point` | Starting point is federal AGI; Idaho conforms to the IRC including OBBBA for 2025 | `ID.2024.single_50k`, `ID.2025.single_60k`, `ID.2025.resident_federal_net_operating_loss_larger_than_income` |
 | `ID.retirement_income.social_security` | Social Security and railroad retirement subtracted | `ID.2025.senior_ss_schedule_1a`, `ID.2025.retirement_benefits_csrs` |
 | `ID.surtaxes_amt_recapture.building_fund` | Permanent building fund tax ($10) | `ID.2024.single_50k`, `ID.2024.grocery_credit_65`, `ID.2025.single_60k`, `ID.2025.zero_income_food_credit`, `ID.2025.use_tax_and_blind_no_pbf` |
 | `ID.child_dependent_credits` | Idaho child tax credit ($205 per qualifying child age 16 or under, nonrefundable) | `ID.2024.mfj_90k_two_children`, `ID.2024.hoh_45k_one_child`, `ID.2025.mfj_100k_two_children`, `ID.2025.hoh_40k_one_child`, `ID.2026.mfj_100k_two_children_no_ctc` |
@@ -380,7 +380,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `KS.child_dependent_credits` | KS child and dependent care credit (50% of federal, residents only) | `KS.2024.child_care_credit`, `KS.2025.child_care_credit` |
 | `KS.education_529` | KS 529 (Learning Quest) and ABLE contribution subtraction ($3,000 / $6,000 MFJ per beneficiary) | `KS.2024.education_529_per_beneficiary`, `KS.2025.education_529_per_beneficiary` |
 | `KS.other_lines` | Use tax, Chickadee Checkoff and other contributions | `KS.2024.lump_sum_tax_and_contributions`, `KS.2025.lump_sum_tax_and_contributions`, `KS.2024.lump_sum_from_federal_form_4972` |
-| `KY.starting_point` | Federal AGI starting point; IRC conformity date December 31, 2024 for 2025 | `KY.2024.single_60k_wages`, `KY.2025.single_60k_wages`, `KY.2026.single_60k_wages`, `KY.2025.schedule_m_interest_and_refund` |
+| `KY.starting_point` | Federal AGI starting point; IRC conformity date December 31, 2024 for 2025 | `KY.2024.single_60k_wages`, `KY.2025.single_60k_wages`, `KY.2026.single_60k_wages`, `KY.2025.schedule_m_interest_and_refund`, `KY.2025.resident_federal_net_operating_loss_larger_than_income`, `KY.2025.combined_return_net_operating_loss_larger_than_income` |
 | `KY.retirement_income.social_security` | Social Security and railroad retirement benefits exempt | `KY.2024.retiree_pension_social_security`, `KY.2025.retiree_pension_social_security`, `KY.2026.retiree_pension_social_security` |
 | `KY.reciprocity` | Reciprocity with IL, IN, MI, OH, VA, WV, WI | `KY.2025.reciprocity_ohio_resident_wages` |
 | `LA.capital_gains` | Capital gains taxed as ordinary income | `LA.2025.capital_gain_ordinary` |
@@ -406,7 +406,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MO.education_529` | MOST 529 contribution subtraction (up to $8,000, $16,000 married) | `MO.2025.missouri_529_subtraction_cap` |
 | `MT.capital_gains` | Net long-term capital gains taxed at 3.0% and 4.1% | `MT.2024.capital_gain_distributions_single`, `MT.2025.mfj_capital_gains_over_bracket`, `MT.2026.capital_gains_single` |
 | `MT.reciprocity` | Reciprocity with North Dakota | `MT.2025.nonresident_nd_reciprocity_rent` |
-| `NE.starting_point` | Federal AGI starting point | `NE.2024.single_50k`, `NE.2025.single_60k` |
+| `NE.starting_point` | Federal AGI starting point | `NE.2024.single_50k`, `NE.2025.single_60k`, `NE.2025.resident_federal_net_operating_loss_larger_than_income`, `NE.2025.resident_net_operating_loss_by_year_larger_than_income` |
 | `NE.retirement_income.social_security` | Social Security fully exempt (from 2024) | `NE.2025.senior_social_security_pension` |
 | `NE.retirement_income.military` | Military retirement pay exclusion | `NE.2025.military_retirement` |
 | `NE.itemized_deductions` | NE itemized deductions (federal itemized less state and local income taxes) | `NE.2025.itemizer_less_state_income_tax`, `NE.2026.gambling_losses_90_percent` |
@@ -418,10 +418,15 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
-| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties` |
+| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
+| `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
+| `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |
+| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_care_credit_40_percent` |
+| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | `NJ.2025.property_tax_deduction_homeowner`, `NJ.2025.property_tax_credit_tenant`, `NJ.2026.property_tax_deduction_cap` |
 | `NJ.education_529` | NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000) | `NJ.2025.njbest_deduction_limit` |
 | `NJ.payroll_contributions` | Excess UI/WF/SWF, disability (DI) and family leave (FLI) contributions | `NJ.2025.nj2450_two_employers_over_maximum`, `NJ.2025.nj2450_two_employers_cents`, `NJ.2024.single_employer_over_maximum_no_credit`, `NJ.2024.nj2450_two_employers_ui_only`, `NJ.2026.two_employers_under_maximum`, `NJ.2026.joint_each_spouse_own_nj2450`, `NJ.2025.nonresident_nj2450_lines_53_55` |
+| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | `NJ.2025.use_tax_chart_and_large_purchase`, `NJ.2026.use_tax_chart` |
 | `NJ.other_lines.contributions_carryforward` | Charitable fund check-offs and credit of overpayment to next year | `NJ.2025.payments_credit_forward_contributions` |
 | `NM.retirement_income.social_security` | Social Security income exemption (income-limited) | `NM.2025.social_security_exempt`, `NM.2025.social_security_over_limit` |
 | `NM.itemized_deductions` | Federal itemized deductions carried to PIT-1 (state tax add-back) | `NM.2025.itemizer_salt_addback`, `NM.2026.gambling_losses_90_percent` |
@@ -437,7 +442,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NY.other_credits.household` | NYS household credit and NYC household credit | `NY.2024.dependent_filer_standard_deduction`, `NY.2025.dependent_filer_standard_deduction`, `NY.2026.dependent_filer_standard_deduction`, `NY.2024.household_credit_mfj_family`, `NY.2024.household_credit_single`, `NY.2025.household_credit_mfj_family`, `NY.2025.household_credit_single`, `NY.2024.eic_hoh_two_children`, `NY.2025.eic_hoh_two_children` |
 | `NY.payroll_contributions` | NY paid family leave and disability benefits contributions | `NY.2025.pfl_and_dbl_one_employer_schedule_a`, `NY.2024.pfl_two_employers_each_at_maximum`, `NY.2026.pfl_single_employer_over_maximum`, `NY.2025.dbl_two_jobs_no_refund` |
 | `NC.filing_status_requirements` | NC filing requirement and filing status | `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2025.mfs_spouse_itemizes_zero_standard` |
-| `NC.starting_point` | Federal AGI as the NC starting point | `NC.2024.single_60k_wages`, `NC.2025.single_60k_wages`, `NC.2026.single_60k_wages`, `NC.2025.long_term_gain_at_flat_rate` |
+| `NC.starting_point` | Federal AGI as the NC starting point | `NC.2024.single_60k_wages`, `NC.2025.single_60k_wages`, `NC.2026.single_60k_wages`, `NC.2025.long_term_gain_at_flat_rate`, `NC.2025.resident_federal_net_operating_loss_larger_than_income` |
 | `NC.retirement_income.social_security` | Deduction of taxable Social Security and railroad retirement | `NC.2024.single_social_security_and_pension`, `NC.2025.single_social_security_and_pension`, `NC.2026.single_social_security_and_pension` |
 | `NC.retirement_income.bailey_military` | Bailey settlement and uniformed services retirement deductions | `NC.2024.single_bailey_pension`, `NC.2025.single_bailey_pension`, `NC.2026.single_bailey_pension`, `NC.2025.uniformed_services_retirement` |
 | `NC.standard_deduction` | NC standard deduction | `NC.2024.single_60k_wages`, `NC.2024.mfj_100k_two_children`, `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2024.single_10k_negative_taxable_income`, `NC.2025.single_60k_wages`, `NC.2025.mfj_100k_two_children`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2025.single_10k_negative_taxable_income`, `NC.2026.single_60k_wages`, `NC.2026.mfj_100k_two_children`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2026.single_10k_negative_taxable_income`, `NC.2025.mfs_spouse_itemizes_zero_standard` |
@@ -450,12 +455,12 @@ A hand calculation is the session's own working on the official form, not a figu
 | `ND.education_529` | ND College SAVE 529 contribution deduction | `ND.2024.college_save_cap_single`, `ND.2024.college_save_cap_joint`, `ND.2025.college_save_cap_single`, `ND.2025.college_save_cap_joint` |
 | `ND.other_lines` | Voluntary contributions and refund applied forward | `ND.2024.estimated_payments_credit_forward`, `ND.2024.overpayment_under_5_dollars`, `ND.2025.estimated_payments_credit_forward`, `ND.2025.overpayment_under_5_dollars` |
 | `OH.retirement_income.social_security` | Deduction of Social Security and railroad retirement benefits | `OH.2024.retiree_ss_pension_credits`, `OH.2025.retiree_ss_pension_credits`, `OH.2026.retiree_ss_pension_credits` |
-| `OK.starting_point` | Federal AGI as the Oklahoma starting point | `OK.2024.single_50k_wages`, `OK.2025.single_50k_wages`, `OK.2026.single_50k_wages`, `OK.2025.out_of_state_income_511e` |
+| `OK.starting_point` | Federal AGI as the Oklahoma starting point | `OK.2024.single_50k_wages`, `OK.2025.single_50k_wages`, `OK.2026.single_50k_wages`, `OK.2025.out_of_state_income_511e`, `OK.2025.resident_federal_net_operating_loss_larger_than_income` |
 | `OK.retirement_income.social_security` | Subtraction of Social Security benefits | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension` |
 | `OK.retirement_income.pension` | Retirement exclusions (CSRS, military, $10,000 other retirement) | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension`, `OK.2025.military_and_government_retirement` |
 | `OK.standard_deduction` | Oklahoma standard deduction | `OK.2024.single_50k_wages`, `OK.2024.mfj_100k_two_children_ctc`, `OK.2024.hoh_60k_joint_column`, `OK.2025.single_50k_wages`, `OK.2025.mfj_100k_two_children_ctc`, `OK.2025.hoh_60k_joint_column`, `OK.2026.single_50k_wages`, `OK.2026.mfj_100k_two_children_ctc`, `OK.2026.hoh_60k_joint_column`, `OK.2025.itemized_schedule_511d_limit` |
 | `OK.child_dependent_credits` | Child care / child tax credit | `OK.2024.mfj_100k_two_children_ctc`, `OK.2025.mfj_100k_two_children_ctc`, `OK.2026.mfj_100k_two_children_ctc`, `OK.2025.child_care_credit_20_percent` |
-| `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages`, `OR.2025.net_operating_loss_stays_in_federal_income` |
+| `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages`, `OR.2025.net_operating_loss_stays_in_federal_income`, `OR.2025.business_loss_makes_federal_income_negative` |
 | `OR.retirement_income.social_security` | Subtraction of taxable Social Security and Tier 1 railroad retirement | `OR.2024.retiree_social_security_age65`, `OR.2025.retiree_social_security_age65`, `OR.2026.retiree_social_security_age65` |
 | `OR.payroll_contributions` | Paid Leave Oregon employee contributions | `OR.2025.paid_leave_two_employers_each_at_maximum`, `OR.2024.paid_leave_single_employer_over_maximum`, `OR.2026.paid_leave_under_maximum` |
 | `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt` |
@@ -466,7 +471,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `RI.child_dependent_credits` | Child and dependent care credit (25% of federal credit) | `RI.2024.child_care_25_percent` |
 | `RI.payroll_contributions` | Temporary Disability Insurance (TDI/TCI) employee contributions and excess refund | `RI.2025.tdi_two_employers_tx16_refund`, `RI.2024.tdi_single_employer_over_maximum`, `RI.2026.tdi_two_employers_under_maximum` |
 | `SC.retirement_income.social_security` | Social Security and railroad retirement subtraction | `SC.2024.single_67_social_security` |
-| `UT.starting_point` | Federal AGI starting point with rolling IRC conformity | `UT.2024.s_50000`, `UT.2024.mfs_30000`, `UT.2024.hoh_40000`, `UT.2024.mfj_90000`, `UT.2025.s_50000`, `UT.2025.mfs_30000`, `UT.2025.hoh_40000`, `UT.2025.mfj_90000`, `UT.2026.s_50000`, `UT.2026.mfs_30000`, `UT.2026.hoh_40000`, `UT.2026.mfj_90000`, `UT.2025.interest_additions_subtractions`, `UT.2025.net_operating_loss_stays_in_federal_income` |
+| `UT.starting_point` | Federal AGI starting point with rolling IRC conformity | `UT.2024.s_50000`, `UT.2024.mfs_30000`, `UT.2024.hoh_40000`, `UT.2024.mfj_90000`, `UT.2025.s_50000`, `UT.2025.mfs_30000`, `UT.2025.hoh_40000`, `UT.2025.mfj_90000`, `UT.2026.s_50000`, `UT.2026.mfs_30000`, `UT.2026.hoh_40000`, `UT.2026.mfj_90000`, `UT.2025.interest_additions_subtractions`, `UT.2025.net_operating_loss_stays_in_federal_income`, `UT.2025.business_loss_makes_federal_income_negative` |
 | `UT.retirement_income.social_security_credit` | Social Security benefits credit (rate times taxable benefits, income phase-out) | `UT.2024.social_security_credit_single`, `UT.2024.social_security_credit_mfj_phaseout`, `UT.2025.social_security_credit_single`, `UT.2025.social_security_credit_mfj_phaseout`, `UT.2026.social_security_credit_single`, `UT.2026.social_security_credit_mfj_phaseout`, `UT.2025.retirement_credit_beats_social_security` |
 | `UT.retirement_income.retirement_and_military` | Retirement credit ($450, born before 1953) and military retirement credit | `UT.2025.retirement_credit_born_1950`, `UT.2025.retirement_credit_beats_social_security`, `UT.2024.military_retirement_credit`, `UT.2025.military_retirement_credit`, `UT.2026.military_retirement_credit` |
 | `UT.itemized_deductions` | Federal itemized deductions less state income tax, used in the taxpayer tax credit | `UT.2025.itemizer_state_income_tax_line14`, `UT.2026.gambling_losses_90_percent` |
@@ -516,10 +521,10 @@ A hand calculation is the session's own working on the official form, not a figu
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
-| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025 | 2024 |
-| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025 | 2024 |
-| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025 | 2024 |
-| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025 | 2024 |
+| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025, 2026 | 2024 |
+| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025, 2026 | 2024 |
+| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025, 2026 | 2024 |
+| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025, 2026 | 2024 |
 | `IA.surtaxes.ems` | Emergency medical services income surtax (1 percent) in Appanoose, Pocahontas, Shelby and Winnebago counties (2024) and also Cass and Sac (2025), included in the Form 41-027 rate | 2024, 2025 | 2024 |
 | `KY.occupational.rates` | Occupational license tax on wages of the work-location city, county and school board, withheld by the employer; the withholding is final for employees | 2024, 2025, 2026 | 2026 |
 | `MD.county.applies_to_all_residents` | Local tax is owed by every Maryland resident with Maryland taxable income, whether or not the W-2 shows local wages or withholding | 2024, 2025 | 2024 |

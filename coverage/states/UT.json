@@ -29,12 +29,12 @@
       "form": "TC-40 line 4",
       "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "implemented",
-      "engineAnchor": "L['4'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "L['4'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "testAnchor": "UT.2025.interest_additions_subtractions",
       "verified": {
         "date": "2026-12-26",
         "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
-        "finding": "Line 4: federal adjusted gross income from Form 1040 line 11a; line 6 total income = line 4 + additions; line 9 = line 6 - line 7 (state refund on Schedule 1 line 1, prior-year itemizers) - line 8 (2024-2025; 2026 lines 2-7). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: \"You must treat federal net operating losses on your Utah return in the same manner as you do on your federal return\" (TC-40 instructions 2024, 2025 and the 2026 draft)."
+        "finding": "Line 4: federal adjusted gross income from Form 1040 line 11a; line 6 total income = line 4 + additions; line 9 = line 6 - line 7 (state refund on Schedule 1 line 1, prior-year itemizers) - line 8 (2024-2025; 2026 lines 2-7). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: \"You must treat federal net operating losses on your Utah return in the same manner as you do on your federal return\" (TC-40 instructions 2024, 2025 and the 2026 draft). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the TC-40 instructions give a general rule for negative numbers."
       },
       "engineFile": "src/state-rules/ut.ts",
       "testFile": "coverage/cases/states/UT.json"

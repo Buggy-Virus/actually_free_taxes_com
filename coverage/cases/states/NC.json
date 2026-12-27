@@ -3554,6 +3554,48 @@
         "stateReturnsCalc.NC.lines.PN-16A": 128000,
         "stateReturnsCalc.NC.lines.PN-16B": 66000
       }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form D-400 line 6 -40,000 (\"If federal adjusted gross income is negative, enter the amount on Line 6 and fill in the circle\"); Schedule S line 7 adds 100,000; line 8 = 60,000 - 12,750 = 47,250 x 4.25% = 2,008.",
+      "covers": [
+        "NC.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": -40000,
+        "stateReturnsCalc.NC.lines.7": 100000,
+        "stateReturnsCalc.NC.lines.8": 60000,
+        "stateReturnsCalc.NC.lines.14": 47250,
+        "stateReturnsCalc.NC.lines.15": 2008
+      }
     }
   ]
 }

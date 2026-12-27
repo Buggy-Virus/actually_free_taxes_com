@@ -32,7 +32,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 
 const CDOR = 'https://tax.colorado.gov/sites/default/files/documents';
@@ -218,7 +218,7 @@ function computeCo(ctx: StateContext, rules: CoYearRules): StateComputation {
   const sources = input.otherIncome?.sources || [];
   const inc = fed.incomeLines || {};
   const opts = panelRows(ctx, 'co-options')[0] || {};
-  const agi = dollars(num(fed.agiCalc.result));
+  const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
   const ageOf = (who: PersonRole) => ageAtEndOfYear((who === 'spouse' ? input.spouse : input.taxpayer)?.dateOfBirth, year);
   const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
   const owner = (o: unknown): PersonRole => (joint && o === 'spouse' ? 'spouse' : 'taxpayer');

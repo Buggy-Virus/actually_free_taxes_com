@@ -1,4 +1,4 @@
-import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const DOR = 'https://dor.georgia.gov/document/document';
 const FORMS = 'https://apps.dor.ga.gov/FillableForms/webpdf/examples';
 const UPDATES = 'https://dor.georgia.gov/taxes/important-tax-updates';
@@ -222,7 +222,7 @@ function computeGa(ctx, rules) {
     const notes = unusedPanelNotes(ctx, PANELS.map(p => p.key).concat(['ga-529-deduction']));
     const L = {};
     const S = {}; // Schedule 1
-    const agi = num(fed.agiCalc.result);
+    const agi = federalAdjustedGrossIncomeOnForm(fed);
     const fedLines = fed.incomeLines || {};
     const sources = input.otherIncome?.sources || [];
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];

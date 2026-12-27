@@ -24,7 +24,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ageAtEndOfYear } from '../household.js';
 
@@ -209,7 +209,7 @@ function computeMn(ctx: StateContext, rules: MnYearRules): StateComputation {
   const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
 
   // ---- Line 1: federal adjusted gross income.
-  L['1'] = dollars(num(fed.agiCalc.result));
+  L['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
   const agi = L['1'];
 
   // ---- Schedule M1M additions: line 1 other-state municipal bond interest, line 2 exempt-interest dividends from funds
@@ -271,7 +271,7 @@ function computeMn(ctx: StateContext, rules: MnYearRules): StateComputation {
   SA['18'] = dollars(year >= 2026 ? pos(fed.itemizedCalc.charityWorksheet?.deduction ?? schA['14']) : pos(schA['14']));
   let charitableDeduction = SA['18'];
   if (isRenumbered) {
-    SA['19'] = dollars(SA['1'] * 0.01);
+    SA['19'] = dollars(Math.max(0, SA['1']) * 0.01);
     charitableDeduction = Math.max(0, SA['18'] - SA['19']);
     SA['21'] = charitableDeduction;
   }

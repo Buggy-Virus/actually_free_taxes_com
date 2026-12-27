@@ -33,7 +33,7 @@
       "verified": {
         "date": "2026-12-26",
         "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
-        "finding": "Line 1: federal taxable income from Form 1040 line 15 (2024 and 2025 booklets). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal taxable income (Book104 2025: no addition names it, and the other subtractions line says not to enter net operating losses). The Individual Income Tax Guide page refused the request (403); the 2024 and 2026 booklets were not found by name."
+        "finding": "Line 1: federal taxable income from Form 1040 line 15 (2024 and 2025 booklets). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal taxable income (Book104 2025: no addition names it, and the other subtractions line says not to enter net operating losses). The Individual Income Tax Guide page refused the request (403); the 2024 and 2026 booklets were not found by name. Line 1 stays at zero when federal taxable income is zero (Form 1040 line 15: \"If zero or less, enter 0\"); the thresholds and lines that use federal AGI take it below zero. The Individual Income Tax Guide opened in a browser on 2026-12-26: a net operating loss needs no further adjustment \"in general\", but one \"not allocated to Colorado\" (a loss of a nonresident year from outside Colorado) must be added back; type it with the other additions."
       },
       "engineFile": "src/state-rules/co.ts",
       "testFile": "coverage/cases/states/CO.json",

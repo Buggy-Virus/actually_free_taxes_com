@@ -3940,6 +3940,57 @@
       "expect": {
         "stateReturnsCalc.OH.startingPoint.amount": 40000
       }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.business_loss_makes_federal_income_negative",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 20,000, taxable interest 1,000, Schedule C receipts 10,000 less supplies 80,000 (a loss of 70,000 in the year), and 70,000 of interest on other states' bonds, exempt from federal tax. Federal AGI = 20,000 + 1,000 - 70,000 = -49,000, a negative starting figure. Other states' bond interest is added: -49,000 + 70,000 = 21,000. IT 1040 line 3 = 21,000 less the 2,400 exemption = 18,600; no tax up to 26,050.",
+      "covers": [
+        "OH.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 80000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 9,
+              "type": "1099-INT",
+              "amount": 1000,
+              "taxExemptInterest": 70000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": -49000,
+        "stateReturnsCalc.OH.lines.3": 21000,
+        "stateReturnsCalc.OH.lines.7": 18600
+      }
     }
   ]
 }

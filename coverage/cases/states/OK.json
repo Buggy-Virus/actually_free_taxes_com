@@ -2717,6 +2717,47 @@
         "stateReturnsCalc.OK.lines.NR1-OK-17": 0,
         "stateReturnsCalc.OK.lines.NR1-OK-18": 60000
       }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.resident_federal_net_operating_loss_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 511 line 1 -40,000; Schedule 511-B line 4 adds 100,000 (line 6); line 7 = 60,000 - 6,350 - 1,000 = 52,650.",
+      "covers": [
+        "OK.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.1": -40000,
+        "stateReturnsCalc.OK.lines.6": 100000,
+        "stateReturnsCalc.OK.lines.7": 60000,
+        "stateReturnsCalc.OK.lines.13": 52650
+      }
     }
   ]
 }

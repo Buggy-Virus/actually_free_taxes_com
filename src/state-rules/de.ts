@@ -38,7 +38,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
 
@@ -217,7 +218,9 @@ function computeDe(ctx: StateContext, rules: DeYearRules, opts: { pitNon?: boole
     P[who].ss = ssAll > 0 ? ss6b * mine / ssAll : 0;
     P[who].income += P[who].ss;
   });
-  const agi = dollars(num(fed.agiCalc.result));
+  const typedBySpouse = typedAmountsOfEachSpouse(ctx);
+  people.forEach(who => { P[who].income += typedBySpouse.income[who] - typedBySpouse.adjustments[who]; });
+  const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
   // Spouse's share of federal AGI for status 4: own income less a share of the adjustments by income.
   const totalIncome = P.taxpayer.income + P.spouse.income;
   const adjustments = Math.max(0, totalIncome - agi);
@@ -379,6 +382,7 @@ function computeDe(ctx: StateContext, rules: DeYearRules, opts: { pitNon?: boole
     const choice = String(opt.marriedStatus || 'auto');
     const combined = choice === 'joint' ? null : pickItemize(buildCombined);
     if (combined && (choice === 'combined' || netTax(combined) < netTax(cols))) { cols = combined; status = '4'; }
+    if (choice !== 'joint' && P.spouse.income) notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'counted as yours when Delaware compares filing separately on one return (filing status 4)'));
     if (status === '4') notes.push('Married filing combined separate (filing status 4) gives the lower Delaware tax: each spouse\'s income, deductions and credits are figured in their own column (column A is the spouse).');
   }
   if (input.filingStatus === 'qualifying_surviving_spouse') notes.push('A qualifying surviving spouse files as filing status 1 (single, divorced, widow(er)) in Delaware.');

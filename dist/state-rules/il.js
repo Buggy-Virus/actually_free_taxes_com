@@ -1,5 +1,5 @@
 import { ALLOCATION_LINES, formRatio, incomeSourcedWhileResident } from './residency.js';
-import { creditableReturns, dollars, federalNetOperatingLossUse, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, federalNetOperatingLossUse, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { computeEic } from '../family-credits.js';
 import { TAX_CONSTANTS } from '../tax-engine.js';
 const CUR = 'https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual';
@@ -513,7 +513,7 @@ function computeIl(ctx, rules) {
     const lines = {};
     const M = {};
     const federalLoss = federalNetOperatingLossUse(fed);
-    const agi = federalLoss.notUsed ? r2(federalLoss.adjustedGrossIncomeWithoutFloor + federalLoss.notUsed) : num(fed.agiCalc.result);
+    const agi = r2(federalAdjustedGrossIncomeOnForm(fed) + federalLoss.notUsed);
     if (federalLoss.notUsed)
         notes.push(`Line 1: Illinois takes only the part of your net operating loss deduction that lowered your federal taxable income this year, $${dollars(federalLoss.used).toLocaleString('en-US')} of $${dollars(federalLoss.deduction).toLocaleString('en-US')}. The rest carries to next year.`);
     const fedLines = fed.incomeLines || {};

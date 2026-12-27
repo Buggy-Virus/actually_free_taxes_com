@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 const VTD = 'https://tax.vermont.gov/sites/tax/files/documents';
 const LINES_2024 = { military: null, railroad: '13', bond: '14', slA: '15a', slB: '15b', slC: '15c', total: '17', net: '18', creditTotal: '8' };
 const LINES_2025 = { military: '13', railroad: '14', bond: '15', slA: '16a', slB: '16b', slC: '16c', total: '18', net: '19', creditTotal: '13' };
@@ -149,7 +149,7 @@ function computeVt(ctx, rules) {
     const retire = panelRows(ctx, 'vt-retirement');
     const cr = panelRows(ctx, 'vt-credits')[0] || {};
     // ---- Line 1: federal AGI (may be negative).
-    const agi = num(fed.agiCalc.result);
+    const agi = federalAdjustedGrossIncomeOnForm(fed);
     lines['1'] = dollars(agi);
     // ---- Schedule IN-112 Part I. Additions.
     let muni = 0;

@@ -1,5 +1,5 @@
 import { ageAtEndOfYear } from '../household.js';
-import { dollars, num, pos, r2 } from '../state-rules/common.js';
+import { dollars, federalAdjustedGrossIncomeOnForm, num, pos, r2 } from '../state-rules/common.js';
 import { passthroughModule } from './passthrough.js';
 const DETROIT = 'DETROIT';
 const BOOK_2025 = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5313_City-Book.pdf';
@@ -96,7 +96,7 @@ function computeDetroit(ctx, rules) {
         lines['35'] = dollars(pos(options.renaissanceZone));
         lines['36'] = dollars(pos(options.otherSubtractions));
         lines['37'] = lines['30'] + lines['31'] + lines['32'] + lines['33'] + lines['34'] + lines['35'] + lines['36'];
-        lines['9'] = dollars(num(fed.agiCalc.result));
+        lines['9'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
         lines['10'] = lines['29'];
         lines['11'] = lines['9'] + lines['10'];
         lines['12'] = lines['37'];

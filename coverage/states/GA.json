@@ -29,11 +29,11 @@
       "form": "Form 500, Line 8",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "gap": "A federal net loss reaches line 8 as zero (the federal engine floors AGI at zero; WP-F6b). Adjustments for federal law changes Georgia has not adopted are typed (Schedule 1 other subtractions and additions).",
+      "gap": "Adjustments for federal law changes Georgia has not adopted are typed (Schedule 1 other subtractions and additions).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Form 500 line 8: federal adjusted gross income from Form 1040 (\"Do not use Federal taxable income\"); Schedule 1 adjusts for Georgia law, including federal tax changes Georgia has not adopted (subtraction 16 and the additions)."
+        "finding": "Form 500 line 8: federal adjusted gross income from Form 1040 (\"Do not use Federal taxable income\"); Schedule 1 adjusts for Georgia law, including federal tax changes Georgia has not adopted (subtraction 16 and the additions). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: IT-511 2024, 2025 and 2026, line 8 names no zero limit and the Schedule 3 text speaks of a negative AGI; Schedule 1 line 4 adds the whole loss back."
       },
       "engineFile": "src/state-rules/ga.ts",
       "engineAnchor": "L['8'] = dollars(agi);",

@@ -29,11 +29,11 @@
       "form": "Form N-11, Lines 7-20",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['7'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "verified": {
         "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Line 7 federal AGI; line 12 = line 7 + additions (line 11); line 20 Hawaii AGI = line 12 - subtractions (line 19). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: HRS 235-7(d) applies the federal deduction, and the N-11 instructions for 2024, 2025 and 2026 have the same 80% limit. The refiguring with tax-exempt interest of the loss year is not asked for."
+        "finding": "Line 7 federal AGI; line 12 = line 7 + additions (line 11); line 20 Hawaii AGI = line 12 - subtractions (line 19). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI: HRS 235-7(d) applies the federal deduction, and the N-11 instructions for 2024, 2025 and 2026 have the same 80% limit. The refiguring with tax-exempt interest of the loss year is not asked for. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the N-11 instructions name no zero limit on line 7."
       },
       "engineFile": "src/state-rules/hi.ts",
       "testFile": "coverage/cases/states/HI.json",
@@ -48,11 +48,11 @@
       "status": "partial",
       "engineFile": "src/state-rules/hi.ts",
       "engineAnchor": "lines['9'] = dollars(Math.max(0, muni",
-      "gap": "Computed: line 8 (W-2 state wages above federal wages), line 9 (other-state bond interest from 1099-INT box 8 / 1099-DIV box 12 less Hawaii bonds), line 15 (reserve / Guard pay up to $8,082 / $8,636 per person; 2026 carries 2025), line 16 (individual housing account, up to $5,000 / $10,000), line 18 U.S. obligation interest. Typed with no logic: the rest of the Hawaii Additions and Subtractions Worksheets (state refund differences, depreciation, Form 2555, student loan and adoption differences, moving expenses, ...).",
+      "gap": "Computed: line 8 (W-2 state wages above federal wages), line 9 (other-state bond interest from 1099-INT box 8 / 1099-DIV box 12 less Hawaii bonds), line 15 (reserve / Guard pay up to $8,082 / $8,636 / $9,030 per person in 2024 / 2025 / 2026), line 16 (individual housing account, up to $5,000 / $10,000), line 18 U.S. obligation interest. Typed with no logic: the rest of the Hawaii Additions and Subtractions Worksheets (state refund differences, depreciation, Form 2555, student loan and adoption differences, moving expenses, ...).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Lines 8-19 instructions (pages 11-14) and the Hawaii Additions / Subtractions Worksheets (page 31). 2024: reserve exclusion $8,082."
+        "finding": "Lines 8-19 instructions (pages 11-14) and the Hawaii Additions / Subtractions Worksheets (page 31). 2024: reserve exclusion $8,082. Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): line 15 excludes up to $9,030."
       },
       "testFile": "coverage/cases/states/HI.json",
       "testAnchor": "HI.2025.interest_us_obligations_and_other_state_bonds"
@@ -89,9 +89,9 @@
       },
       "engineAnchor": "standard = Math.min(full, Math.max(rules.dependentMinimum, dollars(earned)));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2024/SLH2024_Act46.pdf",
-        "finding": "Act 46 section 1: $4,400 single / MFS, $6,424 HOH, $8,800 joint / QSS for years after 2023; $8,000 / $12,000 / $16,000 for years after 2025. 2024 and 2025 N-11 line 23 and the Standard Deduction for Dependents worksheet (greater of $500 or earned income, up to the full amount)."
+        "finding": "Act 46 section 1: $4,400 single / MFS, $6,424 HOH, $8,800 joint / QSS for years after 2023; $8,000 / $12,000 / $16,000 for years after 2025. 2024 and 2025 N-11 line 23 and the Standard Deduction for Dependents worksheet (greater of $500 or earned income, up to the full amount). Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): line 23 adds the cash gifts of the year, up to $1,000 ($2,000 joint), for people who do not itemize, dependents included; Form N-15 adds them on line 40a before the ratio. Line 26 (N-15 line 43) is the qualified tips deduction, for people who do not itemize and, if married, file jointly: federal qualified tips up to $25,000, less $100 for each whole $1,000 of Hawaii AGI over $150,000 ($300,000). Act 35, SLH 2026 does not adopt the overtime and car loan interest deductions."
       },
       "engineFile": "src/state-rules/hi.ts",
       "testFile": "coverage/cases/states/HI.json",
@@ -104,11 +104,11 @@
       "form": "Form N-11 Line 22; Worksheet A-1 / Schedule A",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
       "status": "partial",
-      "gap": "Worksheets A-1 to A-6 and the overall limitation (80% / 3% over $166,800, $83,400 MFS) are figured from the federal Schedule A entries: medical over 7.5% of Hawaii AGI, taxes with no cap (state income tax only below the federal AGI limits), mortgage and investment interest, gifts, miscellaneous over 2% (entered), gambling losses. Approximations: mortgage interest uses the federal figure (federal debt limits), gifts are not limited by Hawaii AGI percentages, and on Form N-15 casualty losses are left out with a note (they count only in Hawaii or in the period of residency). Casualty losses are figured on Worksheet A-5 from the Form 4684 rows (every event, $100 and 10% of Hawaii AGI); line 30 takes losses on income-producing property and impairment-related work expenses. Not done for 2026: the final 2026 N-11 instructions say Act 35 adopts IRC 165(h)(5), so a personal casualty loss counts only for a federally or state declared disaster, and Worksheets A-5 and A-6 have new lines; the app still uses the 2025 worksheets.",
+      "gap": "Worksheets A-1 to A-6 and the overall limitation (80% / 3% over $166,800, $83,400 MFS) are figured from the federal Schedule A entries: medical over 7.5% of Hawaii AGI, taxes with no cap (state income tax only below the federal AGI limits), mortgage and investment interest, gifts, miscellaneous over 2% (entered), gambling losses. Approximations: mortgage interest uses the federal figure (federal debt limits), the 2026 gift limits use federal AGI, not Hawaii AGI, and on Form N-15 casualty losses are left out with a note (they count only in Hawaii or in the period of residency). Casualty losses are figured on Worksheet A-5 from the Form 4684 rows (every event, $100 and 10% of Hawaii AGI); line 30 takes losses on income-producing property and impairment-related work expenses. 2026 has its own Worksheets A-4 to A-6: gifts after the federal percentage limits and carryover, above 0.5% of Hawaii AGI; only disaster casualty losses; no expenses above 2% of AGI; educator expenses are typed. For 2024 and 2025 gifts are the amounts given in the year: no carryover from earlier years and no percentage limit.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Lines 21a-22, Worksheets A-1 to A-6 and the Total Itemized Deductions Worksheet (page 32); A-2 note: state income taxes deductible only if federal AGI under $100,000 single / MFS, $150,000 HOH, $200,000 joint. Same in 2024. Final 2026 N-11 instructions, read 2026-12-26: \"Act 35, SLH 2026, adopts the federal provision that limits the deduction for wagering losses to 90% of losses\"."
+        "finding": "Lines 21a-22, Worksheets A-1 to A-6 and the Total Itemized Deductions Worksheet (page 32); A-2 note: state income taxes deductible only if federal AGI under $100,000 single / MFS, $150,000 HOH, $200,000 joint. Same in 2024. Final 2026 N-11 instructions, read 2026-12-26: \"Act 35, SLH 2026, adopts the federal provision that limits the deduction for wagering losses to 90% of losses\". Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): Act 35 also adopts the disaster rule for casualty losses, the 0.5% floor on gifts and the end of the expenses above 2% of AGI. Worksheet A-4 lines 15 to 21, A-5 lines 22 to 25, A-6 lines 26 to 37; the 80% and 3% limitation above $166,800 ($83,400) is unchanged, and spares the whole Worksheet A-6 total."
       },
       "engineFile": "src/state-rules/hi.ts",
       "engineAnchor": "W['T-11'] = W['T-1'] - W['T-10'];",
@@ -121,18 +121,17 @@
       "title": "Exemptions: $1,144 each for taxpayer, spouse, dependents and age 65+; $7,000 disability exemption",
       "form": "Form N-11, Lines 6a-6e and 25",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "lines['25'] = lines['6e'] * rules.exemption;",
-      "gap": "$1,144 per exemption (with the extra exemption at 65) and the $7,000 disability exemption are implemented. 2026: The 2026 Form N-11 is not published (checked 2026-11-30); the 2025 amount is carried for 2026.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Lines 6a-6e and 25: $1,144 per exemption, age 65 or over as of January 1 doubles; $7,000 disability exemption in lieu of the others (maximums $8,144 / $9,288 / $14,000). Same in 2024."
+        "finding": "Lines 6a-6e and 25: $1,144 per exemption, age 65 or over as of January 1 doubles; $7,000 disability exemption in lieu of the others (maximums $8,144 / $9,288 / $14,000). Same in 2024. Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): $1,144 per exemption and $7,000 are unchanged."
       },
       "engineFile": "src/state-rules/hi.ts",
       "testFile": "coverage/cases/states/HI.json",
@@ -144,18 +143,17 @@
       "title": "Hawaii tax rate schedules I (single/MFS), II (joint), III (HOH), 1.4% to 11%",
       "form": "Form N-11, Line 27; 2025 Tax Rate Schedules",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "export function hiTax(taxable: number, sched: HiSched, rules: HiYearRules)",
-      "gap": "2026: Act 46 keeps the 2025 schedules for 2026 (Act 24, SLH 2026 changes them from 2027), but the 2026 tax table is not published; the module builds it the way the 2024 and 2025 tables are built.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Rate Schedules I-III (page 48) and the Tax Table (pages 36-47): every valid row read (1,996 in 2024, 1,970 in 2025) equals the printed schedule (bases = cumulative tax rounded to dollars) at the $50 row midpoint, rounded. 2024 single brackets $2,400 ... $200,000; 2025 $9,600 ... $325,000; joint x2, HOH x1.5. Act 46 section 2: the 2025 schedule applies to years after 2024 until the 2027 schedule."
+        "finding": "Rate Schedules I-III (page 48) and the Tax Table (pages 36-47): every valid row read (1,996 in 2024, 1,970 in 2025) equals the printed schedule (bases = cumulative tax rounded to dollars) at the $50 row midpoint, rounded. 2024 single brackets $2,400 ... $200,000; 2025 $9,600 ... $325,000; joint x2, HOH x1.5. Act 46 section 2: the 2025 schedule applies to years after 2024 until the 2027 schedule. Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): the Tax Rate Schedules equal those of 2025, and all 1,998 rows of the 2026 Tax Table equal the schedule at the row midpoint."
       },
       "engineFile": "src/state-rules/hi.ts",
       "testFile": "coverage/cases/states/HI.json",
@@ -171,7 +169,7 @@
       "verified": {
         "date": "2026-11-30",
         "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Tax on Capital Gains Worksheet (page 33): above $24,000 / $36,000 / $48,000 taxable income, net capital gain taxed at 7.25%, the smaller of that and the regular tax. Same in 2024."
+        "finding": "Tax on Capital Gains Worksheet (page 33): above $24,000 / $36,000 / $48,000 taxable income, net capital gain taxed at 7.25%, the smaller of that and the regular tax. Same in 2024. Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): the worksheet is used above $48,000 single, $72,000 head of household and $96,000 joint; the rate stays 7.25%."
       },
       "engineFile": "src/state-rules/hi.ts",
       "engineAnchor": "W['CG-19'] = Math.min(W['CG-17'], W['CG-18']);",
@@ -217,7 +215,7 @@
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
       "status": "partial",
       "engineAnchor": "export function hiOtherStateCredit(ctx: StateContext, rules: HiYearRules, home: HiCreditHome): OtherStateCreditResult {",
-      "gap": "The Other State and Foreign Tax Credit Worksheet (lines 1-20) is figured for residents (N-11 lines 26, 27, 27a and 34) and part-year residents (N-15 lines 43, 44, 44a and 51, column B income of the period of residency); nonresidents get none. The credit is the Hawaii tax on taxable income less the Hawaii tax on the Hawaii-source part, no more than the other states' tax and the tax after refundable credits. Remaining: line 3 (out-of-state income) is the income the engine's split sources to each state that taxed it while a Hawaii resident, no more than the income that state taxed (federal AGI amounts), and income sourced to a state that did not tax it is left out; line 4 (out-of-state long-term gain) is the capital gain sourced to those states, up to line 2; line 5 is each state's tax as this app figures it, times line 3 income over the income that state taxed when it taxed more (this app's reading of 'tax you paid to other States on income you reported in Column B while you were a Hawaii resident'); foreign tax (lines 6-8), the credit for a trust's or S corporation's tax and the pass-through entity tax credit are not asked for; a nonresident spouse on a joint part-year return is not separated.",
+      "gap": "The Other State and Foreign Tax Credit Worksheet (lines 1-20) is figured for residents (N-11 lines 26, 27, 27a and 34; 2026 lines 28, 29, 29a and 36) and part-year residents (N-15 lines 43, 44, 44a and 51, column B income of the period of residency); nonresidents get none. The credit is the Hawaii tax on taxable income less the Hawaii tax on the Hawaii-source part, no more than the other states' tax and the tax after refundable credits. Remaining: line 3 (out-of-state income) is the income the engine's split sources to each state that taxed it while a Hawaii resident, no more than the income that state taxed (federal AGI amounts), and income sourced to a state that did not tax it is left out; line 4 (out-of-state long-term gain) is the capital gain sourced to those states, up to line 2; line 5 is each state's tax as this app figures it, times line 3 income over the income that state taxed when it taxed more (this app's reading of 'tax you paid to other States on income you reported in Column B while you were a Hawaii resident'); foreign tax (lines 6-8), the credit for a trust's or S corporation's tax and the pass-through entity tax credit are not asked for; a nonresident spouse on a joint part-year return is not separated.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://files.hawaii.gov/tax/forms/2025/schcrins.pdf",
@@ -253,12 +251,12 @@
       "form": "Form N-15",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
       "status": "partial",
-      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form N-15 (nonresident)', compute: computeHiPartYear },",
-      "gap": "Form N-15 for nonresidents is figured for 2024 and 2025 (2026 carries the 2025 form) with the part-year code: column A is the full-year return, column B the Hawaii-source income only (IRA distributions and pensions zero, interest and dividends only from intangibles with a Hawaii situs (the income split sources them to the home state unless the user assigns them to Hawaii)); the line 37 ratio multiplies the standard deduction and exemptions; itemized deductions follow Worksheets NR-1 to NR-6; the food/excise, renters and dependent care credits are not allowed; the EITC (N-356) is multiplied by the line 37 ratio; no credit for tax paid to another state. Remaining: NR-2 takes Hawaii income taxes as the Hawaii withholding and estimated payments (up to Schedule A state income taxes) and no real estate tax, and NR-3 no mortgage interest, because the return does not say where a property is; the election to file without the standard deduction and exemptions instead of reporting worldwide income is not offered; the military spouse (MSRRA) and nonresident alien rules are not separated; a nonresident on a joint return with a Hawaii resident files N-11 and is not offered. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built.",
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form N-15 (nonresident)', compute: computeHiPartYearReturn },",
+      "gap": "Form N-15 for nonresidents is figured for 2024, 2025 and 2026 with the part-year code: column A is the full-year return, column B the Hawaii-source income only (IRA distributions and pensions zero, interest and dividends only from intangibles with a Hawaii situs (the income split sources them to the home state unless the user assigns them to Hawaii)); the line 37 ratio multiplies the standard deduction and exemptions; itemized deductions follow Worksheets NR-1 to NR-6; the food/excise, renters and dependent care credits are not allowed; the EITC (N-356) is multiplied by the line 37 ratio; no credit for tax paid to another state. Remaining: NR-2 takes Hawaii income taxes as the Hawaii withholding and estimated payments (up to Schedule A state income taxes) and no real estate tax, and NR-3 no mortgage interest, because the return does not say where a property is; the election to file without the standard deduction and exemptions instead of reporting worldwide income is not offered; the military spouse (MSRRA) and nonresident alien rules are not separated; a nonresident on a joint return with a Hawaii resident files N-11 and is not offered. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built.",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
-        "finding": "2025 and 2024 Form N-15 instructions (n15ins.pdf) and forms (n15_i.pdf) read 2026-12-03: 'A nonresident will be taxed on income from Hawaii sources only'; column B for nonresidents line by line (wages for services in Hawaii; interest and dividends only from intangibles with a Hawaii situs; IRA distributions and pensions: 'Nonresidents: Enter zero in Column B'); lines 37, 40b and 42b as for part-year residents; Itemized Deductions Worksheet for Nonresidents NR-1 to NR-6; lines 45-47 'This credit may not be claimed by nonresidents' and Schedule X 'may not be claimed by nonresidents'; Tax Table rows checked for the cases (2025 37,750-37,800 single 1,803; 2024 25,750-25,800 joint 1,170). Losses on federal Schedule 1 lines 8a and 8p: https://files.hawaii.gov/tax/forms/2025/n15ins.pdf read 2026-12-26."
+        "finding": "2025 and 2024 Form N-15 instructions (n15ins.pdf) and forms (n15_i.pdf) read 2026-12-03: 'A nonresident will be taxed on income from Hawaii sources only'; column B for nonresidents line by line (wages for services in Hawaii; interest and dividends only from intangibles with a Hawaii situs; IRA distributions and pensions: 'Nonresidents: Enter zero in Column B'); lines 37, 40b and 42b as for part-year residents; Itemized Deductions Worksheet for Nonresidents NR-1 to NR-6; lines 45-47 'This credit may not be claimed by nonresidents' and Schedule X 'may not be claimed by nonresidents'; Tax Table rows checked for the cases (2025 37,750-37,800 single 1,803; 2024 25,750-25,800 joint 1,170). Losses on federal Schedule 1 lines 8a and 8p: https://files.hawaii.gov/tax/forms/2025/n15ins.pdf read 2026-12-26. Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): the 2026 Form N-15 adds the tips line 43, so later lines move by two; Worksheets NR-4 to NR-6 and PY-4 to PY-6 follow the 2026 gift, casualty and other rules, with the gift floor on column B AGI before the ratio."
       },
       "engineFile": "src/state-rules/hi.ts",
       "byYear": {
@@ -276,11 +274,11 @@
       "form": "Form N-15 lines 1-65 with the part-year itemized and capital gains worksheets",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
       "status": "partial",
-      "gap": "Form N-15 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 form): column A is the full-year return (Hawaii AGI, line 35 and line 36 federal AGI), column B all income of the residency period plus Hawaii-source income of the rest of the year, with Hawaii modifications by the share of the income they come from; the line 37 ratio (column B line 35 / line 36, truncated to three places and rounded to two, 0 to 1) multiplies the standard deduction and the exemptions; itemized deductions follow the part-year worksheet with the limit on column B; tax from the table, schedule or capital gains worksheet with the column B gain; the food/excise (N-311) and renters credits only when resident days exceed nine months; the dependent care credit is multiplied by the share of days; the EITC (N-356) by the column B / line 36 ratio. Remaining: income not assigned to a period is split by days of residence; the worksheet lines that split taxes, interest and losses by period are zero, so all itemized deductions are ratioed; column B adjustments follow the residency split, while N-15 sets IRA and some other adjustments by the share of related income; the nine-month test uses resident days, while N-311 counts physical presence; nonrefundable Schedule CR credits are taken as entered. The credit for tax paid to another state on column B income of the period of residency (Schedule CR line 12) is figured: see HI.credit_other_states; nonresidents: see HI.nonresident_sourcing. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) is divided since 2026-12-26 by the period each item is assigned to, or by days until then; stock options (8k) and the Medicaid waiver exclusion (8s) follow the wages. The income typed on line 8z is an item of its own too since 2026-12-26, divided the same way, with a note on the return until its source is named. Prizes, hobby income, stock options, rental of personal property and wages earned while incarcerated can have a source in another state, so an unassigned one gets a note.",
+      "gap": "Form N-15 for part-year residents is figured for 2024, 2025 and 2026: column A is the full-year return (Hawaii AGI, line 35 and line 36 federal AGI), column B all income of the residency period plus Hawaii-source income of the rest of the year, with Hawaii modifications by the share of the income they come from; the line 37 ratio (column B line 35 / line 36, truncated to three places and rounded to two, 0 to 1) multiplies the standard deduction and the exemptions; itemized deductions follow the part-year worksheet with the limit on column B; tax from the table, schedule or capital gains worksheet with the column B gain; the food/excise (N-311) and renters credits only when resident days exceed nine months; the dependent care credit is multiplied by the share of days; the EITC (N-356) by the column B / line 36 ratio. Remaining: income not assigned to a period is split by days of residence; the worksheet lines that split taxes, interest and losses by period are zero, so all itemized deductions are ratioed; column B adjustments follow the residency split, while N-15 sets IRA and some other adjustments by the share of related income; the nine-month test uses resident days, while N-311 counts physical presence; nonrefundable Schedule CR credits are taken as entered. The credit for tax paid to another state on column B income of the period of residency (Schedule CR line 12) is figured: see HI.credit_other_states; nonresidents: see HI.nonresident_sourcing. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) is divided since 2026-12-26 by the period each item is assigned to, or by days until then; stock options (8k) and the Medicaid waiver exclusion (8s) follow the wages. The income typed on line 8z is an item of its own too since 2026-12-26, divided the same way, with a note on the return until its source is named. Prizes, hobby income, stock options, rental of personal property and wages earned while incarcerated can have a source in another state, so an unassigned one gets a note.",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
-        "finding": "2025 and 2024 Form N-15 instructions (n15ins.pdf) and forms (n15_i.pdf) read 2026-12-03: columns A and B; column B income of the residency period and Hawaii-source income; line 37 ratio \"rounded to two decimal places\" after truncating to three (90,000 / 60,000 example, .666 -> .67); lines 40b and 42b multiply the standard deduction and exemptions by the ratio; the part-year itemized deductions worksheet. Forms N-311 (food/excise: part-year residents physically present more than nine months) and N-356 (EITC: line 6 ratio of N-15 column B line 35 to line 36) for 2025 read the same day. Losses on federal Schedule 1 lines 8a and 8p: https://files.hawaii.gov/tax/forms/2025/n15ins.pdf read 2026-12-26."
+        "finding": "2025 and 2024 Form N-15 instructions (n15ins.pdf) and forms (n15_i.pdf) read 2026-12-03: columns A and B; column B income of the residency period and Hawaii-source income; line 37 ratio \"rounded to two decimal places\" after truncating to three (90,000 / 60,000 example, .666 -> .67); lines 40b and 42b multiply the standard deduction and exemptions by the ratio; the part-year itemized deductions worksheet. Forms N-311 (food/excise: part-year residents physically present more than nine months) and N-356 (EITC: line 6 ratio of N-15 column B line 35 to line 36) for 2025 read the same day. Losses on federal Schedule 1 lines 8a and 8p: https://files.hawaii.gov/tax/forms/2025/n15ins.pdf read 2026-12-26. Final 2026 Form N-11 and N-15 instructions and forms (files.hawaii.gov/tax/forms/2026/, read 2026-12-26): the 2026 Form N-15 adds the tips line 43, so later lines move by two; Worksheets NR-4 to NR-6 and PY-4 to PY-6 follow the 2026 gift, casualty and other rules, with the gift floor on column B AGI before the ratio."
       },
       "byYear": {
         "2024": "partial",
@@ -301,9 +299,9 @@
       "status": "partial",
       "gap": "40% of the federal EIC, refundable (Schedule CR line 8). Not modeled: the carryover of unused 2022 nonrefundable EITC (2024 and 2025 only).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2023/SLH2023_Act163.pdf",
-        "finding": "Act 163, SLH 2023: 40% of the federal EIC for years after 2022, until the Act is repealed on December 31, 2027. Form N-356 2024 and 2025 line 3 (40%)."
+        "finding": "Act 163, SLH 2023: 40% of the federal EIC for years after 2022, until the Act is repealed on December 31, 2027. Form N-356 2024 and 2025 line 3 (40%). The 2026 Form N-356 keeps 40%."
       },
       "engineFile": "src/state-rules/hi.ts",
       "engineAnchor": "E['3'] = dollars(E['2'] * rules.eitcShare);",
@@ -321,9 +319,9 @@
       "engineAnchor": "X['28'] = qp > 0 ? dollars(X['25'] * dec.rate) : 0;",
       "gap": "Schedule X Part II from the federal dependent care expenses and qualifying persons: limits $10,000 / $20,000, earned income limit, 25% to 15% by Hawaii AGI, refundable. Not modeled: employer dependent care benefits (Section B), the student / disabled spouse deemed income, last year's expenses paid this year.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://files.hawaii.gov/tax/forms/2025/schx_i.pdf",
-        "finding": "Schedule X Part II lines 22-28: $10,000 / $20,000, decimals .25 to .15. Act 163, SLH 2023 sets these limits until December 31, 2027."
+        "finding": "Schedule X Part II lines 22-28: $10,000 / $20,000, decimals .25 to .15. Act 163, SLH 2023 sets these limits until December 31, 2027. The 2026 Schedule X keeps the limits and decimals; its exclusion of dependent care benefits rises to $7,500 ($3,750 married filing separately)."
       },
       "testFile": "coverage/cases/states/HI.json",
       "testAnchor": "HI.2025.mfj_dependent_care_schedule_x"
@@ -385,9 +383,9 @@
       "testAnchor": "HI.2025.zero_income_food_excise_credit",
       "gap": "Per qualified exemption by federal AGI (single, other statuses; MFS adds the spouse AGI entered). Minor children supported by public agencies (line 3) are not separated from the dependents.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2023/SLH2023_Act163.pdf",
-        "finding": "Form N-311 2024 and 2025 line 7: $220 to $110 single (0 from $40,000), $220 to $70 other statuses (0 from $60,000). Act 163, SLH 2023 sets this schedule until December 31, 2027."
+        "finding": "Form N-311 2024 and 2025 line 7: $220 to $110 single (0 from $40,000), $220 to $70 other statuses (0 from $60,000). Act 163, SLH 2023 sets this schedule until December 31, 2027. The 2026 Form N-311 keeps the amounts."
       }
     },
     {

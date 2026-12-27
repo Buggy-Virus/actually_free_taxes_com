@@ -42,7 +42,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { formRatio } from './residency.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const RIDOT = 'https://tax.ri.gov/sites/g/files/xkgbur541/files';
 
@@ -218,7 +218,7 @@ function computeRi(ctx: StateContext, rules: RiYearRules): StateComputation {
   const tx = panelRows(ctx, 'ri-credits')[0] || {};
 
   // ---- Line 1: federal AGI.
-  const agi = r2(num(fed.agiCalc.result));
+  const agi = r2(federalAdjustedGrossIncomeOnForm(fed));
   lines['1'] = agi;
 
   // ---- Schedule M.

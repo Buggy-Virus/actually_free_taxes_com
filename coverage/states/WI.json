@@ -29,13 +29,13 @@
       "form": "Form 1 lines 1-2; Schedule I",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "F['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "F['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "testAnchor": "WI.2025.single_50000",
       "gap": "Line 1 is federal AGI; line 2 (Schedule I, Internal Revenue Code as amended to December 31, 2022) is a typed net amount: bonus depreciation, business interest, student loan forgiveness and the other Schedule I items are not computed.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-        "finding": "Line 1 federal AGI from Form 1040 line 11; line 2 Schedule I line 3; Wisconsin uses federal law amended to December 31, 2022 for 2024, 2025 and 2026."
+        "finding": "Line 1 federal AGI from Form 1040 line 11; line 2 Schedule I line 3; Wisconsin uses federal law amended to December 31, 2022 for 2024, 2025 and 2026. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: Form 1 instructions 2024, 2025 and 2026: \"To indicate a negative number, use a negative sign\"; Schedule AD line 5 adds the loss back."
       },
       "engineFile": "src/state-rules/wi.ts",
       "testFile": "coverage/cases/states/WI.json"

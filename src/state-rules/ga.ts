@@ -29,7 +29,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { PartYearInfo } from './residency.js';
-import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
 const FORMS = 'https://apps.dor.ga.gov/FillableForms/webpdf/examples';
@@ -283,7 +283,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   const notes: string[] = unusedPanelNotes(ctx, PANELS.map(p => p.key).concat(['ga-529-deduction']));
   const L: Record<string, number> = {};
   const S: Record<string, number> = {}; // Schedule 1
-  const agi = num(fed.agiCalc.result);
+  const agi = federalAdjustedGrossIncomeOnForm(fed);
   const fedLines = fed.incomeLines || {};
   const sources = input.otherIncome?.sources || [];
   const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];

@@ -29,7 +29,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { formRatio } from './residency.js';
 
 const NDT = 'https://www.tax.nd.gov/sites/www/files/documents/forms/individual';
@@ -189,7 +189,7 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
   const retire = panelRows(ctx, 'nd-retirement');
 
   // ---- Lines 1a, 1b: federal AGI and federal taxable income (Form 1040 line 15, negative when it figures below zero).
-  const agi = num(fed.agiCalc.result);
+  const agi = federalAdjustedGrossIncomeOnForm(fed);
   lines['1a'] = dollars(Math.max(0, agi));
   const fedDeductions = fed.deductionLines?.['14'];
   lines['1b'] = fedDeductions !== undefined ? dollars(agi - num(fedDeductions)) : dollars(num(fed.taxableIncomeCalc.result));

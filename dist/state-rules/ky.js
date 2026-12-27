@@ -1,4 +1,5 @@
-import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 const KYDOR = 'https://revenue.ky.gov/Forms';
 /** Build the printed table from its columns of bounds (100%, 90%, ... 10%). */
 const fam = (bounds) => bounds.map((notOver, i) => ({ notOver, pct: 100 - 10 * i }));
@@ -129,7 +130,7 @@ function gatherFacts(ctx, rules) {
     const both = () => ({ taxpayer: 0, spouse: 0 });
     const M = {};
     ['1', '2', '3', '4', '5', '7', '8', '9', '10', '11', '12', '13', '14', '16'].forEach(l => { M[l] = both(); });
-    const agi = dollars(num(fed.agiCalc.result));
+    const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // Line 1: interest from other states' bonds (1099-INT box 8, 1099-DIV box 12) less the Kentucky part, plus any not on
     // a 1099 (Schedule M instructions, line 1).
     const interestFacts = panelRows(ctx, 'ky-interest-facts');
@@ -192,12 +193,15 @@ function gatherFacts(ctx, rules) {
         if (M_TYPED_ADD.concat(M_TYPED_SUB).includes(line))
             M[line][ownerOf(r)] += pos(r.amount);
     });
-    // Line 4: "Enter federal net operating loss reported on Schedule 1, line 8" (Schedule M). The federal return does not say
-    // whose loss it is, so on a combined return it is the taxpayer's, like the rest of the AGI not marked as the spouse's.
+    // Line 4: "Enter federal net operating loss reported on Schedule 1, line 8" (Schedule M), in the column of the spouse whose
+    // loss it is; a loss with no person chosen is the taxpayer's, like the rest of the AGI not marked as the spouse's.
     const lossNotes = [];
     const typedLossAddBack = M['4'].taxpayer + M['4'].spouse;
-    if (!typedLossAddBack)
-        M['4'].taxpayer = federalNetOperatingLossAddBack(ctx, lossNotes, 0, 'Schedule M line 4', 'Enter a Kentucky loss (line 16, Schedule KNOL) under the Kentucky inputs.');
+    if (!typedLossAddBack) {
+        const lossAddBack = federalNetOperatingLossAddBack(ctx, lossNotes, 0, 'Schedule M line 4', 'Enter a Kentucky loss (line 16, Schedule KNOL) under the Kentucky inputs.');
+        M['4'].spouse = Math.min(lossAddBack, typedAmountsOfEachSpouse(ctx).netOperatingLoss.spouse);
+        M['4'].taxpayer = lossAddBack - M['4'].spouse;
+    }
     else
         federalNetOperatingLossAddBack(ctx, lossNotes, typedLossAddBack, 'Schedule M line 4', '');
     Object.keys(M).forEach(l => { M[l].taxpayer = dollars(M[l].taxpayer); M[l].spouse = dollars(M[l].spouse); });
@@ -226,7 +230,8 @@ function gatherFacts(ctx, rules) {
 /**
  * The spouse's part of federal AGI, from the documents marked as the spouse's: W-2 wages, self-employment profit,
  * interest, dividends, retirement distributions, unemployment, other income, the spouse's share of taxable Social
- * Security, and the spouse's sales of property. Adjustments to income stay with the taxpayer. Packet p. 11: "Each
+ * Security, the spouse's sales of property, and the amounts typed on the federal return as the spouse's. The other
+ * adjustments to income stay with the taxpayer. Packet p. 11: "Each
  * spouse must claim his or her own income and deductions"; the user can enter the exact figure instead.
  */
 export function kyEstimateSpouseAgi(ctx) {
@@ -257,7 +262,12 @@ export function kyEstimateSpouseAgi(ctx) {
     });
     const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
     t += spouseForm4797.ordinary + spouseForm4797.capital;
-    return Math.min(dollars(t), dollars(num(fed.agiCalc.result)));
+    const typed = typedAmountsOfEachSpouse(ctx);
+    t += typed.income.spouse - typed.adjustments.spouse;
+    // At most the couple's AGI, taken before the taxpayer's federal net operating loss, which Schedule M line 4 adds back in
+    // the taxpayer's column: that loss does not lower the spouse's own income.
+    const lossOfTaxpayer = Math.max(0, pos(-num(fed.schedule1Lines?.['8a'])) - typed.netOperatingLoss.spouse);
+    return Math.min(dollars(t), dollars(federalAdjustedGrossIncomeOnForm(fed) + lossOfTaxpayer));
 }
 function figureKy(ctx, rules, facts, code) {
     const fed = ctx.federal;
@@ -536,6 +546,8 @@ function figureKy(ctx, rules, facts, code) {
     }
     if (combined && facts.spouseAgiEstimated)
         notes.push(`Filing status 2 splits federal AGI between the columns: your spouse's part ($${L5.A}) was figured from the documents marked as your spouse's. Enter the exact figure under "Kentucky filing facts" if adjustments to income belong to your spouse.`);
+    if (combined && facts.spouseAgiEstimated)
+        notes.push(...noteForTypedAmountsWithoutPerson(typedAmountsOfEachSpouse(ctx), 'counted as yours (column B)'));
     rules.provisional.forEach(n => notes.push(n));
     // ---- Credits for the engine, in the order of the form (each already limited as the form limits it).
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
@@ -583,7 +595,7 @@ function figureKy(ctx, rules, facts, code) {
         notes,
         creditedStates: osc.credited,
     };
-    return { comp, liability: lines['28'], bothHadIncome: L5.A > 0 && L5.B > 0 };
+    return { comp, liability: lines['28'], bothHadIncome: L5.A + M['4'].A > 0 && L5.B + M['4'].B > 0 };
 }
 function computeKy(ctx, rules) {
     const facts = gatherFacts(ctx, rules);

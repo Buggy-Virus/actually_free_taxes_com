@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 const CDOR = 'https://tax.colorado.gov/sites/default/files/documents';
 const FORM_2024 = {
@@ -138,7 +138,7 @@ function computeCo(ctx, rules) {
     const sources = input.otherIncome?.sources || [];
     const inc = fed.incomeLines || {};
     const opts = panelRows(ctx, 'co-options')[0] || {};
-    const agi = dollars(num(fed.agiCalc.result));
+    const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
     const ageOf = (who) => ageAtEndOfYear((who === 'spouse' ? input.spouse : input.taxpayer)?.dateOfBirth, year);
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
     const owner = (o) => (joint && o === 'spouse' ? 'spouse' : 'taxpayer');

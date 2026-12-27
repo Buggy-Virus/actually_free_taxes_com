@@ -12,11 +12,11 @@
       "authority": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
       "status": "partial",
       "engineAnchor": "export function deFilingStatus",
-      "gap": "Statuses 1, 2, 3 and 5 follow the federal return (a qualifying surviving spouse uses status 1, an interpretation of 'Single, Divorced, Widow(er)'). For a federal joint return the module figures status 2 and status 4 (combined separate) and keeps the lower tax unless the user picks; status 4 splits federal AGI by each spouse's own income (W-2s, 1099s and 1099-Rs by owner, Social Security by benefits, capital gains from sales to the taxpayer unless joint accounts are marked) and the adjustments by income share, prorates itemized deductions by income and puts all dependents in column B. Status 3 for a federal joint return (two separate forms) is not offered. The filing thresholds by age are a note only.",
+      "gap": "Statuses 1, 2, 3 and 5 follow the federal return (a qualifying surviving spouse uses status 1, an interpretation of 'Single, Divorced, Widow(er)'). For a federal joint return the module figures status 2 and status 4 (combined separate) and keeps the lower tax unless the user picks; status 4 splits federal AGI by each spouse's own income (W-2s, 1099s and 1099-Rs by owner, Social Security by benefits, capital gains from sales to the taxpayer unless joint accounts are marked) and the adjustments by income share, prorates itemized deductions by income and puts all dependents in column B. Status 3 for a federal joint return (two separate forms) is not offered. The filing thresholds by age are a note only. The amounts typed line by line on the federal return (Schedule 1 lines 2a, 8a to 8z, 19a and 24, Form 1040 lines 1b, 1d and 1h) count for the person chosen beside each one; an amount with no person chosen is treated as before, with a note. A loss entered by loss year names no person, and the IRA, HSA, self-employment and student loan adjustments are not divided by person.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-26",
         "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
-        "finding": "Filing statuses 1-5; 'If you use Filing Status 4, you are in fact filing two separate returns which have been combined on the same form'; Line 1 worksheet; who must file table ($9,400 / $15,450 under 60 for 2025)."
+        "finding": "Filing statuses 1-5; 'If you use Filing Status 4, you are in fact filing two separate returns which have been combined on the same form'; Line 1 worksheet; who must file table ($9,400 / $15,450 under 60 for 2025). 2026-12-26 (WP-F8 part 11): status 4 columns hold each spouse's own income and adjustments; an amount typed on Schedule 1 for the spouse is the spouse's."
       },
       "engineFile": "src/state-rules/de.ts",
       "testFile": "coverage/cases/states/DE.json",
@@ -33,7 +33,7 @@
       "verified": {
         "date": "2026-12-26",
         "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
-        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11 (Column B; split between Columns A and B for status 3 and 4). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI; 30 Del. C. 1106(a)(3) adds back only a carryback over $30,000 (PIT-RES instructions 2025, line 7)."
+        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11 (Column B; split between Columns A and B for status 3 and 4). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI; 30 Del. C. 1106(a)(3) adds back only a carryback over $30,000 (PIT-RES instructions 2025, line 7). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the PIT-RES line names no zero limit; the 2024 and 2025 instruction files did not open on 2026-12-26 (the site returned a web page)."
       },
       "engineFile": "src/state-rules/de.ts",
       "testFile": "coverage/cases/states/DE.json",

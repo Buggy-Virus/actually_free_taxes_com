@@ -27,7 +27,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
 
 const OTC = 'https://oklahoma.gov/content/dam/ok/en/tax/documents/forms';
@@ -189,7 +189,7 @@ function computeOk(ctx: StateContext, rules: OkYearRules): StateComputation {
   const typed = panelRows(ctx, 'ok-schedules');
   const typedSum = (line: string) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
 
-  lines['1'] = dollars(num(fed.agiCalc.result));
+  lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
 
   // ---- Schedule 511-A: subtractions.
   const interest = panelRows(ctx, 'ok-interest-facts');
