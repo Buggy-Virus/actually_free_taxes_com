@@ -37,6 +37,11 @@
   padding: 0;
 }
 
+/* An element with the hidden attribute stays hidden, also when a class below sets its display. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
