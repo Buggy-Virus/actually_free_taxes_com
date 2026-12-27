@@ -317,8 +317,8 @@ function gatherFacts(ctx: StateContext, rules: KyYearRules): KyFacts {
 /**
  * The spouse's part of federal AGI, from the documents marked as the spouse's: W-2 wages, self-employment profit,
  * interest, dividends, retirement distributions, unemployment, other income, the spouse's share of taxable Social
- * Security, the spouse's sales of property, and the amounts typed on the federal return as the spouse's. The other
- * adjustments to income stay with the taxpayer. Packet p. 11: "Each
+ * Security, the spouse's sales of property, and the amounts typed on the federal return as the spouse's, less the spouse's
+ * own adjustments to income. An adjustment with no person chosen stays with the taxpayer. Packet p. 11: "Each
  * spouse must claim his or her own income and deductions"; the user can enter the exact figure instead.
  */
 export function kyEstimateSpouseAgi(ctx: StateContext): number {
@@ -344,10 +344,10 @@ export function kyEstimateSpouseAgi(ctx: StateContext): number {
   t += spouseForm4797.ordinary + spouseForm4797.capital;
   const typed = typedAmountsOfEachSpouse(ctx);
   t += typed.income.spouse - typed.adjustments.spouse;
-  // At most the couple's AGI, taken before the taxpayer's federal net operating loss, which Schedule M line 4 adds back in
-  // the taxpayer's column: that loss does not lower the spouse's own income.
+  // At most the couple's AGI, taken before the taxpayer's own adjustments and federal net operating loss (Schedule M line 4
+  // adds the loss back in the taxpayer's column): they do not lower the spouse's own income.
   const lossOfTaxpayer = Math.max(0, pos(-num(fed.schedule1Lines?.['8a'])) - typed.netOperatingLoss.spouse);
-  return Math.min(dollars(t), dollars(federalAdjustedGrossIncomeOnForm(fed) + lossOfTaxpayer));
+  return Math.min(dollars(t), dollars(federalAdjustedGrossIncomeOnForm(fed) + lossOfTaxpayer + typed.adjustments.taxpayer));
 }
 
 /** One complete Form 740 for a given status. */
@@ -601,7 +601,7 @@ function figureKy(ctx: StateContext, rules: KyYearRules, facts: KyFacts, code: '
     const chartB = rules.chartB[idx];
     if (!(lines['MGI-j'] > chartA && kyAgi > chartB) && lines['32'] === 0) notes.push(`Modified gross income is not over $${chartA} (Chart A) or Kentucky AGI is not over $${chartB} (Chart B): a Form 740 may not be required unless you had self-employment income (packet p. 9).`);
   }
-  if (combined && facts.spouseAgiEstimated) notes.push(`Filing status 2 splits federal AGI between the columns: your spouse's part ($${L5.A}) was figured from the documents marked as your spouse's. Enter the exact figure under "Kentucky filing facts" if adjustments to income belong to your spouse.`);
+  if (combined && facts.spouseAgiEstimated) notes.push(`Filing status 2 splits federal AGI between the columns: your spouse's part ($${L5.A}) was figured from the documents, amounts and adjustments marked as your spouse's. Enter the exact figure under "Kentucky filing facts" if it is different.`);
   if (combined && facts.spouseAgiEstimated) notes.push(...noteForTypedAmountsWithoutPerson(typedAmountsOfEachSpouse(ctx), 'counted as yours (column B)'));
   rules.provisional.forEach(n => notes.push(n));
 

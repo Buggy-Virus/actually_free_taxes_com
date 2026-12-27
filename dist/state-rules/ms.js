@@ -239,16 +239,16 @@ function gatherFacts(ctx, rules) {
     const adjIn = input.adjustments || {};
     sources.forEach(s => { if (s.type === '1099-INT')
         L['52'][ownerOf(s)] += pos(s.earlyWithdrawalPenalty); });
-    L['52'].taxpayer += pos(adjIn.earlyWithdrawalPenalty);
+    L['52'][ownerOf({ owner: adjIn.earlyWithdrawalPenaltyOwner })] += pos(adjIn.earlyWithdrawalPenalty);
     L['53'].taxpayer += pos(adjIn.alimonyPaid);
-    L['54'].taxpayer += pos(adjIn.militaryMoving);
+    L['54'][ownerOf({ owner: adjIn.movingExpensesOwner })] += pos(adjIn.militaryMoving);
     // Line 58: "the Self-Employed Health Insurance Deduction you claimed on your federal income tax return", in the column of
     // the spouse whose business it is.
     const healthInsurance = selfEmployedHealthInsuranceDeductionBy(fed);
     WHO.forEach(w => { L['58'][joint ? w : 'taxpayer'] += healthInsurance[w]; });
-    (sa?.hsa?.forms || []).forEach((f, i) => { L['59'][joint && i === 1 ? 'spouse' : 'taxpayer'] += pos(f.deduction); });
-    // Line 61: the deductible part of self-employment tax, split by self-employment profit.
-    split('61', pos(fed.otherTaxesCalc?.halfSelfEmploymentTaxDeduction), se);
+    (sa?.hsa?.forms || []).forEach(f => { L['59'][ownerOf(f)] += pos(f.deduction); });
+    // Line 61: the deductible part of each spouse's own self-employment tax.
+    WHO.forEach(w => { L['61'][joint ? w : 'taxpayer'] += pos(fed.otherTaxesCalc?.scheduleSEBy?.[w]?.tax) / 2; });
     // Typed adjustments: National Guard pay ($15,000 per taxpayer), MPACT, MACS (cap per return), catastrophe savings,
     // first-time home buyer, agricultural disaster, ABLE.
     let macs = 0;

@@ -864,6 +864,18 @@ export const FORM_982_PROPERTY_FIELDS = [
     { key: 'isFarmLand', label: 'Farm land', kind: 'check' },
     { key: 'securesCanceledDebt', label: 'Secured the canceled debt', kind: 'check' },
 ];
+/** Whose typed amount it is on a joint return, for the states that split a couple's income. */
+const WHOSE_TYPED_AMOUNT_FIELD = {
+    key: 'owner', label: 'Whose', kind: 'select', options: [['', 'Not chosen'], ['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']],
+    title: 'Arkansas, Delaware, Kentucky, Maryland, Mississippi, Missouri, Virginia and West Virginia split a couple\'s income between the spouses.',
+};
+/** The person questions of the Schedule 1 adjustments that are one amount on the federal return. */
+export const EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS = [{ ...WHOSE_TYPED_AMOUNT_FIELD, key: 'earlyWithdrawalPenaltyOwner', label: 'Whose penalty is the amount above' }];
+export const MOVING_EXPENSES_PERSON_FIELDS = [{ ...WHOSE_TYPED_AMOUNT_FIELD, key: 'movingExpensesOwner', label: 'Whose military or intelligence move was it' }];
+export const STUDENT_LOAN_INTEREST_PERSON_FIELDS = [{
+        key: 'studentLoanInterestPaidBySpouse', label: 'Part of the interest above that your spouse paid (0 if you paid all of it)', kind: 'money',
+        title: 'Delaware, Kentucky, Maryland, Missouri and Virginia split a couple\'s adjustments between the spouses. The deduction is divided in proportion to the interest each of you paid.',
+    }];
 /** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
 export const NET_OPERATING_LOSS_FIELDS = [
     { key: 'lossYear', label: 'Year of the loss', kind: 'number' },
@@ -872,6 +884,7 @@ export const NET_OPERATING_LOSS_FIELDS = [
     { key: 'excessBusinessLossPart', label: 'Part that was an excess business loss (Form 461)', kind: 'money', title: 'It lowers the qualified business income deduction in the year it is deducted.' },
     { key: 'netInvestmentIncomePercent', label: 'Percent of it that comes from investments (Form 8960)', kind: 'number' },
     { key: 'incomeOfSpouseWithLoss', label: 'Only if you were not married to each other in the year of the loss: this year\'s taxable income of the spouse who had it', kind: 'money' },
+    { ...WHOSE_TYPED_AMOUNT_FIELD, label: 'Whose loss' },
 ];
 /** Form 172 Part I (WP-F8): what the rest of the return does not show about this year's own loss. */
 export const FORM_172_FACT_FIELDS = [
@@ -1362,11 +1375,6 @@ export const ELECTIVE_DEFERRAL_FACT_FIELDS = [
     { key: 'section403bFifteenYearIncrease', label: '403(b) 15-year rule increase to the limit (at most $3,000)', kind: 'money', title: 'For at least 15 years of service with a public school system, hospital, home health or health and welfare service agency, or church (Pub. 571).' },
     { key: 'rothExcessDistributed', label: 'Part of the excess I told the plan was Roth contributions and was paid back', kind: 'money', title: 'Leave blank unless you told the plan which contributions were the excess. Otherwise the excess counts as pre-tax deferrals first.' },
 ];
-/** Whose typed amount it is on a joint return, for the states that split a couple's income. */
-const WHOSE_TYPED_AMOUNT_FIELD = {
-    key: 'owner', label: 'Whose', kind: 'select', options: [['', 'Not chosen'], ['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']],
-    title: 'Delaware, Kentucky, Maryland, Missouri, Virginia and West Virginia split a couple\'s income between the spouses.',
-};
 /** Schedule 1 lines 24b and 24d-24k, one row per item (WP-F7). */
 export const OTHER_ADJUSTMENT_FIELDS = [
     { key: 'line', label: 'Schedule 1 line', kind: 'select', options: [

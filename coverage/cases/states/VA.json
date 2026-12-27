@@ -3767,6 +3767,707 @@
         "stateReturnsCalc.VA.lines.17-spouse-vagi": -40000,
         "stateReturnsCalc.VA.lines.17": 0
       }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2024.adjustments_of_spouse_known_by_person",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 90,000, spouse's wages 20,000; the spouse's HSA deduction 4,000 and IRA deduction 7,000 (the taxpayer has neither), and student loan interest 2,000, of which the spouse paid 500: the deduction is divided in proportion (owner_actions B62). Spouse's adjustments 11,500, taxpayer's 1,500. Taxpayer 88,500, spouse 8,500, together federal AGI 97,000. Joint taxable income 78,140, tax 4,236. Spouse 8,500 - 930 = 7,570, tax 60 + 60 + 128.50 = 249; the rest 70,570, tax 3,800. Adjustment 4,236 - 249 - 3,800 = 187. With the wages of 20,000 alone it would be the most, 259. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 500,
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "contributions": 4000,
+              "coverage": "family"
+            }
+          ],
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "traditional": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 8500,
+        "stateReturnsCalc.VA.lines.17": 187
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2024.self_employment_adjustments_of_both_spouses",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer: wages 60,000 and a business with a profit of 20,000; half of self-employment tax 20,000 x 0.9235 x 15.3% / 2 = 1,412.96. Spouse: a business with a profit of 40,000; half of self-employment tax 2,825.91, SEP contribution 5,000, health insurance 3,000. Taxpayer 80,000 - 1,412.96 = 78,587; spouse 40,000 - 10,825.91 = 29,174. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop 1",
+              "owner": "spouse",
+              "otherReceipts": 40000
+            },
+            {
+              "id": 2,
+              "name": "Shop 2",
+              "owner": "taxpayer",
+              "otherReceipts": 20000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 5000
+            }
+          ],
+          "seHealthInsurance": 3000,
+          "seHealthInsuranceOwner": "spouse"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 29174
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2024.loss_by_year_of_spouse_larger_than_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 100,000, spouse's wages 20,000, and the spouse's 2022 net operating loss of 50,000 entered by loss year. Federal AGI 70,000. The spouse's separate VAGI is -30,000: no Spouse Tax Adjustment. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 50000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": -30000,
+        "stateReturnsCalc.VA.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.adjustments_of_spouse_known_by_person",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 90,000, spouse's wages 20,000; the spouse's HSA deduction 4,000 and IRA deduction 7,000 (the taxpayer has neither), and student loan interest 2,000, of which the spouse paid 500: the deduction is divided in proportion (owner_actions B62). Spouse's adjustments 11,500, taxpayer's 1,500. Taxpayer 88,500, spouse 8,500, together federal AGI 97,000. Joint taxable income 77,640, tax 4,207. Spouse 8,500 - 930 = 7,570, tax 60 + 60 + 128.50 = 249; the rest 70,070, tax 3,772. Adjustment 4,207 - 249 - 3,772 = 186. With the wages of 20,000 alone it would be the most, 259. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 500,
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "contributions": 4000,
+              "coverage": "family"
+            }
+          ],
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "traditional": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 8500,
+        "stateReturnsCalc.VA.lines.17": 186
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.self_employment_adjustments_of_both_spouses",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer: wages 60,000 and a business with a profit of 20,000; half of self-employment tax 20,000 x 0.9235 x 15.3% / 2 = 1,412.96. Spouse: a business with a profit of 40,000; half of self-employment tax 2,825.91, SEP contribution 5,000, health insurance 3,000. Taxpayer 80,000 - 1,412.96 = 78,587; spouse 40,000 - 10,825.91 = 29,174. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop 1",
+              "owner": "spouse",
+              "otherReceipts": 40000
+            },
+            {
+              "id": 2,
+              "name": "Shop 2",
+              "owner": "taxpayer",
+              "otherReceipts": 20000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 5000
+            }
+          ],
+          "seHealthInsurance": 3000,
+          "seHealthInsuranceOwner": "spouse"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 29174
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.loss_by_year_of_spouse_larger_than_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 100,000, spouse's wages 20,000, and the spouse's 2022 net operating loss of 50,000 entered by loss year. Federal AGI 70,000. The spouse's separate VAGI is -30,000: no Spouse Tax Adjustment. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 50000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": -30000,
+        "stateReturnsCalc.VA.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.adjustments_of_spouse_known_by_person",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 90,000, spouse's wages 20,000; the spouse's HSA deduction 4,000 and IRA deduction 7,000 (the taxpayer has neither), and student loan interest 2,000, of which the spouse paid 500: the deduction is divided in proportion (owner_actions B62). Spouse's adjustments 11,500, taxpayer's 1,500. Taxpayer 88,500, spouse 8,500, together federal AGI 97,000. Joint taxable income 77,640, tax 4,207. Spouse 8,500 - 930 = 7,570, tax 60 + 60 + 128.50 = 249; the rest 70,070, tax 3,772. Adjustment 4,207 - 249 - 3,772 = 186. With the wages of 20,000 alone it would be the most, 259. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 500,
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "contributions": 4000,
+              "coverage": "family"
+            }
+          ],
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "traditional": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 8500,
+        "stateReturnsCalc.VA.lines.17": 186
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.self_employment_adjustments_of_both_spouses",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer: wages 60,000 and a business with a profit of 20,000; half of self-employment tax 20,000 x 0.9235 x 15.3% / 2 = 1,412.96. Spouse: a business with a profit of 40,000; half of self-employment tax 2,825.91, SEP contribution 5,000, health insurance 3,000. Taxpayer 80,000 - 1,412.96 = 78,587; spouse 40,000 - 10,825.91 = 29,174. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop 1",
+              "owner": "spouse",
+              "otherReceipts": 40000
+            },
+            {
+              "id": 2,
+              "name": "Shop 2",
+              "owner": "taxpayer",
+              "otherReceipts": 20000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "owner": "spouse",
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 5000
+            }
+          ],
+          "seHealthInsurance": 3000,
+          "seHealthInsuranceOwner": "spouse"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 29174
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2026.loss_by_year_of_spouse_larger_than_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 100,000, spouse's wages 20,000, and the spouse's 2022 net operating loss of 50,000 entered by loss year. Federal AGI 70,000. The spouse's separate VAGI is -30,000: no Spouse Tax Adjustment. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 50000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": -30000,
+        "stateReturnsCalc.VA.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.adjustments_saved_as_one_amount_name_no_person",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. A return saved with one amount each for HSA (3,000), IRA (2,000) and educator expenses (200) names no person: the adjustments stay as they were, the taxpayer's, with a note. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "hsa": 3000,
+          "ira": 2000,
+          "educatorExpenses": 200
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 40000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.typed_adjustments_with_the_spouse_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer's wages 90,000, spouse's wages 40,000. The spouse's typed early withdrawal penalty 300, moving expenses 1,000 and educator expenses 500 (limit 300), and student loan interest 2,000 with 2,600 entered as the spouse's part (all of it): 3,600. The taxpayer's educator expenses 100. Taxpayer 89,900, spouse 36,400. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 90000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 2600,
+          "earlyWithdrawalPenalty": 300,
+          "earlyWithdrawalPenaltyOwner": "spouse",
+          "militaryMoving": 1000,
+          "movingExpensesOwner": "spouse",
+          "educatorExpensesByPerson": {
+            "spouse": 500,
+            "taxpayer": 100
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 36400
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.loss_by_year_with_no_person_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Wages 100,000 and 20,000 and a 2022 net operating loss of 50,000 with no person chosen (a return saved without the choice): it stays as it was, the taxpayer's, with a note. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17-spouse-vagi": 20000
+      }
+    },
+    {
+      "jurisdiction": "VA",
+      "id": "VA.2025.adjustments_with_negative_federal_agi",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Separate VAGI worksheet, step 1: line 10, adjustments to gross income, in the column of each spouse; both columns equal the joint federal AGI. Taxpayer: a business loss of 100,000; spouse: wages 40,000; student loan interest 2,000, none of it paid by the spouse. Federal AGI is below zero. No tax, so no Spouse Tax Adjustment. ",
+      "covers": [
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop 1",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {
+                "otherExpenses": 100000
+              }
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17": 0,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
     }
   ]
 }

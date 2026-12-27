@@ -179,7 +179,8 @@ function computeDe(ctx, rules, opts = {}) {
     const typedBySpouse = typedAmountsOfEachSpouse(ctx);
     people.forEach(who => { P[who].income += typedBySpouse.income[who] - typedBySpouse.adjustments[who]; });
     const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
-    // Spouse's share of federal AGI for status 4: own income less a share of the adjustments by income.
+    // Spouse's share of federal AGI for status 4 (PIT-RES line 1 worksheet): own income less own adjustments, and a share by
+    // income of the adjustments that name no person.
     const totalIncome = P.taxpayer.income + P.spouse.income;
     const adjustments = Math.max(0, totalIncome - agi);
     const spouseAgi = marriedJoint && totalIncome > 0 ? dollars(P.spouse.income - adjustments * (P.spouse.income / totalIncome)) : 0;
@@ -349,7 +350,7 @@ function computeDe(ctx, rules, opts = {}) {
             status = '4';
         }
         if (choice !== 'joint' && P.spouse.income)
-            notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'counted as yours when Delaware compares filing separately on one return (filing status 4)'));
+            notes.push(...noteForTypedAmountsWithoutPerson(typedBySpouse, 'counted as yours, and a loss divided in proportion to income, when Delaware compares filing separately on one return (filing status 4)', 'divided in proportion to income when Delaware compares filing separately on one return (filing status 4)'));
         if (status === '4')
             notes.push('Married filing combined separate (filing status 4) gives the lower Delaware tax: each spouse\'s income, deductions and credits are figured in their own column (column A is the spouse).');
     }

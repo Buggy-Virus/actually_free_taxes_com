@@ -17,7 +17,7 @@
  * - The deduction for seniors is in section 151, so it is an exemption here, as it is on Form 6251 line 1a.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { Form172Facts, NetOperatingLossRow, TaxCalculationSummary, TaxYear } from './types.js';
+import { Form172Facts, NetOperatingLossRow, PersonRole, TaxCalculationSummary, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const positive = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -29,6 +29,8 @@ export const CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018 = 20;
 /** One earlier year's loss on this year's return. */
 export interface NetOperatingLossCarriedToYear {
   lossYear: number;
+  /** The spouse whose loss it is, on a joint return where one was chosen. */
+  owner?: PersonRole;
   /** What was left of the loss at the start of this year. */
   amount: number;
   /** Its part of Schedule 1 line 8a. */
@@ -139,7 +141,7 @@ export function computeNetOperatingLossDeduction(input: {
     const alternativeTaxAmount = row.alternativeTaxAmount === undefined || row.alternativeTaxAmount === null || String(row.alternativeTaxAmount) === ''
       ? amount : positive(row.alternativeTaxAmount);
     return {
-      lossYear: Number(row.lossYear), amount, deducted, absorbed, carriedForward: expires ? 0 : unused,
+      lossYear: Number(row.lossYear), ...(row.owner === 'taxpayer' || row.owner === 'spouse' ? { owner: row.owner } : {}), amount, deducted, absorbed, carriedForward: expires ? 0 : unused,
       alternativeTaxAmount: r2(Math.min(alternativeTaxAmount, spouseLimit(row))),
       netInvestmentIncomeDeduction: r2(deducted * Math.min(100, positive(row.netInvestmentIncomePercent)) / 100),
       qualifiedBusinessLossDeducted: r2(deducted * Math.min(1, positive(row.excessBusinessLossPart) / amount)),

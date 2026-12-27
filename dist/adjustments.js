@@ -188,6 +188,7 @@ export function computeForm8889PartI(year, inp) {
     const line2 = pos(a.contributions);
     const deduction = inp.dependent ? 0 : r2(Math.min(line2, line12));
     return {
+        owner: inp.owner,
         lines: { worksheet, '2': line2, '3': line3, '4': line4, '5': line5, '6': line6, '7': line7, '8': line8, '9': line9, '10': line10, '11': line11, '12': line12, '13': deduction },
         coverage: anyFamily ? 'family' : 'self',
         lastMonthRule,

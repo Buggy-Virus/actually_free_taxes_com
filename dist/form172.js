@@ -75,7 +75,7 @@ export function computeNetOperatingLossDeduction(input) {
         const alternativeTaxAmount = row.alternativeTaxAmount === undefined || row.alternativeTaxAmount === null || String(row.alternativeTaxAmount) === ''
             ? amount : positive(row.alternativeTaxAmount);
         return {
-            lossYear: Number(row.lossYear), amount, deducted, absorbed, carriedForward: expires ? 0 : unused,
+            lossYear: Number(row.lossYear), ...(row.owner === 'taxpayer' || row.owner === 'spouse' ? { owner: row.owner } : {}), amount, deducted, absorbed, carriedForward: expires ? 0 : unused,
             alternativeTaxAmount: r2(Math.min(alternativeTaxAmount, spouseLimit(row))),
             netInvestmentIncomeDeduction: r2(deducted * Math.min(100, positive(row.netInvestmentIncomePercent)) / 100),
             qualifiedBusinessLossDeducted: r2(deducted * Math.min(1, positive(row.excessBusinessLossPart) / amount)),

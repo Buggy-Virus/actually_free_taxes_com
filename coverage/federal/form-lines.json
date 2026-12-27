@@ -2072,7 +2072,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "? r2(educatorLimited(educatorByPerson.taxpayer) + (isJointReturn ? educatorLimited(educatorByPerson.spouse) : 0))",
+      "engineAnchor": "? r2(educatorExpensesBy.taxpayer + educatorExpensesBy.spouse)",
       "testAnchor": "FED.2025.sch1_11_educator_limit_each_spouse",
       "verified": {
         "date": "2026-12-10",

@@ -901,6 +901,8 @@ export interface Form461Facts {
 /** One net operating loss of an earlier year (WP-F8, Form 172). With any row, the amount typed on Schedule 1 line 8a is not used. */
 export interface NetOperatingLossRow {
   id: number;
+  /** Whose loss it is on a joint return, for the states that split a couple's income; blank or '': not chosen. */
+  owner?: PersonRole | '';
   /** The year the loss comes from. */
   lossYear?: number;
   /** What is left of it at the start of this year, as a positive number. */
@@ -2113,6 +2115,11 @@ export interface Adjustments {
   /** Interest paid on qualified student loans (Form 1098-E box 1, plus qualifying interest not on a 1098-E). */
   studentLoan: number;
   /**
+   * The part of `studentLoan` the spouse paid on a joint return, for the states that split a couple's income. Absent: not
+   * answered; zero: the taxpayer paid all of it.
+   */
+  studentLoanInterestPaidBySpouse?: number;
+  /**
    * Traditional IRA contributions entered as one amount (returns saved before WP-F5). Used only when
    * `iraContributions` is absent: the taxpayer's contributions, and on a joint return any part above the taxpayer's
    * limit is the spouse's.
@@ -2169,7 +2176,11 @@ export interface Adjustments {
   form8606Facts?: Form8606Facts[];
   /** Form 3903 lines 1, 2 and the certification box (WP-F7). Line 4 is W-2 box 12 code P. */
   movingExpenseForm?: MovingExpenseForm;
+  /** Whose moving expenses line 14 has on a joint return; absent or '': not chosen. */
+  movingExpensesOwner?: PersonRole | '';
   earlyWithdrawalPenalty?: number; // Schedule 1 Line 18 (1099-INT Box 2)
+  /** Whose the typed `earlyWithdrawalPenalty` is on a joint return; absent or '': not chosen. */
+  earlyWithdrawalPenaltyOwner?: PersonRole | '';
   juryDutyPay?: number; // Schedule 1 Line 24a (Jury duty pay given to employer)
   /** Schedule 1 lines 24b and 24d-24k (WP-F7). */
   otherAdjustmentItems?: ScheduleOneOtherAdjustmentItem[];
@@ -3415,6 +3426,8 @@ export interface TaxCalculationSummary {
 export interface Schedule1Adjustments {
   /** Lines 11-19a, 23 and 25: every adjustment except the IRA deduction and student loan interest. */
   beforeIraAndStudentLoan: number;
+  /** Line 11 by educator, each limited; absent when the return has one combined amount. */
+  educatorExpensesBy?: Record<PersonRole, number>;
   /** Line 20 and Pub. 590-A Worksheet 1-2 for each person. */
   ira: IraResult;
   /** Line 21 and its worksheet. */

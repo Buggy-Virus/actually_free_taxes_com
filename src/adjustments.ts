@@ -250,6 +250,7 @@ export const HSA_LIMITS: Record<TaxYear, HsaYearLimits> = {
 
 export interface Form8889Input {
   account: HsaAccount;
+  owner: PersonRole;
   /** Age 55 or older at the end of the year. */
   age55: boolean;
   /** Married (joint or separate return): the age-55 amount then goes on line 7 when there was family coverage. */
@@ -263,6 +264,7 @@ export interface Form8889Input {
 }
 
 export interface Form8889PartI {
+  owner: PersonRole;
   /** Lines 2 to 13 by number, and the Line 3 worksheet total for the months. */
   lines: Record<string, number>;
   coverage: 'self' | 'family';
@@ -330,6 +332,7 @@ export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form888
   const line2 = pos(a.contributions);
   const deduction = inp.dependent ? 0 : r2(Math.min(line2, line12));
   return {
+    owner: inp.owner,
     lines: { worksheet, '2': line2, '3': line3, '4': line4, '5': line5, '6': line6, '7': line7, '8': line8, '9': line9, '10': line10, '11': line11, '12': line12, '13': deduction },
     coverage: anyFamily ? 'family' : 'self',
     lastMonthRule,
