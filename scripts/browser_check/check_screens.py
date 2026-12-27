@@ -1,9 +1,12 @@
 """Fills in every field of the app's panels in a headless browser, the way a filer would, and reports what goes wrong.
 
-    python scripts/browser_check/check_screens.py                     every group (about half an hour)
+    python scripts/browser_check/check_screens.py                     every group (about an hour)
     python scripts/browser_check/check_screens.py federal             the federal panels only
     python scripts/browser_check/check_screens.py state:NY state:PA   the panels of these states and their local taxes
     python scripts/browser_check/check_screens.py basic               W-2, "You and your household", residency and page layout
+    python scripts/browser_check/check_screens.py localities          the town, county and school district lists of every state
+
+"federal:Farm@2026" checks the federal panels with "Farm" in their title, for 2026. More in docs/browser_check.md.
 
 For each field it clicks, types key by key or steps through every choice, and checks that
 - the field shows on the screen, has a name a screen reader can say, and keeps the focus while typing;
@@ -318,7 +321,7 @@ class ScreenChecker:
     def check_phone_layout(self, root):
         self.check_layout(root)
         self.browser.set_window(390, 844, True)
-        self.browser.run('new Promise(done => setTimeout(done, 100))')
+        self.browser.run('(async () => { for (let n = 0; n < 40 && innerWidth > 400; n++) await new Promise(done => setTimeout(done, 50)); })()')
         self.check_layout(root)
         self.browser.set_window(1280, 900)
 
