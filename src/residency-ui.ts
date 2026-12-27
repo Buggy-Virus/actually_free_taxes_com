@@ -5,7 +5,7 @@
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState, TaxCalculationSummary } from './types.js';
 import { incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
-import { codeOf, datalistId, searchableInput, SELECT_LIMIT } from './locality-input.js';
+import { codeOf, datalistId, displayOf, searchableInput, SELECT_LIMIT } from './locality-input.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -58,12 +58,21 @@ function periodRow(p: ResidencyPeriod, n: number): string {
     </div>`;
 }
 
-/** Draw the periods from state (after load, add or remove). */
+/** Draw the periods from state (after load, add or remove, and once a state's list of localities has loaded). */
 export function renderResidencyPeriods(state: TaxAppState): void {
   const box = byId<HTMLDivElement>('residency-periods-list');
   if (!box) return;
   const list = state.residencyPeriods || [];
+  const focused = document.activeElement as HTMLInputElement | null;
+  const focusedRow = focused && box.contains(focused) ? focused.closest('[data-res-id]') as HTMLElement | null : null;
   box.innerHTML = list.map((p, i) => periodRow(p, i + 1)).join('');
+  if (focused && focusedRow && focused.dataset.resField) {
+    const twin = box.querySelector<HTMLInputElement>(`[data-res-id="${focusedRow.dataset.resId}"] [data-res-field="${focused.dataset.resField}"]`);
+    if (twin) {
+      if (twin.type === 'text' && focused.type === 'text') twin.value = focused.value;
+      twin.focus();
+    }
+  }
   lastAssignmentKey = '';
 }
 
@@ -177,7 +186,9 @@ export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => 
       const rec = p as unknown as Record<string, unknown>;
       if ((field === 'locality' || field === 'schoolDistrict') && el.getAttribute('list')) {
         // WP-L2: a searchable input stores the code of "Name (code)" or of a name in the list.
-        rec[field] = codeOf(el.value, field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []));
+        const choices = field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []);
+        rec[field] = codeOf(el.value, choices);
+        el.value = displayOf(rec[field] as string | undefined, choices);
       } else {
         rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' || field === 'schoolDistrict' ? undefined : ''));
       }
@@ -185,8 +196,6 @@ export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => 
       if (field === 'state') {
         delete p.locality; delete p.schoolDistrict;
         renderResidencyPeriods(s);
-        const stateSelect = box.querySelector<HTMLSelectElement>(`[data-res-id="${p.id}"] [data-res-field="state"]`);
-        if (stateSelect) stateSelect.focus();
       }
       syncResidentState(s);
       onChange();

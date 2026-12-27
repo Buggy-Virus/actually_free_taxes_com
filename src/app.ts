@@ -2423,26 +2423,24 @@ class TaxApp {
 
   public addW2(): void {
     const newId = this.w2Counter++;
-    // Default to a different state for multi-state scenario demo (e.g. NY for W-2 #2)
-    const defaultState = newId === 1 ? 'NY' : (newId === 2 ? 'TX' : 'WA');
-
+    // Empty, so that no amount the filer did not enter gets on the return.
     this.state.w2s.push({
       id: newId,
-      employer: `Employer #${newId + 1}`,
-      ein: `88-${1000000 + newId}`,
-      box1: 50000,
-      box2: 5800,
-      box3: 50000,
-      box4: 3100,
-      box5: 50000,
-      box6: 725,
+      employer: '',
+      ein: '',
+      box1: 0,
+      box2: 0,
+      box3: 0,
+      box4: 0,
+      box5: 0,
+      box6: 0,
       states: [
         {
           id: this.stateLineCounter++,
-          state: defaultState,
-          stateId: `${defaultState}-ID-${newId + 1}`,
-          stateWages: 50000,
-          stateTaxWithheld: defaultState === 'TX' || defaultState === 'WA' ? 0 : 2250,
+          state: this.state.residentState || 'CA',
+          stateId: '',
+          stateWages: 0,
+          stateTaxWithheld: 0,
           localWages: 0,
           localTaxWithheld: 0,
           localityName: ''
@@ -2481,10 +2479,10 @@ class TaxApp {
     const newId = this.stateLineCounter++;
     w2.states.push({
       id: newId,
-      state: 'NY',
+      state: w2.states.some(line => line.state === this.state.residentState) ? 'NY' : (this.state.residentState || 'NY'),
       stateId: '',
-      stateWages: Math.round(w2.box1 * 0.5),
-      stateTaxWithheld: Math.round(w2.box1 * 0.5 * 0.05),
+      stateWages: 0,
+      stateTaxWithheld: 0,
       localWages: 0,
       localTaxWithheld: 0,
       localityName: ''
@@ -4191,7 +4189,11 @@ class TaxApp {
 
   private recalculateAndRender(): void {
     // WP-L1: rate tables of the states in play load on demand; once loaded, figure again.
-    void ensureLocalTables(this.state).then(loaded => { if (loaded) this.recalculateAndRender(); });
+    void ensureLocalTables(this.state).then(loaded => {
+      if (!loaded) return;
+      renderResidencyPeriods(this.state);
+      this.recalculateAndRender();
+    });
     this.renderResidentLocality();
     saveChoicesShownInStatePanels(this.state.statePanels || []);
     let taxData: TaxCalculationSummary;

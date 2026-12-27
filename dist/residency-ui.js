@@ -1,6 +1,6 @@
 import { incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
-import { codeOf, datalistId, searchableInput, SELECT_LIMIT } from './locality-input.js';
+import { codeOf, datalistId, displayOf, searchableInput, SELECT_LIMIT } from './locality-input.js';
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const byId = (id) => document.getElementById(id);
 /** The state options, copied from the primary-state select so the two lists never differ. */
@@ -48,13 +48,23 @@ function periodRow(p, n) {
       </div>
     </div>`;
 }
-/** Draw the periods from state (after load, add or remove). */
+/** Draw the periods from state (after load, add or remove, and once a state's list of localities has loaded). */
 export function renderResidencyPeriods(state) {
     const box = byId('residency-periods-list');
     if (!box)
         return;
     const list = state.residencyPeriods || [];
+    const focused = document.activeElement;
+    const focusedRow = focused && box.contains(focused) ? focused.closest('[data-res-id]') : null;
     box.innerHTML = list.map((p, i) => periodRow(p, i + 1)).join('');
+    if (focused && focusedRow && focused.dataset.resField) {
+        const twin = box.querySelector(`[data-res-id="${focusedRow.dataset.resId}"] [data-res-field="${focused.dataset.resField}"]`);
+        if (twin) {
+            if (twin.type === 'text' && focused.type === 'text')
+                twin.value = focused.value;
+            twin.focus();
+        }
+    }
     lastAssignmentKey = '';
 }
 /** Keep residentState on the state lived in at the end of the year, so the rest of the app (IRS address, labels) agrees. */
@@ -179,7 +189,9 @@ export function bindResidencyPanel(getState, onChange) {
             const rec = p;
             if ((field === 'locality' || field === 'schoolDistrict') && el.getAttribute('list')) {
                 // WP-L2: a searchable input stores the code of "Name (code)" or of a name in the list.
-                rec[field] = codeOf(el.value, field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []));
+                const choices = field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []);
+                rec[field] = codeOf(el.value, choices);
+                el.value = displayOf(rec[field], choices);
             }
             else {
                 rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' || field === 'schoolDistrict' ? undefined : ''));
@@ -189,9 +201,6 @@ export function bindResidencyPanel(getState, onChange) {
                 delete p.locality;
                 delete p.schoolDistrict;
                 renderResidencyPeriods(s);
-                const stateSelect = box.querySelector(`[data-res-id="${p.id}"] [data-res-field="state"]`);
-                if (stateSelect)
-                    stateSelect.focus();
             }
             syncResidentState(s);
             onChange();
