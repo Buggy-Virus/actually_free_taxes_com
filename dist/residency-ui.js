@@ -78,8 +78,17 @@ export function renderIncomeAssignments(state, summary) {
     // Without a move only the items a nonresident return may need a source state for are listed: the net operating loss
     // and other Schedule 1 income such as prizes, a hobby or stock options.
     const items = incomeItems(state, summary).filter(i => i.amount && (periods.length >= 2 || incomeItemSourceMayDiffer(i.ref)));
-    // Redraw only when the items, periods or assignments change, so typing is not interrupted.
-    const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount)]), periods, state.incomeAssignments || []]);
+    const rows = state.incomeAssignments || [];
+    const modeOf = (ref) => {
+        const mine = rows.filter(r => r.item === ref);
+        // A row with only a source state leaves the split at its default.
+        if (mine.every(r => r.periodId === undefined && r.amount === undefined))
+            return 'default';
+        return mine.length === 1 && mine[0].amount === undefined ? `p:${mine[0].periodId}` : 'split';
+    };
+    // Redraw only when the items, periods or kinds of split change. An amount or a state typed here is on the screen
+    // already, and redrawing would take the field the filer moves to next from under them.
+    const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount), modeOf(i.ref)]), periods]);
     if (key === lastAssignmentKey)
         return;
     lastAssignmentKey = key;
@@ -87,13 +96,14 @@ export function renderIncomeAssignments(state, summary) {
         box.innerHTML = '';
         return;
     }
-    const rows = state.incomeAssignments || [];
+    const focused = document.activeElement;
+    const focusedRow = focused && box.contains(focused) ? focused.closest('[data-asg-item]') : null;
     const pLabel = (p, i) => `Period ${i + 1}: ${p.state}${p.from ? ` from ${p.from}` : ''}`;
     box.innerHTML = `
     <div class="panel-short-desc" style="margin-top: 8px;">Where was each item received? Unassigned items are split by default: W-2 wages by the state lines on the W-2, everything else by days lived in each state.</div>
     ${items.map(it => {
         const mine = rows.filter(r => r.item === it.ref);
-        const mode = !mine.length ? 'default' : mine.length === 1 && mine[0].amount === undefined && mine[0].periodId !== undefined ? `p:${mine[0].periodId}` : 'split';
+        const mode = modeOf(it.ref);
         const src = mine.find(r => r.state)?.state || '';
         const amountFor = (pid) => { const r = mine.find(x => String(x.periodId) === String(pid)); return r && r.amount !== undefined ? String(r.amount) : ''; };
         return `
@@ -110,6 +120,13 @@ export function renderIncomeAssignments(state, summary) {
         </div>
       </div>`;
     }).join('')}`;
+    if (focused && focusedRow) {
+        const row = Array.from(box.querySelectorAll('[data-asg-item]')).find(r => r.dataset.asgItem === focusedRow.dataset.asgItem);
+        const twin = row && Array.from(row.querySelectorAll('[data-asg-field]'))
+            .find(el => el.dataset.asgField === focused.dataset.asgField && el.dataset.asgPeriod === focused.dataset.asgPeriod);
+        if (twin)
+            twin.focus();
+    }
 }
 /** Wire the panel: add / remove / edit periods, and the assignment table. */
 export function bindResidencyPanel(getState, onChange) {
@@ -172,6 +189,9 @@ export function bindResidencyPanel(getState, onChange) {
                 delete p.locality;
                 delete p.schoolDistrict;
                 renderResidencyPeriods(s);
+                const stateSelect = box.querySelector(`[data-res-id="${p.id}"] [data-res-field="state"]`);
+                if (stateSelect)
+                    stateSelect.focus();
             }
             syncResidentState(s);
             onChange();
@@ -211,6 +231,7 @@ export function bindResidencyPanel(getState, onChange) {
             }
             else if (field === 'state') {
                 const v = el.value.toUpperCase().trim() || undefined;
+                el.value = v || '';
                 if (!mine.length && v)
                     mine = [{ id: nextId(), item: ref, state: v }];
                 mine.forEach(a => { a.state = v; });
