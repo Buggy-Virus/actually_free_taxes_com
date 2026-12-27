@@ -283,9 +283,9 @@ export function renderSourceBoxFields(src: IncomeSource, businesses: { id: numbe
       return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><input type="${f.kind}" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${esc(v)}"></div>`;
     }
     if (f.kind === 'number') {
-      return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${amountShown(v)}" placeholder="0"></div>`;
+      return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${amountShown(v)}" placeholder="${amountPlaceholder(f)}"></div>`;
     }
-    return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${amountShown(v)}" placeholder="0"></div></div>`;
+    return `<div${title}><label class="panel-input-label" for="${inputId}">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${amountShown(v)}" placeholder="${amountPlaceholder(f)}"></div></div>`;
   }).join('');
 }
 
@@ -316,6 +316,9 @@ export function saveChoicesShownFirst(row: Record<string, unknown>, fields: DocL
 /** An amount not entered yet shows as an empty box, because several inputs use another figure when they are left empty. */
 const amountShown = (v: unknown): string => (v === undefined || v === null || v === '' ? '' : String(Number(v) || 0));
 
+/** The gray 0 in an empty box, but not where the label says that an empty box means something else. */
+const amountPlaceholder = (f: { label: string; title?: string }): string => (/\b(empty|blank)\b/i.test(`${f.label} ${f.title || ''}`) ? '' : '0');
+
 /** Saves a typed amount. A box the filer cleared counts as not entered, which for some inputs differs from zero. */
 export function saveAmount(target: Record<string, unknown>, key: string, typed: string): void {
   if (typed === '') delete target[key];
@@ -337,7 +340,7 @@ export function renderDocList(list: string, title: string, rows: Record<string, 
       if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem" ${a} value="${esc(v)}"></label>`;
       const step = f.kind === 'number' ? '1' : 'any';
       const min = f.kind === 'signed' ? '' : ' min="0"';
-      return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${amountShown(v)}" placeholder="0"></label>`;
+      return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${amountShown(v)}" placeholder="${amountPlaceholder(f)}"></label>`;
     }).join('');
     return `<div class="doc-list-row" data-doclist-row="${list}-${i}">
       ${noRemove ? '' : `<div class="doc-list-head"><strong>${esc(String(row.description || row.name || row.lender || `${title} ${i + 1}`))}</strong>
