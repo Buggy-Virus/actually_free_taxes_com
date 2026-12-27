@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 2992 | 22 | 181 | 402 | 2387 | 287 | 15 |
+| States + DC | 3022 | 22 | 181 | 402 | 2417 | 287 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 4048 | 22 | 424 | 449 | 3153 | 534 | 20 |
+| All | 4078 | 22 | 424 | 449 | 3183 | 534 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1073 | 6 | 131 | 196 | 740 |
-| 2025 | 2201 | 8 | 238 | 208 | 1747 |
-| 2026 | 774 | 8 | 55 | 45 | 666 |
+| 2024 | 1083 | 6 | 131 | 196 | 750 |
+| 2025 | 2211 | 8 | 238 | 208 | 1757 |
+| 2026 | 784 | 8 | 55 | 45 | 676 |
 
 ## By jurisdiction
 
@@ -39,7 +39,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
-| Hawaii (HI) | 80 | 0 | 5 | 8 | 67 | 5 | 0 |
+| Hawaii (HI) | 110 | 0 | 5 | 8 | 97 | 5 | 0 |
 | Idaho (ID) | 40 | 0 | 0 | 0 | 40 | 6 | 0 |
 | Illinois (IL) | 90 | 19 | 0 | 0 | 71 | 5 | 0 |
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |

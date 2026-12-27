@@ -1,3 +1,54 @@
+/**
+ * Hawaii (WP-S4): resident Form N-11 for tax years 2024, 2025 and 2026, line by line, with the Hawaii itemized deduction
+ * worksheets (A-1 to A-6 and the Total Itemized Deductions Worksheet), the tax table, rate schedules and Tax on Capital
+ * Gains Worksheet, Form N-311 (food/excise credit), Schedule X (renters and dependent care credits), Form N-356 (earned
+ * income tax credit) and the refundable-before-nonrefundable credit order of lines 28-36.
+ *
+ * Sources, read 2026-11-30 on files.hawaii.gov/tax/forms/<year>/:
+ * - n11ins.pdf (2024, 2025): filing requirements, filing status, exemptions, lines 7-53, the worksheets on pages 31-34,
+ *   the tax table (pages 36-47; 1,996 rows in 2024 and 1,980 in 2025 read, all matching the rule in hiTax) and the
+ *   rate schedules (page 48); n11_i.pdf (the form); schx_i.pdf (Schedule X); n311_i.pdf; n356_i.pdf; schcr_i.pdf.
+ * - 2026: Act 46, SLH 2024 (data.capitol.hawaii.gov, SLH2024_Act46.pdf): the standard deduction for taxable years after
+ *   December 31, 2025 ($8,000 single / MFS, $12,000 head of household, $16,000 joint) and the rate schedules for years
+ *   after December 31, 2024 (unchanged until 2027); Act 163, SLH 2023 (SLH2023_Act163.pdf): the 40% EITC, the
+ *   $10,000 / $20,000 dependent care limits and the food/excise schedule apply until the Act is repealed on December
+ *   31, 2027. Act 24, SLH 2026 changes the brackets from tax year 2027.
+ * - 2026, final forms read 2026-12-26: n11ins.pdf (all 1,998 tax table rows match hiTax), n11_i.pdf, n15ins.pdf, n15_i.pdf,
+ *   schcr_i.pdf, schx_i.pdf, n311_i.pdf, n356_i.pdf. Act 35, SLH 2026 conforms Hawaii to the Internal Revenue Code of
+ *   December 31, 2025 for tax years after 2025, except for overtime, car loan interest, the business income deduction,
+ *   the state and local tax limit, home equity and mortgage limits, moving expenses and personal exemptions. New in 2026: the 0.5%
+ *   floor on gifts (Worksheet A-4), only disaster casualty losses (A-5), no expenses above 2% of AGI (A-6), up to $1,000 / $2,000 of
+ *   cash gifts beside the standard deduction, the qualified tips deduction, the $9,030 reserve pay exclusion, and the
+ *   capital gains worksheet from $48,000 / $72,000 / $96,000. The tips line moves every later line by two: the module
+ *   figures with the 2025 numbers and `hiFormLines2026` renames them.
+ *
+ * Hawaii starts from federal AGI, adds and subtracts Hawaii modifications (lines 8-19), subtracts Hawaii itemized
+ * deductions (its own worksheets, no SALT cap, with an overall limitation) or the Hawaii standard deduction, and
+ * $1,144 per exemption, and reads the tax from the tax table below $100,000 or the rate schedules, or the capital gains
+ * worksheet (7.25% on net capital gain). Refundable credits reduce the tax first (line 34) and nonrefundable credits
+ * are limited to what is left: the shared engine applies nonrefundable credits first, so the module passes the
+ * nonrefundable credits already limited to line 34.
+ *
+ * Part-year residents (WP-M1) and nonresidents (WP-M2): Form N-15 with columns A and B and the line 37 ratio,
+ * `computeHiPartYear`.
+ *
+ * Credit for income taxes paid to other states (WP-M2): Schedule CR line 12 (line 11 in 2024), figured on the Other
+ * State and Foreign Tax Credit Worksheet of the N-11 and N-15 instructions, `hiOtherStateCredit`. Sources, read
+ * 2026-12-03 on files.hawaii.gov/tax/forms/<year>/: schcrins.pdf and schcr_i.pdf (2024: line 11; 2025: line 12),
+ * n11ins.pdf (worksheet, page 33 in 2025) and n15ins.pdf (worksheet, page 40 in 2025; nonresidents, lines 7-53, the
+ * Itemized Deductions Worksheet for Nonresidents NR-1 to NR-6) and n15_i.pdf for 2024 and 2025; the 2026 worksheet (read
+ * 2026-12-26) is the same.
+ *
+ * Hawaii has no reciprocal agreements, and nonresidents get no credit for tax paid to their home state (Schedule CR
+ * instructions: "This credit may not be claimed by nonresidents", except on a joint resident or part-year return).
+ *
+ * Gifts to charity (WP-F8, read 2026-12-27 in n11ins.pdf and n15ins.pdf of 2024, 2025 and 2026, Gifts to Charity /
+ * Contributions): the limits of federal Publication 526 apply to Hawaii AGI, not federal AGI, in all three years, and
+ * Worksheet A-4 (NR-4, PY-4) adds the carryover from the prior year. `hawaiiGiftsAfterPercentageLimits`.
+ *
+ * Left to other packages: TDI (WP-P1) and the return itself (WP-O3).
+ */
+import { charityContributions, charityWorksheet2 } from '../itemized.js';
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES } from './residency.js';
@@ -62,6 +113,38 @@ export const HI_RULES = {
 const itemizedWorksheetLines = (rules) => (rules.act35
     ? { gifts: 'A-18', casualty: 'A-25', expensesAbove2Percent: '', other: 'A-36', otherNotLimited: 'A-36', total: 'A-37' }
     : { gifts: 'A-18', casualty: 'A-22', expensesAbove2Percent: 'A-26', other: 'A-30', otherNotLimited: 'A-30-notLimited', total: 'A-32' });
+const NOTE_ABOUT_GIFTS_START = 'Hawaii gifts to charity:';
+/**
+ * Gifts to charity after the percentage limits, with the carryover from earlier years (Worksheets A-4, NR-4 and PY-4 line
+ * "Add lines ..."). The instructions send filers to federal Publication 526 when cash gifts are more than 30%, or capital
+ * gain property more than 20%, "of your Hawaii adjusted gross income", so its Worksheet 2 is figured with Hawaii AGI (Form
+ * N-11 line 20, Form N-15 line 35 column B). The Hawaii carryover differs from the federal one when an earlier year's AGI
+ * did: the filer can enter it, and otherwise the federal carryover is used with a note.
+ */
+function hawaiiGiftsAfterPercentageLimits(ctx, hawaiiAgi) {
+    const itemized = ctx.input.itemizedDeductions;
+    const hawaiiCarryover = panelRows(ctx, 'hi-gift-carryover')[0] || {};
+    const federalCarryover = itemized?.charityCarryover || {};
+    const useHawaiiCarryover = !!hawaiiCarryover.differsFromFederal;
+    const carryover = useHawaiiCarryover ? hawaiiCarryover : federalCarryover;
+    const gifts = charityWorksheet2(hawaiiAgi, charityContributions(itemized), carryover);
+    const notes = [];
+    const federalCarryoverTotal = pos(federalCarryover.cash60) + pos(federalCarryover.noncash50) + pos(federalCarryover.capitalGain30) + pos(federalCarryover.other30) + pos(federalCarryover.capitalGain20);
+    if (!useHawaiiCarryover && federalCarryoverTotal > 0)
+        notes.push(`${NOTE_ABOUT_GIFTS_START} the carryover from earlier years is your federal one, $${dollars(federalCarryoverTotal)}. Hawaii limits gifts by Hawaii AGI, so your Hawaii carryover can be different: if it is, enter it under "Hawaii carryover of gifts to charity".`);
+    if (gifts.carryoverOutTotal > 0) {
+        const categories = [
+            ['cash60', 'cash (60% limit)'],
+            ['noncash50', 'other property (50% limit)'],
+            ['capitalGain30', 'capital gain property (30% limit)'],
+            ['other30', 'gifts to other organizations (30% limit)'],
+            ['capitalGain20', 'capital gain property to other organizations (20% limit)'],
+        ];
+        const parts = categories.filter(([key]) => gifts.carryoverOut[key] > 0).map(([key, label]) => `$${dollars(gifts.carryoverOut[key])} ${label}`);
+        notes.push(`${NOTE_ABOUT_GIFTS_START} the percentage limits on Hawaii AGI leave ${parts.join(', ')} that you cannot deduct this year. Gifts from this year and the four years before it carry over to next year's Hawaii return; keep this amount, because the federal carryover can be different.`);
+    }
+    return { gifts, notes };
+}
 /**
  * Hawaii Qualified Tips Deduction worksheet (Form N-11 line 26, Form N-15 line 43, from 2026): the federal qualified tips
  * up to $25,000, less $100 for each whole $1,000 of Hawaii AGI over $150,000 ($300,000 joint). Not for a married person
@@ -266,9 +349,11 @@ function computeHi(ctx, rules) {
     W['A-14'] = dollars(pos(sa['8a']) + pos(sa['8b']) + pos(sa['8d'])) + W['A-13'];
     const federalOther = otherFederalItemizedDeductions(ctx);
     const K = itemizedWorksheetLines(rules);
+    const giftsToCharity = hawaiiGiftsAfterPercentageLimits(ctx, hiAgi);
+    giftsToCharity.notes.forEach(n => notes.push(n));
+    W['A-18'] = dollars(giftsToCharity.gifts.deduction);
     if (rules.act35) {
         // Worksheet A-4 (2026): the gifts after the percentage limits, with the carryover, above 0.5% of Hawaii AGI.
-        W['A-18'] = dollars(pos(fed.itemizedCalc.charityWorksheet?.deduction ?? fed.itemizedCalc.charity));
         W['A-20'] = dollars(Math.max(0, hiAgi) * rules.act35.giftFloorShare);
         W['A-21'] = Math.max(0, W['A-18'] - W['A-20']);
         // Worksheet A-5 (2026): only disaster losses, Form 4684 line 16, above 10% of Hawaii AGI. A net qualified disaster loss
@@ -287,7 +372,6 @@ function computeHi(ctx, rules) {
             notes.push('Unreimbursed employee expenses, tax preparation fees and investment expenses are not deducted: Hawaii ended them for 2026 (Act 35, SLH 2026). Educator expenses still count: enter them in their own field.');
     }
     else {
-        W['A-18'] = dollars(pos(fed.itemizedCalc.charity));
         // Worksheet A-5: Hawaii did not adopt the federal limit to disaster losses nor the qualified disaster rules, so all losses
         // count by the 2017 Form 4684 ($100 an event, 10% of Hawaii AGI).
         W['A-22'] = dollars(personalCasualtyLossWithoutFederalLimits(ctx, hiAgi));
@@ -559,7 +643,7 @@ function computeHiPartYear(ctx, rules) {
     const facts = panelRows(ctx, 'hi-facts')[0] || {};
     const typed = panelRows(ctx, 'hi-modifications');
     const typedSum = (key) => dollars(typed.filter(r => String(r.line) === key).reduce((s, r) => s + pos(r.amount), 0));
-    const notes = full.notes.filter(n => !/filing threshold/.test(n));
+    const notes = full.notes.filter(n => !/filing threshold/.test(n) && !n.startsWith(NOTE_ABOUT_GIFTS_START));
     const L = {};
     const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
     // IRA distributions and pensions count only for the period of residency ("the amount that would be taxable for the
@@ -600,6 +684,10 @@ function computeHiPartYear(ctx, rules) {
     W['1'] = L['B-35'];
     W['2'] = L['A-35'];
     W['3-x100'] = L['37-x100'];
+    // Worksheets NR-4 line 19 and PY-4 line 33: the limits take Hawaii AGI, which is column B on this form.
+    const giftsToCharity = hawaiiGiftsAfterPercentageLimits(ctx, L['B-35']);
+    giftsToCharity.notes.forEach(n => notes.push(n));
+    const giftsAfterPercentageLimits = dollars(giftsToCharity.gifts.deduction);
     const NR = {};
     if (nr) {
         // Itemized Deductions Worksheet for Nonresidents: medical (NR-1), gifts (NR-4) and the deductions that cannot be
@@ -620,7 +708,7 @@ function computeHiPartYear(ctx, rules) {
         NR['15'] = 0;
         if (rules.act35) {
             // Worksheets NR-4 to NR-6 of 2026: the gift floor is 0.5% of column B, before the ratio.
-            NR['19'] = num(F[`W-${K.gifts}`]);
+            NR['19'] = giftsAfterPercentageLimits;
             NR['22'] = giftsOverFloor(NR['19']);
             NR['21'] = dollars(Math.max(0, L['B-35']) * rules.act35.giftFloorShare);
             NR['23'] = dollars(NR['22'] * ratio);
@@ -629,7 +717,7 @@ function computeHiPartYear(ctx, rules) {
             NR['38'] = NR['7'] + NR['10'] + NR['15'] + NR['23'] + NR['26'] + NR['37'];
         }
         else {
-            NR['19'] = num(F['W-A-18']);
+            NR['19'] = giftsAfterPercentageLimits;
             NR['20'] = dollars(NR['19'] * ratio);
             NR['23'] = 0;
             NR['26'] = num(F['W-A-26']);
@@ -663,7 +751,7 @@ function computeHiPartYear(ctx, rules) {
     W['29'] = W['28'];
     if (rules.act35) {
         // Worksheets PY-4 to PY-6 of 2026.
-        W['33'] = num(F[`W-${K.gifts}`]);
+        W['33'] = giftsAfterPercentageLimits;
         W['35'] = dollars(Math.max(0, W['1']) * rules.act35.giftFloorShare);
         W['36'] = giftsOverFloor(W['33']);
         W['37'] = dollars(W['36'] * ratio);
@@ -673,7 +761,7 @@ function computeHiPartYear(ctx, rules) {
         W['59'] = W['7'] + W['18'] + W['29'] + W['37'] + W['46'] + W['58'];
     }
     else {
-        W['33'] = num(F['W-A-18']);
+        W['33'] = giftsAfterPercentageLimits;
         W['34'] = dollars(W['33'] * ratio);
         W['43'] = 0;
         W['47'] = num(F['W-A-26']);
@@ -933,6 +1021,20 @@ const PANELS = [
             { key: 'taxPrepFees', label: '2024 and 2025, line 24: tax preparation fees', kind: 'money' },
             { key: 'otherExpenses', label: '2024 and 2025, line 25: other expenses (investment, safe deposit box, ...)', kind: 'money' },
             { key: 'educatorExpenses', label: '2026, line 35: educator expenses not deducted on federal Schedule 1', kind: 'money' },
+        ],
+    },
+    {
+        key: 'hi-gift-carryover', section: 'itemized', title: 'Hawaii carryover of gifts to charity',
+        officialTitle: 'Worksheet A-4 line 17 (Form N-15: NR-4 line 18, PY-4 line 32)',
+        shortExplanation: 'Hawaii limits gifts by your Hawaii AGI, so the part you could not deduct in the last five years can differ from the federal carryover. Leave this empty to use the federal carryover. If yours differs, check the first box and enter every Hawaii amount; an empty one counts as zero.',
+        ratingKey: 'adj-ira', size: 'sm',
+        fields: [
+            { key: 'differsFromFederal', label: 'My Hawaii carryover is not the same as my federal carryover: use the amounts below', kind: 'check' },
+            { key: 'cash60', label: 'Hawaii carryover: cash to 50% limit organizations', kind: 'money' },
+            { key: 'noncash50', label: 'Hawaii carryover: other property to 50% limit organizations', kind: 'money' },
+            { key: 'capitalGain30', label: 'Hawaii carryover: capital gain property to 50% limit organizations', kind: 'money' },
+            { key: 'other30', label: 'Hawaii carryover: gifts to other organizations (30%)', kind: 'money' },
+            { key: 'capitalGain20', label: 'Hawaii carryover: capital gain property to other organizations (20%)', kind: 'money' },
         ],
     },
     {
