@@ -3,7 +3,8 @@
  * Provides state-specific and general state/local items across Other Income, Adjustments, Credits, and Itemized Deductions.
  */
 
-import { PanelSectionCategory, PanelSize } from './types.js';
+import { PanelSectionCategory, PanelSize, StatePanelItem } from './types.js';
+import { saveChoicesShownFirst } from './income-docs-ui.js';
 import { getStateModule, findModulePanel } from './state-rules/index.js';
 import { findLocalPanel, localPanelsFor } from './local-rules/index.js';
 import type { StatePanelField } from './state-rules/types.js';
@@ -134,6 +135,17 @@ export function getStateCatalogEntry(key: string): StatePanelCatalogEntry | unde
   const local = findLocalPanel(key);
   if (local) return { ...local.panel, states: [local.state] };
   return STATE_PANEL_CATALOG.find(e => e.key === key);
+}
+
+/**
+ * Fills in the choices the panels show as chosen but the rows do not hold yet, for new rows and for returns saved
+ * before the app did this.
+ */
+export function saveChoicesShownInStatePanels(items: StatePanelItem[]): void {
+  items.forEach(item => {
+    const fields = getStateCatalogEntry(item.itemKey)?.fields;
+    if (fields) (item.rows || []).forEach(row => saveChoicesShownFirst(row, fields));
+  });
 }
 
 /**

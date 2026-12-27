@@ -22,7 +22,7 @@ import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
 import { escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
-import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
+import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
 export const US_STATES = [
     { code: 'AL', name: 'Alabama', noIncomeTax: false },
     { code: 'AK', name: 'Alaska', noIncomeTax: true },
@@ -494,6 +494,15 @@ class TaxApp {
         this.w2Counter = 1;
         this.stateLineCounter = 1;
         this.incomeSourceCounter = 1;
+        this.statesWithReturn = [];
+        /** Draws each federal panel on the page again, by the panel's element id. */
+        this.federalPanelDrawers = new Map();
+        /** How each federal panel looked when it was drawn, to find the ones that would look different now. */
+        this.federalPanelHtmlWhenDrawn = new WeakMap();
+        this.federalPanelRefreshTimer = null;
+        this.isPointerDown = false;
+        this.elementsWithPanelListeners = new WeakSet();
+        this.figuredReturn = null;
         this.scrollspyAttached = false;
         this.isTosAccepted = false;
         this.collapseState = this.loadCollapseState();
@@ -4035,7 +4044,21 @@ class TaxApp {
         void ensureLocalTables(this.state).then(loaded => { if (loaded)
             this.recalculateAndRender(); });
         this.renderResidentLocality();
-        const taxData = calculateTaxes(this.state);
+        saveChoicesShownInStatePanels(this.state.statePanels || []);
+        let taxData;
+        try {
+            taxData = calculateTaxes(this.state);
+        }
+        catch (error) {
+            // Keep what was entered and say so, rather than stop with old results on the screen and the entry lost.
+            console.error('The return could not be figured:', error);
+            this.saveDraft();
+            const statusText = document.getElementById('storage-status-text');
+            if (statusText)
+                statusText.textContent = 'Saved, but the return could not be figured with the last entry. The results below are from before it.';
+            return;
+        }
+        this.statesWithReturn = (taxData.stateReturnsCalc || []).map(sr => sr.state.toUpperCase());
         renderHouseholdResults(this.state, taxData);
         renderIncomeAssignments(this.state, taxData);
         this.currentAutoPanels = buildAutoPanels(this.state, taxData);
@@ -5752,6 +5775,11 @@ class TaxApp {
         });
     }
     resetPanelStateValues(panelKey) {
+        const removeItemizedAmounts = (fields) => {
+            const amounts = this.state.itemizedDeductions;
+            if (amounts)
+                fields.forEach(f => { delete amounts[f.key.split('.')[0]]; });
+        };
         switch (panelKey) {
             case '1099-int':
                 this.state.otherIncome.interest = 0;
@@ -5759,6 +5787,10 @@ class TaxApp {
             case 'schedule-c-expenses':
                 this.state.otherIncome.scheduleCExpenses = 0;
                 this.state.otherIncome.scheduleCBusinesses = [];
+                this.state.otherIncome.qbiLossCarryforward = undefined;
+                this.state.otherIncome.reitPtpLossCarryforward = undefined;
+                [this.state.taxpayer, this.state.spouse].forEach(p => { if (p)
+                    delete p.selfEmploymentTaxFacts; });
                 break;
             case 'ssa-lump-sum':
                 this.state.otherIncome.socialSecurityLumpSums = [];
@@ -5812,10 +5844,12 @@ class TaxApp {
                 break;
             case 'adj-ira':
                 this.state.adjustments.ira = 0;
+                this.state.adjustments.iraContributions = undefined;
                 this.state.adjustments.form8606Facts = undefined;
                 break;
             case 'adj-hsa':
                 this.state.adjustments.hsa = 0;
+                this.state.adjustments.hsaAccounts = undefined;
                 this.state.adjustments.hsaDistributions = undefined;
                 break;
             case 'adj-educator':
@@ -5824,6 +5858,7 @@ class TaxApp {
                 break;
             case 'adj-se-retirement':
                 this.state.adjustments.seRetirement = 0;
+                this.state.adjustments.seRetirementPlans = undefined;
                 break;
             case 'adj-se-health':
                 this.state.adjustments.seHealthInsurance = 0;
@@ -5848,9 +5883,12 @@ class TaxApp {
                 break;
             case 'cred-child-care':
                 this.state.dependents.childCareExpenses = 0;
+                this.state.dependents.priorYearCareExpenses = undefined;
+                this.state.dependents.dependentCareBenefitFacts = undefined;
                 break;
             case 'cred-aotc':
                 this.state.dependents.educationExpensesAotc = 0;
+                this.state.dependents.educationStudents = undefined;
                 break;
             case 'cred-llc':
                 this.state.dependents.educationExpensesLlc = 0;
@@ -5885,6 +5923,7 @@ class TaxApp {
             case 'itemized-real-estate':
                 if (this.state.itemizedDeductions)
                     this.state.itemizedDeductions.realEstateTax = 0;
+                removeItemizedAmounts(SALT_DETAIL_FIELDS);
                 break;
             case 'itemized-mortgage':
                 if (this.state.itemizedDeductions) {
@@ -5895,6 +5934,7 @@ class TaxApp {
             case 'itemized-charity':
                 if (this.state.itemizedDeductions)
                     this.state.itemizedDeductions.charity = 0;
+                removeItemizedAmounts(CHARITY_FIELDS);
                 break;
             case 'itemized-gambling-losses':
                 if (this.state.itemizedDeductions)
@@ -5975,8 +6015,10 @@ class TaxApp {
                     this.state.additionalDeductions.qualifiedOvertime = 0;
                 break;
             case 's1a-car-loan':
-                if (this.state.additionalDeductions)
+                if (this.state.additionalDeductions) {
                     this.state.additionalDeductions.carLoanInterest = 0;
+                    this.state.additionalDeductions.vehicleLoans = undefined;
+                }
                 break;
             case 's1a-seniors':
                 if (this.state.additionalDeductions)
@@ -6032,7 +6074,12 @@ class TaxApp {
         const propState = this.state.otherIncome?.scheduleERental?.propertyState;
         if (propState)
             codes.add(propState.toUpperCase());
-        return Array.from(codes);
+        // Every state lived in, and every state the engine figures a return for (rental property, a 1099's state, "Sourced
+        // to state"), so that the panels and results of those returns can be reached.
+        (this.state.residencyPeriods || []).forEach(p => { if (p.state)
+            codes.add(p.state.toUpperCase()); });
+        this.statesWithReturn.forEach(code => codes.add(code));
+        return Array.from(codes).filter(code => US_STATES.some(s => s.code === code));
     }
     renderAutoPanelCardHtml(item) {
         return `

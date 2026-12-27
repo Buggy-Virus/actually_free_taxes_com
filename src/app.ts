@@ -54,7 +54,7 @@ import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
 import { escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
-import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
+import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
 
 export const US_STATES = [
   { code: 'AL', name: 'Alabama', noIncomeTax: false },
@@ -444,6 +444,15 @@ class TaxApp {
   private w2Counter: number = 1;
   private stateLineCounter: number = 1;
   private incomeSourceCounter: number = 1;
+  private statesWithReturn: string[] = [];
+  /** Draws each federal panel on the page again, by the panel's element id. */
+  private federalPanelDrawers = new Map<string, () => HTMLElement>();
+  /** How each federal panel looked when it was drawn, to find the ones that would look different now. */
+  private federalPanelHtmlWhenDrawn = new WeakMap<HTMLElement, string>();
+  private federalPanelRefreshTimer: number | null = null;
+  private isPointerDown: boolean = false;
+  private elementsWithPanelListeners = new WeakSet<Element>();
+  private figuredReturn: { draft: string; summary: TaxCalculationSummary } | null = null;
   private scrollspyAttached: boolean = false;
   private isTosAccepted: boolean = false;
   private collapseState: CollapseState = this.loadCollapseState();
@@ -4159,7 +4168,19 @@ class TaxApp {
     // WP-L1: rate tables of the states in play load on demand; once loaded, figure again.
     void ensureLocalTables(this.state).then(loaded => { if (loaded) this.recalculateAndRender(); });
     this.renderResidentLocality();
-    const taxData = calculateTaxes(this.state);
+    saveChoicesShownInStatePanels(this.state.statePanels || []);
+    let taxData: TaxCalculationSummary;
+    try {
+      taxData = calculateTaxes(this.state);
+    } catch (error) {
+      // Keep what was entered and say so, rather than stop with old results on the screen and the entry lost.
+      console.error('The return could not be figured:', error);
+      this.saveDraft();
+      const statusText = document.getElementById('storage-status-text');
+      if (statusText) statusText.textContent = 'Saved, but the return could not be figured with the last entry. The results below are from before it.';
+      return;
+    }
+    this.statesWithReturn = (taxData.stateReturnsCalc || []).map(sr => sr.state.toUpperCase());
     renderHouseholdResults(this.state, taxData);
     renderIncomeAssignments(this.state, taxData);
     this.currentAutoPanels = buildAutoPanels(this.state, taxData);
@@ -5947,9 +5968,13 @@ class TaxApp {
   }
 
   private resetPanelStateValues(panelKey: string): void {
+    const removeItemizedAmounts = (fields: { key: string }[]) => {
+      const amounts = this.state.itemizedDeductions as unknown as Record<string, unknown> | undefined;
+      if (amounts) fields.forEach(f => { delete amounts[f.key.split('.')[0]]; });
+    };
     switch (panelKey) {
       case '1099-int': this.state.otherIncome.interest = 0; break;
-      case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; this.state.otherIncome.scheduleCBusinesses = []; break;
+      case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; this.state.otherIncome.scheduleCBusinesses = []; this.state.otherIncome.qbiLossCarryforward = undefined; this.state.otherIncome.reitPtpLossCarryforward = undefined; [this.state.taxpayer, this.state.spouse].forEach(p => { if (p) delete p.selfEmploymentTaxFacts; }); break;
       case 'ssa-lump-sum': this.state.otherIncome.socialSecurityLumpSums = []; break;
       case 'prior-year-deductions': this.state.otherIncome.priorYearDeductions = undefined; this.state.otherIncome.otherItemizedRecoveries = 0; break;
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
@@ -5964,25 +5989,25 @@ class TaxApp {
       case 'form-4562-depreciation': this.state.otherIncome.depreciableAssets = undefined; this.state.otherIncome.form4562Facts = undefined; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; this.state.otherIncome.rentalProperties = undefined; break;
       case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
-      case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.form8606Facts = undefined; break;
-      case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaDistributions = undefined; break;
+      case 'adj-ira': this.state.adjustments.ira = 0; this.state.adjustments.iraContributions = undefined; this.state.adjustments.form8606Facts = undefined; break;
+      case 'adj-hsa': this.state.adjustments.hsa = 0; this.state.adjustments.hsaAccounts = undefined; this.state.adjustments.hsaDistributions = undefined; break;
       case 'adj-educator': this.state.adjustments.educatorExpenses = 0; delete this.state.adjustments.educatorExpensesByPerson; break;
-      case 'adj-se-retirement': this.state.adjustments.seRetirement = 0; break;
+      case 'adj-se-retirement': this.state.adjustments.seRetirement = 0; this.state.adjustments.seRetirementPlans = undefined; break;
       case 'adj-se-health': this.state.adjustments.seHealthInsurance = 0; delete this.state.adjustments.seHealthInsuranceSCorpMedicareWages; delete this.state.adjustments.seHealthInsuranceOwner; delete this.state.adjustments.selfEmployedHealthPlans; delete this.state.adjustments.longTermCareInsured; delete this.state.adjustments.healthDeductionWithPremiumTaxCreditMethod; break;
       case 'adj-alimony': this.state.adjustments.alimonyPaid = 0; this.state.adjustments.alimonyPaidAgreements = undefined; break;
       case 'cred-children': this.state.dependents.childrenCount = 0; break;
       case 'cred-other-dependents': this.state.dependents.otherDependentsCount = 0; break;
       case 'cred-age-blind': this.state.dependents.age65OrBlindCount = 0; break;
-      case 'cred-child-care': this.state.dependents.childCareExpenses = 0; break;
-      case 'cred-aotc': this.state.dependents.educationExpensesAotc = 0; break;
+      case 'cred-child-care': this.state.dependents.childCareExpenses = 0; this.state.dependents.priorYearCareExpenses = undefined; this.state.dependents.dependentCareBenefitFacts = undefined; break;
+      case 'cred-aotc': this.state.dependents.educationExpensesAotc = 0; this.state.dependents.educationStudents = undefined; break;
       case 'cred-llc': this.state.dependents.educationExpensesLlc = 0; break;
       case 'cred-foreign-tax': this.state.dependents.foreignTaxCredit = 0; this.state.dependents.form1116IncomeRows = undefined; this.state.dependents.foreignTaxCarryovers = undefined; this.state.dependents.form1116Facts = undefined; break;
       case 'cred-clean-energy': this.state.dependents.cleanEnergyCredit = 0; this.state.dependents.residentialCleanEnergyCredit = 0; this.state.dependents.form5695Facts = undefined; this.state.dependents.cleanVehicles = undefined; break;
       case 'cred-estimated-payments': this.state.dependents.estimatedTaxPayments = 0; this.state.dependents.overpaymentAppliedToNextYearEstimatedTax = 0; this.state.dependents.otherFormsWithholding = 0; this.state.dependents.estimatedTaxPaymentRows = []; this.state.dependents.form2210Facts = {}; if (this.state.priorYearReturn) { delete this.state.priorYearReturn.totalTax; delete this.state.priorYearReturn.hasNoFullYearReturn; } break;
       case 'itemized-medical': if (this.state.itemizedDeductions) this.state.itemizedDeductions.medicalExpenses = 0; break;
-      case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; break;
+      case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; removeItemizedAmounts(SALT_DETAIL_FIELDS); break;
       case 'itemized-mortgage': if (this.state.itemizedDeductions) { this.state.itemizedDeductions.mortgageInterest = 0; this.state.itemizedDeductions.form1098s = []; } break;
-      case 'itemized-charity': if (this.state.itemizedDeductions) this.state.itemizedDeductions.charity = 0; break;
+      case 'itemized-charity': if (this.state.itemizedDeductions) this.state.itemizedDeductions.charity = 0; removeItemizedAmounts(CHARITY_FIELDS); break;
       case 'itemized-gambling-losses': if (this.state.itemizedDeductions) this.state.itemizedDeductions.gamblingLosses = 0; break;
       case 'itemized-investment-interest': if (this.state.itemizedDeductions) this.state.itemizedDeductions.investmentInterest = 0; break;
       case 'itemized-casualty': this.state.otherIncome.casualtyProperties = undefined; if (this.state.itemizedDeductions) { this.state.itemizedDeductions.casualtyLoss = 0; this.state.itemizedDeductions.netQualifiedDisasterLoss = undefined; } break;
@@ -6005,7 +6030,7 @@ class TaxApp {
       case 'adj-jury-duty': this.state.adjustments.juryDutyPay = 0; break;
       case 's1a-tips': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedTips = 0; break;
       case 's1a-overtime': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedOvertime = 0; break;
-      case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
+      case 's1a-car-loan': if (this.state.additionalDeductions) { this.state.additionalDeductions.carLoanInterest = 0; this.state.additionalDeductions.vehicleLoans = undefined; } break;
       case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
       case 'cred-adoption': this.state.dependents.adoptionCredit = 0; this.state.dependents.adoptionChildren = []; this.state.dependents.adoptionCreditCarryforward = 0; break;
       case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; this.state.dependents.excessAdvancePremiumTaxCreditRepayment = undefined; this.state.dependents.marketplaceStatements = undefined; this.state.dependents.premiumTaxCreditFacts = undefined; break;
@@ -6031,7 +6056,11 @@ class TaxApp {
     });
     const propState = this.state.otherIncome?.scheduleERental?.propertyState;
     if (propState) codes.add(propState.toUpperCase());
-    return Array.from(codes);
+    // Every state lived in, and every state the engine figures a return for (rental property, a 1099's state, "Sourced
+    // to state"), so that the panels and results of those returns can be reached.
+    (this.state.residencyPeriods || []).forEach(p => { if (p.state) codes.add(p.state.toUpperCase()); });
+    this.statesWithReturn.forEach(code => codes.add(code));
+    return Array.from(codes).filter(code => US_STATES.some(s => s.code === code));
   }
 
   private renderAutoPanelCardHtml(item: AutoPanelItem): string {

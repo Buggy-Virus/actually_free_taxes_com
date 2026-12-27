@@ -1043,12 +1043,16 @@ function computeAr(ctx: StateContext, rules: ArYearRules): StateComputation {
       if (low.valid || table === 'low') options.push(low);
     }
   });
+  // The low income tables were asked for, but this status or itemizing rules them out: use the regular table and say so.
+  const isLowIncomeTableRuledOut = options.length === 0;
+  if (isLowIncomeTableRuledOut) codes.forEach(code => options.push(figureAr(ctx, rules, facts, code, false)));
   const valid = options.filter(o => o.valid);
   const pool = valid.length ? valid : options;
   // The smaller net tax (line 38) less refundable credits; ties keep the earlier (status 2, regular table first).
   const score = (o: ArFigured) => o.netTax - num(o.comp.lines['43']);
   let best = pool[0];
   pool.forEach(o => { if (score(o) < score(best)) best = o; });
+  if (isLowIncomeTableRuledOut) best.comp.notes.push('The low income tables cannot be used with status 4 or 5 or with itemized deductions, so the regular tax table is used.');
   if (!best.valid && best.why) best.comp.notes.push(`This return cannot use this method: ${best.why}.`);
   if (codes.length > 1) {
     const other = pool.find(o => o.comp.filingStatus !== best.comp.filingStatus);
