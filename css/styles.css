@@ -1120,8 +1120,8 @@ select.w2-input {
   color: #052e16;
 }
 .circle-savings.circle-save-3 {
-  background: #16a34a;
-  border: 1.5px solid #15803d;
+  background: #15803d;
+  border: 1.5px solid #166534;
   color: #ffffff;
   font-weight: 900;
 }
@@ -3114,7 +3114,7 @@ input[type="number"] {
 .rating-circle.circle-attention.circle-att-4.is-max {
   background: #f97316 !important;
   border-color: #ea580c !important;
-  color: #ffffff !important;
+  color: #422006 !important;
 }
 
 /* 3-Row Info Modal */
