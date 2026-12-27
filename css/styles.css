@@ -2242,7 +2242,7 @@ body.filter-hide-niche .priority-skip {
 }
 
 .snapshot-value.is-refund {
-  color: #16a34a;
+  color: #15803d;
 }
 
 .snapshot-value.is-owed {
@@ -2266,7 +2266,7 @@ body.filter-hide-niche .priority-skip {
   padding: 0.65rem 1rem;
   font-size: 0.84rem;
   font-weight: 750;
-  color: #64748b;
+  color: #475569;
   cursor: pointer;
   border-radius: 8px 8px 0 0;
   transition: all 0.15s ease;
@@ -2385,7 +2385,7 @@ body.filter-hide-niche .priority-skip {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #10b981;
+  background: #047857;
   color: #ffffff;
   font-weight: 800;
   font-size: 0.75rem;
@@ -3353,7 +3353,7 @@ input[type="number"] {
 
 .irs-line-tag.intermediate-tag {
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
   border-color: #cbd5e1;
 }
 
@@ -3373,7 +3373,7 @@ input[type="number"] {
 }
 
 .formula-var.var-empty {
-  color: #94a3b8;
+  color: #64748b;
   border-bottom-color: #cbd5e1;
   opacity: 0.65;
 }
