@@ -94,7 +94,19 @@ export function renderW2Box14Items(w2: W2Data): string {
 }
 
 export function bindW2Box14Items(w2: W2Data, onChange: () => void, rerender: () => void): void {
-  document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-box14-w2="${w2.id}"]`).forEach(el => {
+  // A new kind shows or hides the contribution choice. Only that part of the row changes, so the keyboard keeps its place.
+  const showKind = (i: number) => {
+    const item = (w2.box14Items || [])[i];
+    const row = document.querySelector<HTMLElement>(`[data-box14-row="${w2.id}-${i}"]`);
+    const kind = row && row.querySelector<HTMLSelectElement>('[data-box14-field="kind"]');
+    if (!item || !row || !kind) return;
+    kind.value = item.kind || 'other';
+    row.querySelector('[data-box14-field="payrollContribution"]')?.remove();
+    if (item.kind !== 'state_benefit_fund') return;
+    kind.insertAdjacentHTML('afterend', renderBox14ContributionChoice(w2, item, i));
+    row.querySelectorAll<HTMLSelectElement>('[data-box14-field="payrollContribution"]').forEach(bindField);
+  };
+  const bindField = (el: HTMLInputElement | HTMLSelectElement) => {
     const i = parseInt(el.dataset.box14Index || '', 10);
     const field = el.dataset.box14Field as keyof W2Box14Item;
     el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
@@ -105,15 +117,15 @@ export function bindW2Box14Items(w2: W2Data, onChange: () => void, rerender: () 
       else if (field === 'payrollContribution') item.payrollContribution = (el.value || undefined) as W2Box14Item['payrollContribution'];
       else item.label = el.value;
       onChange();
-      // A new kind shows or hides the contribution choice.
-      if (field === 'kind') rerender();
+      if (field === 'kind') showKind(i);
     });
     // A finished label the app recognises marks the amount as a state payroll contribution (WP-P1).
     if (field === 'label') el.addEventListener('change', () => {
       const item = (w2.box14Items || [])[i];
-      if (item && markRecognizedBox14Contribution(w2, item)) { rerender(); onChange(); }
+      if (item && markRecognizedBox14Contribution(w2, item)) { showKind(i); onChange(); }
     });
-  });
+  };
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-box14-w2="${w2.id}"]`).forEach(bindField);
   document.querySelectorAll<HTMLButtonElement>(`[data-box14-add="${w2.id}"]`).forEach(btn => {
     btn.addEventListener('click', () => {
       (w2.box14Items ??= []).push({ label: '', amount: 0, kind: 'other' });
