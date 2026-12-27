@@ -309,6 +309,36 @@ function scheduleJBaseYearRow(state, baseYear) {
         rows.push(row = { year: baseYear });
     return row;
 }
+/** The fields of a panel in order, to tell whether a newly drawn panel offers the same fields. */
+function fieldsOfPanel(panel) {
+    return Array.from(panel.querySelectorAll('input, select, textarea'))
+        .map(el => el.id || `${el.dataset.doclist}|${el.dataset.docIndex}|${el.dataset.docField}`).join(' ');
+}
+/**
+ * Puts the children of `fresh` in place of the children of `live`, but leaves the panel with the focused field where it
+ * is. A field that is replaced while someone types in it loses its place: the browser puts the cursor of a new number
+ * field at its start, so 1234 came out as 4321, and "12." lost its point. Returns true when a panel was kept.
+ */
+function replaceChildrenAroundTypedPanel(live, fresh) {
+    const field = document.activeElement;
+    const panel = field && live.contains(field) && field.matches('input, select, textarea') ? field.closest('.input-panel') : null;
+    const freshPanel = panel && panel.id ? fresh.querySelector(`#${CSS.escape(panel.id)}`) : null;
+    if (!panel || !freshPanel || fieldsOfPanel(panel) !== fieldsOfPanel(freshPanel)) {
+        live.replaceChildren(...Array.from(fresh.childNodes));
+        return false;
+    }
+    // From the panel up to the container: replace what stands before and after, never the element that holds the panel.
+    for (let kept = panel, freshKept = freshPanel; kept !== live; kept = kept.parentElement, freshKept = freshKept.parentElement) {
+        const parent = kept.parentElement;
+        Array.from(parent.childNodes).forEach(node => { if (node !== kept)
+            node.remove(); });
+        const siblings = Array.from(freshKept.parentElement.childNodes);
+        const at = siblings.indexOf(freshKept);
+        kept.before(...siblings.slice(0, at));
+        kept.after(...siblings.slice(at + 1));
+    }
+    return true;
+}
 class TaxApp {
     loadUiPrefs() {
         if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
@@ -6011,12 +6041,14 @@ class TaxApp {
     }
     renderStateSections(taxData) {
         var _a;
-        const container = document.getElementById('state-sections-container');
-        if (!container)
+        const liveContainer = document.getElementById('state-sections-container');
+        if (!liveContainer)
             return;
+        // The sections are built here and put on the page at the end, around the panel the user is typing in.
+        const container = document.createElement('div');
         // Keep the focused input focused across the re-render (state panels re-render on every keystroke).
         const active = document.activeElement;
-        const focusKey = active && container.contains(active)
+        const focusKey = active && liveContainer.contains(active)
             ? (active.id ? `#${active.id}` : (active.dataset.doclist ? `${active.dataset.doclist}|${active.dataset.docIndex}|${active.dataset.docField}` : ''))
             : '';
         let caret = null;
@@ -6026,7 +6058,6 @@ class TaxApp {
         catch {
             caret = null;
         }
-        container.innerHTML = '';
         this.currentStateCalcBlocks = [];
         const activeStates = this.getActiveStateCodes();
         const statePanels = ((_a = this.state).statePanels ?? (_a.statePanels = []));
@@ -6085,7 +6116,7 @@ class TaxApp {
               <div class="panel-inputs">
                 <div class="w2-input-wrapper">
                   <span class="currency-symbol">$</span>
-                  <input type="number" step="any" class="w2-input state-panel-amount-input" id="input-state-panel-${item.id}" data-state-panel-id="${item.id}" value="${item.amount || 0}" placeholder="0">
+                  <input type="number" step="any" class="w2-input state-panel-amount-input" id="input-state-panel-${item.id}" data-state-panel-id="${item.id}" aria-label="${entry.title}" value="${item.amount || 0}" placeholder="0">
                 </div>
               </div>
               <div class="panel-short-desc">${entry.shortExplanation}</div>
@@ -6198,9 +6229,10 @@ class TaxApp {
               ${renderRatingCircles(entry.ratingKey)}
             `;
                         row.addEventListener('click', () => {
+                            var _a;
                             wrap.classList.remove('open');
                             const newId = Date.now() + Math.floor(Math.random() * 1000);
-                            statePanels.push({
+                            ((_a = this.state).statePanels ?? (_a.statePanels = [])).push({
                                 id: newId,
                                 state: stCode,
                                 section: sec,
@@ -6215,24 +6247,6 @@ class TaxApp {
                 }
             });
         });
-        statePanels.forEach(item => {
-            if (!item.rows || !getStateCatalogEntry(item.itemKey)?.fields)
-                return;
-            bindDocList(`statepanel-${item.id}`, () => (item.rows ?? (item.rows = [])), id => ({ id }), () => this.recalculateAndRender(), () => this.recalculateAndRender());
-        });
-        if (focusKey) {
-            const el = focusKey.startsWith('#')
-                ? document.getElementById(focusKey.slice(1))
-                : container.querySelector(`[data-doclist="${focusKey.split('|')[0]}"][data-doc-index="${focusKey.split('|')[1]}"][data-doc-field="${focusKey.split('|')[2]}"]`);
-            if (el) {
-                el.focus();
-                try {
-                    if (caret !== null)
-                        el.setSelectionRange(caret, caret);
-                }
-                catch { /* number inputs have no selection */ }
-            }
-        }
         // Bind state panel inputs, close buttons, More Info buttons, and click-to-select
         container.querySelectorAll('.state-panel-amount-input').forEach(inp => {
             inp.addEventListener('input', () => {
@@ -6247,7 +6261,7 @@ class TaxApp {
         container.querySelectorAll('[data-remove-state-panel]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = parseInt(btn.dataset.removeStatePanel || '', 10);
-                this.state.statePanels = statePanels.filter(p => p.id !== id);
+                this.state.statePanels = (this.state.statePanels || []).filter(p => p.id !== id);
                 this.recalculateAndRender();
             });
         });
@@ -6283,6 +6297,26 @@ class TaxApp {
                 this.arrowEngine?.setSelectedNode(curr === card.id ? null : card.id);
             });
         });
+        // The listeners above are on the new elements only, so a panel that stays on the page keeps the ones it has.
+        const isTypedPanelKept = replaceChildrenAroundTypedPanel(liveContainer, container);
+        statePanels.forEach(item => {
+            if (!item.rows || !getStateCatalogEntry(item.itemKey)?.fields)
+                return;
+            bindDocList(`statepanel-${item.id}`, () => (item.rows ?? (item.rows = [])), id => ({ id }), () => this.recalculateAndRender(), () => this.recalculateAndRender());
+        });
+        if (focusKey && !isTypedPanelKept) {
+            const el = focusKey.startsWith('#')
+                ? document.getElementById(focusKey.slice(1))
+                : liveContainer.querySelector(`[data-doclist="${focusKey.split('|')[0]}"][data-doc-index="${focusKey.split('|')[1]}"][data-doc-field="${focusKey.split('|')[2]}"]`);
+            if (el) {
+                el.focus();
+                try {
+                    if (caret !== null)
+                        el.setSelectionRange(caret, caret);
+                }
+                catch { /* number inputs have no selection */ }
+            }
+        }
     }
     /* --------------------------------------------------------------------------
        Clustered Calculation Blocks + Click-to-Select + Variable Breakdown Popover
