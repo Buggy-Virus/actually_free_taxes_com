@@ -434,7 +434,7 @@
       "id": "NJ.2025.tax_table_single_39875",
       "year": 2025,
       "kind": "tax_table_row",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 40,875 less exemptions 1,000 = line 42 39,875; row 39,850 - 39,900, filing status 1: 713.",
       "covers": [
         "NJ.rates_brackets",
@@ -469,7 +469,7 @@
       "id": "NJ.2025.tax_table_single_52000",
       "year": 2025,
       "kind": "tax_table_row",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 53,000 less exemptions 1,000 = line 42 52,000; row 52,000 - 52,050, filing status 1: 1,382.",
       "covers": [
         "NJ.rates_brackets",
@@ -504,7 +504,7 @@
       "id": "NJ.2025.tax_table_mfj_65000",
       "year": 2025,
       "kind": "tax_table_row",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 67,000 less exemptions 2,000 = line 42 65,000; row 65,000 - 65,050, filing status 2: 1,173.",
       "covers": [
         "NJ.rates_brackets",
@@ -539,7 +539,7 @@
       "id": "NJ.2025.tax_table_single_99950",
       "year": 2025,
       "kind": "tax_table_row",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 100,950 less exemptions 1,000 = line 42 99,950; row 99,950 - 100,000, filing status 1: 4,242.",
       "covers": [
         "NJ.rates_brackets",
@@ -574,7 +574,7 @@
       "id": "NJ.2025.hoh_table_b",
       "year": 2025,
       "kind": "tax_table_row",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Head of household uses filing status 4 and Table B / the \"2, 4, or 5\" column: wages 22,450 less exemptions 1,000 + 1,500 (one dependent) = line 42 19,950; row 19,950 - 20,000 = 280.",
       "covers": [
         "NJ.rates_brackets",
@@ -643,7 +643,7 @@
       "id": "NJ.2025.mfs_table_a",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Married/CU partner filing separately (status 3) uses Table A: wages 50,000 less 1,000 = 49,000; tax = 1,216 (Table A at the row midpoint 49,025).",
       "covers": [
         "NJ.rates_brackets",
@@ -676,7 +676,7 @@
       "id": "NJ.2025.single_under_threshold_no_tax",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Single, interest of 9,000 (no earned income, so no EITC) with 100 of NJ tax withheld on the 1099-INT: gross income (line 29) 9,000 is not more than the $10,000 threshold (p. 3), so lines 30-50 are not completed (\"Do not complete lines 30 through 50\", p. 23): tax 0, the 100 withheld is refunded.",
       "covers": [
         "NJ.filing_status_requirements",
@@ -709,7 +709,7 @@
       "id": "NJ.2025.senior_blind_veteran_exemptions",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Single, born 1955, blind, honorably discharged veteran: lines 6-9 = 1,000 + 1,000 + 1,000 + 6,000 = 9,000 (2025 booklet pp. 6-7); wages 60,000; line 42 = 51,000; tax 1,327.",
       "covers": [
         "NJ.personal_exemptions"
@@ -763,7 +763,7 @@
       "id": "NJ.2025.social_security_and_unemployment_excluded",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Wages 30,000, Social Security 20,000 and unemployment compensation 5,000: neither benefit is New Jersey income (p. 8), so line 27 = 30,000; line 42 = 29,000; tax 438.",
       "covers": [
         "NJ.retirement_income.social_security",
@@ -813,7 +813,7 @@
       "id": "NJ.2025.eitc_40_percent",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Same household as FED.2025.eic_table_hoh_1_12700 (federal EIC table row: 4,328): \"The NJEITC is 40% of the federal EIC\" (line 58) = 1731.2, rounded 1,731; refundable. The wages are under the $20,000 head of household threshold, so there is no tax (lines 30-50 not completed). The child is 4, and line 65 with line 42 blank (\"If blank, enter zero\") gives the $1,000 child tax credit. Refund = 1,731 + 1,000.",
       "covers": [
         "NJ.eitc",
@@ -862,8 +862,8 @@
       "id": "NJ.2026.tax_table_single_39875",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
-      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 40,875 less exemptions 1,000 = line 42 39,875; row 39,850 - 39,900, filing status 1: 713.",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 Tax Table (booklet pp. 54-62): wages 40,875 less exemptions 1,000 = line 42 39,875; row 39,850 - 39,900, filing status 1: 713.",
       "covers": [
         "NJ.rates_brackets",
         "NJ.personal_exemptions",
@@ -897,8 +897,8 @@
       "id": "NJ.2026.tax_table_single_52000",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
-      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 53,000 less exemptions 1,000 = line 42 52,000; row 52,000 - 52,050, filing status 1: 1,382.",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 Tax Table (booklet pp. 54-62): wages 53,000 less exemptions 1,000 = line 42 52,000; row 52,000 - 52,050, filing status 1: 1,382.",
       "covers": [
         "NJ.rates_brackets",
         "NJ.personal_exemptions",
@@ -932,8 +932,8 @@
       "id": "NJ.2026.tax_table_mfj_65000",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
-      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 67,000 less exemptions 2,000 = line 42 65,000; row 65,000 - 65,050, filing status 2: 1,173.",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 Tax Table (booklet pp. 54-62): wages 67,000 less exemptions 2,000 = line 42 65,000; row 65,000 - 65,050, filing status 2: 1,173.",
       "covers": [
         "NJ.rates_brackets",
         "NJ.personal_exemptions",
@@ -967,8 +967,8 @@
       "id": "NJ.2026.tax_table_single_99950",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
-      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 100,950 less exemptions 1,000 = line 42 99,950; row 99,950 - 100,000, filing status 1: 4,242.",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 Tax Table (booklet pp. 54-62): wages 100,950 less exemptions 1,000 = line 42 99,950; row 99,950 - 100,000, filing status 1: 4,242.",
       "covers": [
         "NJ.rates_brackets",
         "NJ.personal_exemptions",
@@ -1002,7 +1002,7 @@
       "id": "NJ.2026.hoh_table_b",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "sourceNote": "Head of household uses filing status 4 and Table B / the \"2, 4, or 5\" column: wages 22,450 less exemptions 1,000 + 1,500 (one dependent) = line 42 19,950; row 19,950 - 20,000 = 280.",
       "covers": [
         "NJ.rates_brackets",
@@ -1040,7 +1040,7 @@
       "id": "NJ.2026.single_rate_schedule_150000",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "sourceNote": "Line 42 = 151,000 - 1,000 = 150,000 is $100,000 or more: Tax Rate Schedule Table A, \"$75,000 - $500,000 x .0637 - $2,126.25\": 9,555 - 2,126.25 = 7,428.75, rounded 7,429.",
       "covers": [
         "NJ.rates_brackets"
@@ -1071,7 +1071,7 @@
       "id": "NJ.2026.mfs_table_a",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "sourceNote": "Married/CU partner filing separately (status 3) uses Table A: wages 50,000 less 1,000 = 49,000; tax = 1,216 (Table A at the row midpoint 49,025).",
       "covers": [
         "NJ.rates_brackets",
@@ -1104,7 +1104,7 @@
       "id": "NJ.2026.single_under_threshold_no_tax",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "sourceNote": "Single, interest of 9,000 (no earned income, so no EITC) with 100 of NJ tax withheld on the 1099-INT: gross income (line 29) 9,000 is not more than the $10,000 threshold (p. 3), so lines 30-50 are not completed (\"Do not complete lines 30 through 50\", p. 23): tax 0, the 100 withheld is refunded.",
       "covers": [
         "NJ.filing_status_requirements",
@@ -1137,8 +1137,8 @@
       "id": "NJ.2026.senior_blind_veteran_exemptions",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
-      "sourceNote": "Single, born 1955, blind, honorably discharged veteran: lines 6-9 = 1,000 + 1,000 + 1,000 + 6,000 = 9,000 (2026 booklet pp. 6-7; 2026 NJ-1040-ES); wages 60,000; line 42 = 51,000; tax 1,327.",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Single, born 1955, blind, honorably discharged veteran: lines 6-9 = 1,000 + 1,000 + 1,000 + 6,000 = 9,000 (2026 booklet pp. 6-7); wages 60,000; line 42 = 51,000; tax 1,327.",
       "covers": [
         "NJ.personal_exemptions"
       ],
@@ -1191,7 +1191,7 @@
       "id": "NJ.2026.social_security_and_unemployment_excluded",
       "year": 2026,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "sourceNote": "Wages 30,000, Social Security 20,000 and unemployment compensation 5,000: neither benefit is New Jersey income (p. 8), so line 27 = 30,000; line 42 = 29,000; tax 438.",
       "covers": [
         "NJ.retirement_income.social_security",
@@ -1242,7 +1242,7 @@
       "year": 2026,
       "kind": "hand_calculation",
       "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "sourceNote": "Same household as FED.2026.eic_table_hoh_1_13000 (federal EIC table row: 4,427): \"The NJEITC is 40% of the federal EIC\" (line 58) = 1770.8, rounded 1,771; refundable. The wages are under the $20,000 head of household threshold, so there is no tax (lines 30-50 not completed). The child is 4, and line 65 with line 42 blank (\"If blank, enter zero\") gives the $1,000 child tax credit. Refund = 1,771 + 1,000.",
+      "sourceNote": "Same household as FED.2026.eic_table_hoh_1_13000 (federal EIC table row: 4,427): \"The NJEITC is 40% of the federal EIC\" (line 58) = 1770.8, rounded 1,771; refundable. The wages are under the $20,000 head of household threshold, so there is no tax (lines 30-50 not completed). The child is 4, and line 65 with line 42 blank (\"If blank, enter zero\") gives the $1,250 child tax credit (2026 booklet p. 44). Refund = 1,771 + 1,250.",
       "covers": [
         "NJ.eitc",
         "NJ.child_dependent_credits.ctc"
@@ -1281,8 +1281,8 @@
         "creditsCalc.eitc": 4427,
         "stateReturnsCalc.NJ.lines.58": 1771,
         "stateReturnsCalc.NJ.lines.43": 0,
-        "stateReturnsCalc.NJ.lines.65": 1000,
-        "stateReturnsCalc.NJ.refund": 2771
+        "stateReturnsCalc.NJ.lines.65": 1250,
+        "stateReturnsCalc.NJ.refund": 3021
       }
     },
     {
@@ -1290,7 +1290,7 @@
       "id": "NJ.2025.interest_categories",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "1099-INT box 1 2,000, box 3 U.S. Treasury 1,000, box 8 tax-exempt 1,500 of which 500 is from NJ obligations: line 16a = 2,000 + 1,000 (other states) = 3,000 (p. 11); line 16b = 1,000 + 500 = 1,500; wages 50,000; line 27 = 53,000; line 42 = 52,000; Tax Table row 52,000 - 52,050 status 1 = 1,382.",
       "covers": [
         "NJ.additions_subtractions",
@@ -1351,7 +1351,7 @@
       "id": "NJ.2025.capital_loss_not_netted",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Wages 50,000, interest 1,000 and a 10,000 capital loss: Schedule NJ-DOP line 4 is a loss, so line 19 has no entry and the loss reduces no other category (p. 7, p. 12); line 27 = 51,000; line 42 = 50,000; tax 1,271.",
       "covers": [
         "NJ.capital_gains"
@@ -1404,7 +1404,7 @@
       "id": "NJ.2025.pension_exclusion_and_worksheet_d",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Single, born 1955: pension 90,000 and interest 20,000; line 27 = 110,000 (in the $100,001 - $125,000 band). Line 28a: line A = 90,000, line B = 37.5% of line 20a = 33,750 (p. 20 chart); 28a = 33,750. Worksheet D (p. 21): maximum exclusion 37.5% of line 27 = 41,250 (as printed), unused 7,500, earned income 0, so 28b = 7,500. Line 29 = 68,750; exemptions 1,000 + 1,000 (65+) = 2,000; line 42 = 66,750; tax 2,197.",
       "covers": [
         "NJ.retirement_income.pension_exclusion"
@@ -1448,7 +1448,7 @@
       "id": "NJ.2025.pension_exclusion_full_military_exempt",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Single, born 1958 (67): private pension 40,000, U.S. military pension 20,000 (not taxable, p. 8) and wages 30,000; line 20a = 40,000; line 27 = 70,000; line 28a = lesser of 40,000 and 75,000 = 40,000; Worksheet D: earned income 30,000 is over 3,000, so no 28b; line 29 = 30,000; exemptions 2,000; line 42 = 28,000; tax 420.",
       "covers": [
         "NJ.retirement_income.pension_exclusion",
@@ -1523,7 +1523,7 @@
       "id": "NJ.2025.medical_over_2_percent",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Wages 40,000 (gross income 40,000), medical expenses 2,000: Worksheet F: 2,000 - 2% x 40,000 = 1,200 (line 31); line 39 = 40,000 - 1,000 - 1,200 = 37,800; tax 641.",
       "covers": [
         "NJ.itemized_deductions"
@@ -1561,7 +1561,7 @@
       "id": "NJ.2025.property_tax_deduction_homeowner",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "MFJ homeowner, wages 120,000, property taxes on the main home 9,000: line 39 = 118,000. Worksheet H: deduction 9,000; tax with it on 109,000 (Table B, 109,000 x .05525 - 2,775) = 3,247.25 -> 3,247; without it on 118,000 = 3,744.50 -> 3,745; difference 498 is $50 or more, so line 41 = 9,000, line 42 = 109,000, line 43 = 3,247, line 56 empty.",
       "covers": [
         "NJ.property_rent_credits.deduction"
@@ -1610,7 +1610,7 @@
       "id": "NJ.2025.property_tax_credit_tenant",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Single tenant, wages 20,000, rent 12,000: line 40a = 18% = 2,160 (p. 26). Worksheet H: tax on 19,000 = 266 (row 19,000 - 19,050); with the deduction, on 16,840 = 236; difference 30 is less than $50, so the $50 credit (line 56) is better: line 41 empty, line 43 = 266, line 56 = 50.",
       "covers": [
         "NJ.property_rent_credits.deduction"
@@ -1658,7 +1658,7 @@
       "id": "NJ.2025.child_care_and_child_tax_credits",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Same household as FED.2025.credit_limit_worksheet_a_child_care (MFJ, wages 50,000, children born 2021 and 2018, federal child and dependent care credit 1,200). Exemptions 2 x 1,000 + 2 x 1,500 = 5,000; line 42 = 45,000; tax (Table B) 718. Worksheet J: over 30,000 not over 60,000 = 40% x 1,200 = 480 (line 64). Line 65: one dependent 5 or younger (born 2020 or later), taxable income in the 40,001 - 50,000 band = 600. (The household also gets the NJEITC; not pinned here.)",
       "covers": [
         "NJ.child_dependent_credits.cdcc",
@@ -1724,7 +1724,7 @@
       "id": "NJ.2025.use_tax_chart_and_large_purchase",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Worksheet K (pp. 35-36): gross income 40,000, Estimated Use Tax Chart \"$30,001 - $50,000 ... 64\"; one purchase of 1,200 with no sales tax: 1,200 x 6.625% = 79.50; line 51 = 143.50, rounded 144.",
       "covers": [
         "NJ.other_lines.use_tax"
@@ -1770,7 +1770,7 @@
       "id": "NJ.2025.payments_credit_forward_contributions",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Wages 60,000 with 3,000 withheld (line 55) and estimated payments 500 (line 57); tax on 59,000 = 1,769; line 68 overpayment = 1,731; line 69 credit forward 200 and contributions 50 (lines 70-77): line 78 = 250; line 80 refund = 1,481.",
       "covers": [
         "NJ.withholding_payments",
@@ -1822,7 +1822,7 @@
       "id": "NJ.2025.njbest_deduction_limit",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "MFJ, wages 100,000 (gross income under $200,000), NJBEST contributions 12,000: line 37a is limited to 10,000 (p. 24); line 39 = 100,000 - 2,000 - 10,000 = 88,000; tax (Table B row midpoint 88,025) = 2,088.",
       "covers": [
         "NJ.education_529"
@@ -1900,7 +1900,7 @@
       "id": "NJ.2025.booklet_evans_tax_table",
       "year": 2025,
       "kind": "worked_example",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Tax Table example (2025 booklet p. 54): Mr. and Mrs. Evans, filing status 2, line 42 = 39,875: row 39,850 - 39,900, column 2, 4, or 5 = 628. Entered as joint wages 41,875 less two 1,000 exemptions.",
       "covers": [
         "NJ.rates_brackets"
@@ -2196,7 +2196,7 @@
       "jurisdiction": "NJ",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040nri.pdf",
       "sourceNote": "2025 Form NJ-1040NR and instructions (line 30 exemptions; line 39 = line 29 column A less line 38; line 40 tax table under $100,000; line 41 'Divide the amount on line 29, column B by the amount on line 29, column A. Carry your result to four decimal places'; line 42 = line 40 x line 41). Single, Nevada resident: New Jersey W-2 60,000 (withholding 1,500), Nevada W-2 40,000. Line 15: column A 100,000, column B 60,000; line 29 A 100,000, B 60,000; line 30 = 1,000; line 39 = 99,000; line 40 (table 99,000-99,050, midpoint 99,025: 280 + 262.50 + 175 + 1,933.75 + 24,025 x 6.37% = 4,181.64) = 4,182; line 41 = .6000; line 42 = 2,509.20 = 2,509. Owed 1,009.",
       "covers": [
         "NJ.nonresident_sourcing"
@@ -2290,7 +2290,7 @@
       "jurisdiction": "NJ",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Two-state case. 2025 NJ-1040 instructions, Schedule NJ-COJ (pp. 31-35: 'Compensation From Pennsylvania ... you cannot claim a credit for taxes paid to Pennsylvania on that type of income. However, other types of income ... may be eligible'; line 2 NJ-1040 line 29; line 3 seven decimal places; line 7 = line 43 when only column B; line 8 = line 7 x line 3; line 9 the lesser of line 8 and box 9a); 2025 PA-40. Single, New Jersey resident: Pennsylvania W-2 50,000 (exempt there); rental property in Pennsylvania 18,000 - 5,000 - 3,000 = 10,000. PA-40 (nonresident): rents 10,000 x 3.07% = 307. NJ-1040: line 15 = 50,000; line 23 = 10,000; line 29 = 60,000; line 39 = 59,000; line 43 (table, midpoint 59,025: 280 + 262.50 + 175 + 19,025 x 5.525% = 1,768.63) = 1,769. NJ-COJ: line 1 = 10,000; line 2 = 60,000; line 3 = 16.66667%; line 7 = 1,769; line 8 = 294.83 = 295; box 9a = 307; line 9 = 295. Line 45 = 1,474.",
       "covers": [
         "NJ.credit_other_states",
@@ -2334,7 +2334,7 @@
       "jurisdiction": "NJ",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Two-state case. 2025 NJ-1040 instructions: Schedule NJ-COJ columns A (line 5 = Worksheet H line 2) and B, Worksheet I (line 3 balance of tax in each column; line 4 = column B less column A; '$50 or more ... The Property Tax Deduction is more beneficial': line 41 = COJ line 5 A, line 43 = line 7 A, line 44 = Worksheet I line 2 A), Worksheet H, Tax Rate Schedules (Table B); 2025 New York IT-203. Married filing jointly, New Jersey residents: New Jersey W-2 90,000 (withholding 3,000); New York W-2 60,000; property taxes on the New Jersey home 9,000. NJ-1040: line 29 = 150,000; line 30 = 2,000; line 39 = 148,000. IT-203 (as figured here): 7,316 x .4000 = 2,926. NJ-COJ: line 1 = 60,000; line 2 = 150,000; line 3 = 40%; box 9a = 2,926. Column A: line 5 = 9,000; line 6 = 139,000; line 7 = 280 + 525 + 490 + 350 + 59,000 x 5.525% (3,259.75) = 4,904.75 = 4,905; line 8 = 1,962; line 9 = 1,962. Column B: line 6 = 148,000; line 7 = 1,645 + 68,000 x 5.525% (3,757) = 5,402; line 8 = 2,160.80 = 2,161; line 9 = 2,161. Worksheet I: line 3 A 2,943, B 3,241; line 4 = 298, $50 or more: deduction. Line 41 = 9,000; line 43 = 4,905; line 44 = 1,962; line 45 = 2,943; refund 57.",
       "covers": [
         "NJ.credit_other_states"
@@ -2924,7 +2924,7 @@
       "year": 2025,
       "rounding": "cent",
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Shop profit 40,000; press (5,000 gain, all depreciation recapture) and a lot (2,000 loss) of the shop, rental land (8,000 gain). Federal: Schedule D line 11 6,000 and Schedule 1 line 4 5,000. NJ-1040 instructions (read in the 2026 booklet), line 19: gains and losses on property of a sole proprietorship are reported on Schedule NJ-BUS-1, not Schedule NJ-DOP. Line 18 = 40,000 + 5,000 - 2,000 = 43,000; line 19 = 8,000.",
       "covers": [
         "NJ.capital_gains"
@@ -2994,7 +2994,7 @@
       "year": 2025,
       "rounding": "cent",
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "A shop with 40,000 of net profit has an oven burned (cost 10,000, no depreciation, insurance 13,000) and a van stolen (basis 4,000, no insurance), both held over a year. NJ-1040 instructions, line 19: gains and losses on property of a sole proprietorship are on Schedule NJ-BUS-1: line 18 = 40,000 + 3,000 - 4,000 = 39,000; line 19 = 0.",
       "covers": [
         "NJ.capital_gains"
@@ -3048,7 +3048,7 @@
       "year": 2025,
       "rounding": "cent",
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "Wages 39,000; series I bonds cashed for 10,000 with 4,000 of interest (1099-INT box 3), 6,000 of tuition: 2,400 excluded on Form 8815, 1,600 in federal AGI of 40,600. NJ-1040 line 16b: tax-exempt interest includes interest on U.S. obligations; New Jersey starts from its own income, so the whole 4,000 is shown and line 16a is 0.",
       "covers": [
         "NJ.starting_point"
@@ -3182,7 +3182,7 @@
       "id": "NJ.2025.gambling_winnings_not_on_w2g",
       "year": 2025,
       "kind": "hand_calculation",
-      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
       "sourceNote": "W-2G 2,000 and 3,000 of winnings on no Form W-2G, losses 1,500. NJ-1040 line 24, net gambling winnings = 5,000 - 1,500 = 3,500.",
       "covers": [
         "NJ.starting_point"
@@ -3667,6 +3667,779 @@
       },
       "expect": {
         "stateReturnsCalc.NJ.lines.26": 2000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_taxable_income_30000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Head of household, one child of 4: wages 32,500 less exemptions 2,500 = line 42 30,000; line 65 = 1,250.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 32500
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 30000,
+        "stateReturnsCalc.NJ.lines.65": 1250
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_taxable_income_30001",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Head of household, one child of 4: wages 32,501 less exemptions 2,500 = line 42 30,001; line 65 = 1,000.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 32501
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 30001,
+        "stateReturnsCalc.NJ.lines.65": 1000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_taxable_income_50000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Head of household, one child of 4: wages 52,500 less exemptions 2,500 = line 42 50,000; line 65 = 750.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 52500
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 50000,
+        "stateReturnsCalc.NJ.lines.65": 750
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_taxable_income_60000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Head of household, one child of 4: wages 62,500 less exemptions 2,500 = line 42 60,000; line 65 = 500.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 62500
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 60000,
+        "stateReturnsCalc.NJ.lines.65": 500
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_taxable_income_80000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Head of household, one child of 4: wages 82,500 less exemptions 2,500 = line 42 80,000; line 65 = 250.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 82500
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 80000,
+        "stateReturnsCalc.NJ.lines.65": 250
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_taxable_income_80001",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Head of household, one child of 4: wages 82,501 less exemptions 2,500 = line 42 80,001; line 65 = 0.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 82501
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 80001,
+        "stateReturnsCalc.NJ.lines.65": 0
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_only_children_five_or_younger",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. Two children, born December 31, 2021 (5 at year end) and January 1, 2020 (6): one counts. Wages 44,000 less 1,000 + 2 x 1,500 = 40,000; line 65 = 1,000.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-12-31",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2020-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 44000
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 40000,
+        "stateReturnsCalc.NJ.lines.65-count": 1,
+        "stateReturnsCalc.NJ.lines.65": 1000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_none_married_separate",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. \"If your filing status is married filing separately, you are not eligible for this credit.\"",
+      "covers": [
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.65": 0
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_tax_credit_part_year",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 65 (p. 44): \"The New Jersey Child Tax Credit increased for Tax Year 2026\": $1,250 to $30,000 of taxable income, $1,000 to $40,000, $750 to $50,000, $500 to $60,000, $250 to $80,000. New Jersey resident July 1 to December 31, six months. \"Use your taxable income for the entire year when determining your eligibility\": 60,000 - 2,500 = 57,500, so $500 x 6/12 = 250.",
+      "covers": [
+        "NJ.child_dependent_credits.ctc",
+        "NJ.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NJ",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.PY-months": 6,
+        "stateReturnsCalc.NJ.lines.65": 250
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.eitc_age_exception_266",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 58 (p. 42): a filer 18 or older with no qualifying child who misses only the federal age test: \"enter $266 on line 58\". Single, 22 at year end, wages 9,000: line 58 = 266.",
+      "covers": [
+        "NJ.eitc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2004-05-05",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "eicAgeException": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.58": 266,
+        "stateReturnsCalc.NJ.refund": 266
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.eitc_age_exception_part_year",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet line 58 (p. 42): a filer 18 or older with no qualifying child who misses only the federal age test: \"enter $266 on line 58\". \"If you were a part-year resident, you must prorate $266 by the number of months\": six months = 133.",
+      "covers": [
+        "NJ.eitc",
+        "NJ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2004-05-05",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "eicAgeException": true
+              }
+            ]
+          }
+        ],
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NJ",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.58": 133
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.small_business_stock_gain_excluded",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet p. 9, exempt income: gain on qualified small business stock \"to the extent the gains are excluded for federal income tax purposes\" (not in the 2025 booklet). Gain 80,000, all excluded federally (Form 8949 code Q): line 19 = 0; line 27 = 60,000.",
+      "covers": [
+        "NJ.capital_gains"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Small business stock",
+              "dateAcquired": "2015-02-01",
+              "dateSold": "2026-03-01",
+              "proceeds": 100000,
+              "costBasis": 20000,
+              "adjustmentCode": "Q",
+              "adjustmentAmount": -80000,
+              "box": "F"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.19": 0,
+        "stateReturnsCalc.NJ.lines.27": 60000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.small_business_stock_gain_half_excluded",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet p. 9: the gain is exempt only as far as it is excluded federally. Gain 80,000, 40,000 excluded (Form 8949 code Q): line 19 = 40,000.",
+      "covers": [
+        "NJ.capital_gains"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Small business stock",
+              "dateAcquired": "2015-02-01",
+              "dateSold": "2026-03-01",
+              "proceeds": 100000,
+              "costBasis": 20000,
+              "adjustmentCode": "Q",
+              "adjustmentAmount": -40000,
+              "box": "F"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.19": 40000,
+        "stateReturnsCalc.NJ.lines.27": 100000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.pension_exclusion_half_of_line_27",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet pp. 20-21: joint return with line 27 of 120,000 ($100,001 - $125,000): line 28a the pension of 110,000, at most 50% of line 20a = 55,000; Worksheet D: 50% of line 27 = 60,000 less 55,000 = 5,000 on line 28b. Line 29 = 60,000.",
+      "covers": [
+        "NJ.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1956-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 0
+          }
+        ],
+        "otherIncome": {
+          "interest": 10000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 110000,
+              "taxableAmount": 110000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.27": 120000,
+        "stateReturnsCalc.NJ.lines.28a": 55000,
+        "stateReturnsCalc.NJ.lines.28b": 5000,
+        "stateReturnsCalc.NJ.lines.29": 60000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.property_tax_deduction_cap",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet Worksheet H (p. 30): property taxes of 18,000, deduction at most 15,000. Line 39 = 101,000 - 1,000 = 100,000; line 42 = 85,000; tax (row 85,000 - 85,050, column 1 or 3) = 85,025 x .0637 - 2,126.25 = 3,290.",
+      "covers": [
+        "NJ.property_rent_credits.deduction",
+        "NJ.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 18000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.41": 15000,
+        "stateReturnsCalc.NJ.lines.42": 85000,
+        "stateReturnsCalc.NJ.lines.43": 3290
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.child_care_credit_40_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet Worksheet J (p. 43): line 42 of 60,000 is \"over $30,000 but not over $60,000\": 40% of the federal credit. Federal credit 35% x 3,000 = 1,050; line 64 = 420.",
+      "covers": [
+        "NJ.child_dependent_credits.cdcc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "childCareExpenses": 3000
+        },
+        "w2s": [
+          {
+            "box1": 62500
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 60000,
+        "stateReturnsCalc.NJ.lines.J-3-pct": 40,
+        "stateReturnsCalc.NJ.lines.64": 420
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.use_tax_chart",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "2026 booklet Estimated Use Tax Chart (p. 36): New Jersey gross income 80,000 = $106.",
+      "covers": [
+        "NJ.other_lines.use_tax"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useChart": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.51": 106
       }
     }
   ]

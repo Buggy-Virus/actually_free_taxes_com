@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 2886 | 22 | 181 | 402 | 2281 | 280 | 15 |
+| States + DC | 2903 | 22 | 181 | 402 | 2298 | 286 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 3942 | 22 | 424 | 449 | 3047 | 527 | 20 |
+| All | 3959 | 22 | 424 | 449 | 3064 | 533 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1051 | 6 | 131 | 196 | 718 |
 | 2025 | 2155 | 8 | 238 | 208 | 1701 |
-| 2026 | 736 | 8 | 55 | 45 | 628 |
+| 2026 | 753 | 8 | 55 | 45 | 645 |
 
 ## By jurisdiction
 
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 71 | 0 | 3 | 10 | 58 | 9 | 0 |
+| New Jersey (NJ) | 88 | 0 | 3 | 10 | 75 | 15 | 0 |
 | New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
 | New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (364)
+## 2. Implemented entries whose only cases are hand calculations (369)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -418,10 +418,15 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
-| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties` |
+| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
+| `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
+| `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |
+| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_care_credit_40_percent` |
+| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | `NJ.2025.property_tax_deduction_homeowner`, `NJ.2025.property_tax_credit_tenant`, `NJ.2026.property_tax_deduction_cap` |
 | `NJ.education_529` | NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000) | `NJ.2025.njbest_deduction_limit` |
 | `NJ.payroll_contributions` | Excess UI/WF/SWF, disability (DI) and family leave (FLI) contributions | `NJ.2025.nj2450_two_employers_over_maximum`, `NJ.2025.nj2450_two_employers_cents`, `NJ.2024.single_employer_over_maximum_no_credit`, `NJ.2024.nj2450_two_employers_ui_only`, `NJ.2026.two_employers_under_maximum`, `NJ.2026.joint_each_spouse_own_nj2450`, `NJ.2025.nonresident_nj2450_lines_53_55` |
+| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | `NJ.2025.use_tax_chart_and_large_purchase`, `NJ.2026.use_tax_chart` |
 | `NJ.other_lines.contributions_carryforward` | Charitable fund check-offs and credit of overpayment to next year | `NJ.2025.payments_credit_forward_contributions` |
 | `NM.retirement_income.social_security` | Social Security income exemption (income-limited) | `NM.2025.social_security_exempt`, `NM.2025.social_security_over_limit` |
 | `NM.itemized_deductions` | Federal itemized deductions carried to PIT-1 (state tax add-back) | `NM.2025.itemizer_salt_addback`, `NM.2026.gambling_losses_90_percent` |
@@ -516,10 +521,10 @@ A hand calculation is the session's own working on the official form, not a figu
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
-| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025 | 2024 |
-| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025 | 2024 |
-| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025 | 2024 |
-| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025 | 2024 |
+| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025, 2026 | 2024 |
+| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025, 2026 | 2024 |
+| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025, 2026 | 2024 |
+| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025, 2026 | 2024 |
 | `IA.surtaxes.ems` | Emergency medical services income surtax (1 percent) in Appanoose, Pocahontas, Shelby and Winnebago counties (2024) and also Cass and Sac (2025), included in the Form 41-027 rate | 2024, 2025 | 2024 |
 | `KY.occupational.rates` | Occupational license tax on wages of the work-location city, county and school board, withheld by the employer; the withholding is final for employees | 2024, 2025, 2026 | 2026 |
 | `MD.county.applies_to_all_residents` | Local tax is owed by every Maryland resident with Maryland taxable income, whether or not the W-2 shows local wages or withholding | 2024, 2025 | 2024 |
