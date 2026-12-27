@@ -13,16 +13,16 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 886 |
-| States + DC | 1214 | 0 | 280 | 610 | 65 | 70 | 189 | 239 | 2879 |
+| States + DC | 1214 | 0 | 280 | 610 | 65 | 70 | 189 | 239 | 2886 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 187 |
-| All | 1726 | 0 | 527 | 794 | 74 | 135 | 196 | 310 | 3935 |
+| All | 1726 | 0 | 527 | 794 | 74 | 135 | 196 | 310 | 3942 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 1050 |
-| 2025 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 2149 |
+| 2024 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 1051 |
+| 2025 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 2155 |
 | 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 736 |
 
 ## Federal forms
@@ -171,7 +171,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | OH | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | 🟡 | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 75 |
 | OK | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 10 | 56 |
 | OR | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✍️ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 14 | 10 | 66 |
-| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 145 |
+| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ❌ | 10 | 9 | 152 |
 | RI | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ➖ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 7 | 9 | 54 |
 | SC | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ➖ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 7 | 8 | 81 |
 | SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |

@@ -5747,6 +5747,469 @@
       "expect": {
         "stateReturnsCalc.PA.lines.1a": 60200
       }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.gambling_costs_of_each_spouse",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40t.pdf",
+      "sourceNote": "Schedule T: \"Spouses may not use each other's costs to reduce the amount of winnings on this schedule\"; line 5, by spouse: \"If Line 4 is more than Line 3, enter zero.\" Taxpayer won 3,000 with costs of 1,000; spouse won 5,000 with costs of 4,000 (5,000 of losses typed). Line 8 = 2,000 + 1,000 = 3,000; line 9 = 43,000; line 12 = 43,000 x 3.07% = 1,320.10.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 5000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "itemized",
+            "itemKey": "pa-gambling-costs",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "costsOfSpouse": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 3000,
+        "stateReturnsCalc.PA.lines.9": 43000,
+        "stateReturnsCalc.PA.lines.12": 1320
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_costs_of_each_spouse",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40t.pdf",
+      "sourceNote": "Schedule T: \"Spouses may not use each other's costs to reduce the amount of winnings on this schedule\"; line 5, by spouse: \"If Line 4 is more than Line 3, enter zero.\" Taxpayer won 3,000 with costs of 1,000; spouse won 5,000 with costs of 4,000 (5,000 of losses typed). Line 8 = 2,000 + 1,000 = 3,000; line 9 = 43,000; line 12 = 43,000 x 3.07% = 1,320.10.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 5000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "itemized",
+            "itemKey": "pa-gambling-costs",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "costsOfSpouse": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 3000,
+        "stateReturnsCalc.PA.lines.9": 43000,
+        "stateReturnsCalc.PA.lines.12": 1320
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_costs_of_spouse_larger_than_winnings",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40t.pdf",
+      "sourceNote": "Schedule T: \"Spouses may not use each other's costs to reduce the amount of winnings on this schedule\"; line 5, by spouse: \"If Line 4 is more than Line 3, enter zero.\" Taxpayer won 3,000 with no costs; spouse won 2,000 with costs of 6,000. The spouse's extra 4,000 does not lower the taxpayer's winnings: line 8 = 3,000 + 0.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 2000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 6000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "itemized",
+            "itemKey": "pa-gambling-costs",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "costsOfSpouse": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 3000,
+        "stateReturnsCalc.PA.lines.9": 43000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_only_spouse_won",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40t.pdf",
+      "sourceNote": "Schedule T: \"Spouses may not use each other's costs to reduce the amount of winnings on this schedule\"; line 5, by spouse: \"If Line 4 is more than Line 3, enter zero.\" Only the spouse gambled: winnings 5,000 (2,000 of them on no Form W-2G, line 8b), costs 1,500. Line 8 = 3,500.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "spouse"
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8b",
+              "amount": 2000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 1500
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "itemized",
+            "itemKey": "pa-gambling-costs",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "costsOfSpouse": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 3500,
+        "stateReturnsCalc.PA.lines.9": 43500
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_costs_of_spouse_not_answered",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40t.pdf",
+      "sourceNote": "Schedule T: \"Spouses may not use each other's costs to reduce the amount of winnings on this schedule\"; line 5, by spouse: \"If Line 4 is more than Line 3, enter zero.\" The spouse's part of the 5,000 of costs is not entered (a return saved before the question): the costs stay the taxpayer's, as before: line 8 = 0 (3,000 - 5,000) + 5,000 = 5,000, and a note asks for the spouse's part.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 5000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 5000,
+        "stateReturnsCalc.PA.lines.9": 45000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_costs_of_spouse_none",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40t.pdf",
+      "sourceNote": "Schedule T: \"Spouses may not use each other's costs to reduce the amount of winnings on this schedule\"; line 5, by spouse: \"If Line 4 is more than Line 3, enter zero.\" The spouse's part of the 1,000 of costs is 0. Line 8 = 2,000 + 5,000 = 7,000.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 1000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "itemized",
+            "itemKey": "pa-gambling-costs",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "costsOfSpouse": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 7000,
+        "stateReturnsCalc.PA.lines.9": 47000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.gambling_costs_of_spouse_on_forced_separate_return",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40t.pdf",
+      "sourceNote": "One spouse is liable for support, so Pennsylvania requires separate returns and this PA-40 has only the taxpayer's items: winnings 3,000 less the taxpayer's own costs, 5,000 - 4,000 = 1,000. Line 8 = 2,000.",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 3000,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "gamblingLosses": 5000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "itemized",
+            "itemKey": "pa-gambling-costs",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "costsOfSpouse": 4000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "mustFileSeparately": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.8": 2000,
+        "stateReturnsCalc.PA.lines.9": 42000
+      }
     }
   ]
 }

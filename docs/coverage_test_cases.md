@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 2879 | 22 | 181 | 402 | 2274 | 280 | 15 |
+| States + DC | 2886 | 22 | 181 | 402 | 2281 | 280 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 3935 | 22 | 424 | 449 | 3040 | 527 | 20 |
+| All | 3942 | 22 | 424 | 449 | 3047 | 527 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1050 | 6 | 131 | 196 | 717 |
-| 2025 | 2149 | 8 | 238 | 208 | 1695 |
+| 2024 | 1051 | 6 | 131 | 196 | 718 |
+| 2025 | 2155 | 8 | 238 | 208 | 1701 |
 | 2026 | 736 | 8 | 55 | 45 | 628 |
 
 ## By jurisdiction
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 75 | 0 | 11 | 0 | 64 | 2 | 0 |
 | Oklahoma (OK) | 56 | 0 | 3 | 12 | 41 | 6 | 0 |
 | Oregon (OR) | 66 | 0 | 7 | 9 | 50 | 4 | 1 |
-| Pennsylvania (PA) | 145 | 0 | 5 | 20 | 120 | 5 | 0 |
+| Pennsylvania (PA) | 152 | 0 | 5 | 20 | 127 | 5 | 0 |
 | Rhode Island (RI) | 54 | 1 | 2 | 13 | 38 | 7 | 0 |
 | South Carolina (SC) | 81 | 2 | 18 | 23 | 38 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
