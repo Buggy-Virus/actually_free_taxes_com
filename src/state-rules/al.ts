@@ -49,6 +49,7 @@ import type { FilingStatus, PersonRole, TaxYear, W2Data } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
+import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { formRatio, monthsOfResidence, type PartYearInfo } from './residency.js';
 
@@ -373,7 +374,8 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   L['P2-2'] = dollars(pos(fed.schedule1Adjustments?.seRetirement?.deduction) * adjR);
   const ewp = pos(input.adjustments?.earlyWithdrawalPenalty) + sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
   L['P2-3'] = dollars(ewp * adjR);
-  L['P2-4'] = dollars(pos(input.adjustments?.alimonyPaid) * adjR);
+  // "Alimony payments are deductible to the same extent allowed for federal income tax purposes": the federal amount.
+  L['P2-4'] = dollars(alimonyPaidAmounts(ctx).onFederalReturn * adjR);
   L['P2-5'] = typed('5');
   L['P2-6'] = dollars(pos(input.adjustments?.militaryMoving) * adjR);
   L['P2-7'] = dollars(pos(input.adjustments?.seHealthInsurance) * adjR);

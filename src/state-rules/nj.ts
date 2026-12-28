@@ -41,6 +41,8 @@ import type { BracketDef } from '../types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { dayOfYear, monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
+import { isAnswered } from './adjustments-of-each-spouse.js';
+import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 import type { PayrollContributionId } from '../types.js';
 
@@ -397,7 +399,9 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
   // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains. The federal
   // column (g) amount is used, so small business stock gain left out there (code Q) is left out here too: right from 2026,
-  // and added back below for 2024 and 2025.
+  // and added back below for 2024 and 2025. Gain put off by a section 1045 rollover (code R) stays left out in every year:
+  // net gains are figured with "the method of accounting allowed for federal income tax purposes" and a sale whose gain is
+  // not recognized federally is not one here (N.J.S.A. 54A:5-1(c); docs/owner_actions.md B66).
   let gains = cgDist;
   (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
   const cg = input.otherIncome?.capitalGains;
@@ -414,6 +418,23 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
       notes.push(`New Jersey taxes the gain on small business stock that your federal return leaves out (Form 8949 code Q, section 1202): $${dollars(smallBusinessStockGain).toLocaleString('en-US')} is added on line 19. New Jersey exempts this gain only from tax year 2026 (P.L. 2025, c. 67).${py ? ' A sale counts when you lived in New Jersey on the date sold.' : ''}`);
       if (salesWithGainLeftOut.some(sale => sale.hasOtherCodes)) notes.push('A small business stock sale also has another adjustment code. All of its negative adjustment is added back as small business stock gain: enter the part that is for the other reason as New Jersey income by line (line 19), with a minus.');
       if (py && salesWithGainLeftOut.some(sale => !sale.dateSold)) notes.push('Enter the date sold of your small business stock: without it, the gain left out federally is divided like your other capital gains.');
+    }
+  }
+  // The same gain when no Form 8949 row shows it: the panel answer for typed capital gain totals, otherwise what Form 172 says
+  // was left out federally above the code Q rows. Neither is used in 2026, when the gain is exempt.
+  if (!rules.smallBusinessStockGainExcludedFederallyIsExempt) {
+    const gainOnCodeQSales = njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales).reduce((total, sale) => total + sale.gain, 0);
+    const gainOnForm172 = Math.max(0, pos(input.otherIncome?.form172Facts?.section1202Exclusion) - gainOnCodeQSales);
+    const answered = isAnswered(facts.smallBusinessStockGainLeftOutOfTypedTotals);
+    const typedOnLine19 = typedLine('19') !== 0;
+    const gainNotOnASale = answered ? pos(facts.smallBusinessStockGainLeftOutOfTypedTotals) : typedOnLine19 ? 0 : gainOnForm172;
+    if (gainNotOnASale > 0) {
+      smallBusinessStockGain += gainNotOnASale * resShare('7');
+      notes.push(`New Jersey taxes the gain on small business stock that your federal return leaves out (section 1202): $${dollars(gainNotOnASale).toLocaleString('en-US')} ${answered ? 'from the New Jersey income facts' : 'from Form 172'} is counted on line 19${py ? ', divided like your other capital gains' : ''}. New Jersey exempts this gain only from tax year 2026 (P.L. 2025, c. 67).`);
+    } else if (!answered && gainOnForm172 > 0) {
+      notes.push(`Form 172 says that $${dollars(gainOnForm172).toLocaleString('en-US')} of small business stock gain (section 1202) is left out of your federal income. New Jersey taxes it in this year. It is not added, because you also typed an amount for line 19: check that your amount holds it, or enter the gain in the New Jersey income facts.`);
+    } else if (!answered && num(cg?.longTerm) !== 0) {
+      notes.push('You typed your long-term capital gain as a total. If it leaves out gain on qualified small business stock (section 1202), New Jersey taxes that gain in this year: enter it in the New Jersey income facts, or enter 0 there if there is none.');
     }
   }
   lines['DOP-smallBusinessStock'] = dollars(smallBusinessStockGain);
@@ -451,8 +472,11 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   // Line 24: gambling winnings less losses, on a Form W-2G or not (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
   const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) + pos(typedOtherIncome.taxpayer['8b']) + pos(typedOtherIncome.spouse['8b']) - pos(facts.njLotteryUnder10k);
   lines['24'] = Math.max(0, dollars((gambling - pos(input.itemizedDeductions?.gamblingLosses)) * resShare('s1-8b') + typedLine('24') * daysShare));
-  // Line 25: alimony received (all court-ordered alimony, whatever the date of the divorce).
-  lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) * resShare('s1-2a') + pos(facts.alimonyNotFederal) * daysShare);
+  // Line 25: alimony received: "any court-ordered alimony or separate maintenance", whatever the date of the agreement.
+  const alimonyReceived = alimonyReceivedAmounts(ctx);
+  const alimonyReceivedNotFederal = alimonyNotOnFederalReturnOrTyped(alimonyReceived, facts.alimonyNotFederal, 'Alimony received that is not on your federal return (line 25)');
+  notes.push(...alimonyReceivedNotFederal.notes);
+  lines['25'] = dollars(alimonyReceived.onFederalReturn * resShare('s1-2a') + alimonyReceivedNotFederal.amount * daysShare);
   lines['26'] = Math.max(0, dollars(typedLine('26') * daysShare + otherIncomeOnLine('26')));
   lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce((s, k) => s + lines[k], 0);
 
@@ -489,7 +513,18 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   const medical = pos(input.itemizedDeductions?.medicalExpenses) + legacyMedical;
   lines['F-3'] = Math.max(0, dollars(medical - lines['29'] * rules.medicalFloor));
   lines['31'] = lines['F-3'] + dollars(pos(ded.archerMsa)) + dollars(pos(input.adjustments?.seHealthInsurance));
-  lines['32'] = dollars(pos(input.adjustments?.alimonyPaid) + pos(ded.alimonyPaidNotFederal));
+  // Line 32: court-ordered alimony paid, whatever the date of the agreement. Part-year: "Include only those payments made
+  // while you were a resident": the residency split of the federal adjustments, and days for the rest. The amount typed on
+  // the panel is taken as entered, as the other typed deductions are.
+  const alimonyPaid = alimonyPaidAmounts(ctx);
+  const alimonyPaidNotFederal = alimonyNotOnFederalReturnOrTyped(alimonyPaid, ded.alimonyPaidNotFederal, 'Alimony paid that is not on your federal return (line 32)');
+  notes.push(...alimonyPaidNotFederal.notes);
+  const alimonyPaidNotFederalWhileResident = Math.max(alimonyNotOnFederalReturn(alimonyPaid) * daysShare, pos(ded.alimonyPaidNotFederal));
+  lines['32'] = dollars(alimonyPaid.onFederalReturn * resShare('adj') + alimonyPaidNotFederalWhileResident);
+  if (alimonyReceived.underAgreementsChangedToExcludeBy.taxpayer + alimonyReceived.underAgreementsChangedToExcludeBy.spouse + alimonyPaid.underAgreementsChangedToExcludeBy.taxpayer + alimonyPaid.underAgreementsChangedToExcludeBy.spouse > 0) {
+    notes.push('Alimony under an agreement changed after 2018 to say that it is not income: New Jersey still counts court-ordered alimony (lines 25 and 32). If your court order says the alimony is not taxable, the Division of Taxation may accept that: ask it before you file.');
+  }
+  if (py && (alimonyPaid.onFederalReturn > 0 || alimonyNotOnFederalReturn(alimonyPaid) > 0 || lines['25'] > 0)) notes.push('Lines 25 and 32: New Jersey counts only alimony received or paid while you were a resident. It was divided by days of residence unless you assigned it to a period.');
   lines['33'] = dollars(pos(ded.conservation));
   lines['34'] = dollars(pos(ded.healthEnterpriseZone));
   lines['35'] = dollars(pos(ded.alternativeBusiness));
@@ -902,7 +937,7 @@ const PANELS: StatePanelDef[] = [
   },
   {
     key: 'nj-income-facts', section: 'other-income', title: 'New Jersey income facts',
-    officialTitle: 'NJ-1040 lines 16a-17, 24-25, 28b',
+    officialTitle: 'NJ-1040 lines 16a-17, 19, 24-25, 28b',
     shortExplanation: 'New Jersey taxes interest from other states\' bonds but not New Jersey or U.S. obligations. Enter the parts your 1099s do not show separately, and other facts the federal return does not hold.',
     ratingKey: 'income-1099-misc', size: 'lg',
     fields: [
@@ -910,7 +945,8 @@ const PANELS: StatePanelDef[] = [
       { key: 'njExemptDividends', label: 'Part of 1099-DIV box 12 exempt-interest dividends from New Jersey obligations', kind: 'money' },
       { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations', kind: 'money' },
       { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in your gambling winnings', kind: 'money' },
-      { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (divorce after 2018)', kind: 'money' },
+      { key: 'smallBusinessStockGainLeftOutOfTypedTotals', label: 'Gain on qualified small business stock (section 1202) left out of the capital gain totals you typed; 2024 and 2025 only (0 if none)', kind: 'money' },
+      { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (leave blank if you entered the agreement under federal alimony received)', kind: 'money' },
       { key: 'specialExclusion', label: 'Line 28b Special Exclusion: neither of us will ever be eligible for Social Security or Railroad Retirement', kind: 'check' },
     ],
   },
@@ -944,7 +980,7 @@ const PANELS: StatePanelDef[] = [
     ratingKey: 'adj-ira', size: 'lg',
     fields: [
       { key: 'archerMsa', label: 'Line 31: qualified Archer MSA contributions (Form 8853)', kind: 'money' },
-      { key: 'alimonyPaidNotFederal', label: 'Line 32: court-ordered alimony paid not deducted federally', kind: 'money' },
+      { key: 'alimonyPaidNotFederal', label: 'Line 32: court-ordered alimony paid not deducted federally (leave blank if you entered the agreement under federal alimony paid)', kind: 'money' },
       { key: 'conservation', label: 'Line 33: qualified conservation contribution', kind: 'money' },
       { key: 'healthEnterpriseZone', label: 'Line 34: Health Enterprise Zone deduction', kind: 'money' },
       { key: 'alternativeBusiness', label: 'Line 35: alternative business calculation adjustment (NJ-BUS-2 line 11)', kind: 'money' },

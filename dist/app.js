@@ -4568,7 +4568,7 @@ class TaxApp {
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
         ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0 || (Number(this.state.adjustments?.seHealthInsuranceSCorpMedicareWages) || 0) !== 0 || (this.state.adjustments?.selfEmployedHealthPlans || []).length > 0);
         ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0 || (this.state.adjustments?.alimonyPaidAgreements || []).length > 0);
-        ensure('alimony-received', (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
+        ensure('alimony-received', (Number(this.state.otherIncome?.alimonyReceived) || 0) !== 0 || (this.state.otherIncome?.alimonyReceivedAgreements || []).length > 0);
         ensure('sch1-other-income-lines', (this.state.otherIncome?.otherIncomeItems || []).length > 0);
         ensure('wage-lines-1b-1h', (this.state.otherIncome?.wageLineItems || []).length > 0
             || (this.state.otherIncome?.sources || []).some(isCorrectiveDistribution)

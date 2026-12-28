@@ -3711,6 +3711,203 @@
         "stateReturnsCalc.GA.lines.15a": 9000,
         "stateReturnsCalc.GA.lines.16": 467
       }
+    },
+    {
+      "id": "GA.2024.retirement_exclusion_alimony_received_rows",
+      "jurisdiction": "GA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Retirement income exclusion worksheet: alimony is unearned income of the person who receives it. Age 65 or older; wages 3,000 (earned, up to 5,000 counts), alimony 30,000 under a 2015 agreement and interest 10,000: 43,000, under the 65,000 limit.",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 3000
+              }
+            ]
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 30000,
+              "agreementDate": "2015-05-01"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-7a": 43000,
+        "stateReturnsCalc.GA.totalTax": 0
+      }
+    },
+    {
+      "id": "GA.2025.retirement_exclusion_alimony_received_rows",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Retirement income exclusion worksheet: alimony is unearned income of the person who receives it. Age 65 or older; wages 3,000 (earned, up to 5,000 counts), alimony 30,000 under a 2015 agreement and interest 10,000: 43,000, under the 65,000 limit.",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 3000
+              }
+            ]
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 30000,
+              "agreementDate": "2015-05-01"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-7a": 43000,
+        "stateReturnsCalc.GA.totalTax": 0
+      }
+    },
+    {
+      "id": "GA.2026.retirement_exclusion_alimony_received_rows",
+      "jurisdiction": "GA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Retirement income exclusion worksheet: alimony is unearned income of the person who receives it. Age 65 or older; wages 3,000 (earned, up to 5,000 counts), alimony 30,000 under a 2015 agreement and interest 10,000: 43,000, under the 65,000 limit.",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 3000
+              }
+            ]
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 30000,
+              "agreementDate": "2015-05-01"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-7a": 43000,
+        "stateReturnsCalc.GA.totalTax": 0
+      }
+    },
+    {
+      "id": "GA.2025.retirement_exclusion_alimony_of_younger_spouse",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Retirement income exclusion worksheet: alimony is unearned income of the person who receives it. The taxpayer (born 1955, wages 60,000) has only 5,000 of earned income to exclude; the spouse (born 1980) receives the 30,000 of alimony and is too young: 5,000 and 0.",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 60000
+              }
+            ],
+            "owner": "taxpayer"
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1980-03-01"
+        },
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 30000,
+              "agreementDate": "2015-05-01",
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-7a": 5000,
+        "stateReturnsCalc.GA.lines.S1-7d": 0
+      }
     }
   ]
 }

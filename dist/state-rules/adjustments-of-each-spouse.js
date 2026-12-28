@@ -16,7 +16,19 @@ import { alimonyUnderAgreements, scheduleOneOtherAdjustments } from '../schedule
 import { num, pos, selfEmployedHealthInsuranceDeductionBy } from './common.js';
 export const chosenPerson = (row) => (row.owner === 'spouse' || row.owner === 'taxpayer' ? row.owner : null);
 export const lineAndDollars = (line, amount) => `line ${line} $${Math.round(Math.abs(amount)).toLocaleString('en-US')}`;
-const isAnswered = (value) => value !== undefined && value !== null && String(value) !== '';
+/** Whether the filer gave an answer: 0 is one, a blank field is not. */
+export const isAnswered = (value) => value !== undefined && value !== null && String(value) !== '';
+/**
+ * The student loan interest the spouse paid, from the question on the federal screen (0 is an answer), and at most the
+ * interest typed there. Null when the question was not answered: Arkansas and Pennsylvania then use the amount saved on
+ * their own panels, from when only those panels asked.
+ */
+export function studentLoanInterestPaidBySpouse(ctx) {
+    const typed = ctx.input.adjustments;
+    return isAnswered(typed?.studentLoanInterestPaidBySpouse) ? Math.min(pos(typed?.studentLoan), pos(typed?.studentLoanInterestPaidBySpouse)) : null;
+}
+/** The note for a return that answered only the state panel. */
+export const studentLoanInterestFromSavedStatePanelNote = (amount, where) => `Student loan interest of your spouse: $${Math.round(amount).toLocaleString('en-US')} comes from the ${where} saved with this return, which the app no longer asks for. Enter the part your spouse paid beside the student loan interest on the federal screen; that answer is then used instead.`;
 export function adjustmentsOfEachSpouse(ctx) {
     const adjustments = { taxpayer: 0, spouse: 0 };
     const withoutPerson = [];
@@ -66,7 +78,7 @@ export function adjustmentsOfEachSpouse(ctx) {
     if (typed.alimonyPaidAgreements)
         typed.alimonyPaidAgreements.forEach(row => put(chosenPerson(row), '19a', alimonyUnderAgreements([row], true).amount));
     else
-        put(null, '19a', pos(typed.alimonyPaid));
+        put(null, '19a', pos(lines['19a']));
     // Line 20: the deduction worksheet has the taxpayer first, then the spouse.
     if (typed.iraContributions)
         (details?.ira?.persons || []).forEach((person, i) => put(i === 1 ? 'spouse' : 'taxpayer', '20', pos(person.deduction)));
@@ -74,8 +86,9 @@ export function adjustmentsOfEachSpouse(ctx) {
         put(null, '20', pos(lines['20']));
     const studentLoanDeduction = pos(lines['21']);
     const studentLoanInterestPaid = pos(typed.studentLoan);
-    if (isAnswered(typed.studentLoanInterestPaidBySpouse) && studentLoanInterestPaid) {
-        const spousePart = studentLoanDeduction * Math.min(1, pos(typed.studentLoanInterestPaidBySpouse) / studentLoanInterestPaid);
+    const interestPaidBySpouse = studentLoanInterestPaidBySpouse(ctx);
+    if (interestPaidBySpouse !== null && studentLoanInterestPaid) {
+        const spousePart = studentLoanDeduction * interestPaidBySpouse / studentLoanInterestPaid;
         put('spouse', '21', spousePart);
         put('taxpayer', '21', studentLoanDeduction - spousePart);
     }

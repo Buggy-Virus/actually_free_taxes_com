@@ -37,6 +37,7 @@
  */
 import type { FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { alimonyPaidAmounts } from './alimony-amounts.js';
 import type { PartYearInfo } from './residency.js';
 import { ALLOCATION_LINES, formRatio, incomeSourcedWhileResident } from './residency.js';
 import { creditableReturns, dollars, federalNetOperatingLossUse, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
@@ -361,7 +362,7 @@ export function ilScheduleNr(py: PartYearInfo, il: Record<string, number>, fed: 
   // follow the residency split of the adjustments (by days unless assigned).
   const adjA = Math.max(0, col('adj').federal);
   const student = Math.min(adjA, pos(fed.schedule1Adjustments?.studentLoanInterest));
-  const alimony = Math.min(adjA - student, pos(input.adjustments?.alimonyPaid));
+  const alimony = Math.min(adjA - student, alimonyPaidAmounts({ input, federal: fed }).onFederalReturn);
   const ira = Math.min(adjA - student - alimony, pos(fed.schedule1Adjustments?.ira?.deduction));
   const earnedKeys = ['1z', 's1-2a', 's1-3', 's1-6'];
   const earnedA = earnedKeys.reduce((t, k) => t + col(k).federal, 0);
@@ -491,7 +492,7 @@ export function ilScheduleCr(ctx: StateContext, rules: IlYearRules, il: Record<s
   L['CR-32A'] = dollars(py ? Math.max(0, num(py.lines['adj']?.resident)) : adjFed);
   const scale = adjFed > 0 ? L['CR-32A'] / adjFed : 0;
   const student = Math.min(adjFed, pos(fed.schedule1Adjustments?.studentLoanInterest));
-  const alimony = Math.min(adjFed - student, pos(ctx.input.adjustments?.alimonyPaid));
+  const alimony = Math.min(adjFed - student, alimonyPaidAmounts(ctx).onFederalReturn);
   const ira = Math.min(adjFed - student - alimony, pos(fed.schedule1Adjustments?.ira?.deduction));
   const hsa = Math.min(adjFed - student - alimony - ira, pos(fed.schedule1Adjustments?.hsa?.deduction));
   const rest = Math.max(0, adjFed - student - alimony - ira - hsa);

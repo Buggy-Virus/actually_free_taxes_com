@@ -5353,6 +5353,312 @@
         "stateReturnsCalc.IL.lines.11": 18150,
         "stateReturnsCalc.IL.lines.12": 898
       }
+    },
+    {
+      "id": "IL.2024.nonresident_alimony_paid_agreement_rows",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "Schedule NR line 30, alimony paid: \"Enter the amount of alimony you paid during the tax year as shown in Column A\". Illinois wages 60,000 of 80,000: line 38 = 48,000; 48,000 / 68,000 = 0.706; exemption 2,775 x 0.706 = 1,959; 46,041 x 4.95% = 2,279.",
+      "covers": [
+        "IL.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.NR-36": 12000,
+        "stateReturnsCalc.IL.lines.NR-38": 48000,
+        "stateReturnsCalc.IL.lines.NR-50": 1959,
+        "stateReturnsCalc.IL.lines.NR-51": 46041,
+        "stateReturnsCalc.IL.totalTax": 2279
+      }
+    },
+    {
+      "id": "IL.2024.schedule_cr_alimony_paid_agreement_rows",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Schedule CR line 26, alimony paid: \"Enter the amount from Column A\". Missouri wages 30,000 of 80,000: column B 30,000 - 12,000 = 18,000; 18,000 / 68,000 = 0.265.",
+      "covers": [
+        "IL.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.CR-32B": 12000,
+        "stateReturnsCalc.IL.lines.CR-33B": 18000,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 265
+      }
+    },
+    {
+      "id": "IL.2025.nonresident_alimony_paid_agreement_rows",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "Schedule NR line 30, alimony paid: \"Enter the amount of alimony you paid during the tax year as shown in Column A\". Illinois wages 60,000 of 80,000: line 38 = 48,000; 48,000 / 68,000 = 0.706; exemption 2,850 x 0.706 = 2,012; 45,988 x 4.95% = 2,276.",
+      "covers": [
+        "IL.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.NR-36": 12000,
+        "stateReturnsCalc.IL.lines.NR-38": 48000,
+        "stateReturnsCalc.IL.lines.NR-50": 2012,
+        "stateReturnsCalc.IL.lines.NR-51": 45988,
+        "stateReturnsCalc.IL.totalTax": 2276
+      }
+    },
+    {
+      "id": "IL.2025.schedule_cr_alimony_paid_agreement_rows",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Schedule CR line 26, alimony paid: \"Enter the amount from Column A\". Missouri wages 30,000 of 80,000: column B 30,000 - 12,000 = 18,000; 18,000 / 68,000 = 0.265.",
+      "covers": [
+        "IL.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.CR-32B": 12000,
+        "stateReturnsCalc.IL.lines.CR-33B": 18000,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 265
+      }
+    },
+    {
+      "id": "IL.2026.nonresident_alimony_paid_agreement_rows",
+      "jurisdiction": "IL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule NR line 30, alimony paid: \"Enter the amount of alimony you paid during the tax year as shown in Column A\". Illinois wages 60,000 of 80,000: line 38 = 48,000; 48,000 / 68,000 = 0.706; exemption 2,925 x 0.706 = 2,065; 45,935 x 4.95% = 2,274.",
+      "covers": [
+        "IL.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.NR-36": 12000,
+        "stateReturnsCalc.IL.lines.NR-38": 48000,
+        "stateReturnsCalc.IL.lines.NR-50": 2065,
+        "stateReturnsCalc.IL.lines.NR-51": 45935,
+        "stateReturnsCalc.IL.totalTax": 2274
+      }
+    },
+    {
+      "id": "IL.2026.schedule_cr_alimony_paid_agreement_rows",
+      "jurisdiction": "IL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule CR line 26, alimony paid: \"Enter the amount from Column A\". Missouri wages 30,000 of 80,000: column B 30,000 - 12,000 = 18,000; 18,000 / 68,000 = 0.265.",
+      "covers": [
+        "IL.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.CR-32B": 12000,
+        "stateReturnsCalc.IL.lines.CR-33B": 18000,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 265
+      }
     }
   ]
 }

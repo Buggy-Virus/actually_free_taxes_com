@@ -1,5 +1,6 @@
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
+import { alimonyPaidAmounts } from './alimony-amounts.js';
 const CDOR = 'https://tax.colorado.gov/sites/default/files/documents';
 const FORM_2024 = {
     fti: '1', stateAddback: '2', qbi: '3', dedAddback: '4', meals: '5', college: '6', able: '7', other: '8', subtotal: '9',
@@ -509,7 +510,7 @@ function computeCoPartYear(ctx, rules) {
         // proportion of the interest line). The rest (IRA, HSA, SE tax, SE health insurance, SEP, educator...): Colorado
         // wages and self-employment income over the total (lines 5 + 15 over lines 4 + 14).
         const studentLoan = pos(ctx.federal.schedule1Adjustments?.studentLoanInterest);
-        const alimony = pos(ctx.input.adjustments?.alimonyPaid);
+        const alimony = alimonyPaidAmounts(ctx).onFederalReturn;
         const penalty = pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
         const rest = Math.max(0, P['22'] - studentLoan - alimony - penalty);
         const incomeRatio = P['20'] ? Math.min(1, Math.max(0, P['21'] / P['20'])) : py.dayShare;

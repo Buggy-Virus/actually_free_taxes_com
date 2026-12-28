@@ -2413,6 +2413,296 @@
     "stateReturnsCalc.AL.lines.P1-7": 6000,
     "stateReturnsCalc.AL.lines.10": 66000
    }
+  },
+  {
+   "id": "AL.2024.alimony_paid_agreement_rows",
+   "jurisdiction": "AL",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Part II line 4: alimony paid is deductible \"to the same extent allowed for federal income tax purposes\". Wages 80,000, alimony 12,000 under a 2015 agreement, entered as a row: Part II line 4 = 12,000; line 10 = 68,000. Taxable 68,000 - 2,500 standard deduction - 6,807 federal tax - 1,500 exemption = 57,193; table (middle of the row): 110 + 5% over 3,000 = 2,818.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-4": 12000,
+    "stateReturnsCalc.AL.lines.10": 68000,
+    "stateReturnsCalc.AL.lines.16": 57193,
+    "stateReturnsCalc.AL.totalTax": 2818
+   }
+  },
+  {
+   "id": "AL.2025.alimony_paid_agreement_rows",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 4: alimony paid is deductible \"to the same extent allowed for federal income tax purposes\". Wages 80,000, alimony 12,000 under a 2015 agreement, entered as a row: Part II line 4 = 12,000; line 10 = 68,000. Taxable 68,000 - 2,500 standard deduction - 6,415 federal tax - 1,500 exemption = 57,585; table (middle of the row): 110 + 5% over 3,000 = 2,838.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-4": 12000,
+    "stateReturnsCalc.AL.lines.10": 68000,
+    "stateReturnsCalc.AL.lines.16": 57585,
+    "stateReturnsCalc.AL.totalTax": 2838
+   }
+  },
+  {
+   "id": "AL.2026.alimony_paid_agreement_rows",
+   "jurisdiction": "AL",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 4: alimony paid is deductible \"to the same extent allowed for federal income tax purposes\". Wages 80,000, alimony 12,000 under a 2015 agreement, entered as a row: Part II line 4 = 12,000; line 10 = 68,000. Taxable 68,000 - 2,500 standard deduction - 6,136 federal tax - 1,500 exemption = 57,864; table (middle of the row): 110 + 5% over 3,000 = 2,853.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-4": 12000,
+    "stateReturnsCalc.AL.lines.10": 68000,
+    "stateReturnsCalc.AL.lines.16": 57864,
+    "stateReturnsCalc.AL.totalTax": 2853
+   }
+  },
+  {
+   "id": "AL.2025.alimony_paid_single_amount",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 4: alimony paid is deductible \"to the same extent allowed for federal income tax purposes\". The same return saved before the agreements were rows, with one amount of 12,000: the same lines.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaid": 12000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-4": 12000,
+    "stateReturnsCalc.AL.lines.10": 68000,
+    "stateReturnsCalc.AL.totalTax": 2838
+   }
+  },
+  {
+   "id": "AL.2025.alimony_paid_later_agreement",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 4: alimony paid is deductible \"to the same extent allowed for federal income tax purposes\". A 2021 agreement: no federal deduction, so none in Alabama; line 10 = 80,000.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2021-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-4": 0,
+    "stateReturnsCalc.AL.lines.10": 80000
+   }
+  },
+  {
+   "id": "AL.2025.alimony_paid_larger_than_income",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 4: alimony paid is deductible \"to the same extent allowed for federal income tax purposes\". Wages 8,000 and alimony 12,000: line 10 = 8,000 - 12,000 = -4,000; no tax.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL",
+    "w2s": [
+     {
+      "box1": 8000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 8000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-4": 12000,
+    "stateReturnsCalc.AL.lines.10": -4000,
+    "stateReturnsCalc.AL.totalTax": 0
+   }
+  },
+  {
+   "id": "AL.2025.alimony_paid_nonresident",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+   "sourceNote": "Form 40NR Part III line 1: alimony paid, \"to the same extent allowed for federal income tax purposes\", in full, then line 6 at the Alabama percentage. Alabama wages 60,000 of 80,000 in all = 75%: 12,000 and 9,000.",
+   "covers": [
+    "AL.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "TX",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 20000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P3-1": 12000,
+    "stateReturnsCalc.AL.lines.P3-6": 9000
+   }
   }
  ]
 }

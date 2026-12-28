@@ -1237,6 +1237,22 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   const ilExempPanel = (ilAutoPanels.byState['IL'] || []).find(p => p.id === 'auto-state-il-dep-exemption')!;
   assert.ok(ilExempPanel.sourceIds.includes('select-filing-status'), 'auto-state-il-dep-exemption includes select-filing-status');
 
+  // Alimony entered as agreements reaches the breakdown of Schedule 1, with the federal amount: a 2021 agreement counts as set up and as $0.
+  const agreements = (agreementDate: string) => [{ id: 1, amount: 4000, agreementDate, recipientSsn: '400-00-0001' }];
+  [{ date: '2015-05-01', amount: 4000 }, { date: '2021-05-01', amount: 0 }].forEach(({ date, amount }) => {
+    const alimonyState: TaxAppState = { ...gapState,
+      otherIncome: { ...gapState.otherIncome, alimonyReceived: 0, alimonyReceivedAgreements: agreements(date) },
+      adjustments: { ...gapState.adjustments, alimonyPaid: 0, alimonyPaidAgreements: agreements(date) } };
+    const contributors = buildCalculationBlocks(alimonyState, calculateTaxes(alimonyState))
+      .reduce((all, block) => all.concat(...Object.keys(block.variables).map(k => block.variables[k].contributors)), [] as { panelKey?: string; amount: number; isSetUp?: boolean }[]);
+    ['alimony-received', 'adj-alimony'].forEach(panelKey => {
+      const contributor = contributors.find(c => c.panelKey === panelKey)!;
+      assert.ok(contributor, `${panelKey} is in the breakdown`);
+      assert.strictEqual(contributor.amount, amount);
+      assert.strictEqual(contributor.isSetUp, true);
+    });
+  });
+
   console.log("✓ TS Test 19: Federal User Panel FormulaNode Wiring & State Auto-Panel sourceIds verified!");
 }
 

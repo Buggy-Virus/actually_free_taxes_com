@@ -7,10 +7,11 @@
  *   rounding (p. 3), filing status and line instructions (pp. 6-12), MO-A Parts 1-3 (pp. 12-17), tax chart (p. 21),
  *   MO-WFTC (pp. 43-44).
  * - Form MO-A 2024 and 2025, the 2024 and 2025 Tax Charts and the calculating MO-1040 for both years.
- * - 2026: no MO-1040 is published. The 2026 Missouri Withholding Tax Formula (dor.mo.gov/forms/Withholding%20Formula_2026.pdf)
- *   gives the 2026 brackets ($1,348 wide, 4.7% top); the chart's base amounts are figured by the rule the 2024 and 2025
- *   charts follow (each base is the exact cumulative tax rounded to the dollar). Other 2026 amounts are carried from
- *   2025; the standard deduction is the federal one, so it follows the federal return.
+ * - 2026, read 2026-12-28: MO-1040 Instructions 2026 (revised 12-2026; the booklet holds the instructions, the tax chart
+ *   on p. 21 and the forms MO-1040, MO-A, MO-CR, MO-NRI and MO-WFTC) and Form MO-CR 2026. Every line was compared with
+ *   2025. New in 2026: the chart, the maximum Social Security benefit, the payroll tax limits, the MO-WFTC investment
+ *   income limit, line 9 also less the refundable adoption credit, the Schedule 2 line numbers on line 10, and Form
+ *   MO-CR line 8 rounded to one decimal. The standard deduction is the federal one, so it follows the federal return.
  *
  * Missouri starts from federal AGI split between spouses (line 1Y / 1S), applies MO-A modifications, subtracts the
  * pension / Social Security exemptions, the federal tax deduction, the standard or itemized deduction and other
@@ -56,6 +57,14 @@ export interface MoYearRules extends StateYearRulesBase {
   payrollTaxCaps: { socialSecurity: number; railroad: number };
   /** MO-WFTC: 20% of the federal EIC, investment income limit. */
   wftc: { rate: number; investmentIncomeLimit: number };
+  /**
+   * Lines 9 and 10 as the 2026 instructions list them: line 9 also less Form 1040 line 30 (refundable adoption credit)
+   * and the net premium tax credit of Form 8962; line 10 also Schedule 2 lines 7 and 8 (installment sale interest) and the
+   * recapture taxes of Forms 4255, 8611 and 8828.
+   */
+  federalTaxLinesListedIn2026Instructions: boolean;
+  /** Form MO-CR line 8: decimals of the percentage (2026: "Round to the nearest first decimal place"; before: whole). */
+  otherStateCreditPercentageDecimals: 0 | 1;
   /** Figures of this year that no published MO-1040 for the year confirms yet (shown as a note on every return). */
   provisional: string[];
 }
@@ -75,11 +84,12 @@ const RATES = [0.02, 0.025, 0.03, 0.035, 0.04, 0.045];
 const CHART_2024: ChartRow[] = [...chartFromWidth(1273, RATES), { over: 8911, base: 248, rate: 0.048 }];
 // 2025 Tax Chart: "$0 to $1,313 ... $0; ... Over $9,191 ... $256 plus 4.7% of the excess over $9,191".
 const CHART_2025: ChartRow[] = [...chartFromWidth(1313, RATES), { over: 9191, base: 256, rate: 0.047 }];
-// 2026 Withholding Tax Formula: "$0.00 to $1,348.00 ... 9,436.01 and over" at 0% ... 4.70%.
-const CHART_2026: ChartRow[] = [...chartFromWidth(1348, RATES), { over: 9436, base: Math.round(1348 * RATES.reduce((s, r) => s + r, 0)), rate: 0.047 }];
+// 2026 Tax Chart (MO-1040 Instructions 2026, p. 21): "$0 to $1,348 ... $0; ... Over $9,436 ... $263 plus 4.7% of the
+// excess over $9,436", with the base amounts 0, 27, 61, 101, 148 and 202 between.
+const CHART_2026: ChartRow[] = [...chartFromWidth(1348, RATES), { over: 9436, base: 263, rate: 0.047 }];
 
 const COMMON = {
-  // Line 12 chart (2024 and 2025): 35% to $25,000, 25% to $50,000, 15% to $100,000, 5% to $125,000, 0% above.
+  // Line 12 chart (2024, 2025 and 2026): 35% to $25,000, 25% to $50,000, 15% to $100,000, 5% to $125,000, 0% above.
   federalTaxPercent: [[25000, 0.35], [50000, 0.25], [100000, 0.15], [125000, 0.05]] as [number, number][],
   federalTaxCap: { single: 5000, combined: 10000 },
   hohExemption: 1400,
@@ -97,6 +107,8 @@ export const MO_RULES: Partial<Record<TaxYear, MoYearRules>> = {
     publicPensionMax: 46381, // MO-A 2024 Part 3 Section A line 2
     payrollTaxCaps: { socialSecurity: 10453, railroad: 16583 }, // instructions 2024, MO-A Part 2 lines 2-5
     wftc: { rate: 0.2, investmentIncomeLimit: 4300 }, // MO-WFTC 2024
+    federalTaxLinesListedIn2026Instructions: false,
+    otherStateCreditPercentageDecimals: 0,
     provisional: [],
   },
   2025: {
@@ -107,19 +119,21 @@ export const MO_RULES: Partial<Record<TaxYear, MoYearRules>> = {
     publicPensionMax: 47633,
     payrollTaxCaps: { socialSecurity: 10918, railroad: 17327 },
     wftc: { rate: 0.2, investmentIncomeLimit: 4400 },
+    federalTaxLinesListedIn2026Instructions: false,
+    otherStateCreditPercentageDecimals: 0,
     provisional: [],
   },
   2026: {
-    sources: [`${DOR}/Withholding%20Formula_2026.pdf`, `${DOR}/MO-1040%20Instructions_2025.pdf`],
+    sources: [`${DOR}/MO-1040%20Instructions_2026.pdf`, `${DOR}/MO-CR_2026.pdf`],
     chart: CHART_2026,
     ...COMMON,
-    capitalGainSubtraction: true,
-    publicPensionMax: 47633,
-    payrollTaxCaps: { socialSecurity: 10918, railroad: 17327 },
-    wftc: { rate: 0.2, investmentIncomeLimit: 4400 },
-    provisional: [
-      'The 2026 MO-1040 is not published yet: the tax brackets are from the 2026 withholding formula (chart base amounts figured by the published charts\' rounding); the public pension maximum, payroll tax caps, WFTC investment income limit and other amounts are carried from 2025.',
-    ],
+    capitalGainSubtraction: true, // MO-A 2026 line 18
+    publicPensionMax: 48967, // MO-A 2026 Part 3 Section A line 2
+    payrollTaxCaps: { socialSecurity: 11439, railroad: 18157 }, // instructions 2026, MO-A Part 2 lines 2-5
+    wftc: { rate: 0.2, investmentIncomeLimit: 4500 }, // MO-WFTC 2026 line 3
+    federalTaxLinesListedIn2026Instructions: true,
+    otherStateCreditPercentageDecimals: 1,
+    provisional: [],
   },
 };
 
@@ -329,10 +343,16 @@ function computeMo(ctx: StateContext, rules: MoYearRules): StateComputation {
   const tl = fed.taxLines;
   const eic = pos(fed.creditsCalc.eitc);
   const aotc = pos(fed.creditsCalc.educationCreditRefundable);
-  const ptc = pos(ctx.input.dependents?.premiumTaxCredit);
+  const listedIn2026 = rules.federalTaxLinesListedIn2026Instructions;
+  const ptc = listedIn2026 ? pos(fed.creditsCalc.schedule3?.['9']) : pos(ctx.input.dependents?.premiumTaxCredit);
+  const refundableAdoptionCredit = listedIn2026 ? pos(fed.creditsCalc.adoptionCreditRefundable) : 0;
   const sch2Line3 = pos(tl?.line17);
-  lines['9'] = Math.max(0, dollars(pos(tl?.line22) - eic - aotc - sch2Line3 - ptc));
-  lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + pos(fed.creditsCalc.foreignTaxCredit));
+  lines['9'] = Math.max(0, dollars(pos(tl?.line22) - eic - aotc - refundableAdoptionCredit - sch2Line3 - ptc));
+  // 2026: "Schedule 2, Part 2, Lines 5, 7, and 8" and "any recapture taxes included on Schedule 2, Part 2, Line 21"
+  // (Forms 4255, 8611 and 8828). The engine keeps the 2025 line numbers: 8, 14, 15, and 16, 17b and 19.
+  const scheduleTwo = fed.otherTaxesCalc?.scheduleTwo || {};
+  const installmentInterestAndRecapture = listedIn2026 ? ['14', '15', '16', '17b', '19'].reduce((t, l) => t + pos(scheduleTwo[l]), 0) : 0;
+  lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + installmentInterestAndRecapture + pos(fed.creditsCalc.foreignTaxCredit));
   lines['11'] = lines['9'] + lines['10'];
   const pct = moFederalTaxPercent(lines['6'], rules);
   lines['12'] = Math.round(pct * 100);
@@ -501,12 +521,13 @@ export interface MoCreditHome extends OtherStateCreditHome {
  * Form MO-CR, Credit for Income Taxes Paid to Other States or Political Subdivisions (MO-1040 line 31), one form per
  * state, each spouse in their own column. Sources, read 2026-12-04 on dor.mo.gov: Form MO-CR 2025 (forms/MO-CR_2025.pdf,
  * revised 12-2025) and 2024 (MO-CR_2024.pdf, revised 12-2024) with their line instructions, and the MO-1040
- * Instructions 2025 (lines 31 and 32). 2026 uses the 2025 form.
+ * Instructions 2025 (lines 31 and 32); read 2026-12-28: Form MO-CR 2026 (MO-CR_2026.pdf, revised 12-2026).
  *
  * 2025: 1 Missouri AGI (5Y / 5S); 2 Missouri tax (30Y / 30S); 3 federal AGI derived from the other state; 4 Missouri
  * additions from the other state; 6 Missouri subtractions from it; 7 = 3 + 4 - 6; 8 = 7 / 1, a whole percent (exact
  * under 0.5%, at most 100%); 9 = 2 x 8; 10 the other state's tax after its credits (each spouse their own portion);
- * 11 the smaller of 9 and 10. 2024: line 1 is federal AGI (1Y / 1S), lines 3-4 the wages and other income from the other
+ * 11 the smaller of 9 and 10. 2026: the 2025 lines, but line 8 is rounded "to the nearest first decimal place (for
+ * example, 0.36% becomes .4%)", with no exact percentage for a small share. 2024: line 1 is federal AGI (1Y / 1S), lines 3-4 the wages and other income from the other
  * state, line 6 the related federal adjustments.
  */
 export function moResidentCredit(ctx: StateContext, rules: MoYearRules, home: MoCreditHome): OtherStateCreditResult {
@@ -539,7 +560,7 @@ export function moResidentCredit(ctx: StateContext, rules: MoYearRules, home: Mo
     let paidLeft = paid;
     parts.forEach((x, i) => {
       const k = `CR-${r.state}-`;
-      const l8 = moIncomePercentage(x.l7, x.income);
+      const l8 = moOtherStateIncomePercentage(x.l7, x.income, rules);
       const l9 = dollars(Math.max(0, x.tax) * l8);
       const l10 = i === parts.length - 1 ? paidLeft : dollars(l7All > 0 ? paid * x.l7 / l7All : 0);
       paidLeft -= l10;
@@ -559,7 +580,7 @@ export function moResidentCredit(ctx: StateContext, rules: MoYearRules, home: Mo
   });
   if (!out.credited.length) return out;
   out.lines = W;
-  out.notes.push(`Form MO-CR (one per state${combined ? ', each spouse in their own column' : ''}): the other state's tax after its credits, as this app figures that return, limited to your Missouri tax (line 30) times the income from that state over your ${v2024 ? 'federal' : 'Missouri'} adjusted gross income, rounded to a whole percent. Attach each other state's return.${combined ? ' Each spouse\'s income from the other state is their own W-2 wages there plus the rest in the line 1 proportion; the other state\'s tax is divided in the same proportion.' : ''} Missouri additions and subtractions from the other state are not separated.`);
+  out.notes.push(`Form MO-CR (one per state${combined ? ', each spouse in their own column' : ''}): the other state's tax after its credits, as this app figures that return, limited to your Missouri tax (line 30) times the income from that state over your ${v2024 ? 'federal' : 'Missouri'} adjusted gross income, rounded to ${rules.otherStateCreditPercentageDecimals === 1 ? 'one decimal of a percent' : 'a whole percent'}. Attach each other state's return.${combined ? ' Each spouse\'s income from the other state is their own W-2 wages there plus the rest in the line 1 proportion; the other state\'s tax is divided in the same proportion.' : ''} Missouri additions and subtractions from the other state are not separated.`);
   return out;
 }
 
@@ -571,11 +592,19 @@ export function moIncomePercentage(moIncome: number, agi: number): number {
   return pct < 0.5 ? pct / 100 : Math.floor(pct + 0.5 + 1e-9) / 100;
 }
 
+/** Form MO-CR line 8: as MO-NRI for 2024 and 2025; from 2026 to one decimal, half up, at most 100%. */
+export function moOtherStateIncomePercentage(otherStateIncome: number, missouriIncome: number, rules: MoYearRules): number {
+  if (rules.otherStateCreditPercentageDecimals === 0) return moIncomePercentage(otherStateIncome, missouriIncome);
+  if (otherStateIncome <= 0) return 0;
+  if (missouriIncome <= 0 || otherStateIncome >= missouriIncome) return 1;
+  return Math.floor((otherStateIncome / missouriIncome) * 1000 + 0.5 + 1e-9) / 1000;
+}
+
 /**
  * Part-year resident (WP-M1): Form MO-1040 with Form MO-NRI (Missouri Income Percentage). Sources, read 2026-12-02 on
  * dor.mo.gov: Form MO-NRI 2024 and 2025 (forms/MO-NRI_<year>.pdf, the same lines both years), the MO-1040 Instructions
  * 2024 and 2025 (Part-year resident, p. 5; lines 31-33, p. 9; MO-WFTC), and the Nonresidents page
- * (taxation/individual/additional-resources/non-residents.html). 2026 uses the 2025 form.
+ * (taxation/individual/additional-resources/non-residents.html); read 2026-12-28: Form MO-NRI 2026, the same lines.
  *
  * The MO-1040 figures the tax on all income (lines 1-30, each spouse's share on a combined return). MO-NRI Part B: the
  * Missouri-source column of each federal income line (for a part-year resident, the income received while living in

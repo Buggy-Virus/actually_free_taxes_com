@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 3022 | 22 | 181 | 402 | 2417 | 287 | 15 |
-| Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 4078 | 22 | 424 | 449 | 3183 | 534 | 20 |
+| States + DC | 3123 | 22 | 183 | 405 | 2513 | 292 | 15 |
+| Local | 190 | 0 | 19 | 5 | 166 | 9 | 0 |
+| All | 4182 | 22 | 426 | 452 | 3282 | 539 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1083 | 6 | 131 | 196 | 750 |
-| 2025 | 2211 | 8 | 238 | 208 | 1757 |
-| 2026 | 784 | 8 | 55 | 45 | 676 |
+| 2024 | 1104 | 6 | 131 | 196 | 771 |
+| 2025 | 2263 | 8 | 238 | 208 | 1809 |
+| 2026 | 815 | 8 | 57 | 48 | 702 |
 
 ## By jurisdiction
 
@@ -28,20 +28,20 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| Alabama (AL) | 47 | 0 | 0 | 12 | 35 | 1 | 0 |
+| Alabama (AL) | 54 | 0 | 0 | 12 | 42 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 56 | 0 | 6 | 3 | 47 | 8 | 0 |
-| Arkansas (AR) | 87 | 0 | 6 | 18 | 63 | 2 | 0 |
+| Arkansas (AR) | 103 | 0 | 6 | 18 | 79 | 2 | 0 |
 | California (CA) | 97 | 0 | 3 | 24 | 70 | 5 | 1 |
-| Colorado (CO) | 72 | 0 | 0 | 10 | 62 | 6 | 0 |
+| Colorado (CO) | 75 | 0 | 0 | 10 | 65 | 6 | 0 |
 | Connecticut (CT) | 94 | 0 | 19 | 20 | 55 | 9 | 0 |
 | Delaware (DE) | 66 | 0 | 7 | 4 | 55 | 9 | 0 |
 | District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
+| Georgia (GA) | 70 | 0 | 2 | 0 | 68 | 5 | 0 |
 | Hawaii (HI) | 110 | 0 | 5 | 8 | 97 | 5 | 0 |
-| Idaho (ID) | 40 | 0 | 0 | 0 | 40 | 6 | 0 |
-| Illinois (IL) | 90 | 19 | 0 | 0 | 71 | 5 | 0 |
+| Idaho (ID) | 43 | 0 | 0 | 0 | 43 | 6 | 0 |
+| Illinois (IL) | 96 | 19 | 0 | 0 | 77 | 5 | 0 |
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
 | Iowa (IA) | 55 | 0 | 5 | 1 | 49 | 7 | 0 |
 | Kansas (KS) | 55 | 0 | 2 | 18 | 35 | 11 | 0 |
@@ -52,13 +52,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
-| Mississippi (MS) | 82 | 0 | 3 | 0 | 79 | 7 | 0 |
-| Missouri (MO) | 56 | 0 | 4 | 0 | 52 | 2 | 0 |
-| Montana (MT) | 54 | 0 | 3 | 0 | 51 | 2 | 0 |
+| Mississippi (MS) | 94 | 0 | 3 | 0 | 91 | 7 | 0 |
+| Missouri (MO) | 67 | 0 | 6 | 3 | 58 | 7 | 0 |
+| Montana (MT) | 60 | 0 | 3 | 0 | 57 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 98 | 0 | 3 | 10 | 85 | 16 | 0 |
+| New Jersey (NJ) | 122 | 0 | 3 | 10 | 109 | 16 | 0 |
 | New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
 | New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 75 | 0 | 11 | 0 | 64 | 2 | 0 |
 | Oklahoma (OK) | 56 | 0 | 3 | 12 | 41 | 6 | 0 |
 | Oregon (OR) | 66 | 0 | 7 | 9 | 50 | 4 | 1 |
-| Pennsylvania (PA) | 152 | 0 | 5 | 20 | 127 | 5 | 0 |
+| Pennsylvania (PA) | 161 | 0 | 5 | 20 | 136 | 5 | 0 |
 | Rhode Island (RI) | 54 | 1 | 2 | 13 | 38 | 7 | 0 |
 | South Carolina (SC) | 81 | 2 | 18 | 23 | 38 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -98,7 +98,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
-| Michigan city income taxes `MI.city` | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
+| Michigan city income taxes `MI.city` | 14 | 0 | 0 | 0 | 14 | 0 | 0 |
 | Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 7 | 0 | 0 | 0 | 7 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (370)
+## 2. Implemented entries whose only cases are hand calculations (373)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -403,6 +403,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MS.child_dependent_credits` | Dependent care credit (25% of federal credit, AGI up to $50,000) | `MS.2024.dependent_care_credit`, `MS.2025.dependent_care_credit` |
 | `MS.education_529` | MPACT/MACS 529 contribution deduction | `MS.2024.macs_contribution_cap`, `MS.2025.macs_contribution_cap`, `MS.2026.macs_contribution_cap` |
 | `MS.other_lines` | Consumer use tax, voluntary contributions, refund applied to next year | `MS.2024.consumer_use_tax`, `MS.2025.consumer_use_tax`, `MS.2026.consumer_use_tax` |
+| `MO.additions_subtractions.capital_gain` | 100% capital gain subtraction (from 2025) | `MO.2024.capital_gain_taxed_2024`, `MO.2025.capital_gain_subtraction` |
+| `MO.retirement_income.social_security` | Social Security and Social Security disability fully exempt (from 2024) | `MO.2024.social_security_private_pension`, `MO.2025.social_security_private_pension` |
+| `MO.retirement_income.pension` | Public and private pension exemptions | `MO.2024.military_retirement_subtraction`, `MO.2024.public_pension_maximum`, `MO.2024.social_security_private_pension`, `MO.2025.public_pension_maximum`, `MO.2025.social_security_private_pension`, `MO.2026.public_pension_maximum` |
 | `MO.education_529` | MOST 529 contribution subtraction (up to $8,000, $16,000 married) | `MO.2025.missouri_529_subtraction_cap` |
 | `MT.capital_gains` | Net long-term capital gains taxed at 3.0% and 4.1% | `MT.2024.capital_gain_distributions_single`, `MT.2025.mfj_capital_gains_over_bracket`, `MT.2026.capital_gains_single` |
 | `MT.reciprocity` | Reciprocity with North Dakota | `MT.2025.nonresident_nd_reciprocity_rent` |
@@ -416,10 +419,10 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.child_dependent_credits` | Child and dependent care credit (refundable at low income) | `NE.2025.child_care_refundable_2441n`, `NE.2025.child_care_nonrefundable_25pct`, `NE.2026.child_care_refundable_2441n` |
 | `NE.education_529` | NEST 529 contribution subtraction (up to $10,000; $5,000 MFS) | `NE.2025.nest_contribution_cap` |
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
-| `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
+| `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories`, `NJ.2024.alimony_paid_later_agreement`, `NJ.2025.alimony_paid_later_agreement`, `NJ.2026.alimony_paid_later_agreement`, `NJ.2025.alimony_paid_entered_on_both_panels`, `NJ.2025.alimony_paid_agreement_changed_to_exclude`, `NJ.2025.alimony_paid_larger_than_income` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
-| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj` |
+| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj`, `NJ.2024.section_1045_rollover_gain_put_off`, `NJ.2025.section_1045_rollover_gain_put_off`, `NJ.2026.section_1045_rollover_gain_put_off`, `NJ.2024.typed_total_with_small_business_stock_gain_entered`, `NJ.2024.small_business_stock_gain_from_form_172`, `NJ.2025.typed_total_with_small_business_stock_gain_entered`, `NJ.2025.small_business_stock_gain_from_form_172`, `NJ.2026.typed_total_with_small_business_stock_gain_exempt`, `NJ.2025.small_business_stock_gain_answer_of_none`, `NJ.2025.form_172_gain_also_on_code_q_sale`, `NJ.2025.form_172_gain_with_typed_line_19`, `NJ.2025.part_year_typed_small_business_stock_gain` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
 | `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
 | `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |
@@ -464,7 +467,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages`, `OR.2025.net_operating_loss_stays_in_federal_income`, `OR.2025.business_loss_makes_federal_income_negative` |
 | `OR.retirement_income.social_security` | Subtraction of taxable Social Security and Tier 1 railroad retirement | `OR.2024.retiree_social_security_age65`, `OR.2025.retiree_social_security_age65`, `OR.2026.retiree_social_security_age65` |
 | `OR.payroll_contributions` | Paid Leave Oregon employee contributions | `OR.2025.paid_leave_two_employers_each_at_maximum`, `OR.2024.paid_leave_single_employer_over_maximum`, `OR.2026.paid_leave_under_maximum` |
-| `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt` |
+| `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt`, `PA.2025.student_loan_interest_of_spouse_from_federal_question`, `PA.2026.student_loan_interest_of_spouse_from_federal_question`, `PA.2024.student_loan_interest_of_spouse_not_deductible`, `PA.2025.student_loan_interest_of_spouse_over_federal_maximum`, `PA.2025.student_loan_interest_federal_answer_used_before_saved_panel` |
 | `PA.reciprocity` | Reciprocal agreements with IN, MD, NJ, OH, VA, WV | `PA.2024.nonresident_nj_reciprocity_rent` |
 | `PA.other_credits.general` | Other PA credits (Schedule OC: EITC scholarship, neighborhood assistance, etc.) | `PA.2024.schedule_oc_two_awards_limited`, `PA.2025.schedule_oc_two_awards_limited` |
 | `PA.payroll_contributions` | Employee unemployment compensation (UC) contribution | `PA.2025.uc_one_employer_schedule_a`, `PA.2024.uc_two_employers_no_maximum`, `PA.2026.uc_one_employer` |
@@ -516,12 +519,14 @@ A hand calculation is the session's own working on the official form, not a figu
 | `PA.philadelphia_wage.rates` | Philadelphia Wage / Earnings Tax on compensation: residents on all compensation, nonresidents on compensation for work in Philadelphia, at the rates of each half year (the rate changes each July 1) | `PA.2025.philadelphia_wage_tax_credit`, `PA.2025.philadelphia_resident_earnings_tax`, `PA.2026.philadelphia_resident_2026_rates`, `PA.2024.philadelphia_nonresident_refund_outside_days`, `PA.2025.philadelphia_part_year_resident` |
 | `PA.philadelphia_wage.income_based_rate` | Income-based Wage, Earnings and Net Profits Tax rate of 1.5% for people approved for PA tax forgiveness (PA-40 Schedule SP) | `PA.2025.philadelphia_income_based_rate` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (17)
+## 3. Year-sensitive entries with no case for a year they mark implemented (19)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
+| `MO.additions_subtractions.capital_gain` | 100% capital gain subtraction (from 2025) | 2025, 2026 | 2026 |
+| `MO.retirement_income.social_security` | Social Security and Social Security disability fully exempt (from 2024) | 2024, 2025, 2026 | 2026 |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025, 2026 | 2024 |
 | `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025, 2026 | 2024 |
 | `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025, 2026 | 2024 |

@@ -3081,6 +3081,296 @@
         "stateReturnsCalc.MT.lines.7": 4250,
         "stateReturnsCalc.MT.lines.8": 200
       }
+    },
+    {
+      "id": "MT.2024.nonresident_alimony_paid_agreement_rows",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule II: alimony paid is not directly related to the production of income, so it is not an adjustment to the sourced or the total income. Montana wages 50,000 of 80,000 = 0.625. Tax on 80,000 - 12,000 - 14,600 = 53,400: 4.7% to 20,500, 5.9% above = 2,905; x 0.625 = 1,816.",
+      "covers": [
+        "MT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SII-18-x1000000": 625000,
+        "stateReturnsCalc.MT.totalTax": 1816
+      }
+    },
+    {
+      "id": "MT.2024.other_state_credit_alimony_paid_agreement_rows",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule III Part II line 3b leaves out alimony paid (\"Voluntary expenses ... are not considered directly related to the production of income\"): the total income is 80,000 and not 68,000.",
+      "covers": [
+        "MT.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIII-ID-3": 80000
+      }
+    },
+    {
+      "id": "MT.2025.nonresident_alimony_paid_agreement_rows",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule II: alimony paid is not directly related to the production of income, so it is not an adjustment to the sourced or the total income. Montana wages 50,000 of 80,000 = 0.625. Tax on 80,000 - 12,000 - 15,750 = 52,250: 4.7% to 21,100, 5.9% above = 2,830; x 0.625 = 1,769.",
+      "covers": [
+        "MT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SII-17-x1000000": 625000,
+        "stateReturnsCalc.MT.totalTax": 1769
+      }
+    },
+    {
+      "id": "MT.2025.other_state_credit_alimony_paid_agreement_rows",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule III Part II line 3b leaves out alimony paid (\"Voluntary expenses ... are not considered directly related to the production of income\"): the total income is 80,000 and not 68,000.",
+      "covers": [
+        "MT.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIII-ID-3": 80000
+      }
+    },
+    {
+      "id": "MT.2026.nonresident_alimony_paid_agreement_rows",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule II: alimony paid is not directly related to the production of income, so it is not an adjustment to the sourced or the total income. Montana wages 50,000 of 80,000 = 0.625.",
+      "covers": [
+        "MT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SII-17-x1000000": 625000
+      }
+    },
+    {
+      "id": "MT.2026.other_state_credit_alimony_paid_agreement_rows",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule III Part II line 3b leaves out alimony paid (\"Voluntary expenses ... are not considered directly related to the production of income\"): the total income is 80,000 and not 68,000.",
+      "covers": [
+        "MT.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIII-ID-3": 80000
+      }
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 const SCHED_I_2024 = {
@@ -328,7 +329,7 @@ function computeMt(ctx, rules) {
     // page 2 line 12; line 13 = the net long-term capital gains (2024: Schedule D line 15); line 15 = page 2 line 11.
     const totalIncome = dollars(num((fed.incomeLines || {})['9']));
     const sa = fed.schedule1Adjustments;
-    const personalAdj = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + pos(input.adjustments?.alimonyPaid);
+    const personalAdj = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + alimonyPaidAmounts(ctx).onFederalReturn;
     const sd15 = num(sd['15']);
     const ltcg13 = year === 2024 && sd15 !== 0 ? Math.max(0, dollars(sd15)) : W['2'] ?? dollars(netLtcg);
     const cr3b = Math.max(0, dollars(totalIncome - lines['1'] - personalAdj));
@@ -568,7 +569,7 @@ function computeMtPartYear(ctx, rules) {
     // not (the instructions: voluntary expenses "do not result in an adjustment").
     const sa = fed.schedule1Adjustments;
     const adjFed = dollars(col('adj').federal);
-    const personal = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + pos(ctx.input.adjustments?.alimonyPaid);
+    const personal = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + alimonyPaidAmounts(ctx).onFederalReturn;
     const penalty = Math.min(Math.max(0, adjFed - personal), pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0));
     const educator = Math.min(Math.max(0, adjFed - personal - penalty), pos(ctx.input.adjustments?.educatorExpenses));
     const seAdj = Math.max(0, adjFed - personal - penalty - educator);

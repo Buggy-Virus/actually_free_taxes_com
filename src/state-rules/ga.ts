@@ -28,7 +28,9 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { alimonyReceivedAmounts } from './alimony-amounts.js';
 import type { PartYearInfo } from './residency.js';
+import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
 import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
@@ -351,7 +353,10 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
     else if (s.type === '1099-DIV') unearned[who] += Math.max(0, num(s.amount) - pos(s.nomineeAmount));
     else if (s.type === 'Schedule K-1') unearned[who] += num(s.amount);
   });
-  unearned.taxpayer += pos(input.otherIncome?.interest) + pos(input.otherIncome?.alimonyReceived);
+  unearned.taxpayer += pos(input.otherIncome?.interest);
+  // Alimony on the federal return, by the person on each agreement (income not taxed by Georgia is left out).
+  const alimonyReceived = alimonyReceivedAmounts(ctx);
+  people.forEach(p => { unearned[p] += alimonyReceived.onFederalReturnBy[p]; });
   const capByOwner: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
   (input.otherIncome?.capitalSales || []).forEach(x => { capByOwner[ownerOf(x)] += num(x.proceeds) - num(x.costBasis) + num(x.adjustmentAmount); });
   sources.filter(s => s.type === '1099-DIV').forEach(s => { capByOwner[ownerOf(s)] += pos(s.capitalGainDistributions); });
@@ -378,6 +383,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   if (people.some(p => ages[p] === null) && (ira.taxpayer + pensions.taxpayer + ira.spouse + pensions.spouse) > 0) {
     notes.push('Georgia retirement income exclusion: enter the birth date of each spouse; it needs the age at the end of the year (62 or older, or permanently disabled).');
   }
+  if (people.some(p => R[p]['17'] > 0)) notes.push(...noteForTypedAmountsWithoutPerson({ incomeWithoutPerson: alimonyReceived.withoutPerson, adjustmentsWithoutPerson: [] }, 'counted as the taxpayer\'s in the retirement income exclusion'));
   const excl = (p: PersonRole) => R[p]['17'] || 0;
   S['7a'] = ages.taxpayer !== null && ages.taxpayer >= 62 ? excl('taxpayer') : 0;
   S['7c'] = S['7a'] ? 0 : excl('taxpayer'); // the disability exclusion (under 62)

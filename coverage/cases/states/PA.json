@@ -6210,6 +6210,421 @@
         "stateReturnsCalc.PA.lines.8": 2000,
         "stateReturnsCalc.PA.lines.9": 42000
       }
+    },
+    {
+      "id": "PA.2024.sp_alimony_received_agreement_rows",
+      "jurisdiction": "PA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. Wages 5,000 and alimony 3,000 under a 2021 agreement: eligibility income 8,000; single, 6,500 is 100% and each 250 more takes 10% off: 40%; tax 5,000 x 3.07% = 154; credit 62.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000,
+        "stateReturnsCalc.PA.lines.21": 62,
+        "stateReturnsCalc.PA.totalTax": 92
+      }
+    },
+    {
+      "id": "PA.2025.sp_alimony_received_agreement_rows",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. Wages 5,000 and alimony 3,000 under a 2021 agreement: eligibility income 8,000; single, 6,500 is 100% and each 250 more takes 10% off: 40%; tax 5,000 x 3.07% = 154; credit 62.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000,
+        "stateReturnsCalc.PA.lines.21": 62,
+        "stateReturnsCalc.PA.totalTax": 92
+      }
+    },
+    {
+      "id": "PA.2026.sp_alimony_received_agreement_rows",
+      "jurisdiction": "PA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. Wages 5,000 and alimony 3,000 under a 2021 agreement: eligibility income 8,000; single, 6,500 is 100% and each 250 more takes 10% off: 40%; tax 5,000 x 3.07% = 154; credit 62.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000,
+        "stateReturnsCalc.PA.lines.21": 62,
+        "stateReturnsCalc.PA.totalTax": 92
+      }
+    },
+    {
+      "id": "PA.2025.sp_alimony_on_both_panels",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. The same 3,000 entered as a row and on the Pennsylvania panel is counted once.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-tax-forgiveness",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "alimony": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000
+      }
+    },
+    {
+      "id": "PA.2025.student_loan_interest_of_spouse_from_federal_question",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule O line 7: the student loan interest deduction \"for the taxpayer and/or spouse allowed for federal income tax purposes\". The spouse paid 1,500 of 2,000 and earns 1,000: 500 for the taxpayer; the spouse's 1,500 is limited to 1,000; line 10 = 1,500.",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.O-taxpayer": 500,
+        "stateReturnsCalc.PA.lines.O-spouse": 1000,
+        "stateReturnsCalc.PA.lines.10": 1500
+      }
+    },
+    {
+      "id": "PA.2026.student_loan_interest_of_spouse_from_federal_question",
+      "jurisdiction": "PA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule O line 7: the student loan interest deduction \"for the taxpayer and/or spouse allowed for federal income tax purposes\". The spouse paid 1,500 of 2,000 and earns 1,000: 500 for the taxpayer; the spouse's 1,500 is limited to 1,000; line 10 = 1,500.",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.O-taxpayer": 500,
+        "stateReturnsCalc.PA.lines.O-spouse": 1000,
+        "stateReturnsCalc.PA.lines.10": 1500
+      }
+    },
+    {
+      "id": "PA.2024.student_loan_interest_of_spouse_not_deductible",
+      "jurisdiction": "PA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "The 2024 Schedule O has no student loan interest line: line 10 = 0 whatever the federal answer.",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.10": 0
+      }
+    },
+    {
+      "id": "PA.2025.student_loan_interest_of_spouse_over_federal_maximum",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule O line 7: the student loan interest deduction \"for the taxpayer and/or spouse allowed for federal income tax purposes\". Interest 5,000, 800 of it the spouse's; federal deduction 2,500: 2,500 x 800 / 5,000 = 400 for the spouse and 2,100 for the taxpayer.",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 5000,
+          "studentLoanInterestPaidBySpouse": 800
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.O-taxpayer": 2100,
+        "stateReturnsCalc.PA.lines.O-spouse": 400,
+        "stateReturnsCalc.PA.lines.10": 2500
+      }
+    },
+    {
+      "id": "PA.2025.student_loan_interest_federal_answer_used_before_saved_panel",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule O line 7: the student loan interest deduction \"for the taxpayer and/or spouse allowed for federal income tax purposes\". The federal answer 0 is used, not the 1,500 on the saved Pennsylvania panel: all 2,000 is the taxpayer's.",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 0
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-schedule-o-split",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "spouseStudentLoanInterest": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.O-taxpayer": 2000,
+        "stateReturnsCalc.PA.lines.O-spouse": 0,
+        "stateReturnsCalc.PA.lines.10": 2000
+      }
     }
   ]
 }
