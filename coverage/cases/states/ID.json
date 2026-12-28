@@ -2655,6 +2655,162 @@
       "expect": {
         "stateReturnsCalc.ID.lines.20": 6000
       }
+    },
+    {
+      "id": "ID.2024.nonresident_line_21_section_501c18_and_line_25_jury_pay",
+      "jurisdiction": "ID",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Form 43: Idaho wages 45,000 of 60,000. Line 21 worksheet, line 4 takes Schedule 1 lines 13, 20, 23 and 24f: 4,000 x 75% = 3,000. Line 25: educator expenses 300 x 75% = 225; jury duty pay given to the employer 200 by Idaho's part of the jury pay, none for a nonresident. Line 23 (self-employment deductions) 0. Line 26 = 3,225.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 45000
+              }
+            ]
+          },
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 15000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "educatorExpenses": 300,
+          "juryDutyPay": 200,
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24f",
+              "amount": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.21": 3000,
+        "stateReturnsCalc.ID.lines.23": 0,
+        "stateReturnsCalc.ID.lines.25": 225,
+        "stateReturnsCalc.ID.lines.26": 3225
+      }
+    },
+    {
+      "id": "ID.2025.nonresident_line_21_section_501c18_and_line_25_jury_pay",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 43: Idaho wages 45,000 of 60,000. Line 21 worksheet, line 4 takes Schedule 1 lines 13, 20, 23 and 24f: 4,000 x 75% = 3,000. Line 25: educator expenses 300 x 75% = 225; jury duty pay given to the employer 200 by Idaho's part of the jury pay, none for a nonresident. Line 23 (self-employment deductions) 0. Line 26 = 3,225.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 45000
+              }
+            ]
+          },
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 15000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "educatorExpenses": 300,
+          "juryDutyPay": 200,
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24f",
+              "amount": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.21": 3000,
+        "stateReturnsCalc.ID.lines.23": 0,
+        "stateReturnsCalc.ID.lines.25": 225,
+        "stateReturnsCalc.ID.lines.26": 3225
+      }
+    },
+    {
+      "id": "ID.2026.nonresident_line_21_section_501c18_and_line_25_jury_pay",
+      "jurisdiction": "ID",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 43: Idaho wages 45,000 of 60,000. Line 21 worksheet, line 4 takes Schedule 1 lines 13, 20, 23 and 24f: 4,000 x 75% = 3,000. Line 25: educator expenses 300 x 75% = 225; jury duty pay given to the employer 200 by Idaho's part of the jury pay, none for a nonresident. Line 23 (self-employment deductions) 0. Line 26 = 3,225. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 45000
+              }
+            ]
+          },
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 15000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "educatorExpenses": 300,
+          "juryDutyPay": 200,
+          "otherAdjustmentItems": [
+            {
+              "id": 1,
+              "line": "24f",
+              "amount": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.21": 3000,
+        "stateReturnsCalc.ID.lines.23": 0,
+        "stateReturnsCalc.ID.lines.25": 225,
+        "stateReturnsCalc.ID.lines.26": 3225
+      }
     }
   ]
 }

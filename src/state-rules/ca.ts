@@ -722,17 +722,23 @@ function computeCaPartYear(ctx: StateContext, rules: CaYearRules): StateComputat
   const lossInTypedAdditions = F['CA-s1-8aC'] === undefined ? Math.min(residual, pos(-num(py.lines['s1-8a']?.federal))) : 0;
   colE += (residual - Math.max(0, lossInTypedAdditions)) * py.dayShare;
   // Adjustments (Section C): federal adjustments less column B plus column C, in the residency split of the adjustments.
-  // Line 19a column C is taken out of this split: its column E part has a rule of its own.
+  // Line 19a, alimony paid (the federal deduction and column C), is taken out of this split: its column E has its own rule.
   const alimonyPaidOnlyInCalifornia = num(F['CA-s1-19aC']);
-  const adjD = num(py.lines['adj']?.federal) - num(F['CA-26B']) + num(F['CA-26C']) - alimonyPaidOnlyInCalifornia;
+  const alimonyPaidOnFederalReturn = dollars(alimonyPaidAmounts(ctx).onFederalReturn);
+  const alimonyPaid = alimonyPaidOnFederalReturn + alimonyPaidOnlyInCalifornia; // column D
+  const adjD = num(py.lines['adj']?.federal) - num(F['CA-26B']) + num(F['CA-26C']) - alimonyPaid;
   colD -= adjD;
   colE -= adjD * share('adj');
-  if (alimonyPaidOnlyInCalifornia) {
+  if (alimonyPaid) {
     // "Multiply the alimony paid while a nonresident by the California ratio" (AGI without the alimony deduction, column E
-    // over column D, from 0 to 1) and add the alimony paid while a resident, which is read here by days of residence.
+    // over column D, from 0 to 1) and add the alimony paid while a resident: by days of residence or, for the federal
+    // deduction, as the filer assigned the adjustments.
     const californiaRatio = colD > 0 ? Math.min(1, Math.max(0, colE / colD)) : 0;
-    colD -= alimonyPaidOnlyInCalifornia;
-    lines['CANR-19aE'] = dollars(alimonyPaidOnlyInCalifornia * (py.dayShare + (1 - py.dayShare) * californiaRatio));
+    colD -= alimonyPaid;
+    const adjustments = py.lines['adj'];
+    const paidWhileResident = alimonyPaidOnlyInCalifornia * py.dayShare
+      + alimonyPaidOnFederalReturn * (adjustments?.federal ? Math.min(1, Math.max(0, adjustments.resident / adjustments.federal)) : py.dayShare);
+    lines['CANR-19aE'] = dollars(paidWhileResident + (alimonyPaid - paidWhileResident) * californiaRatio);
     colE -= lines['CANR-19aE'];
   }
   lines['CANR-27D'] = dollars(colD);

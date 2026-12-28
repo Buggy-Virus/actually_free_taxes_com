@@ -10,6 +10,7 @@
  */
 import type { PersonRole } from '../types.js';
 import { addsFederalAmountBesideTyped, form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
+import { typedFarmNetProfits } from '../state-rules/business-profit.js';
 import type { LocalContext } from './types.js';
 
 type PanelField = { key: string; label: string; kind: 'select'; options: [string, string][] };
@@ -20,7 +21,7 @@ const ownerOf = (row: { owner?: PersonRole | string }): PersonRole => (row.owner
 export function farmNetProfit(ctx: LocalContext, owner?: PersonRole): number {
   const byLine = ctx.federal.scheduleF;
   if (byLine) return r2(byLine.filter(f => !owner || f.owner === owner).reduce((sum, f) => sum + num(f.netProfit), 0));
-  return r2((ctx.input.otherIncome?.sources || []).filter(s => s.type === 'Schedule F' && (!owner || ownerOf(s) === owner)).reduce((sum, s) => sum + num(s.amount), 0));
+  return r2(typedFarmNetProfits(ctx).filter(f => !owner || f.owner === owner).reduce((sum, f) => sum + f.netProfit, 0));
 }
 
 /** Schedule F line 9, gross farm income (a typed farm total has only its profit). */

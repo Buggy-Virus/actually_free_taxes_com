@@ -488,13 +488,20 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['NYS-17'] = incomeMap.reduce((t, [line]) => t + L[`NYS-${line}`], 0);
   L['19'] = F['19'];
   L['18'] = L['17'] - L['19'];
-  L['NYS-18'] = dollars(col('adj').state);
+  // "You must use the following formula" for alimony paid (Line 18, Special rules): line 17 of the New York State column
+  // over line 17 of the Federal column, times the federal deduction; not above it, and zero when negative. The other
+  // adjustments keep the split of the adjustments. Later agreements use the same share in S-136 below.
+  const federalAlimonyPaid = alimonyPaidAmounts(ctx).onFederalReturn;
+  const alimonyShareOfNewYork = () => (L['17'] > 0 ? Math.min(1, Math.max(0, L['NYS-17'] / L['17'])) : 0);
+  const otherAdjustmentsOfNewYork = col('adj').federal ? col('adj').state * (col('adj').federal - federalAlimonyPaid) / col('adj').federal : 0;
+  L['NYS-18'] = dollars(otherAdjustmentsOfNewYork + federalAlimonyPaid * alimonyShareOfNewYork());
   // "Your NOL deduction is limited to the lesser of" the New York source part of the federal deduction and the New York
   // State amount of federal AGI "(but not less than zero) calculated without the NOL deduction" (line 16).
   const newYorkLoss = Math.max(0, -dollars(col('s1-8a').state));
   const disallowedLoss = Math.max(0, newYorkLoss - Math.max(0, L['NYS-17'] - L['NYS-18'] + newYorkLoss));
   L['NYS-16'] += disallowedLoss;
   L['NYS-17'] += disallowedLoss;
+  L['NYS-18'] = dollars(otherAdjustmentsOfNewYork + federalAlimonyPaid * alimonyShareOfNewYork());
   L['NYS-19'] = L['NYS-17'] - L['NYS-18'];
 
   // ---- Lines 20-31: additions and subtractions. Federal column: as on IT-201 (computeNy). NYS column: "the portion of
@@ -512,8 +519,7 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['28'] = F['29']; L['NYS-28'] = dollars(F['29'] * share('4b', '5b'));
   // S-136: line 17 of the New York State column over line 17 of the Federal column, times the alimony; no more than the
   // alimony, and zero when negative.
-  const alimonyShare = L['17'] > 0 ? Math.min(1, Math.max(0, L['NYS-17'] / L['17'])) : 0;
-  L['NYS-S-136'] = dollars(F['S-136'] * alimonyShare);
+  L['NYS-S-136'] = dollars(F['S-136'] * alimonyShareOfNewYork());
   L['29'] = F['30'] + F['31']; L['NYS-29'] = dollars((L['29'] - F['S-136']) * py.dayShare) + L['NYS-S-136'];
   L['30'] = F['32'];
   L['NYS-30'] = L['NYS-24'] + L['NYS-25'] + L['NYS-26'] + L['NYS-27'] + L['NYS-28'] + L['NYS-29'];

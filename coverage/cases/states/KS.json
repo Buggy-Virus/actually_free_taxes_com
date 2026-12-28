@@ -2770,6 +2770,195 @@
         "stateReturnsCalc.KS.lines.7": 8235,
         "stateReturnsCalc.KS.lines.8": 428
       }
+    },
+    {
+      "id": "KS.2024.nonresident_typed_farm_after_business_expenses",
+      "jurisdiction": "KS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/schs25.pdf",
+      "sourceNote": "Two farm totals typed as one amount each (20,000 each) with 8,000 of typed business expenses. The federal return takes the expenses from the first farm (Kansas): 12,000 and 20,000, line B10 federal column 32,000. Kansas column: the Kansas farm's profit, 12,000 (not 20,000 of 40,000, or 16,000).",
+      "covers": [
+        "KS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCExpenses": 8000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Kansas farm",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "Schedule F",
+              "payer": "Oklahoma farm",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "state": "KS"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KS.lines.B10F": 32000,
+        "stateReturnsCalc.KS.lines.B10K": 12000
+      }
+    },
+    {
+      "id": "KS.2025.nonresident_typed_farm_after_business_expenses",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/schs25.pdf",
+      "sourceNote": "Two farm totals typed as one amount each (20,000 each) with 8,000 of typed business expenses. The federal return takes the expenses from the first farm (Kansas): 12,000 and 20,000, line B10 federal column 32,000. Kansas column: the Kansas farm's profit, 12,000 (not 20,000 of 40,000, or 16,000).",
+      "covers": [
+        "KS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCExpenses": 8000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Kansas farm",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "Schedule F",
+              "payer": "Oklahoma farm",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "state": "KS"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KS.lines.B10F": 32000,
+        "stateReturnsCalc.KS.lines.B10K": 12000
+      }
+    },
+    {
+      "id": "KS.2026.nonresident_typed_farm_after_business_expenses",
+      "jurisdiction": "KS",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/schs25.pdf",
+      "sourceNote": "Two farm totals typed as one amount each (20,000 each) with 8,000 of typed business expenses. The federal return takes the expenses from the first farm (Kansas): 12,000 and 20,000, line B10 federal column 32,000. Kansas column: the Kansas farm's profit, 12,000 (not 20,000 of 40,000, or 16,000).",
+      "covers": [
+        "KS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCExpenses": 8000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Kansas farm",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "Schedule F",
+              "payer": "Oklahoma farm",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "state": "KS"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KS.lines.B10F": 32000,
+        "stateReturnsCalc.KS.lines.B10K": 12000
+      }
     }
   ]
 }

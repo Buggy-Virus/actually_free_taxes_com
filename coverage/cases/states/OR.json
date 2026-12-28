@@ -3439,6 +3439,158 @@
         "stateReturnsCalc.OR.lines.FT-8": 0,
         "stateReturnsCalc.OR.lines.10": 2675
       }
+    },
+    {
+      "id": "OR.2024.federal_tax_subtraction_with_recaptures",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal tax liability subtraction worksheet. Line 1: 40,000 - 14,600 = 25,400: tax table row 25,400-25,450, 1,160 + 12% x (25,425 - 11,600) = 2,819. Line 4: the recaptures on Schedule 2 line 16 (100), 17a (300) and 17b (200) and the 2008 homebuyer credit repayment on line 10 (500); the interest on lines 17h (50) and 17n (40) and the unnamed line 17z (70) are left out (\"Don't include any additions to tax from Schedule 2, line 17 that are penalties, interest, excise tax, or other amounts that aren't income tax\"). Line 10 = 2819 + 1,100, under the Table 4 maximum.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "lowIncomeHousingCreditRecapture": 100,
+            "otherCreditsRecapture": 300,
+            "federalMortgageSubsidyRecapture": 200,
+            "section409AInterest": 50,
+            "lookBackInterest": 40,
+            "anyOtherTaxes": 70,
+            "firstTimeHomebuyerCreditRepayment": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 3919
+      }
+    },
+    {
+      "id": "OR.2025.federal_tax_subtraction_with_recaptures",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal tax liability subtraction worksheet. Line 1: 40,000 - 15,750 = 24,250: tax table row 24,250-24,300, 1,192.50 + 12% x (24,275 - 11,925) = 2,674.50. Line 4: the recaptures on Schedule 2 line 16 (100), 17a (300) and 17b (200); the interest on lines 17h (50) and 17n (40) and the unnamed line 17z (70) are left out (\"Don't include any additions to tax from Schedule 2, line 17 that are penalties, interest, excise tax, or other amounts that aren't income tax\"). Line 10 = 2675 + 600, under the Table 4 maximum.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "lowIncomeHousingCreditRecapture": 100,
+            "otherCreditsRecapture": 300,
+            "federalMortgageSubsidyRecapture": 200,
+            "section409AInterest": 50,
+            "lookBackInterest": 40,
+            "anyOtherTaxes": 70
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 3275
+      }
+    },
+    {
+      "id": "OR.2026.federal_tax_subtraction_with_recaptures",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal tax liability subtraction worksheet. Line 1: 40,000 - 16,100 = 23,900: row 23,900-23,950, 1,240 + 12% x (23,925 - 12,400) = 2,623. Line 4: the recaptures on Schedule 2 line 16 (100), 17a (300) and 17b (200); the interest on lines 17h (50) and 17n (40) and the unnamed line 17z (70) are left out (\"Don't include any additions to tax from Schedule 2, line 17 that are penalties, interest, excise tax, or other amounts that aren't income tax\"). Line 10 = 2623 + 600, under the Table 4 maximum. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "lowIncomeHousingCreditRecapture": 100,
+            "otherCreditsRecapture": 300,
+            "federalMortgageSubsidyRecapture": 200,
+            "section409AInterest": 50,
+            "lookBackInterest": 40,
+            "anyOtherTaxes": 70
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 3223
+      }
+    },
+    {
+      "id": "OR.2025.federal_tax_subtraction_recaptures_over_the_limit",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Wages 100,000: federal tax 13,455 is over the Table 4 maximum of 8,500 before the 5,000 recapture of other credits, so line 10 stays 8,500.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "otherCreditsRecapture": 5000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 8500
+      }
     }
   ]
 }

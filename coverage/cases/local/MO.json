@@ -402,6 +402,99 @@
       "expect": {
         "localReturnsCalc.MO-st_louis_profits.lines.10": 300
       }
+    },
+    {
+      "id": "MO.2024.st_louis_resident_typed_farm_after_business_expenses",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234-Instructions_2026.pdf",
+      "sourceNote": "A farm total typed as 20,000 with 8,000 of typed business expenses: the federal farm profit is 12,000. A city resident is taxed on all net profit (9.D): 1% x 12,000 = 120.",
+      "covers": [
+        "MO.earnings.net_profits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "ST_LOUIS",
+        "otherIncome": {
+          "scheduleCExpenses": 8000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MO-st_louis_profits.lines.T-7": 12000,
+        "localReturnsCalc.MO-st_louis_profits.lines.10": 120
+      }
+    },
+    {
+      "id": "MO.2025.st_louis_resident_typed_farm_after_business_expenses",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234-Instructions_2026.pdf",
+      "sourceNote": "A farm total typed as 20,000 with 8,000 of typed business expenses: the federal farm profit is 12,000. A city resident is taxed on all net profit (9.D): 1% x 12,000 = 120.",
+      "covers": [
+        "MO.earnings.net_profits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "ST_LOUIS",
+        "otherIncome": {
+          "scheduleCExpenses": 8000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MO-st_louis_profits.lines.T-7": 12000,
+        "localReturnsCalc.MO-st_louis_profits.lines.10": 120
+      }
+    },
+    {
+      "id": "MO.2026.st_louis_resident_typed_farm_after_business_expenses",
+      "jurisdiction": "MO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.stlouis-mo.gov/government/departments/collector/earnings-tax/documents/upload/E-234-Instructions_2026.pdf",
+      "sourceNote": "A farm total typed as 20,000 with 8,000 of typed business expenses: the federal farm profit is 12,000. A city resident is taxed on all net profit (9.D): 1% x 12,000 = 120.",
+      "covers": [
+        "MO.earnings.net_profits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "residentLocality": "ST_LOUIS",
+        "otherIncome": {
+          "scheduleCExpenses": 8000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MO-st_louis_profits.lines.T-7": 12000,
+        "localReturnsCalc.MO-st_louis_profits.lines.10": 120
+      }
     }
   ]
 }

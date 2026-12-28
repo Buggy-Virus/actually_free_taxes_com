@@ -4749,6 +4749,400 @@
         "stateReturnsCalc.NY.lines.22": 6000,
         "stateReturnsCalc.NY.lines.NYS-22": 0
       }
+    },
+    {
+      "id": "NY.2024.nonresident_federal_alimony_paid",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it203i_2024.pdf",
+      "sourceNote": "Line 18, \"Special rules - Alimony paid\": the New York column takes the alimony times line 17 of the New York State column over line 17 of the Federal column. 12,000 x 60,000 / 120,000 = 6,000; line 19 = 54,000.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-18": 6000,
+        "stateReturnsCalc.NY.lines.NYS-19": 54000
+      }
+    },
+    {
+      "id": "NY.2024.part_year_federal_alimony_paid",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it203i_2024.pdf",
+      "sourceNote": "Lived in New York to June 30. Line 18: the formula, not the days of residence: 12,000 x 30,000 / 120,000 = 3,000.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-18": 3000,
+        "stateReturnsCalc.NY.lines.NYS-19": 27000
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_federal_alimony_paid",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Line 18, \"Special rules - Alimony paid\": the New York column takes the alimony times line 17 of the New York State column over line 17 of the Federal column. 12,000 x 60,000 / 120,000 = 6,000; line 19 = 54,000.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-18": 6000,
+        "stateReturnsCalc.NY.lines.NYS-19": 54000
+      }
+    },
+    {
+      "id": "NY.2025.part_year_federal_alimony_paid",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Lived in New York to June 30. Line 18: the formula, not the days of residence: 12,000 x 30,000 / 120,000 = 3,000.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-18": 3000,
+        "stateReturnsCalc.NY.lines.NYS-19": 27000
+      }
+    },
+    {
+      "id": "NY.2026.nonresident_federal_alimony_paid",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Line 18, \"Special rules - Alimony paid\": the New York column takes the alimony times line 17 of the New York State column over line 17 of the Federal column. 12,000 x 60,000 / 120,000 = 6,000; line 19 = 54,000. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-18": 6000,
+        "stateReturnsCalc.NY.lines.NYS-19": 54000
+      }
+    },
+    {
+      "id": "NY.2026.part_year_federal_alimony_paid",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Lived in New York to June 30. Line 18: the formula, not the days of residence: 12,000 x 30,000 / 120,000 = 3,000. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-18": 3000,
+        "stateReturnsCalc.NY.lines.NYS-19": 27000
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_alimony_ratio_capped_at_one",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "New York wages 60,000 and a Texas partnership loss of 20,000: line 17 is 60,000 in the New York column and 40,000 in the Federal column. The formula gives 12,000 x 1.5, and \"The New York alimony deduction included on line 18 cannot exceed the alimony deduction you claimed on your federal return\": 12,000.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "state": "TX",
+              "amount": -20000
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.17": 40000,
+        "stateReturnsCalc.NY.lines.NYS-18": 12000
+      }
     }
   ]
 }

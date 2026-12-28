@@ -5318,6 +5318,403 @@
       "expect": {
         "stateReturnsCalc.CA.lines.CANR-19aE": 2000
       }
+    },
+    {
+      "id": "CA.2024.nonresident_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, column E: California ratio = California AGI without the alimony deduction over total AGI without it = 60,000 / 120,000 = 0.5; 12,000 x 0.5 = 6,000; line 27 column E = 54,000, column D = 108,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 6000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 108000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 54000
+      }
+    },
+    {
+      "id": "CA.2024.part_year_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, part-year resident: alimony paid while a resident, read by days, 12,000 x 182/366 = 5967.21, plus the rest times the California ratio 30,000 / 120,000 = 0.25: 1508.20; together 7475. Line 27 column E = 30,000 - 7475.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 7475,
+        "stateReturnsCalc.CA.lines.CANR-27E": 22525
+      }
+    },
+    {
+      "id": "CA.2025.nonresident_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, column E: California ratio = California AGI without the alimony deduction over total AGI without it = 60,000 / 120,000 = 0.5; 12,000 x 0.5 = 6,000; line 27 column E = 54,000, column D = 108,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 6000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 108000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 54000
+      }
+    },
+    {
+      "id": "CA.2025.part_year_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, part-year resident: alimony paid while a resident, read by days, 12,000 x 181/365 = 5950.68, plus the rest times the California ratio 30,000 / 120,000 = 0.25: 1512.33; together 7463. Line 27 column E = 30,000 - 7463.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 7463,
+        "stateReturnsCalc.CA.lines.CANR-27E": 22537
+      }
+    },
+    {
+      "id": "CA.2026.nonresident_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, column E: California ratio = California AGI without the alimony deduction over total AGI without it = 60,000 / 120,000 = 0.5; 12,000 x 0.5 = 6,000; line 27 column E = 54,000, column D = 108,000. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 6000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 108000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 54000
+      }
+    },
+    {
+      "id": "CA.2026.part_year_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, part-year resident: alimony paid while a resident, read by days, 12,000 x 181/365 = 5950.68, plus the rest times the California ratio 30,000 / 120,000 = 0.25: 1512.33; together 7463. Line 27 column E = 30,000 - 7463. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 7463,
+        "stateReturnsCalc.CA.lines.CANR-27E": 22537
+      }
+    },
+    {
+      "id": "CA.2025.nonresident_alimony_ratio_capped_at_one",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "California wages 60,000 and a Texas partnership loss of 20,000: 60,000 / 40,000 is over 1.00, so \"enter the amount from line 19a, column D on line 19a, column E\": 12,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "state": "TX",
+              "amount": -20000
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 12000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 48000
+      }
     }
   ]
 }

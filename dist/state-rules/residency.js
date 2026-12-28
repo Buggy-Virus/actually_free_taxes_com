@@ -12,7 +12,7 @@
  * Nothing here is specific to one state. A state's own part-year rule (ratio, proration, separate schedule) is in its
  * module (`StateModule.partYear`). Guide: docs/state_module_guide.md, "Part-year returns".
  */
-import { businessNetProfits } from './business-profit.js';
+import { businessNetProfits, typedFarmNetProfits } from './business-profit.js';
 import { federalAdjustedGrossIncomeOnForm, num, r2 } from './common.js';
 /** Schedule 1 lines 8d and 8z: the foreign earned income exclusion and other income. */
 const line8dAnd8z = (f) => num(f.schedule1Lines?.['8d']) + num(f.schedule1Lines?.['8z']);
@@ -225,6 +225,7 @@ export function incomeItems(input, federal) {
     });
     const retire = federal.retirementDistributions || [];
     const businesses = businessNetProfits({ input, federal });
+    const typedFarms = typedFarmNetProfits({ input, federal });
     (input.otherIncome?.sources || []).forEach((s, i) => {
         const ref = `source:${s.id ?? i}`;
         const label = `${s.type} ${s.payer || i + 1}`;
@@ -275,6 +276,7 @@ export function incomeItems(input, federal) {
             case 'Schedule F':
                 if (federal.scheduleF)
                     return; // the typed amount is not used once the farm is entered by line
+                amount = typedFarms.find(f => f.sourceId === s.id)?.netProfit ?? amount; // after the typed business expenses
                 line = 's1-6';
                 break;
             default: line = 's1-8z';
