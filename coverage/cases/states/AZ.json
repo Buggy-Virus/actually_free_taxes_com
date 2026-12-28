@@ -2573,6 +2573,73 @@
         "stateReturnsCalc.AZ.lines.45": 5250,
         "stateReturnsCalc.AZ.lines.46": 131
       }
+    },
+    {
+      "id": "AZ.2025.part_year_rental_properties_in_two_states",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+      "sourceNote": "Form 140PY Arizona column: rent of the Arizona property, 20,000 - 10,000 = 10,000, whole; of the Texas property, 10,000 for the year, the part received while an Arizona resident (August 8 to December 31, 146 of 365 days, 40%) = 4,000: 14,000.",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-08-07"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2025-08-08",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "AZ",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 10000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "TX",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 14000,
+              "repairs": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.21": 14000,
+        "stateReturnsCalc.AZ.lines.26": 54000
+      }
     }
   ]
 }

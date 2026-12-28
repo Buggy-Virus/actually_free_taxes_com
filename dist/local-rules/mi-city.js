@@ -82,9 +82,8 @@ function computeDetroit(ctx, rules) {
     if (resident) {
         // ---- Form 5118.
         const adj = fed.schedule1Adjustments;
-        const joint = input.filingStatus === 'married_joint';
         const penalty = pos(input.adjustments?.earlyWithdrawalPenalty) + (input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
-        const educator = Math.min((joint ? 2 : 1) * 300, pos(input.adjustments?.educatorExpenses));
+        const educator = pos(fed.schedule1AdjustmentLines?.['11']);
         lines['26'] = dollars(pos(fed.otherTaxesCalc?.halfSelfEmploymentTaxDeduction));
         lines['27'] = dollars(pos(input.adjustments?.seHealthInsurance));
         lines['28'] = dollars(pos(adj?.hsa?.deduction) + educator + penalty + pos(adj?.studentLoanInterest) + pos(options.otherAdditions));
@@ -167,7 +166,7 @@ function computeDetroit(ctx, rules) {
         lines['28'] = dollars(pos(options.employeeExpenses));
         lines['29'] = Math.min(Math.max(0, lines['14']), dollars(pos(fed.schedule1Adjustments?.ira?.deduction)));
         lines['30'] = alimony > 0 && agi + alimony > 0 ? dollars(alimony * Math.max(0, lines['14']) / (agi + alimony)) : 0;
-        lines['31'] = dollars(pos(input.adjustments?.militaryMoving));
+        lines['31'] = dollars(pos(fed.schedule1AdjustmentLines?.['14']));
         lines['32-33'] = dollars(pos(options.otherSubtractions));
         lines['34'] = lines['28'] + lines['29'] + lines['30'] + lines['31'] + lines['32-33'];
         lines['15'] = lines['34'];

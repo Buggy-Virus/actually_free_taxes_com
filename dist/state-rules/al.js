@@ -278,7 +278,11 @@ function computeAl(ctx, rules) {
     // "Alimony payments are deductible to the same extent allowed for federal income tax purposes": the federal amount.
     L['P2-4'] = dollars(alimonyPaidAmounts(ctx).onFederalReturn * adjR);
     L['P2-5'] = typed('5');
-    L['P2-6'] = dollars(pos(input.adjustments?.militaryMoving) * adjR);
+    // Line 6: "to the same extent and subject to the same limitations as currently allowed under federal rules": Schedule 1
+    // line 14, from Form 3903 or the amount typed. "The new job location must be within the State of Alabama" is not asked.
+    L['P2-6'] = dollars(pos(fed.schedule1AdjustmentLines?.['14']) * adjR);
+    if (L['P2-6'])
+        notes.push('Moving expenses (Part II line 6; line 3 of Form 40NR): Alabama allows them only when the new job location is in Alabama. Leave them out if it is not.');
     L['P2-7'] = dollars(pos(input.adjustments?.seHealthInsurance) * adjR);
     const legacy529 = panelItems(ctx, 'al-529-deduction').reduce((s, p) => s + pos(p.amount), 0);
     L['P2-8'] = Math.min(joint ? rules.college529.joint : rules.college529.single, dollars(panelSum(ctx, 'al-529', 'amount') + legacy529));

@@ -979,3 +979,14 @@ export function form1098Totals(forms: Form1098[] | undefined): Form1098Totals {
   out.mortgageInsurancePremiums = r2(out.mortgageInsurancePremiums);
   return out;
 }
+
+/**
+ * A Form 1099-K split into the part in error or for personal items sold at a loss (not income; entry space at the top
+ * of Schedule 1), and the part that is business income: box 1a less that part and the part reported elsewhere.
+ */
+export function form1099KBusinessPart(s: IncomeSource): { notIncome: number; business: number } {
+  const gross = Number(s.amount) || 0;
+  const notIncome = Math.min(Math.max(0, gross), Math.max(0, Number(s.notIncomeAmount) || 0));
+  const elsewhere = Math.min(Math.max(0, gross) - notIncome, Math.max(0, Number(s.reportedElsewhereAmount) || 0));
+  return { notIncome, business: Math.round((gross - notIncome - elsewhere) * 100) / 100 };
+}

@@ -1,4 +1,63 @@
-import { dollars, num, pos, r2 } from '../state-rules/common.js';
+/**
+ * Missouri earnings taxes (WP-L3, regime MO.earnings) for tax years 2024, 2025 and 2026:
+ * - City of St. Louis earnings tax on wages: Form E-1 (Individual Earnings Tax Return, balance due or a resident's
+ *   overpayment), Form E-1R (a nonresident's refund for whole days worked outside the city) and Form E-1CR (a resident's
+ *   credit for income tax paid to another state or political subdivision), one return per person ("Joint returns are
+ *   not permitted"). Module `MO-st_louis`.
+ * - City of St. Louis earnings tax on the net profit of a self-employed person: Form E-234, type E-2 (individual,
+ *   Schedule C, 1099-NEC / 1099-MISC). Module `MO-st_louis_profits`.
+ * - Kansas City earnings tax: not figured (registry gap): every kcmo.gov page and form (RD-109, RD-109NR, RD-110) answered
+ *   HTTP 403 to every fetch on 2026-12-04, so its box 19 amounts stay a passthrough (`MO-kansas_city`), shown as the
+ *   tax and the payment.
+ *
+ * Sources, read 2026-12-04 on stlouis-mo.gov (government/departments/collector/earnings-tax/):
+ * - "Individual Earnings Tax Information" (individual-earnings-tax-info.cfm): the one percent earnings tax is collected
+ *   from residents of the City of St. Louis regardless of where their employer is and from employees of businesses
+ *   located or performing work in the city regardless of where they live; a permanent city address is taxed on 100% of
+ *   earnings; people who move in or out during the year are liable only for wages earned while living or working in the
+ *   city, by the non-residency deduction formula of Form E-1; any part of a day worked in the city is a day worked in
+ *   the city; the taxpayer owes the tax whether or not the employer withheld it; nonresidents claim a refund on Form
+ *   E-1R, with the days worked outside verified by the employer; no extensions.
+ * - Form E-1 (documents/upload/E-1_2026.pdf): lines 1-13 and the non-residency deduction formula (standard work year 260
+ *   days; whole days worked outside the city only; vacation, sick days and holidays are not days outside; a part-year
+ *   resident may use the formula for wages earned outside the city).
+ * - Form E-1R (documents/upload/E-1R_2026.pdf and E-1R-Form.pdf, Rev 06/24): lines 1-7, the same formula, refunds under
+ *   $1.00 not issued.
+ * - Form E-1CR (documents/upload/E-1CR_2026.pdf, Rev 02/16): lines 1-6.
+ * - Form E-234 and its instruction sheet (documents/upload/E-234_2026.pdf, E-234-Instructions_2026.pdf): Sections A, B,
+ *   C and C-1 (read again 2026-12-26 for farms and property sales: anyone who "conducts any type of business including
+ *   self-employment, service or other activity"); a city resident's business is taxed on 100% of its net profit and cannot allocate; a nonresident business
+ *   transacting business within and without the city allocates by Section B; a nonresident whose only place of business
+ *   is the city cannot allocate; whole dollars; no tax under $1.00.
+ * The forms carry no tax year ("calendar year") and the 1% rate has not changed, so the same rules serve 2024 to 2026.
+ *
+ * Who owes it: residence from the residency inputs (Missouri locality `ST_LOUIS`, the City of St. Louis, not St. Louis
+ * County); work in the city from the panel "St. Louis earnings tax: W-2s for work in the city" (one row per W-2, with
+ * the workdays and the whole days lived or worked outside the city). W-2 box 20 only says which box 19 amount is St.
+ * Louis earnings tax: a name of St. Louis (not the county), or a blank box 20 on a W-2 of a city resident or a W-2 entered
+ * as work in the city.
+ *
+ * E-1 lines, per person (keys `T-` for the taxpayer, `S-` for the spouse; totals without a prefix): W<n>-wages = box 1 of
+ * the W-2 n (1 = first W-2), W<n>-deduction = its non-residency deduction (box 1 x days outside / workdays; for a
+ * part-year resident's W-2 with no work row, box 1 x the share of the year not lived in the city), 2 = gross wages, 3 =
+ * non-residency deduction, 4 = 2 - 3, 5 = 1% of 4, 6 = St. Louis earnings tax withheld, 7 = E-1CR credit (smaller of 1%
+ * of the income taxed by the other state or subdivision and the tax paid there less the Missouri MO-CR credit for it,
+ * not more than line 5), 8 = balance due, 13 = overpayment (E-1 line 13 for a resident, E-1R line 7 for a nonresident).
+ * Amounts in cents.
+ * E-234 lines, per person: 7 = net profit of the person's Schedule C businesses (statutory employees excluded) and
+ * farms (Schedule F), with the whole gain or loss on their property (line 4, Other Income or Loss; instructions 8.B:
+ * "Capital gains are taxable in full and capital losses are deductible in full where property sold constitutes a
+ * business asset"); a nonresident's farm counts only when the panel says it is in the city. 8a =
+ * allocation percent (nonresidents, entered; blank = 100), 9 = taxable net profit (a resident: 100%; a part-year
+ * resident: the resident share by days plus the allocated nonresident share), 10 = 1% of line 9 (whole dollars, 0 under
+ * $1), 11 = payroll expense tax credit (Section C-1: the lesser of 20% of the P-10 tax paid and 25% of line 10, entered
+ * P-10 amount), 12, 13 = prepayments (entered), 17 amount due, 18 overpaid.
+ *
+ * Not figured (registry gaps): penalty and interest; stock options not on the W-2; the payroll expense tax itself
+ * (employer-only); partnership and corporation returns (types E-3, E-4); Kansas City.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
+import { dollars, pos, r2 } from '../state-rules/common.js';
 import { farmNetProfit, propertyGain, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { passthroughModule } from './passthrough.js';
 import { daysIn, unanswered } from './residence.js';
@@ -175,9 +234,9 @@ function computeStLouisWages(ctx, rules) {
 }
 /** The panel row of a person's business answers. */
 const businessRowOf = (ctx, who) => panelRows(ctx, 'mo-st-louis-business').find(r => (r.person === 'spouse' ? 'spouse' : 'taxpayer') === who);
-/** Net profit of a person's Schedule C businesses (statutory employees file E-1 on their W-2). */
+/** Net profit of a person's businesses, forms linked to no Schedule C included (statutory employees file E-1 on their W-2). */
 function scheduleCProfit(ctx, who) {
-    return r2((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && personOf(b) === who).reduce((s, b) => s + num(b.netProfit), 0));
+    return r2(businessNetProfits(ctx, who).reduce((s, b) => s + b.netProfit, 0));
 }
 /** Net profit of a person's farms, with the whole gain or loss on farm property. */
 const farmProfitAndGains = (ctx, who) => r2(farmNetProfit(ctx, who) + propertyGain(ctx, 'farm', who).wholeGain);

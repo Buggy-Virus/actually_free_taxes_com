@@ -38,6 +38,7 @@
  * line 21 is entered), NYC-202EIN, the partnership return NYC-204 (a partner's share of its UBT is entered for the
  * IT-219 credit on the NYC resident return), the underpayment penalty (NYC-221), interest and late-filing penalties.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { TaxYear } from '../types.js';
 import { dollars, num, panelRows, pos } from '../state-rules/common.js';
 import type { StateCredit, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
@@ -123,9 +124,9 @@ export function ubtBusinessTaxCredit(tax: number, rules: Pick<UbtYearRules, 'btc
   return dollars(tax * (rules.btcNone - tax) / (rules.btcNone - rules.btcFull));
 }
 
-/** The owner's Schedule C businesses that are businesses (a statutory employee's is wages). */
+/** The owner's businesses, forms linked to no Schedule C included (a statutory employee's is wages). */
 export function ubtBusinesses(ctx: LocalContext, owner: Owner) {
-  return (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && (b.owner === 'spouse' ? 'spouse' : 'taxpayer') === owner);
+  return businessNetProfits(ctx, owner);
 }
 
 function computeUbt(ctx: LocalContext, rules: UbtYearRules): LocalComputation {
@@ -158,7 +159,7 @@ function computeUbt(ctx: LocalContext, rules: UbtYearRules): LocalComputation {
       // ---- NYC-202S Schedule B: all the owner's Schedule C businesses are one business.
       const biz = ubtBusinesses(ctx, owner);
       const sum = (f: (r: UbtRow) => number) => mine.reduce((t, r) => t + f(r), 0);
-      lines[p + 'B1'] = dollars(biz.reduce((t, b) => t + num(b.netProfit), 0));
+      lines[p + 'B1'] = dollars(biz.reduce((t, b) => t + b.netProfit, 0));
       const typedOtherIncome = sum(r => r.otherIncome);
       const isFarmInCity = mine.some(r => r.isFarmInCity);
       const businessGain = propertyGain(ctx, 'business', owner).wholeGain;
@@ -189,7 +190,7 @@ function computeUbt(ctx: LocalContext, rules: UbtYearRules): LocalComputation {
       lines[p + 'A6'] = lines[p + 'A5'] > 0 ? dollars(lines[p + 'A5'] * rules.rate) : 0;
       lines[p + 'A7'] = ubtBusinessTaxCredit(lines[p + 'A6'], rules);
       lines[p + 'A8'] = lines[p + 'A6'] - lines[p + 'A7'];
-      lines[p + 'A15'] = dollars(biz.reduce((t, b) => t + num(b.lines?.['3']), 0));
+      lines[p + 'A15'] = dollars(biz.reduce((t, b) => t + b.receipts, 0));
       tax += lines[p + 'A6'];
       base += Math.max(0, lines[p + 'A5']);
       if (lines[p + 'A7'] > 0) credits.push({ id: `${p}btc`, line: p + 'A7', label: `${whose}Business tax credit (NYC-202S line 7)`, amount: lines[p + 'A7'], refundable: false });
@@ -199,7 +200,7 @@ function computeUbt(ctx: LocalContext, rules: UbtYearRules): LocalComputation {
       st('A4', `Exemption${lines[p + 'A4'] < rules.exemption ? ', prorated' : ''} (line 4)`); st('A5', 'Taxable income (line 5)');
       st('A6', `Tax, ${rules.rate * 100}% (line 6)`); st('A7', 'Business tax credit (line 7)'); st('A8', 'Unincorporated business tax (line 8)');
       // Who must file: total gross income from all business over $95,000, before cost of goods sold.
-      const gross = biz.reduce((t, b) => t + num(b.lines?.['3']) + num(b.lines?.['6']), 0)
+      const gross = biz.reduce((t, b) => t + b.grossReceipts, 0)
           + Math.max(0, typedOtherIncome + (addsFederalAmounts ? businessGain + farmGain : 0)) + (addsFederalAmounts && isFarmInCity ? farmGrossIncome(ctx, owner) : 0);
       if (gross <= rules.filingThreshold) notes.push(`${whose}Your gross income from business (${dollars(gross)}: Schedule C lines 3 and 6${isFarmInCity ? ', Schedule F line 9' : ''} and other business income) is not more than $${rules.filingThreshold.toLocaleString('en-US')}: you do not have to file a UBT return.`);
       if (lines[p + 'A5'] < 0) notes.push(`${whose}NYC-202S line 5 is a loss (${lines[p + 'A5']}): no tax. A loss on line 1 is your unincorporated business net operating loss, carried forward on a later NYC-202.`);

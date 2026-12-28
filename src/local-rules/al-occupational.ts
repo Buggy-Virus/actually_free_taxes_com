@@ -32,6 +32,7 @@
  * a Schedule C or farm profit. Farm profit and gains on business property are not "salaries, wages, commissions" (Auburn
  * return), so they are not in the base figured here.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { TaxYear, W2Data } from '../types.js';
 import { num, pos, r2 } from '../state-rules/common.js';
 import type { StateDocument, StateLine, StatePanelDef } from '../state-rules/types.js';
@@ -137,7 +138,7 @@ function computeOccupational(ctx: LocalContext): LocalComputation {
     notes.push(`Occupational tax your employer did not withhold: ${money(owedOnReturns)}. File the city's individual occupation license fee return for each quarter (Auburn: due the first day after the quarter, delinquent after the last day of that month) with the wages earned in the city; late returns carry a penalty and interest. The rate is the one you entered: check it on the city's own form.`);
     if (estimatedFromW2.length) notes.push(`Gross compensation is taken from the W-2 for ${estimatedFromW2.join(', ')}: the cities tax pay before any deductions, including retirement and benefit deductions that box 1 and box 5 may leave out. Enter the gross pay if it is higher.`);
   }
-  const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0) || farmNetProfit(ctx) > 0;
+  const ownBusiness = businessNetProfits(ctx).some(b => b.netProfit > 0) || farmNetProfit(ctx) > 0;
   if (ownBusiness) notes.push('Your business or farm (Schedule C or F) is not figured here: a business in an Alabama city pays that city\'s business license tax on gross receipts, which this app does not cover.');
 
   const names = Array.from(new Set([...docs.map(d => d.localityName), ...notWithheldRows(ctx).map(r => String(r.city || '').trim())].filter(Boolean)));

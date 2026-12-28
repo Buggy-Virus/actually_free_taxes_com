@@ -12,6 +12,7 @@
  * Nothing here is specific to one state. A state's own part-year rule (ratio, proration, separate schedule) is in its
  * module (`StateModule.partYear`). Guide: docs/state_module_guide.md, "Part-year returns".
  */
+import { businessNetProfits } from './business-profit.js';
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState } from '../types.js';
 import type { FederalResult } from './types.js';
 import { federalAdjustedGrossIncomeOnForm, num, r2 } from './common.js';
@@ -218,6 +219,18 @@ const STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS: Record<string, string> = {
   WI: 'Wisconsin allows its own loss on Schedule M: enter it under the Wisconsin inputs.',
 };
 
+/** One income item of the federal return, before it is split between states. */
+export interface IncomeItem {
+  ref: string;
+  label: string;
+  line: string;
+  amount: number;
+  ownState?: string;
+  /** Rental properties in more than one state: the net rent of each state's properties, adding up to `amount`. */
+  amountByOwnState?: { state?: string; amount: number }[];
+  w2StateLines?: { state: string; wages: number }[];
+}
+
 const MS_DAY = 86400000;
 
 /** Days in a tax year. */
@@ -279,9 +292,53 @@ export function residencyPlan(input: TaxAppState, fallbackResident: string): Res
   return { partYear: true, residentState: last.state, partYearStates: states, periods, yearDays, notes };
 }
 
+/** One rental property of Schedule E Part I: its state ('' when none is given) and its figures. */
+export interface RentalPropertyAmounts {
+  state: string;
+  /** Line 3. */
+  grossRents: number;
+  /** Line 21, before the passive loss limit. */
+  netBeforeLossLimit: number;
+  /** What counts on line 26: line 21 when it is income, line 22 when it is a loss. */
+  allowableNet: number;
+}
+
+/**
+ * The rental properties of the federal return with the state of each one: the property rows, or the older typed totals as
+ * one property. State rules must not read `scheduleERental.propertyState` or `scheduleECalc.propertyState` themselves:
+ * the first is empty when properties are entered as rows, and the second names only the first property's state.
+ */
+export function rentalPropertyAmounts(input: TaxAppState, federal: Pick<FederalResult, 'rentalProperties' | 'scheduleECalc'>): RentalPropertyAmounts[] {
+  const stateOf = (state: unknown) => String(state || '').toUpperCase().trim();
+  const typedState = stateOf(input.otherIncome?.scheduleERental?.propertyState);
+  const reported = (federal.rentalProperties || []).filter(p => p.treatment !== 'not_reported');
+  if (reported.length) {
+    return reported.map(p => ({
+      state: stateOf(p.propertyState) || typedState, grossRents: num(p.lines['3']), netBeforeLossLimit: num(p.lines['21']),
+      allowableNet: r2(Math.max(0, num(p.lines['21'])) + Math.min(0, num(p.lines['22']))),
+    }));
+  }
+  const rental = federal.scheduleECalc;
+  if (!rental || (!rental.grossRents && !rental.netBeforePal && !rental.allowableNet)) return [];
+  return [{ state: typedState, grossRents: num(rental.grossRents), netBeforeLossLimit: num(rental.netBeforePal), allowableNet: num(rental.allowableNet) }];
+}
+
+const rentalStates = (properties: RentalPropertyAmounts[]): string[] => properties.map(p => p.state).filter((s, i, all) => all.indexOf(s) === i);
+
+/**
+ * For a state that figures rent before the federal passive loss limit: the net rent of the properties that belongs to
+ * `code` (all of a property there, and the days of residence of a property elsewhere). Null when one state holds every
+ * property or the filer assigned the rent; the share of the allocation line is right then.
+ */
+export function rentBeforeLossLimitOfState(input: TaxAppState, federal: FederalResult, info: PartYearInfo): number | null {
+  const properties = rentalPropertyAmounts(input, federal);
+  if (rentalStates(properties).length < 2 || (input.incomeAssignments || []).some(a => a.item === 'rental')) return null;
+  return r2(properties.reduce((t, p) => t + p.netBeforeLossLimit * (p.state === info.code ? 1 : info.dayShare), 0));
+}
+
 /** The income items of the return, each with its allocation line, amount and own state (when it has one). The residency panel lists them. */
-export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: string; label: string; line: string; amount: number; ownState?: string; w2StateLines?: { state: string; wages: number }[] }[] {
-  const items: { ref: string; label: string; line: string; amount: number; ownState?: string; w2StateLines?: { state: string; wages: number }[] }[] = [];
+export function incomeItems(input: TaxAppState, federal: FederalResult): IncomeItem[] {
+  const items: IncomeItem[] = [];
   (input.w2s || []).forEach((w, i) => {
     items.push({
       ref: `w2:${w.id ?? i}`, label: `W-2 ${w.employer || i + 1} (box 1)`, line: '1z', amount: num(w.box1),
@@ -289,6 +346,7 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
     });
   });
   const retire = federal.retirementDistributions || [];
+  const businesses = businessNetProfits({ input, federal });
   (input.otherIncome?.sources || []).forEach((s, i) => {
     const ref = `source:${s.id ?? i}`;
     const label = `${s.type} ${s.payer || i + 1}`;
@@ -308,10 +366,13 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
       case 'SSA-1099': line = '6b'; break;
       case '1099-G': line = 's1-7'; break;
       case 'W-2G': line = 's1-8b'; break;
-      case '1099-NEC': case '1099-K':
-        // A form linked to a Schedule C business is part of that business's item.
-        if (s.businessId !== undefined && s.businessId !== null && s.businessId !== '') return;
+      case '1099-NEC': case '1099-K': {
+        // A form linked to a Schedule C business is part of that business's item; any other counts after its expenses.
+        const business = businesses.find(b => b.ref === `source:${s.id}`);
+        if (!business) return;
+        amount = business.netProfit;
         line = 's1-3'; break;
+      }
       case 'Schedule K-1': line = 's1-5'; break;
       case 'Schedule F':
         if (federal.scheduleF) return; // the typed amount is not used once the farm is entered by line
@@ -336,7 +397,11 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: 
   });
   if (Math.abs(form4797Rest) > 0.004) items.push({ ref: 'form4797', label: 'Form 4797 ordinary gain or loss (other)', line: 's1-4', amount: r2(form4797Rest) });
   const rentalNet = num(federal.scheduleECalc?.allowableNet);
-  if (rentalNet) items.push({ ref: 'rental', label: 'Schedule E rental', line: 's1-5', amount: rentalNet, ownState: String(input.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim() || undefined });
+  const rentals = rentalPropertyAmounts(input, federal);
+  const statesWithRentals = rentalStates(rentals);
+  const amountByOwnState = statesWithRentals.length < 2 ? undefined
+    : statesWithRentals.map(state => ({ state: state || undefined, amount: r2(rentals.filter(p => p.state === state).reduce((t, p) => t + p.allowableNet, 0)) })).filter(p => p.amount);
+  if (rentalNet || amountByOwnState?.length) items.push({ ref: 'rental', label: 'Schedule E rental', line: 's1-5', amount: rentalNet, ownState: statesWithRentals.length === 1 ? statesWithRentals[0] || undefined : undefined, ...(amountByOwnState ? { amountByOwnState } : {}) });
   const capital = num(federal.incomeLines?.['7']);
   if (capital) items.push({ ref: 'capital', label: 'Capital gain or loss (Schedule D)', line: '7', amount: capital });
   const interest = num(input.otherIncome?.interest);
@@ -378,16 +443,24 @@ export function allocateIncome(input: TaxAppState, federal: FederalResult, plan:
   const allocated = incomeItems(input, federal).map((it): AllocatedItem => {
     const mine = rows.filter(a => a.item === it.ref);
     const parts: AllocationPart[] = [];
+    if (it.amountByOwnState && !mine.length) {
+      it.amountByOwnState.forEach(own => parts.push(...byDays(own.amount, periods, own.state, 'days')));
+      return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts };
+    }
+    /** An amount the filer assigned, divided between the item's own states as the whole item is. */
+    const assignedToOwnStates = (a: IncomeAssignment, amount: number): AllocationPart[] => (it.amountByOwnState && it.amount
+      ? it.amountByOwnState.flatMap(own => assignedParts(a, (amount * own.amount) / it.amount, periods, own.state))
+      : assignedParts(a, amount, periods, it.ownState));
     let rest = it.amount;
     const restRows: IncomeAssignment[] = [];
     mine.forEach(a => {
       if (a.amount === undefined || a.amount === null || (a.amount as unknown) === '') { restRows.push(a); return; }
       const amt = num(a.amount);
       rest -= amt;
-      parts.push(...assignedParts(a, amt, periods, it.ownState));
+      parts.push(...assignedToOwnStates(a, amt));
     });
     if (restRows.length) {
-      restRows.forEach(a => parts.push(...assignedParts(a, rest / restRows.length, periods, it.ownState)));
+      restRows.forEach(a => parts.push(...assignedToOwnStates(a, rest / restRows.length)));
       rest = 0;
     }
     if (Math.abs(rest) > 0.004) {
@@ -407,7 +480,9 @@ export function allocateIncome(input: TaxAppState, federal: FederalResult, plan:
         }
         rest = left;
       }
-      if (Math.abs(rest) > 0.004 && it.line !== 's1-8a') parts.push(...byDays(rest, periods, it.ownState, 'days'));
+      if (Math.abs(rest) > 0.004 && it.amountByOwnState && it.amount) {
+        it.amountByOwnState.forEach(own => parts.push(...byDays((rest * own.amount) / it.amount, periods, own.state, 'days')));
+      } else if (Math.abs(rest) > 0.004 && it.line !== 's1-8a') parts.push(...byDays(rest, periods, it.ownState, 'days'));
     }
     return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts };
   });
@@ -436,6 +511,10 @@ export function periodsLabel(periods: { startDay: number; endDay: number }[], ye
   return periods.map(p => `${dayLabel(p.startDay, year)} – ${dayLabel(p.endDay, year)}, ${year}`).join('; ');
 }
 
+/** Items of one line that add up to nothing only because rent in one state offsets a loss in another. */
+const isRentNettingToZeroAcrossStates = (items: AllocatedItem[], total: number, federalLine: number): boolean =>
+  Math.abs(total) < 0.005 && Math.abs(federalLine) < 0.005 && items.some(i => i.ref === 'rental' && i.parts.length > 0);
+
 /** One state's part of the year and of the income. */
 export function partYearInfo(code: string, plan: ResidencyPlan, items: AllocatedItem[], federal: FederalResult, year: number): PartYearInfo {
   const mine = plan.periods.filter(p => p.state === code);
@@ -446,7 +525,9 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
   const lineSplit = (key: string, fed: number): PartYearLine => {
     const on = items.filter(i => i.line === key);
     const total = on.reduce((s, i) => s + i.amount, 0);
-    if (!on.length || Math.abs(total) < 0.005) {
+    // Rental properties in several states that net to nothing still leave income in one state and a loss in another.
+    const netsToZeroAcrossStates = isRentNettingToZeroAcrossStates(on, total, fed);
+    if (!on.length || (Math.abs(total) < 0.005 && !netsToZeroAcrossStates)) {
       const st = r2(fed * dayShare);
       return { federal: r2(fed), resident: st, sourced: 0, state: st, basis: 'days' };
     }
@@ -458,7 +539,7 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
       else if (p.sourceState === code) src += p.amount;
     }));
     // Scale the items' split to the federal line (the line may include amounts no item carries).
-    const k = fed / total;
+    const k = netsToZeroAcrossStates ? 1 : fed / total;
     return { federal: r2(fed), resident: r2(res * k), sourced: r2(src * k), state: r2((res + src) * k), basis: 'items' };
   };
   ALLOCATION_LINES.forEach(l => { lines[l.key] = lineSplit(l.key, l.key === 's1-8z' ? line8dAnd8z(federal) - typedLine8z(federal) : l.federal(federal)); });
@@ -555,10 +636,11 @@ export function incomeSourcedWhileResident(items: AllocatedItem[], federal: Fede
   const split = (key: string, fed: number) => {
     const on = items.filter(i => i.line === key);
     const total = on.reduce((s, i) => s + i.amount, 0);
-    if (!on.length || Math.abs(total) < 0.005) return 0;
+    const netsToZeroAcrossStates = isRentNettingToZeroAcrossStates(on, total, fed);
+    if (!on.length || (Math.abs(total) < 0.005 && !netsToZeroAcrossStates)) return 0;
     let amt = 0;
     on.forEach(i => i.parts.forEach(p => { if (p.periodState === home && p.sourceState === other) amt += p.amount; }));
-    return r2(amt * fed / total);
+    return r2(netsToZeroAcrossStates ? amt : amt * fed / total);
   };
   ALLOCATION_LINES.forEach(l => { out[l.key] = split(l.key, l.key === 's1-8z' ? line8dAnd8z(federal) - typedLine8z(federal) : l.federal(federal)); });
   const otherIncome = items.filter(i => i.line === OTHER_SCHEDULE_ONE_LINE_KEY).flatMap(i => i.parts).filter(p => p.periodState === home && p.sourceState === other);

@@ -392,7 +392,7 @@
       "form": "Form 1 line 18",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "gap": "Schedule 2 uses each spouse's W-2 wages (less a typed non-earned part) and self-employment profit, less the IRA and self-employed retirement deductions. The other line 4 adjustments (Schedule 1 lines 12, 24e-24g, the Wisconsin disability income exclusion) are not subtracted.",
+      "gap": "Schedule 2 uses each spouse's W-2 wages (less a typed non-earned part) and self-employment profit, less the IRA and self-employed retirement deductions. The other line 4 adjustments (Schedule 1 lines 12, 24e-24g, the Wisconsin disability income exclusion) are not subtracted. A plan deduction typed as one amount is the taxpayer's.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",

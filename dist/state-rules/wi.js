@@ -438,7 +438,10 @@ function figureWi(ctx, rules, claimRetirement67) {
             S2[`2${p === 'taxpayer' ? 'A' : 'B'}`] = dollars(num(fed.personIncome?.[p]?.selfEmploymentProfit));
             const k = p === 'taxpayer' ? 'A' : 'B';
             S2[`3${k}`] = S2[`1${k}`] + S2[`2${k}`];
-            S2[`4${k}`] = dollars(pos(ira[i]?.deduction) + sep.filter(s => s.owner === p).reduce((s, x) => s + pos(x.deduction), 0));
+            // The older single amount, with no plan entered, is the taxpayer's (as on the federal return).
+            const selfEmployedPlans = !sep.length && p === 'taxpayer' ? pos(fed.schedule1Adjustments?.seRetirement?.deduction)
+                : sep.filter(s => s.owner === p).reduce((s, x) => s + pos(x.deduction), 0);
+            S2[`4${k}`] = dollars(pos(ira[i]?.deduction) + selfEmployedPlans);
             S2[`5${k}`] = Math.max(0, S2[`3${k}`] - S2[`4${k}`]);
         };
         col('taxpayer', 0);

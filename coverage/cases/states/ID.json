@@ -2381,6 +2381,280 @@
         "stateReturnsCalc.ID.lines.22": 6000,
         "stateReturnsCalc.ID.lines.27": 34000
       }
+    },
+    {
+      "id": "ID.2024.nonresident_moving_expenses_by_total_income",
+      "jurisdiction": "ID",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Form 43 line 22 worksheet: Schedule 1 lines 14 (moving expenses), 19a and 21 times Idaho total income (line 20) over federal total income. Idaho wages 10,000 of 40,000; Form 3903 2,000 x 25% = 500; nothing on line 23.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 10000,
+        "stateReturnsCalc.ID.lines.22": 500,
+        "stateReturnsCalc.ID.lines.23": 0
+      }
+    },
+    {
+      "id": "ID.2025.nonresident_moving_expenses_by_total_income",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 43 line 22 worksheet: Schedule 1 lines 14 (moving expenses), 19a and 21 times Idaho total income (line 20) over federal total income. Idaho wages 10,000 of 40,000; Form 3903 2,000 x 25% = 500; nothing on line 23.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 10000,
+        "stateReturnsCalc.ID.lines.22": 500,
+        "stateReturnsCalc.ID.lines.23": 0
+      }
+    },
+    {
+      "id": "ID.2026.nonresident_moving_expenses_by_total_income",
+      "jurisdiction": "ID",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "The 2026 instructions are not published: the 2025 rule. Form 43 line 22 worksheet: Schedule 1 lines 14 (moving expenses), 19a and 21 times Idaho total income (line 20) over federal total income. Idaho wages 10,000 of 40,000; Form 3903 2,000 x 25% = 500; nothing on line 23.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 10000,
+        "stateReturnsCalc.ID.lines.22": 500,
+        "stateReturnsCalc.ID.lines.23": 0
+      }
+    },
+    {
+      "id": "ID.2025.part_year_moving_expenses_beside_self_employment",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "The 2026 instructions are not published: the 2025 rule. Form 43 line 22 worksheet: Schedule 1 lines 14 (moving expenses), 19a and 21 times Idaho total income (line 20) over federal total income. Lived in Idaho January 1 to May 26 (146 of 365 days, 40%). Idaho wages 20,000 of 30,000 plus interest 10,000 x 40% = 4,000: line 20 = 24,000; the other 10,000 are Washington wages; federal total income 40,000; 60%; moving expenses 1,000: 600.",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2025-01-01",
+            "to": "2025-05-26"
+          },
+          {
+            "id": 2,
+            "state": "WA",
+            "from": "2025-05-27",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              },
+              {
+                "state": "WA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 10000
+        },
+        "adjustments": {
+          "militaryMoving": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 24000,
+        "stateReturnsCalc.ID.lines.22": 600
+      }
+    },
+    {
+      "id": "ID.2025.nonresident_rental_properties_in_two_states",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 43 column B takes only the income of Idaho property: Idaho 20,000 - 8,000 = 12,000; the Washington property's loss of 4,000 is not Idaho's. Idaho wages none.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "ID",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 8000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "WA",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 6000,
+              "repairs": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 12000
+      }
+    },
+    {
+      "id": "ID.2025.nonresident_rental_properties_that_net_to_zero",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "The Idaho profit of 6,000 and the Washington loss of 6,000 net to zero on the federal return; Form 43 column B still has the Idaho 6,000.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "ID",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 14000,
+              "repairs": 8000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "WA",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 4000,
+              "repairs": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 6000
+      }
     }
   ]
 }

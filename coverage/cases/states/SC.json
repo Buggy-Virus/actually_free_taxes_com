@@ -4164,6 +4164,147 @@
     "stateReturnsCalc.SC.lines.e": 750,
     "stateReturnsCalc.SC.lines.5": 6000
    }
-  }
- ]
+  },
+    {
+      "id": "SC.2024.two_wage_earner_credit_typed_self_employed_plan_amount",
+      "jurisdiction": "SC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+      "sourceNote": "Two wage earner credit worksheet: earned income less Schedule 1 lines 15 (half of the self-employment tax: 20,000 x 0.9235 x 15.3% / 2 = 1,413), 16 and 20 of that spouse. The self-employed plan deduction typed as one amount (3,000, Schedule 1 line 16) belongs to the taxpayer, who has the business. 20,000 - 1,413 - 3,000 = 15,587; 0.7% = 109.",
+      "covers": [
+        "SC.other_credits.two_wage_earner"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "owner": "taxpayer",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 3000
+        },
+        "residentState": "SC",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "SC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.SC.lines.TWE-5a": 15587,
+        "stateReturnsCalc.SC.lines.TWE-5b": 30000,
+        "stateReturnsCalc.SC.lines.TWE-6": 15587
+      }
+    },
+    {
+      "id": "SC.2025.two_wage_earner_credit_typed_self_employed_plan_amount",
+      "jurisdiction": "SC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+      "sourceNote": "Two wage earner credit worksheet: earned income less Schedule 1 lines 15 (half of the self-employment tax: 20,000 x 0.9235 x 15.3% / 2 = 1,413), 16 and 20 of that spouse. The self-employed plan deduction typed as one amount (3,000, Schedule 1 line 16) belongs to the taxpayer, who has the business. 20,000 - 1,413 - 3,000 = 15,587; 0.7% = 109.",
+      "covers": [
+        "SC.other_credits.two_wage_earner"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "owner": "taxpayer",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 3000
+        },
+        "residentState": "SC",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "SC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.SC.lines.TWE-5a": 15587,
+        "stateReturnsCalc.SC.lines.TWE-5b": 30000,
+        "stateReturnsCalc.SC.lines.TWE-6": 15587
+      }
+    },
+    {
+      "id": "SC.2026.two_wage_earner_credit_typed_self_employed_plan_amount",
+      "jurisdiction": "SC",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+      "sourceNote": "Two wage earner credit worksheet: earned income less Schedule 1 lines 15 (half of the self-employment tax: 20,000 x 0.9235 x 15.3% / 2 = 1,413), 16 and 20 of that spouse. The self-employed plan deduction typed as one amount (3,000, Schedule 1 line 16) belongs to the taxpayer, who has the business. 20,000 - 1,413 - 3,000 = 15,587; 0.7% = 109.",
+      "covers": [
+        "SC.other_credits.two_wage_earner"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "owner": "taxpayer",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 3000
+        },
+        "residentState": "SC",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "SC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.SC.lines.TWE-5a": 15587,
+        "stateReturnsCalc.SC.lines.TWE-5b": 30000,
+        "stateReturnsCalc.SC.lines.TWE-6": 15587
+      }
+    }
+  ]
 }

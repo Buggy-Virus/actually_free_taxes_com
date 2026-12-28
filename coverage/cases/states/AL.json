@@ -2703,6 +2703,198 @@
     "stateReturnsCalc.AL.lines.P3-1": 12000,
     "stateReturnsCalc.AL.lines.P3-6": 9000
    }
-  }
- ]
+  },
+    {
+      "id": "AL.2024.moving_expenses_from_form_3903",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+      "sourceNote": "Part II line 6: moving expenses 'to the same extent and subject to the same limitations as currently allowed under federal rules', on Form 3903: transportation and storage 3,000 + travel 500 = 3,500.",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P2-6": 3500,
+        "stateReturnsCalc.AL.lines.10": 46500
+      }
+    },
+    {
+      "id": "AL.2025.moving_expenses_from_form_3903",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Part II line 6: moving expenses 'to the same extent and subject to the same limitations as currently allowed under federal rules', on Form 3903: transportation and storage 3,000 + travel 500 = 3,500.",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P2-6": 3500,
+        "stateReturnsCalc.AL.lines.10": 46500
+      }
+    },
+    {
+      "id": "AL.2026.moving_expenses_from_form_3903",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 rule. Part II line 6: moving expenses 'to the same extent and subject to the same limitations as currently allowed under federal rules', on Form 3903: transportation and storage 3,000 + travel 500 = 3,500.",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P2-6": 3500,
+        "stateReturnsCalc.AL.lines.10": 46500
+      }
+    },
+    {
+      "id": "AL.2024.nonresident_moving_expenses_from_form_3903",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40nrbk.pdf",
+      "sourceNote": "Form 40NR line 3: moving expenses as figured on Form 3903, 3,500, for a job in Alabama.",
+      "covers": [
+        "AL.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P2-3B": 3500,
+        "stateReturnsCalc.AL.lines.P2-3C": 3500,
+        "stateReturnsCalc.AL.lines.9C": 46500
+      }
+    },
+    {
+      "id": "AL.2025.nonresident_moving_expenses_from_form_3903",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+      "sourceNote": "Form 40NR line 3: moving expenses as figured on Form 3903, 3,500, for a job in Alabama.",
+      "covers": [
+        "AL.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P2-3B": 3500,
+        "stateReturnsCalc.AL.lines.P2-3C": 3500,
+        "stateReturnsCalc.AL.lines.9C": 46500
+      }
+    }
+  ]
 }

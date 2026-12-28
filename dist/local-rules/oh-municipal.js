@@ -1,3 +1,45 @@
+/**
+ * Ohio municipal income tax (regime OH.municipal, WP-L2) for tax years 2024, 2025 and 2026, as two local returns:
+ * - OH-municipal_work: the tax of each work city (or JEDD) on the wages a nonresident of that city earned there, against
+ *   the work-city tax withheld (W-2 box 19); an overpayment is the refund for days worked outside the city (RITA Form
+ *   10A, or the city's own refund form). Figured first, since the residence-city return credits it.
+ * - OH-municipal: the residence city's return, figured on the lines of RITA Form 37 (RITA members) and named for the
+ *   city otherwise (a CCA or self-administered city, same calculation as far as the rules agree): 1a qualifying wages,
+ *   1b other taxable income, 2, 3 at the city's rate, 4a work-city tax, 5b Credit Rate Worksheet (each W-2 earned outside
+ *   the city: the lesser of its wages x the city's credit rate and its work-city tax), 5c, 6 = 5c x credit factor, 7a
+ *   residence-city tax withheld, 9, 13 estimated payments.
+ *
+ * Sources, read 2026-12-04:
+ * - RITA 2025 Form 37 and its instructions (www.ritaohio.com/Media/703125/2025 FORM 37.pdf, Media/703126/2025 FORM 37
+ *   INSTRUCTIONS.pdf) and the 2024 instructions (service.ritaohio.com/Individual/2024 FORM 37 INSTRUCTIONS.pdf): taxable
+ *   income ("qualifying wages cannot be less than Medicare wages (Box 5)"; "municipal taxable wages are the greater of the
+ *   Medicare taxable wages (Box 5) or local taxable wages (Box 18)"; self-employment, rental and partnership income on
+ *   Schedule J; interest, dividends, Social Security, pensions and unemployment not taxed); lines 1-19; the Credit Rate
+ *   Worksheet; Form 10A for excess withholding; balances and refunds of $10 or less are not collected or paid.
+ * - Rates and credits: src/local-rules/data/oh-municipal-rates.ts (Department of Taxation rate table as of 3/7/2025 for
+ *   every municipality and JEDD; RITA's tax rate table by year for its members, with credit factor and credit rate).
+ *   A city outside RITA has no credit figures in an official table the app could read: its credit factor and credit rate
+ *   are entered ("Ohio municipal income tax rates and credits") when the resident earned wages in another city. A
+ *   Department rate that took effect after January 1 of the year is entered too (the table shows only the new rate).
+ * - 2026: the RITA 2026 table is published; the Department's table is the March 2025 one, carried with a note.
+ *
+ * Who owes it: the residence city from the residency answers (Primary State panel and each Ohio residency period:
+ * the municipality code, or 'OTHER' for a township or place with no municipal income tax); the work city of each W-2
+ * from "Ohio municipal income tax: where you worked". W-2 box 20 only says whether a box 19 amount was withheld for the
+ * residence city (box 20 names it) or for a work city (any other name); school district withholding (src/local-rules/
+ * oh-school-district.ts) is left out.
+ *
+ * Other taxable income (Schedule J line 25, read 2026-12-26 in the 2024 and 2025 instructions): "farm income/loss reported
+ * on Federal Schedule F ... and ordinary gains and losses reported on Federal Form 4797", and not gains "recognized as
+ * capital gains or losses for federal income tax purposes"; ORC 718.01(B)(1) and (D)(1) tax a resident's net profit from
+ * Schedules C, E and F wherever it is earned, so a resident's farm counts even outside the city.
+ *
+ * Not figured (registry gaps): net operating loss carryforwards and Schedule J allocation by place (other taxable income
+ * is entered as one amount); Schedule K tax on wages earned in a RITA city that were not withheld (for a resident of
+ * another place); W-2G winnings; the exemption of income of people under 18; credits for pass-through entity tax
+ * (line 7b); income of a part-year resident is split by days, not by the dates it was earned.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { dollars, form4797Amounts, num, r2 } from '../state-rules/common.js';
 import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmNetProfit, typedAmountUsedNote } from './farm-and-property-income.js';
 import { isSchoolDistrictDoc } from './oh-school-district.js';
@@ -255,7 +297,7 @@ function farmProfitAndOrdinaryGains(ctx) {
 }
 function otherTaxableIncome(ctx) {
     const options = panelRows(ctx, 'oh-municipal')[0] || {};
-    const profits = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && peopleOf(ctx).includes(b.owner === 'spouse' ? 'spouse' : 'taxpayer'))
+    const profits = businessNetProfits(ctx).filter(b => peopleOf(ctx).includes(b.owner))
         .reduce((s, b) => s + b.netProfit, 0);
     const farmAndGains = addsFarmAndPropertyGains(num(options.otherIncome), options.farmAndGainsInTypedAmount) ? farmProfitAndOrdinaryGains(ctx) : 0;
     return dollars(Math.max(0, profits + num(options.otherIncome) + farmAndGains));

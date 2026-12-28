@@ -1,3 +1,40 @@
+/**
+ * Local module, Oregon (WP-L3): the City of Portland Business License Tax and the Multnomah County Business Income Tax of
+ * an individual (regime OR.portland_business, Form SP "Business Tax Return for Individuals", filed with the Portland
+ * Revenue Division).
+ *
+ * Sources, read 2026-12-04 (portland.gov/revenue):
+ *  - Form SP-2025 (Rev. 01/21/2026) and its instructions (/revenue/sp2025instructions); SP-2024 instructions
+ *    (/revenue/documents/instructions-form-sp-2024/download). Part I: line 3 the county and line 6 the city
+ *    apportionment, sales in the jurisdiction over total sales, 6 decimals, at most 1. Part II: line 7 Schedule C, line 8
+ *    Schedule F, line 9 less the deductible self-employment tax, retirement and health insurance deductions (Schedule 1
+ *    lines 15-17) and business-related Oregon modifications, line 10 business gains and other business income, line 11
+ *    Schedule E line 26 (not K-1 items), line 12 taxes on income added back, line 13 the sum. County: line 16 the owner's
+ *    compensation deduction, up to 75% of line 15 but not more than $154,000 (2024) / $158,500 (2025) per owner, none on
+ *    a loss, one per joint return unless both spouses own or work the business; line 18 = line 17 x line 3; line 21 the
+ *    NOL (at most 75% of line 20); line 23 = line 22 x 2%, minimum $100. City: the same with $156,000 / $160,500 and
+ *    2.6%, minimum $100. Gross receipts exemption: under $50,000 (city) and $100,000 (county) of gross receipts from all
+ *    business (Schedule C lines 3 and 6, Schedule F, business gains, Schedule E lines 23a-23b).
+ *  - Business tax page (/revenue/business-tax): rates 2.6% and 2%; the city exemption threshold is $75,000 for tax
+ *    years beginning in 2026 ($100,000 from 2027); the county's $100,000. No SP-2026 is published: 2026 carries the
+ *    2025 form, caps and county threshold, with the city's 2026 threshold, and the return says so.
+ *
+ * What is typed (panel 'or-portland-business'): that the business works in Portland or Multnomah County, the sales in
+ * each and in total (default: all of it in both), whether rentals are included, other business income, modifications,
+ * the number of owners for the deduction, an NOL, prepayments. Schedule C, Schedule F (line 8) and the gains and losses
+ * on business property (line 10) are read from the federal return.
+ *
+ * Farms and property sales, read 2026-12-26: Portland City Code 7.02.400 G (H in the SP instructions) and Multnomah County
+ * Code 12.400(H) exempt a "person whose only business transactions are exclusively limited to" raising and selling the
+ * person's own crops and livestock, unless the person processes the products or handles products raised by others; a farm
+ * beside any other business is taxed. MCC 12.610(H) / 12.611(G): gain or loss on property "must be included as ordinary
+ * gain or loss", so the whole Form 4797 gain counts. Sales of a farm count in the total (lines 2 and 5) but not in Portland
+ * or the county (lines 1 and 4) unless the filer types those sales.
+ *
+ * Not figured: the Downtown Business Incentive credit, the heavy vehicle use tax and the residential rental
+ * registration fee.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { num, pos } from '../state-rules/common.js';
 import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmGrossIncome, farmNetProfit, propertyGain, typedAmountUsedNote, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { MULTNOMAH_LOCALITIES } from './or-portland-area.js';
@@ -18,10 +55,10 @@ const whole = (n) => Math.round(n);
 const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const ratio = (part, total) => total > 0 ? Math.min(1, Math.round(part / total * 1e6) / 1e6) : 0;
 function scheduleCTotals(ctx) {
-    const list = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee);
+    const list = businessNetProfits(ctx);
     return {
-        net: list.reduce((s, b) => s + num(b.netProfit), 0),
-        grossReceipts: list.reduce((s, b) => s + Math.max(0, num(b.lines['3'])) + Math.max(0, num(b.lines['6'])), 0),
+        net: list.reduce((s, b) => s + b.netProfit, 0),
+        grossReceipts: list.reduce((s, b) => s + Math.max(0, b.receipts) + Math.max(0, b.grossReceipts - b.receipts), 0),
     };
 }
 function appliesTo(ctx) {
@@ -35,7 +72,7 @@ function appliesTo(ctx) {
         return !no(row.doesBusinessThere);
     // A Portland or Multnomah County resident with a Schedule C business: say the business taxes may apply.
     const local = ctx.residence.periods.some(p => p.locality && (PORTLAND_LOCALITIES.includes(p.locality) || MULTNOMAH_LOCALITIES.includes(p.locality)));
-    if (local && (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) !== 0)) {
+    if (local && businessNetProfits(ctx).some(b => b.netProfit !== 0)) {
         return { notFigured: 'You have a Schedule C business and live in Portland or Multnomah County: if the business works there (a home office counts), you file Form SP for the Portland Business License Tax and the Multnomah County Business Income Tax, even when exempt. Answer under "Portland / Multnomah County business taxes" to figure it ("no" if the business does not work there).', residentStatus: 'resident' };
     }
     return false;
@@ -52,7 +89,7 @@ function compute(ctx) {
     const rentalReceipts = includeRentals ? (entered(row.rentalGrossReceipts) ? pos(row.rentalGrossReceipts) : pos(fed.scheduleECalc?.grossRents)) : 0;
     // Line 8 (Schedule F) and the property gains of line 10. A person whose only business is farming is exempt.
     const typedOtherIncome = num(row.otherBusinessIncome);
-    const hasOtherBusiness = (fed.scheduleC || []).some(b => !b.statutoryEmployee) || includeRentals || typedOtherIncome !== 0;
+    const hasOtherBusiness = businessNetProfits(ctx).length > 0 || includeRentals || typedOtherIncome !== 0;
     const hasFarm = farmNetProfit(ctx) !== 0 || farmGrossIncome(ctx) > 0;
     const isFarmOnlyExempt = hasFarm && !hasOtherBusiness && !yes(row.farmProcessesProducts);
     const addsFederalAmounts = addsFarmAndPropertyGains(typedOtherIncome, row.farmAndGainsInTypedAmount);

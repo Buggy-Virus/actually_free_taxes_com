@@ -264,7 +264,7 @@ function computeMt(ctx, rules) {
     // less, enter 0". Income assigned to another state is not from Montana. Gains on Form 4797 are on no line of the form
     // (line 3 is Schedule 1 line 3).
     const montanaWages = isFullYearResident ? ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + Math.max(0, d.stateIncome), 0) : Math.max(0, earnedInMontanaAsResident('1z', 0));
-    const montanaBusinessIncome = Math.max(0, earnedInMontanaAsResident('s1-3', (fed.scheduleC || []).reduce((s, c) => s + num(c.netProfit), 0)));
+    const montanaBusinessIncome = Math.max(0, earnedInMontanaAsResident('s1-3', num(fed.schedule1Lines?.['3'])));
     const farmProfitInMontana = earnedInMontanaAsResident('s1-6', num(fed.schedule1Lines?.['6']));
     const typedWmreIncome = pos(tx.wmreOtherMontanaIncome);
     const addsFarmProfit = addsFederalAmountBesideTyped(typedWmreIncome, tx.wmreTypedIncomeIncludesFarm);
@@ -571,7 +571,7 @@ function computeMtPartYear(ctx, rules) {
     const adjFed = dollars(col('adj').federal);
     const personal = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + alimonyPaidAmounts(ctx).onFederalReturn;
     const penalty = Math.min(Math.max(0, adjFed - personal), pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0));
-    const educator = Math.min(Math.max(0, adjFed - personal - penalty), pos(ctx.input.adjustments?.educatorExpenses));
+    const educator = Math.min(Math.max(0, adjFed - personal - penalty), pos(fed.schedule1AdjustmentLines?.['11']));
     const seAdj = Math.max(0, adjFed - personal - penalty - educator);
     // ---- Net long-term capital gains: 2025 page 2 line 2; 2024 Schedule D line 15 (lines 17c and 21).
     const p2 = num(R['P2-2']);

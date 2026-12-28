@@ -39,7 +39,7 @@ import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { BracketDef } from '../types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
-import { dayOfYear, monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
+import { dayOfYear, monthsOfResidence, rentBeforeLossLimitOfState, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 import { isAnswered } from './adjustments-of-each-spouse.js';
 import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
@@ -367,7 +367,8 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   }, 0) + otherIncomeOnLine('15'));
   // Line 16a: taxable interest (box 1 less the early withdrawal penalty, plus tax-exempt interest from other states'
   // obligations); 16b: tax-exempt interest (NJ obligations, U.S. obligations in box 3).
-  let interest = pos(input.otherIncome?.interest);
+  // The penalty typed on Schedule 1 line 18 lowers it too: "you can subtract the amount of the penalty from your interest income".
+  let interest = pos(input.otherIncome?.interest) - pos(input.adjustments?.earlyWithdrawalPenalty);
   let exemptNj = 0;
   sources.filter(s => s.type === '1099-INT').forEach(s => {
     interest += Math.max(0, num(s.amount) - pos(s.accruedInterestPaid) - pos(s.nomineeAmount)) - pos(s.earlyWithdrawalPenalty) + pos(s.taxExemptInterest);
@@ -512,7 +513,10 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   const legacyMedical = panelItems(ctx, 'nj-medical-2pct').reduce((s, p) => s + (p.rows && p.rows.length ? 0 : pos(p.amount)), 0);
   const medical = pos(input.itemizedDeductions?.medicalExpenses) + legacyMedical;
   lines['F-3'] = Math.max(0, dollars(medical - lines['29'] * rules.medicalFloor));
-  lines['31'] = lines['F-3'] + dollars(pos(ded.archerMsa)) + dollars(pos(input.adjustments?.seHealthInsurance));
+  // Worksheet F line 5: self-employed health insurance, figured like the federal deduction (no more than the earned income
+  // of the business; the engine passes the figured amount), but a child under 27 counts only as a dependent (TAM 2011-14).
+  lines['F-5'] = Math.max(0, dollars(pos(input.adjustments?.seHealthInsurance) - pos(ded.healthInsuranceOfChildNotDependent)));
+  lines['31'] = lines['F-3'] + dollars(pos(ded.archerMsa)) + lines['F-5'];
   // Line 32: court-ordered alimony paid, whatever the date of the agreement. Part-year: "Include only those payments made
   // while you were a resident": the residency split of the federal adjustments, and days for the rest. The amount typed on
   // the panel is taken as entered, as the other typed deductions are.
@@ -820,7 +824,8 @@ function computeNjNonresident(ctx: StateContext, rules: NjYearRules): StateCompu
   // and this gain is not on federal line 7, whose New Jersey share is used here.
   B['19'] = Math.max(0, dollars((num(F['DOP-4']) - num(F['DOP-smallBusinessStock'])) * share('7')));
   if (F['DOP-smallBusinessStock']) notes.push(`The small business stock gain that your federal return leaves out ($${num(F['DOP-smallBusinessStock']).toLocaleString('en-US')}) is in column A only: New Jersey exempts it only from tax year 2026, and a nonresident's sale of shares is not New Jersey income. It can raise the tax on your New Jersey income.`);
-  B['20'] = Math.max(0, dollars((A['20'] - otherIncomeOnLine('23', 'amount')) * itemShare(ref => ref === 'rental') + otherIncomeOnLine('23', 'stateAmount')));
+  const rentOfNewJerseyProperties = rentBeforeLossLimitOfState(ctx.input, ctx.federal, nr);
+  B['20'] = Math.max(0, dollars((rentOfNewJerseyProperties ?? (A['20'] - otherIncomeOnLine('23', 'amount')) * itemShare(ref => ref === 'rental')) + otherIncomeOnLine('23', 'stateAmount')));
   const k1Share = itemShare(ref => ref.startsWith('source:'));
   B['23'] = Math.max(0, dollars(A['23'] * (k1Share || share('s1-5'))));
   B['24'] = Math.max(0, dollars(A['24'] * (k1Share || share('s1-5'))));
@@ -980,6 +985,7 @@ const PANELS: StatePanelDef[] = [
     ratingKey: 'adj-ira', size: 'lg',
     fields: [
       { key: 'archerMsa', label: 'Line 31: qualified Archer MSA contributions (Form 8853)', kind: 'money' },
+      { key: 'healthInsuranceOfChildNotDependent', label: 'Line 31: part of your federal self-employed health insurance deduction that is for a child under 27 who is not your dependent (New Jersey does not allow it)', kind: 'money' },
       { key: 'alimonyPaidNotFederal', label: 'Line 32: court-ordered alimony paid not deducted federally (leave blank if you entered the agreement under federal alimony paid)', kind: 'money' },
       { key: 'conservation', label: 'Line 33: qualified conservation contribution', kind: 'money' },
       { key: 'healthEnterpriseZone', label: 'Line 34: Health Enterprise Zone deduction', kind: 'money' },

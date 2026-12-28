@@ -467,24 +467,24 @@ function computeIdPartYear(ctx, rules) {
     // "Federal total income ... less federal NOL" (worksheets of lines 22 and 18): total income before the loss deduction.
     const fedTotal = dollars(col('9').federal - col('s1-8a').federal);
     const incomeRatio = fedTotal > 0 ? Math.min(1, Math.max(0, L['20'] / fedTotal)) : py.dayShare;
-    // ---- Lines 21-27: Idaho adjustments. Line 21 IRA and HSA by earned income of the Idaho period; line 22 student loan
-    // interest and alimony by line 20 over federal total income; line 23 self-employment deductions by the Idaho share of
+    // ---- Lines 21-27: Idaho adjustments. Line 21 IRA and HSA by earned income of the Idaho period; line 22 moving
+    // expenses, alimony paid and student loan interest (Schedule 1 lines 14, 19a and 21) by line 20 over federal total income; line 23 self-employment deductions by the Idaho share of
     // business income; line 24 the early withdrawal penalty by the Idaho share of interest; line 25 educator expenses by
     // the Idaho share of wages. When the adjustments are assigned to periods, each is taken in that proportion.
     const sa = fed.schedule1Adjustments;
     const adjFed = dollars(col('adj').federal);
     const iraHsa = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction);
-    const loanAlimony = pos(sa?.studentLoanInterest) + alimonyPaidAmounts(ctx).onFederalReturn;
+    const movingAlimonyAndStudentLoan = pos(fed.schedule1AdjustmentLines?.['14']) + alimonyPaidAmounts(ctx).onFederalReturn + pos(sa?.studentLoanInterest);
     const penalty = pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
-    const restAdj = Math.max(0, adjFed - iraHsa - loanAlimony - penalty);
-    const educator = Math.min(restAdj, pos(ctx.input.adjustments?.educatorExpenses));
+    const restAdj = Math.max(0, adjFed - iraHsa - movingAlimonyAndStudentLoan - penalty);
+    const educator = Math.min(restAdj, pos(fed.schedule1AdjustmentLines?.['11']));
     const seAdj = restAdj - educator;
     const assigned = py.items.some(i => i.ref === 'adjustments' && i.parts.some(p => p.how === 'assigned'));
     const adjShare = adjFed ? Math.min(1, Math.max(0, col('adj').state / col('adj').federal)) : py.dayShare;
     L['W-21-3-x10000'] = Math.round((assigned ? adjShare : share('1z', 's1-3', 's1-6')) * 10000);
     L['21'] = dollars(iraHsa * (assigned ? adjShare : share('1z', 's1-3', 's1-6')));
     L['W-22-3-x10000'] = Math.round((assigned ? adjShare : incomeRatio) * 10000);
-    L['22'] = dollars(loanAlimony * (assigned ? adjShare : incomeRatio));
+    L['22'] = dollars(movingAlimonyAndStudentLoan * (assigned ? adjShare : incomeRatio));
     L['23'] = dollars(seAdj * (assigned ? adjShare : share('s1-3', 's1-5', 's1-6')));
     L['24'] = dollars(penalty * (assigned ? adjShare : share('2b')));
     L['25'] = dollars(educator * (assigned ? adjShare : share('1z')));

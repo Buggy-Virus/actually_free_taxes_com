@@ -56,6 +56,7 @@
  * Not figured (registry gaps): penalty and interest; stock options not on the W-2; the payroll expense tax itself
  * (employer-only); partnership and corporation returns (types E-3, E-4); Kansas City.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { PersonRole, TaxYear, W2Data } from '../types.js';
 import { dollars, num, pos, r2 } from '../state-rules/common.js';
 import type { StateCredit, StateDocument, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
@@ -245,9 +246,9 @@ function computeStLouisWages(ctx: LocalContext, rules: StLouisYearRules): LocalC
 const businessRowOf = (ctx: LocalContext, who: PersonRole): PanelRow | undefined =>
   panelRows(ctx, 'mo-st-louis-business').find(r => (r.person === 'spouse' ? 'spouse' : 'taxpayer') === who);
 
-/** Net profit of a person's Schedule C businesses (statutory employees file E-1 on their W-2). */
+/** Net profit of a person's businesses, forms linked to no Schedule C included (statutory employees file E-1 on their W-2). */
 function scheduleCProfit(ctx: LocalContext, who: PersonRole): number {
-  return r2((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && personOf(b) === who).reduce((s, b) => s + num(b.netProfit), 0));
+  return r2(businessNetProfits(ctx, who).reduce((s, b) => s + b.netProfit, 0));
 }
 
 /** Net profit of a person's farms, with the whole gain or loss on farm property. */

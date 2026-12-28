@@ -1,3 +1,34 @@
+/**
+ * Local module, Kentucky (WP-L2): city, county and school board occupational license taxes on wages (regime
+ * KY.occupational).
+ *
+ * A wage earner files no occupational license tax return: the withholding is final. KRS 67.768 makes returns a duty of
+ * "business entities" (KRS 67.750(1): corporations, partnerships, sole proprietorships and other legal entities through
+ * which business is conducted; an employee is not one, KRS 67.750(4)); KRS 67.780 makes the employer deduct and withhold
+ * the tax "imposed against the compensation by a tax district" and pay it to the district, and KRS 67.783 makes the
+ * employer liable for a failure to withhold. So for each W-2 box 19 amount on a Kentucky state line the tax is the amount
+ * withheld, and nothing more is owed or refunded by a return; no rate table is needed for wages.
+ *
+ * The one thing an employee can file is a refund application (KRS 67.788(3)): an employee whose employer withheld the
+ * tax on compensation "attributable to activities performed outside the tax district, based on time spent outside",
+ * may apply to the district within two years, with a schedule and computation. The days are entered per W-2 (and, when
+ * the W-2 has several Kentucky districts, per district by its box 20 name); the refund claimed is the tax withheld times
+ * the days worked outside the district over the workdays, in cents. The district's own refund form is used (forms of
+ * every district are posted by the Secretary of State under KRS 67.766). A district with a wage ceiling or minimum
+ * may refund differently: the note says so.
+ *
+ * Not figured: the net profits license tax of a sole proprietor or other business (KRS 67.768 returns, the standard
+ * form OL-S under KRS 67.767, apportioned under KRS 67.753): the return notes it when the federal return has a
+ * Schedule C or farm profit or a gain on business property. The Form OL-S instructions (web.sos.ky.gov/occupationaltax,
+ * read 2026-12-26) put individuals' Schedule C on line 2, 100% of the capital gains on business property on line 3, rents
+ * on line 4, Schedule F on line 5 and Form 4797 ordinary gains on line 6 (KRS 67.750(8): net profit is IRC 61 income less
+ * the deductions of chapter 1).
+ *
+ * The tax is levied where the work is done, not where the employee lives, so no locality of residence is asked. Every
+ * Kentucky box 19 amount is an occupational license tax (Kentucky has no other local tax withheld on wages), so this
+ * return claims them all; W-2 box 20 only names the district on the lines and the refund rows.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { num, pos, r2 } from '../state-rules/common.js';
 import { farmNetProfit, propertyGain } from './farm-and-property-income.js';
 const KRS_67_768 = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=40272';
@@ -61,7 +92,7 @@ function computeOccupational(ctx) {
     else {
         notes.push('If part of your work was done outside the district that withheld the tax, you can claim a refund of the tax on that part (KRS 67.788(3)): enter the W-2 under "Kentucky occupational tax: days worked outside the district".');
     }
-    const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0)
+    const ownBusiness = businessNetProfits(ctx).some(b => b.netProfit > 0)
         || farmNetProfit(ctx) > 0 || propertyGain(ctx, 'business').wholeGain > 0 || propertyGain(ctx, 'farm').wholeGain > 0;
     if (ownBusiness)
         notes.push('Net profits license tax on your business or farm (Schedule C or F, and gains on business property) is not figured: if the business or farm operates in a Kentucky city or county with the tax, file the standard net profits return (Form OL-S) with each district by April 15 (KRS 67.767, 67.768).');

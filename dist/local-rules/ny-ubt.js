@@ -1,3 +1,44 @@
+/**
+ * New York City unincorporated business tax of an individual (WP-L1, regime NY.nyc_ubt) for tax years 2024, 2025 and
+ * 2026, figured as its own local return: Form NYC-202S (Schedules A and B), filed with the NYC Department of Finance,
+ * not with the New York State return. The resident's credit for it (Form IT-219) is on the NYC resident return
+ * (src/local-rules/ny-nyc.ts), because it depends on New York City taxable income.
+ *
+ * Sources, read 2026-12-04 on nyc.gov (assets/finance/downloads/pdf/<yy>pdf/business_tax_forms/):
+ * - NYC-202S 2024 and 2025 (nyc-202s_<year>.pdf) and their instructions (nyc-202s-instr_<year>.pdf): who must file
+ *   (total gross income from all business, wherever carried on, over $95,000 before cost of goods sold), who may use
+ *   NYC-202S (no allocation, no investment income, no other credit or modification, ...), Schedule B lines 1-6,
+ *   Schedule A lines 1-11: the allowance for the taxpayer's services (20% of line 1, at most $10,000; none on a loss),
+ *   the $5,000 exemption (prorated $416.67 a whole month or $13.70 a day), the 4% tax, the business tax credit (all of a
+ *   tax of $3,400 or less; tax x ($5,400 - tax) / $2,000 between; none from $5,400). The 2024 and 2025 amounts are
+ *   the same.
+ * - NYC-202 and NYC-202-I 2024 and 2025 (nyc-202_<year>.pdf, nyc-202-instr_<year>.pdf), read for what NYC-202S leaves
+ *   out (business allocation, investment income, NYC modifications, net operating loss, other credits): not figured;
+ *   its line 21 is entered.
+ * - 2026: NYC-202S 2026 is not published; the 2025 rules are carried and the return says so.
+ *
+ * Who owes it: an individual carrying on a trade, business or profession wholly or partly in New York City, resident or
+ * not. The app figures NYC-202S from the owner's Schedule C businesses (all of them are one unincorporated business for
+ * the UBT) when the panel "NYC unincorporated business tax" says so; an owner who files NYC-202 enters its line 21.
+ * A statutory employee's Schedule C is wages, not a business, and is left out.
+ *
+ * Schedule B line 2 (NYC-202S instructions 2024 and 2025, read 2026-12-26) is "(a) the total gain or loss from the sale or
+ * exchange of real or personal property carried as business assets and reported on federal Schedule D or federal Form
+ * 4797" and "(c) the net amount of income or loss derived from other business activities": the whole gain on property of
+ * the owner's Schedule C businesses, and, when the panel says the farm is in the city, the Schedule F profit and the gain
+ * on farm property (line 1 names Schedule C only; NYC-202 puts Schedule F on its line 1). A farm outside the city belongs
+ * on NYC-202, with its allocation; NYC-202 line 7 also takes out gains on real property outside the city.
+ *
+ * Lines, by owner (the spouse's lines start "SP-"): B1-B6 (Schedule B), A1-A11 and A15 (Schedule A), "202-21" for an
+ * entered NYC-202. "UBT" is the total of the owners' line 8 (NYC-202S) and line 21 (NYC-202): IT-219 line 6 (or
+ * Worksheet A line 1) on the NYC resident return.
+ *
+ * Not figured (registry gaps): NYC-202 (business allocation, investment capital and income, NYC modifications other
+ * than the add-back of income taxes, the net operating loss deduction, credits other than the business tax credit; its
+ * line 21 is entered), NYC-202EIN, the partnership return NYC-204 (a partner's share of its UBT is entered for the
+ * IT-219 credit on the NYC resident return), the underpayment penalty (NYC-221), interest and late-filing penalties.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { dollars, num, panelRows, pos } from '../state-rules/common.js';
 import { statusIn } from './residence.js';
 import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmGrossIncome, farmNetProfit, propertyGain, typedAmountUsedNote, unlinkedSaleNotes } from './farm-and-property-income.js';
@@ -43,9 +84,9 @@ export function ubtBusinessTaxCredit(tax, rules) {
         return 0;
     return dollars(tax * (rules.btcNone - tax) / (rules.btcNone - rules.btcFull));
 }
-/** The owner's Schedule C businesses that are businesses (a statutory employee's is wages). */
+/** The owner's businesses, forms linked to no Schedule C included (a statutory employee's is wages). */
 export function ubtBusinesses(ctx, owner) {
-    return (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && (b.owner === 'spouse' ? 'spouse' : 'taxpayer') === owner);
+    return businessNetProfits(ctx, owner);
 }
 function computeUbt(ctx, rules) {
     const rows = ubtRows(ctx);
@@ -80,7 +121,7 @@ function computeUbt(ctx, rules) {
             // ---- NYC-202S Schedule B: all the owner's Schedule C businesses are one business.
             const biz = ubtBusinesses(ctx, owner);
             const sum = (f) => mine.reduce((t, r) => t + f(r), 0);
-            lines[p + 'B1'] = dollars(biz.reduce((t, b) => t + num(b.netProfit), 0));
+            lines[p + 'B1'] = dollars(biz.reduce((t, b) => t + b.netProfit, 0));
             const typedOtherIncome = sum(r => r.otherIncome);
             const isFarmInCity = mine.some(r => r.isFarmInCity);
             const businessGain = propertyGain(ctx, 'business', owner).wholeGain;
@@ -114,7 +155,7 @@ function computeUbt(ctx, rules) {
             lines[p + 'A6'] = lines[p + 'A5'] > 0 ? dollars(lines[p + 'A5'] * rules.rate) : 0;
             lines[p + 'A7'] = ubtBusinessTaxCredit(lines[p + 'A6'], rules);
             lines[p + 'A8'] = lines[p + 'A6'] - lines[p + 'A7'];
-            lines[p + 'A15'] = dollars(biz.reduce((t, b) => t + num(b.lines?.['3']), 0));
+            lines[p + 'A15'] = dollars(biz.reduce((t, b) => t + b.receipts, 0));
             tax += lines[p + 'A6'];
             base += Math.max(0, lines[p + 'A5']);
             if (lines[p + 'A7'] > 0)
@@ -131,7 +172,7 @@ function computeUbt(ctx, rules) {
             st('A7', 'Business tax credit (line 7)');
             st('A8', 'Unincorporated business tax (line 8)');
             // Who must file: total gross income from all business over $95,000, before cost of goods sold.
-            const gross = biz.reduce((t, b) => t + num(b.lines?.['3']) + num(b.lines?.['6']), 0)
+            const gross = biz.reduce((t, b) => t + b.grossReceipts, 0)
                 + Math.max(0, typedOtherIncome + (addsFederalAmounts ? businessGain + farmGain : 0)) + (addsFederalAmounts && isFarmInCity ? farmGrossIncome(ctx, owner) : 0);
             if (gross <= rules.filingThreshold)
                 notes.push(`${whose}Your gross income from business (${dollars(gross)}: Schedule C lines 3 and 6${isFarmInCity ? ', Schedule F line 9' : ''} and other business income) is not more than $${rules.filingThreshold.toLocaleString('en-US')}: you do not have to file a UBT return.`);

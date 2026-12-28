@@ -50,6 +50,7 @@
  * taxes on IT-201-ATT Part 3 (lump-sum distributions), the accumulation distribution credit, the part-year nonrefundable
  * and the refundable NYC child and dependent care credit (IT-216), Form IT-209.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { LocalReturnCalculation, TaxYear } from '../types.js';
 import { dollars, num, panelSum, pos, r2 } from '../state-rules/common.js';
 import { allocateIncome, periodsLabel } from '../state-rules/residency.js';
@@ -315,7 +316,7 @@ function it219(ctx: LocalContext, partYear: boolean, ti: number, lines: Record<s
     const owners = new Set<string>();
     if (ubtReturn?.lines && 'A8' in ubtReturn.lines) owners.add('taxpayer');
     if (ubtReturn?.lines && 'SP-A8' in ubtReturn.lines) owners.add('spouse');
-    const refs = new Set((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && owners.has(b.owner === 'spouse' ? 'spouse' : 'taxpayer')).map(b => `business:${b.id}`));
+    const refs = new Set(businessNetProfits(ctx).filter(b => owners.has(b.owner)).map(b => b.ref));
     lines['IT219-6'] = 0;
     if (own > 0) {
       const share = cityShare(ctx, 'NYC', ref => refs.has(ref));

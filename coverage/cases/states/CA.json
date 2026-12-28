@@ -4745,6 +4745,579 @@
         "stateReturnsCalc.CA.lines.17": 60000,
         "stateReturnsCalc.CA.lines.19": 54294
       }
+    },
+    {
+      "id": "CA.2024.alimony_received_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 2a column C: alimony received that was not included in federal income. Agreements of 2020 (6,000) and of 2016 changed to say it is not income (1,000) = 7,000; the 2015 agreement (5,000) is already in federal AGI. 60,000 + 5,000 + 7,000 = 72,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 65000,
+        "stateReturnsCalc.CA.lines.17": 72000
+      }
+    },
+    {
+      "id": "CA.2024.alimony_paid_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 19a column C: alimony paid that is not deducted on the federal return, 6,000 + 1,000 = 7,000. 60,000 - 5,000 - 7,000 = 48,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true,
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-19aC": 7000,
+        "stateReturnsCalc.CA.lines.13": 55000,
+        "stateReturnsCalc.CA.lines.17": 48000
+      }
+    },
+    {
+      "id": "CA.2025.alimony_received_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 2a column C: alimony received that was not included in federal income. Agreements of 2020 (6,000) and of 2016 changed to say it is not income (1,000) = 7,000; the 2015 agreement (5,000) is already in federal AGI. 60,000 + 5,000 + 7,000 = 72,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 65000,
+        "stateReturnsCalc.CA.lines.17": 72000
+      }
+    },
+    {
+      "id": "CA.2025.alimony_paid_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 19a column C: alimony paid that is not deducted on the federal return, 6,000 + 1,000 = 7,000. 60,000 - 5,000 - 7,000 = 48,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true,
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-19aC": 7000,
+        "stateReturnsCalc.CA.lines.13": 55000,
+        "stateReturnsCalc.CA.lines.17": 48000
+      }
+    },
+    {
+      "id": "CA.2026.alimony_received_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 text, which already names the 2026 change. Schedule CA line 2a column C: alimony received that was not included in federal income. Agreements of 2020 (6,000) and of 2016 changed to say it is not income (1,000) = 7,000; the 2015 agreement (5,000) is already in federal AGI. An agreement executed after December 31, 2025 (2,000) follows the federal rule. 60,000 + 5,000 + 7,000 = 72,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true
+            },
+            {
+              "id": 4,
+              "amount": 2000,
+              "agreementDate": "2026-02-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 65000,
+        "stateReturnsCalc.CA.lines.17": 72000
+      }
+    },
+    {
+      "id": "CA.2026.alimony_paid_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 text, which already names the 2026 change. Schedule CA line 19a column C: alimony paid that is not deducted on the federal return, 6,000 + 1,000 = 7,000. The 2026 agreement (2,000) follows the federal rule. 60,000 - 5,000 - 7,000 = 48,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true,
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 4,
+              "amount": 2000,
+              "agreementDate": "2026-02-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-19aC": 7000,
+        "stateReturnsCalc.CA.lines.13": 55000,
+        "stateReturnsCalc.CA.lines.17": 48000
+      }
+    },
+    {
+      "id": "CA.2025.alimony_paid_already_in_typed_subtractions",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "The filer typed 6,000 in the other Schedule CA subtractions and has not answered whether it is the alimony: only the typed amount is used (this app's rule against counting twice). 60,000 - 6,000 = 54,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "otherSubtractions": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-19aC": 0,
+        "stateReturnsCalc.CA.lines.17": 54000
+      }
+    },
+    {
+      "id": "CA.2025.alimony_paid_not_in_typed_subtractions",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "The filer answers that the 6,000 of alimony is not in the 1,000 typed: both are subtracted. 60,000 - 7,000 = 53,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "otherSubtractions": 1000,
+                "alimonyPaidInOtherSubtractions": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-19aC": 6000,
+        "stateReturnsCalc.CA.lines.17": 53000
+      }
+    },
+    {
+      "id": "CA.2025.alimony_received_typed_and_agreement_rows",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "6,000 is both typed on the California panel and entered as an agreement: it counts once. 60,000 + 6,000 = 66,000.",
+      "covers": [
+        "CA.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-other-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "alimonyReceivedPost2018": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.17": 66000
+      }
+    },
+    {
+      "id": "CA.2024.nonresident_alimony_paid_by_california_ratio",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-booklet.pdf",
+      "sourceNote": "Schedule CA (540NR) line 19a column E: alimony paid while a nonresident times the California ratio (AGI of column E over column D without the alimony deduction). 6,000 x 20,000 / 60,000 = 2,000: California income 18,000 of 54,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 2000
+      }
+    },
+    {
+      "id": "CA.2025.nonresident_alimony_paid_by_california_ratio",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "sourceNote": "Schedule CA (540NR) line 19a column E: alimony paid while a nonresident times the California ratio (AGI of column E over column D without the alimony deduction). 6,000 x 20,000 / 60,000 = 2,000: California income 18,000 of 54,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 2000
+      }
     }
   ]
 }

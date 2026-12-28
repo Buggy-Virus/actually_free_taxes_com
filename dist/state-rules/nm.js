@@ -1,3 +1,37 @@
+/**
+ * New Mexico (WP-S4): resident Form PIT-1 for tax years 2024, 2025 and 2026, line by line, with Schedule PIT-ADJ
+ * (additions, deductions and exemptions), Schedule PIT-RC (rebates and refundable credits) and the tax rate tables.
+ *
+ * Sources, read 2026-11-30 on the Taxation and Revenue Department's sites (tax.newmexico.gov, its forms repository and
+ * realfile.tax.newmexico.gov):
+ * - 2024 Personal Income Tax Form Packet (PITbook2024.pdf): PIT-1 instructions (lines 5, 9-42, the line 10, 13, 14 and 16
+ *   worksheets), PIT-ADJ instructions, PIT-RC instructions (Tables 1-4), the 2024 tax rate table (every printed cell
+ *   checked against the brackets below: all match, the first row 0-60 is printed as 0).
+ * - 2025 PIT Packet (2025 PIT Packet_Final.pdf), 2025pit-1-ins.pdf, 2025pit-adj-ins.pdf, 2025pit-rc-ins.pdf, 2025pit-1.pdf
+ *   and 2025trt.pdf: the six-bracket schedule from 2025 (every printed table cell matches), the capital gains deduction
+ *   from 2025 (up to $2,500, or 40% of up to $1,000,000 of gain from selling a New Mexico business), the school supplies
+ *   deduction ($1,000 from 2025), line 16 reserved (the 2024 medical care expense deduction ended December 31, 2024).
+ * - 2026: no 2026 PIT-1 packet is published. The rate schedule, the line 13 and 14 amounts, the PIT-ADJ thresholds and
+ *   the $30,000 / $2,800 / $3,000 / $1,500 amounts are fixed in statute and unchanged by the 2026 session (TRD's
+ *   "Recent Legislative Tax Changes" presentation, August 3, 2026, lists only business credits for personal income tax).
+ *   The inflation-indexed PIT-RC tables (low income comprehensive tax rebate, child income tax credit) are the 2025
+ *   ones carried forward; see `provisional`.
+ *
+ * New Mexico starts from federal AGI (line 9), adds back state and local taxes deducted by itemizers (line 10) and the
+ * PIT-ADJ additions (line 11), subtracts the federal standard or itemized deduction (line 12), $4,000 for each
+ * dependent after the first (line 13), the low- and middle-income exemption (line 14) and the PIT-ADJ deductions and
+ * exemptions (line 15), and reads the tax from the rate table (line 18; $100 rows up to $100,000, a computation above).
+ *
+ * Part-year and first-year residents file PIT-1 with Schedule PIT-B (WP-M1, computeNmPartYear below); so do nonresidents
+ * (WP-M2: the same function with the nonresident split; no PIT-RC rebates or credits and no working families tax
+ * credit, which need New Mexico residence). The credit for tax paid to another state (WP-M2): PIT-1 line 20 by the "Line
+ * 20. Worksheet for Computation of Allowable Credit for Taxes Paid to Other States by New Mexico Residents", `nmOtherStateCredit`
+ * (2025 PIT-1 instructions, realfile.tax.newmexico.gov/2025pit-1-ins.pdf, pages PIT-1-28 and PIT-1-31, read
+ * 2026-12-03; the 2024 PIT packet has the same worksheet). New Mexico has no reciprocal agreement (none in the 2025
+ * PIT-1 or PIT-B instructions; a nonresident's wages for services performed in New Mexico are New Mexico income).
+ * Left to other packages: the return itself (WP-O3). New Mexico has no local income tax.
+ */
+import { businessNetProfits } from './business-profit.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
@@ -337,8 +371,9 @@ function computeNm(ctx, rules) {
     RC['5'] = dollars(sum(s => (s.type === 'SSA-1099' ? pos(s.amount) : 0)) + retire.reduce((s, d) => s + Math.max(0, pos(d.gross) - pos(d.rolledOver)), 0) + pos(rc.railroadBenefits));
     RC['6'] = dollars(pos(s1['7']) + pos(rc.workersComp));
     RC['7'] = dollars(pos(rc.publicAssistance));
-    RC['8'] = dollars((fed.scheduleC || []).reduce((s, c) => s + Math.max(0, num(c.netProfit)), 0) + Math.max(0, num(s1['5'])) + Math.max(0, num(s1['6'])));
-    RC['9'] = dollars((fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
+    RC['8'] = dollars(businessNetProfits(ctx).reduce((s, b) => s + Math.max(0, b.netProfit), 0) + Math.max(0, num(s1['5'])) + Math.max(0, num(s1['6'])));
+    // Gains typed as totals have no sales on Form 8949.
+    RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
     RC['10'] = dollars(pos(rc.gifts));
     RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(rc.otherIncome));
     const mgiSum = ['4', '5', '6', '7', '8', '9', '10', '11'].reduce((s, l) => s + RC[l], 0) + (mfs ? dollars(pos(rc.spouseIncome)) : 0);

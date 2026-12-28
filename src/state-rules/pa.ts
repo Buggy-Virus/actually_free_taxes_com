@@ -27,7 +27,7 @@ import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhi
 import { w2Box12Entries } from '../income-docs.js';
 import { studentLoanInterestFromSavedStatePanelNote, studentLoanInterestPaidBySpouse } from './adjustments-of-each-spouse.js';
 import { alimonyNotOnFederalReturnOrTyped, alimonyReceivedAmounts } from './alimony-amounts.js';
-import type { PartYearInfo } from './residency.js';
+import { rentBeforeLossLimitOfState, type PartYearInfo } from './residency.js';
 import { federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 
 const DOCS = 'https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents';
@@ -590,7 +590,14 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   let nonPaIncome = 0;
   if (py) {
     const full = people.reduce((t, p) => t + classTotal(withOtherIncome(p, 'amount')), 0);
-    people.forEach(p => { paPartYearShare(c[p], w2Comp[p], py); c[p] = withOtherIncome(p, 'stateAmount'); });
+    // Schedule E rent is in the taxpayer's column; properties in several states count by the state of each one.
+    const rentOfPennsylvaniaProperties = rentBeforeLossLimitOfState(ctx.input, ctx.federal, py);
+    const rentNotOnScheduleE = c.taxpayer.rents - num(ctx.federal.scheduleECalc?.netBeforePal);
+    people.forEach(p => {
+      paPartYearShare(c[p], w2Comp[p], py);
+      if (p === 'taxpayer' && rentOfPennsylvaniaProperties !== null) c.taxpayer.rents = rentOfPennsylvaniaProperties + rentNotOnScheduleE * paLineShare(py, ['s1-5']);
+      c[p] = withOtherIncome(p, 'stateAmount');
+    });
     nonPaIncome = Math.max(0, dollars(full + w2LeftOut - people.reduce((t, p) => t + classTotal(c[p]), 0)));
     if (nr) notes.push(`Nonresident: only PA-source income is taxed (compensation for work in Pennsylvania, business, rents and gains from property in Pennsylvania, PA gambling winnings); interest and dividends are not PA income of a nonresident unless from a PA business. Each class keeps the PA-source part of the matching federal lines; assign items to Pennsylvania to change it.${reciprocalWages ? ` Compensation ($${Math.round(reciprocalExempt).toLocaleString('en-US')}) is left out under the reciprocal agreement with your home state (booklet p. 11): it covers compensation only, not other income.` : ''}`);
     else notes.push(`Part-year resident (Pennsylvania ${py.label}): only income received while a PA resident, and PA-source income while not, is taxed. Interest, dividends, gains, business, rents, estate and gambling income keep the PA part of the matching federal lines (by the residency split); assign items to a period to change it.`);

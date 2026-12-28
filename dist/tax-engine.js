@@ -7,7 +7,7 @@ import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extr
 import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
-import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo } from './state-rules/residency.js';
+import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo, rentalPropertyAmounts } from './state-rules/residency.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
 import { computePayrollContributions } from './state-rules/payroll-contributions.js';
 import { runLocalReturns } from './local-rules/engine.js';
@@ -50,7 +50,7 @@ import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
-import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { form1099KBusinessPart, w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
     overtimeMax: { single: 12500, joint: 25000 },
@@ -1208,16 +1208,6 @@ function figureReturnOnce(state, startingOptions) {
         return chosen;
     }
     return result;
-}
-/**
- * A Form 1099-K split into the part in error or for personal items sold at a loss (not income; entry space at the top
- * of Schedule 1), and the part that is business income: box 1a less that part and the part reported elsewhere.
- */
-function form1099KBusinessPart(s) {
-    const gross = Number(s.amount) || 0;
-    const notIncome = Math.min(Math.max(0, gross), Math.max(0, Number(s.notIncomeAmount) || 0));
-    const elsewhere = Math.min(Math.max(0, gross) - notIncome, Math.max(0, Number(s.reportedElsewhereAmount) || 0));
-    return { notIncome, business: Math.round((gross - notIncome - elsewhere) * 100) / 100 };
 }
 function computeReturn(state, opts) {
     const year = state.year || 2024;
@@ -4832,9 +4822,8 @@ federal) {
                 stateCodesSet.add(code);
         }
     });
-    if (scheduleECalc && scheduleECalc.propertyState && (scheduleECalc.grossRents > 0 || scheduleECalc.allowableNet !== 0)) {
-        stateCodesSet.add(scheduleECalc.propertyState);
-    }
+    const rentals = rentalPropertyAmounts(state, federal || { scheduleECalc: scheduleECalc }).filter(p => p.state);
+    rentals.filter(p => p.grossRents > 0 || p.allowableNet !== 0).forEach(p => stateCodesSet.add(p.state));
     const stateCodes = Array.from(stateCodesSet);
     // A state with a module in src/state-rules/ is figured by it, and never by the legacy table below (WP-S0).
     const residentModule = getStateModule(residentState);
@@ -4922,8 +4911,8 @@ federal) {
         item.other1099 += amt;
         item.sourceFieldIds.push(`input-source-${src.id || srcIdx}-amount`);
     });
-    if (scheduleECalc && scheduleECalc.propertyState) {
-        const pCode = scheduleECalc.propertyState;
+    rentals.forEach(property => {
+        const pCode = property.state;
         if (!rawMap.has(pCode)) {
             rawMap.set(pCode, {
                 code: pCode, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
@@ -4931,10 +4920,11 @@ federal) {
             });
         }
         const item = rawMap.get(pCode);
-        item.rentalNet += scheduleECalc.allowableNet;
-        item.rentalGross += scheduleECalc.grossRents;
-        item.sourceFieldIds.push('calc-schedule-e');
-    }
+        item.rentalNet += property.allowableNet;
+        item.rentalGross += property.grossRents;
+        if (!item.sourceFieldIds.includes('calc-schedule-e'))
+            item.sourceFieldIds.push('calc-schedule-e');
+    });
     // PASS 1: Calculate all Non-Resident States first!
     const nonResidentReturns = [];
     const nonResidentCodes = stateCodes.filter(c => c !== residentState && !partYearStates.has(c));

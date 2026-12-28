@@ -3142,6 +3142,303 @@
         "stateReturnsCalc.OR.lines.9": 21000,
         "stateReturnsCalc.OR.lines.19": 18165
       }
+    },
+    {
+      "id": "OR.2024.federal_tax_subtraction_premium_credit_from_form_1095a",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal tax liability worksheet, line 2: excess advance premium tax credit repayment (Schedule 2 line 1a); line 7: Form 8962 line 24, 'your allowable premium credit regardless of any excess advance payments you received or credit you're claiming on your federal return'. Wages 40,000 are 274% of 14,580: applicable figure 0.0496, yearly contribution 1,984; credit 300 x 12 - 1,984 = 1,616; advance payments 200 x 12 = 2,400; repayment 784. Federal tax on 25,400 is 2,819; line 1 (Form 1040 line 22) holds the repayment, 3,603; line 3 = 2,819; line 10 = 2,819 - 1,616 = 1,203 (under the 8,250 cap).",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "policyNumber": "1",
+              "enrollmentPremiumMonth1": 900,
+              "secondLowestCostSilverPlanPremiumMonth1": 300,
+              "advancePremiumTaxCreditMonth1": 200,
+              "enrollmentPremiumMonth2": 900,
+              "secondLowestCostSilverPlanPremiumMonth2": 300,
+              "advancePremiumTaxCreditMonth2": 200,
+              "enrollmentPremiumMonth3": 900,
+              "secondLowestCostSilverPlanPremiumMonth3": 300,
+              "advancePremiumTaxCreditMonth3": 200,
+              "enrollmentPremiumMonth4": 900,
+              "secondLowestCostSilverPlanPremiumMonth4": 300,
+              "advancePremiumTaxCreditMonth4": 200,
+              "enrollmentPremiumMonth5": 900,
+              "secondLowestCostSilverPlanPremiumMonth5": 300,
+              "advancePremiumTaxCreditMonth5": 200,
+              "enrollmentPremiumMonth6": 900,
+              "secondLowestCostSilverPlanPremiumMonth6": 300,
+              "advancePremiumTaxCreditMonth6": 200,
+              "enrollmentPremiumMonth7": 900,
+              "secondLowestCostSilverPlanPremiumMonth7": 300,
+              "advancePremiumTaxCreditMonth7": 200,
+              "enrollmentPremiumMonth8": 900,
+              "secondLowestCostSilverPlanPremiumMonth8": 300,
+              "advancePremiumTaxCreditMonth8": 200,
+              "enrollmentPremiumMonth9": 900,
+              "secondLowestCostSilverPlanPremiumMonth9": 300,
+              "advancePremiumTaxCreditMonth9": 200,
+              "enrollmentPremiumMonth10": 900,
+              "secondLowestCostSilverPlanPremiumMonth10": 300,
+              "advancePremiumTaxCreditMonth10": 200,
+              "enrollmentPremiumMonth11": 900,
+              "secondLowestCostSilverPlanPremiumMonth11": 300,
+              "advancePremiumTaxCreditMonth11": 200,
+              "enrollmentPremiumMonth12": 900,
+              "secondLowestCostSilverPlanPremiumMonth12": 300,
+              "advancePremiumTaxCreditMonth12": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.FT-2": 784,
+        "stateReturnsCalc.OR.lines.FT-8": 1616,
+        "stateReturnsCalc.OR.lines.10": 1203
+      }
+    },
+    {
+      "id": "OR.2025.federal_tax_subtraction_premium_credit_from_form_1095a",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal tax liability worksheet, line 2: excess advance premium tax credit repayment (Schedule 2 line 1a); line 8: Form 8962 line 24, the whole credit whatever was paid in advance. Wages 40,000 are 265% of 15,060: applicable figure 0.0460, yearly contribution 1,840; credit 3,600 - 1,840 = 1,760; advance payments 2,400; repayment 640. Federal tax on 24,250 is 2,675; line 1 holds the repayment, 3,315; line 3 = 2,675; 2,675 - 1,760 = 915 (under the 8,500 cap).",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "policyNumber": "1",
+              "enrollmentPremiumMonth1": 900,
+              "secondLowestCostSilverPlanPremiumMonth1": 300,
+              "advancePremiumTaxCreditMonth1": 200,
+              "enrollmentPremiumMonth2": 900,
+              "secondLowestCostSilverPlanPremiumMonth2": 300,
+              "advancePremiumTaxCreditMonth2": 200,
+              "enrollmentPremiumMonth3": 900,
+              "secondLowestCostSilverPlanPremiumMonth3": 300,
+              "advancePremiumTaxCreditMonth3": 200,
+              "enrollmentPremiumMonth4": 900,
+              "secondLowestCostSilverPlanPremiumMonth4": 300,
+              "advancePremiumTaxCreditMonth4": 200,
+              "enrollmentPremiumMonth5": 900,
+              "secondLowestCostSilverPlanPremiumMonth5": 300,
+              "advancePremiumTaxCreditMonth5": 200,
+              "enrollmentPremiumMonth6": 900,
+              "secondLowestCostSilverPlanPremiumMonth6": 300,
+              "advancePremiumTaxCreditMonth6": 200,
+              "enrollmentPremiumMonth7": 900,
+              "secondLowestCostSilverPlanPremiumMonth7": 300,
+              "advancePremiumTaxCreditMonth7": 200,
+              "enrollmentPremiumMonth8": 900,
+              "secondLowestCostSilverPlanPremiumMonth8": 300,
+              "advancePremiumTaxCreditMonth8": 200,
+              "enrollmentPremiumMonth9": 900,
+              "secondLowestCostSilverPlanPremiumMonth9": 300,
+              "advancePremiumTaxCreditMonth9": 200,
+              "enrollmentPremiumMonth10": 900,
+              "secondLowestCostSilverPlanPremiumMonth10": 300,
+              "advancePremiumTaxCreditMonth10": 200,
+              "enrollmentPremiumMonth11": 900,
+              "secondLowestCostSilverPlanPremiumMonth11": 300,
+              "advancePremiumTaxCreditMonth11": 200,
+              "enrollmentPremiumMonth12": 900,
+              "secondLowestCostSilverPlanPremiumMonth12": 300,
+              "advancePremiumTaxCreditMonth12": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.FT-2": 640,
+        "stateReturnsCalc.OR.lines.FT-8": 1760,
+        "stateReturnsCalc.OR.lines.10": 915
+      }
+    },
+    {
+      "id": "OR.2026.federal_tax_subtraction_premium_credit_from_form_1095a",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "The 2026 instructions are not published: the 2025 rule. Worksheet line 2: the repayment; line 8: the whole credit of Form 8962. Wages 40,000 are 255% of 15,650; the 2026 percentage is 8.44 + 5/50 x (9.96 - 8.44) = 8.59%, 3,436 a year; credit 500 x 12 - 3,436 = 2,564; advance payments 300 x 12 = 3,600; repayment 1,036 (no limit from 2026).",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "policyNumber": "1",
+              "enrollmentPremiumMonth1": 900,
+              "secondLowestCostSilverPlanPremiumMonth1": 500,
+              "advancePremiumTaxCreditMonth1": 300,
+              "enrollmentPremiumMonth2": 900,
+              "secondLowestCostSilverPlanPremiumMonth2": 500,
+              "advancePremiumTaxCreditMonth2": 300,
+              "enrollmentPremiumMonth3": 900,
+              "secondLowestCostSilverPlanPremiumMonth3": 500,
+              "advancePremiumTaxCreditMonth3": 300,
+              "enrollmentPremiumMonth4": 900,
+              "secondLowestCostSilverPlanPremiumMonth4": 500,
+              "advancePremiumTaxCreditMonth4": 300,
+              "enrollmentPremiumMonth5": 900,
+              "secondLowestCostSilverPlanPremiumMonth5": 500,
+              "advancePremiumTaxCreditMonth5": 300,
+              "enrollmentPremiumMonth6": 900,
+              "secondLowestCostSilverPlanPremiumMonth6": 500,
+              "advancePremiumTaxCreditMonth6": 300,
+              "enrollmentPremiumMonth7": 900,
+              "secondLowestCostSilverPlanPremiumMonth7": 500,
+              "advancePremiumTaxCreditMonth7": 300,
+              "enrollmentPremiumMonth8": 900,
+              "secondLowestCostSilverPlanPremiumMonth8": 500,
+              "advancePremiumTaxCreditMonth8": 300,
+              "enrollmentPremiumMonth9": 900,
+              "secondLowestCostSilverPlanPremiumMonth9": 500,
+              "advancePremiumTaxCreditMonth9": 300,
+              "enrollmentPremiumMonth10": 900,
+              "secondLowestCostSilverPlanPremiumMonth10": 500,
+              "advancePremiumTaxCreditMonth10": 300,
+              "enrollmentPremiumMonth11": 900,
+              "secondLowestCostSilverPlanPremiumMonth11": 500,
+              "advancePremiumTaxCreditMonth11": 300,
+              "enrollmentPremiumMonth12": 900,
+              "secondLowestCostSilverPlanPremiumMonth12": 500,
+              "advancePremiumTaxCreditMonth12": 300
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.FT-2": 1036,
+        "stateReturnsCalc.OR.lines.FT-8": 2564
+      }
+    },
+    {
+      "id": "OR.2024.federal_tax_subtraction_typed_repayment_of_premium_credit",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal tax liability worksheet line 2: the repayment on Schedule 2 line 1a, here typed as one amount (780), is in line 1 (Form 1040 line 22, 3,599) and is taken off on line 3: 2,819. No credit is subtracted, as the typed amount does not show it (the return says so).",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 780
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.FT-2": 780,
+        "stateReturnsCalc.OR.lines.FT-8": 0,
+        "stateReturnsCalc.OR.lines.10": 2819
+      }
+    },
+    {
+      "id": "OR.2025.federal_tax_subtraction_typed_repayment_of_premium_credit",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal tax liability worksheet line 2: the repayment on Schedule 2 line 1a, here typed as one amount (780), is in line 1 (Form 1040 line 22, 3,455) and is taken off on line 3: 2,675. No credit is subtracted, as the typed amount does not show it (the return says so).",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "excessAdvancePremiumTaxCreditRepayment": 780
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.FT-2": 780,
+        "stateReturnsCalc.OR.lines.FT-8": 0,
+        "stateReturnsCalc.OR.lines.10": 2675
+      }
     }
   ]
 }

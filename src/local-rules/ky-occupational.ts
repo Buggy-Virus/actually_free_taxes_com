@@ -28,6 +28,7 @@
  * Kentucky box 19 amount is an occupational license tax (Kentucky has no other local tax withheld on wages), so this
  * return claims them all; W-2 box 20 only names the district on the lines and the refund rows.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { TaxYear } from '../types.js';
 import { num, pos, r2 } from '../state-rules/common.js';
 import type { StateDocument, StateLine, StatePanelDef } from '../state-rules/types.js';
@@ -98,7 +99,7 @@ function computeOccupational(ctx: LocalContext): LocalComputation {
   } else {
     notes.push('If part of your work was done outside the district that withheld the tax, you can claim a refund of the tax on that part (KRS 67.788(3)): enter the W-2 under "Kentucky occupational tax: days worked outside the district".');
   }
-  const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0)
+  const ownBusiness = businessNetProfits(ctx).some(b => b.netProfit > 0)
     || farmNetProfit(ctx) > 0 || propertyGain(ctx, 'business').wholeGain > 0 || propertyGain(ctx, 'farm').wholeGain > 0;
   if (ownBusiness) notes.push('Net profits license tax on your business or farm (Schedule C or F, and gains on business property) is not figured: if the business or farm operates in a Kentucky city or county with the tax, file the standard net profits return (Form OL-S) with each district by April 15 (KRS 67.767, 67.768).');
   const names = Array.from(new Set(docs.map(d => d.localityName).filter(Boolean)));

@@ -720,7 +720,9 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
     const qei = (p: PersonRole, i: number) => {
       const se = pos(pi[p]?.selfEmploymentProfit);
       const seShare = seTotal > 0 ? seShared * se / seTotal : 0;
-      const plan = sePlans.filter(x => x.owner === p).reduce((s, x) => s + pos(x.deduction), 0);
+      // The older single amount, with no plan entered, is the taxpayer's (as on the federal return).
+      const plan = !sePlans.length && p === 'taxpayer' ? pos(fed.schedule1Adjustments?.seRetirement?.deduction)
+        : sePlans.filter(x => x.owner === p).reduce((s, x) => s + pos(x.deduction), 0);
       if (!py) return dollars(num(pi[p]?.wages) + se - seShare - plan - pos(iraPersons[i]?.deduction));
       // Part-year: "Wages, salaries, and tips taxed to South Carolina", self-employment income taxed to South Carolina,
       // less the person's part of Schedule NR Column B lines 21, 22, 23 and 26 (each W-2's own South Carolina part).

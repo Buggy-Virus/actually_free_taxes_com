@@ -41,7 +41,7 @@
       "engineAnchor": "lines['16'] = dependentUnder ? 0 : dollars(lines['15'] * rules.residentRate);",
       "testAnchor": "MI.2025.detroit_resident_single",
       "testFile": "coverage/cases/local/MI.json",
-      "gap": "Entered, not derived: early retirement distributions (taxable, line 30), U.S. obligation interest (32), Renaissance Zone (35), other subtractions such as military pay and employee business expenses (36), other additions such as S corporation losses and the federal NOL (28), and the deaf / blind / disabled count (8c). 2026: the 2026 forms are not published; the 2025 rule is carried with a note on the return. The Detroit residence is the residency answer 'Detroit'.",
+      "gap": "Entered, not derived: early retirement distributions (taxable, line 30), U.S. obligation interest (32), Renaissance Zone (35), other subtractions such as military pay and employee business expenses (36), other additions such as S corporation losses and the federal NOL (28), and the deaf / blind / disabled count (8c). 2026: the 2026 forms are not published; the 2025 rule is carried with a note on the return. The Detroit residence is the residency answer 'Detroit'. Educator expenses on line 28 are Schedule 1 line 11, entered by person or typed.",
       "verified": {
         "date": "2026-12-04",
         "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
@@ -66,7 +66,7 @@
       "engineAnchor": "return Math.floor(Math.min(1, pos(row.daysInDetroit) / workdays) * 10000) / 10000;",
       "testAnchor": "MI.2025.detroit_nonresident_days",
       "testFile": "coverage/cases/local/MI.json",
-      "gap": "Wages: W-2 box 1 times days in Detroit over workdays (percent to two decimals, not rounded); a W-2 with Detroit tax and no days entered counts in full, as the booklet says when Form 5121 Part 3 is not completed. Entered: business income apportioned in Part 5 (lines 35-47 not figured), Detroit property gains, rental and partnership income (lines 11-13), employee business expenses (28). Form 5121 itself could not be fetched (michigan.gov returned Access Denied), so its column layout was read from the Form 5119 instructions only. 2026 carries the 2025 rule.",
+      "gap": "Wages: W-2 box 1 times days in Detroit over workdays (percent to two decimals, not rounded); a W-2 with Detroit tax and no days entered counts in full, as the booklet says when Form 5121 Part 3 is not completed. Entered: business income apportioned in Part 5 (lines 35-47 not figured), Detroit property gains, rental and partnership income (lines 11-13), employee business expenses (28). Form 5121 itself could not be fetched (michigan.gov returned Access Denied), so its column layout was read from the Form 5119 instructions only. 2026 carries the 2025 rule. Moving expenses (line 31) are Schedule 1 line 14, from Form 3903 or typed; the instructions for the line could not be read, as michigan.gov refuses automated reading.",
       "verified": {
         "date": "2026-12-28",
         "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",

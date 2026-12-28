@@ -355,7 +355,7 @@
       "form": "Schedule PIT-RC",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "gap": "Low income comprehensive tax rebate (Table 1), property tax rebate for persons 65 or older (Table 2, 6% of rent) and the additional county rebate (Table 3) are figured. Modified gross income takes wages, benefits, pensions, unemployment, business profit, gross gains, interest, dividends, gambling and alimony from the federal return and the rest from entries; income of household members other than the filers is not asked for. 2026 uses the 2025 Table 1 (indexed, not yet published).",
+      "gap": "Low income comprehensive tax rebate (Table 1), property tax rebate for persons 65 or older (Table 2, 6% of rent) and the additional county rebate (Table 3) are figured. Modified gross income takes wages, benefits, pensions, unemployment, business profit (Forms 1099-NEC and 1099-K with no business entered too), gross gains (typed totals too), interest, dividends, gambling and alimony from the federal return and the rest from entries; income of household members other than the filers is not asked for. 2026 uses the 2025 Table 1 (indexed, not yet published).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",

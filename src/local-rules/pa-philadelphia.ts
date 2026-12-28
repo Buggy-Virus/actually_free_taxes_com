@@ -78,6 +78,7 @@
  * itself; the NPT partnership corporate-member worksheet D and KOZ credits; the Net Profits Tax income-based rate of a
  * nonresident of Pennsylvania (needs the other state's return).
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { PersonRole, TaxYear, W2Data } from '../types.js';
 import { dollars, num, pos, r2 } from '../state-rules/common.js';
 import type { StateCredit, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
@@ -388,14 +389,8 @@ interface NetProfits {
  * and farm property, and other net income entered.
  */
 function netProfitsOf(ctx: LocalContext, who: PersonRole): NetProfits {
-  const businesses = ctx.federal.scheduleC || [];
-  const owned = businesses
-    .filter(b => !b.statutoryEmployee && (b.owner === 'spouse' ? 'spouse' : 'taxpayer') === who)
-    .reduce((s, b) => s + num(b.netProfit), 0);
-  // 1099-NEC / 1099-K amounts not linked to a business are on Schedule 1 line 3 without a Schedule C of their own; they
-  // are the taxpayer's (the federal return pools them the same way).
-  const pooled = num(ctx.federal.schedule1Lines?.['3']) - businesses.reduce((s, b) => s + num(b.netProfit), 0);
-  const scheduleC = owned + (who === 'taxpayer' ? pooled : 0);
+  // Forms 1099-NEC and 1099-K linked to no business included, each its owner's.
+  const scheduleC = businessNetProfits(ctx, who).reduce((s, b) => s + b.netProfit, 0);
   const options = panelRows(ctx, 'pa-philadelphia-npt')[0] || {};
   const other = dollars(num(who === 'taxpayer' ? options.otherNetIncome : options.spouseOtherNetIncome));
   const farmRealPropertyGain = realPropertyGain(ctx, 'farm', who);

@@ -1,5 +1,5 @@
 import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
-import { formRatio } from './residency.js';
+import { formRatio, rentalPropertyAmounts } from './residency.js';
 const OTR = 'https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments';
 const BOOK_2024 = `${OTR}/2024_D40_Booklet_021925.pdf`;
 const BOOK_2025 = `${OTR}/2025_D40_Book_082026_v1.pdf`;
@@ -661,13 +661,12 @@ function computeDcNonresident(ctx, rules) {
     const fed = ctx.federal;
     const lines = {};
     const notes = [];
-    const se = fed.scheduleECalc;
-    const rentalHere = se && (se.propertyState || '').toUpperCase() === 'DC';
+    const rentalsHere = rentalPropertyAmounts(ctx.input, fed).filter(p => p.state === 'DC');
     const business = (ctx.input.otherIncome?.sources || []).filter(s => (s.state || '').toUpperCase().trim() === 'DC' && (s.type === '1099-NEC' || s.type === '1099-MISC' || s.type === '1099-K'));
     const bizGross = business.reduce((s, x) => s + pos(x.amount), 0);
     lines['W'] = dollars(ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + pos(d.stateIncome), 0));
-    lines['D30-gross'] = dollars((rentalHere ? pos(se.grossRents) : 0) + bizGross);
-    lines['D30-net'] = dollars((rentalHere ? Math.max(0, num(se.allowableNet)) : 0) + bizGross);
+    lines['D30-gross'] = dollars(pos(rentalsHere.reduce((t, p) => t + p.grossRents, 0)) + bizGross);
+    lines['D30-net'] = dollars(Math.max(0, rentalsHere.reduce((t, p) => t + p.allowableNet, 0)) + bizGross);
     lines['D30-salary'] = dollars(lines['D30-net'] * 0.30);
     lines['D30-exemption'] = 5000;
     lines['D30-taxable'] = Math.max(0, lines['D30-net'] - lines['D30-salary'] - lines['D30-exemption']);

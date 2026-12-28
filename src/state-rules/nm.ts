@@ -31,6 +31,7 @@
  * PIT-1 or PIT-B instructions; a nonresident's wages for services performed in New Mexico are New Mexico income).
  * Left to other packages: the return itself (WP-O3). New Mexico has no local income tax.
  */
+import { businessNetProfits } from './business-profit.js';
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
@@ -429,8 +430,9 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   RC['5'] = dollars(sum(s => (s.type === 'SSA-1099' ? pos(s.amount) : 0)) + retire.reduce((s, d) => s + Math.max(0, pos(d.gross) - pos(d.rolledOver)), 0) + pos(rc.railroadBenefits));
   RC['6'] = dollars(pos(s1['7']) + pos(rc.workersComp));
   RC['7'] = dollars(pos(rc.publicAssistance));
-  RC['8'] = dollars((fed.scheduleC || []).reduce((s, c) => s + Math.max(0, num(c.netProfit)), 0) + Math.max(0, num(s1['5'])) + Math.max(0, num(s1['6'])));
-  RC['9'] = dollars((fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
+  RC['8'] = dollars(businessNetProfits(ctx).reduce((s, b) => s + Math.max(0, b.netProfit), 0) + Math.max(0, num(s1['5'])) + Math.max(0, num(s1['6'])));
+  // Gains typed as totals have no sales on Form 8949.
+  RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
   RC['10'] = dollars(pos(rc.gifts));
   RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(rc.otherIncome));
   const mgiSum = ['4', '5', '6', '7', '8', '9', '10', '11'].reduce((s, l) => s + RC[l], 0) + (mfs ? dollars(pos(rc.spouseIncome)) : 0);

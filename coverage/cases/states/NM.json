@@ -2718,6 +2718,100 @@
     "stateReturnsCalc.NM.lines.14": 2500,
     "stateReturnsCalc.NM.lines.17": 41750
    }
-  }
- ]
+  },
+    {
+      "id": "NM.2024.rebate_modified_gross_income_gains_typed_and_unlinked_1099nec",
+      "jurisdiction": "NM",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+      "sourceNote": "Schedule PIT-RC line 9: gross capital gains, not reduced by losses: gain typed as a total 3,000 long-term, loss 1,000 short-term left out; line 8: profit of a business reported on a Form 1099-NEC, 5,000 less expenses 1,000 = 4,000; line 12 = 8,000 + 4,000 + 3,000 = 15,000.",
+      "covers": [
+        "NM.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -1000,
+            "longTerm": 3000
+          },
+          "scheduleCExpenses": 1000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.RC-8": 4000,
+        "stateReturnsCalc.NM.lines.RC-9": 3000,
+        "stateReturnsCalc.NM.lines.RC-12": 15000
+      }
+    },
+    {
+      "id": "NM.2025.rebate_modified_gross_income_gains_typed_and_unlinked_1099nec",
+      "jurisdiction": "NM",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+      "sourceNote": "Schedule PIT-RC line 9: gross capital gains, not reduced by losses: gain typed as a total 3,000 long-term, loss 1,000 short-term left out; line 8: profit of a business reported on a Form 1099-NEC, 5,000 less expenses 1,000 = 4,000; line 12 = 8,000 + 4,000 + 3,000 = 15,000.",
+      "covers": [
+        "NM.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -1000,
+            "longTerm": 3000
+          },
+          "scheduleCExpenses": 1000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.RC-8": 4000,
+        "stateReturnsCalc.NM.lines.RC-9": 3000,
+        "stateReturnsCalc.NM.lines.RC-12": 15000
+      }
+    }
+  ]
 }

@@ -58,7 +58,7 @@
       "authority": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
       "status": "partial",
       "testAnchor": "OH.2025.municipal_schedule_c_income",
-      "gap": "Line 1b is the federal Schedule C net profit of the filer(s), Schedule F farm profit and the ordinary gains and losses of Form 4797 (not below 0 in total) plus an entered amount for rentals, partnerships and other taxable income (the entered amount is used alone until the filer says it leaves the farm and the gains out); Schedule J allocation by place, net operating loss carryforwards, W-2G winnings and the exemption of income of people under 18 are not figured. A part-year resident's income is split by days lived in the city (Form 37 allocates by the dates it was earned).",
+      "gap": "Line 1b is the federal Schedule C net profit of the filer(s) (Forms 1099-NEC and 1099-K with no business entered too), Schedule F farm profit and the ordinary gains and losses of Form 4797 (not below 0 in total) plus an entered amount for rentals, partnerships and other taxable income (the entered amount is used alone until the filer says it leaves the farm and the gains out); Schedule J allocation by place, net operating loss carryforwards, W-2G winnings and the exemption of income of people under 18 are not figured. A part-year resident's income is split by days lived in the city (Form 37 allocates by the dates it was earned).",
       "verified": {
         "date": "2026-12-04",
         "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",

@@ -34,6 +34,7 @@
  * Not figured: the Downtown Business Incentive credit, the heavy vehicle use tax and the residential rental
  * registration fee.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { TaxYear } from '../types.js';
 import { num, pos } from '../state-rules/common.js';
 import type { StateLine, StatePanelDef } from '../state-rules/types.js';
@@ -64,10 +65,10 @@ const money = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`
 const ratio = (part: number, total: number): number => total > 0 ? Math.min(1, Math.round(part / total * 1e6) / 1e6) : 0;
 
 function scheduleCTotals(ctx: LocalContext): { net: number; grossReceipts: number } {
-  const list = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee);
+  const list = businessNetProfits(ctx);
   return {
-    net: list.reduce((s, b) => s + num(b.netProfit), 0),
-    grossReceipts: list.reduce((s, b) => s + Math.max(0, num(b.lines['3'])) + Math.max(0, num(b.lines['6'])), 0),
+    net: list.reduce((s, b) => s + b.netProfit, 0),
+    grossReceipts: list.reduce((s, b) => s + Math.max(0, b.receipts) + Math.max(0, b.grossReceipts - b.receipts), 0),
   };
 }
 
@@ -79,7 +80,7 @@ function appliesTo(ctx: LocalContext): LocalApplies {
   if (row) return !no(row.doesBusinessThere);
   // A Portland or Multnomah County resident with a Schedule C business: say the business taxes may apply.
   const local = ctx.residence.periods.some(p => p.locality && (PORTLAND_LOCALITIES.includes(p.locality) || MULTNOMAH_LOCALITIES.includes(p.locality)));
-  if (local && (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) !== 0)) {
+  if (local && businessNetProfits(ctx).some(b => b.netProfit !== 0)) {
     return { notFigured: 'You have a Schedule C business and live in Portland or Multnomah County: if the business works there (a home office counts), you file Form SP for the Portland Business License Tax and the Multnomah County Business Income Tax, even when exempt. Answer under "Portland / Multnomah County business taxes" to figure it ("no" if the business does not work there).', residentStatus: 'resident' };
   }
   return false;
@@ -97,7 +98,7 @@ function compute(ctx: LocalContext): LocalComputation {
   const rentalReceipts = includeRentals ? (entered(row.rentalGrossReceipts) ? pos(row.rentalGrossReceipts) : pos(fed.scheduleECalc?.grossRents)) : 0;
   // Line 8 (Schedule F) and the property gains of line 10. A person whose only business is farming is exempt.
   const typedOtherIncome = num(row.otherBusinessIncome);
-  const hasOtherBusiness = (fed.scheduleC || []).some(b => !b.statutoryEmployee) || includeRentals || typedOtherIncome !== 0;
+  const hasOtherBusiness = businessNetProfits(ctx).length > 0 || includeRentals || typedOtherIncome !== 0;
   const hasFarm = farmNetProfit(ctx) !== 0 || farmGrossIncome(ctx) > 0;
   const isFarmOnlyExempt = hasFarm && !hasOtherBusiness && !yes(row.farmProcessesProducts);
   const addsFederalAmounts = addsFarmAndPropertyGains(typedOtherIncome, row.farmAndGainsInTypedAmount);
