@@ -335,9 +335,9 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
   {
     key: 'adj-alimony',
     section: 'adjustments',
-    title: 'Alimony Paid (Pre-2019)',
+    title: 'Alimony Paid',
     officialTitle: 'Schedule 1 • Line 19a',
-    shortExplanation: 'Deductible alimony under divorce agreements executed before 2019.',
+    shortExplanation: 'Deductible alimony under divorce agreements executed before 2019. Enter later agreements too: they are left out of the federal return, but some states count them.',
     ratingKey: 'adj-alimony',
     size: 'sm',
     inputIds: ['input-adj-alimony']
@@ -531,9 +531,9 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
   {
     key: 'alimony-received',
     section: 'other-income',
-    title: 'Alimony Received (Pre-2019)',
+    title: 'Alimony Received',
     officialTitle: 'Schedule 1 • Line 2a',
-    shortExplanation: 'Taxable alimony received under divorce/separation agreements executed before 2019.',
+    shortExplanation: 'Taxable alimony received under divorce/separation agreements executed before 2019. Enter later agreements too: they are left out of the federal return, but some states count them.',
     ratingKey: 'adj-alimony',
     size: 'sm',
     inputIds: ['input-alimony-received']
