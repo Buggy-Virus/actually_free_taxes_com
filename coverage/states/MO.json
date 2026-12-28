@@ -48,16 +48,16 @@
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
       "engineAnchor": "export function moFederalTaxPercent(moAgi: number, rules: MoYearRules): number {",
-      "gap": "Line 9 is Form 1040 line 22 less the EIC, refundable AOTC, Schedule 2 line 3 and net premium tax credit; line 10 adds Schedule 2 line 3, the 10% additional tax on retirement plans and the foreign tax credit (Schedule 2 lines 14-15 and recapture taxes are not separate in the federal engine). 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "gap": "Line 9 is Form 1040 line 22 less the EIC, refundable AOTC, Schedule 2 line 3 and net premium tax credit; line 10 adds Schedule 2 line 3, the 10% additional tax on retirement plans and the foreign tax credit. 2026, as the 2026 instructions list them: line 9 also less the refundable adoption credit (Form 1040 line 30) and the net premium tax credit of Form 8962; line 10 also the interest on installment sales (Schedule 2 lines 7 and 8) and the recapture taxes of Forms 4255, 8611 and 8828. 2024 and 2025: Schedule 2 lines 14 and 15 and the recapture taxes, and a net premium tax credit figured on Form 8962 (only the typed amount is subtracted), are still not counted, although those years' instructions list them too.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "Lines 9-13 (2024, 2025): percentage by Missouri AGI 35% / 25% / 15% / 5% / 0% at $25,000 / $50,000 / $100,000 / $125,000; capped at $5,000 ($10,000 combined)."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "MO-1040 Instructions 2026 (revised 12-2026), lines 9 to 13: line 22 less Schedule 2 Part 1 line 3, Schedule 3 Part 2 line 9 and Form 1040 lines 27a, 29 and 30; line 10 Schedule 2 Part 1 line 3, Part 2 lines 5, 7 and 8, recapture taxes on line 21, Schedule 3 Part 1 line 1; percentages and the 5,000 / 10,000 limits as in 2025. Earlier reading kept: Lines 9-13 (2024, 2025): percentage by Missouri AGI 35% / 25% / 15% / 5% / 0% at $25,000 / $50,000 / $100,000 / $125,000; capped at $5,000 ($10,000 combined)."
       },
       "byYear": {
-        "2024": "implemented",
-        "2025": "implemented",
-        "2026": "partial"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
       },
       "engineFile": "src/state-rules/mo.ts",
       "testAnchor": "MO.2025.single_75k_federal_tax_deduction",
@@ -69,17 +69,17 @@
       "title": "100% capital gain subtraction (from 2025)",
       "form": "Form MO-A, Part 1, line 18",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "partial",
-      "gap": "2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return). On a combined return the gain is split by the owner of each sale.",
+      "status": "implemented",
+      "gap": "On a combined return the gain is split by the owner of each sale.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "MO-A line 18 (2025): 100 percent of federally reported capital gains (Form 1040 line 7a), $0 if negative; not on the 2024 MO-A."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "MO-1040 Instructions 2026, MO-A Part 1 line 18: 100 percent of Form 1040 line 7a, 0 when negative; unchanged from 2025. Earlier reading kept: MO-A line 18 (2025): 100 percent of federally reported capital gains (Form 1040 line 7a), $0 if negative; not on the 2024 MO-A."
       },
       "byYear": {
         "2024": "not_applicable",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "MA[`18${p}`] = dollars(gain);",
       "engineFile": "src/state-rules/mo.ts",
@@ -110,17 +110,17 @@
       "title": "Social Security and Social Security disability fully exempt (from 2024)",
       "form": "Form MO-A, Part 3",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "partial",
-      "gap": "Taxable Social Security is split between spouses by each one's SSA-1099 benefits. 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "status": "implemented",
+      "gap": "Taxable Social Security is split between spouses by each one's SSA-1099 benefits.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-A_2025.pdf",
-        "finding": "MO-A Part 3 Section C (2024, 2025): taxable Social Security at age 62, or Social Security disability, is exempt in full; it also reduces the public pension exemption (Section A line 3)."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "Form MO-A 2026 Part 3 Section C: unchanged from 2025. Earlier reading kept: MO-A Part 3 Section C (2024, 2025): taxable Social Security at age 62, or Social Security disability, is exempt in full; it also reduces the public pension exemption (Section A line 3)."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "P3[`C1${p}`] = !ssdi && age !== null && age >= rules.socialSecurityAge ? share : 0;",
       "engineFile": "src/state-rules/mo.ts",
@@ -133,17 +133,17 @@
       "title": "Public and private pension exemptions",
       "form": "Form MO-A, Part 3",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "partial",
-      "gap": "The user marks public, military and railroad 1099-Rs; everything else is private. 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "status": "implemented",
+      "gap": "The user marks public, military and railroad 1099-Rs; everything else is private.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-A_2025.pdf",
-        "finding": "MO-A Part 3 Section A: public pension up to the maximum Social Security benefit ($46,381 for 2024, $47,633 for 2025) less the Social Security exemption; Section B: private pension up to $6,000 each, reduced by Missouri AGI less taxable Social Security over $32,000 / $25,000 / $16,000; MO-A line 10 military retirement in full."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "Form MO-A 2026 Part 3: maximum Social Security benefit 48,967 (2025: 47,633); private pension 6,000, thresholds 32,000 / 25,000 / 16,000 unchanged. Earlier reading kept: MO-A Part 3 Section A: public pension up to the maximum Social Security benefit ($46,381 for 2024, $47,633 for 2025) less the Social Security exemption; Section B: private pension up to $6,000 each, reduced by Missouri AGI less taxable Social Security over $32,000 / $25,000 / $16,000; MO-A line 10 military retirement in full."
       },
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "P3['B9'] = Math.max(0, P3['B8'] - P3['B5']);",
       "engineFile": "src/state-rules/mo.ts",
@@ -180,11 +180,11 @@
       "form": "Form MO-A, Part 2; Form MO-1040, line 14",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "gap": "MO-A Part 2 is figured from the federal Schedule A, W-2 Social Security (capped) and Medicare tax, and self-employment tax less the federal deduction for half of it, less state and local income taxes (W-2 box 19 earnings taxes excluded; the Part 2 worksheet when SALT is limited). Not modeled: railroad retirement tax (lines 4-5), additional Medicare tax adjustments, approved cultural contributions; no case yet.",
+      "gap": "MO-A Part 2 is figured from the federal Schedule A, W-2 Social Security (capped) and Medicare tax, and self-employment tax less the federal deduction for half of it, less state and local income taxes (W-2 box 19 earnings taxes excluded; the Part 2 worksheet when SALT is limited). Not modeled: railroad retirement tax (lines 4-5), additional Medicare tax adjustments, approved cultural contributions.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "MO-A Part 2 instructions p. 16: only if itemized federally (required if required federally); lines 1-12 and the Net State Income Taxes worksheet."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "MO-A Part 2 instructions 2026: Social Security tax at most 11,439 and railroad retirement tax 18,157 (2025: 10,918 and 17,327); the worksheet for line 11 applies over 40,400 (20,200 married filing separately). Earlier reading kept: MO-A Part 2 instructions p. 16: only if itemized federally (required if required federally); lines 1-12 and the Net State Income Taxes worksheet."
       },
       "engineAnchor": "P2['12'] = Math.max(0, P2['8'] - P2['11']);",
       "engineFile": "src/state-rules/mo.ts"
@@ -195,17 +195,16 @@
       "title": "No personal or dependent exemption; $1,400 additional exemption for HOH and qualifying widow(er)",
       "form": "Form MO-1040, line 15",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
-      "gap": "2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "Line 15: head of household or qualifying widow(er) $1,400; no other personal or dependent exemption (2024 and 2025)."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "MO-1040 Instructions 2026 line 15: 1,400 for head of household and qualifying widow(er), unchanged. Earlier reading kept: Line 15: head of household or qualifying widow(er) $1,400; no other personal or dependent exemption (2024 and 2025)."
       },
       "engineAnchor": "lines['15'] = fs === 'head_of_household' || fs === 'qualifying_surviving_spouse' ? rules.hohExemption : 0;",
       "engineFile": "src/state-rules/mo.ts",
@@ -217,19 +216,18 @@
       "category": "rates_brackets",
       "title": "MO tax rate chart (0% to 4.8%/4.7%, indexed brackets)",
       "form": "Form MO-1040, line 30; Tax Chart",
-      "authority": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
-      "status": "partial",
+      "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+      "status": "implemented",
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "export function moChartTax(taxable: number, chart: ChartRow[]): number {",
-      "gap": "2026: the return chart is not published; brackets ($1,348 wide, 4.7% over $9,436) are from the 2026 withholding formula, base amounts figured by the rule the 2024 and 2025 charts follow (cumulative tax rounded to the dollar).",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/Withholding%20Formula_2026.pdf",
-        "finding": "2024 chart: $1,273 brackets, $248 plus 4.80% over $8,911; 2025 chart: $1,313 brackets, $256 plus 4.7% over $9,191 (Section B examples 3,090 -> $39 / $38, 12,000 -> $396 / $388); a separate tax for each spouse. 2026 withholding formula: $1,348 brackets, 4.70% over $9,436."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "2026 Tax Chart (MO-1040 Instructions 2026, p. 21): $0 to 1,348; $27 over 2,696; $61 over 4,044; $101 over 5,392; $148 over 6,740; $202 over 8,088; $263 plus 4.7% over 9,436; examples 3,090 -> $37 and 12,000 -> $384. The base amounts figured before from the withholding formula were the same. Earlier reading kept: 2024 chart: $1,273 brackets, $248 plus 4.80% over $8,911; 2025 chart: $1,313 brackets, $256 plus 4.7% over $9,191 (Section B examples 3,090 -> $39 / $38, 12,000 -> $396 / $388); a separate tax for each spouse. 2026 withholding formula: $1,348 brackets, 4.70% over $9,436."
       },
       "engineFile": "src/state-rules/mo.ts",
       "testAnchor": "MO.2025.chart_example_12000",
@@ -293,11 +291,11 @@
       "authority": "https://dor.mo.gov/forms/MO-CR_2025.pdf",
       "status": "partial",
       "engineAnchor": "export function moResidentCredit(ctx: StateContext, rules: MoYearRules, home: MoCreditHome): OtherStateCreditResult {",
-      "gap": "Form MO-CR is figured per state and per spouse for full-year residents for 2024, 2025 and 2026: line 1 Missouri AGI 5Y / 5S (2024: federal AGI 1Y / 1S), line 2 the spouse's line 30 tax, line 7 the income from the other state, line 8 a whole percent (exact under 0.5%, at most 100%), line 9 = 2 x 8, line 10 the other state's tax after its credits, line 11 the smaller, totals limited to 30Y / 30S. Remaining: the income from the other state is the AGI-level income received while a Missouri resident and sourced to that state (2025 lines 4 and 6, the Missouri additions and subtractions from the other state, are 0; 2024 lines 3-6 split it into wages and the rest); on a combined return each spouse's part is their own W-2 wages for that state plus the rest in the line 1 proportion, and the other state's tax is divided in the same proportion (own reading of 'each must claim his or her own portion'); the other state's tax is as this app figures that return; the rule for one item taxed by several jurisdictions, the MO-CR Schedule 1 S corporation credit, pass-through entity taxes and other states' political subdivisions (local taxes) are not figured; for a part-year resident MO-CR is figured on the full-year resident return and used when it gives the lower tax (MO.part_year).",
+      "gap": "Form MO-CR is figured per state and per spouse for full-year residents for 2024, 2025 and 2026: line 1 Missouri AGI 5Y / 5S (2024: federal AGI 1Y / 1S), line 2 the spouse's line 30 tax, line 7 the income from the other state, line 8 a whole percent (exact under 0.5%, at most 100%; 2026: one decimal), line 9 = 2 x 8, line 10 the other state's tax after its credits, line 11 the smaller, totals limited to 30Y / 30S. Remaining: the income from the other state is the AGI-level income received while a Missouri resident and sourced to that state (2025 lines 4 and 6, the Missouri additions and subtractions from the other state, are 0; 2024 lines 3-6 split it into wages and the rest); on a combined return each spouse's part is their own W-2 wages for that state plus the rest in the line 1 proportion, and the other state's tax is divided in the same proportion (own reading of 'each must claim his or her own portion'); the other state's tax is as this app figures that return; the rule for one item taxed by several jurisdictions, the MO-CR Schedule 1 S corporation credit, pass-through entity taxes and other states' political subdivisions (local taxes) are not figured; for a part-year resident MO-CR is figured on the full-year resident return and used when it gives the lower tax (MO.part_year).",
       "verified": {
-        "date": "2026-12-04",
-        "source": "https://dor.mo.gov/forms/MO-CR_2025.pdf",
-        "finding": "Read 2026-12-04: Form MO-CR 2025 (revised 12-2025) and 2024 (revised 12-2024, forms/MO-CR_2024.pdf) with their instructions. 2025 line 1 Missouri AGI (MO-1040 5Y / 5S), lines 3-7 federal AGI from the other state plus Missouri additions less subtractions from it; 2024 line 1 'total adjusted gross income' (1Y / 1S), lines 3-7 wages and other income from the other state less related adjustments. Line 8: 'Round in whole percent, such as 91 percent instead of 90.5 percent. If percentage is less than 0.5 percent, use exact percentage.' Line 10: the other state's liability after all its credits except withholding and estimated tax; each spouse claims their own portion. Line 11 the smaller of 9 and 10 to MO-1040 31Y / 31S; the total cannot exceed the Missouri tax. MO-1040 Instructions 2025 lines 31-32: MO-CR and MO-NRI may not both be used by the same taxpayer; part-year residents may use either."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-CR_2026.pdf",
+        "finding": "Form MO-CR 2026 (revised 12-2026): the 2025 lines; line 8 'Round to the nearest first decimal place (for example, 0.36% becomes .4%)' (Schedule 1 line 3 still a whole percent). Earlier reading kept: Read 2026-12-04: Form MO-CR 2025 (revised 12-2025) and 2024 (revised 12-2024, forms/MO-CR_2024.pdf) with their instructions. 2025 line 1 Missouri AGI (MO-1040 5Y / 5S), lines 3-7 federal AGI from the other state plus Missouri additions less subtractions from it; 2024 line 1 'total adjusted gross income' (1Y / 1S), lines 3-7 wages and other income from the other state less related adjustments. Line 8: 'Round in whole percent, such as 91 percent instead of 90.5 percent. If percentage is less than 0.5 percent, use exact percentage.' Line 10: the other state's liability after all its credits except withholding and estimated tax; each spouse claims their own portion. Line 11 the smaller of 9 and 10 to MO-1040 31Y / 31S; the total cannot exceed the Missouri tax. MO-1040 Instructions 2025 lines 31-32: MO-CR and MO-NRI may not both be used by the same taxpayer; part-year residents may use either."
       },
       "engineFile": "src/state-rules/mo.ts",
       "testFile": "coverage/cases/states/MO.json",
@@ -341,11 +339,11 @@
       "form": "Form MO-1040 lines 31-36 with Form MO-NRI Parts B and C",
       "authority": "https://dor.mo.gov/forms/MO-NRI_2025.pdf",
       "status": "partial",
-      "gap": "Form MO-NRI is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 form and the module's provisional 2026 figures): the MO-1040 on all income (lines 1-30), Part B lines A-O from the residency split (W-2 state lines; other items by days unless assigned), line Q the adjustments' Missouri part, lines S and T the MO-A modifications in the share of the income they relate to (typed lines by days), line U; Part C each spouse's Missouri income over line 5Y / 5S, a whole percent half up (exact under 0.5%), at most 100%; line 33 = line 30 x line 32; MO-WFTC limited to the tax after the percentage. Both of a part-year resident's ways are figured (MO-1040 instructions lines 31 and 32: 'Complete both Forms MO-CR and MO-NRI and use the one that is to your advantage'): MO-NRI, and the full-year resident return with Form MO-CR; the lower tax is used (MO-NRI on a tie), lines choice-MO-NRI and choice-MO-CR, with a note naming the form used. Remaining: MO-CR as the module figures it credits only income received while a Missouri resident (MO-1040 p. 5: 'a credit for taxes paid to another state on the income earned while living in Missouri'); on a combined return each spouse's Missouri income is their own W-2 wages plus the rest in the line 1Y / 1S proportion; the MO-WFTC is figured for a part-year resident although the form asks for a 'resident individual' (my reading; a note says to check); the lump sum distribution tax and the property tax credit are taken as entered; the Kansas City and St. Louis earnings taxes are WP-L3. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) is divided since 2026-12-26 by the period each item is assigned to, or by days until then; stock options (8k) and the Medicaid waiver exclusion (8s) follow the wages. The income typed on line 8z is an item of its own too since 2026-12-26, divided the same way, with a note on the return until its source is named. Prizes, hobby income, stock options, rental of personal property and wages earned while incarcerated can have a source in another state, so an unassigned one gets a note.",
+      "gap": "Form MO-NRI is figured for part-year residents for 2024, 2025 and 2026: the MO-1040 on all income (lines 1-30), Part B lines A-O from the residency split (W-2 state lines; other items by days unless assigned), line Q the adjustments' Missouri part, lines S and T the MO-A modifications in the share of the income they relate to (typed lines by days), line U; Part C each spouse's Missouri income over line 5Y / 5S, a whole percent half up (exact under 0.5%), at most 100%; line 33 = line 30 x line 32; MO-WFTC limited to the tax after the percentage. Both of a part-year resident's ways are figured (MO-1040 instructions lines 31 and 32: 'Complete both Forms MO-CR and MO-NRI and use the one that is to your advantage'): MO-NRI, and the full-year resident return with Form MO-CR; the lower tax is used (MO-NRI on a tie), lines choice-MO-NRI and choice-MO-CR, with a note naming the form used. Remaining: MO-CR as the module figures it credits only income received while a Missouri resident (MO-1040 p. 5: 'a credit for taxes paid to another state on the income earned while living in Missouri'); on a combined return each spouse's Missouri income is their own W-2 wages plus the rest in the line 1Y / 1S proportion; the MO-WFTC is figured for a part-year resident although the form asks for a 'resident individual' (my reading; a note says to check); the lump sum distribution tax and the property tax credit are taken as entered; the Kansas City and St. Louis earnings taxes are WP-L3. The federal net operating loss deduction (Schedule 1 line 8a) counts in the state part only when the filer assigns it to the state's period or to state sources, with a note until then; the excess business loss adjustment (line 8p) follows the business losses unless assigned. The state's own refiguring of either is not built. The other Schedule 1 line 8 income (8c, 8e to 8o, 8q to 8v) is divided since 2026-12-26 by the period each item is assigned to, or by days until then; stock options (8k) and the Medicaid waiver exclusion (8s) follow the wages. The income typed on line 8z is an item of its own too since 2026-12-26, divided the same way, with a note on the return until its source is named. Prizes, hobby income, stock options, rental of personal property and wages earned while incarcerated can have a source in another state, so an unassigned one gets a note.",
       "verified": {
-        "date": "2026-12-04",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "MO-1040 Instructions 2025 read 2026-12-04: p. 5 Part-year resident: 'A part-year resident may determine to be taxed as a resident for the entire year by using ... Form MO-CR to claim a credit for taxes paid to another state on the income earned while living in Missouri. Or a part-year resident may use Missouri Income Percentage (Form MO-NRI)'; p. 9 lines 31 and 32, part-year residents: 'You may take either the resident credit or the Missouri income percentage. Complete both Forms MO-CR and MO-NRI and use the one that is to your advantage.' Form MO-CR 2025 (revised 12-2025) p. 2: 'A part-year resident may elect to use this form to determine his or her tax as if he or she were a resident for the entire taxable year.' Earlier reading kept: Form MO-NRI 2025 and 2024 (same lines) read 2026-12-02: Part A line 2 part-year resident ('Missouri source income includes any income (pensions, annuities, etc.) that you received while living in Missouri'; MO-NRI or MO-CR, whichever is to your benefit); Part B lines A-O by federal line (1z, 2b, 3b, Schedule 1 lines 1, 2a, 3, 7a [2024: 7], 4, 4b, 5b, 5, 6, 7, 6b, 9), P total, Q adjustments, R, S and T the Missouri-source MO-1040 lines 2 and 4, U Missouri income; Part C line 3 = line 1 / line 2 (MO-1040 lines 5Y and 5S), at most 100%, rounded to a whole percent (91% instead of 90.5%), exact under 0.5%, to MO-1040 lines 32Y and 32S. MO-1040 Instructions 2025 and 2024: part-year resident (p. 5: 'All income earned while living in Missouri is taxable to Missouri'), lines 31-32 (resident credit or the income percentage, not both for the same taxpayer; spouses may differ), line 33 = line 30 x line 32; MO-WFTC requires a 'resident individual'. dor.mo.gov Nonresidents page: the tax on all income is reduced by the income percentage. No official worked example with figures found. Losses on federal Schedule 1 lines 8a and 8p: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf read 2026-12-26."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "Form MO-NRI 2026 (in the MO-1040 Instructions 2026): the same lines; Part C line 3 still a whole percent, exact under 0.5%. Earlier reading kept: MO-1040 Instructions 2025 read 2026-12-04: p. 5 Part-year resident: 'A part-year resident may determine to be taxed as a resident for the entire year by using ... Form MO-CR to claim a credit for taxes paid to another state on the income earned while living in Missouri. Or a part-year resident may use Missouri Income Percentage (Form MO-NRI)'; p. 9 lines 31 and 32, part-year residents: 'You may take either the resident credit or the Missouri income percentage. Complete both Forms MO-CR and MO-NRI and use the one that is to your advantage.' Form MO-CR 2025 (revised 12-2025) p. 2: 'A part-year resident may elect to use this form to determine his or her tax as if he or she were a resident for the entire taxable year.' Earlier reading kept: Form MO-NRI 2025 and 2024 (same lines) read 2026-12-02: Part A line 2 part-year resident ('Missouri source income includes any income (pensions, annuities, etc.) that you received while living in Missouri'; MO-NRI or MO-CR, whichever is to your benefit); Part B lines A-O by federal line (1z, 2b, 3b, Schedule 1 lines 1, 2a, 3, 7a [2024: 7], 4, 4b, 5b, 5, 6, 7, 6b, 9), P total, Q adjustments, R, S and T the Missouri-source MO-1040 lines 2 and 4, U Missouri income; Part C line 3 = line 1 / line 2 (MO-1040 lines 5Y and 5S), at most 100%, rounded to a whole percent (91% instead of 90.5%), exact under 0.5%, to MO-1040 lines 32Y and 32S. MO-1040 Instructions 2025 and 2024: part-year resident (p. 5: 'All income earned while living in Missouri is taxable to Missouri'), lines 31-32 (resident credit or the income percentage, not both for the same taxpayer; spouses may differ), line 33 = line 30 x line 32; MO-WFTC requires a 'resident individual'. dor.mo.gov Nonresidents page: the tax on all income is reduced by the income percentage. No official worked example with figures found. Losses on federal Schedule 1 lines 8a and 8p: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf read 2026-12-26."
       },
       "engineFile": "src/state-rules/mo.ts",
       "engineAnchor": "function computeMoPartYear(ctx: StateContext, rules: MoYearRules)",
@@ -359,11 +357,11 @@
       "form": "Form MO-1040, line 44",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "gap": "The credit uses the federal EIC as figured for the year, not as it would be under the law of January 1, 2021 (they differ for some filers without children). 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "gap": "The credit uses the federal EIC as figured for the year, not as it would be under the law of January 1, 2021 (they differ for some filers without children).",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "MO-WFTC (2024 and 2025): 20 percent of the federal EIC; single, HOH, QW or combined; investment income not over $4,300 (2024) / $4,400 (2025); limited to line 36 less lines 42 and 43."
+        "date": "2026-12-28",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf",
+        "finding": "Form MO-WFTC 2026: 20% of the federal credit; investment income limit 4,500 (2025: 4,400). Earlier reading kept: MO-WFTC (2024 and 2025): 20 percent of the federal EIC; single, HOH, QW or combined; investment income not over $4,300 (2024) / $4,400 (2025); limited to line 36 less lines 42 and 43."
       },
       "byYear": {
         "2024": "partial",

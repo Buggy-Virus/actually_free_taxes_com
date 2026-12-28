@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 3022 | 22 | 181 | 402 | 2417 | 287 | 15 |
+| States + DC | 3033 | 22 | 183 | 405 | 2423 | 292 | 15 |
 | Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 4078 | 22 | 424 | 449 | 3183 | 534 | 20 |
+| All | 4089 | 22 | 426 | 452 | 3189 | 539 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1083 | 6 | 131 | 196 | 750 |
 | 2025 | 2211 | 8 | 238 | 208 | 1757 |
-| 2026 | 784 | 8 | 55 | 45 | 676 |
+| 2026 | 795 | 8 | 57 | 48 | 682 |
 
 ## By jurisdiction
 
@@ -53,7 +53,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
 | Mississippi (MS) | 82 | 0 | 3 | 0 | 79 | 7 | 0 |
-| Missouri (MO) | 56 | 0 | 4 | 0 | 52 | 2 | 0 |
+| Missouri (MO) | 67 | 0 | 6 | 3 | 58 | 7 | 0 |
 | Montana (MT) | 54 | 0 | 3 | 0 | 51 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (370)
+## 2. Implemented entries whose only cases are hand calculations (373)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -403,6 +403,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MS.child_dependent_credits` | Dependent care credit (25% of federal credit, AGI up to $50,000) | `MS.2024.dependent_care_credit`, `MS.2025.dependent_care_credit` |
 | `MS.education_529` | MPACT/MACS 529 contribution deduction | `MS.2024.macs_contribution_cap`, `MS.2025.macs_contribution_cap`, `MS.2026.macs_contribution_cap` |
 | `MS.other_lines` | Consumer use tax, voluntary contributions, refund applied to next year | `MS.2024.consumer_use_tax`, `MS.2025.consumer_use_tax`, `MS.2026.consumer_use_tax` |
+| `MO.additions_subtractions.capital_gain` | 100% capital gain subtraction (from 2025) | `MO.2024.capital_gain_taxed_2024`, `MO.2025.capital_gain_subtraction` |
+| `MO.retirement_income.social_security` | Social Security and Social Security disability fully exempt (from 2024) | `MO.2024.social_security_private_pension`, `MO.2025.social_security_private_pension` |
+| `MO.retirement_income.pension` | Public and private pension exemptions | `MO.2024.military_retirement_subtraction`, `MO.2024.public_pension_maximum`, `MO.2024.social_security_private_pension`, `MO.2025.public_pension_maximum`, `MO.2025.social_security_private_pension`, `MO.2026.public_pension_maximum` |
 | `MO.education_529` | MOST 529 contribution subtraction (up to $8,000, $16,000 married) | `MO.2025.missouri_529_subtraction_cap` |
 | `MT.capital_gains` | Net long-term capital gains taxed at 3.0% and 4.1% | `MT.2024.capital_gain_distributions_single`, `MT.2025.mfj_capital_gains_over_bracket`, `MT.2026.capital_gains_single` |
 | `MT.reciprocity` | Reciprocity with North Dakota | `MT.2025.nonresident_nd_reciprocity_rent` |
@@ -516,12 +519,14 @@ A hand calculation is the session's own working on the official form, not a figu
 | `PA.philadelphia_wage.rates` | Philadelphia Wage / Earnings Tax on compensation: residents on all compensation, nonresidents on compensation for work in Philadelphia, at the rates of each half year (the rate changes each July 1) | `PA.2025.philadelphia_wage_tax_credit`, `PA.2025.philadelphia_resident_earnings_tax`, `PA.2026.philadelphia_resident_2026_rates`, `PA.2024.philadelphia_nonresident_refund_outside_days`, `PA.2025.philadelphia_part_year_resident` |
 | `PA.philadelphia_wage.income_based_rate` | Income-based Wage, Earnings and Net Profits Tax rate of 1.5% for people approved for PA tax forgiveness (PA-40 Schedule SP) | `PA.2025.philadelphia_income_based_rate` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (17)
+## 3. Year-sensitive entries with no case for a year they mark implemented (19)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
+| `MO.additions_subtractions.capital_gain` | 100% capital gain subtraction (from 2025) | 2025, 2026 | 2026 |
+| `MO.retirement_income.social_security` | Social Security and Social Security disability fully exempt (from 2024) | 2024, 2025, 2026 | 2026 |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025, 2026 | 2024 |
 | `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025, 2026 | 2024 |
 | `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025, 2026 | 2024 |
