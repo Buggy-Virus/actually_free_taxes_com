@@ -196,14 +196,14 @@
       },
       "engineAnchor": "lines['19'] = Math.max(0, lines['DOP-4']);",
       "verified": {
-        "date": "2026-12-27",
-        "source": "https://pub.njleg.state.nj.us/Bills/2024/PL25/67_.HTM",
-        "finding": "Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses. 2026-12-26: 2026 booklet p. 9, new on the list of exempt income: \"Net gains or income from the sale, exchange, or other disposition of qualified small business stock to the extent the gains are excluded for federal income tax purposes\"; the 2025 booklet does not have it. 2026-12-27: P.L. 2025, c. 67 (C.54A:6-34), approved June 30, 2025, exempts gain on small business stock exempt under IRC 1202 for \"taxable years beginning on or after the January 1 next following the date of enactment\", so from 2026; the 2024 and 2025 NJ-1040 and NJ-1040NR booklets (other_forms/tgi-ee/<year>/) do not list it, and the gain left out federally is added back in those years."
+        "date": "2026-12-28",
+        "source": "https://caselaw.findlaw.com/court/nj-tax-court/1612898.html",
+        "finding": "Section 1045 rollovers (code R): N.J.S.A. 54A:5-1(c) figures net gains by the federal method of accounting and leaves out sales without federal recognition of gain (quoted by the Tax Court in Aciu v. Director, 2012), so the gain put off stays out in every year; that this covers section 1045 is a reading (docs/owner_actions.md B66). Section 1202 gain left out of typed totals is asked on the New Jersey income facts, or taken from Form 172 above the code Q sales, in 2024 and 2025; exempt from 2026. Earlier reading kept: Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses. 2026-12-26: 2026 booklet p. 9, new on the list of exempt income: \"Net gains or income from the sale, exchange, or other disposition of qualified small business stock to the extent the gains are excluded for federal income tax purposes\"; the 2025 booklet does not have it. 2026-12-27: P.L. 2025, c. 67 (C.54A:6-34), approved June 30, 2025, exempts gain on small business stock exempt under IRC 1202 for \"taxable years beginning on or after the January 1 next following the date of enactment\", so from 2026; the 2024 and 2025 NJ-1040 and NJ-1040NR booklets (other_forms/tgi-ee/<year>/) do not list it, and the gain left out federally is added back in those years."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
       "testAnchor": "NJ.2025.capital_loss_not_netted",
-      "notes": "Uses the federal basis; NJ basis differences for S corporation shares and partnership interests are entered on the NJ income panel. Federal sales left out for another reason (code R, section 1045 rollovers) follow the federal amount; whether New Jersey accepts that deferral was not checked."
+      "notes": "Uses the federal basis; NJ basis differences for S corporation shares and partnership interests are entered on the NJ income panel. Gain put off by a section 1045 rollover (code R) follows the federal amount."
     },
     {
       "id": "NJ.surtaxes_amt_recapture",

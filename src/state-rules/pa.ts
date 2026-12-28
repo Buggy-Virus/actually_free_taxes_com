@@ -25,6 +25,7 @@ import type { FilingStatus, IncomeSource, PersonRole, TaxYear } from '../types.j
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
+import { studentLoanInterestFromSavedStatePanelNote, studentLoanInterestPaidBySpouse } from './adjustments-of-each-spouse.js';
 import { alimonyNotOnFederalReturnOrTyped, alimonyReceivedAmounts } from './alimony-amounts.js';
 import type { PartYearInfo } from './residency.js';
 import { federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
@@ -658,10 +659,17 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   panelRows(ctx, 'pa-msa').forEach(r => { if (!spouseOnly(r)) schedO[joint && r.owner === 'spouse' ? 'spouse' : 'taxpayer'] += dollars(pos(r.amount)); });
   // Student loan interest (2025 on, Schedule O line 7): "the amount of Student Loan Interest Deduction for the taxpayer
   // and/or spouse allowed for federal income tax purposes ... may not exceed $2,500 per taxable year". The federal
-  // deduction is one figure for the return; the part that is the spouse's is entered on the Schedule O panel.
+  // deduction is one figure for the return; it is divided by the interest each spouse paid (the question on the federal
+  // screen). A return saved before that question was used here has the spouse's part of the deduction on a panel.
   if (rules.studentLoanInterestMax !== null) {
     const total = Math.min(rules.studentLoanInterestMax, dollars(pos(ctx.federal.schedule1Adjustments?.studentLoanInterest)));
-    const spouseShare = isJointPa(fedStatus) ? Math.min(total, dollars(panelSum(ctx, 'pa-schedule-o-split', 'spouseStudentLoanInterest'))) : 0;
+    const interestPaid = pos(ctx.input.adjustments?.studentLoan);
+    const interestPaidBySpouse = studentLoanInterestPaidBySpouse(ctx);
+    const spousePartOnSavedPanel = Math.min(total, dollars(panelSum(ctx, 'pa-schedule-o-split', 'spouseStudentLoanInterest')));
+    const spouseShare = !isJointPa(fedStatus) ? 0
+      : interestPaidBySpouse === null ? spousePartOnSavedPanel
+        : interestPaid ? dollars(total * interestPaidBySpouse / interestPaid) : 0;
+    if (isJointPa(fedStatus) && interestPaidBySpouse === null && spousePartOnSavedPanel > 0) notes.push(studentLoanInterestFromSavedStatePanelNote(spousePartOnSavedPanel, 'panel "PA Schedule O: spouse\'s share"'));
     schedO.taxpayer += total - spouseShare;
     if (joint) schedO.spouse += spouseShare;
   }
@@ -1022,15 +1030,6 @@ const PANELS: StatePanelDef[] = [
     fields: [
       { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']] },
       { key: 'amount', label: 'MSA contributions allowed federally', kind: 'money' },
-    ],
-  },
-  {
-    key: 'pa-schedule-o-split', section: 'adjustments', title: 'PA Schedule O: spouse\'s share',
-    officialTitle: 'PA-40 line 10 • Schedule O line 7',
-    shortExplanation: 'On a joint return each spouse\'s Schedule O deductions are limited to that spouse\'s income. Enter the part of the federal student loan interest deduction that is your spouse\'s.',
-    ratingKey: 'adj-ira', size: 'sm',
-    fields: [
-      { key: 'spouseStudentLoanInterest', label: 'Spouse\'s part of the federal student loan interest deduction', kind: 'money' },
     ],
   },
   {

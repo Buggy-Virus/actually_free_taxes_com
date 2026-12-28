@@ -44,6 +44,7 @@ import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount
 import { alimonyPaidAmounts, alimonyReceivedAmounts, type AlimonyAmounts } from './alimony-amounts.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
+import { studentLoanInterestFromSavedStatePanelNote, studentLoanInterestPaidBySpouse } from './adjustments-of-each-spouse.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
@@ -580,8 +581,14 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
     if (tuition.ar[who] > caps.tuitionAr) adjNotes.push(`AR1000ADJ line 2: $${dollars(tuition.ar[who] - caps.tuitionAr)} of tuition savings contributions over $${caps.tuitionAr} may be carried forward to the next 4 years.`);
   });
   const studentLoanPaid: ByWho = { taxpayer: pos(adjIn.studentLoan), spouse: 0 };
-  const slSpouse = panelRows(ctx, 'ar-person-facts').filter(r => ownerOf(r) === 'spouse').reduce((s, r) => s + pos(r.studentLoanInterestShare), 0);
-  if (joint && slSpouse > 0) { studentLoanPaid.spouse = Math.min(studentLoanPaid.taxpayer, slSpouse); studentLoanPaid.taxpayer -= studentLoanPaid.spouse; }
+  // The spouse's part (filing status 4): the question on the federal screen, or the field this state's panel had before it.
+  if (joint) {
+    const spouseAmountOnSavedPanel = panelRows(ctx, 'ar-person-facts').filter(r => ownerOf(r) === 'spouse').reduce((s, r) => s + pos(r.studentLoanInterestShare), 0);
+    const answered = studentLoanInterestPaidBySpouse(ctx);
+    studentLoanPaid.spouse = answered ?? Math.min(studentLoanPaid.taxpayer, spouseAmountOnSavedPanel);
+    studentLoanPaid.taxpayer -= studentLoanPaid.spouse;
+    if (answered === null && studentLoanPaid.spouse > 0) notes.push(studentLoanInterestFromSavedStatePanelNote(studentLoanPaid.spouse, 'panel "Arkansas facts about you and your spouse"'));
+  }
 
   const depCalc = fed.dependentsCalc;
   const dependents = depCalc.fromList ? depCalc.people.filter(p => p.dependent).length
@@ -1202,14 +1209,13 @@ const PANELS: StatePanelDef[] = [
   },
   {
     key: 'ar-person-facts', section: 'adjustments', title: 'Arkansas facts about you and your spouse',
-    officialTitle: 'AR1000F lines 7A and 9; AR1000ADJ line 6',
+    officialTitle: 'AR1000F lines 7A and 9',
     shortExplanation: 'Active duty military pay (including National Guard and Reserve) is exempt in Arkansas. Deaf filers get an extra $29 credit. Age 65 and blindness come from your personal details.',
     ratingKey: 'credits-age-blind', size: 'lg', repeatable: true, addLabel: '+ Add person',
     fields: [
       { key: 'owner', label: 'Who', kind: 'select', options: OWNER },
       { key: 'militaryPay', label: 'U.S. active duty military pay included in W-2 box 1', kind: 'money' },
       { key: 'deaf', label: 'Deaf on December 31 (see the booklet definition)', kind: 'check' },
-      { key: 'studentLoanInterestShare', label: 'Status 4: student loan interest paid by this person', kind: 'money' },
     ],
   },
   {

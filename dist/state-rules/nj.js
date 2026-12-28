@@ -1,6 +1,7 @@
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { dayOfYear, monthsOfResidence } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines } from './schedule-one-other-income.js';
+import { isAnswered } from './adjustments-of-each-spouse.js';
 import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
@@ -300,7 +301,9 @@ function computeNj(ctx, rules, py) {
     lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
     // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains. The federal
     // column (g) amount is used, so small business stock gain left out there (code Q) is left out here too: right from 2026,
-    // and added back below for 2024 and 2025.
+    // and added back below for 2024 and 2025. Gain put off by a section 1045 rollover (code R) stays left out in every year:
+    // net gains are figured with "the method of accounting allowed for federal income tax purposes" and a sale whose gain is
+    // not recognized federally is not one here (N.J.S.A. 54A:5-1(c); docs/owner_actions.md B66).
     let gains = cgDist;
     (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
     const cg = input.otherIncome?.capitalGains;
@@ -321,6 +324,25 @@ function computeNj(ctx, rules, py) {
                 notes.push('A small business stock sale also has another adjustment code. All of its negative adjustment is added back as small business stock gain: enter the part that is for the other reason as New Jersey income by line (line 19), with a minus.');
             if (py && salesWithGainLeftOut.some(sale => !sale.dateSold))
                 notes.push('Enter the date sold of your small business stock: without it, the gain left out federally is divided like your other capital gains.');
+        }
+    }
+    // The same gain when no Form 8949 row shows it: the panel answer for typed capital gain totals, otherwise what Form 172 says
+    // was left out federally above the code Q rows. Neither is used in 2026, when the gain is exempt.
+    if (!rules.smallBusinessStockGainExcludedFederallyIsExempt) {
+        const gainOnCodeQSales = njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales).reduce((total, sale) => total + sale.gain, 0);
+        const gainOnForm172 = Math.max(0, pos(input.otherIncome?.form172Facts?.section1202Exclusion) - gainOnCodeQSales);
+        const answered = isAnswered(facts.smallBusinessStockGainLeftOutOfTypedTotals);
+        const typedOnLine19 = typedLine('19') !== 0;
+        const gainNotOnASale = answered ? pos(facts.smallBusinessStockGainLeftOutOfTypedTotals) : typedOnLine19 ? 0 : gainOnForm172;
+        if (gainNotOnASale > 0) {
+            smallBusinessStockGain += gainNotOnASale * resShare('7');
+            notes.push(`New Jersey taxes the gain on small business stock that your federal return leaves out (section 1202): $${dollars(gainNotOnASale).toLocaleString('en-US')} ${answered ? 'from the New Jersey income facts' : 'from Form 172'} is counted on line 19${py ? ', divided like your other capital gains' : ''}. New Jersey exempts this gain only from tax year 2026 (P.L. 2025, c. 67).`);
+        }
+        else if (!answered && gainOnForm172 > 0) {
+            notes.push(`Form 172 says that $${dollars(gainOnForm172).toLocaleString('en-US')} of small business stock gain (section 1202) is left out of your federal income. New Jersey taxes it in this year. It is not added, because you also typed an amount for line 19: check that your amount holds it, or enter the gain in the New Jersey income facts.`);
+        }
+        else if (!answered && num(cg?.longTerm) !== 0) {
+            notes.push('You typed your long-term capital gain as a total. If it leaves out gain on qualified small business stock (section 1202), New Jersey taxes that gain in this year: enter it in the New Jersey income facts, or enter 0 there if there is none.');
         }
     }
     lines['DOP-smallBusinessStock'] = dollars(smallBusinessStockGain);
@@ -858,7 +880,7 @@ const PANELS = [
     },
     {
         key: 'nj-income-facts', section: 'other-income', title: 'New Jersey income facts',
-        officialTitle: 'NJ-1040 lines 16a-17, 24-25, 28b',
+        officialTitle: 'NJ-1040 lines 16a-17, 19, 24-25, 28b',
         shortExplanation: 'New Jersey taxes interest from other states\' bonds but not New Jersey or U.S. obligations. Enter the parts your 1099s do not show separately, and other facts the federal return does not hold.',
         ratingKey: 'income-1099-misc', size: 'lg',
         fields: [
@@ -866,6 +888,7 @@ const PANELS = [
             { key: 'njExemptDividends', label: 'Part of 1099-DIV box 12 exempt-interest dividends from New Jersey obligations', kind: 'money' },
             { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations', kind: 'money' },
             { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in your gambling winnings', kind: 'money' },
+            { key: 'smallBusinessStockGainLeftOutOfTypedTotals', label: 'Gain on qualified small business stock (section 1202) left out of the capital gain totals you typed; 2024 and 2025 only (0 if none)', kind: 'money' },
             { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (leave blank if you entered the agreement under federal alimony received)', kind: 'money' },
             { key: 'specialExclusion', label: 'Line 28b Special Exclusion: neither of us will ever be eligible for Social Security or Railroad Retirement', kind: 'check' },
         ],

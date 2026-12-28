@@ -73,9 +73,9 @@
       "engineFile": "src/state-rules/pa.ts",
       "engineAnchor": "const paExempt = Math.min(pos(s.taxExemptInterest), pos(inv.paObligations));",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-28",
         "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
-        "finding": "Booklet p. 8 (income not taxable), p. 14 (interest on U.S., PA and PA political subdivision obligations exempt; other states' taxable), pp. 31-33 (Schedule A lines 6-7, Schedule B line 3). Same in the 2024 booklet."
+        "finding": "Schedule O line 7 (2025): the student loan interest deduction of the taxpayer and/or spouse is divided by the interest each paid, from the question on the federal screen; a return that answered only the Pennsylvania panel keeps that amount. Earlier reading kept: Booklet p. 8 (income not taxable), p. 14 (interest on U.S., PA and PA political subdivision obligations exempt; other states' taxable), pp. 31-33 (Schedule A lines 6-7, Schedule B line 3). Same in the 2024 booklet."
       },
       "testFile": "coverage/cases/states/PA.json",
       "testAnchor": "PA.2025.pa_obligation_interest_exempt",

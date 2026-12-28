@@ -4851,6 +4851,317 @@
         "stateReturnsCalc.AR.lines.38B": 92000,
         "stateReturnsCalc.AR.lines.38C-x1000000": 869565
       }
+    },
+    {
+      "id": "AR.2024.student_loan_interest_of_spouse_from_federal_question",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Student Loan Interest Worksheet (booklet p. 19): lines 14 and 15 divide the deduction by the interest each spouse paid. Interest 2,000, 1,500 of it paid by the spouse (federal question): 500 and 1,500.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 500,
+        "stateReturnsCalc.AR.lines.ADJ-6-B": 1500
+      }
+    },
+    {
+      "id": "AR.2025.student_loan_interest_of_spouse_from_federal_question",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Student Loan Interest Worksheet (booklet p. 19): lines 14 and 15 divide the deduction by the interest each spouse paid. Interest 2,000, 1,500 of it paid by the spouse (federal question): 500 and 1,500.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 500,
+        "stateReturnsCalc.AR.lines.ADJ-6-B": 1500
+      }
+    },
+    {
+      "id": "AR.2026.student_loan_interest_of_spouse_from_federal_question",
+      "jurisdiction": "AR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Student Loan Interest Worksheet (booklet p. 19): lines 14 and 15 divide the deduction by the interest each spouse paid. Interest 2,000, 1,500 of it paid by the spouse (federal question): 500 and 1,500.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 500,
+        "stateReturnsCalc.AR.lines.ADJ-6-B": 1500
+      }
+    },
+    {
+      "id": "AR.2025.student_loan_interest_of_spouse_saved_on_state_panel",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Student Loan Interest Worksheet (booklet p. 19): lines 14 and 15 divide the deduction by the interest each spouse paid. A saved return with 500 on the Arkansas panel and no federal answer: 1,500 and 500.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "spouse",
+                "studentLoanInterestShare": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 1500,
+        "stateReturnsCalc.AR.lines.ADJ-6-B": 500
+      }
+    },
+    {
+      "id": "AR.2025.student_loan_interest_of_spouse_on_both",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Student Loan Interest Worksheet (booklet p. 19): lines 14 and 15 divide the deduction by the interest each spouse paid. The federal answer 1,500 is used, not the 500 on the saved panel, and they are not added.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 1500
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "spouse",
+                "studentLoanInterestShare": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 500,
+        "stateReturnsCalc.AR.lines.ADJ-6-B": 1500
+      }
+    },
+    {
+      "id": "AR.2025.student_loan_interest_federal_answer_of_none",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Student Loan Interest Worksheet (booklet p. 19): lines 14 and 15 divide the deduction by the interest each spouse paid. The federal answer 0 (the taxpayer paid all of it) is used before the 500 on the saved panel.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "studentLoanInterestPaidBySpouse": 0
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "spouse",
+                "studentLoanInterestShare": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 2000,
+        "stateReturnsCalc.AR.lines.ADJ-6-B": 0
+      }
     }
   ]
 }

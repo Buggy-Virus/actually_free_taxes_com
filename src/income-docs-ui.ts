@@ -911,7 +911,7 @@ export const EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS: DocListField[] = [{ ...WHOS
 export const MOVING_EXPENSES_PERSON_FIELDS: DocListField[] = [{ ...WHOSE_TYPED_AMOUNT_FIELD, key: 'movingExpensesOwner', label: 'Whose military or intelligence move was it' }];
 export const STUDENT_LOAN_INTEREST_PERSON_FIELDS: DocListField[] = [{
   key: 'studentLoanInterestPaidBySpouse', label: 'Part of the interest above that your spouse paid (0 if you paid all of it)', kind: 'money',
-  title: 'Delaware, Kentucky, Maryland, Missouri and Virginia split a couple\'s adjustments between the spouses. The deduction is divided in proportion to the interest each of you paid.',
+  title: 'Arkansas, Delaware, Kentucky, Maryland, Missouri, Pennsylvania and Virginia split a couple\'s adjustments between the spouses. The deduction is divided in proportion to the interest each of you paid.',
 }];
 
 /** Form 172 (WP-F8): one row for each earlier year with a loss left to deduct. */
