@@ -4229,6 +4229,526 @@
         "stateReturnsCalc.NY.lines.33": 21000,
         "stateReturnsCalc.NY.lines.37": 13000
       }
+    },
+    {
+      "id": "NY.2024.alimony_received_addition_a119",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it225i_2024.pdf",
+      "sourceNote": "Form IT-225 A-119: alimony received under an instrument executed after December 31, 2018, or changed after it with the express provision (Tax Law 612(w)): 6,000 + 1,000 = 7,000 on Form IT-201 line 23; the 2015 agreement (5,000) is in federal AGI. 60,000 + 5,000 + 7,000 = 72,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.A-119": 7000,
+        "stateReturnsCalc.NY.lines.23": 7000,
+        "stateReturnsCalc.NY.lines.33": 72000
+      }
+    },
+    {
+      "id": "NY.2024.alimony_paid_subtraction_s136",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it225i_2024.pdf",
+      "sourceNote": "Form IT-225 S-136: the same alimony paid, 7,000 on Form IT-201 line 31. 60,000 - 5,000 - 7,000 = 48,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true,
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.S-136": 7000,
+        "stateReturnsCalc.NY.lines.31": 7000,
+        "stateReturnsCalc.NY.lines.33": 48000
+      }
+    },
+    {
+      "id": "NY.2025.alimony_received_addition_a119",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "Form IT-225 A-119: alimony received under an instrument executed after December 31, 2018, or changed after it with the express provision (Tax Law 612(w)): 6,000 + 1,000 = 7,000 on Form IT-201 line 23; the 2015 agreement (5,000) is in federal AGI. 60,000 + 5,000 + 7,000 = 72,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.A-119": 7000,
+        "stateReturnsCalc.NY.lines.23": 7000,
+        "stateReturnsCalc.NY.lines.33": 72000
+      }
+    },
+    {
+      "id": "NY.2025.alimony_paid_subtraction_s136",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "Form IT-225 S-136: the same alimony paid, 7,000 on Form IT-201 line 31. 60,000 - 5,000 - 7,000 = 48,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true,
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.S-136": 7000,
+        "stateReturnsCalc.NY.lines.31": 7000,
+        "stateReturnsCalc.NY.lines.33": 48000
+      }
+    },
+    {
+      "id": "NY.2026.alimony_received_addition_a119",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "The 2026 instructions are not published: the 2025 rule. Form IT-225 A-119: alimony received under an instrument executed after December 31, 2018, or changed after it with the express provision (Tax Law 612(w)): 6,000 + 1,000 = 7,000 on Form IT-201 line 23; the 2015 agreement (5,000) is in federal AGI. 60,000 + 5,000 + 7,000 = 72,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.A-119": 7000,
+        "stateReturnsCalc.NY.lines.23": 7000,
+        "stateReturnsCalc.NY.lines.33": 72000
+      }
+    },
+    {
+      "id": "NY.2026.alimony_paid_subtraction_s136",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "The 2026 instructions are not published: the 2025 rule. Form IT-225 S-136: the same alimony paid, 7,000 on Form IT-201 line 31. 60,000 - 5,000 - 7,000 = 48,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 5000,
+              "agreementDate": "2015-04-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 3,
+              "amount": 1000,
+              "agreementDate": "2016-04-01",
+              "modifiedToExcludeFromIncome": true,
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.S-136": 7000,
+        "stateReturnsCalc.NY.lines.31": 7000,
+        "stateReturnsCalc.NY.lines.33": 48000
+      }
+    },
+    {
+      "id": "NY.2025.alimony_paid_already_in_typed_subtractions",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "6,000 typed in the other subtractions, the question not answered: only the typed amount is used (this app's rule against counting twice). 60,000 - 6,000 = 54,000.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "otherSubtractions": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.S-136": 0,
+        "stateReturnsCalc.NY.lines.33": 54000
+      }
+    },
+    {
+      "id": "NY.2025.alimony_both_spouses_joint_received_not_in_typed_additions",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "Joint return: each spouse received alimony under a later agreement, 6,000 and 2,000; 500 typed in the other additions is something else (answered no): line 23 = 8,500.",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "amount": 2000,
+              "agreementDate": "2021-04-01",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "otherAdditions": 500,
+                "alimonyReceivedInOtherAdditions": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.A-119": 8000,
+        "stateReturnsCalc.NY.lines.23": 8500
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_alimony_paid_by_income_share",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
+      "sourceNote": "S-136 on Form IT-203: line 17 New York State column over line 17 Federal column times the alimony paid: 20,000 / 60,000 x 6,000 = 2,000.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.29": 6000,
+        "stateReturnsCalc.NY.lines.NYS-S-136": 2000,
+        "stateReturnsCalc.NY.lines.NYS-29": 2000
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_alimony_received_not_in_new_york_column",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "Form IT-203 line 5: a nonresident reports no alimony received in the New York State column; the addition A-119 is in the Federal column only.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2020-04-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.22": 6000,
+        "stateReturnsCalc.NY.lines.NYS-22": 0
+      }
     }
   ]
 }

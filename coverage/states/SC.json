@@ -375,7 +375,7 @@
       "status": "partial",
       "engineAnchor": "twoWage = Math.min(rules.twoWageEarner.max, dollars(L['TWE-6'] * rules.twoWageEarner.rate));",
       "testAnchor": "SC.2025.two_wage_earner_self_employed_spouse",
-      "gap": "Figured for married filing jointly from each spouse's W-2 wages and self-employment profit less the person's IRA and self-employment retirement plan deductions (booklet example reproduced). The deductible part of self-employment tax and self-employed health insurance are shared between the spouses by their self-employment profit (the federal result does not split them by person), and repayment of sub-pay is not entered.",
+      "gap": "Figured for married filing jointly from each spouse's W-2 wages and self-employment profit less the person's IRA and self-employment retirement plan deductions (booklet example reproduced). The deductible part of self-employment tax and self-employed health insurance are shared between the spouses by their self-employment profit (the federal result does not split them by person), and repayment of sub-pay is not entered. A plan deduction typed as one amount is the taxpayer's.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",

@@ -1,3 +1,84 @@
+/**
+ * Philadelphia income taxes on individuals (WP-L2) for tax years 2024, 2025 and 2026, each figured as its own local
+ * return beside the PA-40:
+ * - PA.philadelphia_wage, Wage Tax and Earnings Tax: the Annual Reconciliation of Employee Earnings Tax (EARN), one
+ *   return per person, which also gives the refund of over-withheld Wage Tax (the Wage Tax refund petitions).
+ * - PA.philadelphia_wage, Net Profits Tax: the Net Profits Tax return (NPT), one per person with business income.
+ * - PA.philadelphia_sit, School Income Tax: the School Income Tax return (SIT) of a Philadelphia resident, on unearned
+ *   income (lines 1-15).
+ *
+ * Sources, read 2026-12-04 on phila.gov:
+ * - 2025 EARN return (media/20260112134531/2025-fillable-Earnings-Tax-return-form.pdf) and instructions
+ *   (media/20260112135700/2025-Earnings-Tax-return-instructions-general-information.pdf); 2024 EARN return
+ *   (media/20250213105106/Fillable-Earnings-Tax-return-form-2024.pdf): lines 1-21, Page 2 "Employee Earnings Allocation
+ *   and/or Deductible Employee Business Expenses Report" (Column A January 1 to June 30, Column B July 1 to December 31).
+ * - 2025 Wage Tax refund petition for salaried employees (media/20260318093040/...salaried-employees.pdf): only
+ *   nonresidents get a refund for work outside Philadelphia, and only for days "the employer requires" them to work
+ *   outside the city ("A nonresident who works remotely for the sake of his or her convenience is not exempt").
+ * - Income-based Wage Tax refund petition (media/20260128153824/...Petition-form-fillable.pdf) and the Earnings Tax page:
+ *   people approved for PA-40 Schedule SP pay 1.5% instead.
+ * - 2025 NPT return (media/20260112134300/2025-fillable-Net-Profits-Tax-NPT-form.pdf): lines 1-21, Worksheets A, B, C, E
+ *   and K (60% BIRT credit).
+ * - 2025 SIT return (media/20260112134706/2025-fillable-School-Income-Tax-return.pdf) and instructions
+ *   (media/20260128151226/2025-School-Income-Tax-SIT-instructions.pdf); 2024 SIT return
+ *   (media/20250213105221/Fillable-School-Income-Tax-2024-return.pdf, same lines, rate .037500).
+ * - Rates: src/local-rules/data/pa-philadelphia-rates.ts (tax rate history revised June 11, 2026).
+ * - 2026: the 2026 EARN and NPT returns are not published; the 2025 forms are carried (note on the return) with the 2026
+ *   rates of the rate history (3.74% / 3.43% to June 30, 3.735% / 3.425% from July 1; NPT 3.735% / 3.425%).
+ *
+ * Who owes it: a Philadelphia resident on all compensation received while a resident, wherever earned (residency
+ * inputs: a Pennsylvania period whose PSD code is 510101); a nonresident on compensation for work done in Philadelphia,
+ * from the "Philadelphia wage tax: work in Philadelphia" panel (one row per W-2 worked in Philadelphia, with the
+ * workdays and the days the employer required work outside the city). W-2 box 20 only says which box 19 amount is
+ * Philadelphia Wage Tax withheld (`isPhiladelphiaDoc`); that same amount stays a credit on the Act 32 return of a
+ * resident of another Pennsylvania municipality (src/local-rules/pa-act32-eit.ts line 12).
+ *
+ * EARN lines, per person (keys `A-` for the taxpayer, `B-` for the spouse; totals without a prefix): 1 gross
+ * compensation (each W-2's "highest compensation figure": the most of boxes 1, 5, 16 and 18), 2 non-taxable compensation
+ * (Page 2 line 5), 3 = 1 - 2, 4 / 5 resident compensation January to June (5 when the income-based rate applies), 6 tax,
+ * 7 / 8 and 9 the same July to December, 10 / 11 and 12 nonresident January to June, 13 / 14 and 15 nonresident July to
+ * December, 16 total tax, 17 Philadelphia Wage Tax withheld (box 19 named for Philadelphia) plus the credit for local
+ * tax paid outside Pennsylvania (residents; entered), 18 balance, 19 tax paid by you (entered), 20 tax due, 21a refund
+ * on the return; `petition` is the over-withholding (17 above 16) refunded through the Wage Tax refund petition.
+ * Page 2 per W-2 and column: compensation of the half (W-2 split by calendar days unless the January to June amount is
+ * entered), the resident part (by days lived in Philadelphia in that half), the nonresident part less the share worked
+ * outside Philadelphia (line 2E = days outside / workdays, rounded to four decimals), and unreimbursed business
+ * expenses (lines 2G: residents in full, nonresidents less the outside share).
+ *
+ * NPT lines, per person: Worksheet A (resident) / B (nonresident) line 4 net income (Schedule C net profit of the
+ * person's non-statutory businesses, Schedule F farm profit and the whole gain or loss on business and farm property,
+ * plus other net income entered: partnerships, rentals taxed as a business),
+ * the resident part by days lived in Philadelphia, the nonresident part times the Philadelphia apportionment factor
+ * (Worksheet NR-3 line 12, entered); 1 / 3 and 2 / 4 resident tax, 6 / 8 and 7 / 9 nonresident tax, 11 total, 12 60%
+ * BIRT credit (Worksheet K: 60% of the BIRT return's page 1 line 1, entered, not more than line 11), 13, 14b estimated
+ * payments and credits (entered), 15 net tax due, 18 overpaid, 19 50% of Worksheet C line 3 kept for the next year's
+ * estimated tax, 20 / 21a refund. A loss is taxed at 0.
+ *
+ * Farms and property sales: Income Tax Regulations (compiled January 2020, media/20200131115216/, read 2026-12-26): "Net
+ * gain shall include the disposition of assets occurring as part of the normal operations or termination of the business"
+ * (section 103), property used in business "will be considered wholly includable in the tax base" (section 220(b)(1)(b)),
+ * a resident is taxed wherever the business is (section 221), a nonresident farmer only where he sells or carries on
+ * business in the city (section 222(a)), and "gain from the sale of real property shall be sourced ... to the location of
+ * the real property" (section 224(c)): a nonresident's farm, and gain on real property, count only when the panel puts
+ * them in Philadelphia, the real property gain in full and the rest by the apportionment factor.
+ *
+ * SIT lines (one return; a married couple may file it together): 1 dividends (Form 1040 line 3b, less dividends the
+ * city does not tax, entered), 2 taxable interest (entered: bank deposit interest and interest on United States and
+ * Pennsylvania obligations are not taxable, so the federal interest is not taken), 3 S corporation distributions, 4
+ * limited partnership income, 5 estate and trust income, 6 net gains on property held six months or less, 7 net rental
+ * income of the owner's home with three or fewer units, 8 other (royalties, gambling and lottery, prizes, annuities):
+ * lines 2-8 entered as received while a resident, each line not below 0; 9 total, 10 expenses (entered, not more than
+ * line 9), 11, 12 = 11 x the year's rate, 13 prior-year credit and payments (entered), 14 tax due, 15A refund. A
+ * part-year resident's dividends are prorated by the months lived in Philadelphia (each month's days there over its
+ * days), as the SIT instructions' example does ($1,000 of dividends, moved in on July 1: $500).
+ *
+ * Not figured (registry gaps): penalty and interest; SIT losses of one spouse are not kept from the other's gains
+ * (each line is floored at 0 for the couple); Page 2 workdays by half year (one workday count serves both
+ * columns); commissioned employees' sales allocation (Page 2 lines 3-4: enter the outside share as days); the BIRT
+ * itself; the NPT partnership corporate-member worksheet D and KOZ credits; the Net Profits Tax income-based rate of a
+ * nonresident of Pennsylvania (needs the other state's return).
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { dollars, num, pos, r2 } from '../state-rules/common.js';
 import { addsFarmAndPropertyGains, farmAndGainsInTypedAmountField, farmNetProfit, propertyGain, realPropertyGain, typedAmountUsedNote, unlinkedSaleNotes } from './farm-and-property-income.js';
 import { isPhiladelphiaDoc, PHILADELPHIA_PSD } from './pa-act32-eit.js';
@@ -282,14 +363,8 @@ const nptAnswer = (ctx, who, field) => (panelRows(ctx, 'pa-philadelphia-npt')[0]
  * and farm property, and other net income entered.
  */
 function netProfitsOf(ctx, who) {
-    const businesses = ctx.federal.scheduleC || [];
-    const owned = businesses
-        .filter(b => !b.statutoryEmployee && (b.owner === 'spouse' ? 'spouse' : 'taxpayer') === who)
-        .reduce((s, b) => s + num(b.netProfit), 0);
-    // 1099-NEC / 1099-K amounts not linked to a business are on Schedule 1 line 3 without a Schedule C of their own; they
-    // are the taxpayer's (the federal return pools them the same way).
-    const pooled = num(ctx.federal.schedule1Lines?.['3']) - businesses.reduce((s, b) => s + num(b.netProfit), 0);
-    const scheduleC = owned + (who === 'taxpayer' ? pooled : 0);
+    // Forms 1099-NEC and 1099-K linked to no business included, each its owner's.
+    const scheduleC = businessNetProfits(ctx, who).reduce((s, b) => s + b.netProfit, 0);
     const options = panelRows(ctx, 'pa-philadelphia-npt')[0] || {};
     const other = dollars(num(who === 'taxpayer' ? options.otherNetIncome : options.spouseOtherNetIncome));
     const farmRealPropertyGain = realPropertyGain(ctx, 'farm', who);

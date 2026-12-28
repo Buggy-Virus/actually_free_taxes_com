@@ -665,6 +665,294 @@
     "localReturnsCalc.MI-detroit.lines.18": 50400,
     "localReturnsCalc.MI-detroit.totalTax": 605
    }
-  }
- ]
+  },
+    {
+      "id": "MI.2024.detroit_resident_educator_expenses_by_person",
+      "jurisdiction": "MI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+      "sourceNote": "Form 5118 line 28 adds back the educator expenses deducted on the federal return: 300 and 200 of the spouses, each entered by person: 500.",
+      "covers": [
+        "MI.city.detroit_resident"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MI",
+        "residentLocality": "DETROIT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localityName": "DETROIT"
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "educatorExpensesByPerson": {
+            "taxpayer": 300,
+            "spouse": 200
+          }
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MI-detroit.lines.28": 500
+      }
+    },
+    {
+      "id": "MI.2024.detroit_nonresident_moving_expenses_from_form_3903",
+      "jurisdiction": "MI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+      "sourceNote": "Form 5119 line 31: moving expenses of the federal return (Form 3903, 2,000), as for the amount typed: wages for work in Detroit 60,000 - 2,000.",
+      "covers": [
+        "MI.city.detroit_nonresident"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "residentLocality": "OTHER",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localityName": "CITY OF DETROIT"
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-detroit-work",
+            "amount": 0,
+            "rows": [
+              {
+                "w2": 1,
+                "workdays": 240,
+                "daysInDetroit": 240
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MI-detroit.lines.31": 2000
+      }
+    },
+    {
+      "id": "MI.2025.detroit_resident_educator_expenses_by_person",
+      "jurisdiction": "MI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+      "sourceNote": "Form 5118 line 28 adds back the educator expenses deducted on the federal return: 300 and 200 of the spouses, each entered by person: 500.",
+      "covers": [
+        "MI.city.detroit_resident"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MI",
+        "residentLocality": "DETROIT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localityName": "DETROIT"
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "educatorExpensesByPerson": {
+            "taxpayer": 300,
+            "spouse": 200
+          }
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MI-detroit.lines.28": 500
+      }
+    },
+    {
+      "id": "MI.2025.detroit_nonresident_moving_expenses_from_form_3903",
+      "jurisdiction": "MI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+      "sourceNote": "Form 5119 line 31: moving expenses of the federal return (Form 3903, 2,000), as for the amount typed: wages for work in Detroit 60,000 - 2,000.",
+      "covers": [
+        "MI.city.detroit_nonresident"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "residentLocality": "OTHER",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localityName": "CITY OF DETROIT"
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-detroit-work",
+            "amount": 0,
+            "rows": [
+              {
+                "w2": 1,
+                "workdays": 240,
+                "daysInDetroit": 240
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MI-detroit.lines.31": 2000
+      }
+    },
+    {
+      "id": "MI.2026.detroit_resident_educator_expenses_by_person",
+      "jurisdiction": "MI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5118.pdf",
+      "sourceNote": "Form 5118 line 28 adds back the educator expenses deducted on the federal return: 300 and 200 of the spouses, each entered by person: 500.",
+      "covers": [
+        "MI.city.detroit_resident"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MI",
+        "residentLocality": "DETROIT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localityName": "DETROIT"
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "educatorExpensesByPerson": {
+            "taxpayer": 300,
+            "spouse": 200
+          }
+        }
+      },
+      "expect": {
+        "localReturnsCalc.MI-detroit.lines.28": 500
+      }
+    },
+    {
+      "id": "MI.2026.detroit_nonresident_moving_expenses_from_form_3903",
+      "jurisdiction": "MI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+      "sourceNote": "Form 5119 line 31: moving expenses of the federal return (Form 3903, 2,000), as for the amount typed: wages for work in Detroit 60,000 - 2,000.",
+      "covers": [
+        "MI.city.detroit_nonresident"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "residentLocality": "OTHER",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 60000,
+                "localityName": "CITY OF DETROIT"
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 2000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-detroit-work",
+            "amount": 0,
+            "rows": [
+              {
+                "w2": 1,
+                "workdays": 240,
+                "daysInDetroit": 240
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.MI-detroit.lines.31": 2000
+      }
+    }
+  ]
 }

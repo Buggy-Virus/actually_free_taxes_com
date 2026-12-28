@@ -2513,6 +2513,61 @@
         "stateReturnsCalc.DC.lines.16": 21000,
         "stateReturnsCalc.DC.lines.19": 6000
       }
+    },
+    {
+      "id": "DC.2025.nonresident_rental_properties_in_two_states",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/page/individual-income-tax-forms-0",
+      "sourceNote": "The D-30 approximation takes only the DC property: gross 20,000, net 12,000; salary allowance 3,600; exemption 5,000; 3,400 x 8.25% = 280.50 (the Virginia property's 9,000 profit is not DC's).",
+      "covers": [
+        "DC.business_income.ubt"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "VA",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 12000,
+              "repairs": 3000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "DC",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.D30-gross": 20000,
+        "stateReturnsCalc.DC.lines.D30-net": 12000,
+        "stateReturnsCalc.DC.lines.D30-taxable": 3400
+      }
     }
   ]
 }

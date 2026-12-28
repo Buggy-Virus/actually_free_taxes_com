@@ -7,8 +7,8 @@
  * amount. State and local rules must not read any of these fields themselves: they would miss one of the two.
  *
  * The federal lines count only agreements entered into before 2019 and not changed since to say that alimony is not
- * income to the recipient. Most states follow them. Arkansas, New Jersey and Pennsylvania have rules of their own, so the
- * rows left out federally are here too, by the reason.
+ * income to the recipient. Most states follow them. Arkansas, California, New Jersey, New York and Pennsylvania have rules
+ * of their own, so the rows left out federally are here too, by the reason.
  */
 import { alimonyUnderAgreements } from '../schedule1-other-lines.js';
 import type { PersonRole } from '../types.js';
@@ -25,6 +25,8 @@ export interface AlimonyAmounts {
   underLaterAgreementsBy: Record<PersonRole, number>;
   /** Not on the federal return: agreements changed after 2018 to say that alimony is not income to the recipient. */
   underAgreementsChangedToExcludeBy: Record<PersonRole, number>;
+  /** The part of `underLaterAgreementsBy` under agreements entered into after December 31, 2025 (California follows the federal rule for these). */
+  underAgreementsAfter2025: number;
   /** Joint return: line and dollars of the federal amount with no person chosen; for noteForTypedAmountsWithoutPerson. */
   withoutPerson: string[];
 }
@@ -39,6 +41,7 @@ function alimonyAmounts(ctx: Pick<StateContext, 'input' | 'federal'>, paid: bool
     onFederalReturnBy: { taxpayer: 0, spouse: 0 },
     underLaterAgreementsBy: { taxpayer: 0, spouse: 0 },
     underAgreementsChangedToExcludeBy: { taxpayer: 0, spouse: 0 },
+    underAgreementsAfter2025: 0,
     withoutPerson: [],
   };
   let withPerson = 0;
@@ -50,7 +53,10 @@ function alimonyAmounts(ctx: Pick<StateContext, 'input' | 'federal'>, paid: bool
       if (who === 'spouse') out.onFederalReturnBy.spouse += countedFederally;
       if (chosenPerson(row)) withPerson += countedFederally;
     } else if (row.modifiedToExcludeFromIncome) out.underAgreementsChangedToExcludeBy[who] += pos(row.amount);
-    else out.underLaterAgreementsBy[who] += pos(row.amount);
+    else {
+      out.underLaterAgreementsBy[who] += pos(row.amount);
+      if (String(row.agreementDate || '').trim().slice(0, 10) > '2025-12-31') out.underAgreementsAfter2025 += pos(row.amount);
+    }
   });
   out.onFederalReturnBy.taxpayer = Math.max(0, onFederalReturn - out.onFederalReturnBy.spouse);
   if (joint && onFederalReturn - withPerson >= 0.5) out.withoutPerson.push(lineAndDollars(line, onFederalReturn - withPerson));
@@ -68,8 +74,7 @@ export const alimonyNotOnFederalReturn = (amounts: AlimonyAmounts): number => (
  * A state whose own panel also asks for alimony that is not on the federal return: the agreement rows left out federally,
  * or the amount typed on the panel (kept from before the rows, or entered twice), whichever is larger, never both.
  */
-export function alimonyNotOnFederalReturnOrTyped(amounts: AlimonyAmounts, typedOnStatePanel: unknown, what: string): { amount: number; notes: string[] } {
-  const underAgreements = alimonyNotOnFederalReturn(amounts);
+export function alimonyNotOnFederalReturnOrTyped(amounts: AlimonyAmounts, typedOnStatePanel: unknown, what: string, underAgreements = alimonyNotOnFederalReturn(amounts)): { amount: number; notes: string[] } {
   const typed = pos(typedOnStatePanel);
   const dollars = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`;
   return {

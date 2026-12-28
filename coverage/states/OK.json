@@ -379,7 +379,7 @@
       "form": "Form 511, line 25; Form 538-S",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
       "status": "partial",
-      "gap": "Form 538-S is figured: $40 per exemption (yourself, spouse, dependents) when total gross household income is $20,000 or less, or $50,000 or less with a dependent, someone 65 or older or a disability. Household income is built from the return (wages, interest and dividends including tax-exempt, Social Security, gross retirement distributions, unemployment, self-employment profit, the federal EIC) plus an amount entered for other household income; nontaxable wages, rental and business gross income and income of other household members are only included if entered.",
+      "gap": "Form 538-S is figured: $40 per exemption (yourself, spouse, dependents) when total gross household income is $20,000 or less, or $50,000 or less with a dependent, someone 65 or older or a disability. Household income is built from the return (wages, interest (a typed total too) and dividends including tax-exempt, Social Security, gross retirement distributions, unemployment, self-employment profit, the federal EIC) plus an amount entered for other household income; nontaxable wages, rental and business gross income and income of other household members are only included if entered.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",

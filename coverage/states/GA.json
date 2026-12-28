@@ -65,7 +65,7 @@
       "form": "Form 500 Schedule 1, page 2",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "gap": "Income is assigned by the owner on each form; jointly owned accounts must be split with the correction field. K-1 income is counted as unearned. 2026: the Form 500 and IT-511 are not published (checked 2026-11-30); the figure is the 2025 one, carried, and every 2026 return says so in a note.",
+      "gap": "Income is assigned by the owner on each form; jointly owned accounts must be split with the correction field. K-1 income is counted as unearned. 2026: the Form 500 and IT-511 are not published (checked 2026-11-30); the figure is the 2025 one, carried, and every 2026 return says so in a note. An early withdrawal penalty typed as one amount lowers the interest of the person chosen for it.",
       "verified": {
         "date": "2026-12-28",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",

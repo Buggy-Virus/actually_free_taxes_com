@@ -37,7 +37,7 @@ export const MO_RULES = {
         publicPensionMax: 46381,
         payrollTaxCaps: { socialSecurity: 10453, railroad: 16583 },
         wftc: { rate: 0.2, investmentIncomeLimit: 4300 },
-        federalTaxLinesListedIn2026Instructions: false,
+        lineNineSubtractsRefundableAdoptionCredit: false,
         otherStateCreditPercentageDecimals: 0,
         provisional: [],
     },
@@ -49,7 +49,7 @@ export const MO_RULES = {
         publicPensionMax: 47633,
         payrollTaxCaps: { socialSecurity: 10918, railroad: 17327 },
         wftc: { rate: 0.2, investmentIncomeLimit: 4400 },
-        federalTaxLinesListedIn2026Instructions: false,
+        lineNineSubtractsRefundableAdoptionCredit: false,
         otherStateCreditPercentageDecimals: 0,
         provisional: [],
     },
@@ -61,7 +61,7 @@ export const MO_RULES = {
         publicPensionMax: 48967,
         payrollTaxCaps: { socialSecurity: 11439, railroad: 18157 },
         wftc: { rate: 0.2, investmentIncomeLimit: 4500 },
-        federalTaxLinesListedIn2026Instructions: true,
+        lineNineSubtractsRefundableAdoptionCredit: true,
         otherStateCreditPercentageDecimals: 1,
         provisional: [],
     },
@@ -275,16 +275,17 @@ function computeMo(ctx, rules) {
     const tl = fed.taxLines;
     const eic = pos(fed.creditsCalc.eitc);
     const aotc = pos(fed.creditsCalc.educationCreditRefundable);
-    const listedIn2026 = rules.federalTaxLinesListedIn2026Instructions;
-    const ptc = listedIn2026 ? pos(fed.creditsCalc.schedule3?.['9']) : pos(ctx.input.dependents?.premiumTaxCredit);
-    const refundableAdoptionCredit = listedIn2026 ? pos(fed.creditsCalc.adoptionCreditRefundable) : 0;
+    // "Schedule 3, Part 2, Line 9" (each year): the net premium tax credit, figured on Form 8962 or typed.
+    const ptc = pos(fed.creditsCalc.schedule3?.['9']);
+    const refundableAdoptionCredit = rules.lineNineSubtractsRefundableAdoptionCredit ? pos(fed.creditsCalc.adoptionCreditRefundable) : 0;
     const sch2Line3 = pos(tl?.line17);
     lines['9'] = Math.max(0, dollars(pos(tl?.line22) - eic - aotc - refundableAdoptionCredit - sch2Line3 - ptc));
-    // 2026: "Schedule 2, Part 2, Lines 5, 7, and 8" and "any recapture taxes included on Schedule 2, Part 2, Line 21"
-    // (Forms 4255, 8611 and 8828). The engine keeps the 2025 line numbers: 8, 14, 15, and 16, 17b and 19.
+    // 2024: "Schedule 2, Part 2, Lines 8, 10, 14, and 15"; 2025: "Lines 8, 14, and 15"; 2026: "Lines 5, 7, and 8", the same
+    // amounts renumbered. Each year also "any recapture taxes included on Schedule 2, Part 2, Line 21" (Forms 4255, 8611 and
+    // 8828). The engine keeps the 2025 line numbers: 8, 14, 15, and 16, 17b and 19 (line 10 is empty after 2024).
     const scheduleTwo = fed.otherTaxesCalc?.scheduleTwo || {};
-    const installmentInterestAndRecapture = listedIn2026 ? ['14', '15', '16', '17b', '19'].reduce((t, l) => t + pos(scheduleTwo[l]), 0) : 0;
-    lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + installmentInterestAndRecapture + pos(fed.creditsCalc.foreignTaxCredit));
+    const repaymentInstallmentInterestAndRecapture = ['10', '14', '15', '16', '17b', '19'].reduce((t, l) => t + pos(scheduleTwo[l]), 0);
+    lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + repaymentInstallmentInterestAndRecapture + pos(fed.creditsCalc.foreignTaxCredit));
     lines['11'] = lines['9'] + lines['10'];
     const pct = moFederalTaxPercent(lines['6'], rules);
     lines['12'] = Math.round(pct * 100);

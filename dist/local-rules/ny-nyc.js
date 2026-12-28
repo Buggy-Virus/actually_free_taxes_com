@@ -1,3 +1,56 @@
+/**
+ * New York City resident personal income tax (WP-L1, regime NY.nyc_resident) for tax years 2024, 2025 and 2026, figured
+ * as a local return beside the New York State return: Form IT-201 lines 47-54 and 69-70a with line 73 (a full-year New
+ * York State resident), or Form IT-360.1 Part 4 with IT-203 lines 51, 52a, 60-60b and 63 (a part-year New York City
+ * resident on IT-201 line 50, or a part-year New York State resident on IT-203).
+ *
+ * Sources, read 2026-12-04 on tax.ny.gov:
+ * - IT-201-I 2024 and 2025 (pdf/<year>/inc/it201i_<year>.pdf): lines 47-54 (NYC tax rate schedule, household credit
+ *   tables 4-6 and notes), 69 and 69a (NYC school tax credit tables 1 and 2, the rate reduction schedules), 70, 70a, 73.
+ * - The NYC tax tables (pit/file/tax-tables/it201i-2024.htm and it201i-2025.htm), every row read: the two years are the
+ *   same table, and each row is the rate schedule applied to the row's midpoint, rounded to whole dollars (rows $0-$18,
+ *   $18-$25, $25-$50, $50-$100, then $50 wide up to $65,000).
+ * - IT-360.1 and IT-360.1-I 2024 and 2025: Parts 1, 3 and 4, the proration chart, household credit tables 1-3 prorated
+ *   by full months of city residence.
+ * - IT-215-I 2024 and 2025: the NYC EIC rate worksheet and table, Worksheet C (part-year: line 5 times IT-360.1 line 20
+ *   Column B / Column A, four places, at most 1).
+ * - IT-270 and IT-270-I 2025: NYC income tax elimination credit (tax years beginning on or after January 1, 2025).
+ * - IT-219 and IT-219-I 2024 and 2025: credit for NYC unincorporated business tax, Parts 1-4 and Worksheets A and B.
+ * - IT-203-I 2025: lines 51, 52a, 60, 60a, 60b, 63 for part-year New York State residents.
+ * - 2026: IT-2105-I (2026) prints the same NYC rate schedule. The 2026 IT-201, its NYC tax table and the 2026 IT-360.1,
+ *   IT-215, IT-219 and IT-270 are not published: the 2025 rules are carried and the return says so.
+ *
+ * Who owes it: a New York City resident (the Bronx, Brooklyn, Manhattan, Queens, Staten Island), from the residency
+ * inputs (`residentLocality`, a period's `locality`), never from W-2 box 20. Box 20 only says which local tax a box 19
+ * amount paid: a New York W-2 whose box 20 names Yonkers is Yonkers tax (line 74, NY.yonkers_resident); any other New
+ * York box 19 amount is New York City tax withheld (IT-201 line 73, IT-203 line 63).
+ *
+ * Lines, full-year city resident (IT-201):
+ * - 47 = line 38 (New York State taxable income); 47a NYC tax: the table under $65,000 (the schedule at the row's
+ *   midpoint), the schedule from $65,000; 48 household credit (tables 4, 5, 6; none if item C is Yes); 49 = 47a - 48.
+ * - 52 = 49 + 50 + 51; 53 NYC nonrefundable credits: the UBT credit (IT-219 line 16, IT-201-ATT line 8); 54 = 52 - 53.
+ * - IT-219: line 6 the owner's UBT from the NY.nyc_ubt return (NYC-202S line 8, or NYC-202 line 21 entered); line 5 a
+ *   partner's and line 7 a beneficiary's share, entered; line 10 by line 9 (NYC taxable income): 1.000 up to $42,000,
+ *   .230 from $142,000, between them Worksheet B (1 - (income - $42,000) / $100,000 rounded to three places x .770,
+ *   used unrounded); line 11 = 8 x 10; line 16 the lesser of 11 and 15 (line 49). Part-year: Worksheet A (UBT times
+ *   IT-360.1 line 6 Column B / Column A for the Schedule C income, four places, at most 1), the partner worksheet
+ *   (days of city residence / days in the year, four places), line 11 to IT-360.1 line 54.
+ * - Refundable: 69 school tax credit fixed amount ($63 / $125, income $250,000 or less); 69a rate reduction amount
+ *   (0.171% / 0.228% of line 47, income $500,000 or less); 70 NYC EIC; 70a NYC income tax elimination credit (2025 on).
+ * Part-year city resident (IT-360.1): line 20 Column B is the income of the city resident period (the income items of the
+ * residency periods in the city: W-2 state wages and assigned items by period, the rest by days; the New York
+ * modifications by the share of days in the city, this module's reading); 44 the standard deduction prorated by full
+ * months (the proration chart: the deduction times months / 12, rounded) or the itemized deduction entered from line 36;
+ * 46 the prorated dependent exemptions; 48 the tax on line 47 by the rate schedule (IT-360.1-I: "using the New York City
+ * tax rates", no table); 49 household credit times months / 12; 55 = 53 - 54. School tax credit: table 2 by months;
+ * rate reduction on IT-360.1 line 47; NYC EIC times the line 20 Column B / Column A ratio.
+ *
+ * Not figured (registry gaps): a joint return where only one spouse was a city resident (IT-201 line 51, separate sheet),
+ * spouses with different city resident periods, the Charitable Gifts Trust Fund worksheet (lines 47 and 43), other NYC
+ * taxes on IT-201-ATT Part 3 (lump-sum distributions), the accumulation distribution credit, the part-year nonrefundable
+ * and the refundable NYC child and dependent care credit (IT-216), Form IT-209.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { dollars, num, panelSum, pos, r2 } from '../state-rules/common.js';
 import { allocateIncome, periodsLabel } from '../state-rules/residency.js';
 import { periodsIn, statusIn, unanswered } from './residence.js';
@@ -237,7 +290,7 @@ function it219(ctx, partYear, ti, lines, notes) {
             owners.add('taxpayer');
         if (ubtReturn?.lines && 'SP-A8' in ubtReturn.lines)
             owners.add('spouse');
-        const refs = new Set((ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && owners.has(b.owner === 'spouse' ? 'spouse' : 'taxpayer')).map(b => `business:${b.id}`));
+        const refs = new Set(businessNetProfits(ctx).filter(b => owners.has(b.owner)).map(b => b.ref));
         lines['IT219-6'] = 0;
         if (own > 0) {
             const share = cityShare(ctx, 'NYC', ref => refs.has(ref));

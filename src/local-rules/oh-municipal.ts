@@ -39,6 +39,7 @@
  * another place); W-2G winnings; the exemption of income of people under 18; credits for pass-through entity tax
  * (line 7b); income of a part-year resident is split by days, not by the dates it was earned.
  */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { PersonRole, TaxYear, W2Data } from '../types.js';
 import { dollars, form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
 import type { StateCredit, StateDocument, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
@@ -331,7 +332,7 @@ function farmProfitAndOrdinaryGains(ctx: LocalContext): number {
 
 function otherTaxableIncome(ctx: LocalContext): number {
   const options = panelRows(ctx, 'oh-municipal')[0] || {};
-  const profits = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee && peopleOf(ctx).includes(b.owner === 'spouse' ? 'spouse' : 'taxpayer'))
+  const profits = businessNetProfits(ctx).filter(b => peopleOf(ctx).includes(b.owner))
     .reduce((s, b) => s + b.netProfit, 0);
   const farmAndGains = addsFarmAndPropertyGains(num(options.otherIncome), options.farmAndGainsInTypedAmount) ? farmProfitAndOrdinaryGains(ctx) : 0;
   return dollars(Math.max(0, profits + num(options.otherIncome) + farmAndGains));

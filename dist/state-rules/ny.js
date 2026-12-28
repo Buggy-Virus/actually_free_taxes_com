@@ -1,3 +1,4 @@
+import { alimonyNotOnFederalReturn, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 const PDF = 'https://www.tax.ny.gov/pdf';
 // IT-201-I 2025 (and 2024) p. 33, New York State tax rate schedule.
@@ -165,7 +166,8 @@ function computeNy(ctx, rules) {
     // deduction"; the rest is added back on line 23, and line 19 is federal AGI below zero then.
     const federalLoss = federalNetOperatingLossUse(fed);
     const typedAdditions = pos(panelSum(ctx, 'ny-modifications', 'otherAdditions'));
-    const addsLossLimitation = federalLoss.notUsed > 0 && addsFederalAmountBesideTyped(typedAdditions, (panelRows(ctx, 'ny-modifications')[0] || {}).federalNolInOtherAdditions);
+    const modificationAnswers = panelRows(ctx, 'ny-modifications')[0] || {};
+    const addsLossLimitation = federalLoss.notUsed > 0 && addsFederalAmountBesideTyped(typedAdditions, modificationAnswers.federalNolInOtherAdditions);
     if (federalLoss.notUsed) {
         const asDollars = (amount) => `$${dollars(amount).toLocaleString('en-US')}`;
         notes.push(addsLossLimitation
@@ -189,7 +191,24 @@ function computeNy(ctx, rules) {
     const box14 = (ctx.input.w2s || []).reduce((s, w) => s + (w.box14Items || []).filter(i => /414\s*\(?h\)?/i.test(i.label || '')).reduce((t, i) => t + pos(i.amount), 0), 0);
     L['21'] = dollars(box14 + pos(panelSum(ctx, 'ny-414h-addback')));
     L['22'] = dollars(pos(panelSum(ctx, 'ny-modifications', 'nonqualified529')));
-    L['23'] = dollars(typedAdditions) + L['A-215'];
+    // Form IT-225 addition A-119 and subtraction S-136: alimony under an agreement executed after December 31, 2018, or
+    // changed after it to say so expressly (Tax Law 612(w)). New York taxes the recipient and lets the payer deduct it.
+    const typedSubtractions = pos(panelSum(ctx, 'ny-modifications', 'otherSubtractions'));
+    const laterAlimonyReceived = alimonyNotOnFederalReturn(alimonyReceivedAmounts(ctx));
+    const laterAlimonyPaid = alimonyNotOnFederalReturn(alimonyPaidAmounts(ctx));
+    const addsAlimonyReceived = laterAlimonyReceived > 0 && addsFederalAmountBesideTyped(typedAdditions, modificationAnswers.alimonyReceivedInOtherAdditions);
+    const subtractsAlimonyPaid = laterAlimonyPaid > 0 && addsFederalAmountBesideTyped(typedSubtractions, modificationAnswers.alimonyPaidInOtherSubtractions);
+    L['A-119'] = addsAlimonyReceived ? dollars(laterAlimonyReceived) : 0;
+    L['S-136'] = subtractsAlimonyPaid ? dollars(laterAlimonyPaid) : 0;
+    if (laterAlimonyReceived > 0)
+        notes.push(addsAlimonyReceived
+            ? 'Form IT-225 addition A-119: New York taxes alimony you received under an agreement from 2019 or later, although your federal return leaves it out.'
+            : 'Form IT-225 addition A-119: the alimony you received under an agreement from 2019 or later is taken to be in the other additions you typed. If it is not, answer the question there.');
+    if (laterAlimonyPaid > 0)
+        notes.push(subtractsAlimonyPaid
+            ? 'Form IT-225 subtraction S-136: New York lets you deduct alimony you paid under an agreement from 2019 or later, although your federal return does not. Attach a statement with the Social Security number of the person you paid.'
+            : 'Form IT-225 subtraction S-136: the alimony you paid under an agreement from 2019 or later is taken to be in the other subtractions you typed. If it is not, answer the question there.');
+    L['23'] = dollars(typedAdditions) + L['A-215'] + L['A-119'];
     L['24'] = L['19'] + L['20'] + L['21'] + L['22'] + L['23'];
     // ---- Lines 25-32: subtractions.
     L['25'] = dollars(num(s1['1']));
@@ -236,7 +255,7 @@ function computeNy(ctx, rules) {
     L['29'] = dollars(l29);
     // Line 30: NY 529 contributions (up to $5,000, $10,000 joint) and the 529 distributions included in federal AGI.
     L['30'] = dollars(Math.min(joint ? 10000 : 5000, pos(panelSum(ctx, 'ny-modifications', 'ny529Contributions')) + pos(panelSum(ctx, 'ny-529-deduction'))) + pos(panelSum(ctx, 'ny-modifications', 'ny529Earnings')));
-    L['31'] = dollars(pos(panelSum(ctx, 'ny-modifications', 'otherSubtractions')));
+    L['31'] = dollars(typedSubtractions) + L['S-136'];
     L['32'] = L['25'] + L['26'] + L['27'] + L['28'] + L['29'] + L['30'] + L['31'];
     L['33'] = L['24'] - L['32'];
     // ---- Line 34: standard or itemized deduction; line 36: dependent exemptions.
@@ -245,7 +264,7 @@ function computeNy(ctx, rules) {
     const it196 = dollars(pos(panelSum(ctx, 'ny-itemized', 'it196Line49')));
     L['34'] = Math.max(std, it196);
     L['35'] = Math.max(0, L['33'] - L['34']);
-    const dependents = fed.dependentsCalc.people.filter(d => d.dependent).length || (fed.dependentsCalc.fromList ? 0 : pos(ctx.input.dependents?.childrenCount));
+    const dependents = fed.dependentsCalc.people.filter(d => d.dependent).length || (fed.dependentsCalc.fromList ? 0 : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount));
     L['36'] = dependents * 1000;
     L['37'] = Math.max(0, L['35'] - L['36']);
     L['38'] = L['37'];
@@ -442,7 +461,7 @@ function computeNyPartYear(ctx, rules) {
     L['NYS-21'] = dollars(F['21'] * share('1z'));
     // A-215: "Form IT-203 filers: Do not enter an amount in the New York State allocated amount column."
     L['22'] = F['22'] + F['23'];
-    L['NYS-22'] = dollars((L['22'] - F['A-215']) * py.dayShare);
+    L['NYS-22'] = dollars((L['22'] - F['A-215']) * py.dayShare); // A-119: only alimony received while a resident; none of a nonresident's
     L['23'] = F['24'];
     L['NYS-23'] = L['NYS-19'] + L['NYS-20'] + L['NYS-21'] + L['NYS-22'];
     L['24'] = F['25'];
@@ -455,8 +474,12 @@ function computeNyPartYear(ctx, rules) {
     L['NYS-27'] = dollars(F['28'] * share('2b'));
     L['28'] = F['29'];
     L['NYS-28'] = dollars(F['29'] * share('4b', '5b'));
+    // S-136: line 17 of the New York State column over line 17 of the Federal column, times the alimony; no more than the
+    // alimony, and zero when negative.
+    const alimonyShare = L['17'] > 0 ? Math.min(1, Math.max(0, L['NYS-17'] / L['17'])) : 0;
+    L['NYS-S-136'] = dollars(F['S-136'] * alimonyShare);
     L['29'] = F['30'] + F['31'];
-    L['NYS-29'] = dollars(L['29'] * py.dayShare);
+    L['NYS-29'] = dollars((L['29'] - F['S-136']) * py.dayShare) + L['NYS-S-136'];
     L['30'] = F['32'];
     L['NYS-30'] = L['NYS-24'] + L['NYS-25'] + L['NYS-26'] + L['NYS-27'] + L['NYS-28'] + L['NYS-29'];
     L['31'] = F['33'];
@@ -704,7 +727,9 @@ const PANELS = [
             { key: 'nonqualified529', label: 'Line 22: nonqualified New York 529 withdrawal (Line 22 worksheet)', kind: 'money' },
             { key: 'otherAdditions', label: 'Line 23: other additions (Form IT-225 line 9)', kind: 'money' },
             { key: 'federalNolInOtherAdditions', label: 'If your federal net operating loss deduction is larger than your taxable income: is the rest (A-215) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
+            { key: 'alimonyReceivedInOtherAdditions', label: 'If you received alimony under an agreement from 2019 or later: is it (A-119) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it'], ['yes', 'Yes']] },
             { key: 'otherSubtractions', label: 'Line 31: other subtractions (Form IT-225 line 18)', kind: 'money' },
+            { key: 'alimonyPaidInOtherSubtractions', label: 'If you paid alimony under an agreement from 2019 or later: is it (S-136) in those other subtractions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: subtract it'], ['yes', 'Yes']] },
         ],
     },
     {

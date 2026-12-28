@@ -6135,6 +6135,385 @@
         "stateReturnsCalc.NJ.lines.19A": 40000,
         "stateReturnsCalc.NJ.lines.19B": 0
       }
+    },
+    {
+      "id": "NJ.2024.typed_early_withdrawal_penalty_lowers_interest",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Line 16a: a penalty for early withdrawal of savings is subtracted from interest income: 1,000 - 300 = 700, whether the penalty is typed or on the Form 1099-INT.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 300
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.16a": 700,
+        "stateReturnsCalc.NJ.lines.27": 50700
+      }
+    },
+    {
+      "id": "NJ.2024.self_employed_health_insurance_without_child_who_is_not_dependent",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/njit13.shtml",
+      "sourceNote": "Self-employed health insurance is deducted for you, your spouse and your dependents, up to the earned income of the business; a child under 27 only as a dependent (TAM 2011-14). Form 7206 plan premiums 6,000, of which 1,500 for a child of 25 who is not a dependent: 4,500 on Worksheet F line 5.",
+      "covers": [
+        "NJ.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "otherReceipts": 40000,
+              "expenses": {
+                "supplies": 0
+              }
+            }
+          ]
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "owner": "taxpayer",
+              "premiums": 6000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "subtractions",
+            "itemKey": "nj-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "healthInsuranceOfChildNotDependent": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.F-5": 4500
+      }
+    },
+    {
+      "id": "NJ.2025.typed_early_withdrawal_penalty_lowers_interest",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 16a: a penalty for early withdrawal of savings is subtracted from interest income: 1,000 - 300 = 700, whether the penalty is typed or on the Form 1099-INT.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 300
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.16a": 700,
+        "stateReturnsCalc.NJ.lines.27": 50700
+      }
+    },
+    {
+      "id": "NJ.2025.self_employed_health_insurance_without_child_who_is_not_dependent",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/njit13.shtml",
+      "sourceNote": "Self-employed health insurance is deducted for you, your spouse and your dependents, up to the earned income of the business; a child under 27 only as a dependent (TAM 2011-14). Form 7206 plan premiums 6,000, of which 1,500 for a child of 25 who is not a dependent: 4,500 on Worksheet F line 5.",
+      "covers": [
+        "NJ.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "otherReceipts": 40000,
+              "expenses": {
+                "supplies": 0
+              }
+            }
+          ]
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "owner": "taxpayer",
+              "premiums": 6000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "subtractions",
+            "itemKey": "nj-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "healthInsuranceOfChildNotDependent": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.F-5": 4500
+      }
+    },
+    {
+      "id": "NJ.2026.typed_early_withdrawal_penalty_lowers_interest",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Line 16a: a penalty for early withdrawal of savings is subtracted from interest income: 1,000 - 300 = 700, whether the penalty is typed or on the Form 1099-INT.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 300
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.16a": 700,
+        "stateReturnsCalc.NJ.lines.27": 50700
+      }
+    },
+    {
+      "id": "NJ.2026.self_employed_health_insurance_without_child_who_is_not_dependent",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/njit13.shtml",
+      "sourceNote": "Self-employed health insurance is deducted for you, your spouse and your dependents, up to the earned income of the business; a child under 27 only as a dependent (TAM 2011-14). Form 7206 plan premiums 6,000, of which 1,500 for a child of 25 who is not a dependent: 4,500 on Worksheet F line 5.",
+      "covers": [
+        "NJ.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "otherReceipts": 40000,
+              "expenses": {
+                "supplies": 0
+              }
+            }
+          ]
+        },
+        "adjustments": {
+          "selfEmployedHealthPlans": [
+            {
+              "id": 1,
+              "businessKey": "business:1",
+              "owner": "taxpayer",
+              "premiums": 6000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "subtractions",
+            "itemKey": "nj-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "healthInsuranceOfChildNotDependent": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.F-5": 4500
+      }
+    },
+    {
+      "id": "NJ.2024.nonresident_rental_properties_in_two_states",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040nri.pdf",
+      "sourceNote": "Form NJ-1040NR column B line 20: net gain or income from rents of New Jersey property only: 20,000 - 8,000 = 12,000; the New York property's loss of 4,000 is not New Jersey's.",
+      "covers": [
+        "NJ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "NJ",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 8000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "NY",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 6000,
+              "repairs": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.20B": 12000,
+        "stateReturnsCalc.NJ.lines.20A": 8000
+      }
+    },
+    {
+      "id": "NJ.2025.nonresident_rental_properties_in_two_states",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040nri.pdf",
+      "sourceNote": "Form NJ-1040NR column B line 20: net gain or income from rents of New Jersey property only: 20,000 - 8,000 = 12,000; the New York property's loss of 4,000 is not New Jersey's.",
+      "covers": [
+        "NJ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "NJ",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 8000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "NY",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 6000,
+              "repairs": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.20B": 12000,
+        "stateReturnsCalc.NJ.lines.20A": 8000
+      }
     }
   ]
 }

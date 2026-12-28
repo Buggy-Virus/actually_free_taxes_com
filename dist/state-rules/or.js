@@ -231,13 +231,19 @@ function computeOr(ctx, rules) {
     const tl = fed.taxLines;
     const W = {};
     W['1'] = dollars(pos(tl?.line22));
-    W['2'] = 0; // excess advance premium tax credit repayment: not figured by the federal return
+    W['2'] = dollars(pos(fed.otherTaxesCalc?.scheduleTwo?.['1a'])); // excess advance premium tax credit repayment (Schedule 2 line 1a)
     W['3'] = Math.max(0, W['1'] - W['2']);
     W['4'] = dollars(pos(fed.otherTaxesCalc.earlyDistributionPenaltyTax)); // Schedule 2 line 8
     W['5'] = W['3'] + W['4'];
     W['6'] = dollars(pos(fed.creditsCalc.educationCreditRefundable)); // Form 1040 line 29
     W['7'] = year >= 2025 ? dollars(pos(fed.creditsCalc.adoptionCreditRefundable)) : 0; // 2025 line 7 (Form 1040 line 30)
-    W['8'] = dollars(pos(ctx.input.dependents?.premiumTaxCredit)); // Form 8962 line 24
+    // Form 8962 line 24: "your allowable premium credit regardless of any excess advance payments you received or credit
+    // you're claiming on your federal return", so the whole credit and not the net of line 26. An amount typed instead of
+    // the Forms 1095-A is only the net, or the repayment.
+    const netPremiumTaxCredit = pos(fed.creditsCalc.schedule3?.['9']);
+    W['8'] = dollars(fed.form8962 ? pos(fed.form8962.lines['24']) : netPremiumTaxCredit);
+    if (!fed.form8962 && (netPremiumTaxCredit > 0 || W['2'] > 0))
+        notes.push('Federal tax liability subtraction (line 10): Oregon takes off your whole premium tax credit (Form 8962 line 24), but only the net credit or the repayment was typed. Enter your Forms 1095-A to have the whole credit counted; without them the subtraction may be too large.');
     W['9'] = W['6'] + W['7'] + W['8'];
     W['10'] = Math.max(0, W['5'] - W['9']);
     W['11'] = orFederalTaxCap(agi, st.key, rules);

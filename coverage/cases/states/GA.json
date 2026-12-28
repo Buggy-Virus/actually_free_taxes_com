@@ -3908,6 +3908,126 @@
         "stateReturnsCalc.GA.lines.S1-7a": 5000,
         "stateReturnsCalc.GA.lines.S1-7d": 0
       }
+    },
+    {
+      "id": "GA.2024.retirement_exclusion_typed_early_withdrawal_penalty",
+      "jurisdiction": "GA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Retirement income exclusion worksheet: interest income is counted after the penalty for early withdrawal, as when the penalty is on the Form 1099-INT: 5,000 - 300 = 4,700, with 5,000 of earned income 9,700 excluded at 66 (under the 65,000 limit).",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 5000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 300
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.RX-taxpayer-14": 4700,
+        "stateReturnsCalc.GA.lines.RX-taxpayer-17": 9700
+      }
+    },
+    {
+      "id": "GA.2025.retirement_exclusion_typed_early_withdrawal_penalty",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Retirement income exclusion worksheet: interest income is counted after the penalty for early withdrawal, as when the penalty is on the Form 1099-INT: 5,000 - 300 = 4,700, with 5,000 of earned income 9,700 excluded at 66 (under the 65,000 limit).",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "taxpayer": {
+          "dateOfBirth": "1959-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 5000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 300
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.RX-taxpayer-14": 4700,
+        "stateReturnsCalc.GA.lines.RX-taxpayer-17": 9700
+      }
+    },
+    {
+      "id": "GA.2026.retirement_exclusion_typed_early_withdrawal_penalty",
+      "jurisdiction": "GA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "The 2026 booklet is not published: the 2025 rule. Retirement income exclusion worksheet: interest income is counted after the penalty for early withdrawal, as when the penalty is on the Form 1099-INT: 5,000 - 300 = 4,700, with 5,000 of earned income 9,700 excluded at 66 (under the 65,000 limit).",
+      "covers": [
+        "GA.retirement_income.exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "taxpayer": {
+          "dateOfBirth": "1960-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 5000
+        },
+        "adjustments": {
+          "earlyWithdrawalPenalty": 300
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.RX-taxpayer-14": 4700,
+        "stateReturnsCalc.GA.lines.RX-taxpayer-17": 9700
+      }
     }
   ]
 }

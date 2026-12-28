@@ -6625,6 +6625,112 @@
         "stateReturnsCalc.PA.lines.O-spouse": 0,
         "stateReturnsCalc.PA.lines.10": 2000
       }
+    },
+    {
+      "id": "PA.2024.nonresident_rental_properties_in_two_states",
+      "jurisdiction": "PA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "PA-40 line 6: a nonresident's net income from rents of Pennsylvania property only: 20,000 - 8,000 = 12,000; the Ohio property's loss of 4,000 is not Pennsylvania's. 12,000 x 3.07% = 368.",
+      "covers": [
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "OH",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 6000,
+              "repairs": 10000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "PA",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.6": 12000,
+        "stateReturnsCalc.PA.lines.12": 368
+      }
+    },
+    {
+      "id": "PA.2025.nonresident_rental_properties_in_two_states",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "PA-40 line 6: a nonresident's net income from rents of Pennsylvania property only: 20,000 - 8,000 = 12,000; the Ohio property's loss of 4,000 is not Pennsylvania's. 12,000 x 3.07% = 368.",
+      "covers": [
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "1 Main St",
+              "propertyState": "OH",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 6000,
+              "repairs": 10000
+            },
+            {
+              "id": 2,
+              "address": "2 Main St",
+              "propertyState": "PA",
+              "propertyType": "1",
+              "fairRentalDays": 365,
+              "rentsReceived": 20000,
+              "repairs": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.6": 12000,
+        "stateReturnsCalc.PA.lines.12": 368
+      }
     }
   ]
 }

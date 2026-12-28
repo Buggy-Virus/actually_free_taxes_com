@@ -7,8 +7,8 @@
  * amount. State and local rules must not read any of these fields themselves: they would miss one of the two.
  *
  * The federal lines count only agreements entered into before 2019 and not changed since to say that alimony is not
- * income to the recipient. Most states follow them. Arkansas, New Jersey and Pennsylvania have rules of their own, so the
- * rows left out federally are here too, by the reason.
+ * income to the recipient. Most states follow them. Arkansas, California, New Jersey, New York and Pennsylvania have rules
+ * of their own, so the rows left out federally are here too, by the reason.
  */
 import { alimonyUnderAgreements } from '../schedule1-other-lines.js';
 import { chosenPerson, lineAndDollars } from './adjustments-of-each-spouse.js';
@@ -23,6 +23,7 @@ function alimonyAmounts(ctx, paid) {
         onFederalReturnBy: { taxpayer: 0, spouse: 0 },
         underLaterAgreementsBy: { taxpayer: 0, spouse: 0 },
         underAgreementsChangedToExcludeBy: { taxpayer: 0, spouse: 0 },
+        underAgreementsAfter2025: 0,
         withoutPerson: [],
     };
     let withPerson = 0;
@@ -38,8 +39,11 @@ function alimonyAmounts(ctx, paid) {
         }
         else if (row.modifiedToExcludeFromIncome)
             out.underAgreementsChangedToExcludeBy[who] += pos(row.amount);
-        else
+        else {
             out.underLaterAgreementsBy[who] += pos(row.amount);
+            if (String(row.agreementDate || '').trim().slice(0, 10) > '2025-12-31')
+                out.underAgreementsAfter2025 += pos(row.amount);
+        }
     });
     out.onFederalReturnBy.taxpayer = Math.max(0, onFederalReturn - out.onFederalReturnBy.spouse);
     if (joint && onFederalReturn - withPerson >= 0.5)
@@ -54,8 +58,7 @@ export const alimonyNotOnFederalReturn = (amounts) => (['taxpayer', 'spouse'].re
  * A state whose own panel also asks for alimony that is not on the federal return: the agreement rows left out federally,
  * or the amount typed on the panel (kept from before the rows, or entered twice), whichever is larger, never both.
  */
-export function alimonyNotOnFederalReturnOrTyped(amounts, typedOnStatePanel, what) {
-    const underAgreements = alimonyNotOnFederalReturn(amounts);
+export function alimonyNotOnFederalReturnOrTyped(amounts, typedOnStatePanel, what, underAgreements = alimonyNotOnFederalReturn(amounts)) {
     const typed = pos(typedOnStatePanel);
     const dollars = (amount) => `$${Math.round(amount).toLocaleString('en-US')}`;
     return {

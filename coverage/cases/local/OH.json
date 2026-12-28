@@ -1075,6 +1075,102 @@
         "localReturnsCalc.OH-municipal.lines.1b": 35000,
         "localReturnsCalc.OH-municipal.lines.3": 788
       }
+    },
+    {
+      "id": "OH.2024.municipal_1099nec_with_no_business_entered",
+      "jurisdiction": "OH",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+      "sourceNote": "Net profit reported on a Form 1099-NEC linked to no Schedule C (32,000 less typed expenses 2,000 = 30,000) is other taxable income as for a Schedule C: line 1b = 30,000; Kent 2.25% = 675.",
+      "covers": [
+        "OH.municipal.income_base"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "residentLocality": "6705",
+        "otherIncome": {
+          "scheduleCExpenses": 2000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 32000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.OH-municipal.lines.1b": 30000,
+        "localReturnsCalc.OH-municipal.lines.3": 675
+      }
+    },
+    {
+      "id": "OH.2025.municipal_1099nec_with_no_business_entered",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+      "sourceNote": "Net profit reported on a Form 1099-NEC linked to no Schedule C (32,000 less typed expenses 2,000 = 30,000) is other taxable income as for a Schedule C: line 1b = 30,000; Kent 2.25% = 675.",
+      "covers": [
+        "OH.municipal.income_base"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "residentLocality": "6705",
+        "otherIncome": {
+          "scheduleCExpenses": 2000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 32000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.OH-municipal.lines.1b": 30000,
+        "localReturnsCalc.OH-municipal.lines.3": 675
+      }
+    },
+    {
+      "id": "OH.2026.municipal_1099nec_with_no_business_entered",
+      "jurisdiction": "OH",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ritaohio.com/Media/703126/2025%20FORM%2037%20INSTRUCTIONS.pdf",
+      "sourceNote": "Net profit reported on a Form 1099-NEC linked to no Schedule C (32,000 less typed expenses 2,000 = 30,000) is other taxable income as for a Schedule C: line 1b = 30,000; Kent 2.25% = 675.",
+      "covers": [
+        "OH.municipal.income_base"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "residentLocality": "6705",
+        "otherIncome": {
+          "scheduleCExpenses": 2000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 32000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.OH-municipal.lines.1b": 30000,
+        "localReturnsCalc.OH-municipal.lines.3": 675
+      }
     }
- ]
+  ]
 }

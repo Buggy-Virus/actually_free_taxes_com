@@ -4490,6 +4490,147 @@
         "stateReturnsCalc.WI.lines.5": 60000,
         "stateReturnsCalc.WI.lines.11": 50624
       }
+    },
+    {
+      "id": "WI.2024.married_couple_credit_typed_self_employed_plan_amount",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Schedule 2 line 4: each spouse's Schedule 1 line 16 and 20 deductions. The self-employed plan deduction typed as one amount (3,000, Schedule 1 line 16) belongs to the taxpayer, who has the business. Column A 20,000 - 3,000 = 17,000; column B 16,500; line 8 = 3% of the smaller of these and 16,000 = 480.",
+      "covers": [
+        "WI.other_credits.married_couple"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "owner": "taxpayer",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 3000
+        },
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 16500,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 16500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.S2-4A": 3000,
+        "stateReturnsCalc.WI.lines.S2-5A": 17000,
+        "stateReturnsCalc.WI.lines.S2-4B": 0
+      }
+    },
+    {
+      "id": "WI.2025.married_couple_credit_typed_self_employed_plan_amount",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Schedule 2 line 4: each spouse's Schedule 1 line 16 and 20 deductions. The self-employed plan deduction typed as one amount (3,000, Schedule 1 line 16) belongs to the taxpayer, who has the business. Column A 20,000 - 3,000 = 17,000; column B 16,500; line 8 = 3% of the smaller of these and 16,000 = 480.",
+      "covers": [
+        "WI.other_credits.married_couple"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "owner": "taxpayer",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 3000
+        },
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 16500,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 16500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.S2-4A": 3000,
+        "stateReturnsCalc.WI.lines.S2-5A": 17000,
+        "stateReturnsCalc.WI.lines.S2-4B": 0
+      }
+    },
+    {
+      "id": "WI.2026.married_couple_credit_typed_self_employed_plan_amount",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Schedule 2 line 4: each spouse's Schedule 1 line 16 and 20 deductions. The self-employed plan deduction typed as one amount (3,000, Schedule 1 line 16) belongs to the taxpayer, who has the business. Column A 20,000 - 3,000 = 17,000; column B 16,500; line 8 = 3% of the smaller of these and 16,000 = 480.",
+      "covers": [
+        "WI.other_credits.married_couple"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "owner": "taxpayer",
+              "otherReceipts": 20000,
+              "expenses": {}
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 3000
+        },
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 16500,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 16500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.S2-4A": 3000,
+        "stateReturnsCalc.WI.lines.S2-5A": 17000,
+        "stateReturnsCalc.WI.lines.S2-4B": 0
+      }
     }
   ]
 }

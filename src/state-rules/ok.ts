@@ -355,6 +355,7 @@ function computeOk(ctx: StateContext, rules: OkYearRules): StateComputation {
     + sources.reduce((s, src) => s + (['1099-INT', '1099-DIV'].includes(src.type) ? pos(src.amount) + pos(src.taxExemptInterest) + pos(src.exemptInterestDividends) + pos(src.treasuryInterest) : 0)
       + (src.type === 'SSA-1099' ? pos(src.amount) : 0) + (src.type === '1099-G' ? pos(src.amount) : 0), 0)
     + (fed.retirementDistributions || []).reduce((s, d) => s + pos(d.gross), 0)
+    + pos(ctx.input.otherIncome?.interest)
     + Math.max(0, num(fed.personIncome?.taxpayer?.selfEmploymentProfit)) + Math.max(0, num(fed.personIncome?.spouse?.selfEmploymentProfit))
     + pos(fed.creditsCalc.eitc) + pos(facts.otherHouseholdIncome);
   S['14'] = dollars(household);

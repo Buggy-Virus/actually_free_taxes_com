@@ -983,6 +983,88 @@
         "localReturnsCalc.OR-portland_business.lines.33": 0,
         "localReturnsCalc.OR-portland_business.amountOwed": 0
       }
+    },
+    {
+      "id": "OR.2025.portland_business_1099nec_with_no_business_entered",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/code/7/02/400",
+      "sourceNote": "Form SP line 7: net profit of a Form 1099-NEC linked to no Schedule C, 152,000 less typed expenses 2,000 = 150,000; gross receipts 152,000 are over the exemptions.",
+      "covers": [
+        "OR.portland_business.net_income"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "otherIncome": {
+          "scheduleCExpenses": 2000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 152000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-portland-business",
+            "amount": 0,
+            "rows": [
+              {
+                "doesBusinessThere": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_business.lines.7": 150000
+      }
+    },
+    {
+      "id": "OR.2025.arts_tax_household_with_typed_dependent_counts",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.portland.gov/policies/licensing-and-income-taxes/arts-education-and-access-income-tax/lic-1110-household",
+      "sourceNote": "The household is the filer and the dependents, here typed as counts (2 children and 1 other dependent): 4 people, 2025 poverty guideline 32,150; household income 30,000 is under it: no tax.",
+      "covers": [
+        "OR.portland_arts_tax.flat_tax"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "OR",
+        "residentLocality": "PORTLAND_MULTNOMAH",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2,
+          "otherDependentsCount": 1
+        }
+      },
+      "expect": {
+        "localReturnsCalc.OR-portland_arts_tax.lines.household-size": 4,
+        "localReturnsCalc.OR-portland_arts_tax.totalTax": 0
+      }
     }
   ]
 }

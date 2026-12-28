@@ -58,11 +58,10 @@ export interface MoYearRules extends StateYearRulesBase {
   /** MO-WFTC: 20% of the federal EIC, investment income limit. */
   wftc: { rate: number; investmentIncomeLimit: number };
   /**
-   * Lines 9 and 10 as the 2026 instructions list them: line 9 also less Form 1040 line 30 (refundable adoption credit)
-   * and the net premium tax credit of Form 8962; line 10 also Schedule 2 lines 7 and 8 (installment sale interest) and the
-   * recapture taxes of Forms 4255, 8611 and 8828.
+   * Line 9 is also less Form 1040 line 30, the refundable adoption credit. The 2026 instructions list it; those of 2024 and
+   * 2025 ("line 27 and 29", "line 27a and 29") do not.
    */
-  federalTaxLinesListedIn2026Instructions: boolean;
+  lineNineSubtractsRefundableAdoptionCredit: boolean;
   /** Form MO-CR line 8: decimals of the percentage (2026: "Round to the nearest first decimal place"; before: whole). */
   otherStateCreditPercentageDecimals: 0 | 1;
   /** Figures of this year that no published MO-1040 for the year confirms yet (shown as a note on every return). */
@@ -107,7 +106,7 @@ export const MO_RULES: Partial<Record<TaxYear, MoYearRules>> = {
     publicPensionMax: 46381, // MO-A 2024 Part 3 Section A line 2
     payrollTaxCaps: { socialSecurity: 10453, railroad: 16583 }, // instructions 2024, MO-A Part 2 lines 2-5
     wftc: { rate: 0.2, investmentIncomeLimit: 4300 }, // MO-WFTC 2024
-    federalTaxLinesListedIn2026Instructions: false,
+    lineNineSubtractsRefundableAdoptionCredit: false,
     otherStateCreditPercentageDecimals: 0,
     provisional: [],
   },
@@ -119,7 +118,7 @@ export const MO_RULES: Partial<Record<TaxYear, MoYearRules>> = {
     publicPensionMax: 47633,
     payrollTaxCaps: { socialSecurity: 10918, railroad: 17327 },
     wftc: { rate: 0.2, investmentIncomeLimit: 4400 },
-    federalTaxLinesListedIn2026Instructions: false,
+    lineNineSubtractsRefundableAdoptionCredit: false,
     otherStateCreditPercentageDecimals: 0,
     provisional: [],
   },
@@ -131,7 +130,7 @@ export const MO_RULES: Partial<Record<TaxYear, MoYearRules>> = {
     publicPensionMax: 48967, // MO-A 2026 Part 3 Section A line 2
     payrollTaxCaps: { socialSecurity: 11439, railroad: 18157 }, // instructions 2026, MO-A Part 2 lines 2-5
     wftc: { rate: 0.2, investmentIncomeLimit: 4500 }, // MO-WFTC 2026 line 3
-    federalTaxLinesListedIn2026Instructions: true,
+    lineNineSubtractsRefundableAdoptionCredit: true,
     otherStateCreditPercentageDecimals: 1,
     provisional: [],
   },
@@ -343,16 +342,17 @@ function computeMo(ctx: StateContext, rules: MoYearRules): StateComputation {
   const tl = fed.taxLines;
   const eic = pos(fed.creditsCalc.eitc);
   const aotc = pos(fed.creditsCalc.educationCreditRefundable);
-  const listedIn2026 = rules.federalTaxLinesListedIn2026Instructions;
-  const ptc = listedIn2026 ? pos(fed.creditsCalc.schedule3?.['9']) : pos(ctx.input.dependents?.premiumTaxCredit);
-  const refundableAdoptionCredit = listedIn2026 ? pos(fed.creditsCalc.adoptionCreditRefundable) : 0;
+  // "Schedule 3, Part 2, Line 9" (each year): the net premium tax credit, figured on Form 8962 or typed.
+  const ptc = pos(fed.creditsCalc.schedule3?.['9']);
+  const refundableAdoptionCredit = rules.lineNineSubtractsRefundableAdoptionCredit ? pos(fed.creditsCalc.adoptionCreditRefundable) : 0;
   const sch2Line3 = pos(tl?.line17);
   lines['9'] = Math.max(0, dollars(pos(tl?.line22) - eic - aotc - refundableAdoptionCredit - sch2Line3 - ptc));
-  // 2026: "Schedule 2, Part 2, Lines 5, 7, and 8" and "any recapture taxes included on Schedule 2, Part 2, Line 21"
-  // (Forms 4255, 8611 and 8828). The engine keeps the 2025 line numbers: 8, 14, 15, and 16, 17b and 19.
+  // 2024: "Schedule 2, Part 2, Lines 8, 10, 14, and 15"; 2025: "Lines 8, 14, and 15"; 2026: "Lines 5, 7, and 8", the same
+  // amounts renumbered. Each year also "any recapture taxes included on Schedule 2, Part 2, Line 21" (Forms 4255, 8611 and
+  // 8828). The engine keeps the 2025 line numbers: 8, 14, 15, and 16, 17b and 19 (line 10 is empty after 2024).
   const scheduleTwo = fed.otherTaxesCalc?.scheduleTwo || {};
-  const installmentInterestAndRecapture = listedIn2026 ? ['14', '15', '16', '17b', '19'].reduce((t, l) => t + pos(scheduleTwo[l]), 0) : 0;
-  lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + installmentInterestAndRecapture + pos(fed.creditsCalc.foreignTaxCredit));
+  const repaymentInstallmentInterestAndRecapture = ['10', '14', '15', '16', '17b', '19'].reduce((t, l) => t + pos(scheduleTwo[l]), 0);
+  lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + repaymentInstallmentInterestAndRecapture + pos(fed.creditsCalc.foreignTaxCredit));
   lines['11'] = lines['9'] + lines['10'];
   const pct = moFederalTaxPercent(lines['6'], rules);
   lines['12'] = Math.round(pct * 100);

@@ -3606,6 +3606,164 @@
         "stateReturnsCalc.MO.lines.31Y": 11
       },
       "rounding": "cent"
+    },
+    {
+      "id": "MO.2024.federal_tax_lines_9_and_10_listed_schedule_2_lines",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf",
+      "sourceNote": "Line 9: Form 1040 line 22 less, among others, Schedule 3 Part 2 line 9 (net premium tax credit): 2,819 - 300 = 2,519. Line 10: Schedule 2 Part 2 Lines 8, 10, 14, and 15 and any recapture taxes included on line 21: 100 + 50 + 40 (Form 8611) + 30 (Form 8828) + 200 (line 10) = 420.",
+      "covers": [
+        "MO.additions_subtractions.federal_tax_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "premiumTaxCredit": 300,
+          "scheduleTwoOtherTaxes": {
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 50,
+            "lowIncomeHousingCreditRecapture": 40,
+            "federalMortgageSubsidyRecapture": 30,
+            "firstTimeHomebuyerCreditRepayment": 200
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.9": 2519,
+        "stateReturnsCalc.MO.lines.10": 420,
+        "stateReturnsCalc.MO.lines.11": 2939
+      }
+    },
+    {
+      "id": "MO.2025.federal_tax_lines_9_and_10_listed_schedule_2_lines",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Line 9: Form 1040 line 22 less, among others, Schedule 3 Part 2 line 9 (net premium tax credit): 2,675 - 300 = 2,375. Line 10: Schedule 2 Part 2 Lines 8, 14, and 15 and any recapture taxes included on line 21: 100 + 50 + 40 (Form 8611) + 30 (Form 8828) = 220.",
+      "covers": [
+        "MO.additions_subtractions.federal_tax_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "premiumTaxCredit": 300,
+          "scheduleTwoOtherTaxes": {
+            "residentialLotTimeshareInstallmentInterest": 100,
+            "largeInstallmentSaleDeferredTaxInterest": 50,
+            "lowIncomeHousingCreditRecapture": 40,
+            "federalMortgageSubsidyRecapture": 30
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.9": 2375,
+        "stateReturnsCalc.MO.lines.10": 220,
+        "stateReturnsCalc.MO.lines.11": 2595
+      }
+    },
+    {
+      "id": "MO.2025.federal_tax_line_9_premium_credit_from_form_1095a",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Line 9: line 22 of the federal return less Schedule 3 Part 2 line 9, the net premium tax credit, here figured on Form 8962 from the Form 1095-A: credit 3,600 - 1,840 = 1,760 less advance payments 50 x 12 = 600: net 1,160; 2,675 - 1,160 = 1,515.",
+      "covers": [
+        "MO.additions_subtractions.federal_tax_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "marketplaceStatements": [
+            {
+              "id": 1,
+              "policyNumber": "1",
+              "enrollmentPremiumMonth1": 900,
+              "secondLowestCostSilverPlanPremiumMonth1": 300,
+              "advancePremiumTaxCreditMonth1": 50,
+              "enrollmentPremiumMonth2": 900,
+              "secondLowestCostSilverPlanPremiumMonth2": 300,
+              "advancePremiumTaxCreditMonth2": 50,
+              "enrollmentPremiumMonth3": 900,
+              "secondLowestCostSilverPlanPremiumMonth3": 300,
+              "advancePremiumTaxCreditMonth3": 50,
+              "enrollmentPremiumMonth4": 900,
+              "secondLowestCostSilverPlanPremiumMonth4": 300,
+              "advancePremiumTaxCreditMonth4": 50,
+              "enrollmentPremiumMonth5": 900,
+              "secondLowestCostSilverPlanPremiumMonth5": 300,
+              "advancePremiumTaxCreditMonth5": 50,
+              "enrollmentPremiumMonth6": 900,
+              "secondLowestCostSilverPlanPremiumMonth6": 300,
+              "advancePremiumTaxCreditMonth6": 50,
+              "enrollmentPremiumMonth7": 900,
+              "secondLowestCostSilverPlanPremiumMonth7": 300,
+              "advancePremiumTaxCreditMonth7": 50,
+              "enrollmentPremiumMonth8": 900,
+              "secondLowestCostSilverPlanPremiumMonth8": 300,
+              "advancePremiumTaxCreditMonth8": 50,
+              "enrollmentPremiumMonth9": 900,
+              "secondLowestCostSilverPlanPremiumMonth9": 300,
+              "advancePremiumTaxCreditMonth9": 50,
+              "enrollmentPremiumMonth10": 900,
+              "secondLowestCostSilverPlanPremiumMonth10": 300,
+              "advancePremiumTaxCreditMonth10": 50,
+              "enrollmentPremiumMonth11": 900,
+              "secondLowestCostSilverPlanPremiumMonth11": 300,
+              "advancePremiumTaxCreditMonth11": 50,
+              "enrollmentPremiumMonth12": 900,
+              "secondLowestCostSilverPlanPremiumMonth12": 300,
+              "advancePremiumTaxCreditMonth12": 50
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.9": 1515,
+        "stateReturnsCalc.MO.lines.10": 0
+      }
     }
   ]
 }

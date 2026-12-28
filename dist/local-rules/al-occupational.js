@@ -1,3 +1,38 @@
+/**
+ * Local module, Alabama (WP-L3): municipal and county occupational license taxes (fees) on wages (regime
+ * AL.occupational).
+ *
+ * About 25 Alabama cities (Birmingham, Bessemer, Gadsden, Auburn, Opelika, ...) and Macon County levy a license fee of
+ * 0.5% to 2% on the gross compensation of everyone who works inside them, residents or not. The employer deducts it and
+ * pays it to the city; ALDOR does not administer it. Read 2026-12-04:
+ *  - City of Auburn, "Individual Occupation License Fee Return" (Ordinance 416 as amended by 1676): "This return must be
+ *    filed by each individual whose earnings within the City of Auburn are from salaries, wages, commissions ... on which
+ *    the City of Auburn Occupation License Fee was NOT deducted by the employer(s)", quarterly; line 1 gross
+ *    compensation "before any deductions (i.e. federal/state taxes, retirement, benefits)", line 2 less wages earned
+ *    outside the city, line 4 = line 3 times 1%.
+ *  - City of Auburn, "Occupation License Fee Refund Request Form": W-2 attached, "% of time worked in Auburn" certified
+ *    by the employer, line 3 fee due = 1% of Auburn earnings, line 5 refund = fee withheld minus fee due.
+ *  - City of Leeds (Avenu), "Occupational Withholding Tax Annual Reconciliation Report": the employer's annual report
+ *    for Attalla, Beaverton, Birmingham, Guin, Hackleburg, Hamilton, Leeds, Macon County, Midfield, Mosses, Shorter,
+ *    Southside, Sulligent and Tarrant.
+ *  - City of Birmingham, Tax and License Division: occupational tax returns are filed online by employers.
+ * So an employee whose employer withheld files nothing: the withholding is the tax, as in Kentucky (ky-occupational.ts).
+ * Each Alabama W-2 box 19 amount is shown as the tax and its payment. Two things an employee can file are figured:
+ *  - a refund request for the share of the year worked outside the city (Auburn's form: the tax withheld times the
+ *    percent of time worked outside, which equals withheld minus rate times city earnings when the employer withheld
+ *    the city's rate on the whole W-2);
+ *  - the individual return of an employee whose employer did not withhold: gross compensation times the percent worked
+ *    in the city times the city's rate, typed by the filer (no official statewide table of the rates exists; the one
+ *    list, the Alabama League of Municipalities survey, is not a government source).
+ * Birmingham's ordinance (municode) could not be fetched (403): reading Birmingham and the other cities by Auburn's
+ * forms is this module's interpretation, said in a note.
+ *
+ * Not figured: the self-employed. The Auburn individual return is for employees; a business in these cities pays the
+ * city's business license tax on gross receipts, which is out of scope. The return notes it when the federal return has
+ * a Schedule C or farm profit. Farm profit and gains on business property are not "salaries, wages, commissions" (Auburn
+ * return), so they are not in the base figured here.
+ */
+import { businessNetProfits } from '../state-rules/business-profit.js';
 import { num, pos, r2 } from '../state-rules/common.js';
 import { farmNetProfit } from './farm-and-property-income.js';
 const AUBURN_INDIVIDUAL_RETURN = 'https://static.auburnalabama.org/media/apps/www/finance/business-and-licensing-forms/individual%20return%20of%20occupation%20license%20fee.pdf';
@@ -96,7 +131,7 @@ function computeOccupational(ctx) {
         if (estimatedFromW2.length)
             notes.push(`Gross compensation is taken from the W-2 for ${estimatedFromW2.join(', ')}: the cities tax pay before any deductions, including retirement and benefit deductions that box 1 and box 5 may leave out. Enter the gross pay if it is higher.`);
     }
-    const ownBusiness = (ctx.federal.scheduleC || []).some(b => !b.statutoryEmployee && num(b.netProfit) > 0) || farmNetProfit(ctx) > 0;
+    const ownBusiness = businessNetProfits(ctx).some(b => b.netProfit > 0) || farmNetProfit(ctx) > 0;
     if (ownBusiness)
         notes.push('Your business or farm (Schedule C or F) is not figured here: a business in an Alabama city pays that city\'s business license tax on gross receipts, which this app does not cover.');
     const names = Array.from(new Set([...docs.map(d => d.localityName), ...notWithheldRows(ctx).map(r => String(r.city || '').trim())].filter(Boolean)));

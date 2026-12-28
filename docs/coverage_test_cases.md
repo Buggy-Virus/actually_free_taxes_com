@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 3123 | 22 | 183 | 405 | 2513 | 292 | 15 |
-| Local | 190 | 0 | 19 | 5 | 166 | 9 | 0 |
-| All | 4182 | 22 | 426 | 452 | 3282 | 539 | 20 |
+| States + DC | 3187 | 22 | 183 | 405 | 2577 | 292 | 15 |
+| Local | 205 | 0 | 19 | 5 | 181 | 9 | 0 |
+| All | 4261 | 22 | 426 | 452 | 3361 | 539 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1104 | 6 | 131 | 196 | 771 |
-| 2025 | 2263 | 8 | 238 | 208 | 1809 |
-| 2026 | 815 | 8 | 57 | 48 | 702 |
+| 2024 | 1127 | 6 | 131 | 196 | 794 |
+| 2025 | 2303 | 8 | 238 | 208 | 1849 |
+| 2026 | 831 | 8 | 57 | 48 | 718 |
 
 ## By jurisdiction
 
@@ -28,19 +28,19 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| Alabama (AL) | 54 | 0 | 0 | 12 | 42 | 1 | 0 |
+| Alabama (AL) | 59 | 0 | 0 | 12 | 47 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 56 | 0 | 6 | 3 | 47 | 8 | 0 |
+| Arizona (AZ) | 57 | 0 | 6 | 3 | 48 | 8 | 0 |
 | Arkansas (AR) | 103 | 0 | 6 | 18 | 79 | 2 | 0 |
-| California (CA) | 97 | 0 | 3 | 24 | 70 | 5 | 1 |
+| California (CA) | 108 | 0 | 3 | 24 | 81 | 5 | 1 |
 | Colorado (CO) | 75 | 0 | 0 | 10 | 65 | 6 | 0 |
 | Connecticut (CT) | 94 | 0 | 19 | 20 | 55 | 9 | 0 |
 | Delaware (DE) | 66 | 0 | 7 | 4 | 55 | 9 | 0 |
-| District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
+| District of Columbia (DC) | 51 | 0 | 2 | 10 | 39 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 70 | 0 | 2 | 0 | 68 | 5 | 0 |
+| Georgia (GA) | 73 | 0 | 2 | 0 | 71 | 5 | 0 |
 | Hawaii (HI) | 110 | 0 | 5 | 8 | 97 | 5 | 0 |
-| Idaho (ID) | 43 | 0 | 0 | 0 | 43 | 6 | 0 |
+| Idaho (ID) | 49 | 0 | 0 | 0 | 49 | 6 | 0 |
 | Illinois (IL) | 96 | 19 | 0 | 0 | 77 | 5 | 0 |
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
 | Iowa (IA) | 55 | 0 | 5 | 1 | 49 | 7 | 0 |
@@ -53,22 +53,22 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
 | Mississippi (MS) | 94 | 0 | 3 | 0 | 91 | 7 | 0 |
-| Missouri (MO) | 67 | 0 | 6 | 3 | 58 | 7 | 0 |
+| Missouri (MO) | 70 | 0 | 6 | 3 | 61 | 7 | 0 |
 | Montana (MT) | 60 | 0 | 3 | 0 | 57 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 122 | 0 | 3 | 10 | 109 | 16 | 0 |
-| New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
-| New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
+| New Jersey (NJ) | 130 | 0 | 3 | 10 | 117 | 16 | 0 |
+| New Mexico (NM) | 56 | 0 | 9 | 3 | 44 | 9 | 0 |
+| New York (NY) | 101 | 0 | 2 | 18 | 81 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
 | North Dakota (ND) | 81 | 0 | 0 | 15 | 66 | 9 | 0 |
 | Ohio (OH) | 75 | 0 | 11 | 0 | 64 | 2 | 0 |
-| Oklahoma (OK) | 56 | 0 | 3 | 12 | 41 | 6 | 0 |
-| Oregon (OR) | 66 | 0 | 7 | 9 | 50 | 4 | 1 |
-| Pennsylvania (PA) | 161 | 0 | 5 | 20 | 136 | 5 | 0 |
+| Oklahoma (OK) | 57 | 0 | 3 | 12 | 42 | 6 | 0 |
+| Oregon (OR) | 71 | 0 | 7 | 9 | 55 | 4 | 1 |
+| Pennsylvania (PA) | 163 | 0 | 5 | 20 | 138 | 5 | 0 |
 | Rhode Island (RI) | 54 | 1 | 2 | 13 | 38 | 7 | 0 |
-| South Carolina (SC) | 81 | 2 | 18 | 23 | 38 | 7 | 0 |
+| South Carolina (SC) | 84 | 2 | 18 | 23 | 41 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -77,7 +77,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Virginia (VA) | 94 | 0 | 8 | 6 | 80 | 13 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 84 | 0 | 8 | 18 | 58 | 6 | 0 |
-| Wisconsin (WI) | 92 | 0 | 5 | 21 | 66 | 11 | 0 |
+| Wisconsin (WI) | 95 | 0 | 5 | 21 | 69 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -94,12 +94,12 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Philadelphia Wage, Earnings and Net Profits taxes `PA.philadelphia_wage` | 9 | 0 | 0 | 0 | 9 | 2 | 0 |
 | Philadelphia School Income Tax on residents' unearned income `PA.philadelphia_sit` | 4 | 0 | 1 | 0 | 3 | 1 | 0 |
 | Pennsylvania Local Services Tax `PA.lst` | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) `OH.municipal` | 13 | 0 | 0 | 0 | 13 | 0 | 0 |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) `OH.municipal` | 16 | 0 | 0 | 0 | 16 | 0 | 0 |
 | Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
-| Michigan city income taxes `MI.city` | 14 | 0 | 0 | 0 | 14 | 0 | 0 |
-| Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 7 | 0 | 0 | 0 | 7 | 1 | 0 |
+| Michigan city income taxes `MI.city` | 20 | 0 | 0 | 0 | 20 | 0 | 0 |
+| Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 11 | 0 | 0 | 0 | 11 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
 | Iowa school district income surtax and emergency medical services surtax `IA.surtaxes` | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
@@ -107,8 +107,8 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Metro Supportive Housing Services personal income tax `OR.metro_shs` | 6 | 0 | 0 | 0 | 6 | 0 | 0 |
 | Multnomah County Preschool for All personal income tax `OR.multnomah_pfa` | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
 | TriMet and Lane Transit District self-employment taxes `OR.transit` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
-| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners `OR.portland_business` | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
-| Portland Arts Education and Access Income Tax `OR.portland_arts_tax` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
+| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners `OR.portland_business` | 6 | 0 | 0 | 0 | 6 | 0 | 0 |
+| Portland Arts Education and Access Income Tax `OR.portland_arts_tax` | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
 | Colorado municipal occupational privilege taxes `CO.opt` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 

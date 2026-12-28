@@ -32,6 +32,7 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
@@ -279,7 +280,7 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
   const eligible = people.filter(p => !claimable.includes(p));
   const blindBoxes = eligible.filter(p => !!filer(p).blind).length;
   const seniorBoxes = eligible.filter(p => is65(filer(p).dateOfBirth, year)).length;
-  const dependentCount = fed.dependentsCalc.people.filter(d => d.dependent).length || (fed.dependentsCalc.fromList ? 0 : pos(ctx.input.dependents?.childrenCount));
+  const dependentCount = fed.dependentsCalc.people.filter(d => d.dependent).length || (fed.dependentsCalc.fromList ? 0 : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount));
   lines['7'] = personalBoxes * rules.exemption.personal;
   lines['8'] = blindBoxes * rules.exemption.personal;
   lines['9'] = seniorBoxes * rules.exemption.personal;
@@ -359,10 +360,27 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
   else if (federalLossDeduction && !typedCaliforniaLoss && !lossCarryovers['9b1']) notes.push('California does not take the federal net operating loss deduction. If you have a California loss carryover from form FTB 3805V, enter it under "Other California adjustments" (Schedule CA line 9b2), unless it is already in the other subtractions there.');
   // Section B line 8b: California lottery winnings are not taxed.
   add(B, 's1-8b', pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLottery')));
-  // Section B line 2a: alimony received under an agreement executed after 2018 (not in federal income) is taxed.
-  add(Cc, 's1-2a', pos(panelSum(ctx, 'ca-other-adjustments', 'alimonyReceivedPost2018')));
+  // Section B line 2a and Section C line 19a, column C: alimony under an agreement executed (or changed to follow the
+  // federal rule) after December 31, 2018 is not on the federal return, but is income and a deduction in California. For
+  // agreements executed after December 31, 2025 California follows the federal rule (2025 booklet, "Alimony").
+  const alimonyReceived = alimonyReceivedAmounts(ctx);
+  const alimonyPaid = alimonyPaidAmounts(ctx);
+  const receivedOnlyInCalifornia = alimonyNotOnFederalReturnOrTyped(alimonyReceived, panelSum(ctx, 'ca-other-adjustments', 'alimonyReceivedPost2018'),
+    'Alimony received that is not on your federal return (Schedule CA line 2a)', alimonyNotOnFederalReturn(alimonyReceived) - alimonyReceived.underAgreementsAfter2025);
+  add(Cc, 's1-2a', receivedOnlyInCalifornia.amount);
+  notes.push(...receivedOnlyInCalifornia.notes);
+  const paidOnlyInCalifornia = alimonyNotOnFederalReturn(alimonyPaid) - alimonyPaid.underAgreementsAfter2025;
+  const deductsAlimonyPaid = paidOnlyInCalifornia > 0
+    && addsFederalAmountBesideTyped(pos(panelSum(ctx, 'ca-other-adjustments', 'otherSubtractions')), (panelRows(ctx, 'ca-other-adjustments')[0] || {}).alimonyPaidInOtherSubtractions);
+  lines['CA-s1-19aC'] = deductsAlimonyPaid ? dollars(paidOnlyInCalifornia) : 0;
+  if (paidOnlyInCalifornia > 0) notes.push(deductsAlimonyPaid
+    ? 'Schedule CA line 19a, column C: California lets you deduct alimony you paid under an agreement from 2019 to 2025, although your federal return does not.'
+    : 'Schedule CA line 19a, column C: the alimony you paid under an agreement from 2019 to 2025 is taken to be in the other Schedule CA subtractions you typed. If it is not, answer the question there.');
+  if (ctx.year >= 2026 && [alimonyReceived, alimonyPaid].some(a => a.underAgreementsChangedToExcludeBy.taxpayer + a.underAgreementsChangedToExcludeBy.spouse > 0)) {
+    notes.push('Alimony under an agreement that was changed to say it is not income to the recipient: California counts it only when the change was made by December 31, 2025. It is counted here; leave it out if the change was made later.');
+  }
   // Section C: adjustments to income California does not allow (column B of Section C adds them back to income).
-  const educatorFed = Math.min((joint ? 2 : 1) * 300, pos(ctx.input.adjustments?.educatorExpenses)); // federal line 11, $300 each
+  const educatorFed = pos(fed.schedule1AdjustmentLines?.['11']);
   const hsaFed = pos(fed.schedule1Adjustments?.hsa?.deduction);
   // Student loan interest: California's own worksheet (phase-out start differs from the federal one in 2024).
   const slFed = pos(fed.schedule1Adjustments?.studentLoanInterest);
@@ -375,7 +393,7 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
     slCa = mfs ? 0 : r2(slPaid - slPaid * frac);
   }
   const sectionCB = educatorFed + hsaFed + Math.max(0, slFed - slCa); // Section C column B (line 26 B)
-  const sectionCC = Math.max(0, slCa - slFed); // line 21 column C (worksheet line 9)
+  const sectionCC = Math.max(0, slCa - slFed) + lines['CA-s1-19aC']; // line 21 column C (worksheet line 9) and line 19a column C
   // Line 27 B = line 10 B - line 26 B; line 27 C = line 10 C - line 26 C.
   const line10B = Object.values(B).reduce((s, v) => s + v, 0);
   const line10C = Object.values(Cc).reduce((s, v) => s + v, 0);
@@ -704,9 +722,19 @@ function computeCaPartYear(ctx: StateContext, rules: CaYearRules): StateComputat
   const lossInTypedAdditions = F['CA-s1-8aC'] === undefined ? Math.min(residual, pos(-num(py.lines['s1-8a']?.federal))) : 0;
   colE += (residual - Math.max(0, lossInTypedAdditions)) * py.dayShare;
   // Adjustments (Section C): federal adjustments less column B plus column C, in the residency split of the adjustments.
-  const adjD = num(py.lines['adj']?.federal) - num(F['CA-26B']) + num(F['CA-26C']);
+  // Line 19a column C is taken out of this split: its column E part has a rule of its own.
+  const alimonyPaidOnlyInCalifornia = num(F['CA-s1-19aC']);
+  const adjD = num(py.lines['adj']?.federal) - num(F['CA-26B']) + num(F['CA-26C']) - alimonyPaidOnlyInCalifornia;
   colD -= adjD;
   colE -= adjD * share('adj');
+  if (alimonyPaidOnlyInCalifornia) {
+    // "Multiply the alimony paid while a nonresident by the California ratio" (AGI without the alimony deduction, column E
+    // over column D, from 0 to 1) and add the alimony paid while a resident, which is read here by days of residence.
+    const californiaRatio = colD > 0 ? Math.min(1, Math.max(0, colE / colD)) : 0;
+    colD -= alimonyPaidOnlyInCalifornia;
+    lines['CANR-19aE'] = dollars(alimonyPaidOnlyInCalifornia * (py.dayShare + (1 - py.dayShare) * californiaRatio));
+    colE -= lines['CANR-19aE'];
+  }
   lines['CANR-27D'] = dollars(colD);
   lines['CANR-27E'] = dollars(colE);
 
@@ -961,8 +989,9 @@ const PANELS: StatePanelDef[] = [
     fields: [
       { key: 'californiaLottery', label: 'California lottery winnings included in federal income (not taxed)', kind: 'money' },
       { key: 'californiaLotteryLosses', label: 'California lottery losses included in federal gambling losses', kind: 'money' },
-      { key: 'alimonyReceivedPost2018', label: 'Alimony received under an agreement from 2019-2025, not in federal income', kind: 'money' },
+      { key: 'alimonyReceivedPost2018', label: 'Alimony received under an agreement from 2019-2025, not in federal income (leave blank if you entered the agreement under federal alimony received)', kind: 'money' },
       { key: 'otherSubtractions', label: 'Other Schedule CA subtractions (column B)', kind: 'money' },
+      { key: 'alimonyPaidInOtherSubtractions', label: 'If you paid alimony under an agreement from 2019-2025: is it in those other subtractions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: subtract it'], ['yes', 'Yes']] },
       { key: 'otherAdditions', label: 'Other Schedule CA additions (column C)', kind: 'money' },
       { key: 'federalNolInOtherAdditions', label: 'If you deduct a federal net operating loss: is it in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
       { key: 'californiaNetOperatingLossDeduction', label: 'Line 9b2: California net operating loss carryover deduction (form FTB 3805V)', kind: 'money' },

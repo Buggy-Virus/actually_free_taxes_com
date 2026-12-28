@@ -38,7 +38,8 @@ function compute(ctx) {
     const lines = {};
     const steps = [];
     const notes = [];
-    const dependents = (fed.dependentsCalc.people || []).filter(p => p.dependent).length;
+    const dependents = fed.dependentsCalc.fromList ? fed.dependentsCalc.people.filter(p => p.dependent).length
+        : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
     let tax = 0;
     let formName = 'Arts Education Tax return (Portland Revenue Division)';
     if (rules.perPerson) {

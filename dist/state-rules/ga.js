@@ -301,6 +301,7 @@ function computeGa(ctx, rules) {
             unearned[who] += num(s.amount);
     });
     unearned.taxpayer += pos(input.otherIncome?.interest);
+    unearned[ownerOf({ owner: input.adjustments?.earlyWithdrawalPenaltyOwner || undefined })] -= pos(input.adjustments?.earlyWithdrawalPenalty);
     // Alimony on the federal return, by the person on each agreement (income not taxed by Georgia is left out).
     const alimonyReceived = alimonyReceivedAmounts(ctx);
     people.forEach(p => { unearned[p] += alimonyReceived.onFederalReturnBy[p]; });
