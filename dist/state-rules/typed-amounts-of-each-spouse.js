@@ -58,7 +58,7 @@ export function typedAmountsOfEachSpouse(ctx) {
     if (other.alimonyReceivedAgreements)
         other.alimonyReceivedAgreements.forEach(row => put(chosenPerson(row), '2a', alimonyUnderAgreements([row], false).amount));
     else
-        put(null, '2a', pos(other.alimonyReceived));
+        put(null, '2a', pos(ctx.federal.schedule1Lines?.['2a']));
     return result;
 }
 /**

@@ -1544,9 +1544,9 @@ export const ADOPTION_CHILD_FIELDS: DocListField[] = [
 ];
 export const ALIMONY_FIELDS: DocListField[] = [
   { key: 'amount', label: 'Alimony for the year', kind: 'money' },
-  { key: 'agreementDate', label: 'Date of the original divorce or separation agreement', kind: 'date', title: 'Alimony counts only under an agreement entered into on or before December 31, 2018.' },
+  { key: 'agreementDate', label: 'Date of the original divorce or separation agreement', kind: 'date', title: 'On the federal return, alimony counts only under an agreement entered into on or before December 31, 2018. Enter later agreements too: Arkansas, New Jersey and Pennsylvania count court-ordered alimony whatever the date.' },
   { key: 'modifiedToExcludeFromIncome', label: 'Changed after 2018 to say alimony is not income to the recipient', kind: 'check' },
-  WHOSE_TYPED_AMOUNT_FIELD,
+  { ...WHOSE_TYPED_AMOUNT_FIELD, title: `${WHOSE_TYPED_AMOUNT_FIELD.title} Georgia counts alimony received in the retirement income exclusion of the person who receives it.` },
 ];
 export const ALIMONY_PAID_FIELDS: DocListField[] = [
   ...ALIMONY_FIELDS,

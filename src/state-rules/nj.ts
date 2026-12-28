@@ -41,6 +41,7 @@ import type { BracketDef } from '../types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { dayOfYear, monthsOfResidence, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
+import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { payrollContributionPeople } from './payroll-contributions.js';
 import type { PayrollContributionId } from '../types.js';
 
@@ -451,8 +452,11 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   // Line 24: gambling winnings less losses, on a Form W-2G or not (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
   const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) + pos(typedOtherIncome.taxpayer['8b']) + pos(typedOtherIncome.spouse['8b']) - pos(facts.njLotteryUnder10k);
   lines['24'] = Math.max(0, dollars((gambling - pos(input.itemizedDeductions?.gamblingLosses)) * resShare('s1-8b') + typedLine('24') * daysShare));
-  // Line 25: alimony received (all court-ordered alimony, whatever the date of the divorce).
-  lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) * resShare('s1-2a') + pos(facts.alimonyNotFederal) * daysShare);
+  // Line 25: alimony received: "any court-ordered alimony or separate maintenance", whatever the date of the agreement.
+  const alimonyReceived = alimonyReceivedAmounts(ctx);
+  const alimonyReceivedNotFederal = alimonyNotOnFederalReturnOrTyped(alimonyReceived, facts.alimonyNotFederal, 'Alimony received that is not on your federal return (line 25)');
+  notes.push(...alimonyReceivedNotFederal.notes);
+  lines['25'] = dollars(alimonyReceived.onFederalReturn * resShare('s1-2a') + alimonyReceivedNotFederal.amount * daysShare);
   lines['26'] = Math.max(0, dollars(typedLine('26') * daysShare + otherIncomeOnLine('26')));
   lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce((s, k) => s + lines[k], 0);
 
@@ -489,7 +493,18 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   const medical = pos(input.itemizedDeductions?.medicalExpenses) + legacyMedical;
   lines['F-3'] = Math.max(0, dollars(medical - lines['29'] * rules.medicalFloor));
   lines['31'] = lines['F-3'] + dollars(pos(ded.archerMsa)) + dollars(pos(input.adjustments?.seHealthInsurance));
-  lines['32'] = dollars(pos(input.adjustments?.alimonyPaid) + pos(ded.alimonyPaidNotFederal));
+  // Line 32: court-ordered alimony paid, whatever the date of the agreement. Part-year: "Include only those payments made
+  // while you were a resident": the residency split of the federal adjustments, and days for the rest. The amount typed on
+  // the panel is taken as entered, as the other typed deductions are.
+  const alimonyPaid = alimonyPaidAmounts(ctx);
+  const alimonyPaidNotFederal = alimonyNotOnFederalReturnOrTyped(alimonyPaid, ded.alimonyPaidNotFederal, 'Alimony paid that is not on your federal return (line 32)');
+  notes.push(...alimonyPaidNotFederal.notes);
+  const alimonyPaidNotFederalWhileResident = Math.max(alimonyNotOnFederalReturn(alimonyPaid) * daysShare, pos(ded.alimonyPaidNotFederal));
+  lines['32'] = dollars(alimonyPaid.onFederalReturn * resShare('adj') + alimonyPaidNotFederalWhileResident);
+  if (alimonyReceived.underAgreementsChangedToExcludeBy.taxpayer + alimonyReceived.underAgreementsChangedToExcludeBy.spouse + alimonyPaid.underAgreementsChangedToExcludeBy.taxpayer + alimonyPaid.underAgreementsChangedToExcludeBy.spouse > 0) {
+    notes.push('Alimony under an agreement changed after 2018 to say that it is not income: New Jersey still counts court-ordered alimony (lines 25 and 32). If your court order says the alimony is not taxable, the Division of Taxation may accept that: ask it before you file.');
+  }
+  if (py && (alimonyPaid.onFederalReturn > 0 || alimonyNotOnFederalReturn(alimonyPaid) > 0 || lines['25'] > 0)) notes.push('Lines 25 and 32: New Jersey counts only alimony received or paid while you were a resident. It was divided by days of residence unless you assigned it to a period.');
   lines['33'] = dollars(pos(ded.conservation));
   lines['34'] = dollars(pos(ded.healthEnterpriseZone));
   lines['35'] = dollars(pos(ded.alternativeBusiness));
@@ -910,7 +925,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'njExemptDividends', label: 'Part of 1099-DIV box 12 exempt-interest dividends from New Jersey obligations', kind: 'money' },
       { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations', kind: 'money' },
       { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in your gambling winnings', kind: 'money' },
-      { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (divorce after 2018)', kind: 'money' },
+      { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (leave blank if you entered the agreement under federal alimony received)', kind: 'money' },
       { key: 'specialExclusion', label: 'Line 28b Special Exclusion: neither of us will ever be eligible for Social Security or Railroad Retirement', kind: 'check' },
     ],
   },
@@ -944,7 +959,7 @@ const PANELS: StatePanelDef[] = [
     ratingKey: 'adj-ira', size: 'lg',
     fields: [
       { key: 'archerMsa', label: 'Line 31: qualified Archer MSA contributions (Form 8853)', kind: 'money' },
-      { key: 'alimonyPaidNotFederal', label: 'Line 32: court-ordered alimony paid not deducted federally', kind: 'money' },
+      { key: 'alimonyPaidNotFederal', label: 'Line 32: court-ordered alimony paid not deducted federally (leave blank if you entered the agreement under federal alimony paid)', kind: 'money' },
       { key: 'conservation', label: 'Line 33: qualified conservation contribution', kind: 'money' },
       { key: 'healthEnterpriseZone', label: 'Line 34: Health Enterprise Zone deduction', kind: 'money' },
       { key: 'alternativeBusiness', label: 'Line 35: alternative business calculation adjustment (NJ-BUS-2 line 11)', kind: 'money' },

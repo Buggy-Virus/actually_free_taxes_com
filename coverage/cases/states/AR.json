@@ -4404,6 +4404,453 @@
         "stateReturnsCalc.AR.lines.25": 90000,
         "stateReturnsCalc.AR.lines.25-B": 36800
       }
+    },
+    {
+      "id": "AR.2024.alimony_paid_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "Form AR1000ADJ line 12: \"If you paid alimony or separate maintenance as the result of a court order, enter the total amount\"; the date of the order does not matter. Wages 80,000, alimony 12,000 under a 2021 order (no federal deduction): line 12 = 12,000, AGI 68,000, less the 2,410 standard deduction = 65,590.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-12": 12000,
+        "stateReturnsCalc.AR.lines.25": 68000,
+        "stateReturnsCalc.AR.lines.28": 65590,
+        "agiCalc.result": 80000
+      }
+    },
+    {
+      "id": "AR.2024.alimony_received_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000F line 12: alimony \"received as the result of a court order\", whatever its date. Wages 50,000, alimony 12,000 under a 2021 order (not on the federal return): line 12 = 12,000, AGI 62,000, less 2,410 = 59,590.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.12": 12000,
+        "stateReturnsCalc.AR.lines.25": 62000,
+        "stateReturnsCalc.AR.lines.28": 59590,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "AR.2025.alimony_paid_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "Form AR1000ADJ line 12: \"If you paid alimony or separate maintenance as the result of a court order, enter the total amount\"; the date of the order does not matter. Wages 80,000, alimony 12,000 under a 2021 order (no federal deduction): line 12 = 12,000, AGI 68,000, less the 2,470 standard deduction = 65,530.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-12": 12000,
+        "stateReturnsCalc.AR.lines.25": 68000,
+        "stateReturnsCalc.AR.lines.28": 65530,
+        "agiCalc.result": 80000
+      }
+    },
+    {
+      "id": "AR.2025.alimony_received_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000F line 12: alimony \"received as the result of a court order\", whatever its date. Wages 50,000, alimony 12,000 under a 2021 order (not on the federal return): line 12 = 12,000, AGI 62,000, less 2,470 = 59,530.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.12": 12000,
+        "stateReturnsCalc.AR.lines.25": 62000,
+        "stateReturnsCalc.AR.lines.28": 59530,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "AR.2026.alimony_paid_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Form AR1000ADJ line 12: \"If you paid alimony or separate maintenance as the result of a court order, enter the total amount\"; the date of the order does not matter. Wages 80,000, alimony 12,000 under a 2021 order (no federal deduction): line 12 = 12,000, AGI 68,000, less the 2,470 standard deduction = 65,530.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-12": 12000,
+        "stateReturnsCalc.AR.lines.25": 68000,
+        "stateReturnsCalc.AR.lines.28": 65530,
+        "agiCalc.result": 80000
+      }
+    },
+    {
+      "id": "AR.2026.alimony_received_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Form AR1000F line 12: alimony \"received as the result of a court order\", whatever its date. Wages 50,000, alimony 12,000 under a 2021 order (not on the federal return): line 12 = 12,000, AGI 62,000, less 2,470 = 59,530.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.12": 12000,
+        "stateReturnsCalc.AR.lines.25": 62000,
+        "stateReturnsCalc.AR.lines.28": 59530,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "AR.2025.alimony_paid_each_spouse_and_changed_agreement",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "Form AR1000ADJ line 12: \"If you paid alimony or separate maintenance as the result of a court order, enter the total amount\"; the date of the order does not matter. Filing separately on the same return: the taxpayer pays 5,000 under a 2015 order and 900 under a 2016 agreement changed to say it is not income (not alimony: Department of Finance, Alimony Paid, \"did not designate that the payment was not alimony\"), the spouse 7,000 under a 2021 order. Column A 60,000 - 5,000 = 55,000; column B 40,000 - 7,000 = 33,000.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 5000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001",
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "amount": 7000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001",
+              "owner": "spouse"
+            },
+            {
+              "id": 3,
+              "amount": 900,
+              "agreementDate": "2016-01-01",
+              "recipientSsn": "400-00-0001",
+              "owner": "taxpayer",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-12": 5000,
+        "stateReturnsCalc.AR.lines.ADJ-12-B": 7000,
+        "stateReturnsCalc.AR.lines.25": 55000,
+        "stateReturnsCalc.AR.lines.25-B": 33000
+      }
+    },
+    {
+      "id": "AR.2025.alimony_paid_single_amount",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "Form AR1000ADJ line 12: \"If you paid alimony or separate maintenance as the result of a court order, enter the total amount\"; the date of the order does not matter. A return saved with one amount of 12,000: AGI 68,000.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 12000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-12": 12000,
+        "stateReturnsCalc.AR.lines.25": 68000
+      }
+    },
+    {
+      "id": "AR.2025.part_year_alimony_received_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000F line 12: alimony \"received as the result of a court order\", whatever its date. Resident January 1 to June 30 (181 of 365 days): column C holds 12,000 x 181/365 = 5,951; Arkansas wages 80,000; AGI ratio 85,951 / 92,000 = 0.934250.",
+      "covers": [
+        "AR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.12": 12000,
+        "stateReturnsCalc.AR.lines.C-12": 5951,
+        "stateReturnsCalc.AR.lines.38A": 85951,
+        "stateReturnsCalc.AR.lines.38B": 92000,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 934250
+      }
+    },
+    {
+      "id": "AR.2025.nonresident_alimony_received_later_agreement",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000F line 12: alimony \"received as the result of a court order\", whatever its date. A nonresident: the alimony is in the total income column (92,000) and not in the Arkansas column (80,000); ratio 0.869565.",
+      "covers": [
+        "AR.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.12": 12000,
+        "stateReturnsCalc.AR.lines.38A": 80000,
+        "stateReturnsCalc.AR.lines.38B": 92000,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 869565
+      }
     }
   ]
 }

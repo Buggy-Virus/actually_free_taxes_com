@@ -4095,6 +4095,532 @@
         "stateReturnsCalc.MS.lines.61": 0,
         "stateReturnsCalc.MS.lines.61-B": 2826
       }
+    },
+    {
+      "id": "MS.2024.alimony_paid_agreement_rows",
+      "jurisdiction": "MS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "Line 53: alimony paid is deductible \"to the extent allowable for federal\", so not under an agreement from after December 31, 2018. Wages 80,000, 12,000 under a 2015 agreement: AGI 68,000 - 2,300 - 6,000 = 59,700; (59,700 - 10,000) x 4.7% = 2,336.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.53": 12000,
+        "stateReturnsCalc.MS.lines.66": 68000,
+        "stateReturnsCalc.MS.lines.16": 59700,
+        "stateReturnsCalc.MS.totalTax": 2336
+      }
+    },
+    {
+      "id": "MS.2025.alimony_paid_agreement_rows",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 53: alimony paid is deductible \"to the extent allowable for federal\", so not under an agreement from after December 31, 2018. Wages 80,000, 12,000 under a 2015 agreement: AGI 68,000 - 2,300 - 6,000 = 59,700; (59,700 - 10,000) x 4.4% = 2,187.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.53": 12000,
+        "stateReturnsCalc.MS.lines.66": 68000,
+        "stateReturnsCalc.MS.lines.16": 59700,
+        "stateReturnsCalc.MS.totalTax": 2187
+      }
+    },
+    {
+      "id": "MS.2026.alimony_paid_agreement_rows",
+      "jurisdiction": "MS",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Line 53: alimony paid is deductible \"to the extent allowable for federal\", so not under an agreement from after December 31, 2018. Wages 80,000, 12,000 under a 2015 agreement: AGI 68,000 - 2,300 - 6,000 = 59,700; (59,700 - 10,000) x 4% = 1,988.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.53": 12000,
+        "stateReturnsCalc.MS.lines.66": 68000,
+        "stateReturnsCalc.MS.lines.16": 59700,
+        "stateReturnsCalc.MS.totalTax": 1988
+      }
+    },
+    {
+      "id": "MS.2025.alimony_paid_later_agreement",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 53: alimony paid is deductible \"to the extent allowable for federal\", so not under an agreement from after December 31, 2018. A 2021 agreement: nothing; AGI 80,000.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.53": 0,
+        "stateReturnsCalc.MS.lines.66": 80000
+      }
+    },
+    {
+      "id": "MS.2025.alimony_of_each_spouse",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 53: alimony paid is deductible \"to the extent allowable for federal\", so not under an agreement from after December 31, 2018. Columns A and B: the taxpayer (wages 60,000) pays 5,000: 55,000. The spouse (wages 40,000) pays 7,000 and receives 3,000 (line 45): 36,000.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 5000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001",
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "amount": 7000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2015-05-01",
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.53": 5000,
+        "stateReturnsCalc.MS.lines.66": 55000,
+        "stateReturnsCalc.MS.lines.45-B": 3000,
+        "stateReturnsCalc.MS.lines.53-B": 7000,
+        "stateReturnsCalc.MS.lines.66-B": 36000
+      }
+    },
+    {
+      "id": "MS.2025.nonresident_alimony_paid",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 53: alimony paid is deductible \"to the extent allowable for federal\", so not under an agreement from after December 31, 2018. Mississippi wages 60,000 of 80,000 (75%); alimony 12,000 on Form 80-205 line 54, 9,000 in the Mississippi column; AGI 51,000 of 68,000.",
+      "covers": [
+        "MS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 12000,
+        "stateReturnsCalc.MS.lines.MS-54": 9000,
+        "stateReturnsCalc.MS.lines.MS-67": 51000,
+        "stateReturnsCalc.MS.lines.67": 68000
+      }
+    },
+    {
+      "id": "MS.2024.moving_expenses_form_3903",
+      "jurisdiction": "MS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "Line 54: moving expenses \"to the extent allowable for federal income tax purposes. Attach a copy of the Federal Form 3903\". Form 3903: 3,000 + 400 + 1,000 miles x 21 cents = 3,610. Wages 60,000: AGI 56,390 - 8,300 = 48,090; less 10,000 x 4.7% = 1,790.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 400,
+            "miles": 1000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 3610,
+        "stateReturnsCalc.MS.lines.66": 56390,
+        "stateReturnsCalc.MS.totalTax": 1790
+      }
+    },
+    {
+      "id": "MS.2025.moving_expenses_form_3903",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 54: moving expenses \"to the extent allowable for federal income tax purposes. Attach a copy of the Federal Form 3903\". Form 3903: 3,000 + 400 + 1,000 miles x 21 cents = 3,610. Wages 60,000: AGI 56,390 - 8,300 = 48,090; less 10,000 x 4.4% = 1,676.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 400,
+            "miles": 1000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 3610,
+        "stateReturnsCalc.MS.lines.66": 56390,
+        "stateReturnsCalc.MS.totalTax": 1676
+      }
+    },
+    {
+      "id": "MS.2026.moving_expenses_form_3903",
+      "jurisdiction": "MS",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Line 54: moving expenses \"to the extent allowable for federal income tax purposes. Attach a copy of the Federal Form 3903\". Form 3903: 3,000 + 400 + 1,000 miles x 20.5 cents = 3,605. Wages 60,000: AGI 56,395 - 8,300 = 48,095; less 10,000 x 4% = 1,524.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 400,
+            "miles": 1000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 3605,
+        "stateReturnsCalc.MS.lines.66": 56395,
+        "stateReturnsCalc.MS.totalTax": 1524
+      }
+    },
+    {
+      "id": "MS.2025.moving_expenses_form_3903_not_certified",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 54: moving expenses \"to the extent allowable for federal income tax purposes. Attach a copy of the Federal Form 3903\". Without the certification of an Armed Forces move the federal deduction is 0, so line 54 is 0.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": false,
+            "transportationAndStorage": 3000,
+            "travel": 400,
+            "miles": 1000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 0,
+        "stateReturnsCalc.MS.lines.66": 60000
+      }
+    },
+    {
+      "id": "MS.2025.moving_expenses_form_3903_of_spouse",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 54: moving expenses \"to the extent allowable for federal income tax purposes. Attach a copy of the Federal Form 3903\". The move is the spouse's: column B, 40,000 - 3,610 = 36,390.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "movingExpenseForm": {
+            "certified": true,
+            "transportationAndStorage": 3000,
+            "travel": 400,
+            "miles": 1000
+          },
+          "movingExpensesOwner": "spouse"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 0,
+        "stateReturnsCalc.MS.lines.54-B": 3610,
+        "stateReturnsCalc.MS.lines.66-B": 36390
+      }
+    },
+    {
+      "id": "MS.2025.moving_expenses_single_amount",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Line 54: moving expenses \"to the extent allowable for federal income tax purposes. Attach a copy of the Federal Form 3903\". One amount of 2,000 typed on the federal screen without Form 3903: the same rule as before.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "militaryMoving": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.54": 2000,
+        "stateReturnsCalc.MS.lines.66": 58000
+      }
     }
   ]
 }

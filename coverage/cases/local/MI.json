@@ -485,6 +485,186 @@
     "localReturnsCalc.MI-detroit.lines.11": 60000,
     "localReturnsCalc.MI-detroit.totalTax": 1426
    }
+  },
+  {
+   "id": "MI.2024.detroit_nonresident_alimony_paid_agreement_rows",
+   "jurisdiction": "MI",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+   "sourceNote": "The 2025 form is used: the 2024 form could not be opened. Form 5119 line 30: alimony paid times line 14 over adjusted gross income before the alimony. Wages 80,000, 180 of 240 workdays in Detroit = 60,000; 12,000 x 60,000 / 80,000 = 9,000; 60,000 - 9,000 - 600 = 50,400 x 1.2% = 605.",
+   "covers": [
+    "MI.city.detroit_nonresident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 80000,
+        "localWages": 80000,
+        "localityName": "CITY OF DETROIT"
+       }
+      ]
+     }
+    ],
+    "residentLocality": "OTHER",
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "MI",
+      "section": "credits",
+      "itemKey": "mi-detroit-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 240,
+        "daysInDetroit": 180
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.30": 9000,
+    "localReturnsCalc.MI-detroit.lines.18": 50400,
+    "localReturnsCalc.MI-detroit.totalTax": 605
+   }
+  },
+  {
+   "id": "MI.2025.detroit_nonresident_alimony_paid_agreement_rows",
+   "jurisdiction": "MI",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+   "sourceNote": "Form 5119 line 30: alimony paid times line 14 over adjusted gross income before the alimony. Wages 80,000, 180 of 240 workdays in Detroit = 60,000; 12,000 x 60,000 / 80,000 = 9,000; 60,000 - 9,000 - 600 = 50,400 x 1.2% = 605.",
+   "covers": [
+    "MI.city.detroit_nonresident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 80000,
+        "localWages": 80000,
+        "localityName": "CITY OF DETROIT"
+       }
+      ]
+     }
+    ],
+    "residentLocality": "OTHER",
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "MI",
+      "section": "credits",
+      "itemKey": "mi-detroit-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 240,
+        "daysInDetroit": 180
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.30": 9000,
+    "localReturnsCalc.MI-detroit.lines.18": 50400,
+    "localReturnsCalc.MI-detroit.totalTax": 605
+   }
+  },
+  {
+   "id": "MI.2026.detroit_nonresident_alimony_paid_agreement_rows",
+   "jurisdiction": "MI",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+   "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Form 5119 line 30: alimony paid times line 14 over adjusted gross income before the alimony. Wages 80,000, 180 of 240 workdays in Detroit = 60,000; 12,000 x 60,000 / 80,000 = 9,000; 60,000 - 9,000 - 600 = 50,400 x 1.2% = 605.",
+   "covers": [
+    "MI.city.detroit_nonresident"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "MI",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "MI",
+        "stateWages": 80000,
+        "localWages": 80000,
+        "localityName": "CITY OF DETROIT"
+       }
+      ]
+     }
+    ],
+    "residentLocality": "OTHER",
+    "adjustments": {
+     "alimonyPaidAgreements": [
+      {
+       "id": 1,
+       "amount": 12000,
+       "agreementDate": "2015-05-01",
+       "recipientSsn": "400-00-0001"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "MI",
+      "section": "credits",
+      "itemKey": "mi-detroit-work",
+      "amount": 0,
+      "rows": [
+       {
+        "w2": 1,
+        "workdays": 240,
+        "daysInDetroit": 180
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.MI-detroit.lines.30": 9000,
+    "localReturnsCalc.MI-detroit.lines.18": 50400,
+    "localReturnsCalc.MI-detroit.totalTax": 605
+   }
   }
  ]
 }

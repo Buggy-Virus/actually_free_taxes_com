@@ -5827,7 +5827,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     .reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const k1Total = sources.filter(s => s.type === 'Schedule K-1').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const ssaGross = sources.filter(s => s.type === 'SSA-1099').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-  const alimonyRec = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
+  // Schedule 1 lines 2a and 19a as figured from the agreements (or the older single amounts); the panel counts as set up when an agreement is entered.
+  const alimonyRec = summary.schedule1Lines?.['2a'] ?? Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
+  const alimonyRecEntered = alimonyRec !== 0 || (state.otherIncome?.alimonyReceivedAgreements || []).some(row => (Number(row.amount) || 0) !== 0);
   // Form 1040 line 1c as figured (with W-2 box 8 allocated tips and the spouse's amount).
   const unreportedTips = summary.incomeLines?.['1c'] ?? Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
   const feieLimit = rules.foreignEarnedIncomeExclusion;
@@ -5859,7 +5861,8 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   // Line 17 as allowed by the worksheet or Form 7206; the panel counts as set up when premiums or a plan are entered.
   const adjSeHealth = summary.schedule1AdjustmentLines?.['17'] ?? Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
   const adjSeHealthEntered = (Number(state.adjustments?.seHealthInsurance) || 0) !== 0 || (state.adjustments?.selfEmployedHealthPlans || []).length > 0;
-  const adjAlimony = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
+  const adjAlimony = summary.schedule1AdjustmentLines?.['19a'] ?? Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
+  const adjAlimonyEntered = adjAlimony !== 0 || (state.adjustments?.alimonyPaidAgreements || []).some(row => (Number(row.amount) || 0) !== 0);
   const adjMilitary = summary.schedule1AdjustmentLines?.['14'] ?? Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
   const adjEmployeeExpenses = summary.schedule1AdjustmentLines?.['12'] ?? 0;
   const adjEarlyWithdr = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
@@ -6210,7 +6213,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         sign: '+',
         amount: alimonyRec,
         amountFormatted: formatCurrency(alimonyRec),
-        isSetUp: alimonyRec !== 0,
+        isSetUp: alimonyRecEntered,
         targetElementId: 'input-alimony-received',
         panelKey: 'alimony-received',
         panelSection: 'other-income'
@@ -6245,7 +6248,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       { label: 'Educator Expenses', sign: '+', amount: adjEducator, amountFormatted: formatCurrency(adjEducator), isSetUp: adjEducator !== 0, targetElementId: 'input-adj-educator', panelKey: 'adj-educator', panelSection: 'adjustments' },
       { label: 'SEP / Solo 401(k)', sign: '+', amount: adjSeRet, amountFormatted: formatCurrency(adjSeRet), isSetUp: adjSeRetEntered, targetElementId: 'input-adj-se-retirement', panelKey: 'adj-se-retirement', panelSection: 'adjustments' },
       { label: 'SE Health Insurance', sign: '+', amount: adjSeHealth, amountFormatted: formatCurrency(adjSeHealth), isSetUp: adjSeHealthEntered, targetElementId: 'input-adj-se-health', panelKey: 'adj-se-health', panelSection: 'adjustments' },
-      { label: 'Alimony Paid', sign: '+', amount: adjAlimony, amountFormatted: formatCurrency(adjAlimony), isSetUp: adjAlimony !== 0, targetElementId: 'input-adj-alimony', panelKey: 'adj-alimony', panelSection: 'adjustments' },
+      { label: 'Alimony Paid', sign: '+', amount: adjAlimony, amountFormatted: formatCurrency(adjAlimony), isSetUp: adjAlimonyEntered, targetElementId: 'input-adj-alimony', panelKey: 'adj-alimony', panelSection: 'adjustments' },
       { label: 'Military Moving Expenses (Form 3903)', sign: '+', amount: adjMilitary, amountFormatted: formatCurrency(adjMilitary), isSetUp: adjMilitary !== 0, targetElementId: 'input-adj-military-moving', panelKey: 'adj-military-moving', panelSection: 'adjustments' },
       { label: 'Employee Business Expenses (Form 2106)', sign: '+', amount: adjEmployeeExpenses, amountFormatted: formatCurrency(adjEmployeeExpenses), isSetUp: !!summary.form2106, targetElementId: 'panel-adj-employee-business-expenses', panelKey: 'adj-employee-business-expenses', panelSection: 'adjustments' },
       { label: 'Early Savings Withdrawal Penalty', sign: '+', amount: adjEarlyWithdr, amountFormatted: formatCurrency(adjEarlyWithdr), isSetUp: adjEarlyWithdr !== 0, targetElementId: 'input-adj-early-withdrawal', panelKey: 'adj-early-withdrawal-penalty', panelSection: 'adjustments' },

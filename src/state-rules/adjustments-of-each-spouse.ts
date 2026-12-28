@@ -66,7 +66,7 @@ export function adjustmentsOfEachSpouse(ctx: StateContext): AdjustmentsOfEachSpo
   (ctx.input.otherIncome?.sources || []).filter(source => source.type === '1099-INT').forEach(source => put(ownerOf(source), '18', pos(source.earlyWithdrawalPenalty)));
   put(chosenPerson({ owner: typed.earlyWithdrawalPenaltyOwner }), '18', pos(typed.earlyWithdrawalPenalty));
   if (typed.alimonyPaidAgreements) typed.alimonyPaidAgreements.forEach(row => put(chosenPerson(row), '19a', alimonyUnderAgreements([row], true).amount));
-  else put(null, '19a', pos(typed.alimonyPaid));
+  else put(null, '19a', pos(lines['19a']));
   // Line 20: the deduction worksheet has the taxpayer first, then the spouse.
   if (typed.iraContributions) (details?.ira?.persons || []).forEach((person, i) => put(i === 1 ? 'spouse' : 'taxpayer', '20', pos(person.deduction)));
   else put(null, '20', pos(lines['20']));

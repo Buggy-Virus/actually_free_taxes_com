@@ -386,9 +386,9 @@
       "engineAnchor": "export function paForgivenessDecimal",
       "gap": "Schedule SP is figured: Tables 1 and 2 with every 10% step, dependent children from the dependents list, line 16 = (line 12 - line 22) x the decimal; eligibility income = line 9 + U.S. and PA obligation interest and exempt dividends + 1099-R code 4 amounts + alimony + the excluded residence gain + a decedent's income annualized (booklet p. 37) + the nontaxable amounts entered on the SP panel. Left: more than nine dependent children extend the tables at $9,500 per child, which is this module's reading (the schedule and the PIT Guide print rows up to nine only); which classes of a decedent's income recur on a separate return beyond compensation, interest and dividends is this module's reading; 2026 uses the 2025 tables until the 2026 Schedule SP is published.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/tax-forgiveness",
-        "finding": "PIT Guide Tax Forgiveness chapter: Eligibility Income Tables 1 and 2 print dependents 0-9 only, the same figures as the 2024 and 2025 Schedule SP. Booklet p. 37 annualization method and the Jerry and Pat example."
+        "date": "2026-12-28",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. Schedule SP line 3, 2024 and 2025: \"Enter the amount of alimony that you receive\", whatever the date; counted once when it is on both panels. Earlier reading kept: PIT Guide Tax Forgiveness chapter: Eligibility Income Tables 1 and 2 print dependents 0-9 only, the same figures as the 2024 and 2025 Schedule SP. Booklet p. 37 annualization method and the Jerry and Pat example."
       },
       "byYear": {
         "2024": "partial",

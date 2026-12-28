@@ -6210,6 +6210,183 @@
         "stateReturnsCalc.PA.lines.8": 2000,
         "stateReturnsCalc.PA.lines.9": 42000
       }
+    },
+    {
+      "id": "PA.2024.sp_alimony_received_agreement_rows",
+      "jurisdiction": "PA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. Wages 5,000 and alimony 3,000 under a 2021 agreement: eligibility income 8,000; single, 6,500 is 100% and each 250 more takes 10% off: 40%; tax 5,000 x 3.07% = 154; credit 62.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000,
+        "stateReturnsCalc.PA.lines.21": 62,
+        "stateReturnsCalc.PA.totalTax": 92
+      }
+    },
+    {
+      "id": "PA.2025.sp_alimony_received_agreement_rows",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. Wages 5,000 and alimony 3,000 under a 2021 agreement: eligibility income 8,000; single, 6,500 is 100% and each 250 more takes 10% off: 40%; tax 5,000 x 3.07% = 154; credit 62.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000,
+        "stateReturnsCalc.PA.lines.21": 62,
+        "stateReturnsCalc.PA.totalTax": 92
+      }
+    },
+    {
+      "id": "PA.2026.sp_alimony_received_agreement_rows",
+      "jurisdiction": "PA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. Wages 5,000 and alimony 3,000 under a 2021 agreement: eligibility income 8,000; single, 6,500 is 100% and each 250 more takes 10% off: 40%; tax 5,000 x 3.07% = 154; credit 62.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000,
+        "stateReturnsCalc.PA.lines.21": 62,
+        "stateReturnsCalc.PA.totalTax": 92
+      }
+    },
+    {
+      "id": "PA.2025.sp_alimony_on_both_panels",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Schedule SP line 3: \"Enter the amount of alimony that you receive\", whatever the date of the agreement. The same 3,000 entered as a row and on the Pennsylvania panel is counted once.",
+      "covers": [
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 3000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-tax-forgiveness",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "alimony": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.SP-3": 3000,
+        "stateReturnsCalc.PA.lines.SP-11": 8000
+      }
     }
   ]
 }

@@ -1,6 +1,8 @@
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident, typedOtherIncomeOfPerson } from './common.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
+import { alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { formRatio } from './residency.js';
+import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines } from './schedule-one-other-income.js';
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
 // Booklet p. 6 (2024 and 2025) and the DOR exemption and deduction charts: exemption $12,000 married / $8,000 head of
@@ -173,8 +175,10 @@ function gatherFacts(ctx, rules) {
         divShare[ownerOf(s)] += pos(s.amount); });
     split('44', num(incomeLines['3b']), divShare);
     WHO.forEach(w => { L['44'][w] -= divNontax[w]; });
-    // Line 45: alimony received.
-    L['45'].taxpayer += num(s1['2a']);
+    // Line 45: alimony received, by the person on each agreement. Taxed, and on line 53 deducted, as on the federal return
+    // ("to the extent allowable for federal"; not under agreements made or changed after December 31, 2018).
+    const alimonyReceived = alimonyReceivedAmounts(ctx);
+    WHO.forEach(w => { L['45'][w] += alimonyReceived.onFederalReturnBy[w]; });
     // Line 46: pensions and annuities that are not exempt retirement income: those taxed as early distributions (the
     // federal 10% additional tax applies) and those the user marks (separation pay, deferred compensation before
     // retirement age). Social Security and Railroad Retirement are not income.
@@ -240,8 +244,12 @@ function gatherFacts(ctx, rules) {
     sources.forEach(s => { if (s.type === '1099-INT')
         L['52'][ownerOf(s)] += pos(s.earlyWithdrawalPenalty); });
     L['52'][ownerOf({ owner: adjIn.earlyWithdrawalPenaltyOwner })] += pos(adjIn.earlyWithdrawalPenalty);
-    L['53'].taxpayer += pos(adjIn.alimonyPaid);
-    L['54'][ownerOf({ owner: adjIn.movingExpensesOwner })] += pos(adjIn.militaryMoving);
+    const alimonyPaid = alimonyPaidAmounts(ctx);
+    WHO.forEach(w => { L['53'][w] += alimonyPaid.onFederalReturnBy[w]; });
+    notes.push(...noteForTypedAmountsWithoutPerson({ incomeWithoutPerson: alimonyReceived.withoutPerson, adjustmentsWithoutPerson: alimonyPaid.withoutPerson }, 'counted in the taxpayer\'s column'));
+    // Line 54: moving expenses "to the extent allowable for federal income tax purposes" (attach Form 3903): Schedule 1 line
+    // 14, which holds Form 3903 line 5 when the form is entered and the typed amount otherwise.
+    L['54'][ownerOf({ owner: adjIn.movingExpensesOwner })] += pos(fed.schedule1AdjustmentLines?.['14']);
     // Line 58: "the Self-Employed Health Insurance Deduction you claimed on your federal income tax return", in the column of
     // the spouse whose business it is.
     const healthInsurance = selfEmployedHealthInsuranceDeductionBy(fed);

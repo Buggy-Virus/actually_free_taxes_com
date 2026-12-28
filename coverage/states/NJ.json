@@ -32,9 +32,9 @@
       "gap": "Federal Schedule 1 amounts are on the line the booklet names: jury duty pay, stock options and prison wages on line 15; ABLE earnings on 16a; a line 8t pension on 20a; rental of personal property on 23; medical savings account distributions (Form 8853 lines 8 and 12), prizes, medals and digital assets on 26. An amount typed on the same line of the state panel is used alone, with a note, until the filer answers that it does not hold the federal amount. Canceled debt is on the exempt list. Left for the filer to type, with a note, because the instructions give no answer or it depends on facts the app does not ask: line 8e long-term care payments, 8f health savings accounts, 8g, 8j, 8n, 8o, 8r (exempt only if the grant meets three conditions) and 8z.",
       "engineAnchor": "lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce(",
       "verified": {
-        "date": "2026-12-26",
-        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Lines 15-27 (pp. 7-20): wages from W-2 box 16, taxable and tax-exempt interest, dividends, net profits, net gains (NJ-DOP), pensions, partnership, S corporation, rents, gambling, alimony, other; a category with a net loss has no entry and offsets nothing. 2026-12-26: read the 2024, 2025 and 2026 NJ-1040 booklets (lines 15, 16a, 20a, 23, 26 and the list of exempt income) for federal Schedule 1 lines 8c to 8z. The 2026 booklet is posted; the module's other 2026 figures were not compared with it."
+        "date": "2026-12-28",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. 2024, 2025 and 2026 instructions line 25: \"any court-ordered alimony or separate maintenance\" received, whatever the date; the larger of the rows not on the federal return and the amount typed on the state panel. Earlier reading kept: Lines 15-27 (pp. 7-20): wages from W-2 box 16, taxable and tax-exempt interest, dividends, net profits, net gains (NJ-DOP), pensions, partnership, S corporation, rents, gambling, alimony, other; a category with a net loss has no entry and offsets nothing. 2026-12-26: read the 2024, 2025 and 2026 NJ-1040 booklets (lines 15, 16a, 20a, 23, 26 and the list of exempt income) for federal Schedule 1 lines 8c to 8z. The 2026 booklet is posted; the module's other 2026 figures were not compared with it."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",
@@ -50,9 +50,9 @@
       "status": "implemented",
       "engineAnchor": "lines['16a'] = Math.max(0, dollars(interest * resShare('2b') + otherIncomeOnLine('16a')));",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "Taxable (p. 8): interest from other states' obligations, 403(b)/457/TSP contributions (in box 16). Exempt (pp. 8-9): Social Security, railroad retirement, military pensions, unemployment, FLI and DI benefits, NJ and U.S. obligation interest, income tax refunds. No HSA deduction."
+        "date": "2026-12-28",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. 2024, 2025 and 2026 instructions line 32: the same words for alimony paid; part-year residents \"include only those payments made while\" residents. Earlier reading kept: Taxable (p. 8): interest from other states' obligations, 403(b)/457/TSP contributions (in box 16). Exempt (pp. 8-9): Social Security, railroad retirement, military pensions, unemployment, FLI and DI benefits, NJ and U.S. obligation interest, income tax refunds. No HSA deduction."
       },
       "engineFile": "src/state-rules/nj.ts",
       "testFile": "coverage/cases/states/NJ.json",

@@ -67,9 +67,9 @@
       "status": "partial",
       "gap": "Income is assigned by the owner on each form; jointly owned accounts must be split with the correction field. K-1 income is counted as unearned. 2026: the Form 500 and IT-511 are not published (checked 2026-11-30); the figure is the 2025 one, carried, and every 2026 return says so in a note.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-28",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Schedule 1 page 2 (2024, 2025): per person, earned income up to $5,000 plus interest, dividends, alimony, capital gains, other income, taxable IRAs and pensions, rents, royalties and partnership income, up to $35,000 (62-64, or under 62 and permanently disabled) or $65,000 (65 or older); each spouse separately; jointly owned income half to each; Social Security and income not taxed by Georgia left out."
+        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. IT-511 2025 worksheet, unearned income line 8, Alimony: counted for the person chosen on the row, the taxpayer when none is chosen (with a note). Earlier reading kept: Schedule 1 page 2 (2024, 2025): per person, earned income up to $5,000 plus interest, dividends, alimony, capital gains, other income, taxable IRAs and pensions, rents, royalties and partnership income, up to $35,000 (62-64, or under 62 and permanently disabled) or $65,000 (65 or older); each spouse separately; jointly owned income half to each; Social Security and income not taxed by Georgia left out."
       },
       "notes": "evalStatePanelAmt in src/tax-engine.ts has no case for this panel key, so the default branch passes the typed amount through uncapped.",
       "byYear": {

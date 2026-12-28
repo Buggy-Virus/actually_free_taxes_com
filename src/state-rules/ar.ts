@@ -41,7 +41,9 @@ import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
+import { alimonyPaidAmounts, alimonyReceivedAmounts, type AlimonyAmounts } from './alimony-amounts.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
+import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
@@ -321,6 +323,27 @@ interface ArFacts {
 const ADJ_LINES = ['1', '2', '3', '4', '5', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
 
 /**
+ * Lines 12 of Form AR1000F and Form AR1000ADJ: alimony "received as the result of a court order", and paid the same way
+ * (2024 and 2025 instructions). Arkansas keeps the alimony rules of the Internal Revenue Code as in effect on January 1,
+ * 1987 (Ark. Code 26-51-417), so the date of the agreement does not matter; but the payment is alimony only when the two
+ * "did not designate that the payment was not alimony" (Department of Finance, Alimony Paid), so an agreement that says
+ * the alimony is not income to the recipient does not count.
+ */
+const arkansasAlimony = (amounts: AlimonyAmounts, who: PersonRole): number => amounts.onFederalReturnBy[who] + amounts.underLaterAgreementsBy[who];
+
+function arkansasAlimonyNotes(received: AlimonyAmounts, paid: AlimonyAmounts): string[] {
+  const total = (by: Record<PersonRole, number>) => by.taxpayer + by.spouse;
+  const notes = noteForTypedAmountsWithoutPerson({ incomeWithoutPerson: received.withoutPerson, adjustmentsWithoutPerson: paid.withoutPerson }, 'counted in the taxpayer\'s column');
+  if (total(received.underLaterAgreementsBy) + total(paid.underLaterAgreementsBy) > 0) {
+    notes.push('Alimony under a court order from 2019 or later: Arkansas taxes the person who receives it and lets the person who pays it deduct it (lines 12 of Form AR1000F and Form AR1000ADJ), although your federal return leaves it out.');
+  }
+  if (total(received.underAgreementsChangedToExcludeBy) + total(paid.underAgreementsChangedToExcludeBy) > 0) {
+    notes.push('Alimony under an agreement that says it is not income to the recipient is left out of the Arkansas return too: Arkansas counts a payment only when you and the other person did not designate it as not alimony.');
+  }
+  return notes;
+}
+
+/**
  * AR1000ADJ line 9, Self-Employed Health Insurance Deduction Worksheet (2024 and 2025 booklets, p. 20): the smaller of the
  * premiums paid and "your net profit and any other earned income from the business under which the insurance plan was
  * established, less any deductions on Form AR1000ADJ, line 10" (retirement plans). The federal limit also takes off half of
@@ -427,7 +450,8 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
 
   // Line 12: alimony received; line 13: business income (Schedule C); line 20: farm income; line 19: Schedule E;
   // line 21: unemployment (1099-G box 1).
-  L['12'].taxpayer += num(s1['2a']);
+  const alimonyReceived = alimonyReceivedAmounts(ctx);
+  WHO.forEach(who => { L['12'][who] += arkansasAlimony(alimonyReceived, who); });
   const seShare: ByWho = { taxpayer: num(fed.personIncome?.taxpayer?.selfEmploymentProfit), spouse: num(fed.personIncome?.spouse?.selfEmploymentProfit) };
   split('13', num(s1['3']), seShare);
   split('20', num(s1['6']), seShare);
@@ -529,7 +553,9 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
   WHO.forEach(who => { adj['9'][joint ? who : 'taxpayer'] += healthInsurance[who]; });
   sources.filter(s => s.type === '1099-INT').forEach(s => { adj['11'][ownerOf(s)] += pos(s.earlyWithdrawalPenalty); });
   adj['11'][ownerOf({ owner: adjIn.earlyWithdrawalPenaltyOwner })] += pos(adjIn.earlyWithdrawalPenalty);
-  adj['12'].taxpayer += pos(adjIn.alimonyPaid);
+  const alimonyPaid = alimonyPaidAmounts(ctx);
+  WHO.forEach(who => { adj['12'][who] += arkansasAlimony(alimonyPaid, who); });
+  notes.push(...arkansasAlimonyNotes(alimonyReceived, alimonyPaid));
   // Lines typed per line: Texarkana, tuition savings, MSA, intergenerational trust, moving, disabled individuals, organ
   // donor, military reserve, reforestation, teachers, ABLE.
   const caps = rules.adjCaps;

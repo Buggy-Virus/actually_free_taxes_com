@@ -66,7 +66,7 @@ export function typedAmountsOfEachSpouse(ctx: StateContext): TypedAmountsOfEachS
   // Form 1040 lines 1b and 1h; Schedule 1 line 2a.
   (other.wageLineItems || []).forEach(item => { const t = wageLineTotals([item], true); put(chosenPerson(item), item.line, t.line1b + t.line1h); });
   if (other.alimonyReceivedAgreements) other.alimonyReceivedAgreements.forEach(row => put(chosenPerson(row), '2a', alimonyUnderAgreements([row], false).amount));
-  else put(null, '2a', pos(other.alimonyReceived));
+  else put(null, '2a', pos(ctx.federal.schedule1Lines?.['2a']));
   return result;
 }
 

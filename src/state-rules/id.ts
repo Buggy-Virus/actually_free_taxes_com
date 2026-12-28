@@ -34,6 +34,7 @@
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { monthsOfResidence } from './residency.js';
 
 const UP = 'https://tax.idaho.gov/wp-content/uploads/forms';
@@ -542,7 +543,7 @@ function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputat
   const sa = fed.schedule1Adjustments;
   const adjFed = dollars(col('adj').federal);
   const iraHsa = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction);
-  const loanAlimony = pos(sa?.studentLoanInterest) + pos(ctx.input.adjustments?.alimonyPaid);
+  const loanAlimony = pos(sa?.studentLoanInterest) + alimonyPaidAmounts(ctx).onFederalReturn;
   const penalty = pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
   const restAdj = Math.max(0, adjFed - iraHsa - loanAlimony - penalty);
   const educator = Math.min(restAdj, pos(ctx.input.adjustments?.educatorExpenses));

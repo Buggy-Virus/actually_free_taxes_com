@@ -1,4 +1,5 @@
 import { ageAtEndOfYear } from '../household.js';
+import { alimonyPaidAmounts } from '../state-rules/alimony-amounts.js';
 import { dollars, federalAdjustedGrossIncomeOnForm, num, pos, r2 } from '../state-rules/common.js';
 import { passthroughModule } from './passthrough.js';
 const DETROIT = 'DETROIT';
@@ -162,7 +163,7 @@ function computeDetroit(ctx, rules) {
         lines['11-13'] = dollars(num(options.otherDetroitIncome));
         lines['14'] = lines['9'] + lines['10'] + lines['11-13'];
         const agi = num(fed.agiCalc.result);
-        const alimony = pos(input.adjustments?.alimonyPaid);
+        const alimony = alimonyPaidAmounts(ctx).onFederalReturn;
         lines['28'] = dollars(pos(options.employeeExpenses));
         lines['29'] = Math.min(Math.max(0, lines['14']), dollars(pos(fed.schedule1Adjustments?.ira?.deduction)));
         lines['30'] = alimony > 0 && agi + alimony > 0 ? dollars(alimony * Math.max(0, lines['14']) / (agi + alimony)) : 0;

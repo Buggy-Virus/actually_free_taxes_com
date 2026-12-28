@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 3033 | 22 | 183 | 405 | 2423 | 292 | 15 |
-| Local | 187 | 0 | 19 | 5 | 163 | 9 | 0 |
-| All | 4089 | 22 | 426 | 452 | 3189 | 539 | 20 |
+| States + DC | 3099 | 22 | 183 | 405 | 2489 | 292 | 15 |
+| Local | 190 | 0 | 19 | 5 | 166 | 9 | 0 |
+| All | 4158 | 22 | 426 | 452 | 3258 | 539 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1083 | 6 | 131 | 196 | 750 |
-| 2025 | 2211 | 8 | 238 | 208 | 1757 |
-| 2026 | 795 | 8 | 57 | 48 | 682 |
+| 2024 | 1099 | 6 | 131 | 196 | 766 |
+| 2025 | 2248 | 8 | 238 | 208 | 1794 |
+| 2026 | 811 | 8 | 57 | 48 | 698 |
 
 ## By jurisdiction
 
@@ -28,20 +28,20 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| Alabama (AL) | 47 | 0 | 0 | 12 | 35 | 1 | 0 |
+| Alabama (AL) | 54 | 0 | 0 | 12 | 42 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 56 | 0 | 6 | 3 | 47 | 8 | 0 |
-| Arkansas (AR) | 87 | 0 | 6 | 18 | 63 | 2 | 0 |
+| Arkansas (AR) | 97 | 0 | 6 | 18 | 73 | 2 | 0 |
 | California (CA) | 97 | 0 | 3 | 24 | 70 | 5 | 1 |
-| Colorado (CO) | 72 | 0 | 0 | 10 | 62 | 6 | 0 |
+| Colorado (CO) | 75 | 0 | 0 | 10 | 65 | 6 | 0 |
 | Connecticut (CT) | 94 | 0 | 19 | 20 | 55 | 9 | 0 |
 | Delaware (DE) | 66 | 0 | 7 | 4 | 55 | 9 | 0 |
 | District of Columbia (DC) | 50 | 0 | 2 | 10 | 38 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 66 | 0 | 2 | 0 | 64 | 5 | 0 |
+| Georgia (GA) | 70 | 0 | 2 | 0 | 68 | 5 | 0 |
 | Hawaii (HI) | 110 | 0 | 5 | 8 | 97 | 5 | 0 |
-| Idaho (ID) | 40 | 0 | 0 | 0 | 40 | 6 | 0 |
-| Illinois (IL) | 90 | 19 | 0 | 0 | 71 | 5 | 0 |
+| Idaho (ID) | 43 | 0 | 0 | 0 | 43 | 6 | 0 |
+| Illinois (IL) | 96 | 19 | 0 | 0 | 77 | 5 | 0 |
 | Indiana (IN) | 86 | 0 | 20 | 8 | 58 | 4 | 0 |
 | Iowa (IA) | 55 | 0 | 5 | 1 | 49 | 7 | 0 |
 | Kansas (KS) | 55 | 0 | 2 | 18 | 35 | 11 | 0 |
@@ -52,13 +52,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 52 | 0 | 4 | 2 | 46 | 9 | 1 |
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
-| Mississippi (MS) | 82 | 0 | 3 | 0 | 79 | 7 | 0 |
+| Mississippi (MS) | 94 | 0 | 3 | 0 | 91 | 7 | 0 |
 | Missouri (MO) | 67 | 0 | 6 | 3 | 58 | 7 | 0 |
-| Montana (MT) | 54 | 0 | 3 | 0 | 51 | 2 | 0 |
+| Montana (MT) | 60 | 0 | 3 | 0 | 57 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 98 | 0 | 3 | 10 | 85 | 16 | 0 |
+| New Jersey (NJ) | 109 | 0 | 3 | 10 | 96 | 16 | 0 |
 | New Mexico (NM) | 54 | 0 | 9 | 3 | 42 | 9 | 0 |
 | New York (NY) | 91 | 0 | 2 | 18 | 71 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 75 | 0 | 11 | 0 | 64 | 2 | 0 |
 | Oklahoma (OK) | 56 | 0 | 3 | 12 | 41 | 6 | 0 |
 | Oregon (OR) | 66 | 0 | 7 | 9 | 50 | 4 | 1 |
-| Pennsylvania (PA) | 152 | 0 | 5 | 20 | 127 | 5 | 0 |
+| Pennsylvania (PA) | 156 | 0 | 5 | 20 | 131 | 5 | 0 |
 | Rhode Island (RI) | 54 | 1 | 2 | 13 | 38 | 7 | 0 |
 | South Carolina (SC) | 81 | 2 | 18 | 23 | 38 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -98,7 +98,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio school district income tax `OH.school_district` | 9 | 0 | 0 | 0 | 9 | 1 | 0 |
 | Indiana county local income tax `IN.county` | 9 | 0 | 2 | 0 | 7 | 2 | 0 |
 | Kentucky city, county and school board occupational license taxes `KY.occupational` | 6 | 0 | 0 | 0 | 6 | 1 | 0 |
-| Michigan city income taxes `MI.city` | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
+| Michigan city income taxes `MI.city` | 14 | 0 | 0 | 0 | 14 | 0 | 0 |
 | Kansas City and St. Louis earnings and profits taxes `MO.earnings` | 7 | 0 | 0 | 0 | 7 | 1 | 0 |
 | Wilmington earned income and net profits tax `DE.wilmington` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alabama municipal and county occupational license taxes `AL.occupational` | 4 | 0 | 0 | 0 | 4 | 0 | 0 |
@@ -419,7 +419,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.child_dependent_credits` | Child and dependent care credit (refundable at low income) | `NE.2025.child_care_refundable_2441n`, `NE.2025.child_care_nonrefundable_25pct`, `NE.2026.child_care_refundable_2441n` |
 | `NE.education_529` | NEST 529 contribution subtraction (up to $10,000; $5,000 MFS) | `NE.2025.nest_contribution_cap` |
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
-| `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
+| `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories`, `NJ.2024.alimony_paid_later_agreement`, `NJ.2025.alimony_paid_later_agreement`, `NJ.2026.alimony_paid_later_agreement`, `NJ.2025.alimony_paid_entered_on_both_panels`, `NJ.2025.alimony_paid_agreement_changed_to_exclude`, `NJ.2025.alimony_paid_larger_than_income` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
 | `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj` |

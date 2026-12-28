@@ -5000,6 +5000,506 @@
         "stateReturnsCalc.NJ.lines.COJ-NY-7B": 10550,
         "stateReturnsCalc.NJ.lines.COJ-NY-8B": 3165
       }
+    },
+    {
+      "id": "NJ.2024.alimony_paid_later_agreement",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. Wages 80,000, alimony 12,000 under a 2021 agreement: 80,000 - 1,000 exemption - 12,000 = 67,000; tax table (67,025 x 5.525% - 1,492.50) = 2,211.",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 12000,
+        "stateReturnsCalc.NJ.lines.39": 67000,
+        "stateReturnsCalc.NJ.totalTax": 2211
+      }
+    },
+    {
+      "id": "NJ.2024.alimony_received_agreement_rows",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Line 25: \"any court-ordered alimony or separate maintenance\" received, whatever the date of the agreement. Wages 50,000, 12,000 under a 2015 agreement (federal income) and 6,000 under a 2021 agreement (not federal income): line 25 = 18,000; line 27 = 68,000; 67,000 after the 1,000 exemption; tax 2,211.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.25": 18000,
+        "stateReturnsCalc.NJ.lines.27": 68000,
+        "stateReturnsCalc.NJ.lines.39": 67000,
+        "stateReturnsCalc.NJ.totalTax": 2211,
+        "agiCalc.result": 62000
+      }
+    },
+    {
+      "id": "NJ.2025.alimony_paid_later_agreement",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. Wages 80,000, alimony 12,000 under a 2021 agreement: 80,000 - 1,000 exemption - 12,000 = 67,000; tax table (67,025 x 5.525% - 1,492.50) = 2,211.",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 12000,
+        "stateReturnsCalc.NJ.lines.39": 67000,
+        "stateReturnsCalc.NJ.totalTax": 2211
+      }
+    },
+    {
+      "id": "NJ.2025.alimony_received_agreement_rows",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 25: \"any court-ordered alimony or separate maintenance\" received, whatever the date of the agreement. Wages 50,000, 12,000 under a 2015 agreement (federal income) and 6,000 under a 2021 agreement (not federal income): line 25 = 18,000; line 27 = 68,000; 67,000 after the 1,000 exemption; tax 2,211.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.25": 18000,
+        "stateReturnsCalc.NJ.lines.27": 68000,
+        "stateReturnsCalc.NJ.lines.39": 67000,
+        "stateReturnsCalc.NJ.totalTax": 2211,
+        "agiCalc.result": 62000
+      }
+    },
+    {
+      "id": "NJ.2026.alimony_paid_later_agreement",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. Wages 80,000, alimony 12,000 under a 2021 agreement: 80,000 - 1,000 exemption - 12,000 = 67,000; tax table (67,025 x 5.525% - 1,492.50) = 2,211.",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 12000,
+        "stateReturnsCalc.NJ.lines.39": 67000,
+        "stateReturnsCalc.NJ.totalTax": 2211
+      }
+    },
+    {
+      "id": "NJ.2026.alimony_received_agreement_rows",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Line 25: \"any court-ordered alimony or separate maintenance\" received, whatever the date of the agreement. Wages 50,000, 12,000 under a 2015 agreement (federal income) and 6,000 under a 2021 agreement (not federal income): line 25 = 18,000; line 27 = 68,000; 67,000 after the 1,000 exemption; tax 2,211.",
+      "covers": [
+        "NJ.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.25": 18000,
+        "stateReturnsCalc.NJ.lines.27": 68000,
+        "stateReturnsCalc.NJ.lines.39": 67000,
+        "stateReturnsCalc.NJ.totalTax": 2211,
+        "agiCalc.result": 62000
+      }
+    },
+    {
+      "id": "NJ.2025.alimony_paid_entered_on_both_panels",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. The same alimony entered as a 12,000 row under a 2021 agreement and as 9,000 on the New Jersey panel: counted once, the larger amount.",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "adjustments",
+            "itemKey": "nj-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "alimonyPaidNotFederal": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 12000
+      }
+    },
+    {
+      "id": "NJ.2025.alimony_paid_agreement_changed_to_exclude",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. A 2015 agreement changed after 2018 to say the alimony is not income: no federal deduction, but still court-ordered alimony (docs/owner_actions.md B65).",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001",
+              "modifiedToExcludeFromIncome": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 12000,
+        "stateReturnsCalc.NJ.totalTax": 2211,
+        "agiCalc.result": 80000
+      }
+    },
+    {
+      "id": "NJ.2025.part_year_alimony_paid",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. Part-year: only payments made while a resident. Resident 181 of 365 days, 6,000 under a 2015 and 6,000 under a 2021 agreement: 12,000 x 181/365 = 5,951.",
+      "covers": [
+        "NJ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 6000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            },
+            {
+              "id": 2,
+              "amount": 6000,
+              "agreementDate": "2021-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 5951
+      }
+    },
+    {
+      "id": "NJ.2025.alimony_paid_larger_than_income",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 32: \"any court-ordered alimony or separate maintenance\" paid, whatever the date of the agreement and the federal deduction. Income 15,000 and alimony 20,000: no taxable income and no tax.",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 15000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 20000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.32": 20000,
+        "stateReturnsCalc.NJ.totalTax": 0
+      }
+    },
+    {
+      "id": "NJ.2025.nonresident_alimony_received",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040nri.pdf",
+      "sourceNote": "Form NJ-1040NR line 25: alimony is in column A (as if a resident) and \"not taxable to nonresidents\" in column B. New Jersey wages 60,000, alimony 12,000: 72,000 and 60,000; 83.33%.",
+      "covers": [
+        "NJ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "alimonyReceivedAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.25A": 12000,
+        "stateReturnsCalc.NJ.lines.27A": 72000,
+        "stateReturnsCalc.NJ.lines.27B": 60000,
+        "stateReturnsCalc.NJ.lines.41-x10000": 8333
+      }
     }
   ]
 }

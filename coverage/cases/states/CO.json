@@ -3481,6 +3481,287 @@
       "expect": {
         "stateReturnsCalc.CO.startingPoint.amount": 24250
       }
+    },
+    {
+      "id": "CO.2024.part_year_alimony_paid_agreement_rows",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Form DR 0104PN line 23: alimony paid by Colorado income over total income: 12,000 x 40,000 / 100,000 = 4,800; line 25 = 35,200; 35,200 / 88,000 = 40%. Tax 73,400 x 4.25% = 3,120; x 40% = 1,248.",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000
+              }
+            ],
+            "id": 1
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ],
+            "id": 2
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CO",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "source:1",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-23": 4800,
+        "stateReturnsCalc.CO.lines.PN-25": 35200,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 400000,
+        "stateReturnsCalc.CO.totalTax": 1248
+      }
+    },
+    {
+      "id": "CO.2025.part_year_alimony_paid_agreement_rows",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104PN_2025.pdf",
+      "sourceNote": "Form DR 0104PN line 23: alimony paid by Colorado income over total income: 12,000 x 40,000 / 100,000 = 4,800; line 25 = 35,200; 35,200 / 88,000 = 40%. Tax 72,250 x 4.4% = 3,179; x 40% = 1,272.",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000
+              }
+            ],
+            "id": 1
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ],
+            "id": 2
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CO",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "source:1",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-23": 4800,
+        "stateReturnsCalc.CO.lines.PN-25": 35200,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 400000,
+        "stateReturnsCalc.CO.totalTax": 1272
+      }
+    },
+    {
+      "id": "CO.2026.part_year_alimony_paid_agreement_rows",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104PN_2025.pdf",
+      "sourceNote": "The 2026 booklet is not published: the 2025 instructions, with 2026 amounts where a tax is given. Form DR 0104PN line 23: alimony paid by Colorado income over total income: 12,000 x 40,000 / 100,000 = 4,800; line 25 = 35,200; 35,200 / 88,000 = 40%.",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000
+              }
+            ],
+            "id": 1
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ],
+            "id": 2
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CO",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 20000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "source:1",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-23": 4800,
+        "stateReturnsCalc.CO.lines.PN-25": 35200,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 400000
+      }
     }
   ]
 }

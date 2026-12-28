@@ -2147,6 +2147,240 @@
         "stateReturnsCalc.ID.lines.19": 44250,
         "stateReturnsCalc.ID.lines.20": 2090
       }
+    },
+    {
+      "id": "ID.2024.part_year_alimony_paid_agreement_rows",
+      "jurisdiction": "ID",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Form 43 line 22, moving expenses, alimony paid and student loan interest: the deduction times Idaho income (line 20) over total income. 12,000 x 40,000 / 80,000 = 6,000; line 27 = 34,000.",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000
+              }
+            ],
+            "id": 1
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ],
+            "id": 2
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 40000,
+        "stateReturnsCalc.ID.lines.22": 6000,
+        "stateReturnsCalc.ID.lines.27": 34000
+      }
+    },
+    {
+      "id": "ID.2025.part_year_alimony_paid_agreement_rows",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 43 line 22, moving expenses, alimony paid and student loan interest: the deduction times Idaho income (line 20) over total income. 12,000 x 40,000 / 80,000 = 6,000; line 27 = 34,000.",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000
+              }
+            ],
+            "id": 1
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ],
+            "id": 2
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 40000,
+        "stateReturnsCalc.ID.lines.22": 6000,
+        "stateReturnsCalc.ID.lines.27": 34000
+      }
+    },
+    {
+      "id": "ID.2026.part_year_alimony_paid_agreement_rows",
+      "jurisdiction": "ID",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 43 line 22, moving expenses, alimony paid and student loan interest: the deduction times Idaho income (line 20) over total income. 12,000 x 40,000 / 80,000 = 6,000; line 27 = 34,000.",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000
+              }
+            ],
+            "id": 1
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ],
+            "id": 2
+          }
+        ],
+        "adjustments": {
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-05-01",
+              "recipientSsn": "400-00-0001"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.20": 40000,
+        "stateReturnsCalc.ID.lines.22": 6000,
+        "stateReturnsCalc.ID.lines.27": 34000
+      }
     }
   ]
 }

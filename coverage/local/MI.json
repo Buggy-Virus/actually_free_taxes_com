@@ -68,9 +68,9 @@
       "testFile": "coverage/cases/local/MI.json",
       "gap": "Wages: W-2 box 1 times days in Detroit over workdays (percent to two decimals, not rounded); a W-2 with Detroit tax and no days entered counts in full, as the booklet says when Form 5121 Part 3 is not completed. Entered: business income apportioned in Part 5 (lines 35-47 not figured), Detroit property gains, rental and partnership income (lines 11-13), employee business expenses (28). Form 5121 itself could not be fetched (michigan.gov returned Access Denied), so its column layout was read from the Form 5119 instructions only. 2026 carries the 2025 rule.",
       "verified": {
-        "date": "2026-12-04",
-        "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
-        "finding": "Detroit 2.4% resident / 1.2% nonresident and $600 per exemption: Form 5118 line 16 and line 14, Form 5119 line 19 and line 17 (2025), and the 2024 booklet (Form 5120 line 34 instructions: 2.4 percent and 1.2 percent; lines 15 / 18: $600). Second source: the City of Grand Rapids list of Michigan cities with income tax shows Detroit 2.40% / 1.2%."
+        "date": "2026-12-28",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/City-IIT/TY2025/5119.pdf",
+        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. 2025 Form 5119 line 30, as before. Earlier reading kept: Detroit 2.4% resident / 1.2% nonresident and $600 per exemption: Form 5118 line 16 and line 14, Form 5119 line 19 and line 17 (2025), and the 2024 booklet (Form 5120 line 34 instructions: 2.4 percent and 1.2 percent; lines 15 / 18: $600). Second source: the City of Grand Rapids list of Michigan cities with income tax shows Detroit 2.40% / 1.2%."
       },
       "byYear": {
         "2024": "partial",
