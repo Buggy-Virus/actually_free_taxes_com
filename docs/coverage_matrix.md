@@ -13,17 +13,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 443 | 0 | 238 | 132 | 5 | 61 | 7 | 66 | 886 |
-| States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3211 |
+| States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3220 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 208 |
-| All | 1726 | 0 | 539 | 782 | 74 | 135 | 196 | 310 | 4288 |
+| All | 1726 | 0 | 539 | 782 | 74 | 135 | 196 | 310 | 4297 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 1135 |
-| 2025 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 2314 |
-| 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 839 |
+| 2024 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 1138 |
+| 2025 | 44 | 150 | 0 of 43 | 0 of 43 | 6 of 27 | 2317 |
+| 2026 | 46 | 151 | 0 of 43 | 0 of 43 | 1 of 27 | 842 |
 
 ## Federal forms
 
@@ -159,7 +159,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✍️ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ✍️ | ✍️ | ✅ | ➖ | 🟡 | ✅ | ❌ | 14 | 11 | 85 |
 | MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 6 | 94 |
 | MO | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 9 | 9 | 70 |
-| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 60 |
+| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 8 | 69 |
 | NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 45 |
 | NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |

@@ -3371,6 +3371,855 @@
       "expect": {
         "stateReturnsCalc.MT.lines.SIII-ID-3": 80000
       }
+    },
+    {
+      "id": "MT.2024.wmre_participates_in_business_and_farm",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Both answered yes: 5,000 + 20,000 + 7,000 = 32,000. The 2024 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "yes",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-15": 32000
+      }
+    },
+    {
+      "id": "MT.2024.wmre_passive_business_does_not_count",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). No participation in the business: 5,000 + 0 + 7,000 = 12,000. The 2024 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "no",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-15": 12000
+      }
+    },
+    {
+      "id": "MT.2024.wmre_participates_in_one_of_two_businesses",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Participation in the first business only, and not in the farm: 5,000 + 12,000 = 17,000. The 2024 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "some",
+                "wmreProfitOfBusinessesWithParticipation": 12000,
+                "wmreMaterialParticipationInFarm": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-15": 17000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_participates_in_business_and_farm",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Both answered yes: 5,000 + 20,000 + 7,000 = 32,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "yes",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 32000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_passive_business_does_not_count",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). No participation in the business: 5,000 + 0 + 7,000 = 12,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "no",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 12000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_participates_in_one_of_two_businesses",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Participation in the first business only, and not in the farm: 5,000 + 12,000 = 17,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "some",
+                "wmreProfitOfBusinessesWithParticipation": 12000,
+                "wmreMaterialParticipationInFarm": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 17000
+      }
+    },
+    {
+      "id": "MT.2026.wmre_participates_in_business_and_farm",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Both answered yes: 5,000 + 20,000 + 7,000 = 32,000. The 2026 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "yes",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 32000
+      }
+    },
+    {
+      "id": "MT.2026.wmre_passive_business_does_not_count",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). No participation in the business: 5,000 + 0 + 7,000 = 12,000. The 2026 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "no",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 12000
+      }
+    },
+    {
+      "id": "MT.2026.wmre_participates_in_one_of_two_businesses",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Participation in the first business only, and not in the farm: 5,000 + 12,000 = 17,000. The 2026 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "some",
+                "wmreProfitOfBusinessesWithParticipation": 12000,
+                "wmreMaterialParticipationInFarm": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 17000
+      }
     }
   ]
 }

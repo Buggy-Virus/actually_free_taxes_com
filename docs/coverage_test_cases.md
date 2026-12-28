@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 3211 | 22 | 183 | 405 | 2601 | 292 | 15 |
+| States + DC | 3220 | 22 | 183 | 405 | 2610 | 292 | 15 |
 | Local | 208 | 0 | 19 | 5 | 184 | 9 | 0 |
-| All | 4288 | 22 | 426 | 452 | 3388 | 539 | 20 |
+| All | 4297 | 22 | 426 | 452 | 3397 | 539 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1135 | 6 | 131 | 196 | 802 |
-| 2025 | 2314 | 8 | 238 | 208 | 1860 |
-| 2026 | 839 | 8 | 57 | 48 | 726 |
+| 2024 | 1138 | 6 | 131 | 196 | 805 |
+| 2025 | 2317 | 8 | 238 | 208 | 1863 |
+| 2026 | 842 | 8 | 57 | 48 | 729 |
 
 ## By jurisdiction
 
@@ -54,7 +54,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Minnesota (MN) | 85 | 0 | 0 | 10 | 75 | 3 | 1 |
 | Mississippi (MS) | 94 | 0 | 3 | 0 | 91 | 7 | 0 |
 | Missouri (MO) | 70 | 0 | 6 | 3 | 61 | 7 | 0 |
-| Montana (MT) | 60 | 0 | 3 | 0 | 57 | 2 | 0 |
+| Montana (MT) | 69 | 0 | 3 | 0 | 66 | 2 | 0 |
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
