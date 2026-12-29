@@ -43,6 +43,7 @@
  */
 import { ElectiveDeferralFacts, ExcessDeferralSummary, PersonRole, TaxYear } from './types.js';
 import { SE_RETIREMENT_LIMITS } from './adjustments.js';
+import { dollarsAndCents } from './amount-text.js';
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
 const positive = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -57,8 +58,8 @@ export const SECTION_457_DEFERRAL_CODES = ['G', 'EE'];
 export const SECTION_403B_FIFTEEN_YEAR_MAXIMUM = 3000;
 
 /** W-2 box 12 code TA: the most an employee can leave out of income in a year, by year ("up to $2,500 a year"). The code
- * is new for 2026. */
-export const TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT: Partial<Record<TaxYear, number>> = { 2026: 2500 };
+ * is new for 2026 (null before). */
+export const TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT: Record<TaxYear, number | null> = { 2024: null, 2025: null, 2026: 2500 };
 
 export interface ExcessDeferralPerson {
   who: PersonRole;
@@ -108,10 +109,10 @@ export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPer
     const section457LimitThisYear = Math.max(section457UsualLimit, Math.min(positive(p.facts?.section457IncreasedPlanLimit), 2 * L.electiveDeferral));
     const section457Over = r2(Math.max(0, section457Deferrals - section457LimitThisYear));
     const section457OnLine1h = r2(section457Over - Math.max(0, sum(['EE']) - section457LimitThisYear));
-    const figuredLine1h = r2(excess - excessInBox1 + section457OnLine1h);
     const trumpAccountContributions = sum(['TA']);
     const trumpAccountLimit = TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT[year];
-    const trumpAccountExcess = trumpAccountLimit === undefined ? 0 : r2(Math.max(0, trumpAccountContributions - trumpAccountLimit));
+    const trumpAccountExcess = trumpAccountLimit === null ? 0 : r2(Math.max(0, trumpAccountContributions - trumpAccountLimit));
+    const figuredLine1h = r2(excess - excessInBox1 + section457OnLine1h + trumpAccountExcess);
     const line1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredLine1h;
     const whose = p.who === 'spouse' ? 'Spouse' : 'Taxpayer';
     if (excess > 0 && age === null) {
@@ -124,10 +125,10 @@ export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPer
       notes.push(`Form 1040 line 1h: ${whose}'s typed excess elective deferral (${p.typedExcess}) is used; from W-2 box 12 it would be ${figuredLine1h}.`);
     }
     if (section457Over > 0) {
-      notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${section457Over} over the limit of ${section457LimitThisYear}, and ${section457OnLine1h} of it is added here because it is not in box 1. Your plan may allow a higher limit in the 3 years before its normal retirement age: ask the plan administrator, and enter that limit under excess elective deferrals.`);
+      notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${dollarsAndCents(section457Over)} over the limit of ${dollarsAndCents(section457LimitThisYear)}, and ${dollarsAndCents(section457OnLine1h)} of it is added here because it is not in box 1. Your plan may allow a higher limit in the 3 years before its normal retirement age: ask the plan administrator, and enter that limit under excess elective deferrals.`);
     }
     if (trumpAccountExcess > 0) {
-      notes.push(`Form 1040 line 1h: ${whose}'s employers put ${trumpAccountContributions} into Trump accounts (W-2 box 12 code TA); the ${trumpAccountExcess} over ${trumpAccountLimit} is income.`);
+      notes.push(`Form 1040 line 1h: ${whose}'s employers put ${dollarsAndCents(trumpAccountContributions)} into Trump accounts (W-2 box 12 code TA); the ${dollarsAndCents(trumpAccountExcess)} over ${dollarsAndCents(trumpAccountLimit ?? 0)} is income.`);
     }
     return {
       who: p.who, pretaxDeferrals, deferralsInBox1, totalDeferrals, onlySimplePlans, limit, catchUpLimit, excess, excessInBox1,

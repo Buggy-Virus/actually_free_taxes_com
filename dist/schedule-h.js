@@ -45,7 +45,7 @@ export function hasScheduleHFacts(rows) {
     return !!rows && rows.length > 0;
 }
 const isAmountEntered = (enteredFieldValue) => enteredFieldValue !== undefined && enteredFieldValue !== null && String(enteredFieldValue) !== '';
-/** Line 17 lineSeventeenColumns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
+/** Line 17 columns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
  * assumed, so that a return without the state's figures is not charged the whole 6%. */
 function figureLineSeventeenRow(stateContributionRow, wagesWhenLeftEmpty) {
     const isRateEntered = isAmountEntered(stateContributionRow.stateExperienceRate);

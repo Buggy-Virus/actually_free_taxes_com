@@ -12,17 +12,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1102 |
+| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1104 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 561 | 768 | 73 | 128 | 196 | 303 | 4815 |
+| All | 1726 | 0 | 561 | 768 | 73 | 128 | 196 | 303 | 4817 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2024 | 39 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 1250 |
-| 2025 | 39 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 2592 |
+| 2025 | 39 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 2594 |
 | 2026 | 41 | 134 | 0 of 43 | 0 of 43 | 1 of 27 | 973 |
 
 ## Federal forms
@@ -30,7 +30,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 59 | 16 | 0 | 0 | 3 | 7 | 9 | 377 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 1 | 12 | 245 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 1 | 12 | 247 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 34 | 7 | 0 | 4 | 0 | 1 | 10 | 78 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 23 | 7 | 0 | 2 | 1 | 0 | 9 | 75 |
@@ -54,7 +54,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8959 (Additional Medicare Tax) | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
 | Form 8960 (Net Investment Income Tax) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 4 |
 | Form 8962 (Premium Tax Credit) | 2 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 13 |
-| Form 6251 (Alternative Minimum Tax) | 4 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 3 | 6 |
+| Form 6251 (Alternative Minimum Tax) | 4 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 3 | 7 |
 | Form 8995 / 8995-A (Qualified Business Income Deduction) | 3 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 2 | 9 |
 | Form 1116 (Foreign Tax Credit) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 6 |
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |

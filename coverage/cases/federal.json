@@ -45248,6 +45248,7 @@
       "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
       "sourceNote": "Pub. 525 (2025), Worksheets 2a and 2 (read 2026-12-29): refunds 1,200 and 800; line 5d 11,000, line 5e 10,000: line 5 = 1,000, line 1a = 600, line 1b = 400 (line 8z). Form 6251 (2025) line 2b takes both off.",
       "covers": [
+        "FED.f6251.amti",
         "FED.sch1.1"
       ],
       "rounding": "cent",
@@ -46266,6 +46267,104 @@
       "expect": {
         "retirementDistributions.0.generalRule.taxFreePerPayment": 57.08,
         "retirementDistributions.0.taxable": 17.92
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_defined_benefit_for_all_lowers_linked_sep",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "The same facts as se_plan_defined_benefit_lowers_base_of_sep, with the SEP linked to the only business: the result must be the same. Pub. 560 (2025), chapter 1, Net earnings from self-employment (read 2026-12-29): net earnings take into account \"the deduction for contributions to the plan made on your behalf\". Profit 200,000, line 15 13,596 as in FED.2025.se_plan_pub560_rate_8_5_percent, defined benefit 60,000: step 3 126,404; SEP rate 6%, 0.056604: 7,155. Together 67,155.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 200000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "defined_benefit",
+              "definedBenefitDeduction": 60000
+            },
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 6,
+              "employerContribution": 8000,
+              "businessKeyOfPlan": "business:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.1.steps.3": 126404,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 7155,
+        "schedule1Adjustments.seRetirement.deduction": 67155
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_linked_to_removed_business",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 chapter 1 (read 2026-12-29): only the earned income from the business that has the plan is considered. The business linked here is not on the return, so there is no earned income and no deduction.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 200000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 6,
+              "employerContribution": 8000,
+              "businessKeyOfPlan": "business:9"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.deduction": 0,
+        "schedule1Adjustments.seRetirement.deduction": 0
       }
     }
   ]

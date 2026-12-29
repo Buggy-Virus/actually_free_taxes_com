@@ -282,8 +282,22 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
     let catchUpLimitUsed = Math.max(0, selfEmployedPersonFacts.w2ElectiveDeferrals - L.electiveDeferral);
     let contributionLimitUsed = 0;
     const sourceOfPlan = (retirementPlanRow) => selfEmployedPersonFacts.incomeSources.find(incomeSource => incomeSource.key === retirementPlanRow.businessKeyOfPlan);
-    const sourceKeyOfPlan = (retirementPlanRow) => sourceOfPlan(retirementPlanRow)?.key || 'all';
-    const incomeOfPlan = (retirementPlanRow) => sourceOfPlan(retirementPlanRow) || selfEmployedPersonFacts;
+    const ALL_SOURCES_KEY = 'all';
+    const sourceKeyOfPlan = (retirementPlanRow) => retirementPlanRow.businessKeyOfPlan || ALL_SOURCES_KEY;
+    // A plan linked to a business with no self-employment income on this return (or one since removed) has no earned income.
+    const incomeOfPlan = (retirementPlanRow) => (retirementPlanRow.businessKeyOfPlan ? sourceOfPlan(retirementPlanRow) || { netProfit: 0, selfEmploymentTaxDeduction: 0 } : selfEmployedPersonFacts);
+    if (retirementPlanRows.some(retirementPlanRow => retirementPlanRow.businessKeyOfPlan && !sourceOfPlan(retirementPlanRow))) {
+        retirementPlanNotes.push('Schedule 1 line 16: a plan is linked to a business, farm or Schedule K-1 that has no self-employment income on this return, so nothing is deducted for it. Choose the business that has the plan.');
+    }
+    // A plan for all the self-employment and a plan of one business use the same profit: what one took counts for the other,
+    // shared between the businesses by their profit as line 15 is.
+    const profitOfAllSources = selfEmployedPersonFacts.incomeSources.reduce((profitSoFar, incomeSource) => profitSoFar + Math.max(0, incomeSource.netProfit), 0);
+    const amountTakenFromSource = (amountsBySource, planSourceKey) => {
+        if (planSourceKey === ALL_SOURCES_KEY)
+            return r2(Object.values(amountsBySource).reduce((amountSoFar, amountOfSource) => amountSoFar + amountOfSource, 0));
+        const profitOfSource = Math.max(0, selfEmployedPersonFacts.incomeSources.find(incomeSource => incomeSource.key === planSourceKey)?.netProfit || 0);
+        return r2((amountsBySource[planSourceKey] || 0) + (profitOfAllSources > 0 ? (amountsBySource[ALL_SOURCES_KEY] || 0) * profitOfSource / profitOfAllSources : 0));
+    };
     const definedBenefitBySource = {};
     const employerPartBySource = {};
     retirementPlanRows.filter(retirementPlanRow => retirementPlanRow.planType === 'simple_ira').forEach(retirementPlanRow => {
@@ -313,11 +327,11 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
     retirementPlanRows.filter(retirementPlanRow => retirementPlanRow.planType === 'defined_benefit').forEach(retirementPlanRow => {
         const incomeOfPlanBusiness = incomeOfPlan(retirementPlanRow);
         const planSourceKey = sourceKeyOfPlan(retirementPlanRow);
-        const earnedIncomeLeft = Math.max(0, r2(incomeOfPlanBusiness.netProfit - incomeOfPlanBusiness.selfEmploymentTaxDeduction - (definedBenefitBySource[planSourceKey] || 0)));
+        const earnedIncomeLeft = Math.max(0, r2(incomeOfPlanBusiness.netProfit - incomeOfPlanBusiness.selfEmploymentTaxDeduction - amountTakenFromSource(definedBenefitBySource, planSourceKey)));
         const deductionFiguredByActuary = pos(retirementPlanRow.definedBenefitDeduction);
         const deductionOfPlan = r2(Math.min(deductionFiguredByActuary, earnedIncomeLeft));
         if (deductionOfPlan < deductionFiguredByActuary)
-            retirementPlanNotes.push(`Schedule 1 line 16: the defined benefit deductionOfPlan is limited to your net earnings from the business (${dollarsAndCents(earnedIncomeLeft)}).`);
+            retirementPlanNotes.push(`Schedule 1 line 16: the defined benefit deduction is limited to your net earnings from the business (${dollarsAndCents(earnedIncomeLeft)}).`);
         definedBenefitBySource[planSourceKey] = r2((definedBenefitBySource[planSourceKey] || 0) + deductionOfPlan);
         resultsByRow.set(retirementPlanRow, { id: retirementPlanRow.id, owner, planType: retirementPlanRow.planType, steps: { actuarial: deductionFiguredByActuary, earnedIncome: earnedIncomeLeft }, maxDeduction: deductionOfPlan, contributions: deductionFiguredByActuary, deduction: deductionOfPlan });
     });
@@ -332,7 +346,7 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
         const isSarsepGroup = planGroupKey.startsWith('sarsep|');
         const incomeOfPlanBusiness = incomeOfPlan(rowsOfPlanGroup[0]);
         const planSourceKey = sourceKeyOfPlan(rowsOfPlanGroup[0]);
-        const definedBenefitTaken = definedBenefitBySource[planSourceKey] || 0;
+        const definedBenefitTaken = amountTakenFromSource(definedBenefitBySource, planSourceKey);
         const planRatesTogether = rowsOfPlanGroup.reduce((rateSoFar, retirementPlanRow) => rateSoFar + pos(retirementPlanRow.contributionRatePercent), 0);
         const planRateUsed = Math.min(MAXIMUM_PLAN_RATE_PERCENT, planRatesTogether);
         if (planRatesTogether > MAXIMUM_PLAN_RATE_PERCENT)
@@ -346,8 +360,8 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
         deductionWorksheetSteps['4'] = selfEmployedRate(planRateUsed);
         deductionWorksheetSteps['5'] = Math.round(deductionWorksheetSteps['3'] * deductionWorksheetSteps['4']);
         deductionWorksheetSteps['6'] = Math.round(L.compensation * planRateUsed / 100);
-        // The 25% deductionOfPlan limit is one for the business: what a SARSEP's employer part used is not available again.
-        const employerPartUsed = employerPartBySource[planSourceKey] || 0;
+        // The 25% deduction limit is one for the business: what a SARSEP's employer part used is not available again.
+        const employerPartUsed = amountTakenFromSource(employerPartBySource, planSourceKey);
         const businessEmployerLimit = Math.min(Math.round(deductionWorksheetSteps['3'] * selfEmployedRate(MAXIMUM_PLAN_RATE_PERCENT)), Math.round(L.compensation * MAXIMUM_PLAN_RATE_PERCENT / 100));
         deductionWorksheetSteps['7'] = Math.min(deductionWorksheetSteps['5'], deductionWorksheetSteps['6'], Math.max(0, businessEmployerLimit - employerPartUsed));
         deductionWorksheetSteps['8'] = Math.max(0, L.definedContribution - contributionLimitUsed);
@@ -385,9 +399,9 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
         deferralLimitUsed += deductionWorksheetSteps['9'] || 0;
         catchUpLimitUsed += deductionWorksheetSteps['18'] || 0;
         const employerPartCounted = Math.min(employerContributionsMade, deductionWorksheetSteps['13']);
-        employerPartBySource[planSourceKey] = employerPartUsed + employerPartCounted;
+        employerPartBySource[planSourceKey] = (employerPartBySource[planSourceKey] || 0) + employerPartCounted;
         contributionLimitUsed += employerPartCounted + (deductionWorksheetSteps['15'] || 0);
-        // Each plan in turn takes its contributionsOfPlan out of the group's limits.
+        // Each plan in turn takes its contributions out of the group's limits.
         let deferralsLeftToPlace = deductionWorksheetSteps['9'] || 0;
         let catchUpLeftToPlace = deductionWorksheetSteps['18'] || 0;
         let deductionLeftToPlace = deductionWorksheetSteps['21'];

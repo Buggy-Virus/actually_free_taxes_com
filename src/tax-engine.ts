@@ -1957,16 +1957,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       typedExcess: wageLines.typedExcessDeferralsBy[who],
     };
   }));
-  excessDeferrals.results.forEach(r => {
-    const addedToLine1h = r2(r.trumpAccountExcess + (wageLines.typedExcessDeferralsBy[r.who] !== null ? 0 : r.figuredLine1h));
-    wageLines.line1h = r2(wageLines.line1h + addedToLine1h);
-    wageLines.by[r.who] = r2(wageLines.by[r.who] + addedToLine1h);
+  excessDeferrals.results.filter(r => wageLines.typedExcessDeferralsBy[r.who] === null).forEach(r => {
+    wageLines.line1h = r2(wageLines.line1h + r.figuredLine1h);
+    wageLines.by[r.who] = r2(wageLines.by[r.who] + r.figuredLine1h);
   });
   scheduleOneNotes.push(...excessDeferrals.notes);
   // Form 1099-R codes 8 and P from an employer plan (src/corrective-distributions.ts): line 1h, less the excess that is
   // there already; a loss on one is a negative amount on Schedule 1 line 8z.
   const excessDeferralOnLine1h: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
-  excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = r.line1h; });
+  excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = wageLines.typedExcessDeferralsBy[r.who] === null ? r2(r.line1h - r.trumpAccountExcess) : r.line1h; });
   const corrective = figureCorrectiveDistributions({ sources: correctiveDistributionSources, excessDeferralOnLine1h });
   corrective.distributions.forEach(d => {
     wageLines.line1h = r2(wageLines.line1h + d.line1h);

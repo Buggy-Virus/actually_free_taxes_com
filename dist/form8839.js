@@ -19,14 +19,14 @@ function expensesCountedOnLineFive(adoptedChildRow, taxReturnYear, childDisplayN
     if (!isEnteredByYear)
         return pos(adoptedChildRow.qualifiedExpenses);
     if (pos(adoptedChildRow.qualifiedExpenses) > 0)
-        adoptionReturnNotes.push(`Form 8839 line 5: the expenses of ${childDisplayName} by taxReturnYear are used, not the single amount.`);
+        adoptionReturnNotes.push(`Form 8839 line 5: the expenses of ${childDisplayName} by year are used, not the single amount.`);
     const paidThisYear = pos(adoptedChildRow.expensesPaidThisYear);
     const paidLastYear = pos(adoptedChildRow.expensesPaidLastYear);
     const paidInEarlierYears = pos(adoptedChildRow.expensesPaidInEarlierYears);
     if (adoptedChildRow.foreignChild)
         return finalThisYear(adoptedChildRow, taxReturnYear) ? r2(paidThisYear + paidLastYear + paidInEarlierYears) : (finalBy(adoptedChildRow, taxReturnYear) ? paidThisYear : 0);
     if (paidInEarlierYears > 0)
-        adoptionReturnNotes.push(`Form 8839 line 5: expenses paid for ${childDisplayName} before ${taxReturnYear - 1} belong on the return for the taxReturnYear after each payment, so they are not counted here.`);
+        adoptionReturnNotes.push(`Form 8839 line 5: expenses paid for ${childDisplayName} before ${taxReturnYear - 1} belong on the return for the year after each payment, so they are not counted here.`);
     if (finalThisYear(adoptedChildRow, taxReturnYear))
         return r2(paidLastYear + paidThisYear);
     if (finalBy(adoptedChildRow, taxReturnYear))
@@ -42,18 +42,18 @@ export function adoptionCarryforwardsByYear(taxReturnYear, enteredCarryforwardLi
     if (enteredCarryforwardRows.length === 0) {
         if (carryforwardWithoutYear > 0) {
             carryforwardsIntoYear[taxReturnYear - 1] = carryforwardWithoutYear;
-            adoptionReturnNotes.push(`Form 8839: the carryforward is one amount with no taxReturnYear, so it is taken as a ${taxReturnYear - 1} credit. Enter it by taxReturnYear: a credit not used within 5 years is lost, and the oldest is used first.`);
+            adoptionReturnNotes.push(`Form 8839: the carryforward is one amount with no year, so it is taken as a ${taxReturnYear - 1} credit. Enter it by year: a credit not used within 5 years is lost, and the oldest is used first.`);
         }
         return carryforwardsIntoYear;
     }
     if (carryforwardWithoutYear > 0)
-        adoptionReturnNotes.push('Form 8839: the carryforwards entered by taxReturnYear are used, not the single amount.');
+        adoptionReturnNotes.push('Form 8839: the carryforwards entered by year are used, not the single amount.');
     enteredCarryforwardRows.forEach(carryforwardRow => {
         const yearCreditArose = Number(carryforwardRow.creditYear) || 0;
         if (yearCreditArose >= taxReturnYear - 5 && yearCreditArose <= taxReturnYear - 1)
             carryforwardsIntoYear[yearCreditArose] = r2((carryforwardsIntoYear[yearCreditArose] || 0) + pos(carryforwardRow.carryforwardAmount));
         else
-            adoptionReturnNotes.push(`Form 8839: a carryforward ${yearCreditArose ? `from ${yearCreditArose}` : 'without a taxReturnYear'} is not counted; only credits from ${taxReturnYear - 5} to ${taxReturnYear - 1} can be used in ${taxReturnYear}.`);
+            adoptionReturnNotes.push(`Form 8839: a carryforward ${yearCreditArose ? `from ${yearCreditArose}` : 'without a year'} is not counted; only credits from ${taxReturnYear - 5} to ${taxReturnYear - 1} can be used in ${taxReturnYear}.`);
     });
     return carryforwardsIntoYear;
 }
@@ -65,7 +65,7 @@ export function figureAdoptionCarryforwardWorksheet(taxReturnYear, carryforwards
     carryforwardWorksheetLines['7'] = r2([1, 2, 3, 4, 5, 6].reduce((lineTotalSoFar, k) => lineTotalSoFar + carryforwardWorksheetLines[String(k)], 0));
     carryforwardWorksheetLines['8'] = r2(creditUsedThisYear);
     carryforwardWorksheetLines['9'] = r2(carryforwardWorksheetLines['7'] - carryforwardWorksheetLines['8']);
-    // Lines 10 to 18: the credit used is taken from each taxReturnYear in turn, oldest first.
+    // Lines 10 to 18: the credit used is taken from each year in turn, oldest first.
     let creditUsedStillToPlace = carryforwardWorksheetLines['8'];
     for (let k = 0; k < 5; k++) {
         const carriedFromThatYear = carryforwardWorksheetLines[String(2 + k)];

@@ -58,7 +58,7 @@ export interface ScheduleHResult {
   lines: Record<string, number>;
   /** 'A' or 'B' when Part II is figured. */
   futaSection?: 'A' | 'B';
-  /** Line 17, one for each state or rate period (lineSeventeenColumns b and d to h), when Section B is figured. */
+  /** Line 17, one for each state or rate period (columns b and d to h), when Section B is figured. */
   lineSeventeenRows?: { state: string; lineSeventeenColumns: Record<string, number> }[];
   /** Line 8: the taxes withheld by a state disability plan, subtracted there. */
   disabilityTaxesSubtracted?: number;
@@ -76,7 +76,7 @@ export function hasScheduleHFacts(rows: HouseholdEmployee[] | undefined): boolea
 
 const isAmountEntered = (enteredFieldValue: unknown) => enteredFieldValue !== undefined && enteredFieldValue !== null && String(enteredFieldValue) !== '';
 
-/** Line 17 lineSeventeenColumns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
+/** Line 17 columns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
  * assumed, so that a return without the state's figures is not charged the whole 6%. */
 function figureLineSeventeenRow(stateContributionRow: HouseholdUnemploymentContributionRow, wagesWhenLeftEmpty: number): { state: string; lineSeventeenColumns: Record<string, number>; isAssumedFullCredit: boolean; hasNoRate: boolean } {
   const isRateEntered = isAmountEntered(stateContributionRow.stateExperienceRate);

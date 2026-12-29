@@ -183,7 +183,13 @@ function line4BeforeSeparateReturnAddition(form6251Line4Amount, taxOfYear) {
 export function itemizedDeductionRecoveries(recoveryFactsEntered) {
     const { returnYear, lastYearDeductions, figureTaxOfYear } = recoveryFactsEntered;
     const recoveriesOfAllYears = { lines: {}, scheduleLine1: 0, scheduleLine8z: 0, propertyTaxesOnLine8z: 0, refundOfTaxPaidThisYear: 0, earlierYears: [], notes: [] };
-    const addRecoveryOfYear = (recoveryOfThatYear) => {
+    const addRecoveryOfYear = (refundedTaxYear, recoveryOfThatYear) => {
+        const worksheetTwoLines = recoveryOfThatYear.lines;
+        if (worksheetTwoLines['3'] > 0) {
+            const taxablePartOfYear = roundToWholeCents(recoveryOfThatYear.stateIncomeTaxes + recoveryOfThatYear.propertyTaxesIncluded + recoveryOfThatYear.otherDeductions);
+            const amountAfterRefiguring = worksheetTwoLines['includedAfterRefiguring'];
+            recoveriesOfAllYears.notes.push(`Refunds for ${refundedTaxYear} (Pub. 525 Worksheet 2): ${dollarsAndCents(worksheetTwoLines['3'])} counts after the limit on state and local taxes, and ${dollarsAndCents(taxablePartOfYear)} of it is taxable.${amountAfterRefiguring === undefined ? '' : ` The ${refundedTaxYear} tax was figured again with the refund added back: ${dollarsAndCents(worksheetTwoLines['11'] - amountAfterRefiguring)} of it had saved no tax.`}`);
+        }
         recoveriesOfAllYears.scheduleLine1 = roundToWholeCents(recoveriesOfAllYears.scheduleLine1 + recoveryOfThatYear.stateIncomeTaxes);
         recoveriesOfAllYears.scheduleLine8z = roundToWholeCents(recoveriesOfAllYears.scheduleLine8z + recoveryOfThatYear.propertyTaxesIncluded + recoveryOfThatYear.otherDeductions);
         recoveriesOfAllYears.propertyTaxesOnLine8z = roundToWholeCents(recoveriesOfAllYears.propertyTaxesOnLine8z + recoveryOfThatYear.propertyTaxesIncluded);
@@ -199,7 +205,7 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
         refundsByEarlierYear.delete(refundedTaxYear);
         const recoveryOfThatYear = recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, amountNotBelowZero(earlierYear.otherRecoveriesReceived), earlierYear, figureTaxOfYear);
         recoveriesOfAllYears.earlierYears.push({ taxYear: refundedTaxYear, lines: recoveryOfThatYear.lines });
-        addRecoveryOfYear(recoveryOfThatYear);
+        addRecoveryOfYear(refundedTaxYear, recoveryOfThatYear);
     });
     refundsByEarlierYear.forEach((refundAmountOfYear, refundedTaxYear) => {
         if (refundAmountOfYear > 0)
@@ -221,6 +227,6 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
     }
     const recoveryOfLastYear = recoveryOfOneYear(returnYear - 1, refundForLastYear, recoveryFactsEntered.otherRecoveriesOfLastYear, lastYearDeductions, figureTaxOfYear);
     recoveriesOfAllYears.lines = recoveryOfLastYear.lines;
-    addRecoveryOfYear(recoveryOfLastYear);
+    addRecoveryOfYear(returnYear - 1, recoveryOfLastYear);
     return recoveriesOfAllYears;
 }
