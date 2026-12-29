@@ -46,7 +46,10 @@ or names the 2026 document it waits for. To list an item's entries, search `cove
 [docs/coverage_open_gaps.md](docs/coverage_open_gaps.md). 1.1 found about 30 entries whose gap text
 looks older than the code, eleven of them marked `not_modeled` although a typed amount is accepted
 (`passthrough` by the registry's rules): a session checks each of its entries against the code
-before building, and corrects the entry.
+before building, and corrects the entry. The table of them is outside the repository, at
+`C:\Users\olive\Documents\Code\actually_free_taxes_com_notes\plan_1_1\gap_texts_older_than_the_code.md`;
+each item's brief quotes the rows for its entries. Sessions save their pictures in the same notes
+folder, one subfolder per item.
 
 - [x] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; done 2026-12-29, merge
   d99c2cf) Every one of the 144 open situational federal entries names the plan item that closes it,
