@@ -43705,6 +43705,562 @@
         "scheduleH.lines.24": 320,
         "scheduleH.total": 1544
       }
+    },
+    {
+      "id": "FED.2025.form8839_line_18_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Line 18 example (read 2026-12-29): $20,000 of expenses, adoption final in 2025, $5,000 refundable, $10,000 nonrefundable used, $2,280 carried forward. The wages are chosen so that the tax is 10,000 (head of household, taxable income 76,475: 7,442 + 22% of 11,625 = 9,999.50, 10,000 in the Tax Table).",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 100100
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "expensesPaidThisYear": 20000,
+              "adoptionFinalYear": 2025
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxLines.line18": 10000,
+        "form8839.partII.13": 5000,
+        "form8839.partII.18": 10000,
+        "creditsCalc.schedule3.6c": 10000,
+        "form8839.partII.carryforwardToNextYear": 2280,
+        "form8839.carryforwardToNextYearByYear.2025": 2280
+      }
+    },
+    {
+      "id": "FED.2026.form8839_carryforward_worksheet_by_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Nonrefundable Adoption Credit Carryforward Worksheet (read 2026-12-29). Tax 1,003 (taxable income 10,000). Line 1 = 5,500 - 5,120 = 380; carried from 2021 400, 2022 500, 2024 600, 2025 2,280; line 7 4,160; line 8 1,003; line 9 3,157; line 10 0; line 11 603; line 12 0; line 13 103; line 14 0; line 15 103; line 16 497; line 18 2,280; line 19 2,777; line 20 380; line 23 3,157.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 26100
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionCreditCarryforwardRows": [
+            {
+              "id": 1,
+              "creditYear": 2021,
+              "carryforwardAmount": 400
+            },
+            {
+              "id": 2,
+              "creditYear": 2022,
+              "carryforwardAmount": 500
+            },
+            {
+              "id": 3,
+              "creditYear": 2024,
+              "carryforwardAmount": 600
+            },
+            {
+              "id": 4,
+              "creditYear": 2025,
+              "carryforwardAmount": 2280
+            }
+          ],
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "expensesPaidThisYear": 5500,
+              "adoptionFinalYear": 2026
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partII.15": 3780,
+        "form8839.partII.16": 4160,
+        "creditsCalc.schedule3.6c": 1003,
+        "form8839.carryforwardWorksheet.11": 603,
+        "form8839.carryforwardWorksheet.12": 0,
+        "form8839.carryforwardWorksheet.16": 497,
+        "form8839.carryforwardWorksheet.18": 2280,
+        "form8839.carryforwardWorksheet.20": 380,
+        "form8839.carryforwardWorksheet.23": 3157
+      }
+    },
+    {
+      "id": "FED.2024.form8839_carryforward_expires_after_five_years",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2024.pdf",
+      "sourceNote": "Instructions for Form 8839 (2024), Line 16 and the Adoption Credit Carryforward Worksheet (read 2026-12-29): \"the next 5 years or until used, whichever comes first\". Tax 1,003. Carried from 2019 1,500 and 2020 200; a 2018 credit can no longer be used. Line 8 1,003; line 10 497 (lost); line 11 0; line 12 200; line 23 200. No child is entered: only a carryforward is claimed.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 24600
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionCreditCarryforwardRows": [
+            {
+              "id": 1,
+              "creditYear": 2018,
+              "carryforwardAmount": 999
+            },
+            {
+              "id": 2,
+              "creditYear": 2019,
+              "carryforwardAmount": 1500
+            },
+            {
+              "id": 3,
+              "creditYear": 2020,
+              "carryforwardAmount": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partII.13": 1700,
+        "form8839.partII.14": 1700,
+        "creditsCalc.schedule3.6c": 1003,
+        "form8839.carryforwardWorksheet.10": 497,
+        "form8839.partII.carryforwardToNextYear": 200
+      }
+    },
+    {
+      "id": "FED.2024.form8839_riley_and_parker_final_in_2024",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2024.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Column (e), the Riley and Parker example (read 2026-12-29; the 2024 instructions give the rule): foreign child, 7,000 paid in 2022, 8,000 in 2023 and 9,000 in 2024, year of finality 2024: 24,000 treated as paid in 2024, credit limited to 16,810.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2021,
+              "foreignChild": true,
+              "adoptionFinalYear": 2024,
+              "expensesPaidThisYear": 9000,
+              "expensesPaidLastYear": 8000,
+              "expensesPaidInEarlierYears": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 24000,
+        "form8839.children.0.partII.6": 16810
+      }
+    },
+    {
+      "id": "FED.2025.form8839_riley_and_parker_final_in_2025",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Column (e), the Riley and Parker example (read 2026-12-29): the year of re-adoption, 2025, chosen as the year of finality: 25,000 treated as paid in 2025, credit limited to 17,280.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "foreignChild": true,
+              "adoptionFinalYear": 2025,
+              "expensesPaidThisYear": 1000,
+              "expensesPaidLastYear": 9000,
+              "expensesPaidInEarlierYears": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 25000,
+        "form8839.children.0.partII.6": 17280
+      }
+    },
+    {
+      "id": "FED.2025.form8839_line_5_unsuccessful_adoption_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Line 5, Unsuccessful adoption example (read 2026-12-29): 3,000 paid in 2024 and 2,000 in 2025 for a U.S. child, the attempt failed: \"Enter $3,000 on line 5. The $2,000 paid in 2025 may qualify in 2026.\"",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "expensesPaidThisYear": 2000,
+              "expensesPaidLastYear": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 3000,
+        "creditsCalc.adoptionCreditRefundable": 3000
+      }
+    },
+    {
+      "id": "FED.2026.form8839_line_5_final_this_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Line 5 (read 2026-12-29): expenses paid in 2025 and 2026 if the adoption became final in 2026: 3,000 + 2,000; expenses paid before 2025 belong on the return for the year after the payment.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "adoptionFinalYear": 2026,
+              "expensesPaidThisYear": 2000,
+              "expensesPaidLastYear": 3000,
+              "expensesPaidInEarlierYears": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 5000
+      }
+    },
+    {
+      "id": "FED.2025.form8839_prior_year_benefits_all_excluded",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Exclusion of Prior Year Benefits Worksheet (read 2026-12-29); line 9 lowers line 1f as the 2023 instructions say. Foreign adoption final in 2025, benefits 3,000 in 2025 and 6,000 before: line 1 9,000; line 3 9,000; Form 8839 line 30 9,000; line 7 9,000; line 8 3,000; line 9 6,000; line 1f -6,000; AGI 50,000 - 6,000.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "T",
+            "box12aAmount": 3000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "foreignChild": true,
+              "adoptionFinalYear": 2025,
+              "employerBenefits": 3000,
+              "employerBenefitsInEarlierYears": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.23": 9000,
+        "form8839.partIII.30": 9000,
+        "form8839.priorYearBenefitsWorksheet.9": 6000,
+        "incomeLines.1f": -6000,
+        "agiCalc.result": 44000
+      }
+    },
+    {
+      "id": "FED.2024.form8839_prior_year_benefits_partly_excluded",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2024.pdf",
+      "sourceNote": "Instructions for Form 8839 (2024), Exclusion of Prior Year Benefits Worksheet (read 2026-12-29); line 9 lowers line 1f as the 2023 instructions say. Benefits 10,000 in 2024 and 10,000 before: line 3 16,810; Form 8839 line 30 16,810; line 4 3,190; line 5 10,000; line 6 0; line 8 10,000; line 9 6,810; line 1f -6,810.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "T",
+            "box12aAmount": 10000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2021,
+              "foreignChild": true,
+              "adoptionFinalYear": 2024,
+              "employerBenefits": 10000,
+              "employerBenefitsInEarlierYears": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.priorYearBenefitsWorksheet.4": 3190,
+        "form8839.priorYearBenefitsWorksheet.6": 0,
+        "form8839.priorYearBenefitsWorksheet.9": 6810,
+        "incomeLines.1f": -6810,
+        "agiCalc.result": 43190
+      }
+    },
+    {
+      "id": "FED.2026.form8839_prior_year_benefits_some_taxable",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Exclusion of Prior Year Benefits Worksheet (read 2026-12-29). Benefits 20,000 in 2026 and 3,000 before: line 3 17,670; line 4 = 23,000 - 17,670 = 5,330; line 5 3,000; line 6 2,330 (lines 31 and 1f); line 9: 17,670 - 20,000 is less than zero.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "T",
+            "box12aAmount": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "foreignChild": true,
+              "adoptionFinalYear": 2026,
+              "employerBenefits": 20000,
+              "employerBenefitsInEarlierYears": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.priorYearBenefitsWorksheet.6": 2330,
+        "form8839.priorYearBenefitsWorksheet.9": 0,
+        "form8839.partIII.31": 2330,
+        "incomeLines.1f": 2330
+      }
+    },
+    {
+      "id": "FED.2025.form8839_special_needs_exclusion_phased_out_without_benefits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Form 8839 (2025), lines 19 to 31, and its instructions, Line 24 (read 2026-12-29): a U.S. child with special needs, adoption final in 2025, employer with a qualified program and no benefits received. Line 25 279,190; line 26 20,000; line 27 0.500; line 24 17,280; lines 28 and 29 8,640; line 31 and line 1f -8,640.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 279190
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "specialNeeds": true,
+              "adoptionFinalYear": 2025,
+              "employerHasQualifiedProgram": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.27": 0.5,
+        "form8839.partIII.30": 8640,
+        "incomeLines.1f": -8640,
+        "agiCalc.result": 270550
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8839_married_separate_only_carryforward",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Married Persons Not Filing Jointly (read 2026-12-29): no new credit without the living-apart conditions, but a carryforward may be claimed. Carryforward from 2024 700; tax 1,003.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 25750
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionCreditCarryforwardRows": [
+            {
+              "id": 1,
+              "creditYear": 2024,
+              "carryforwardAmount": 700
+            }
+          ],
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "expensesPaidThisYear": 5000,
+              "adoptionFinalYear": 2025
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 0,
+        "creditsCalc.adoptionCreditRefundable": 0,
+        "creditsCalc.schedule3.6c": 700
+      }
+    },
+    {
+      "id": "FED.2026.form8839_married_separate_living_apart",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Married Persons Not Filing Jointly (read 2026-12-29): the credit is allowed when the filer lived apart from the spouse for the last 6 months, the child lived in the home over half the year, and the filer paid over half its cost.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 26100
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "expensesPaidThisYear": 5000,
+              "adoptionFinalYear": 2026,
+              "livedInYourHomeOverHalfYear": true
+            }
+          ]
+        },
+        "household": {
+          "livedApartFromSpouseLast6Months": true,
+          "paidOverHalfHomeCost": true
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 5000,
+        "creditsCalc.adoptionCreditRefundable": 5000
+      }
     }
   ]
 }

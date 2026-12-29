@@ -65,6 +65,16 @@ const marketplaceStatement = (monthlyPremium: number, monthlySecondLowestSilver:
 
 const PAIRS: InputPair[] = [
   {
+    name: 'adoption credit carryforward: single amount / by the year of the credit',
+    newerForm: year => ({ dependents: { adoptionCreditCarryforwardRows: [{ id: 1, creditYear: year - 1, carryforwardAmount: 1500 }] } }),
+    olderForm: () => ({ dependents: { adoptionCreditCarryforward: 1500 } }),
+  },
+  {
+    name: 'Form 8839 line 5: single amount / expenses by when they were paid',
+    newerForm: year => ({ dependents: { adoptionChildren: [{ id: 1, name: 'A', birthYear: 2020, adoptionFinalYear: year, expensesPaidThisYear: 4000, expensesPaidLastYear: 3000 }] } }),
+    olderForm: (figured, year) => ({ dependents: { adoptionChildren: [{ id: 1, name: 'A', birthYear: 2020, adoptionFinalYear: year, qualifiedExpenses: line(figured.form8839?.children[0].partII, '5') }] } }),
+  },
+  {
     name: 'alimony received: single amount / one row for each agreement',
     newerForm: () => ({ otherIncome: { alimonyReceived: 0, alimonyReceivedAgreements: [{ id: 1, amount: 9000, agreementDate: '2015-03-01' }] } }),
     olderForm: () => ({ otherIncome: { alimonyReceived: 9000 } }),

@@ -1518,19 +1518,17 @@
       "form": "f8839",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8839",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "export function computeForm8839(input: {",
-      "testAnchor": "2025 refundable adoption credit is $5,000",
-      "gap": "Parts II and III built per child. Missing: the year-by-year carryforward worksheet, the Exclusion of Prior Year Benefits Worksheet for foreign adoptions, and the rules for which year each expense is counted (the filer enters the line 5 amount).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "testAnchor": "FED.2026.form8839_carryforward_worksheet_by_year",
+      "gap": "Parts II and III for each child: line 5 from when the expenses were paid and when the adoption became final, the phase-outs, the refundable part (2025 on), the special needs and foreign child rules, the Exclusion of Prior Year Benefits Worksheet, the separate-return conditions, and the carryforward worksheet by year with the five-year limit. A saved single amount (credit, line 5 or carryforward) is still used when the facts are not entered; a carryforward without a year is taken as last year's.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
-        "finding": "Form 8839 and instructions 2024, 2025 and 2026."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+        "finding": "Form 8839 and instructions 2024 and 2025 (irs-prior) and 2026 (irs-pdf): lines 2 to 18b, Line 5 by the year of payment, Column (e) with the Riley and Parker example, Married Persons Not Filing Jointly, the Credit Limit Worksheet, the carryforward worksheet (lines 1-23) and the line 18 example; the Exclusion of Prior Year Benefits Worksheet, whose last step (line 9 lowers line 1f) is printed in the 2022 and 2023 instructions and left out from 2024 on."
       },
-      "engineFile": "src/form8839.ts"
+      "engineFile": "src/form8839.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f5695.residential_energy",

@@ -45,23 +45,23 @@ export function hasScheduleHFacts(rows) {
     return !!rows && rows.length > 0;
 }
 const isAmountEntered = (enteredFieldValue) => enteredFieldValue !== undefined && enteredFieldValue !== null && String(enteredFieldValue) !== '';
-/** Line 17 columns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
+/** Line 17 lineSeventeenColumns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
  * assumed, so that a return without the state's figures is not charged the whole 6%. */
-function figureLineSeventeenRow(contributionRow, wagesWhenLeftEmpty) {
-    const isRateEntered = isAmountEntered(contributionRow.stateExperienceRate);
-    const isContributionEntered = isAmountEntered(contributionRow.contributionsPaidByDueDate);
+function figureLineSeventeenRow(stateContributionRow, wagesWhenLeftEmpty) {
+    const isRateEntered = isAmountEntered(stateContributionRow.stateExperienceRate);
+    const isContributionEntered = isAmountEntered(stateContributionRow.contributionsPaidByDueDate);
     const isAssumedFullCredit = !isRateEntered && !isContributionEntered;
-    const columns = {};
-    columns.b = isAmountEntered(contributionRow.stateTaxableWages) ? amount(contributionRow.stateTaxableWages) : wagesWhenLeftEmpty;
+    const lineSeventeenColumns = {};
+    lineSeventeenColumns.b = isAmountEntered(stateContributionRow.stateTaxableWages) ? amount(stateContributionRow.stateTaxableWages) : wagesWhenLeftEmpty;
     if (isRateEntered)
-        columns.d = amount(contributionRow.stateExperienceRate);
-    columns.e = r2(columns.b * 0.054);
-    columns.f = r2(columns.b * (columns.d || 0));
-    columns.g = isRateEntered || isAssumedFullCredit ? r2(Math.max(0, columns.e - columns.f)) : 0;
-    columns.h = isContributionEntered ? amount(contributionRow.contributionsPaidByDueDate) : (isRateEntered ? r2(Math.min(columns.e, columns.f)) : 0);
-    return { state: String(contributionRow.state || '').toUpperCase().trim(), columns, isAssumedFullCredit, hasNoRate: !isRateEntered && isContributionEntered };
+        lineSeventeenColumns.d = amount(stateContributionRow.stateExperienceRate);
+    lineSeventeenColumns.e = r2(lineSeventeenColumns.b * 0.054);
+    lineSeventeenColumns.f = r2(lineSeventeenColumns.b * (lineSeventeenColumns.d || 0));
+    lineSeventeenColumns.g = isRateEntered || isAssumedFullCredit ? r2(Math.max(0, lineSeventeenColumns.e - lineSeventeenColumns.f)) : 0;
+    lineSeventeenColumns.h = isContributionEntered ? amount(stateContributionRow.contributionsPaidByDueDate) : (isRateEntered ? r2(Math.min(lineSeventeenColumns.e, lineSeventeenColumns.f)) : 0);
+    return { state: String(stateContributionRow.state || '').toUpperCase().trim(), lineSeventeenColumns, isAssumedFullCredit, hasNoRate: !isRateEntered && isContributionEntered };
 }
-export function computeScheduleH(year, rows, facts, contributionRows = []) {
+export function computeScheduleH(year, rows, facts, stateContributionRows = []) {
     const A = SCHEDULE_H_AMOUNTS[year];
     const notes = [];
     const L = {};
@@ -77,7 +77,7 @@ export function computeScheduleH(year, rows, facts, contributionRows = []) {
         return true;
     };
     const countedForFuta = (e) => !['spouse', 'child_under_21', 'parent'].includes(e.relationship || 'unrelated');
-    const commutingCostsOverLimit = (paidBack, monthsPaidBack) => Math.max(0, amount(paidBack) - A.monthlyCommutingLimit * Math.min(12, amount(monthsPaidBack)));
+    const commutingCostsOverLimit = (amountPaidBack, monthsPaidBack) => Math.max(0, amount(amountPaidBack) - A.monthlyCommutingLimit * Math.min(12, amount(monthsPaidBack)));
     const cash = (e) => r2(amount(e.cashWages) + commutingCostsOverLimit(e.parkingCostsPaidBack, e.monthsOfParkingCostsPaidBack)
         + commutingCostsOverLimit(e.transitCostsPaidBack, e.monthsOfTransitCostsPaidBack));
     const wagesWithDisabilityPayments = (e) => r2(cash(e) + amount(e.stateDisabilityPlanPayments));
@@ -97,14 +97,14 @@ export function computeScheduleH(year, rows, facts, contributionRows = []) {
         if (quarterTest)
             notes.push(`Schedule H line ${lineA || lineB ? '9' : 'C'}: not answered; taken as "Yes" because the year's cash wages to household employees (${futaCashTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}) are $1,000 or more. Answer whether $1,000 was paid in any one calendar quarter of this year or last.`);
     }
-    rows.forEach(e => {
-        const employeeDisplayName = e.name || 'an employee';
-        const countedCommutingCosts = r2(cash(e) - amount(e.cashWages));
+    rows.forEach(householdEmployeeEntry => {
+        const employeeDisplayName = householdEmployeeEntry.name || 'an employee';
+        const countedCommutingCosts = r2(cash(householdEmployeeEntry) - amount(householdEmployeeEntry.cashWages));
         if (countedCommutingCosts > 0)
             notes.push(`Schedule H: ${dollarsAndCents(countedCommutingCosts)} of the parking or transit costs paid back to ${employeeDisplayName} is over $${A.monthlyCommutingLimit} a month and counts as cash wages.`);
-        if (amount(e.taxableNoncashWages) > 0)
-            notes.push(`Schedule H: the ${dollarsAndCents(amount(e.taxableNoncashWages))} of noncash wages of ${employeeDisplayName} is not subject to these taxes. It goes in box 1 of the Form W-2 with the cash wages, not in boxes 3 and 5.`);
-        if (amount(e.stateDisabilityPlanPayments) > 0 && !meetsTest.includes(e))
+        if (amount(householdEmployeeEntry.taxableNoncashWages) > 0)
+            notes.push(`Schedule H: the ${dollarsAndCents(amount(householdEmployeeEntry.taxableNoncashWages))} of noncash wages of ${employeeDisplayName} is not subject to these taxes. It goes in box 1 of the Form W-2 with the cash wages, not in boxes 3 and 5.`);
+        if (amount(householdEmployeeEntry.stateDisabilityPlanPayments) > 0 && !meetsTest.includes(householdEmployeeEntry))
             notes.push(`Schedule H: the state disability payments of ${employeeDisplayName} are not counted, because the employee's cash wages are under the line A amount or are exempt.`);
     });
     const result = { lineA, lineB, quarterTest, required: lineA || lineB || quarterTest, lines: L, total: 0, notes };
@@ -133,32 +133,32 @@ export function computeScheduleH(year, rows, facts, contributionRows = []) {
     if (quarterTest) {
         const futaWages = r2(rows.filter(countedForFuta).reduce((t, e) => t + Math.min(cash(e), FUTA_WAGE_BASE), 0));
         // Line 17 rows: the ones entered, or the one state in the answers.
-        const enteredContributionRows = contributionRows.filter(contributionRow => isAmountEntered(contributionRow.state) || isAmountEntered(contributionRow.stateTaxableWages) || isAmountEntered(contributionRow.contributionsPaidByDueDate));
+        const enteredContributionRows = stateContributionRows.filter(stateContributionRow => isAmountEntered(stateContributionRow.state) || isAmountEntered(stateContributionRow.stateTaxableWages) || isAmountEntered(stateContributionRow.contributionsPaidByDueDate));
         const usedContributionRows = enteredContributionRows.length > 0 ? enteredContributionRows
             : [{ id: 0, state: facts.unemploymentState, stateTaxableWages: facts.stateTaxableWages, stateExperienceRate: facts.stateExperienceRate, contributionsPaidByDueDate: facts.stateContributionsPaid }];
         if (enteredContributionRows.length > 0 && [facts.unemploymentState, facts.stateTaxableWages, facts.stateExperienceRate, facts.stateContributionsPaid].some(isAmountEntered)) {
             notes.push('Schedule H line 17: the states entered one by one are used, not the single state in the answers.');
         }
-        const statesOfContributions = Array.from(new Set(usedContributionRows.map(contributionRow => String(contributionRow.state || '').toUpperCase().trim())));
-        const creditReductionStates = statesOfContributions.filter(stateCode => (A.creditReductionRates[stateCode] || 0) > 0);
+        const statesOfContributions = Array.from(new Set(usedContributionRows.map(stateContributionRow => String(stateContributionRow.state || '').toUpperCase().trim())));
+        const creditReductionStates = statesOfContributions.filter(contributionStateCode => (A.creditReductionRates[contributionStateCode] || 0) > 0);
         const onlyOneState = answer(facts.contributionsToMoreThanOneState) !== true && statesOfContributions.length === 1 && creditReductionStates.length === 0;
         const paidOnTime = answer(facts.allContributionsPaidByDueDate) !== false;
         const allWagesStateTaxable = answer(facts.allFutaWagesTaxableForState) !== false;
         if (onlyOneState && paidOnTime && allWagesStateTaxable) {
             result.futaSection = 'A';
-            L[14] = r2(usedContributionRows.reduce((contributionsSoFar, contributionRow) => contributionsSoFar + amount(contributionRow.contributionsPaidByDueDate), 0));
+            L[14] = r2(usedContributionRows.reduce((contributionsSoFar, stateContributionRow) => contributionsSoFar + amount(stateContributionRow.contributionsPaidByDueDate), 0));
             L[15] = futaWages;
             L[16] = r2(L[15] * 0.006);
             futaTax = L[16];
         }
         else {
             result.futaSection = 'B';
-            const lineSeventeenRows = usedContributionRows.map(contributionRow => figureLineSeventeenRow(contributionRow, usedContributionRows.length === 1 ? futaWages : 0));
-            result.lineSeventeenRows = lineSeventeenRows.map(({ state, columns }) => ({ state, columns }));
-            ['b', 'e', 'f', 'g', 'h'].forEach(columnLetter => { L[`17${columnLetter}`] = r2(lineSeventeenRows.reduce((columnTotalSoFar, figuredRow) => columnTotalSoFar + figuredRow.columns[columnLetter], 0)); });
-            if (lineSeventeenRows.some(figuredRow => figuredRow.isAssumedFullCredit))
+            const lineSeventeenRows = usedContributionRows.map(stateContributionRow => figureLineSeventeenRow(stateContributionRow, usedContributionRows.length === 1 ? futaWages : 0));
+            result.lineSeventeenRows = lineSeventeenRows.map(({ state, lineSeventeenColumns }) => ({ state, lineSeventeenColumns }));
+            ['b', 'e', 'f', 'g', 'h'].forEach(columnLetter => { L[`17${columnLetter}`] = r2(lineSeventeenRows.reduce((columnTotalSoFar, figuredContributionRow) => columnTotalSoFar + figuredContributionRow.lineSeventeenColumns[columnLetter], 0)); });
+            if (lineSeventeenRows.some(figuredContributionRow => figuredContributionRow.isAssumedFullCredit))
                 notes.push('Schedule H line 17: neither the state experience rate nor the contributions paid are entered; the credit is figured as if they give the full 5.4%. Enter them: without them the form gives no credit.');
-            if (lineSeventeenRows.some(figuredRow => figuredRow.hasNoRate))
+            if (lineSeventeenRows.some(figuredContributionRow => figuredContributionRow.hasNoRate))
                 notes.push('Schedule H line 17: with no state experience rate the credit is only the contributions paid. If your state gave you a rate, enter it (0 for a 0% rate).');
             L[18] = r2(L['17g'] + L['17h']);
             L[19] = L[18];
@@ -188,15 +188,15 @@ export function computeScheduleH(year, rows, facts, contributionRows = []) {
                 W[1] = line23;
                 W[2] = L[20];
                 let isFutaShareEstimated = false;
-                W[3] = r2(creditReductionStates.reduce((reductionSoFar, stateCode) => {
-                    const rowsOfState = usedContributionRows.filter(contributionRow => String(contributionRow.state || '').toUpperCase().trim() === stateCode);
-                    const isShareEntered = rowsOfState.some(contributionRow => isAmountEntered(contributionRow.futaWagesInState));
-                    const taxedWagesOfState = lineSeventeenRows.filter(figuredRow => figuredRow.state === stateCode).reduce((wagesSoFar, figuredRow) => wagesSoFar + figuredRow.columns.b, 0);
+                W[3] = r2(creditReductionStates.reduce((reductionSoFar, contributionStateCode) => {
+                    const rowsOfState = usedContributionRows.filter(stateContributionRow => String(stateContributionRow.state || '').toUpperCase().trim() === contributionStateCode);
+                    const isShareEntered = rowsOfState.some(stateContributionRow => isAmountEntered(stateContributionRow.futaWagesInState));
+                    const taxedWagesOfState = lineSeventeenRows.filter(figuredContributionRow => figuredContributionRow.state === contributionStateCode).reduce((wagesSoFar, figuredContributionRow) => wagesSoFar + figuredContributionRow.lineSeventeenColumns.b, 0);
                     if (!isShareEntered && statesOfContributions.length > 1)
                         isFutaShareEstimated = true;
-                    const futaWagesOfState = isShareEntered ? rowsOfState.reduce((wagesSoFar, contributionRow) => wagesSoFar + amount(contributionRow.futaWagesInState), 0)
+                    const futaWagesOfState = isShareEntered ? rowsOfState.reduce((wagesSoFar, stateContributionRow) => wagesSoFar + amount(stateContributionRow.futaWagesInState), 0)
                         : (statesOfContributions.length === 1 ? L[20] : (L['17b'] > 0 ? L[20] * taxedWagesOfState / L['17b'] : 0));
-                    return reductionSoFar + r2(Math.min(L[20], futaWagesOfState) * A.creditReductionRates[stateCode]);
+                    return reductionSoFar + r2(Math.min(L[20], futaWagesOfState) * A.creditReductionRates[contributionStateCode]);
                 }, 0));
                 if (isFutaShareEstimated)
                     notes.push('Schedule H Worksheet 2: the FUTA wages of the credit reduction state are not entered; its share of the wages the states taxed is used.');
@@ -204,7 +204,7 @@ export function computeScheduleH(year, rows, facts, contributionRows = []) {
                 W[5] = r2(Math.max(0, W[1] - W[4]));
                 result.worksheet2 = W;
                 line23 = W[5];
-                notes.push(`Schedule H Worksheet 2: ${creditReductionStates.map(stateCode => `${stateCode} (${A.creditReductionRates[stateCode]})`).join(', ')}: credit reduction state for ${year}; the credit is reduced by ${dollarsAndCents(W[4])}.`);
+                notes.push(`Schedule H Worksheet 2: ${creditReductionStates.map(contributionStateCode => `${contributionStateCode} (${A.creditReductionRates[contributionStateCode]})`).join(', ')}: credit reduction state for ${year}; the credit is reduced by ${dollarsAndCents(W[4])}.`);
             }
             L[23] = r2(line23);
             L[24] = r2(L[21] - L[23]);

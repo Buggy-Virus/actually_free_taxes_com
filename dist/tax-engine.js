@@ -38,7 +38,7 @@ import { computeForm1116, computeAmtForm1116 } from './form1116.js';
 import { computeForm8606 } from './form8606.js';
 import { computeForm8962 } from './form8962.js';
 import { computeForm8889PartsIIAndIII } from './form8889.js';
-import { computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
+import { adoptionCarryforwardsByYear, figureAdoptionCarryforwardWorksheet, computeForm8839, form8839PartIII, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { figureCorrectiveDistributions, isCorrectiveDistribution } from './corrective-distributions.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -1204,7 +1204,7 @@ function figureReturnOnce(state, startingOptions) {
     // The first figuring excludes the benefits in full; when its line 25 amount is over the phase-out start, the return
     // is figured again with that amount (it does not change between the two: what moves to line 1f leaves line 30).
     const f8839 = result.form8839;
-    if (f8839 && f8839.partIII['23'] > 0 && f8839.partIII['25'] > FORM_8839_PHASEOUT_START[state.year]) {
+    if (f8839 && f8839.partIII['30'] > 0 && f8839.partIII['25'] > FORM_8839_PHASEOUT_START[state.year]) {
         opts = { ...opts, adoptionBenefitsMagi: f8839.partIII['25'] };
         result = computeReturn(state, opts);
     }
@@ -1748,11 +1748,13 @@ function computeReturn(state, opts) {
     const adoptionChildren = adoptionChildrenTyped.length === 1 && !(Number(adoptionChildrenTyped[0].employerBenefits) > 0)
         ? [{ ...adoptionChildrenTyped[0], employerBenefits: w2Summary.adoptionBenefits }] : adoptionChildrenTyped;
     const form8839Params = { maxPerChild: rules.adoptionCreditMax, refundableMaxPerChild: rules.adoptionCreditRefundableMax, phaseoutStart: FORM_8839_PHASEOUT_START[year] };
+    const adoptionSeparateReturnRule = effectiveStatus !== 'married_separate' ? 'not_separate'
+        : (state.household?.livedApartFromSpouseLast6Months && paidOverHalfHomeCost(state.household) ? 'treated_as_unmarried' : 'not_allowed');
     const adoptionPartIII = adoptionChildren && adoptionChildren.length
-        ? form8839PartIII(adoptionChildren, year, form8839Params, opts.adoptionBenefitsMagi ?? 0) : null;
-    const line1fAdoptionBenefits = adoptionPartIII ? adoptionPartIII.partIII['31'] : r2(w2Summary.adoptionBenefits);
-    if (adoptionPartIII && Math.abs(adoptionPartIII.partIII['23'] - w2Summary.adoptionBenefits) >= 0.01) {
-        scheduleOneNotes.push(`Form 8839 line 23 (${formatCurrencyExact(adoptionPartIII.partIII['23'])}) is not the W-2 box 12 code T total (${formatCurrencyExact(w2Summary.adoptionBenefits)}); check the benefits entered for each adopted child.`);
+        ? form8839PartIII(adoptionChildren, year, form8839Params, opts.adoptionBenefitsMagi ?? 0, adoptionSeparateReturnRule) : null;
+    const line1fAdoptionBenefits = adoptionPartIII ? adoptionPartIII.taxableBenefitsOnLine1f : r2(w2Summary.adoptionBenefits);
+    if (adoptionPartIII && Math.abs(adoptionPartIII.benefitsReceivedThisYear - w2Summary.adoptionBenefits) >= 0.01) {
+        scheduleOneNotes.push(`Form 8839: this year's benefits on line 22 (${formatCurrencyExact(adoptionPartIII.benefitsReceivedThisYear)}) are not the W-2 box 12 code T total (${formatCurrencyExact(w2Summary.adoptionBenefits)}); check the benefits entered for each adopted child.`);
     }
     if (!adoptionPartIII && w2Summary.adoptionBenefits > 0) {
         scheduleOneNotes.push('Form 1040 line 1f: W-2 box 12 code T adoption benefits are taxable until the adopted child is entered on Form 8839 (Credits, adoption).');
@@ -4108,25 +4110,31 @@ function computeReturn(state, opts) {
     // exclusions; Part III line 25 is AGI with every employer benefit included, plus student loan interest (Schedule 1
     // line 21 is not among the adjustments the MAGI worksheet subtracts) and the Form 2555 exclusions.
     let form8839;
-    if (adoptionChildren.length) {
+    const adoptionCarryforwardNotes = [];
+    const adoptionCarryforwardsIntoYear = adoptionCarryforwardsByYear(year, state.dependents?.adoptionCreditCarryforwardRows, Math.max(0, Number(state.dependents?.adoptionCreditCarryforward) || 0), adoptionCarryforwardNotes);
+    if (adoptionChildren.length || Object.keys(adoptionCarryforwardsIntoYear).length || adoptionCarryforwardNotes.length) {
         form8839 = computeForm8839({
             year, children: adoptionChildren, params: form8839Params,
-            creditMagi: r2(agi + foreignEarnedExclusion),
-            benefitsMagi: r2(agi - line1fAdoptionBenefits + (adoptionPartIII ? adoptionPartIII.partIII['23'] : 0) + studentLoanInterest + foreignEarnedExclusion),
-            carryforward: Math.max(0, Number(state.dependents?.adoptionCreditCarryforward) || 0),
+            creditMagi: r2(agi + foreignEarnedExclusion + territoryIncomeExcluded),
+            benefitsMagi: r2(agi - line1fAdoptionBenefits + (adoptionPartIII ? adoptionPartIII.benefitsReceivedThisYear : 0) + studentLoanInterest + foreignEarnedExclusion + territoryIncomeExcluded),
+            carryforwardsIntoYear: adoptionCarryforwardsIntoYear, separateReturnRule: adoptionSeparateReturnRule,
         });
+        form8839.notes.push(...adoptionCarryforwardNotes);
         // Line 31 as figured for line 1f (Part III uses the line 25 amount passed in; see calculateTaxes).
         if (adoptionPartIII) {
             form8839.partIII = { ...adoptionPartIII.partIII, '25': form8839.partIII['25'] };
             form8839.children.forEach((c, i) => { c.partIII = adoptionPartIII.lines[i]; });
-            form8839.taxableBenefits = adoptionPartIII.partIII['31'];
+            form8839.taxableBenefits = adoptionPartIII.taxableBenefitsOnLine1f;
+            form8839.priorYearBenefitsWorksheet = adoptionPartIII.priorYearBenefitsWorksheet;
         }
     }
     // Without adopted children entered: the typed credit, capped once per return, with the 2025+ refundable part
     // (IRC §23(a)(4)) taken first.
-    const adoptionCreditTotal = form8839 ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
-    const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
-    const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
+    const adoptionCreditTotal = adoptionChildren.length ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+    const adoptionCreditRefundable = adoptionChildren.length && form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
+    // The single amount of this year's credit is added to the carryforward from earlier years (no child entered).
+    const typedNonrefundableAdoptionCredit = adoptionChildren.length ? 0 : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
+    const adoptionCreditRaw = r2((form8839 ? form8839.nonrefundableBeforeLimit : 0) + typedNonrefundableAdoptionCredit);
     const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;
     // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
     // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).
@@ -4196,11 +4204,16 @@ function computeReturn(state, opts) {
     schedule3['6c'] = takeCredit(adoptionCreditRaw);
     if (form8839) {
         // Credit Limit Worksheet line 5 and the credit (2025+: lines 17 and 18; 2024: lines 15 and 16), and the unused part
-        // carried forward (up to five years; the year-by-year carryforward worksheet is not kept).
+        // carried forward by the carryforward worksheet (five years, oldest first).
         const [limitLine, creditLine] = year >= 2025 ? ['17', '18'] : ['15', '16'];
         form8839.partII[limitLine] = r2(Math.min(adoptionCreditRaw, adoptionCreditLimit));
         form8839.partII[creditLine] = schedule3['6c'];
-        form8839.partII.carryforwardToNextYear = r2(adoptionCreditRaw - schedule3['6c']);
+        const adoptionCarryforwardWorksheet = figureAdoptionCarryforwardWorksheet(year, adoptionCarryforwardsIntoYear, r2((form8839.partII[year >= 2025 ? '14' : '12'] || 0) + typedNonrefundableAdoptionCredit), schedule3['6c']);
+        form8839.carryforwardWorksheet = adoptionCarryforwardWorksheet.carryforwardWorksheetLines;
+        form8839.carryforwardToNextYearByYear = adoptionCarryforwardWorksheet.carryforwardToNextYearByYear;
+        form8839.partII.carryforwardToNextYear = adoptionCarryforwardWorksheet.carryforwardWorksheetLines['23'];
+        if (adoptionCarryforwardWorksheet.carryforwardWorksheetLines['10'] > 0)
+            form8839.notes.push(`Form 8839: ${formatCurrencyExact(adoptionCarryforwardWorksheet.carryforwardWorksheetLines['10'])} of the ${year - 5} credit was not used within 5 years and is lost.`);
     }
     // Lines 6g (Form 8396) and 6h (Form 8859), typed results of their forms, are on Credit Limit Worksheet B too.
     const scheduleThreeInput = state.dependents?.scheduleThreeOtherCredits || {};

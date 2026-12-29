@@ -10,16 +10,99 @@ function phaseoutFraction(magi, start) {
 }
 const finalBy = (c, year) => (Number(c.adoptionFinalYear) || 0) > 0 && Number(c.adoptionFinalYear) <= year;
 const finalThisYear = (c, year) => Number(c.adoptionFinalYear) === year;
+const usesPriorYearBenefitsWorksheet = (adoptedChildRow, taxReturnYear) => !!adoptedChildRow.foreignChild && finalThisYear(adoptedChildRow, taxReturnYear) && pos(adoptedChildRow.employerBenefitsInEarlierYears) > 0;
+const isAmountEntered = (enteredFieldValue) => enteredFieldValue !== undefined && enteredFieldValue !== null && String(enteredFieldValue) !== '';
+const isRuledOutBySeparateReturn = (adoptedChildRow, separateReturnRule) => separateReturnRule === 'not_allowed' || (separateReturnRule === 'treated_as_unmarried' && !adoptedChildRow.livedInYourHomeOverHalfYear);
+/** Line 5 from the expenses by the year they were paid, or the single amount. */
+function expensesCountedOnLineFive(adoptedChildRow, taxReturnYear, childDisplayName, adoptionReturnNotes) {
+    const isEnteredByYear = [adoptedChildRow.expensesPaidThisYear, adoptedChildRow.expensesPaidLastYear, adoptedChildRow.expensesPaidInEarlierYears].some(isAmountEntered);
+    if (!isEnteredByYear)
+        return pos(adoptedChildRow.qualifiedExpenses);
+    if (pos(adoptedChildRow.qualifiedExpenses) > 0)
+        adoptionReturnNotes.push(`Form 8839 line 5: the expenses of ${childDisplayName} by taxReturnYear are used, not the single amount.`);
+    const paidThisYear = pos(adoptedChildRow.expensesPaidThisYear);
+    const paidLastYear = pos(adoptedChildRow.expensesPaidLastYear);
+    const paidInEarlierYears = pos(adoptedChildRow.expensesPaidInEarlierYears);
+    if (adoptedChildRow.foreignChild)
+        return finalThisYear(adoptedChildRow, taxReturnYear) ? r2(paidThisYear + paidLastYear + paidInEarlierYears) : (finalBy(adoptedChildRow, taxReturnYear) ? paidThisYear : 0);
+    if (paidInEarlierYears > 0)
+        adoptionReturnNotes.push(`Form 8839 line 5: expenses paid for ${childDisplayName} before ${taxReturnYear - 1} belong on the return for the taxReturnYear after each payment, so they are not counted here.`);
+    if (finalThisYear(adoptedChildRow, taxReturnYear))
+        return r2(paidLastYear + paidThisYear);
+    if (finalBy(adoptedChildRow, taxReturnYear))
+        return paidThisYear;
+    if (paidThisYear > 0)
+        adoptionReturnNotes.push(`Form 8839 line 5: the expenses paid for ${childDisplayName} in ${taxReturnYear} count on the ${taxReturnYear + 1} return, because the adoption is not final.`);
+    return paidLastYear;
+}
+/** The credit carried in, by the year it arose. A single amount without a year is taken as last year's. */
+export function adoptionCarryforwardsByYear(taxReturnYear, enteredCarryforwardList, carryforwardWithoutYear, adoptionReturnNotes) {
+    const carryforwardsIntoYear = {};
+    const enteredCarryforwardRows = (enteredCarryforwardList || []).filter(carryforwardRow => pos(carryforwardRow.carryforwardAmount) > 0);
+    if (enteredCarryforwardRows.length === 0) {
+        if (carryforwardWithoutYear > 0) {
+            carryforwardsIntoYear[taxReturnYear - 1] = carryforwardWithoutYear;
+            adoptionReturnNotes.push(`Form 8839: the carryforward is one amount with no taxReturnYear, so it is taken as a ${taxReturnYear - 1} credit. Enter it by taxReturnYear: a credit not used within 5 years is lost, and the oldest is used first.`);
+        }
+        return carryforwardsIntoYear;
+    }
+    if (carryforwardWithoutYear > 0)
+        adoptionReturnNotes.push('Form 8839: the carryforwards entered by taxReturnYear are used, not the single amount.');
+    enteredCarryforwardRows.forEach(carryforwardRow => {
+        const yearCreditArose = Number(carryforwardRow.creditYear) || 0;
+        if (yearCreditArose >= taxReturnYear - 5 && yearCreditArose <= taxReturnYear - 1)
+            carryforwardsIntoYear[yearCreditArose] = r2((carryforwardsIntoYear[yearCreditArose] || 0) + pos(carryforwardRow.carryforwardAmount));
+        else
+            adoptionReturnNotes.push(`Form 8839: a carryforward ${yearCreditArose ? `from ${yearCreditArose}` : 'without a taxReturnYear'} is not counted; only credits from ${taxReturnYear - 5} to ${taxReturnYear - 1} can be used in ${taxReturnYear}.`);
+    });
+    return carryforwardsIntoYear;
+}
+/** The carryforward worksheet: `carryforwardsIntoYear` by year, this year's own credit (line 1) and the credit used (line 8). */
+export function figureAdoptionCarryforwardWorksheet(taxReturnYear, carryforwardsIntoYear, creditOfThisYear, creditUsedThisYear) {
+    const carryforwardWorksheetLines = { '1': r2(creditOfThisYear) };
+    for (let k = 0; k < 5; k++)
+        carryforwardWorksheetLines[String(2 + k)] = r2(carryforwardsIntoYear[taxReturnYear - 5 + k] || 0);
+    carryforwardWorksheetLines['7'] = r2([1, 2, 3, 4, 5, 6].reduce((lineTotalSoFar, k) => lineTotalSoFar + carryforwardWorksheetLines[String(k)], 0));
+    carryforwardWorksheetLines['8'] = r2(creditUsedThisYear);
+    carryforwardWorksheetLines['9'] = r2(carryforwardWorksheetLines['7'] - carryforwardWorksheetLines['8']);
+    // Lines 10 to 18: the credit used is taken from each taxReturnYear in turn, oldest first.
+    let creditUsedStillToPlace = carryforwardWorksheetLines['8'];
+    for (let k = 0; k < 5; k++) {
+        const carriedFromThatYear = carryforwardWorksheetLines[String(2 + k)];
+        carryforwardWorksheetLines[String(10 + 2 * k)] = r2(Math.max(0, carriedFromThatYear - creditUsedStillToPlace));
+        creditUsedStillToPlace = r2(Math.max(0, creditUsedStillToPlace - carriedFromThatYear));
+        if (k < 4)
+            carryforwardWorksheetLines[String(11 + 2 * k)] = creditUsedStillToPlace;
+    }
+    carryforwardWorksheetLines['19'] = r2([10, 12, 14, 16, 18].reduce((lineTotalSoFar, k) => lineTotalSoFar + carryforwardWorksheetLines[String(k)], 0));
+    carryforwardWorksheetLines['20'] = r2(Math.max(0, carryforwardWorksheetLines['9'] - carryforwardWorksheetLines['19']));
+    carryforwardWorksheetLines['21'] = r2(carryforwardWorksheetLines['19'] + carryforwardWorksheetLines['20']);
+    carryforwardWorksheetLines['22'] = carryforwardWorksheetLines['10'];
+    carryforwardWorksheetLines['23'] = r2(carryforwardWorksheetLines['21'] - carryforwardWorksheetLines['22']);
+    const carryforwardToNextYearByYear = {};
+    for (let k = 1; k <= 5; k++) {
+        const amountLeftFromYear = carryforwardWorksheetLines[String(10 + 2 * k)];
+        if (amountLeftFromYear > 0)
+            carryforwardToNextYearByYear[taxReturnYear - 5 + k] = amountLeftFromYear;
+    }
+    return { carryforwardWorksheetLines, carryforwardToNextYearByYear };
+}
 /** Part III only (it feeds Form 1040 line 1f, before AGI). `magi` is the line 25 worksheet amount. */
-export function form8839PartIII(children, year, params, magi) {
+export function form8839PartIII(children, year, params, magi, separateReturnRule = 'not_separate') {
     const p = phaseoutFraction(magi, params.phaseoutStart);
     const lines = children.map(c => {
         const L = {};
         L['19'] = c.limitShare !== undefined && c.limitShare !== null && String(c.limitShare) !== '' ? Math.min(params.maxPerChild, pos(c.limitShare)) : params.maxPerChild;
         L['20'] = pos(c.priorYearBenefits);
-        L['21'] = r2(Math.max(0, L['19'] - L['20']));
         L['22'] = pos(c.employerBenefits);
-        if (c.foreignChild && !finalBy(c, year))
+        if (usesPriorYearBenefitsWorksheet(c, year)) {
+            // Worksheet lines 1-3: all years' benefits on line 22, line 20 is 0, line 19 the smaller of them and the maximum.
+            L['22'] = r2(L['22'] + pos(c.employerBenefitsInEarlierYears));
+            L['20'] = 0;
+            L['19'] = Math.min(L['19'], L['22']);
+        }
+        L['21'] = r2(Math.max(0, L['19'] - L['20']));
+        if (isRuledOutBySeparateReturn(c, separateReturnRule) || (c.foreignChild && !finalBy(c, year)))
             L['24'] = 0;
         else if (c.specialNeeds && !c.foreignChild && finalThisYear(c, year) && c.employerHasQualifiedProgram)
             L['24'] = L['21'];
@@ -31,29 +114,54 @@ export function form8839PartIII(children, year, params, magi) {
     });
     const line23 = r2(lines.reduce((t, L) => t + L['22'], 0));
     const line30 = r2(lines.reduce((t, L) => t + L['29'], 0));
-    return { lines, partIII: { '23': line23, '25': r2(magi), '26': p.over, '27': p.fraction, '30': line30, '31': r2(line23 - line30) } };
+    const partThreeLines = { '23': line23, '25': r2(magi), '26': p.over, '27': p.fraction, '30': line30, '31': r2(line23 - line30) };
+    const childrenOnWorksheet = children.filter(adoptedChildRow => usesPriorYearBenefitsWorksheet(adoptedChildRow, year));
+    if (childrenOnWorksheet.length === 0)
+        return { lines, partIII: partThreeLines, benefitsReceivedThisYear: line23, taxableBenefitsOnLine1f: partThreeLines['31'], priorYearBenefitsWorksheet: undefined };
+    // Worksheet lines 4-9. This year's benefits less line 30 is line 6 when positive and line 9 (subtracted) when negative.
+    const benefitsOfEarlierYears = r2(childrenOnWorksheet.reduce((benefitsSoFar, adoptedChildRow) => benefitsSoFar + pos(adoptedChildRow.employerBenefitsInEarlierYears), 0));
+    const benefitsReceivedThisYear = r2(line23 - benefitsOfEarlierYears);
+    const priorYearBenefitsWorksheet = {
+        '1': r2(childrenOnWorksheet.reduce((benefitsSoFar, adoptedChildRow) => benefitsSoFar + pos(adoptedChildRow.employerBenefits) + pos(adoptedChildRow.employerBenefitsInEarlierYears), 0)),
+        '3': r2(children.reduce((limitSoFar, adoptedChildRow, i) => limitSoFar + (childrenOnWorksheet.includes(adoptedChildRow) ? lines[i]['19'] : 0), 0)),
+        '4': r2(Math.max(0, line23 - line30)),
+        '5': benefitsOfEarlierYears,
+        '7': line30,
+        '8': benefitsReceivedThisYear,
+        '9': r2(Math.max(0, line30 - benefitsReceivedThisYear)),
+    };
+    priorYearBenefitsWorksheet['6'] = r2(Math.max(0, priorYearBenefitsWorksheet['4'] - benefitsOfEarlierYears));
+    partThreeLines['31'] = priorYearBenefitsWorksheet['6'];
+    return { lines, partIII: partThreeLines, benefitsReceivedThisYear, taxableBenefitsOnLine1f: r2(priorYearBenefitsWorksheet['6'] - priorYearBenefitsWorksheet['9']), priorYearBenefitsWorksheet };
 }
 export function computeForm8839(input) {
     const { year, children, params } = input;
     const notes = [];
     const p = phaseoutFraction(input.creditMagi, params.phaseoutStart);
     const refundable = year >= 2025 ? params.refundableMaxPerChild : 0;
-    const partIIIResult = form8839PartIII(children, year, params, input.benefitsMagi);
+    const separateReturnRule = input.separateReturnRule || 'not_separate';
+    const carryforwardFromEarlierYears = r2(Object.values(input.carryforwardsIntoYear).reduce((carryforwardSoFar, carriedCreditAmount) => carryforwardSoFar + carriedCreditAmount, 0));
+    const partIIIResult = form8839PartIII(children, year, params, input.benefitsMagi, separateReturnRule);
     const out = children.map((c, i) => {
         const L = {};
         L['2'] = c.limitShare !== undefined && c.limitShare !== null && String(c.limitShare) !== '' ? Math.min(params.maxPerChild, pos(c.limitShare)) : params.maxPerChild;
         L['3'] = pos(c.priorYearCreditAmounts);
         L['4'] = r2(Math.max(0, L['2'] - L['3']));
-        if (c.foreignChild && !finalBy(c, year)) {
+        const childDisplayName = c.name || `child ${i + 1}`;
+        if (isRuledOutBySeparateReturn(c, separateReturnRule)) {
             L['5'] = 0;
-            if (pos(c.qualifiedExpenses) > 0)
+            notes.push(`Form 8839: no new credit or exclusion for ${childDisplayName} on a married separate return, unless you lived apart from your spouse for the last 6 months, paid over half the cost of your home, and the child lived there over half the year.`);
+        }
+        else if (c.foreignChild && !finalBy(c, year)) {
+            L['5'] = 0;
+            if (pos(c.qualifiedExpenses) + pos(c.expensesPaidThisYear) + pos(c.expensesPaidLastYear) + pos(c.expensesPaidInEarlierYears) > 0)
                 notes.push(`Form 8839: the adoption of ${c.name || `child ${i + 1}`} (a foreign child) is not final, so the expenses can't be used this year.`);
         }
         else if (c.specialNeeds && !c.foreignChild && finalThisYear(c, year)) {
             L['5'] = r2(Math.max(0, params.maxPerChild - L['3']));
         }
         else {
-            L['5'] = pos(c.qualifiedExpenses);
+            L['5'] = expensesCountedOnLineFive(c, year, childDisplayName, notes);
         }
         L['6'] = Math.min(L['4'], L['5']);
         L['10'] = r2(L['6'] * p.fraction);
@@ -73,21 +181,23 @@ export function computeForm8839(input) {
         II['12'] = sum('11a');
         II['13'] = II['11c'];
         II['14'] = r2(Math.max(0, II['12'] - II['13']));
-        II['15'] = pos(input.carryforward);
+        II['15'] = carryforwardFromEarlierYears;
         II['16'] = r2(II['14'] + II['15']);
         refundableCredit = II['13'];
         beforeLimit = II['16'];
     }
     else {
         II['12'] = sum('11a');
-        II['13'] = pos(input.carryforward);
+        II['13'] = carryforwardFromEarlierYears;
         II['14'] = r2(II['12'] + II['13']);
         beforeLimit = II['14'];
     }
+    if ((partIIIResult.priorYearBenefitsWorksheet?.['9'] || 0) > 0)
+        notes.push(`Form 8839: ${partIIIResult.priorYearBenefitsWorksheet['9'].toLocaleString('en-US', { style: 'currency', currency: 'USD' })} of the benefits taxed in earlier years is excluded now that the foreign adoption is final; it lowers Form 1040 line 1f.`);
     if (partIIIResult.partIII['31'] < 0)
         notes.push('Form 8839 line 31 is negative (a child with special needs): the excluded benefits are more than those received, and line 1f is negative.');
     return {
         children: out, partII: II, partIII: partIIIResult.partIII, refundableCredit, nonrefundableBeforeLimit: beforeLimit,
-        taxableBenefits: partIIIResult.partIII['31'], notes,
+        taxableBenefits: partIIIResult.taxableBenefitsOnLine1f, priorYearBenefitsWorksheet: partIIIResult.priorYearBenefitsWorksheet, notes,
     };
 }

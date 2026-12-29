@@ -214,9 +214,9 @@
       "status": "implemented",
       "tier": "situational",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
-        "finding": "Form 8839 Part III (2024, 2025, 2026 forms and instructions): lines 19-31 for each child, the line 25 MAGI worksheet (line 1z with every benefit, other income, less Schedule 1 lines 11-20, 23 and 25, plus the Form 2555 exclusions), the phase-out over $252,150 / $259,190 / $265,080 by $40,000, and line 31 on Form 1040 line 1f. The special needs rule (line 21 when the employer has a qualified program) and foreign children (no exclusion until final) are applied. The Exclusion of Prior Year Benefits Worksheet for a foreign adoption final this year is not built (benefits from earlier years are not entered)."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+        "finding": "Form 8839 Part III (2024, 2025, 2026 forms and instructions): lines 19-31 for each child, the line 25 MAGI worksheet, the phase-out over $252,150 / $259,190 / $265,080 by $40,000, and line 31 on Form 1040 line 1f. The special needs rule (line 21 when the employer has a qualified program, phased out like any benefit), foreign children (no exclusion until final) and the Exclusion of Prior Year Benefits Worksheet (line 9 lowers line 1f, i8839--2023.pdf) are applied."
       },
       "engineAnchor": "'1f': line1fAdoptionBenefits,",
       "testFile": "coverage/cases/federal.json",
@@ -4594,18 +4594,17 @@
       "form": "sch3",
       "line": "6c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "schedule3['6c'] = takeCredit(adoptionCreditRaw);",
-      "gap": "Built per child with the phase-out, the special needs rule and the Credit Limit Worksheet. The carryforward from earlier years is one typed amount, and the unused credit carried forward is figured as one amount; the year-by-year carryforward worksheet (five-year expiry) is not kept. The single typed amount (older entry) is still capped once per return.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "Form 8839 line 18 (2024: line 16), limited by the Credit Limit Worksheet, with the carryforward kept by year (FED.f8839.adoption). The older single amount of this year's credit is capped once per return.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
-        "finding": "Form 8839 lines 14-18 (2025, 2026; 2024 lines 12-16), the Credit Limit Worksheet and the Nonrefundable Adoption Credit Carryforward Worksheet."
-      }
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+        "finding": "Form 8839 and instructions 2024 and 2025 (irs-prior) and 2026 (irs-pdf): lines 2 to 18b, Line 5 by the year of payment, Column (e) with the Riley and Parker example, Married Persons Not Filing Jointly, the Credit Limit Worksheet, the carryforward worksheet (lines 1-23) and the line 18 example; the Exclusion of Prior Year Benefits Worksheet, whose last step (line 9 lowers line 1f) is printed in the 2022 and 2023 instructions and left out from 2024 on."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8839_line_18_example"
     },
     {
       "id": "FED.sch3.6d",
@@ -4820,7 +4819,6 @@
       "engineAnchor": "['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6m', '6z']",
       "gap": "Adds 6a-6d, 6f, 6g-6k, 6m and 6z. Open: 6l (Form 8978) waits on the owner's rare-forms decision; a saved return without Forms 5695 and 8936 still has 6f and 6m inside the typed amount on line 5b.",
       "planItemsClosingGap": [
-        "PLAN 1.6",
         "PLAN 1.18",
         "PLAN 8.1"
       ],

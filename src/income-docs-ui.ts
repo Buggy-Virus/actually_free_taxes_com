@@ -1700,15 +1700,24 @@ export const TIP_EMPLOYER_FIELDS: DocListField[] = [
   { key: 'medicareOnlyGovernmentTips', label: 'Line 10: tips for government work paid subject only to the 1.45% Medicare tax', kind: 'money' },
 ];
 /** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
+export const ADOPTION_CARRYFORWARD_FIELDS: DocListField[] = [
+  { key: 'creditYear', label: 'Year of the credit', kind: 'number' },
+  { key: 'carryforwardAmount', label: 'Amount carried into this year (last year\'s carryforward worksheet, lines 12 to 20)', kind: 'money', title: 'If the IRS raised your 2025 refundable credit, figure the 2025 worksheet again with that increase added to line 8.' },
+];
 export const ADOPTION_CHILD_FIELDS: DocListField[] = [
   { key: 'name', label: 'Child\'s name', kind: 'text' },
   { key: 'birthYear', label: 'Year of birth', kind: 'number' },
   { key: 'specialNeeds', label: 'U.S. child with special needs (column d)', kind: 'check', title: 'A state determined the child can\'t or shouldn\'t be returned to the parents\' home and probably won\'t be adopted without assistance.' },
   { key: 'foreignChild', label: 'Foreign child (column e)', kind: 'check', title: 'Not a citizen or resident of the United States or its territories when the adoption effort began.' },
   { key: 'adoptionFinalYear', label: 'Year the adoption became final (blank if not final)', kind: 'number' },
-  { key: 'qualifiedExpenses', label: 'Line 5: qualified adoption expenses (see the Form 8839 instructions for which years)', kind: 'money' },
+  { key: 'expensesPaidThisYear', label: 'Adoption expenses you paid this year (fees, court and attorney costs, travel)', kind: 'money', title: 'Leave out what an employer or a government program paid back. The year each expense counts depends on when the adoption became final.' },
+  { key: 'expensesPaidLastYear', label: 'Adoption expenses you paid last year', kind: 'money', title: 'Leave out what an employer or a government program paid back.' },
+  { key: 'expensesPaidInEarlierYears', label: 'Adoption expenses you paid before last year (they count now only for a foreign child whose adoption became final this year)', kind: 'money' },
+  { key: 'qualifiedExpenses', label: 'Line 5 as one amount, if you already figured which years count (blank: use the amounts above)', kind: 'money' },
   { key: 'priorYearCreditAmounts', label: 'Line 3: lines 3 and 6 of the last Form 8839 filed for this child', kind: 'money' },
   { key: 'employerBenefits', label: 'Line 22: employer adoption benefits this year (W-2 box 12 code T)', kind: 'money', title: 'With one child, leave blank to use the W-2 box 12 code T total.' },
+  { key: 'employerBenefitsInEarlierYears', label: 'Foreign child, final this year: employer adoption benefits from earlier years (taxed then)', kind: 'money' },
+  { key: 'livedInYourHomeOverHalfYear', label: 'Married filing separately: the child lived in your home more than half the year', kind: 'check' },
   { key: 'priorYearBenefits', label: 'Line 20: lines 20 and 24 of the last Form 8839 filed for this child', kind: 'money' },
   { key: 'employerHasQualifiedProgram', label: 'Employer has a written qualified adoption assistance program', kind: 'check' },
   { key: 'limitShare', label: 'Lines 2 and 19: your share of the maximum, if someone other than your spouse also adopted this child (blank: all)', kind: 'money' },

@@ -586,6 +586,13 @@ export interface UncollectedTaxWageFirm {
 }
 
 /** Form 8839 Part I, one eligible child (under 18, or unable to care for themselves). WP-F7. */
+export interface AdoptionCreditCarryforwardRow {
+  id: number;
+  /** The year the credit arose. */
+  creditYear?: number;
+  carryforwardAmount?: number;
+}
+
 export interface AdoptionChild {
   id: number;
   name?: string;
@@ -603,12 +610,22 @@ export interface AdoptionChild {
   limitShare?: number;
   /** Line 3: the amounts on lines 3 and 6 of the last Form 8839 filed for this child. */
   priorYearCreditAmounts?: number;
-  /** Line 5: qualified adoption expenses for this year's credit (paid in the years the instructions say). */
+  /** Line 5 as one amount, already chosen by year. Used only when none of the three amounts by year paid is entered. */
   qualifiedExpenses?: number;
+  /** Qualified adoption expenses by when they were paid, less what an employer or a program paid back. Line 5 takes the
+   * years that count from whether and when the adoption became final. */
+  expensesPaidThisYear?: number;
+  expensesPaidLastYear?: number;
+  expensesPaidInEarlierYears?: number;
   /** Line 20: the amounts on lines 20 and 24 of the last Form 8839 filed for this child. */
   priorYearBenefits?: number;
   /** Line 22: employer-provided adoption benefits received this year for this child (W-2 box 12 code T). */
   employerBenefits?: number;
+  /** Benefits received in earlier years for a foreign child, taxed then because the adoption was not final (the Exclusion of
+   * Prior Year Benefits Worksheet, for the year the adoption becomes final). */
+  employerBenefitsInEarlierYears?: number;
+  /** Married filing separately: the child lived in the filer's home more than half the year. */
+  livedInYourHomeOverHalfYear?: boolean;
   /** Line 24: the employer has a written qualified adoption assistance program (the special needs rule). */
   employerHasQualifiedProgram?: boolean;
 }
@@ -2548,6 +2565,8 @@ export interface Dependents {
   adoptionChildren?: AdoptionChild[];
   /** Form 8839 line 15 (2024: line 13): the adoption credit carried forward from earlier years. */
   adoptionCreditCarryforward?: number;
+  /** The same by the year the credit arose, from last year's carryforward worksheet. Any row replaces the single amount. */
+  adoptionCreditCarryforwardRows?: AdoptionCreditCarryforwardRow[];
   /**
    * Form 8962 net premium tax credit (Schedule 3 line 9) typed as one amount. Used only when no Form 1095-A is entered
    * (`marketplaceStatements`); a return saved before WP-F8 keeps it.
