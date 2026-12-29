@@ -765,14 +765,15 @@ export interface SocialSecurityInput {
  * through 20, 23 and 25, so only student loan interest on line 21 is left out; $25,000 / $32,000 and $9,000 / $12,000;
  * married filing separately and lived with the spouse at any time: 85% of line 7); Pub. 915 for 2024, 2025 and 2026:
  * Worksheet 1 (line 5 adds back the adoption benefit, Form 2555 and Form 4563 exclusions), Worksheet 2 (lump sum for an
- * earlier year after 1993), Worksheet 4 (lump-sum election), and "Repayments More Than Gross Benefits" (if the total of
+ * earlier year after 1993), Worksheet 3 (for a year before 1994, when at most 50% of the benefits was taxable; "That part of
+ * any lump-sum payment for years before 1984 isn't taxed and won't be shown on the form"), Worksheet 4 (lump-sum election), and "Repayments More Than Gross Benefits" (if the total of
  * box 5 is zero or less, none is taxable; on a joint return the spouses' box 5 amounts are combined).
  */
 export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {
   const notes: string[] = [];
   const W1: Record<string, number> = {};
   W1['1'] = r2(inp.netBenefits);
-  const out: SocialSecurityResult = { worksheet1: W1, worksheet2: {}, lumpSumElection: false, taxable: 0, notes };
+  const out: SocialSecurityResult = { worksheet1: W1, worksheet2: {}, worksheet3: {}, lumpSumElection: false, taxable: 0, notes };
   if (W1['1'] <= 0) {
     if (W1['1'] < 0) notes.push('Repayments are more than the benefits: none is taxable. A net repayment over $3,000 of benefits taxed in an earlier year may give an itemized deduction or a credit (Pub. 915), which is not figured.');
     return out;
@@ -792,10 +793,9 @@ export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurit
   if (lumps.length === 0) return out;
   let additional = 0;
   lumps.forEach(l => {
-    if (l.year < 1994) {
-      notes.push(`Lump sum for ${l.year}: Worksheet 3 (years before 1994) is not modeled; that part is left in this year's benefits.`);
-      return;
-    }
+    const isYearBefore1994 = l.year < 1994;
+    if (l.year < 1984) notes.push(`Lump sum for ${l.year}: benefits for years before 1984 are not taxed and are not in box 5 (Pub. 915). Check the year, and take the amount off the benefits if box 5 holds it.`);
+    // Worksheets 2 and 3 have the same lines 1 to 8.
     const W2: Record<string, number> = {};
     W2['1'] = r2(pos(l.earlierYearBenefits) + pos(l.lumpSumAmount));
     W2['2'] = r2(W2['1'] * 0.5);
@@ -805,14 +805,26 @@ export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurit
     W2['6'] = r2(W2['2'] + W2['3'] + W2['4'] + W2['5']);
     W2['7'] = r2(pos(l.earlierYearTaxableBenefits));
     W2['8'] = r2(W2['6'] - W2['7']);
+    if (isYearBefore1994) {
+      W2['9'] = l.earlierYearStatus === 'joint' ? 32000 : (l.earlierYearStatus === 'mfs_lived_together' ? 0 : 25000);
+      if (W2['8'] > W2['9']) {
+        W2['10'] = r2(W2['8'] - W2['9']);
+        W2['11'] = r2(W2['10'] * 0.5);
+        W2['12'] = Math.min(W2['2'], W2['11']);
+        W2['13'] = W2['7'];
+      }
+      W2['14'] = Math.max(0, r2((W2['12'] || 0) - (W2['13'] || 0)));
+      out.worksheet3[String(l.year)] = W2;
+      additional += W2['14'];
+      return;
+    }
     W2['19'] = benefitTiers(W2, l.earlierYearStatus, W2['1'], W2['2'], W2['8']);
     W2['20'] = W2['7'];
     W2['21'] = Math.max(0, r2(W2['19'] - W2['20']));
     out.worksheet2[String(l.year)] = W2;
     additional += W2['21'];
   });
-  const lumpTotal = lumps.filter(l => l.year >= 1994).reduce((t, l) => t + pos(l.lumpSumAmount), 0);
-  if (lumpTotal === 0) return out;
+  const lumpTotal = lumps.reduce((t, l) => t + pos(l.lumpSumAmount), 0);
   const W4: Record<string, number> = {};
   W4['1'] = r2(W1['1'] - lumpTotal);
   if (W4['1'] <= 0) {

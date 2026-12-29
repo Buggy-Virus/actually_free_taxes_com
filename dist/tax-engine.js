@@ -998,10 +998,10 @@ function lowerAmountsCarriedToNextYear(result, form982) {
 }
 /** The return. Care from a child's 13th birthday on leaves the care expenses, and lump-sum distributions taxed on Form 4972 leave
  * the Forms 1099-R, before anything else is figured, so the federal and state forms all read the same amounts. */
-export function calculateTaxes(enteredState) {
-    const careExpenses = careExpensesThatCount(enteredState);
-    const state = careExpenses.fromThirteenthBirthday > 0
-        ? { ...enteredState, dependents: { ...enteredState.dependents, childCareExpenses: careExpenses.counted } } : enteredState;
+export function calculateTaxes(enteredTaxState) {
+    const careExpenseTotals = careExpensesThatCount(enteredTaxState);
+    const state = careExpenseTotals.fromThirteenthBirthday > 0
+        ? { ...enteredTaxState, dependents: { ...enteredTaxState.dependents, childCareExpenses: careExpenseTotals.countedCareExpenses } } : enteredTaxState;
     const rows = enteredLumpSums(state.otherIncome?.lumpSumDistributions);
     if (rows.length === 0)
         return figureWithCanceledDebts(state, {});
@@ -2540,7 +2540,9 @@ function computeReturn(state, opts) {
     nonSsaExtraSourcesTotal = r2(nonSsaExtraSourcesTotal + excessBusinessLossOnReturn - typedExcessBusinessLoss);
     if (form461)
         scheduleOneNotes.push(...form461.notes);
-    // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1, 2 and 4 for the exclusions and
+    // Form 8839 line 30: employer-provided adoption benefits left out of income, which other worksheets add back.
+    const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
+    // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1 to 4 for the exclusions and
     // the lump-sum election; src/income-docs.ts). Line 3 is every other income line; line 6 is all the Schedule 1
     // adjustments except student loan interest (line 21). The 1040 worksheet's line 8 base is $25,000 for a separate filer
     // who lived apart from the spouse all year, and 85% of line 7 for one who did not.
@@ -2548,7 +2550,10 @@ function computeReturn(state, opts) {
         ? 'joint'
         : (effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');
     const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
-    const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: r2(foreignEarnedExclusion + savingsBondExclusion), base: ssBase };
+    // Pub. 915 Worksheet 1 line 5: income left out on Forms 8839, 2555 and 4563 and as a resident of Puerto Rico; line 3 takes
+    // the savings bond interest before the Form 8815 exclusion.
+    const territoryIncomeExcluded = Math.max(0, Number(state.otherIncome?.puertoRicoExcludedIncome) || 0) + Math.max(0, Number(state.otherIncome?.americanSamoaExclusionForm4563) || 0);
+    const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: r2(foreignEarnedExclusion + savingsBondExclusion + adoptionBenefitsExcluded + territoryIncomeExcluded), base: ssBase };
     // Schedule 1 line 24c: "first figure your adjusted gross income, including the amount of your medals and prize money.
     // If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are
     // nontaxable" and the line 8m amount is subtracted on line 24c. AGI here is total income less the other adjustments
@@ -2573,7 +2578,6 @@ function computeReturn(state, opts) {
     // IRA deduction among the adjustments.
     const ssForIraMagi = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIra, lumpSums: [] }).taxable : 0;
     // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
-    const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
     const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded + savingsBondExclusion) * 100) / 100;
     const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
     const iraDeduction = iraCalc.deduction;

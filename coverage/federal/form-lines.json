@@ -546,17 +546,14 @@
       "form": "f1040",
       "line": "6b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "const taxableSocialSecurity = socialSecurity.taxable;",
-      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet for what remains (excluded adoption benefits WP-F8, pre-1994 lump sums WP-F9).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet.",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025, 2026 draft, Social Security Benefits Worksheet lines 1-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+        "finding": "Pub. 915 (2024, 2025, 2026): Worksheet 1 line 5 (adoption benefits, Form 8839 line 30, added back), Worksheet 3 (a year before 1994: 50% of what is over $25,000 / $32,000 / 0, at most half the benefits), Worksheet 4 lines 1 and 20. Read 2026-11-29: Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet; Pub. 915 Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
       },
       "testAnchor": "FED.2025.pub915_example3_joint_85_percent",
       "testFile": "coverage/cases/federal.json"
@@ -570,15 +567,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "The lump-sum election (Pub. 915 Worksheets 2 and 4) is figured for each earlier year after 1993 from the earlier year's figures entered with the lump sum, and used when it gives the smaller taxable amount. Open: Worksheet 3 for years before 1994 (WP-F9); the checkbox itself is for the printed return (WP-O2).",
+      "gap": "The lump-sum election (Pub. 915 Worksheets 2, 3 and 4) is figured for each earlier year from the earlier year's figures entered with the lump sum, and used when it gives the smaller taxable amount. Open: the checkbox itself is for the printed return (WP-O2).",
       "planItemsClosingGap": [
-        "PLAN 1.6",
         "PLAN 3.2"
       ],
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
-        "finding": "Pub. 915 (2024, 2025, 2026) Lump-Sum Election, Worksheets 2, 3 and 4, and the Terry Jackson example; Form 1040 instructions line 6c."
+        "finding": "Pub. 915 (2024, 2025, 2026): Worksheet 1 line 5 (adoption benefits, Form 8839 line 30, added back), Worksheet 3 (a year before 1994: 50% of what is over $25,000 / $32,000 / 0, at most half the benefits), Worksheet 4 lines 1 and 20. Read 2026-11-29: Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet; Pub. 915 Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
       },
       "engineAnchor": "if (W4['21'] < W1['19']) {",
       "engineFile": "src/income-docs.ts",

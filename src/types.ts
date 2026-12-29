@@ -807,7 +807,7 @@ export interface CapitalGainFromAnotherForm {
  */
 export interface SocialSecurityLumpSumYear {
   id: number;
-  year: number; // the earlier year (after 1993)
+  year: number; // the earlier year (after 1983: benefits for earlier years are not taxed and not on the form)
   lumpSumAmount: number; // part of this year's box 5 that is for that year
   earlierYearBenefits: number; // box 5 of all that year's SSA-1099 / RRB-1099 forms
   earlierYearAgi: number;
@@ -3358,6 +3358,8 @@ export interface SocialSecurityResult {
   worksheet1: Record<string, number>;
   /** Worksheet 2 for each earlier year, keyed by year. */
   worksheet2: Record<string, Record<string, number>>;
+  /** Pub. 915 Worksheet 3, for lump sums for years before 1994. */
+  worksheet3: Record<string, Record<string, number>>;
   worksheet4?: Record<string, number>;
   /** Form 1040 line 6c: the lump-sum election gives the smaller taxable amount and is used. */
   lumpSumElection: boolean;

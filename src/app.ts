@@ -5250,9 +5250,9 @@ class TaxApp {
       const py = this.state.year - 1;
       const sp = this.state.dependents?.priorYearCareExpenses?.priorSpouseEarnedIncome;
       const wa = this.figureReturn().creditsCalc.form2441WorksheetA;
-      const care = careExpensesThatCount(this.state);
+      const careExpenseTotals = careExpensesThatCount(this.state);
       inputsHtml = `${numBox(entry.inputIds[0])}
-        <div class="w2-extra-hint">Care for a child counts only until the 13th birthday, unless the child can't care for themselves.${care.fromThirteenthBirthday > 0 ? ` ${formatCurrencyExact(care.fromThirteenthBirthday)} of care from a 13th birthday on is taken off, so ${formatCurrencyExact(care.counted)} counts.` : ' If a child turned 13 this year, enter the care paid from that day on with the child, under You, Your Spouse & Dependents.'}</div>
+        <div class="w2-extra-hint">Care for a child counts only until the 13th birthday, unless the child can't care for themselves.${careExpenseTotals.fromThirteenthBirthday > 0 ? ` ${formatCurrencyExact(careExpenseTotals.fromThirteenthBirthday)} of care from a 13th birthday on is taken off, so ${formatCurrencyExact(careExpenseTotals.countedCareExpenses)} counts.` : ' If a child turned 13 this year, enter the care paid from that day on with the child, under You, Your Spouse & Dependents.'}</div>
         <details style="margin-top:0.5rem;"${(Number(this.state.dependents?.priorYearCareExpenses?.paidThisYear) || 0) > 0 ? ' open' : ''}>
           <summary>${py} care expenses paid in ${this.state.year} (Form 2441 line 9b)</summary>
           <div class="panel-multi-inputs">

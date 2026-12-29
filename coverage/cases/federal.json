@@ -42990,6 +42990,340 @@
         "dependentsCalc.people.0.dependent": false,
         "dependentsCalc.odcDependents": 0
       }
+    },
+    {
+      "id": "FED.2024.social_security_adds_back_adoption_exclusion",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024), Worksheet 1 line 5 (read 2026-12-29): \"Enter the total of any exclusions/adjustments for: Adoption benefits (Form 8839, line 28)\". Employer adoption benefits of 5,000 (W-2 code T), all excluded. Line 1 20,000; line 2 10,000; line 3 20,000; line 5 5,000; line 8 35,000; line 10 = 35,000 - 25,000 = 10,000; line 12 1,000; line 13 9,000; line 15 4,500; line 16 850; line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "T",
+            "box12aAmount": 5000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "birthYear": 2020,
+              "employerBenefits": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.30": 5000,
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350,
+        "agiCalc.result": 25350
+      }
+    },
+    {
+      "id": "FED.2025.social_security_adds_back_adoption_exclusion",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Worksheet 1 line 5 (read 2026-12-29): \"Enter the total of any exclusions/adjustments for: Adoption benefits (Form 8839, line 30)\". Employer adoption benefits of 5,000 (W-2 code T), all excluded. Line 1 20,000; line 2 10,000; line 3 20,000; line 5 5,000; line 8 35,000; line 10 = 35,000 - 25,000 = 10,000; line 12 1,000; line 13 9,000; line 15 4,500; line 16 850; line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "T",
+            "box12aAmount": 5000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "birthYear": 2020,
+              "employerBenefits": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.30": 5000,
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350,
+        "agiCalc.result": 25350
+      }
+    },
+    {
+      "id": "FED.2026.social_security_adds_back_adoption_exclusion",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Worksheet 1 line 5 (read 2026-12-29): \"Enter the total of any exclusions/adjustments for: Adoption benefits (Form 8839, line 30)\". Employer adoption benefits of 5,000 (W-2 code T), all excluded. Line 1 20,000; line 2 10,000; line 3 20,000; line 5 5,000; line 8 35,000; line 10 = 35,000 - 25,000 = 10,000; line 12 1,000; line 13 9,000; line 15 4,500; line 16 850; line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "T",
+            "box12aAmount": 5000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "birthYear": 2020,
+              "employerBenefits": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.30": 5000,
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350,
+        "agiCalc.result": 25350
+      }
+    },
+    {
+      "id": "FED.2025.pub915_worksheet_3_lump_sum_for_1993",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Worksheets 1, 3 and 4 (read 2026-12-29). Box 5 14,000, of which 4,000 is for 1993; wages 30,000. Worksheet 1: line 8 37,000, line 10 12,000, lines 15 and 16 4,500 + 2,550, line 19 7,050. Worksheet 3 (1993: benefits 3,000, AGI 23,500, none taxed): line 1 7,000; line 2 3,500; line 8 27,000; line 10 2,000; line 11 1,000; line 12 1,000; line 14 1,000. Worksheet 4: line 1 10,000; line 8 35,000; line 19 = 4,500 + 850 = 5,350; line 20 1,000; line 21 6,350, less than 7,050, so the election is used (line 6c).",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b",
+        "FED.f1040.6c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 14000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other",
+              "year": 1993,
+              "lumpSumAmount": 4000,
+              "earlierYearBenefits": 3000,
+              "earlierYearAgi": 23500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.19": 7050,
+        "socialSecurity.worksheet3.1993.14": 1000,
+        "socialSecurity.worksheet4.19": 5350,
+        "socialSecurity.worksheet4.21": 6350,
+        "socialSecurity.lumpSumElection": true,
+        "incomeLines.6b": 6350
+      }
+    },
+    {
+      "id": "FED.2024.pub915_worksheet_3_joint_election_not_used",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024), Worksheets 1, 3 and 4 (read 2026-12-29). Joint return: box 5 20,000, of which 5,000 is for 1990; wages 40,000. Worksheet 1: line 8 50,000, line 10 18,000, lines 15 and 16 6,000 + 5,100, line 19 11,100. Worksheet 3 (1990, joint: benefits 3,000, AGI 34,500 with 500 of benefits taxed): line 1 8,000; line 2 4,000; line 6 38,500; line 8 38,000; line 10 6,000; line 11 3,000; line 12 3,000; line 13 500; line 14 2,500. Worksheet 4: line 1 15,000; line 8 47,500; line 19 = 6,000 + 2,975 = 8,975; line 21 11,475, more than 11,100: the election is not used.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6c"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 500,
+              "earlierYearStatus": "joint",
+              "year": 1990,
+              "lumpSumAmount": 5000,
+              "earlierYearBenefits": 3000,
+              "earlierYearAgi": 34500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet3.1990.14": 2500,
+        "socialSecurity.worksheet4.21": 11475,
+        "socialSecurity.lumpSumElection": false,
+        "incomeLines.6b": 11100
+      }
+    },
+    {
+      "id": "FED.2026.pub915_worksheet_3_and_2_two_earlier_years",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Worksheets 1 to 4 (read 2026-12-29). Box 5 20,000, of which 4,000 is for 1992 and 4,000 for 2025; wages 25,000. Worksheet 1: line 8 35,000, line 19 = 4,500 + 850 = 5,350. Worksheet 3 (1992, married filing separately and lived with the spouse, so line 9 is 0: no other benefits, AGI 1,000): line 1 4,000; line 2 2,000; line 8 3,000; line 10 3,000; line 11 1,500; line 12 1,500; line 14 1,500. Worksheet 2 (2025: AGI 20,000): line 8 22,000, not over 25,000: 0. Worksheet 4: line 1 12,000; line 8 31,000; line 10 6,000; line 19 = 3,000; line 20 1,500; line 21 4,500.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 25000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "mfs_lived_together",
+              "year": 1992,
+              "lumpSumAmount": 4000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 1000
+            },
+            {
+              "id": 2,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other",
+              "year": 2025,
+              "lumpSumAmount": 4000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet3.1992.14": 1500,
+        "socialSecurity.worksheet2.2025.21": 0,
+        "socialSecurity.worksheet4.20": 1500,
+        "incomeLines.6b": 4500
+      }
+    },
+    {
+      "id": "FED.2026.social_security_adds_back_puerto_rico_income",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Worksheet 1 line 5 (read 2026-12-29): the exclusions added back include \"Certain income of bona fide residents of American Samoa (Form 4563, line 15) or Puerto Rico\". 3,000 from Puerto Rico and 2,000 on Form 4563: line 5 5,000; the other amounts as in FED.2026.social_security_adds_back_adoption_exclusion: line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "puertoRicoExcludedIncome": 3000,
+          "americanSamoaExclusionForm4563": 2000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350
+      }
     }
   ]
 }

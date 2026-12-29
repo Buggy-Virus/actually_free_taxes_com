@@ -2657,13 +2657,13 @@
       "form": "cross_cutting",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {",
-      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2 and 4) is used when it gives less. With a traditional IRA contribution and a workplace plan, the IRA deduction and taxable benefits are figured with Pub. 590-A Appendix B (FED.2025.ira_appendix_b_social_security). The Form 8815 exclusion is added back. Open: excluded adoption benefits as a worksheet exclusion (WP-F8); Worksheet 3 for lump sums for years before 1994 (WP-F9).",
+      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2, 3 for years before 1994, and 4) is used when it gives less. With a traditional IRA contribution and a workplace plan, the IRA deduction and taxable benefits are figured with Pub. 590-A Appendix B (FED.2025.ira_appendix_b_social_security). The Form 8815 and Form 8839 (adoption benefits) exclusions are added back. The excluded Puerto Rico and American Samoa (Form 4563) income typed for Schedule 1-A is added back too.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet (line 6: Schedule 1 lines 11 through 20, and 23 and 25); Pub. 915 for 2024, 2025 and 2026: Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
+        "finding": "Pub. 915 (2024, 2025, 2026): Worksheet 1 line 5 (adoption benefits, Form 8839 line 30, added back), Worksheet 3 (a year before 1994: 50% of what is over $25,000 / $32,000 / 0, at most half the benefits), Worksheet 4 lines 1 and 20. Read 2026-11-29: Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet; Pub. 915 Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
       },
       "engineFile": "src/income-docs.ts",
       "testAnchor": "FED.2025.pub915_example1_single",
