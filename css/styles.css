@@ -3703,4 +3703,6 @@ input[type="number"] {
 .filing-form-lines th { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 2px solid #cbd5e1; }
 .filing-form-lines td { padding: 0.3rem 0.4rem; border-bottom: 1px solid #e2e8f0; }
 .filing-form-lines .filing-form-amount { text-align: right; white-space: nowrap; }
+.figured-worksheet-lines { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; color: #334155; overflow-wrap: anywhere; }
+.figured-worksheet-lines li { margin-bottom: 0.35rem; }
 .doc-result-note { font-size: 0.8rem; color: #334155; margin-top: 0.3rem; }

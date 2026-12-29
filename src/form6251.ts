@@ -6,6 +6,7 @@
  * Sources: Form 6251 and its instructions for 2024, 2025 and 2026, and for 2021, 2022 and 2023 (irs-prior, read
  * 2026-12-29): the same lines in every year, with that year's amounts.
  */
+import { roundToWholeCents } from './entered-amounts.js';
 import type { Line16Result } from './tax-engine.js';
 
 export interface MinimumTaxRules {
@@ -36,8 +37,6 @@ export interface Form6251Lines4To7 {
   /** Line 6 above which the rate is 28%. */
   rate28Breakpoint: number;
 }
-
-const roundToWholeCents = (unroundedDollarAmount: number) => Math.round(unroundedDollarAmount * 100) / 100;
 
 export function figureForm6251Lines4To7(factsForMinimumTax: Form6251Input): Form6251Lines4To7 {
   const { filingStatus, minimumTaxRules, regularTax } = factsForMinimumTax;
