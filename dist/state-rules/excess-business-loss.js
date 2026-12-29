@@ -53,8 +53,8 @@ export function netBusinessIncomeForLossLimit(stateReturnContext) {
 /** The federal limit of the year for this return's filing status (Form 461 line 15). */
 export const federalBusinessLossThreshold = (stateReturnContext) => EXCESS_BUSINESS_LOSS_THRESHOLD[stateReturnContext.year] * (stateReturnContext.input.filingStatus === 'married_joint' ? 2 : 1);
 /**
- * The limit refigured with a state's own business income: the loss over the businessLossThreshold. `wagesCountedAsBusinessIncome` is for law as it
- * stood before section 2304 of the CARES Act, which took the wages of an employee out of business income.
+ * The limit refigured with a state's own business income: the loss over the threshold. `wagesCountedAsBusinessIncome` is
+ * for law as it stood before section 2304 of the CARES Act, which took the wages of an employee out of business income.
  */
 export function stateExcessBusinessLoss(netBusinessIncome, wagesCountedAsBusinessIncome, businessLossThreshold) {
     return { netBusinessIncome, wagesCountedAsBusinessIncome, businessLossThreshold, excessBusinessLoss: dollars(Math.max(0, -(netBusinessIncome + wagesCountedAsBusinessIncome) - businessLossThreshold)) };

@@ -72,8 +72,8 @@ export interface StateExcessBusinessLoss {
 }
 
 /**
- * The limit refigured with a state's own business income: the loss over the businessLossThreshold. `wagesCountedAsBusinessIncome` is for law as it
- * stood before section 2304 of the CARES Act, which took the wages of an employee out of business income.
+ * The limit refigured with a state's own business income: the loss over the threshold. `wagesCountedAsBusinessIncome` is
+ * for law as it stood before section 2304 of the CARES Act, which took the wages of an employee out of business income.
  */
 export function stateExcessBusinessLoss(netBusinessIncome: number, wagesCountedAsBusinessIncome: number, businessLossThreshold: number): StateExcessBusinessLoss {
   return { netBusinessIncome, wagesCountedAsBusinessIncome, businessLossThreshold, excessBusinessLoss: dollars(Math.max(0, -(netBusinessIncome + wagesCountedAsBusinessIncome) - businessLossThreshold)) };
