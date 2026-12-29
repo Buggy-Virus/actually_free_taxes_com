@@ -80,6 +80,7 @@ import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeRefundDeposit, hasRefundDepositFacts } from './refund-deposit.js';
 import { computeForm8379, hasInjuredSpouseFacts, Form8379AllocationLine } from './form8379.js';
 import { computeForm1040X, hasAmendedReturnFacts, ReturnAmountsForForm1040X } from './form1040x.js';
 import { computeForm4868, hasExtensionRequestFacts } from './form4868.js';
@@ -4952,6 +4953,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       overpayment: overpaymentLine34,
     });
   }
+  // Lines 35b to 35d and Form 8888 (WP-F8).
+  const refundDepositFacts = state.dependents?.refundDepositFacts;
+  const refundDeposit = hasRefundDepositFacts(refundDepositFacts) ? computeRefundDeposit({
+    year, facts: refundDepositFacts || {}, refund: form1040X ? form1040X.lines['22'] || 0 : overpaymentLines.line35a,
+    isAmendedReturn: !!form1040X, filesForm8379: form8379?.outcome === 'file_form', isJointReturn,
+  }) : undefined;
   // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
   // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
   // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
@@ -5083,6 +5090,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     returnAmountsForForm1040X,
     form1040X,
     form8379,
+    refundDeposit,
     form8615,
     scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
     form8814,

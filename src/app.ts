@@ -43,11 +43,12 @@ import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
 import { hasForm4797Facts } from './form4797.js';
+import { copyWithoutBankNumbers, hasBankNumbers, hasRefundDepositFacts } from './refund-deposit.js';
 import { hasInjuredSpouseFacts } from './form8379.js';
 import { hasAmendedReturnFacts, originalAmountsOfReturn } from './form1040x.js';
 import { hasExtensionRequestFacts } from './form4868.js';
 import { hasNextYearEstimatedTaxFacts } from './form1040es.js';
-import { renderForm1040EsResult, renderForm1040XResult, renderForm4868Result, renderForm8379Result } from './filing-forms-ui.js';
+import { renderForm1040EsResult, renderForm1040XResult, renderForm4868Result, renderForm8379Result, renderRefundDepositResult } from './filing-forms-ui.js';
 import { hasForm461Facts } from './form461.js';
 import { enteredNetOperatingLosses, hasForm172Facts } from './form172.js';
 import { enteredCanceledDebts } from './form982.js';
@@ -56,7 +57,7 @@ import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
 import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
-import { INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { REFUND_DEPOSIT_ACCOUNT_FIELDS, REFUND_PAPER_CHECK_FIELDS, INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -1119,7 +1120,7 @@ class TaxApp {
   public exportDraft(): void {
     if (typeof window === 'undefined') return;
     try {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(copyWithoutBankNumbers(this.state), null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `actually_free_taxes_${this.state.year}_draft.json`);
@@ -1321,11 +1322,11 @@ class TaxApp {
     const textarea = document.getElementById('textarea-json-io') as HTMLTextAreaElement | null;
     const feedback = document.getElementById('json-io-feedback');
     if (textarea) {
-      const exportObj = { ...this.state };
-      textarea.value = JSON.stringify(exportObj, null, 2);
+      textarea.value = JSON.stringify(copyWithoutBankNumbers(this.state), null, 2);
     }
     if (feedback) {
-      feedback.textContent = '';
+      feedback.textContent = hasBankNumbers(this.state)
+        ? 'Your bank routing and account numbers are left out of this text. Applying it to the return removes them from the draft; type them again afterwards.' : '';
       feedback.style.color = '#475569';
     }
     if (overlay) overlay.classList.add('open');
@@ -4785,6 +4786,7 @@ class TaxApp {
     ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0
       || Object.values(this.state.dependents?.form5695Facts || {}).some(v => Boolean(v)) || (this.state.dependents?.cleanVehicles || []).length > 0);
     ensure('cred-adoption', (Number(this.state.dependents?.adoptionCredit) || 0) > 0 || (this.state.dependents?.adoptionChildren || []).length > 0 || (Number(this.state.dependents?.adoptionCreditCarryforward) || 0) > 0);
+    ensure('cred-refund-deposit', hasRefundDepositFacts(this.state.dependents?.refundDepositFacts));
     ensure('cred-injured-spouse', hasInjuredSpouseFacts(this.state.dependents?.injuredSpouseFacts));
     ensure('cred-amended-return', hasAmendedReturnFacts(this.state.dependents?.amendedReturnFacts));
     ensure('cred-extension-request', hasExtensionRequestFacts(this.state.dependents?.extensionRequestFacts));
@@ -5595,6 +5597,13 @@ class TaxApp {
         ${renderDocList('form2210facts', 'Form 2210 (optional)', [(this.state.dependents.form2210Facts ??= {})] as unknown as Record<string, unknown>[], FORM_2210_FACT_FIELDS, '', undefined, true)}
         ${renderDocList('annualizedincome', 'Schedule AI: income from January 1 to March 31, May 31 and August 31 (enter all three to try the annualized method)', (this.state.dependents.form2210Facts?.annualizedIncomePeriods || []) as unknown as Record<string, unknown>[], ANNUALIZED_INCOME_PERIOD_FIELDS, (this.state.dependents.form2210Facts?.annualizedIncomePeriods || []).length < 3 ? '+ Add period' : '')}
         ${r.form2210 ? `<div class="w2-extra-hint">Form 2210: line 9 required annual payment ${formatCurrencyExact(r.form2210.lines['9'] ?? 0)}; penalty ${formatCurrencyExact(r.form2210.penalty)}${r.form2210.mustFile === 'no' ? '' : r.form2210.mustFile === 'page1' ? ' (file page 1 of Form 2210)' : ' (file Form 2210)'}.</div>` : ''}${(r.form1040Notes || []).filter(n => n.startsWith('Form 2210') || n.startsWith('Line 38') || n.startsWith('Line 26')).map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('')}`;
+    } else if (entry.key === 'cred-refund-deposit') {
+      const facts = (this.state.dependents.refundDepositFacts ??= {});
+      const accounts = facts.accounts || [];
+      inputsHtml = `<div class="w2-extra-hint">The routing and account numbers stay in the draft saved on this device. They are left out of "Export" files and the JSON text, so type them again after an import.</div>
+        ${renderDocList('refundaccount', 'Accounts (one for Form 1040 lines 35b to 35d; two or three for Form 8888)', accounts as unknown as Record<string, unknown>[], REFUND_DEPOSIT_ACCOUNT_FIELDS, accounts.length < 3 ? '+ Add account' : '')}
+        ${this.state.year <= 2024 ? renderDocList('refundpapercheck', 'Paper check', [facts] as unknown as Record<string, unknown>[], REFUND_PAPER_CHECK_FIELDS, '', undefined, true) : ''}
+        ${renderRefundDepositResult(this.figureReturn().refundDeposit)}`;
     } else if (entry.key === 'cred-injured-spouse') {
       const facts = (this.state.dependents.injuredSpouseFacts ??= {});
       inputsHtml = `${renderDocList('injuredspouse', 'Form 8379 Part I', [facts] as unknown as Record<string, unknown>[], INJURED_SPOUSE_FIELDS, '', undefined, true)}
@@ -5899,6 +5908,10 @@ class TaxApp {
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('form2210facts', () => [(this.state.dependents.form2210Facts ??= {})] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('refundaccount', () => ((this.state.dependents.refundDepositFacts ??= {}).accounts ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('refundpapercheck', () => [(this.state.dependents.refundDepositFacts ??= {})] as unknown as Record<string, unknown>[],
+      () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('injuredspouse', () => [(this.state.dependents.injuredSpouseFacts ??= {})] as unknown as Record<string, unknown>[],
       () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('injuredspouseallocation', () => [((this.state.dependents.injuredSpouseFacts ??= {}).allocatedToInjuredSpouse ??= {})] as unknown as Record<string, unknown>[],
@@ -6194,6 +6207,7 @@ class TaxApp {
       case 'cred-llc': this.state.dependents.educationExpensesLlc = 0; break;
       case 'cred-foreign-tax': this.state.dependents.foreignTaxCredit = 0; this.state.dependents.form1116IncomeRows = undefined; this.state.dependents.foreignTaxCarryovers = undefined; this.state.dependents.form1116Facts = undefined; break;
       case 'cred-clean-energy': this.state.dependents.cleanEnergyCredit = 0; this.state.dependents.residentialCleanEnergyCredit = 0; this.state.dependents.form5695Facts = undefined; this.state.dependents.cleanVehicles = undefined; break;
+      case 'cred-refund-deposit': delete this.state.dependents.refundDepositFacts; break;
       case 'cred-injured-spouse': delete this.state.dependents.injuredSpouseFacts; break;
       case 'cred-amended-return': delete this.state.dependents.amendedReturnFacts; break;
       case 'cred-extension-request': delete this.state.dependents.extensionRequestFacts; if (this.state.dependents.scheduleThreeOtherCredits) delete this.state.dependents.scheduleThreeOtherCredits.extensionPayment; break;

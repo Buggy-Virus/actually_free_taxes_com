@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 246 | 129 | 4 | 57 | 7 | 62 | 970 |
+| Federal | 443 | 0 | 247 | 130 | 4 | 55 | 7 | 60 | 993 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 547 | 779 | 73 | 131 | 196 | 306 | 4683 |
+| All | 1726 | 0 | 548 | 780 | 73 | 129 | 196 | 304 | 4706 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 42 | 144 | 0 of 43 | 0 of 43 | 6 of 27 | 1224 |
-| 2025 | 42 | 144 | 0 of 43 | 0 of 43 | 6 of 27 | 2534 |
-| 2026 | 44 | 145 | 0 of 43 | 0 of 43 | 1 of 27 | 925 |
+| 2024 | 42 | 143 | 0 of 43 | 0 of 43 | 6 of 27 | 1227 |
+| 2025 | 42 | 143 | 0 of 43 | 0 of 43 | 6 of 27 | 2546 |
+| 2026 | 44 | 144 | 0 of 43 | 0 of 43 | 1 of 27 | 933 |
 
 ## Federal forms
 
@@ -103,7 +103,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 4972 (Tax on Lump-Sum Distributions) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 4 |
 | Form 8332 (Release/Revocation of Release of Claim to Exemption for Child by Custodial Parent) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 2120 (Multiple Support Declaration) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 8888 (Allocation of Refund, Including Savings Bond Purchases) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8888 (Allocation of Refund, Including Savings Bond Purchases) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 20 |
 | Form 1040-V (Payment Voucher) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 4136 (Credit for Federal Tax Paid on Fuels) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8911 (Alternative Fuel Vehicle Refueling Property Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -123,7 +123,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2350 (Application for Extension of Time To File for Citizens and Residents Abroad Expecting To Qualify for Special Tax Treatment) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1) | 32 | 0 | 6 | 15 | 1 | 8 | 2 | 9 | 15 | 151 |
 | Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates) | 14 | 0 | 1 | 9 | 0 | 4 | 0 | 8 | 5 | 112 |
-| Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit) | 4 | 0 | 0 | 1 | 0 | 3 | 0 | 4 | 0 | 0 |
+| Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit) | 4 | 0 | 0 | 2 | 0 | 2 | 0 | 4 | 0 | 23 |
 
 ## States and DC: category grid
 

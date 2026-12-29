@@ -2565,9 +2565,17 @@
       "form": "output",
       "tier": "core",
       "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
-      "status": "not_modeled",
-      "gap": "No routing/account fields, refund split, or payment voucher; amounts owed have no payment path.",
-      "verified": null
+      "status": "partial",
+      "gap": "Lines 35b to 35d and Form 8888 are figured, with the check digit of the routing number. Not available: Form 1040-V and the ways to pay an amount owed.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+        "finding": "Publication 1346, optional validation of the routing number: first eight digits times 3, 7, 1, 3, 7, 1, 3, 7; example 120139013. Form 1040 instructions: nine digits, first two 01-12 or 21-32; account number up to 17 letters, digits and hyphens."
+      },
+      "engineFile": "src/refund-deposit.ts",
+      "engineAnchor": "export function routingNumberProblem(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.refund_deposit_one_account"
     },
     {
       "id": "FED.f6781.form",
@@ -2624,13 +2632,21 @@
     {
       "id": "FED.f8888.form",
       "category": "f8888",
-      "title": "Form 8888 (Allocation of Refund, Including Savings Bond Purchases)",
+      "title": "Form 8888 (Allocation of Refund)",
       "form": "f8888",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8888",
-      "status": "not_modeled",
-      "gap": "No refund split across accounts or Series I bond purchase.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 1 to 5: up to three accounts, line 4 (paper check) on the 2024 form only. Savings bonds are not on any form from 2024. Not modeled: how a refund that the IRS changes or takes for a debt is divided (notes only).",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+        "finding": "Forms 8888 (Rev. October 2024, December 2025, November 2026) and instructions: line 4 for a check until the October 2024 form, reserved after; each deposit at least $1; line 5 equals the refund; after a delay all goes to the first account (2024) or the last valid account (later); not with Form 8379."
+      },
+      "engineFile": "src/refund-deposit.ts",
+      "engineAnchor": "const lines: Record<string, number> = isSplit ?",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.refund_deposit_three_accounts"
     },
     {
       "id": "FED.f1040v.form",

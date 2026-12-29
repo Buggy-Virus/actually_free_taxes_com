@@ -308,6 +308,8 @@ export interface DocListField {
   kind: 'money' | 'signed' | 'check' | 'text' | 'select' | 'number' | 'date';
   options?: [string, string][];
   title?: string;
+  /** A bank number: the browser neither remembers it nor sends it to a spelling service. */
+  isBankNumber?: boolean;
 }
 
 /**
@@ -349,7 +351,7 @@ export function renderDocList(list: string, title: string, rows: Record<string, 
         const o = (f.options || []).map(([val, lab]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(lab)}</option>`).join('');
         return `<label${t}>${esc(f.label)}<select class="w2-input" ${a}>${o}</select></label>`;
       }
-      if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem" ${a} value="${esc(v)}"></label>`;
+      if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem"${f.isBankNumber ? ' autocomplete="off" spellcheck="false" inputmode="text"' : ''} ${a} value="${esc(v)}"></label>`;
       const step = f.kind === 'number' ? '1' : 'any';
       const min = f.kind === 'signed' ? '' : ' min="0"';
       return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${amountShown(v)}" placeholder="${amountPlaceholder(f)}"></label>`;
@@ -1159,6 +1161,17 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'withholdingByPeriod.3', label: 'Box D: September 16 - December 31', kind: 'money' },
   { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
+];
+
+/** Form 1040 lines 35b to 35d and Form 8888 (WP-F8). */
+export const REFUND_DEPOSIT_ACCOUNT_FIELDS: DocListField[] = [
+  { key: 'amount', label: 'Amount for this account (empty: the rest of the refund)', kind: 'money' },
+  { key: 'routingNumber', label: 'Routing number (nine digits)', kind: 'text', isBankNumber: true },
+  { key: 'accountType', label: 'Type of account', kind: 'select', options: [['', 'Choose'], ['checking', 'Checking'], ['savings', 'Savings']] },
+  { key: 'accountNumber', label: 'Account number (without the check number)', kind: 'text', isBankNumber: true },
+];
+export const REFUND_PAPER_CHECK_FIELDS: DocListField[] = [
+  { key: 'amountByPaperCheck', label: 'Form 8888 line 4: part of the refund by paper check (2024 form only)', kind: 'money' },
 ];
 
 /** Form 8379 (WP-F8). */

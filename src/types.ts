@@ -1918,6 +1918,24 @@ export interface NextYearEstimatedTaxFacts {
   estimatedPaymentsAlreadyMade?: number;
 }
 
+/** One bank account for the refund (WP-F8). The two numbers are left out of exports: see refund-deposit.ts. */
+export interface RefundDepositAccount {
+  id: number;
+  /** Missing on one account means the rest of the refund. */
+  amount?: number;
+  routingNumber?: string;
+  accountType?: '' | 'checking' | 'savings';
+  accountNumber?: string;
+}
+
+/** Form 1040 lines 35b to 35d and Form 8888 (WP-F8). */
+export interface RefundDepositFacts {
+  /** Up to three. */
+  accounts?: RefundDepositAccount[];
+  /** Form 8888 line 4, on the 2024 form only. */
+  amountByPaperCheck?: number;
+}
+
 /** Form 8379 (WP-F8). */
 export interface InjuredSpouseFacts {
   injuredSpouse?: PersonRole | '';
@@ -2478,6 +2496,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Refund direct deposit and Form 8888 (WP-F8). */
+  refundDepositFacts?: RefundDepositFacts;
   /** Form 8379 facts (WP-F8). */
   injuredSpouseFacts?: InjuredSpouseFacts;
   /** Form 1040-X facts (WP-F8). */
@@ -3518,6 +3538,8 @@ export interface TaxCalculationSummary {
   form2210?: import('./form2210.js').Form2210Result;
   /** This return's amounts as Form 1040-X lists them (WP-F8), so that a saved original return can fill column A. */
   returnAmountsForForm1040X?: import('./form1040x.js').ReturnAmountsForForm1040X;
+  /** Form 1040 lines 35b to 35d or Form 8888, when an account is entered (WP-F8). Bank numbers are masked. */
+  refundDeposit?: import('./refund-deposit.js').RefundDepositResult;
   /** Form 8379 when its facts are entered (WP-F8). */
   form8379?: import('./form8379.js').Form8379Result;
   /** Form 1040-X when its facts are entered (WP-F8). */

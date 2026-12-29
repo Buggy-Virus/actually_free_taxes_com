@@ -40914,6 +40914,970 @@
         "form8379.rows.4.onJointReturn": 2200,
         "form8379.linesNotAllocated": "16"
       }
+    },
+    {
+      "id": "FED.2024.refund_deposit_one_account",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Lines 35b to 35d: the whole refund (6,000 withheld less 5219 of tax) to one account, without Form 8888. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.refund": 781,
+        "refundDeposit.rows.0.line": "35",
+        "refundDeposit.rows.0.amount": 781,
+        "refundDeposit.rows.0.maskedAccountNumber": "****2086",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_one_account",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Lines 35b to 35d: the whole refund (6,000 withheld less 5075 of tax) to one account, without Form 8888. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.refund": 925,
+        "refundDeposit.rows.0.line": "35",
+        "refundDeposit.rows.0.amount": 925,
+        "refundDeposit.rows.0.maskedAccountNumber": "****2086",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_one_account",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Lines 35b to 35d: the whole refund (6,000 withheld less 5023 of tax) to one account, without Form 8888. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.refund": 977,
+        "refundDeposit.rows.0.line": "35",
+        "refundDeposit.rows.0.amount": 977,
+        "refundDeposit.rows.0.maskedAccountNumber": "****2086",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2024.refund_deposit_three_accounts",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/f8888--2024.pdf",
+      "sourceNote": "Form 8888: a refund of 300 split as 100, 100 and 100, as in the example under Math Errors. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5519
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 100,
+                "routingNumber": "120139013",
+                "accountNumber": "55-A1234",
+                "accountType": "savings"
+              },
+              {
+                "id": 3,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.refund": 300,
+        "refundDeposit.lines.5": 300,
+        "refundDeposit.rows.1.amount": 100,
+        "refundDeposit.rows.1.maskedRoutingNumber": "****9013",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_three_accounts",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888: a refund of 300 split as 100, 100 and 100, as in the example under Math Errors. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5375
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 100,
+                "routingNumber": "120139013",
+                "accountNumber": "55-A1234",
+                "accountType": "savings"
+              },
+              {
+                "id": 3,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.refund": 300,
+        "refundDeposit.lines.5": 300,
+        "refundDeposit.rows.1.amount": 100,
+        "refundDeposit.rows.1.maskedRoutingNumber": "****9013",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_three_accounts",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888: a refund of 300 split as 100, 100 and 100, as in the example under Math Errors. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5323
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 100,
+                "routingNumber": "120139013",
+                "accountNumber": "55-A1234",
+                "accountType": "savings"
+              },
+              {
+                "id": 3,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.refund": 300,
+        "refundDeposit.lines.5": 300,
+        "refundDeposit.rows.1.amount": 100,
+        "refundDeposit.rows.1.maskedRoutingNumber": "****9013",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2024.refund_deposit_part_by_paper_check",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8888--2024.pdf",
+      "sourceNote": "Form 8888 (Rev. October 2024) line 4: 200 of 781 by paper check, the rest to one account. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ],
+            "amountByPaperCheck": 200
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.rows.0.amount": 581,
+        "refundDeposit.lines.4": 200,
+        "refundDeposit.lines.5": 781,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_paper_check_no_longer_possible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888 (Rev. December 2025 and November 2026): line 4 is reserved. A typed amount is not used and the account gets the whole refund. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ],
+            "amountByPaperCheck": 200
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.rows.0.amount": 925,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_paper_check_no_longer_possible",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888 (Rev. December 2025 and November 2026): line 4 is reserved. A typed amount is not used and the account gets the whole refund. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ],
+            "amountByPaperCheck": 200
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.rows.0.amount": 977,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_total_differs_from_the_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Line 5 must equal the refund: 400 and 400 are 800, but the refund is 977. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 400,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 400,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.lines.5": 800,
+        "refundDeposit.refund": 977,
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_deposit_under_one_dollar",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Each deposit must be at least 1 dollar: 0.50 is not enough. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 0.5,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 976.5,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.lines.5": 977,
+        "refundDeposit.rows.0.problems.0": "each deposit must be at least $1",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_injured_spouse_cannot_split",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "A refund cannot go to more than one account with Form 8379. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          },
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_no_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Amount you owe: an account may still be given on lines 35b to 35d, without an amount on line 35a. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "none",
+        "refundDeposit.refund": 0,
+        "refundDeposit.rows.0.amount": 0,
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_part_applied_to_next_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Line 36: 500 of the overpayment of 977 goes to next year, so 477 is refunded. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "overpaymentAppliedToNextYearEstimatedTax": 500,
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.refund": 477,
+        "refundDeposit.rows.0.amount": 477,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_check_digit_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "Publication 1346, routing number 120139013: 3 + 14 + 0 + 3 + 21 + 9 + 0 + 7 = 57, and 60 less 57 is the ninth digit, 3. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_check_digit_zero",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "Publication 1346 note: a sum divisible by 10 has the check digit 0: 01000010 gives 7 + 3 = 10, so the number is 010000100. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "010000100",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_sample_check_fails_check_digit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "The routing number on the sample check of the IRS instructions, 250250025, is not a real one: 6 + 35 + 0 + 6 + 35 + 0 + 0 + 14 = 96, so the ninth digit would be 4. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250025",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the routing number fails its check digit, so one of its digits is wrong",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_two_digits_exchanged",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "120139013 typed as 210139013 has the sum 53, so the ninth digit would be 7. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "210139013",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the routing number fails its check digit, so one of its digits is wrong",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_eight_digits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "The routing number must be nine digits. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "12013901",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the routing number must be nine digits",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_first_two_digits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "The first two digits must be 01 through 12 or 21 through 32; 13 is outside. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "130000002",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the first two digits of the routing number must be 01 through 12 or 21 through 32",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_account_number_too_long",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "The account number can be up to 17 characters; this one has 18. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "123456789012345678",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the account number can be up to 17 characters",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_account_number_with_a_space",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Omit spaces and special symbols. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "2020 2086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the account number may hold only digits, letters and hyphens, without spaces",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_account_number_missing",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Example in the instructions: a deposit without an account number is not made to that account. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "enter the account number",
+        "refundDeposit.isComplete": false
+      }
     }
   ]
 }

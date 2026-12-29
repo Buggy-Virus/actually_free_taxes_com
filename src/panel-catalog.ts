@@ -436,6 +436,16 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
   },
 
   {
+    key: 'cred-refund-deposit',
+    section: 'credits',
+    title: 'Direct Deposit of Your Refund',
+    officialTitle: 'Form 1040 lines 35b to 35d, Form 8888 • Allocation of Refund',
+    shortExplanation: 'The bank account for your federal refund, or two or three accounts to split it between.',
+    ratingKey: 'credits-estimated-payments',
+    size: 'lg',
+    inputIds: []
+  },
+  {
     key: 'cred-injured-spouse',
     section: 'credits',
     title: 'Refund Taken for a Spouse\'s Debt',

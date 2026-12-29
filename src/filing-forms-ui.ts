@@ -8,6 +8,7 @@ import type { Form1040EsResult } from './form1040es.js';
 import type { Form4868Result } from './form4868.js';
 import type { Form1040XResult } from './form1040x.js';
 import type { Form8379Result } from './form8379.js';
+import type { RefundDepositResult } from './refund-deposit.js';
 
 /** One row of a form shown on screen: line, what the line is, and its amount or text. */
 export type FormLineRow = [line: string, label: string, value: number | string | undefined];
@@ -89,5 +90,17 @@ export function renderForm8379Result(result: Form8379Result | undefined): string
     <div class="w2-extra-section"><div class="w2-extra-title">Form 8379 Part III</div>
     <div class="filing-form-lines"><table><thead><tr><th>Line</th><th></th><th class="filing-form-amount">(a) Joint return</th><th class="filing-form-amount">(b) Injured spouse</th><th class="filing-form-amount">(c) Other spouse</th></tr></thead><tbody>${result.rows.map(r =>
       `<tr><td>${r.line}</td><td>${escapeHtml(FORM_8379_LINE_LABELS[r.line])}</td><td class="filing-form-amount">${cell(r.onJointReturn)}</td><td class="filing-form-amount">${cell(r.injuredSpouse)}</td><td class="filing-form-amount">${cell(r.otherSpouse)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${renderFormNotes(result.notes)}`;
+}
+
+/** The bank numbers in the result are masked already. */
+export function renderRefundDepositResult(result: RefundDepositResult | undefined): string {
+  if (!result) return '';
+  const title = result.rows.some(r => r.line !== '35') ? 'Form 8888' : 'Form 1040 lines 35b to 35d';
+  const totals = [['4', 'By paper check'], ['5', 'Total']].filter(([line]) => result.lines[line] !== undefined)
+    .map(([line, label]) => `<tr><td>${line}</td><td colspan="3">${label}</td><td class="filing-form-amount">${dollarsAndCents(result.lines[line])}</td></tr>`).join('');
+  return `<div class="w2-extra-section"><div class="w2-extra-title">${title}: refund ${dollarsAndCents(result.refund)}</div>
+    <div class="filing-form-lines"><table><thead><tr><th>Line</th><th>Routing number</th><th>Type</th><th>Account number</th><th class="filing-form-amount">Amount</th></tr></thead><tbody>${result.rows.map(r =>
+      `<tr><td>${r.line === '35' ? '35b-35d' : r.line}</td><td>${escapeHtml(r.maskedRoutingNumber)}</td><td>${escapeHtml(r.accountType)}</td><td>${escapeHtml(r.maskedAccountNumber)}</td><td class="filing-form-amount">${dollarsAndCents(r.amount)}</td></tr>`).join('')}${totals}</tbody></table></div></div>
     ${renderFormNotes(result.notes)}`;
 }
