@@ -7,6 +7,7 @@
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
 import { dollarsAndCents } from './amount-text.js';
+import { figureGeneralRule, usesGeneralRule } from './pension-general-rule.js';
 import { computeForm8829, hasForm8829Facts, Form8829Result } from './form8829.js';
 import { CapitalAssetSale, CapitalGainFromAnotherForm, FilingStatus, Form1098, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
@@ -458,7 +459,12 @@ export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: Person
     taxable = 0;
   } else if (s.taxableNotDetermined && box2a === 0) {
     const cost = pos(s.costInPlan);
-    if (out.line === 'pension' && cost > 0) {
+    if (out.line === 'pension' && usesGeneralRule(s)) {
+      const generalRuleResult = figureGeneralRule(s, gross);
+      out.generalRule = generalRuleResult.generalRuleAmounts;
+      taxable = generalRuleResult.taxablePensionAmount ?? gross;
+      notes.push(...generalRuleResult.notes);
+    } else if (out.line === 'pension' && cost > 0) {
       out.simplifiedMethod = simplifiedMethod({
         payments: gross, cost, startDate: s.annuityStartDate, age: s.ageAtAnnuityStart,
         combinedAges: s.combinedAgesAtAnnuityStart, months: Number(s.monthsPaid) || 0, recovered: pos(s.previouslyRecovered),
@@ -466,13 +472,14 @@ export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: Person
       taxable = out.simplifiedMethod['9'];
     } else if (out.line === 'pension') {
       taxable = r2(Math.max(0, gross - pos(s.employeeContributions)));
-      notes.push('Taxable amount not determined by the payer: box 1 less box 5 is used. Enter your cost in the plan to use the Simplified Method.');
+      notes.push('Taxable amount not determined by the payer: box 1 less box 5 is used. Enter your cost in the plan to use the Simplified Method, or choose the kind of annuity to use the General Rule.');
     } else {
       taxable = gross;
       if (rothIra) notes.push('Roth IRA distribution: the taxable part is figured on Form 8606 Part III, which is not modeled; the whole distribution is treated as taxable.');
     }
   } else {
     taxable = box2a;
+    if (usesGeneralRule(s)) notes.push('General Rule (Pub. 939): not used, because box 2a has the taxable amount. To figure it yourself, check box 2b and leave box 2a empty.');
     if (has('J') || has('T')) notes.push('Roth IRA distribution before the five-year point: Form 8606 Part III figures the taxable part; box 2a is used.');
   }
   // Exception 1 (IRA) / lines 5a-5b rollovers: subtract the part rolled over within 60 days.

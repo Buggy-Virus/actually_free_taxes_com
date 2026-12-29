@@ -45444,6 +45444,829 @@
       "expect": {
         "schedule1Lines.1": 0
       }
+    },
+    {
+      "id": "FED.2024.pub939_single_life_full_year",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 1: $10,800, $100 a month, age 65, multiple 20.0, expected return $24,000, 45.0%; $540 of $1,200 tax free, $660 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 10800,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.multiple": 20,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRule.exclusionPercentage": 45,
+        "retirementDistributions.0.taxable": 660
+      }
+    },
+    {
+      "id": "FED.2025.pub939_single_life_full_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 1: $10,800, $100 a month, age 65, multiple 20.0, expected return $24,000, 45.0%; $540 of $1,200 tax free, $660 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 10800,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.multiple": 20,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRule.exclusionPercentage": 45,
+        "retirementDistributions.0.taxable": 660
+      }
+    },
+    {
+      "id": "FED.2026.pub939_single_life_full_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 1: $10,800, $100 a month, age 65, multiple 20.0, expected return $24,000, 45.0%; $540 of $1,200 tax free, $660 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 10800,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.multiple": 20,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRule.exclusionPercentage": 45,
+        "retirementDistributions.0.taxable": 660
+      }
+    },
+    {
+      "id": "FED.2025.pub939_single_life_part_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Part-year payments: $22,050, $125 a month from October 30, age 61, multiple 23.3, $34,950, 63.1%; three payments $375, $236.63 return of cost, $138.37 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 375,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-09-28",
+              "annuityContractKind": "single_life",
+              "costInPlan": 22050,
+              "ageAtAnnuityStart": 61,
+              "firstRegularAnnuityPayment": 125,
+              "annuityPaymentsReceivedThisYear": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.exclusionPercentage": 63.1,
+        "retirementDistributions.0.generalRule.taxFreeThisYear": 236.63,
+        "retirementDistributions.0.taxable": 138.37
+      }
+    },
+    {
+      "id": "FED.2026.pub939_increase_in_payments",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Increase in annuity payments: $147 a month at the start, age 65, $7,938 of $35,280, 22.5%. The payment rose to $166: 22.5% x $147 x 12 = $396.90 is still tax free of $1,992.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1992,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 7938,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 147,
+              "annuityPaymentsReceivedThisYear": 12,
+              "previouslyRecovered": 363.83
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.exclusionPercentage": 22.5,
+        "retirementDistributions.0.generalRule.taxFreeThisYear": 396.9,
+        "retirementDistributions.0.taxable": 1595.1
+      }
+    },
+    {
+      "id": "FED.2024.pub939_eleven_payments",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Increase in annuity payments, first year: 11 payments of $147, $1,617: $363.83 tax free, $1,253.17 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1617,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 7938,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 147,
+              "annuityPaymentsReceivedThisYear": 11
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.taxFreeThisYear": 363.83,
+        "retirementDistributions.0.taxable": 1253.17
+      }
+    },
+    {
+      "id": "FED.2025.pub939_joint_and_survivor",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Different payments to survivor, Example 1 (multiples 22.0 and 16.0, $96,000 + $25,200 = $121,200) and Computation Under the General Rule, Example 2: 51.7%, $3,102 tax free, $2,898 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 62712,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": 350,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.lastSurvivorMultiple": 22,
+        "retirementDistributions.0.generalRule.multiple": 16,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 121200,
+        "retirementDistributions.0.generalRule.exclusionPercentage": 51.7,
+        "retirementDistributions.0.taxable": 2898
+      }
+    },
+    {
+      "id": "FED.2025.pub939_survivor_now_paid",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 2: the surviving spouse gets $350 a month: 51.7% of $4,200 = $2,171.40 tax free, $2,028.60 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 4200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2020-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 62712,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": 350,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityPaidToSurvivorNow": true,
+              "previouslyRecovered": 15510
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.taxable": 2028.6
+      }
+    },
+    {
+      "id": "FED.2026.pub939_joint_same_payment",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Joint and survivor annuities: $500 a month for both lives, ages 70 and 67, multiple 22.0, expected return $132,000. Cost 66,000 (added here): 50.0%, 3,000 of 6,000 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 66000,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": null,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 132000,
+        "retirementDistributions.0.taxable": 3000
+      }
+    },
+    {
+      "id": "FED.2025.pub939_refund_feature",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Refund feature, Example 1: age 65, $21,053, $100 a month, guaranteed $21,053: 18 years, 15%, $3,158, investment $17,895. Over $24,000: 74.6%; 12 payments: $895.20 tax free, $304.80 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 21053,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityGuaranteedAmount": 21053
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.yearsOfGuaranteedPayments": 18,
+        "retirementDistributions.0.generalRule.refundFeaturePercentage": 15,
+        "retirementDistributions.0.generalRule.refundFeatureValue": 3158,
+        "retirementDistributions.0.generalRule.investmentInContract": 17895,
+        "retirementDistributions.0.taxable": 304.8
+      }
+    },
+    {
+      "id": "FED.2024.pub939_refund_feature_lower_guarantee",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Refund feature, Example 1, second part: 17 years guaranteed, $20,400, 14%: $2,856; investment $18,197.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 21053,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityGuaranteedAmount": 20400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.refundFeatureValue": 2856,
+        "retirementDistributions.0.generalRule.investmentInContract": 18197
+      }
+    },
+    {
+      "id": "FED.2025.pub939_quarterly_payments",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Single-life annuity: $6,000 a year, age 66, multiple 19.2; paid quarterly from 1 month after the start, 19.3: expected return $115,800. Cost 57,900 (added here): 50.0% of 6,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 57900,
+              "ageAtAnnuityStart": 66,
+              "firstRegularAnnuityPayment": 1500,
+              "annuityPaymentsPerYear": "4",
+              "monthsToFirstAnnuityPayment": 1,
+              "annuityPaymentsReceivedThisYear": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.multiple": 19.3,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 115800,
+        "retirementDistributions.0.taxable": 3000
+      }
+    },
+    {
+      "id": "FED.2026.pub939_life_or_five_years",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Annuity for shorter of life or specified period: $200 a month, 5 years or life, age 65, Table VIII multiple 4.9, $11,760. Cost 9,408 (added here): 80.0%, 480 of 2,400 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 2400,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "life_or_period",
+              "costInPlan": 9408,
+              "ageAtAnnuityStart": 65,
+              "annuityPeriodYears": 5,
+              "firstRegularAnnuityPayment": 200,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.multiple": 4.9,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 11760,
+        "retirementDistributions.0.taxable": 480
+      }
+    },
+    {
+      "id": "FED.2025.pub939_children_under_same_contract",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Different payments to survivor, Example 2, and General Rule Example 3: age 50, multiple 33.1, $400 a month, children $3,600 and $7,200: $169,680; $30,576 is 18.0%: $864 tax free, $3,936 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 4800,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 30576,
+              "ageAtAnnuityStart": 50,
+              "firstRegularAnnuityPayment": 400,
+              "annuityPaymentsReceivedThisYear": 12,
+              "otherAnnuitiesExpectedReturn": 10800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 169680,
+        "retirementDistributions.0.generalRule.exclusionPercentage": 18,
+        "retirementDistributions.0.taxable": 3936
+      }
+    },
+    {
+      "id": "FED.2025.pub939_variable_annuity",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Variable annuities: age 65, $12,000, yearly payments from July 1 (6 months, no adjustment), 20 payments expected: $600 of each is tax free; $320 of the $920 payment is included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 920,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "annuityPaymentIsVariable": true,
+              "costInPlan": 12000,
+              "ageAtAnnuityStart": 65,
+              "annuityPaymentsPerYear": "1",
+              "monthsToFirstAnnuityPayment": 6,
+              "annuityPaymentsReceivedThisYear": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.taxFreePerPayment": 600,
+        "retirementDistributions.0.taxable": 320
+      }
+    },
+    {
+      "id": "FED.2025.pub939_net_cost_recovered",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Exclusion Limits, Example 1: net cost $10,000, 12% of $833.33 = $100 a month, until the net cost is recovered. 9,500 recovered before: 500 is left, 9,499.96 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 9999.96,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2017-02-01",
+              "annuityContractKind": "exclusion_known",
+              "costInPlan": 10000,
+              "firstRegularAnnuityPayment": 833.33,
+              "taxFreeAmountPerPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12,
+              "previouslyRecovered": 9500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.taxFreeThisYear": 500,
+        "retirementDistributions.0.generalRule.costLeftForNextYear": 0,
+        "retirementDistributions.0.taxable": 9499.96
+      }
+    },
+    {
+      "id": "FED.2024.pub939_started_before_1987",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Exclusion not limited to net cost: a starting date before 1987 keeps the monthly exclusion for as long as the annuity is paid. 12% of $500 x 12 = 720.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "1986-06-01",
+              "annuityContractKind": "exclusion_known",
+              "costInPlan": 10000,
+              "firstRegularAnnuityPayment": 500,
+              "exclusionPercentageFiguredBefore": 12,
+              "annuityPaymentsReceivedThisYear": 12,
+              "previouslyRecovered": 27000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.taxFreeThisYear": 720,
+        "retirementDistributions.0.taxable": 5280
+      }
+    },
+    {
+      "id": "FED.2025.reg_1_72_5_payment_changes_at_first_death",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.ecfr.gov/current/title-26/section-1.72-5",
+      "sourceNote": "26 CFR 1.72-5(b)(5), Example 2 (read 2026-12-29): $100 a month while both live, then $75 to the survivor, ages 70 and 67: $900 x 22.0 (Table VI) + $300 x 12.4 (Table VIA) = $23,520; $17,887 is 76.1 percent: $76.10 of each $100 and $57.08 of each $75.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "changes_at_first_death",
+              "costInPlan": 17887,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentAfterFirstDeath": 75,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.lastSurvivorMultiple": 22,
+        "retirementDistributions.0.generalRule.bothAliveMultiple": 12.4,
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 23520,
+        "retirementDistributions.0.generalRule.exclusionPercentage": 76.1,
+        "retirementDistributions.0.taxable": 286.8
+      }
+    },
+    {
+      "id": "FED.2024.pub939_fixed_period",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Fixed period annuity: \"multiply the fixed number of months ... by the amount of the payment\": 120 x 250 = 30,000. Cost 24,000: 80.0% of 3,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 3000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "fixed_period",
+              "costInPlan": 24000,
+              "annuityPeriodYears": 10,
+              "firstRegularAnnuityPayment": 250,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.expectedReturnOfContract": 30000,
+        "retirementDistributions.0.taxable": 600
+      }
+    },
+    {
+      "id": "FED.2026.general_rule_missing_fact_excludes_nothing",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Requesting a Ruling on Taxation of Annuity: the IRS figures the refund feature of a joint and survivor annuity. With a guarantee of 10 years and no value entered, nothing is excluded.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 62712,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": 350,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityGuaranteedAmount": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.taxable": 6000
+      }
+    },
+    {
+      "id": "FED.2025.reg_1_72_5_survivor_after_first_death",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.ecfr.gov/current/title-26/section-1.72-5",
+      "sourceNote": "26 CFR 1.72-5(b)(5), Example 2 (read 2026-12-29): $100 a month while both live, then $75 to the survivor, ages 70 and 67: $900 x 22.0 (Table VI) + $300 x 12.4 (Table VIA) = $23,520; $17,887 is 76.1 percent: $76.10 of each $100 and $57.08 of each $75.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 75,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "changes_at_first_death",
+              "costInPlan": 17887,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentAfterFirstDeath": 75,
+              "annuityPaymentsReceivedThisYear": 1,
+              "annuityPaidToSurvivorNow": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRule.taxFreePerPayment": 57.08,
+        "retirementDistributions.0.taxable": 17.92
+      }
     }
   ]
 }

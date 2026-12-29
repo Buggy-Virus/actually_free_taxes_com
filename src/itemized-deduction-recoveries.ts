@@ -76,7 +76,7 @@ export interface TaxOfRefundedYear {
 }
 
 /** That year's regular tax with its own rates; undefined for a year whose rates the app doesn't have. */
-export type FigureTaxOfYear = (refundedTaxYear: number, filingStatus: FilingStatus, income: IncomeOfRefundedYear, useTaxRateSchedules: boolean) => TaxOfRefundedYear | undefined;
+export type FigureTaxOfYear = (refundedTaxYear: number, filingStatus: FilingStatus, incomeOfRefundedYear: IncomeOfRefundedYear, useTaxRateSchedules: boolean) => TaxOfRefundedYear | undefined;
 
 export interface ItemizedDeductionRecoveriesInput {
   returnYear: TaxYear;

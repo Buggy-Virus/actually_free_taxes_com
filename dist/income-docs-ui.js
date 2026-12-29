@@ -149,6 +149,12 @@ export function bindW2Box14Items(w2, onChange, rerender) {
         });
     });
 }
+// The General Rule boxes of Form 1099-R, by the kind of annuity chosen.
+const isGeneralRuleChosen = (incomeSourceShown) => !!incomeSourceShown.annuityContractKind;
+const isExclusionAlreadyKnown = (incomeSourceShown) => incomeSourceShown.annuityContractKind === 'exclusion_known';
+const isExpectedReturnFigured = (incomeSourceShown) => isGeneralRuleChosen(incomeSourceShown) && !isExclusionAlreadyKnown(incomeSourceShown);
+const isPaidForTwoLives = (incomeSourceShown) => ['joint_and_survivor', 'changes_at_first_death'].includes(String(incomeSourceShown.annuityContractKind));
+const isPaidForSetYears = (incomeSourceShown) => ['fixed_period', 'life_or_period'].includes(String(incomeSourceShown.annuityContractKind));
 /** The label of the main amount field, per document. */
 export const SOURCE_AMOUNT_LABEL = {
     '1099-INT': 'Box 1 Interest income',
@@ -229,12 +235,27 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'planBalanceAtDistribution', label: 'Exceptions 22, 23, 24: vested plan balance (IRA: total interest) when paid', kind: 'money' },
         { field: 'longTermCarePremiums', label: 'Exception 24 (2026): long-term care insurance premiums paid this year', kind: 'money' },
         { field: 'convertedToRoth', label: 'Traditional IRA: amount converted to a Roth IRA (Form 8606 line 8)', kind: 'money', title: 'The net amount moved from a traditional, SEP or SIMPLE IRA into a Roth IRA, less any part recharacterized back. Used with a Form 8606 row in the IRA panel.' },
-        { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
-        { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },
-        { field: 'ageAtAnnuityStart', label: 'Simplified Method: age at annuity start', kind: 'number' },
+        { field: 'costInPlan', label: 'Your cost in the plan or contract (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
+        { field: 'annuityStartDate', label: 'Annuity starting date', kind: 'date' },
+        { field: 'ageAtAnnuityStart', label: 'Age at annuity start', kind: 'number', title: 'For the General Rule, the age at the birthday nearest the starting date.' },
         { field: 'combinedAgesAtAnnuityStart', label: 'Simplified Method: combined ages (joint and survivor)', kind: 'number' },
         { field: 'monthsPaid', label: 'Simplified Method: months paid this year', kind: 'number' },
-        { field: 'previouslyRecovered', label: 'Simplified Method: recovered tax free in earlier years', kind: 'money' },
+        { field: 'previouslyRecovered', label: 'Recovered tax free in earlier years', kind: 'money' },
+        { field: 'annuityContractKind', label: 'General Rule (Pub. 939): kind of annuity', kind: 'select', options: [['', 'Not used'], ['single_life', 'Paid for one life'], ['joint_and_survivor', 'Paid for your life, then to a survivor'], ['changes_at_first_death', 'Paid while both live; changes or stops at the first death'], ['fixed_period', 'Paid for a fixed number of years'], ['life_or_period', 'Paid for life, but at most a number of years'], ['exclusion_known', 'Tax-free part already figured when it started']], title: 'For an annuity you bought, or a plan that can\'t use the Simplified Method. Needs box 2b checked and box 2a empty.' },
+        { field: 'firstRegularAnnuityPayment', label: 'General Rule: first regular payment (before any increase)', kind: 'money', shownWhen: isGeneralRuleChosen },
+        { field: 'annuityPaymentsReceivedThisYear', label: 'General Rule: number of payments received this year', kind: 'number', shownWhen: isGeneralRuleChosen },
+        { field: 'exclusionPercentageFiguredBefore', label: 'General Rule: exclusion percentage from the first year', kind: 'number', shownWhen: isExclusionAlreadyKnown, title: 'In percent, such as 45. It never changes.' },
+        { field: 'taxFreeAmountPerPayment', label: 'General Rule: or the tax-free part of each payment', kind: 'money', shownWhen: isExclusionAlreadyKnown },
+        { field: 'annuityPaymentsPerYear', label: 'General Rule: how often it is paid', kind: 'select', options: [['', 'Every month'], ['4', 'Every 3 months'], ['2', 'Every 6 months'], ['1', 'Once a year']], shownWhen: isExpectedReturnFigured },
+        { field: 'monthsToFirstAnnuityPayment', label: 'General Rule: whole months from the starting date to the first payment (if not paid monthly)', kind: 'number', shownWhen: isExpectedReturnFigured },
+        { field: 'ageOfSecondAnnuitant', label: 'General Rule: the other person\'s age at the birthday nearest the start', kind: 'number', shownWhen: isPaidForTwoLives },
+        { field: 'annuityPaymentAfterFirstDeath', label: 'General Rule: each payment after the first death (blank: the same, or none if it stops)', kind: 'money', shownWhen: isPaidForTwoLives },
+        { field: 'annuityPaidToSurvivorNow', label: 'General Rule: the payments now go to the survivor', kind: 'check', shownWhen: isPaidForTwoLives },
+        { field: 'annuityPeriodYears', label: 'General Rule: number of years', kind: 'number', shownWhen: isPaidForSetYears },
+        { field: 'annuityPaymentIsVariable', label: 'General Rule: variable annuity (payments change with investments)', kind: 'check', shownWhen: isExpectedReturnFigured },
+        { field: 'annuityGuaranteedAmount', label: 'General Rule: total the contract guarantees to pay back, if any', kind: 'money', shownWhen: isExpectedReturnFigured },
+        { field: 'annuityRefundFeatureValue', label: 'General Rule: value of the refund feature, only if the IRS figured it (leave blank otherwise)', kind: 'money', shownWhen: isExpectedReturnFigured },
+        { field: 'otherAnnuitiesExpectedReturn', label: 'General Rule: expected return of children\'s annuities under the same contract', kind: 'money', shownWhen: isExpectedReturnFigured, title: 'For each child: yearly payment times the Table VIII multiple in Pub. 939.' },
     ],
     '1099-DIV': [
         { field: 'capitalGainDistributions', label: 'Box 2a Total capital gain distributions', kind: 'money' },
@@ -270,7 +291,7 @@ export const SOURCE_BOX_FIELDS = {
 };
 /** HTML for the box fields of a document panel. */
 export function renderSourceBoxFields(src, businesses = []) {
-    const fields = SOURCE_BOX_FIELDS[src.type] || [];
+    const fields = (SOURCE_BOX_FIELDS[src.type] || []).filter(boxField => !boxField.shownWhen || boxField.shownWhen(src));
     return fields.map(f => {
         if (f.field === 'businessId') {
             f = { ...f, options: [['', 'Not linked (Business Expenses total applies)'], ...businesses.map(b => [String(b.id), b.name || `Business ${b.id}`])] };

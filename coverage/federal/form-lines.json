@@ -482,17 +482,14 @@
       "form": "f1040",
       "line": "5b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "'5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),",
-      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover. A lump sum taxed on Form 4972 is left out (FED.f4972.form).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "Box 2a, the Simplified Method Worksheet or the General Rule of Pub. 939 (when box 2a is blank), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount); a disability pension before minimum retirement age is a line 1h item. General Rule (src/pension-general-rule.ts): Tables V to VIII, one life, two lives, fixed periods, variable annuities, the refund feature and the net cost limit. A percentage from Tables I to IV, an IRS ruling or a refigured variable annuity is entered as already figured; the IRS figures the refund feature of an annuity for two lives, so its value is entered. A lump sum taxed on Form 4972 is left out (FED.f4972.form).",
       "verified": {
-        "date": "2026-12-18",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers: 'You can exclude from income the smaller of the amount of the premiums paid or $3,000', from an eligible governmental plan of the employer retired from, only amounts otherwise included in income; reduce the taxable amount and check line 5c box 2. Read 2026-12-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers: 'You can exclude from income the smaller of the amount of the premiums paid or $3,000', from an eligible governmental plan of the employer retired from, only amounts otherwise included in income; reduce the taxable amount and check line 5c box 2. Read 2026-12-18. Pub. 939 (Rev. December 2025) read 2026-12-29: Computation Under the General Rule, Expected Return, Refund feature, Exclusion Limits and Tables V to VIII, compared cell by cell with 26 CFR 1.72-9; 26 CFR 1.72-5(b)(4) and (5)."
       },
       "testAnchor": "FED.2025.line_5b_retired_public_safety_officer_premiums",
       "testFile": "coverage/cases/federal.json"

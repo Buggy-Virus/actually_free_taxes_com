@@ -705,6 +705,23 @@ export interface IncomeSource {
   combinedAgesAtAnnuityStart?: number; // when the annuity is for your life and your beneficiary's (start after 1997)
   monthsPaid?: number; // months this year's payments were for
   previouslyRecovered?: number; // amount recovered tax free in earlier years (line 10 of last year's worksheet)
+  // General Rule (Pub. 939), with costInPlan, annuityStartDate, ageAtAnnuityStart and previouslyRecovered above.
+  /** What the contract pays. Empty: the General Rule isn't used. 'exclusion_known': the percentage or amount is already fixed. */
+  annuityContractKind?: '' | 'single_life' | 'joint_and_survivor' | 'changes_at_first_death' | 'fixed_period' | 'life_or_period' | 'exclusion_known';
+  ageOfSecondAnnuitant?: number; // at the birthday nearest the annuity starting date
+  firstRegularAnnuityPayment?: number; // before any later increase
+  annuityPaymentsPerYear?: number | string; // 12 (default), 4, 2 or 1
+  monthsToFirstAnnuityPayment?: number; // whole months from the starting date, when payments aren't monthly
+  annuityPaymentAfterFirstDeath?: number; // each payment to the survivor
+  annuityPaidToSurvivorNow?: boolean;
+  annuityPeriodYears?: number; // a fixed period, or the longest time a life annuity can last
+  annuityPaymentsReceivedThisYear?: number;
+  annuityGuaranteedAmount?: number; // the total the contract promises to pay back
+  annuityRefundFeatureValue?: number; // typed when the IRS figured it
+  annuityPaymentIsVariable?: boolean;
+  otherAnnuitiesExpectedReturn?: number; // children's annuities under the same contract
+  exclusionPercentageFiguredBefore?: number; // percent, such as 45.0
+  taxFreeAmountPerPayment?: number;
   // Form 1099-NEC / 1099-K. WP-F4.
   businessId?: number | string; // the Schedule C business this form's income belongs to
   /**
@@ -3500,6 +3517,8 @@ export interface RetirementDistribution {
   publicSafetyOfficerExclusion?: number;
   /** Simplified Method Worksheet lines 1-11 when it was used. */
   simplifiedMethod?: Record<string, number>;
+  /** General Rule (Pub. 939) amounts by name when it was used. */
+  generalRule?: Record<string, number>;
   /** Schedule 2 line 8: 10% of the taxable amount for code 1. */
   additionalTax: number;
   notes: string[];

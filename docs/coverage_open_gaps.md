@@ -8,11 +8,11 @@
 
 | Level | Open entries | Without a plan item | Of those, core | Of those, situational |
 | --- | --- | --- | --- | --- |
-| Federal | 177 | 41 | 41 | 0 |
+| Federal | 176 | 41 | 41 | 0 |
 | States + DC | 733 | 733 | 366 | 367 |
 | Local | 60 | 60 | 27 | 33 |
 
-## Federal (177 open)
+## Federal (176 open)
 
 | Tier | Status | Rule | Form | Gap | Plan item | Authority |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,7 +115,6 @@
 | situational | ✍️ passthrough | Form 1099-MISC (rents, royalties, other income, prizes, medical and attorney payments) `FED.input_docs.1099_misc` | input_docs | Every box is added to income as one amount (Schedule 1 line 8). Rents (box 1) and royalties (box 2) belong on Schedule E (and NII); box 3 other income may be SE income; box 6/10 belong on Schedule C; box 8 substitute payments are ordinary but not qualified dividends. | PLAN 1.13 | https://www.irs.gov/forms-pubs/about-form-1099-misc |
 | situational | 🟡 partial | Form 1040 line 4b: IRA distributions, taxable amount `FED.f1040.4b` | f1040 line 4b | Taxable IRA distributions with rollovers, QCDs, codes G, H, Q and T handled, and Form 8606 lines 15c, 18 and 25c in place of box 2a when the Form 8606 row is entered (FED.f8606.form). Open: health savings account funding distributions (Exception 4) have no input; Form 8606 lines 15b and 25b (Form 8915-F). | PLAN 1.14 | https://www.irs.gov/pub/irs-pdf/f1040.pdf |
 | situational | 🟡 partial | Form 1040 line 4c: IRA distribution checkboxes (rollover, QCD, other) `FED.f1040.4c` | f1040 line 4c | Rollover and QCD amounts are inputs on each 1099-R and lower line 4b; the line 4c checkboxes themselves are for the printed return (WP-O2). HFD (box 3) has no input (WP-F8). | PLAN 1.14, PLAN 3.2 | https://www.irs.gov/pub/irs-pdf/f1040.pdf |
-| situational | 🟡 partial | Form 1040 line 5b: Pensions and annuities, taxable amount `FED.f1040.5b` | f1040 line 5b | Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover. A lump sum taxed on Form 4972 is left out (FED.f4972.form). | PLAN 1.6 | https://www.irs.gov/pub/irs-pdf/f1040.pdf |
 | situational | 🟡 partial | Form 1040 line 5c: Pension checkboxes (rollover, PSO, other) `FED.f1040.5c` | f1040 line 5c | Rollovers lower line 5b; the line 5c checkboxes are for the printed return (WP-O2); the public safety officer exclusion has no input (WP-F7). | PLAN 3.2 | https://www.irs.gov/pub/irs-pdf/f1040.pdf |
 | situational | 🟡 partial | Form 1040 line 6c: Lump-sum election method checkbox `FED.f1040.6c` | f1040 line 6c | The lump-sum election (Pub. 915 Worksheets 2, 3 and 4) is figured for each earlier year from the earlier year's figures entered with the lump sum, and used when it gives the smaller taxable amount. Open: the checkbox itself is for the printed return (WP-O2). | PLAN 3.2 | https://www.irs.gov/pub/irs-pdf/f1040.pdf |
 | situational | 🟡 partial | Form 1040 line 7a: Capital gain or (loss) `FED.f1040.7a` | f1040 line 7a | Line 7 is Schedule D line 16, or line 21 for a loss ($3,000 / $1,500 MFS limit), with Form 8949 sales, both carryovers and 1099-DIV capital gain distributions. See FED.schD.netting for the Schedule D lines that still have no inputs; the carryforward to next year is not produced (WP-O2). | PLAN 3.3 | https://www.irs.gov/pub/irs-pdf/f1040.pdf |

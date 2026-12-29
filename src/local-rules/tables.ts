@@ -35,6 +35,15 @@ export function registerLocalTable(id: string, state: string, loader: Loader): v
   tableStates.set(id, state.toUpperCase());
 }
 
+/** Tables that no state decides: each says from the inputs whether a return needs it. */
+const tablesNeededByReturn = new Map<string, (returnInputsEntered: TaxAppState) => boolean>();
+
+/** Register a table that belongs to no state (a federal table), loaded when `isNeeded` says so. */
+export function registerTableNeededByReturn(tableId: string, tableLoader: Loader, isNeededByReturn: (returnInputsEntered: TaxAppState) => boolean): void {
+  loaders.set(tableId, tableLoader);
+  tablesNeededByReturn.set(tableId, isNeededByReturn);
+}
+
 /** Put a table in the loaded set directly (tests, and tables small enough to ship inline). */
 export function provideLocalTable(table: RateTable): void {
   loaded.set(table.id, table);
@@ -71,7 +80,8 @@ export function loadAllLocalTables(): Promise<boolean> {
 }
 
 /**
- * Load the tables of the states the inputs touch (resident state, residency periods, W-2 and 1099 states). The app calls
+ * Load the tables of the states the inputs touch (resident state, residency periods, W-2 and 1099 states) and the tables a
+ * return needs whatever its state. The app calls
  * it before figuring; it resolves to true when something new was loaded, so the app knows to figure again.
  */
 export function ensureLocalTables(input: TaxAppState): Promise<boolean> {
@@ -81,5 +91,7 @@ export function ensureLocalTables(input: TaxAppState): Promise<boolean> {
   (input.residencyPeriods || []).forEach(p => add(p.state));
   (input.w2s || []).forEach(w => (w.states || []).forEach(s => add(s.state)));
   (input.otherIncome?.sources || []).forEach(s => add(s.state));
-  return loadLocalTables(Array.from(tableStates.entries()).filter(([, st]) => states.has(st)).map(([id]) => id));
+  const tableIdsForStates = Array.from(tableStates.entries()).filter(([, st]) => states.has(st)).map(([id]) => id);
+  const tableIdsForReturn = Array.from(tablesNeededByReturn.entries()).filter(([, isNeededByReturn]) => isNeededByReturn(input)).map(([id]) => id);
+  return loadLocalTables([...tableIdsForStates, ...tableIdsForReturn]);
 }

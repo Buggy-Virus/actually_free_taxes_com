@@ -1,9 +1,9 @@
 const roundToWholeCents = (unroundedDollarAmount) => Math.round(unroundedDollarAmount * 100) / 100;
-export function figureForm6251Lines4To7(form6251Facts) {
-    const { filingStatus, minimumTaxRules, regularTax } = form6251Facts;
+export function figureForm6251Lines4To7(factsForMinimumTax) {
+    const { filingStatus, minimumTaxRules, regularTax } = factsForMinimumTax;
     const fullExemptionAmount = minimumTaxRules.exemption[filingStatus];
     const phaseoutStartAmount = minimumTaxRules.phaseoutStart[filingStatus];
-    let taxableMinimumIncome = form6251Facts.combinedLines1To3;
+    let taxableMinimumIncome = factsForMinimumTax.combinedLines1To3;
     // Line 4, married filing separately: above the point where the exemption is gone, add 25% (50% from 2026) of the
     // excess, up to the exemption ($900,350 and $68,500 for 2025; $875,950 and $66,650 for 2024; $640,200 and $70,100 for
     // 2026; $831,150 and $63,250 for 2023).
@@ -30,18 +30,18 @@ export function figureForm6251Lines4To7(form6251Facts) {
         const partThreeLines = {};
         partThreeLines['12'] = form6251LineAmounts['6'];
         partThreeLines['13'] = usedScheduleDWorksheet ? regularTaxWorksheetLines[13] : regularTaxWorksheetLines[4];
-        partThreeLines['14'] = usedScheduleDWorksheet ? form6251Facts.unrecaptured1250Gain : 0;
+        partThreeLines['14'] = usedScheduleDWorksheet ? factsForMinimumTax.unrecaptured1250Gain : 0;
         partThreeLines['15'] = usedScheduleDWorksheet ? Math.min(roundToWholeCents(partThreeLines['13'] + partThreeLines['14']), regularTaxWorksheetLines[10]) : partThreeLines['13'];
         partThreeLines['16'] = Math.min(partThreeLines['12'], partThreeLines['15']);
         partThreeLines['17'] = roundToWholeCents(partThreeLines['12'] - partThreeLines['16']);
         partThreeLines['18'] = taxAtMinimumRates(partThreeLines['17']);
-        partThreeLines['19'] = form6251Facts.zeroRateTop;
+        partThreeLines['19'] = factsForMinimumTax.zeroRateTop;
         partThreeLines['20'] = usedScheduleDWorksheet ? regularTaxWorksheetLines[14] : regularTaxWorksheetLines[5];
         partThreeLines['21'] = roundToWholeCents(Math.max(0, partThreeLines['19'] - partThreeLines['20']));
         partThreeLines['22'] = Math.min(partThreeLines['12'], partThreeLines['13']);
         partThreeLines['23'] = Math.min(partThreeLines['21'], partThreeLines['22']);
         partThreeLines['24'] = roundToWholeCents(partThreeLines['22'] - partThreeLines['23']);
-        partThreeLines['25'] = form6251Facts.fifteenRateTop;
+        partThreeLines['25'] = factsForMinimumTax.fifteenRateTop;
         partThreeLines['26'] = partThreeLines['21'];
         partThreeLines['27'] = usedScheduleDWorksheet ? regularTaxWorksheetLines[21] : regularTaxWorksheetLines[5];
         partThreeLines['28'] = roundToWholeCents(partThreeLines['26'] + partThreeLines['27']);

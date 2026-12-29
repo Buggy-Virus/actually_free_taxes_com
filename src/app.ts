@@ -4822,6 +4822,7 @@ class TaxApp {
         </div>
         ${extraInputs}
         ${renderSourceBoxFields(src, this.state.otherIncome.scheduleCBusinesses || [])}
+        ${src.type === '1099-R' ? (this.figureReturn().retirementDistributions?.find(distribution => distribution.id === src.id)?.notes || []).map(distributionNote => `<div class="w2-extra-hint" style="grid-column:1/-1;">${escapeHtml(distributionNote)}</div>`).join('') : ''}
         ${ownerInput}
         ${src.type === 'SSA-1099' || src.type === 'Schedule K-1' ? '' : `
         <div>
