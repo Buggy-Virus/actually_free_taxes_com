@@ -5,7 +5,7 @@ This file records, for each tax authority, two things the owner needs before pub
 1. Whether the authority accepts a return printed by software, and whether the software publisher must get its forms approved first.
 2. Whether the authority publishes test scenarios for software developers, and whether they are open to the public.
 
-It is filled in by hand, one row at a time, by the session that finishes that jurisdiction's tax logic (see [implementation_plan.md](./implementation_plan.md), "After a jurisdiction's logic is complete"). Applying for approval is the owner's step. No session can do it.
+It is filled in by hand, one row at a time, by the session that finishes that jurisdiction's tax logic (see [DESIGN.md](../DESIGN.md), section 4). Applying for approval is the owner's step. No session can do it.
 
 ## How to fill in a row
 

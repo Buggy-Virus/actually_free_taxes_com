@@ -1,0 +1,66 @@
+# State returns: design
+
+How to write a module, step by step: [docs/state_module_guide.md](../../docs/state_module_guide.md).
+
+## Intent
+
+Works out each state's own return the way that state's form does: for someone who lived there all
+year, part of the year, or only earned money there. Not responsible for city or county taxes, or for
+any federal figure.
+
+## Uses and used by
+
+- Uses: the federal result, the filer's inputs, and where they lived and when.
+- Used by: local returns, which read the state result, and the summary.
+
+## How it works
+
+- **A module per state** holds its figures by year, its calculation and its input panels. The shared
+  engine picks the year, orders credits, builds the return and shows it.
+- **Plain amounts are data. Rules with logic of their own are functions in the module.** States
+  differ too much for one shape, and none is forced.
+- **Income is divided once**, by shared code. What the filer assigned comes first, then the state
+  wages on each W-2, then days of residence for whatever is left.
+- **Three methods** cover part-year and nonresident returns: multiply the full-year tax by a ratio,
+  prorate the deductions, or tax only the state's share. Each module names the one its form uses.
+- **Order:** nonresident returns first, then the home state's return, which reads them for its credit
+  for tax paid elsewhere, then the few states that give that credit in the other direction.
+- **Reciprocity** (two states agreeing not to tax each other's commuters) covers wages only.
+
+## Promises
+
+- **Always:** a year with no rules gives a "not supported" return, with nothing figured. Enforced by:
+  `test-state-framework`.
+- **Always:** a part-year resident never gets a full-year return in place of one the app can't
+  figure. Enforced by: `test-state-framework`.
+- **Always:** credits that can't be refunded are limited to the tax left, in the form's order;
+  refundable ones can produce a refund. Enforced by: `test-state-framework`.
+- **Can happen:** a state taxes something other than wages (Washington's capital gains), or an
+  official example disagrees with the state's own table. The table or rule is followed, and the
+  disagreement goes in `docs/owner_actions.md`.
+
+## Must leave alone
+
+- Other states' modules. Whatever two states share goes in the shared files.
+
+## Decisions
+
+- One file per state, so that parallel sessions don't conflict. (from commit fec972b)
+- Income nobody assigned to a state is divided by days of residence. It is an approximation, and the
+  return says so. (agent's reading; waiting on the owner in `docs/owner_actions.md` B3)
+
+## Where the code differs
+
+| Today | In the design | Plan item |
+|-------|---------------|-----------|
+| Massachusetts has no module | One module per state | PLAN 4.1 |
+| Michigan and Kentucky use an approximation for nonresidents and have no part-year return | The state's own form | PLAN 5.1, 5.2 |
+| One return per state, so someone who moves away and keeps earning there gets a note, not a second return | Every return the filer owes | PLAN 5.3 |
+| The Illinois module reads federal credit figures from the engine that calls it | Modules read results | PLAN Idea.1 |
+
+## Gotchas
+
+- W-2 wages of a commuter covered by reciprocity are left out of the income lines but not out of the
+  list of items.
+- A part-year calculation that starts from the full-year one must not take the credit for other
+  states' tax twice.

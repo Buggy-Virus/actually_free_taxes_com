@@ -1,0 +1,71 @@
+# App: design
+
+## Intent
+
+Turns what the filer enters into a federal return, runs the state and local returns on top of it, and
+shows everything with its working. The federal rules and the screens share one flat directory, so
+they share this doc.
+
+Not responsible for what a particular state or place does: that is in the parts below.
+
+## Parts and how they connect
+
+- **Federal return**: `tax-engine.ts` runs the calculation in order. Each supporting form or schedule
+  has a file of its own that takes facts and returns that form's lines. The engine carries results
+  between forms.
+- **Screens**: `app.ts`, the `*-ui.ts` files and the panel catalogs. They save inputs and draw
+  results. They work out no tax.
+- **Saved drafts**: the filer's inputs, kept in the browser's local storage, with export and import.
+- **State returns**: [`state-rules/`](state-rules/DESIGN.md).
+- **Local returns**: [`local-rules/`](local-rules/DESIGN.md).
+
+## How it works
+
+- Rules that change by year are keyed by tax year. Adding a year makes the registry fail for every
+  year-sensitive rule until its figures are in. That is intended: it is the yearly update's to-do
+  list.
+- Where the IRS requires its printed table, the tax or credit comes from the table's rows, generated
+  from the published figures and tested against printed rows.
+- On a joint return, whatever the law limits per person (self-employment tax, IRA and HSA limits, the
+  social security maximum) is kept per person.
+- Where a form can be figured from facts, the screen asks for the facts, not for the result. A typed
+  amount from an older draft is still used while the newer facts are empty.
+- Rate tables too large for the page are loaded only when a return needs them.
+
+## Promises
+
+- **Always:** a bank account or routing number never appears in an exported file, and results show
+  only its last characters. Enforced by: `test-screen-inputs`.
+- **Always:** what a filer enters is saved, and is the same after a reload. Enforced by:
+  `scripts/browser_check/check_screens.py`, which is not part of `npm test`.
+- **Always:** the same inputs give the same result. Nothing in the calculation is random. Enforced
+  by: the test cases.
+- **Always:** nothing the filer types is sent anywhere. The page does load fonts from Google, which
+  carries no tax data. Enforced by: none yet.
+- **Can happen:** business losses larger than income, two states at once, a spouse with no income, a
+  draft saved before a form existed.
+
+## Must leave alone
+
+- Fields in a saved draft: renaming or removing one loses a filer's data unless old drafts are read
+  too.
+
+## Decisions
+
+- Printable returns fill the official PDFs and are not redrawn. (agent's reading, 2026-12-29, from the
+  plan of 2026-11-24)
+
+## Where the code differs
+
+| Today | In the design | Plan item |
+|-------|---------------|-----------|
+| `tax-engine.ts` also holds the state and local summary, the calculation blocks the screens draw and the last state rate table | The federal calculation alone | PLAN Idea.1 |
+| Federal rules and screens share one directory | One directory for each | PLAN Idea.1 |
+| Some supporting-form amounts are still typed totals | Facts, not results | PLAN 1.6 to 1.8 |
+
+## Gotchas
+
+- Imports need the `.js` extension, even in TypeScript.
+- Local Node is version 14 and the deploy workflow uses 20: tests and scripts can't use anything
+  newer than 14.
+- A new input that replaces an older one needs a pair in `test-inputs-entered-in-two-forms.ts`.
