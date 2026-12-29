@@ -3,7 +3,7 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.1
+**Next:** 1.6 (federal lane) and 1.2 (state lane), side by side
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -30,25 +30,116 @@ Ids such as `WP-F8` in code comments, commits and registry entries come from the
 ## 1. Finish supporting forms
 
 Purpose: close what the fifteen merged parts of the supporting forms left open, so that the federal
-result other groups read stops moving. Group 2 rests on it. Highest number used: 1.9.
+result other groups read stops moving. Group 2 rests on it. Highest number used: 1.19.
 
 Coordination (2026-12-29): a coordinator session runs this group with `/work-plan-group 1`, one new
-session per item, at most three at once. Item sessions commit on their own branch; the coordinator
-merges into the local `master` and runs `npm test`. Nothing is pushed. Until 1.1 is merged, the ids
-1.10 upward are reserved for the items it proposes, and the order of 1.2 to 1.9 is provisional: the
-federal items 1.6, 1.7, 1.8 one after another, the state items 1.2, 1.3, 1.4, 1.5 one after another,
-and 1.9 beside them, if 1.1's file lists show the three lanes don't touch the same files.
+session per item. Item sessions commit on their own branch; the coordinator merges into the local
+`master` and runs `npm test`. Nothing is pushed. Two lanes run side by side, one item of each at a
+time: the federal lane (every item in it changes `src/tax-engine.ts`) and the state lane (state
+modules, and no federal code). The state lane waits while 1.12 or 1.13 runs, because those change
+what a dozen state modules read. Items 1.10 to 1.19 came out of 1.1, ten where the owner was told to
+expect a few: the owner has been asked to look them over, and none starts before 1.6 is merged.
 
-- [~] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; started 2026-12-29,
-  session `federal-entries-1-1`, branch `claude/plan-1-1-sort-federal-entries-a24b84`) Two rules it
-  builds on, proposed by the coordinator and accepted by the owner with "go": the plan item is
-  recorded as a new field on the registry entry and shown in the open gaps report (owner,
-  2026-12-29); an entry goes to group 8 only when it is a whole form that isn't started, serves few
-  filers, and that no figure in 1.2 to 1.9 reads, so group 1 may grow by a few items (owner,
-  2026-12-29). Read the `gap` of the 144
-  open situational federal entries. For each: name the item here that closes it, add an item, or move
-  it to group 8. Seven say only "Not modeled" (Schedule 2 lines 17o, 17p, 17q and 20, Schedule 3
-  lines 6l and 13d, Schedule 1-A line 2c). Done when: every one names a plan item.
+For every item in this group, "done" also means: each registry entry that names the item is closed,
+or names the 2026 document it waits for. To list an item's entries, search `coverage/` for its id in
+`planItemsClosingGap`, or read the "Plan item" column of
+[docs/coverage_open_gaps.md](docs/coverage_open_gaps.md). 1.1 found about 30 entries whose gap text
+looks older than the code, eleven of them marked `not_modeled` although a typed amount is accepted
+(`passthrough` by the registry's rules): a session checks each of its entries against the code
+before building, and corrects the entry.
+
+- [x] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; done 2026-12-29, merge
+  d99c2cf) Every one of the 144 open situational federal entries names the plan item that closes it,
+  in the new registry field `planItemsClosingGap` (owner, 2026-12-29). Where they went: 1.6 to 1.9
+  take 38, the new items 1.10 to 1.19 take 104, printing (3.2 and 3.3) 12, rare forms (8.1) 28 and
+  electronic filing (Undecided.1) 1; 32 entries name two items. An entry went to group 8 only when
+  it is a whole form that isn't started, serves few filers, and no figure in this group reads it
+  (owner, 2026-12-29).
+
+### Federal lane, in this order
+
+- [ ] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; 12 entries) Schedule 1 line 1
+  (last year's refund when there was alternative minimum tax, unused credits or the 0% gain rate);
+  line 16 (older drafts not limited, defined benefit plans typed, one worksheet per plan); Form 1040
+  line 5b (the General Rule of Pub. 939); employer contributions over $2,500 to a Trump account (W-2
+  code TA) on line 1h; the adoption credit carried forward by year; a kidnapped child who was a
+  qualifying relative. Also (from 1.1): Schedule H (noncash wages, state disability payments, more
+  than one state); bankruptcy income on Schedule SE; Form 2441 for a child who turned 13; excluded
+  adoption benefits, and lump sums from before 1994, in the social security worksheet.
+- [ ] **1.12. Schedules K-1 by box, with their loss limits.** (2026-12-29, from 1.1; needed, and
+  before 1.11, 1.13, 1.17 and 1.18, which read its boxes; large; 12 entries) Boxes of Forms 1065,
+  1120-S and 1041 with their character; partner and shareholder basis (Form 7203); at-risk limits
+  for K-1s; what Form 8582 leaves open; publicly traded partnerships, cooperatives and aggregation
+  in the business income deduction. Changes `residency.ts`, and twelve state modules read K-1
+  income. Done when: each box reaches its own line and losses stop at basis, at-risk and passive
+  limits.
+- [ ] **1.13. Income documents read as one amount or not at all.** (2026-12-29, from 1.1; needed:
+  rents and royalties land on the wrong line; medium; 12 entries) Form 1099-MISC by box, royalties
+  on Schedule E, Forms 1099-OID, RRB-1099 and RRB-1099-R, the remaining 1099-G boxes, the annuity
+  mark for Form 8960, and the home sale exclusion. About ten state modules read these amounts. Done
+  when: each box goes to its own line.
+- [ ] **1.16. Depreciation, home office and rental property.** (2026-12-29, from 1.1; needed:
+  vehicles and improvements can't be depreciated; large; 7 entries) Form 4562's listed property and
+  car limits, alternative system, improvement property and amortization; Form 8829's daycare,
+  part-year and second home; the personal part of a rental's interest and taxes. Done when: an asset
+  of any class in Pub. 946 can be entered.
+- [ ] **1.7. Business and farm leftovers.** (2026-12-25; 13 entries) Farm accrual method, Forms 4835,
+  6198 and 2210-F; Form 4797 Part IV with Forms 6252 and 8824, and the alternative minimum tax gain
+  difference; Form 4684 Sections C and D, the home office part and inventory; the Form 2106 lease
+  inclusion amount and cars from before 2018. Form 6198 here is for Schedules C, E and F (K-1s are
+  in 1.12). Also (from 1.1): Form 4797 for partial dispositions, opportunity funds and property not
+  used in business; and casualty losses on Form 8829.
+- [ ] **1.8. Loss and debt leftovers.** (2026-12-25; 8 entries) Form 1045; basis lowered on Form 982
+  reaching Form 4562; partnership debt and foreclosure sales; gambling winnings on Schedule C or E
+  raising the limit on losses; tax paid shown on Form 2439. Also (from 1.1): splitting a joint loss
+  between spouses who now file separately; the loss carried forward for the alternative minimum tax
+  and section 1411; the loss deduction on Form 1116; farm income outside Schedule F.
+- [ ] **1.9. Filing and paying: who must file, by when, and what is owed.** (2026-12-28, widened by
+  1.1 on 2026-12-29; medium; 5 entries) Form 1040-V and the ways to pay an amount owed
+  (`FED.output.refund_payment`). Also (from 1.1): filing thresholds; due dates and postponements;
+  late filing and payment penalties, interest and the three-year refund limit; the rest of Form
+  2210. After 1.7, because both change `form2210.ts`.
+- [ ] **1.10. Foreign income: Form 2555, then the rest of Form 1116 (owner to confirm).**
+  (2026-12-29, from 1.1; needed: tax is too low today for anyone with the exclusion; large; 18
+  entries) Each spouse's own exclusion, the residence and presence tests, day limits, housing
+  exclusion and deduction, the Foreign Earned Income Tax Worksheet wherever it is used, and Form
+  2350. Then Form 1116's other categories, high-tax rule, loss recapture and carrybacks. Done when:
+  Form 2555 is figured from facts for each spouse, and every figure that adds the exclusion back
+  reads it. Until 2026-12-29 `docs/owner_actions.md` B2 had the Form 2555 lines waiting for the rare
+  forms decision (8.1); 1.1 put them here because the form is partly built and other forms read it,
+  and the owner has been asked. Its session also corrects `FED.sch1a.3`, whose gap still says Form
+  2555 waits for the owner, and the code comment that calls Schedule 1-A line 2c the housing
+  exclusion (it is the housing deduction).
+- [ ] **1.11. Alternative minimum tax: stock options, adjustments and the credit for earlier years.**
+  (2026-12-29, from 1.1; needed: people who exercise stock options get no minimum tax; medium; 9
+  entries) Forms 3921 and 3922, depreciation and passive differences, refunds on line 8z, Form 6251
+  for a child, Form 8801. Done when: an option exercise gives the tax this year and the credit next
+  year.
+- [ ] **1.17. Investment income, children's income and leftover itemized deductions.** (2026-12-29,
+  from 1.1; needed: the 2026 limit on itemized deductions is too large with business income; medium;
+  12 entries) Form 4952 with its election and carryover, Form 8960's remaining lines, Forms 8615 and
+  8814, the 2/37 limit, Form 8283, Schedule B Part III. Done when: Form 4952 is figured line by line
+  and every worksheet reads it.
+- [ ] **1.14. Retirement, health savings and education accounts.** (2026-12-29, from 1.1; needed:
+  disaster distributions are taxed all at once; large; 14 entries) Form 8915-F with Form 8606 lines
+  15b and 25b, one-time transfers to a health savings account, limits still typed on Form 5329, Forms
+  8889, 1099-Q and 1098-T with credit recapture, ABLE accounts, the remaining Form 4972 tests, and
+  Form 8815's education coordination. Done when: no limit or taxable part on these forms has to be
+  worked out by the filer.
+- [ ] **1.15. Premium tax credit special cases.** (2026-12-29, from 1.1; needed: people who married
+  get the wrong credit; medium; 8 entries) Form 8962 Part V, policies shared by three or more
+  families, employer reimbursement plans, unlawfully present members, dependents' income in Pub. 974,
+  and self-employment months by plan. Done when: Part V matches a Pub. 974 example.
+- [ ] **1.18. Credits worked out from facts.** (2026-12-29, from 1.1; needed: business credits from
+  Form 8936 are typed by hand; medium; 10 entries) Forms 3800, 8396, 8911 and 4136; what Forms 5695
+  and 8936 and Schedule R leave open. Done when: each has inputs of its own.
+- [ ] **1.19. Community property for separate returns.** (2026-12-29, from 1.1; needed: these couples
+  report the wrong wages; medium; 2 entries) Form 8958, relief rules and registered domestic
+  partners, in the nine states the entry lists. Done when: a couple's two returns split income and
+  withholding as Pub. 555 does.
+
+### State lane, in this order
+
 - [ ] **1.2. Excess business loss on state returns.** (2026-12-25) Federal Schedule 1 line 8p moves the
   income of every state that starts from federal AGI, and no module applies the state's own limit.
   California (FTB 3461) and Kentucky (Form 461-K) have one; check every other state. Arkansas,
@@ -66,21 +157,6 @@ and 1.9 beside them, if 1.1's file lists show the three lanes don't touch the sa
   is older than House Bill 1199.
 - [ ] **1.5. State income averaging for farmers.** (2026-12-25) Oregon Schedule OR-FIA-40, North Dakota
   Schedule ND-1FA, Kentucky Form 740 line 12; Vermont's credit is typed.
-- [ ] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18) Schedule 1 line 1 (last year's
-  refund when there was alternative minimum tax, unused credits or the 0% gain rate); line 16 (older
-  drafts not limited, defined benefit plans typed, one worksheet per plan); Form 1040 line 5b (the
-  General Rule of Pub. 939); employer contributions over $2,500 to a Trump account (W-2 code TA) on
-  line 1h; the adoption credit carried forward by year; a kidnapped child who was a qualifying
-  relative.
-- [ ] **1.7. Business and farm leftovers.** (2026-12-25) Farm accrual method, Forms 4835, 6198 and
-  2210-F; Form 4797 Part IV with Forms 6252 and 8824, and the alternative minimum tax gain difference;
-  Form 4684 Sections C and D, the home office part and inventory; the Form 2106 lease inclusion amount
-  and cars from before 2018.
-- [ ] **1.8. Loss and debt leftovers.** (2026-12-25) Form 1045; basis lowered on Form 982 reaching Form
-  4562; partnership debt and foreclosure sales; gambling winnings on Schedule C or E raising the limit
-  on losses; tax paid shown on Form 2439.
-- [ ] **1.9. Payment by the filer.** (2026-12-28) Form 1040-V and the ways to pay an amount owed
-  (`FED.output.refund_payment`).
 
 ## 2. Prove the federal return
 
@@ -90,6 +166,10 @@ that a printed return can be trusted. Group 3 rests on it. Highest number used: 
 - [ ] **2.1. Close the open core entries.** (2026-12-29) 44 core federal entries are open. Four of them
   are about output and belong to 1.9 and group 3; the rest are here. Several wait only on wording or
   on 2026 forms not yet published. Done when: none is open, or each names the document it waits for.
+  From 1.1 (2026-12-29): the final 2026 Form 1040, Schedules 1-A, 2, 3, B and D and Forms 2555, 4684,
+  5695, 6251 and 8962 are now posted (Schedule A and Form 4797 still showed 2025), and Schedule 2 is
+  renumbered for 2026: line 17o is 13o, 17p and 17q are 19a and 19b, and 20 is 12. None of the 44
+  names a plan item in `planItemsClosingGap` yet.
 - [ ] **2.2. Run the IRS test returns.** (2026-11-24) Add every public IRS e-file test scenario as a
   case of kind `vendor_scenario`; there are none today. Then fill in the federal row of
   `docs/form_approval_requirements.md`.
@@ -114,6 +194,7 @@ done. Highest number used: 3.4.
   printing.
 - [ ] **3.3. Attach the schedules and forms the return needs.** (2026-11-24) Only those, in attachment
   order, with signature lines, direct deposit, the payment voucher and the mailing address by state.
+  Also (from 1.1, 2026-12-29): Forms 1310, 2120, 8332 and 8862, and Schedule LEP.
 - [ ] **3.4. Refuse to print an unfinished return as complete.** (2026-11-24) When a return touches a
   rule that isn't finished in the registry, say which, before printing.
 
@@ -198,7 +279,9 @@ prepare theirs. Nothing rests on it. Highest number used: 8.1.
 
 - [ ] **8.1. Build the rare forms, or detect and warn (owner).** (2026-11-24) Examples: Form 1040-NR
   (people who aren't US residents for tax), 8621, 3520, 8990, 6781. Not started until the owner
-  answers.
+  answers. Since 1.1 (2026-12-29), 28 open federal entries name this item in `planItemsClosingGap`:
+  Forms 1040-NR, 8833, 8621, 5471, 8992, 3520, 4970, 8938, 965-A, 8978, 6781, 8990, 5405 and 8828,
+  and the lines that add them up.
   (a) Build each one: complete, but a lot of work for few filers.
   (b) Detect the situation and say the app can't prepare the return: quick and honest, but those
   filers go elsewhere. The registry needs a new status for it.
