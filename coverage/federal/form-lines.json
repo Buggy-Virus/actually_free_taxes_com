@@ -4830,6 +4830,8 @@
       "engineAnchor": "['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6m', '6z']",
       "gap": "Adds 6a-6d, 6f, 6g-6k, 6m and 6z. Open: 6l (Form 8978) waits on the owner's rare-forms decision; a saved return without Forms 5695 and 8936 still has 6f and 6m inside the typed amount on line 5b.",
       "planItemsClosingGap": [
+        "PLAN 1.6",
+        "PLAN 1.18",
         "PLAN 8.1"
       ],
       "verified": {

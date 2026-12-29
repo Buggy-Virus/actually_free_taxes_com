@@ -155,7 +155,7 @@ node scripts/run-tests.mjs test-cases                            run only the co
 
 `coverage:branches` is the second check on `covers`, which is a claim made by whoever wrote the case. It compiles `src/` with source maps into `.cache/branch-coverage/` (git-ignored, so `dist/` is untouched) and does not gate the build. V8 reports a block only where its run count differs from the enclosing block, so the output lists every unreached block but gives no meaningful percentage. c8 is pinned to 7.x because later versions need Node 14.18 or newer.
 
-Validation fails when a file or test case is malformed, a cell of the universe has no entry, an `engineAnchor` or `testAnchor` no longer matches its file, or a state file and the local universe disagree about local taxes. Open gaps never fail validation. They are counted and listed in the generated reports. An open entry that names no plan item isn't an error either: `docs/coverage_open_gaps.md` counts them for each level. The check looks at the form of `planItemsClosingGap` only, not at whether the item exists, because finished items are deleted from the plan.
+Validation fails when a file or test case is malformed, a cell of the universe has no entry, an `engineAnchor` or `testAnchor` no longer matches its file, or a state file and the local universe disagree about local taxes. Open gaps never fail validation. They are counted and listed in the generated reports. An open entry that names no plan item isn't an error either: `docs/coverage_open_gaps.md` counts them for each level. The check looks at the form of `planItemsClosingGap` only, not at whether the item exists, because finished items are deleted from the plan (both are the agent's reading, 2026-12-29).
 
 ## When to touch the registry
 
