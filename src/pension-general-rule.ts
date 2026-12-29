@@ -111,17 +111,17 @@ export function figureGeneralRule(retirementForm1099R: IncomeSource, grossDistri
     const expectedReturnOfContract = figureExpectedReturn(retirementForm1099R, annuityMultipleTables, annuityContractKind, amountOfOnePayment, amountOfSurvivorPayment, generalRuleAmounts, factsStillMissing);
     const refundFeatureValue = factsStillMissing.length > 0 ? 0 : figureRefundFeature(retirementForm1099R, annuityMultipleTables, annuityContractKind, netCostOfContract, amountOfOnePayment, amountOfSurvivorPayment, generalRuleAmounts, factsStillMissing);
     if (factsStillMissing.length === 0 && expectedReturnOfContract > 0) {
+      if (returnOfOtherAnnuities > 0) generalRuleAmounts.otherAnnuitiesExpectedReturn = returnOfOtherAnnuities;
       generalRuleAmounts.investmentInContract = roundToWholeCents(Math.max(0, netCostOfContract - refundFeatureValue));
       if (paymentIsVariable) {
         const survivorPaymentShare = amountOfSurvivorPayment / amountOfOnePayment;
         const shareToSixPlaces = Math.round(survivorPaymentShare * 1e6) / 1e6;
         if (contractHasTwoLives) generalRuleAmounts.survivorPaymentShare = shareToSixPlaces;
         if (paidToSurvivorNow) generalRuleAmounts.shareOfSurvivorPaidNow = shareToSixPlaces;
-        generalRuleAmounts.otherAnnuitiesExpectedPayments = Math.round(returnOfOtherAnnuities / amountOfOnePayment * 1000) / 1000;
+        if (returnOfOtherAnnuities > 0) generalRuleAmounts.otherAnnuitiesExpectedPayments = Math.round(returnOfOtherAnnuities / amountOfOnePayment * 1000) / 1000;
         generalRuleAmounts.expectedPayments = Math.round(expectedReturnOfContract / amountOfOnePayment * 1000) / 1000;
         taxFreePerPayment = roundToWholeCents(roundToWholeCents(generalRuleAmounts.investmentInContract / generalRuleAmounts.expectedPayments) * (paidToSurvivorNow ? survivorPaymentShare : 1));
       } else {
-        generalRuleAmounts.otherAnnuitiesExpectedReturn = returnOfOtherAnnuities;
         generalRuleAmounts.expectedReturnOfContract = roundToWholeCents(expectedReturnOfContract);
         const exclusionPercentageAsRatio = Math.min(1, Math.round(generalRuleAmounts.investmentInContract / expectedReturnOfContract * 1000) / 1000);
         generalRuleAmounts.exclusionPercentage = Math.round(exclusionPercentageAsRatio * 1000) / 10;

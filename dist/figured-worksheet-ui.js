@@ -58,6 +58,8 @@ export const RECOVERY_WORKSHEET_LINES = [
     describeWorksheetLine('recoveryThatSavedNoTax', 'Most that can be added back before the tax after credits rises'),
     describeWorksheetLine('includedAfterRefiguring', 'Part of line 11 that had lowered that year\'s tax', '{11} − {recoveryThatSavedNoTax}'),
 ];
+/** Children's annuities under the same contract are added to each formula when there are any. */
+const withChildrensAnnuitiesFirst = (keyOfChildrensLine, formulasOfContract) => [...formulasOfContract.map(formulaOfContract => `${formulaOfContract} + {${keyOfChildrensLine}}`), ...formulasOfContract];
 /** Pub. 939, General Rule, and 26 CFR 1.72-5 for a payment that changes at the first death. */
 export const GENERAL_RULE_LINES = [
     describeWorksheetLine('netCostOfContract', 'Net cost'),
@@ -75,19 +77,19 @@ export const GENERAL_RULE_LINES = [
     describeWorksheetLine('lastSurvivorMultiple', 'Table VI multiple', undefined, 'number'),
     describeWorksheetLine('bothAliveMultiple', 'Table VIA multiple', undefined, 'number'),
     describeWorksheetLine('otherAnnuitiesExpectedReturn', 'Expected return of the children\'s annuities'),
-    describeWorksheetLine('expectedReturnOfContract', 'Expected return', [
-        '{paymentsPerYear} × ({paymentAfterFirstDeath} × {lastSurvivorMultiple} + ({firstRegularPayment} − {paymentAfterFirstDeath}) × {bothAliveMultiple}) + {otherAnnuitiesExpectedReturn}',
-        '{paymentsPerYear} × ({firstRegularPayment} × {multiple} + {paymentAfterFirstDeath} × ({lastSurvivorMultiple} − {multiple})) + {otherAnnuitiesExpectedReturn}',
-        '{paymentsPerYear} × {firstRegularPayment} × {multiple} + {otherAnnuitiesExpectedReturn}',
-        '{paymentsPerYear} × {firstRegularPayment} × {yearsOfPayments} + {otherAnnuitiesExpectedReturn}',
-    ]),
-    describeWorksheetLine('otherAnnuitiesExpectedPayments', 'Expected return of the children\'s annuities as a number of first payments', undefined, 'number'),
-    describeWorksheetLine('expectedPayments', 'Expected number of payments', [
-        '{paymentsPerYear} × ({survivorPaymentShare} × {lastSurvivorMultiple} + (1 − {survivorPaymentShare}) × {bothAliveMultiple}) + {otherAnnuitiesExpectedPayments}',
-        '{paymentsPerYear} × ({multiple} + {survivorPaymentShare} × ({lastSurvivorMultiple} − {multiple})) + {otherAnnuitiesExpectedPayments}',
-        '{paymentsPerYear} × {multiple} + {otherAnnuitiesExpectedPayments}',
-        '{paymentsPerYear} × {yearsOfPayments} + {otherAnnuitiesExpectedPayments}',
-    ], 'number'),
+    describeWorksheetLine('expectedReturnOfContract', 'Expected return', withChildrensAnnuitiesFirst('otherAnnuitiesExpectedReturn', [
+        '{paymentsPerYear} × ({paymentAfterFirstDeath} × {lastSurvivorMultiple} + ({firstRegularPayment} − {paymentAfterFirstDeath}) × {bothAliveMultiple})',
+        '{paymentsPerYear} × ({firstRegularPayment} × {multiple} + {paymentAfterFirstDeath} × ({lastSurvivorMultiple} − {multiple}))',
+        '{paymentsPerYear} × {firstRegularPayment} × {multiple}',
+        '{paymentsPerYear} × {firstRegularPayment} × {yearsOfPayments}',
+    ])),
+    describeWorksheetLine('otherAnnuitiesExpectedPayments', 'Expected return of the children\'s annuities as a number of first payments', '{otherAnnuitiesExpectedReturn} ÷ {firstRegularPayment}', 'number'),
+    describeWorksheetLine('expectedPayments', 'Expected number of payments', withChildrensAnnuitiesFirst('otherAnnuitiesExpectedPayments', [
+        '{paymentsPerYear} × ({survivorPaymentShare} × {lastSurvivorMultiple} + (1 − {survivorPaymentShare}) × {bothAliveMultiple})',
+        '{paymentsPerYear} × ({multiple} + {survivorPaymentShare} × ({lastSurvivorMultiple} − {multiple}))',
+        '{paymentsPerYear} × {multiple}',
+        '{paymentsPerYear} × {yearsOfPayments}',
+    ]), 'number'),
     describeWorksheetLine('exclusionPercentage', 'Exclusion percentage', '{investmentInContract} ÷ {expectedReturnOfContract}, at most 100%', 'percent'),
     describeWorksheetLine('shareOfSurvivorPaidNow', 'Share of the payment that the survivor now receives', undefined, 'number'),
     describeWorksheetLine('paymentPercentageAppliesTo', 'Payment the percentage applies to: the first one, or the survivor\'s first one'),

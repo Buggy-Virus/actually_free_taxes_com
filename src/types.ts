@@ -3445,8 +3445,8 @@ export interface RecoveryResult {
   propertyTaxesOnLine8z: number;
   /** The part of last year's refund that is for tax paid this year: taken off this year's Schedule A line 5a. */
   refundOfTaxPaidThisYear: number;
-  /** The worksheets of the years before last year. */
-  earlierYears: { refundedTaxYear: number; lines: Record<string, number> }[];
+  /** The worksheets of the years before last year, and of one spouse's separate return for last year. */
+  earlierYears: { refundedTaxYear: number; nameOfReturn: string; lines: Record<string, number> }[];
   notes: string[];
 }
 

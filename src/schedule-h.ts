@@ -74,11 +74,12 @@ export function hasScheduleHFacts(rows: HouseholdEmployee[] | undefined): boolea
 }
 
 /** Line 17 columns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
- * assumed, so that a return without the state's figures is not charged the whole 6%. */
-function figureLineSeventeenRow(stateContributionRow: HouseholdUnemploymentContributionRow, wagesWhenLeftEmpty: number, allContributionsPaidOnTime: boolean): { state: string; lineSeventeenColumns: Record<string, number>; isAssumedFullCredit: boolean; hasNoRate: boolean; isContributionAssumedPaid: boolean } {
+ * assumed, so that a return without the state's figures is not charged the whole 6%. A filer who answered that not all
+ * contributions were paid on time gets neither assumption: what was paid by the due date is 0 until it is entered. */
+function figureLineSeventeenRow(stateContributionRow: HouseholdUnemploymentContributionRow, wagesWhenLeftEmpty: number, allContributionsPaidOnTime: boolean): { state: string; lineSeventeenColumns: Record<string, number>; isAssumedFullCredit: boolean; hasNoRate: boolean; isContributionAssumedPaid: boolean; isContributionCountedAsZero: boolean } {
   const isRateEntered = isAmountEntered(stateContributionRow.stateExperienceRate);
   const isContributionEntered = isAmountEntered(stateContributionRow.contributionsPaidByDueDate);
-  const isAssumedFullCredit = !isRateEntered && !isContributionEntered;
+  const isAssumedFullCredit = !isRateEntered && !isContributionEntered && allContributionsPaidOnTime;
   const lineSeventeenColumns: Record<string, number> = {};
   lineSeventeenColumns.b = isAmountEntered(stateContributionRow.stateTaxableWages) ? amountNotBelowZero(stateContributionRow.stateTaxableWages) : wagesWhenLeftEmpty;
   if (isRateEntered) lineSeventeenColumns.d = amountNotBelowZero(stateContributionRow.stateExperienceRate);
@@ -86,7 +87,8 @@ function figureLineSeventeenRow(stateContributionRow: HouseholdUnemploymentContr
   if (isRateEntered) lineSeventeenColumns.f = roundToWholeCents(lineSeventeenColumns.b * lineSeventeenColumns.d);
   if (isRateEntered || isAssumedFullCredit) lineSeventeenColumns.g = roundToWholeCents(Math.max(0, lineSeventeenColumns.e - (lineSeventeenColumns.f || 0)));
   lineSeventeenColumns.h = isContributionEntered ? amountNotBelowZero(stateContributionRow.contributionsPaidByDueDate) : (isRateEntered && allContributionsPaidOnTime ? roundToWholeCents(Math.min(lineSeventeenColumns.e, lineSeventeenColumns.f)) : 0);
-  return { state: String(stateContributionRow.state || '').toUpperCase().trim(), lineSeventeenColumns, isAssumedFullCredit, hasNoRate: !isRateEntered && isContributionEntered, isContributionAssumedPaid: isRateEntered && !isContributionEntered && lineSeventeenColumns.h > 0 };
+  return { state: String(stateContributionRow.state || '').toUpperCase().trim(), lineSeventeenColumns, isAssumedFullCredit, hasNoRate: !isRateEntered && isContributionEntered, isContributionAssumedPaid: isRateEntered && !isContributionEntered && lineSeventeenColumns.h > 0,
+    isContributionCountedAsZero: !isContributionEntered && !allContributionsPaidOnTime && lineSeventeenColumns.f !== 0 };
 }
 
 export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts: ScheduleHFacts, stateContributionRows: HouseholdUnemploymentContributionRow[] = []): ScheduleHResult {
@@ -174,12 +176,15 @@ export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts
     } else {
       result.futaSection = 'B';
       const lineSeventeenRows = usedContributionRows.map(stateContributionRow => figureLineSeventeenRow(stateContributionRow, usedContributionRows.length === 1 ? futaWages : 0, paidOnTime));
-      if (!paidOnTime && usedContributionRows.some(stateContributionRow => isAmountEntered(stateContributionRow.stateExperienceRate) && !isAmountEntered(stateContributionRow.contributionsPaidByDueDate))) notes.push('Schedule H line 17: you answered that not all contributions were paid on time, and what was paid by the due date is not entered, so it is counted as 0. Enter that amount.');
       result.lineSeventeenRows = lineSeventeenRows.map(({ state, lineSeventeenColumns }) => ({ state, lineSeventeenColumns }));
       ['b', 'e', 'f', 'g', 'h'].forEach(columnLetter => { L[`17${columnLetter}`] = roundToWholeCents(lineSeventeenRows.reduce((columnTotalSoFar, figuredContributionRow) => columnTotalSoFar + (figuredContributionRow.lineSeventeenColumns[columnLetter] || 0), 0)); });
-      lineSeventeenRows.filter(figuredContributionRow => figuredContributionRow.isContributionAssumedPaid).forEach(({ state, lineSeventeenColumns }) => notes.push(`Schedule H line 17: the contributions paid ${state ? `to ${state} ` : ''}are not entered; they are taken as paid on time at the state's rate (${dollarsAndCents(lineSeventeenColumns.h)}). Enter what you paid.`));
-      if (lineSeventeenRows.some(figuredContributionRow => figuredContributionRow.isAssumedFullCredit)) notes.push('Schedule H line 17: neither the state experience rate nor the contributions paid are entered; the credit is figured as if they give the full 5.4%. Enter them: without them the form gives no credit.');
-      if (lineSeventeenRows.some(figuredContributionRow => figuredContributionRow.hasNoRate)) notes.push('Schedule H line 17: with no state experience rate the credit is only the contributions paid. If your state gave you a rate, enter it (0 for a 0% rate).');
+      lineSeventeenRows.forEach(({ state, lineSeventeenColumns, isContributionAssumedPaid, isContributionCountedAsZero, isAssumedFullCredit, hasNoRate }) => {
+        const lineSeventeenOfState = `Schedule H line 17${state ? `, ${state}` : ''}:`;
+        if (isContributionAssumedPaid) notes.push(`${lineSeventeenOfState} the contributions paid are not entered; they are taken as paid on time at the state's rate (${dollarsAndCents(lineSeventeenColumns.h)}). Enter what you paid.`);
+        if (isContributionCountedAsZero) notes.push(`${lineSeventeenOfState} you answered that not all contributions were paid on time, and what was paid by the due date is not entered, so it is counted as 0. Enter that amount, and the state experience rate if your state gave you one.`);
+        if (isAssumedFullCredit) notes.push(`${lineSeventeenOfState} neither the state experience rate nor the contributions paid are entered; the credit is figured as if they give the full 5.4%. Enter them: without them the form gives no credit.`);
+        if (hasNoRate) notes.push(`${lineSeventeenOfState} with no state experience rate the credit is only the contributions paid. If your state gave you a rate, enter it (0 for a 0% rate).`);
+      });
       L[18] = roundToWholeCents(L['17g'] + L['17h']);
       L[19] = L[18];
       L[20] = futaWages;

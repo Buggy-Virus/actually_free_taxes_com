@@ -4632,9 +4632,9 @@ class TaxApp {
             ? `<div><label class="panel-input-label" for="input-source-${src.id}-qualified-dividends">Box 1b Qualified dividends</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input id="input-source-${src.id}-qualified-dividends" type="number" step="any" class="w2-input" data-src-id="${src.id}" data-src-field="qualifiedDividends" value="${src.qualifiedDividends || 0}" placeholder="0"></div></div>`
             : '';
         // Self-employment income is taxed per person on a joint return (Schedule SE), so say whose form it is.
-        // Also per person: QCD limit and Form 8880 (1099-R), the lump-sum election (SSA-1099).
-        const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F' || src.type === '1099-R' || src.type === 'SSA-1099' || src.type === 'Schedule K-1')
-            ? `<div><label class="panel-input-label" for="select-income-owner-${src.id}">Whose Form</label><select class="w2-input" id="select-income-owner-${src.id}" data-src-id="${src.id}" data-src-field="owner" title="Whose income this is (used on a joint return for self-employment tax)">
+        // Also per person: QCD limit and Form 8880 (1099-R), the lump-sum election (SSA-1099), refunds of a separate return (1099-G).
+        const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F' || src.type === '1099-R' || src.type === 'SSA-1099' || src.type === 'Schedule K-1' || src.type === '1099-G')
+            ? `<div><label class="panel-input-label" for="select-income-owner-${src.id}">Whose Form</label><select class="w2-input" id="select-income-owner-${src.id}" data-src-id="${src.id}" data-src-field="owner" title="On a joint return, the person the form was sent to">
           <option value="taxpayer" ${src.owner !== 'spouse' ? 'selected' : ''}>Taxpayer</option>
           <option value="spouse" ${src.owner === 'spouse' ? 'selected' : ''}>Spouse</option>
         </select></div>`
@@ -4900,10 +4900,10 @@ class TaxApp {
             const prior = this.state.otherIncome.priorYearDeductions;
             inputsHtml = `${renderDocList('prioryear', 'Last year\'s Schedule A', (prior ? [prior] : []), [...PRIOR_YEAR_FIELDS, ...LAST_YEAR_STATE_TAX_PAYMENT_FIELDS], prior ? '' : '+ Enter last year\'s figures')}
         ${numBox('input-other-recoveries', 'Other recoveries of last year\'s itemized deductions (e.g. medical reimbursements)')}
-        ${renderDocList('earlieryearrecovery', 'Refunds for years before last year', (this.state.otherIncome.earlierYearDeductionRecoveries || []), EARLIER_YEAR_RECOVERY_FIELDS, '+ Add an earlier year')}
+        ${renderDocList('earlieryearrecovery', 'Refunds for years before last year, and for last year if you and your spouse filed separately then', (this.state.otherIncome.earlierYearDeductionRecoveries || []), EARLIER_YEAR_RECOVERY_FIELDS, '+ Add a return')}
         ${(this.figureReturn().recoveries?.notes || []).map(note => `<div class="w2-extra-hint">${escapeHtml(note)}</div>`).join('')}
         ${renderFiguredWorksheet(`Refunds for ${this.state.year - 1}, worked out (Pub. 525 Worksheet 2)`, RECOVERY_WORKSHEET_LINES, this.figureReturn().recoveries?.lines)}
-        ${(this.figureReturn().recoveries?.earlierYears || []).map(earlierYear => renderFiguredWorksheet(`Refunds for ${earlierYear.refundedTaxYear}, worked out (Pub. 525 Worksheet 2)`, RECOVERY_WORKSHEET_LINES, earlierYear.lines)).join('')}`;
+        ${(this.figureReturn().recoveries?.earlierYears || []).map(earlierYear => renderFiguredWorksheet(`Refunds for ${earlierYear.nameOfReturn}, worked out (Pub. 525 Worksheet 2)`, RECOVERY_WORKSHEET_LINES, earlierYear.lines)).join('')}`;
         }
         else if (entry.key === 'ssa-lump-sum') {
             const socialSecurityWorksheets = this.figureReturn().socialSecurity;

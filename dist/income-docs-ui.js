@@ -563,12 +563,14 @@ const EARLIER_YEAR_FIELD_LABELS = {
     age65OrBlindBoxes: 'Boxes checked that year for age 65 or older and blind',
     taxableIncome: 'Taxable income on that year\'s Form 1040 (minus if it was a loss)',
     qualifiedDividendsThatYear: 'Qualified dividends on that year\'s Form 1040',
+    stateIncomeTaxPaidForThatYear: 'Only for last year: state income tax paid for it, if part was paid this year',
+    stateIncomeTaxPaidAfterThatYear: 'Only for last year: the part paid this year, such as a January estimate',
 };
-/** A year before last year. */
+/** A return of a year before last year, or one spouse's separate return for last year. */
 export const EARLIER_YEAR_RECOVERY_FIELDS = [
     { key: 'refundedTaxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
-    { key: 'separateReturnFiledBy', label: 'Whose return that year', kind: 'select', options: [['', 'The only one, or a joint return'], ['taxpayer', 'My separate return (my spouse filed another)'], ['spouse', 'My spouse\'s separate return']] },
-    ...PRIOR_YEAR_FIELDS.map(priorYearField => ({ ...priorYearField, label: EARLIER_YEAR_FIELD_LABELS[priorYearField.key] || priorYearField.label })),
+    { key: 'separateReturnFiledBy', label: 'Whose return that year (a separate return takes the refunds on that person\'s Forms 1099-G)', kind: 'select', options: [['', 'The only one, or a joint return'], ['taxpayer', 'My own return (my spouse filed another)'], ['spouse', 'My spouse\'s own return']] },
+    ...[...PRIOR_YEAR_FIELDS, ...LAST_YEAR_STATE_TAX_PAYMENT_FIELDS].map(priorYearField => ({ ...priorYearField, label: EARLIER_YEAR_FIELD_LABELS[priorYearField.key] || priorYearField.label })),
     { key: 'otherRecoveriesReceived', label: 'Other deductions of that year refunded this year', kind: 'money' },
     { key: 'recoveryThatSavedNoTaxFiguredByFiler', label: 'Years before 2018 with gains, AMT or unused credits: part of the refund that leaves that year\'s tax the same when added back', kind: 'money' },
 ];

@@ -1658,6 +1658,7 @@ function computeReturn(state, opts) {
     // 525 Worksheet 2, once for each year that was refunded (src/itemized-deduction-recoveries.ts).
     const recoveries = itemizedDeductionRecoveries({
         returnYear: year,
+        isJointReturn,
         stateIncomeTaxRefunds: stateRefundsReceived,
         otherRecoveriesOfLastYear: Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts,
         lastYearDeductions: state.otherIncome?.priorYearDeductions,
