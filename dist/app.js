@@ -7,7 +7,7 @@ import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
 import { codeOf, datalistId, displayOf, ensureDatalist, SELECT_LIMIT } from './locality-input.js';
 import { buildLocalCalcBlocks } from './local-rules/engine.js';
 import { ensureRateTables } from './rate-tables.js';
-import { adoptionCarryforwardWorksheetLines, CREDIT_REDUCTION_WORKSHEET_LINES, generalRuleWorksheetLines, LATE_CONTRIBUTION_WORKSHEET_LINES, lumpSumWorksheetLines, PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, RECOVERY_WORKSHEET_LINES, renderFiguredWorksheet, RETIREMENT_PLAN_LINES, SCHEDULE_H_LINE_17_COLUMNS, SIMPLIFIED_METHOD_LINES } from './figured-worksheet-ui.js';
+import { adoptionCarryforwardWorksheetLines, creditReductionWorksheetLines, GENERAL_RULE_LINES, LATE_CONTRIBUTION_WORKSHEET_LINES, lumpSumWorksheetLines, PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, RECOVERY_WORKSHEET_LINES, renderFiguredWorksheet, RETIREMENT_PLAN_LINES, SCHEDULE_H_LINE_17_COLUMNS, SIMPLIFIED_METHOD_LINES } from './figured-worksheet-ui.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
@@ -3857,6 +3857,8 @@ class TaxApp {
         void ensureRateTables(this.state).then(loaded => {
             if (!loaded)
                 return;
+            // The same inputs give another result now that the tables are here.
+            this.figuredReturn = null;
             renderResidencyPeriods(this.state);
             this.recalculateAndRender();
         });
@@ -4686,7 +4688,7 @@ class TaxApp {
         if (!figuredRetirementDistribution)
             return '';
         return `<div style="grid-column:1/-1;">${figuredRetirementDistribution.notes.map(distributionNote => `<div class="w2-extra-hint">${escapeHtml(distributionNote)}</div>`).join('')}
-      ${renderFiguredWorksheet('General Rule, worked out', generalRuleWorksheetLines(retirementForm1099R), figuredRetirementDistribution.generalRuleAmounts)}
+      ${renderFiguredWorksheet('General Rule, worked out', GENERAL_RULE_LINES, figuredRetirementDistribution.generalRuleAmounts)}
       ${renderFiguredWorksheet('Simplified Method Worksheet, worked out', SIMPLIFIED_METHOD_LINES, figuredRetirementDistribution.simplifiedMethod)}</div>`;
     }
     createSingleFieldPanelElement(entry) {
@@ -4931,7 +4933,7 @@ class TaxApp {
             const wageNotes = (wageResult.scheduleOneNotes || []).filter(n => n.startsWith('Form 1040 line 1h')).map(escapeHtml).join(' ');
             inputsHtml = `${renderDocList('wageline', 'Line 1b and 1h items', (this.state.otherIncome.wageLineItems || []), WAGE_LINE_FIELDS, '+ Add item')}
         ${renderDocList('deferralfacts', jointDeferrals ? 'Excess elective deferrals: you (first row) and your spouse (second row)' : 'Excess elective deferrals', deferralRows, ELECTIVE_DEFERRAL_FACT_FIELDS, '', undefined, true)}
-        <div class="w2-extra-hint">Line 1b: wages as a household employee that were not on a W-2 (an employer need not give one below $2,700 in 2024, $2,800 in 2025, $3,000 in 2026). Line 1h: the excess elective deferral is figured from W-2 box 12 (codes D, E, F, S, AA, BB and H, and separately G and EE for 457(b) plans) against the year's limit plus catch-up contributions at 50 or older; the part that was designated Roth contributions is already in box 1 and is left out. A typed line 1h item of that kind replaces the figured amount. From 2026, employer contributions to Trump accounts (code TA) over $2,500 are added too. Scholarships not on a W-2 go on Schedule 1 line 8r. ${deferralShown ? deferralShown + ' ' : ''}Line 1b ${formatCurrency(I['1b'] || 0)}, line 1h ${formatCurrency(I['1h'] || 0)}, line 1z ${formatCurrency(I['1z'] || 0)}.${wageNotes ? ' ' + wageNotes : ''}</div>`;
+        <div class="w2-extra-hint">Line 1b: wages as a household employee that were not on a W-2 (an employer need not give one below $2,700 in 2024, $2,800 in 2025, $3,000 in 2026). Line 1h: the excess elective deferral is figured from W-2 box 12 (codes D, E, F, S, AA, BB and H, and separately G and EE for 457(b) plans) against the year's limit plus catch-up contributions at 50 or older; the part that was designated Roth contributions is already in box 1 and is left out. A typed line 1h item of that kind replaces the figured excess of these deferrals. From 2026, employer contributions to Trump accounts (code TA) over $2,500 are always added. Scholarships not on a W-2 go on Schedule 1 line 8r. ${deferralShown ? deferralShown + ' ' : ''}Line 1b ${formatCurrency(I['1b'] || 0)}, line 1h ${formatCurrency(I['1h'] || 0)}, line 1z ${formatCurrency(I['1z'] || 0)}.${wageNotes ? ' ' + wageNotes : ''}</div>`;
         }
         else if (entry.key === 'medicaid-waiver') {
             const joint = this.state.filingStatus === 'married_joint';
@@ -4981,11 +4983,14 @@ class TaxApp {
         else if (entry.key === 'adj-se-retirement') {
             const rows = this.state.adjustments.seRetirementPlans;
             const se = this.figureReturn().schedule1Adjustments?.seRetirement;
-            const result = se && se.plans.length ? se.plans.map(p => `${SE_PLAN_TYPE_NAMES.find(([planTypeKey]) => planTypeKey === p.planType)?.[1] || p.planType}: maximum ${formatCurrency(p.maxDeduction)}, deduction ${formatCurrency(p.deduction)}`).join('; ') : '';
+            // In the order of the rows on the screen, each with the name of its row.
+            const figuredRetirementPlans = (rows || []).flatMap((retirementPlanRow, i) => (se?.plans || []).filter(figuredRetirementPlan => figuredRetirementPlan.id === retirementPlanRow.id)
+                .map(figuredRetirementPlan => ({ ...figuredRetirementPlan, planDisplayName: `Plan ${i + 1}, ${SE_PLAN_TYPE_NAMES.find(([planTypeKey]) => planTypeKey === figuredRetirementPlan.planType)?.[1] || figuredRetirementPlan.planType}${figuredRetirementPlan.owner === 'spouse' ? ' (spouse)' : ''}` })));
+            const result = figuredRetirementPlans.map(p => `${p.planDisplayName}: maximum ${formatCurrency(p.maxDeduction)}, deduction ${formatCurrency(p.deduction)}`).join('; ');
             inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Plan deduction as one amount (older entry; limited only by your net earnings from self-employment; add the plan below to apply its own limits)')}
         ${renderDocList('seplan', 'Self-employed retirement plans', (rows || []), [{ key: 'businessKeyOfPlan', label: 'Business that has the plan', kind: 'select', options: selfEmploymentIncomeOptions('All of the owner\'s self-employment') }, ...SE_PLAN_FIELDS], '+ Add plan')}
         <div class="w2-extra-hint">Limits use the owner's Schedule C and partnership self-employment profit, the deduction for half of self-employment tax and W-2 deferrals (box 12 codes D, E, F, S, AA, BB). Ages 50 and 60-63 come from the date of birth.${result ? ` ${result}. Plans of one business share one limit.` : ''}</div>
-        ${(se?.plans || []).map((figuredRetirementPlan, i) => renderFiguredWorksheet(`Plan ${i + 1}, worked out (Pub. 560)`, RETIREMENT_PLAN_LINES, figuredRetirementPlan.steps)).join('')}`;
+        ${figuredRetirementPlans.map(figuredRetirementPlan => renderFiguredWorksheet(`${figuredRetirementPlan.planDisplayName}, worked out (Pub. 560)`, RETIREMENT_PLAN_LINES, figuredRetirementPlan.steps)).join('')}`;
         }
         else if (entry.key === 'schedule-e-rental') {
             // Schedule E Part I by property and Form 8582 (WP-F8); the typed amounts stay for returns without property rows.
@@ -5380,7 +5385,7 @@ class TaxApp {
         ${h ? `<div class="w2-extra-hint">Schedule H: social security and Medicare and withheld tax (line 8) ${formatCurrencyExact(h.lines['8'] || 0)}, FUTA ${formatCurrencyExact(h.lines['16'] ?? h.lines['24'] ?? 0)}, line 26 (Schedule 2 line 9) ${formatCurrencyExact(h.total)}.${h.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}
         ${(h?.lineSeventeenRows || []).map(contributionRow => renderFiguredWorksheet(`Line 17${contributionRow.state ? `, ${contributionRow.state}` : ''}, worked out`, SCHEDULE_H_LINE_17_COLUMNS, contributionRow.lineSeventeenColumns)).join('')}
         ${renderFiguredWorksheet('Credit for late contributions, worked out (Worksheet 1)', LATE_CONTRIBUTION_WORKSHEET_LINES, h?.worksheet1)}
-        ${renderFiguredWorksheet('Credit reduction, worked out (Worksheet 2)', CREDIT_REDUCTION_WORKSHEET_LINES, h?.worksheet2)}`;
+        ${renderFiguredWorksheet('Credit reduction, worked out (Worksheet 2)', creditReductionWorksheetLines(h?.worksheet2), h?.worksheet2)}`;
         }
         else if (entry.key === 'tax-form-8814') {
             // Form 8814 (WP-F8): one row for each child whose interest and dividends the parents report.

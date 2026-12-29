@@ -352,7 +352,8 @@ export function simplifiedMethod(inp) {
         L['3'] = (after1996 ? [360, 310, 260, 210, 160] : [300, 260, 240, 170, 120])[row];
     }
     L['4'] = r2(L['2'] / L['3']);
-    L['5'] = r2(L['4'] * Math.max(0, Math.min(12, Number(inp.months) || 0)));
+    L.monthsPaidThisYear = Math.max(0, Math.min(12, Number(inp.months) || 0));
+    L['5'] = r2(L['4'] * L.monthsPaidThisYear);
     if (before1987) {
         L['8'] = L['5'];
     }

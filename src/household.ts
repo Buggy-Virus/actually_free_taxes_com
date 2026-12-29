@@ -20,6 +20,7 @@
  * - Form 2441 instructions for 2024, 2025 and 2026, Qualifying Person, read 2026-12-29: "If the child turned 13 during the
  *   year, the child is a qualifying person for the part of the year they were under age 13."
  */
+import { roundToWholeCents } from './entered-amounts.js';
 import {
   DependentDetermination, DependentPerson, DependentRelationship, DependentsResult, FilerInfo, FilingStatus,
   FilingStatusCheck, HouseholdInfo, IdType, TaxAppState, TaxYear
@@ -132,7 +133,7 @@ export function careExpensesThatCount(enteredTaxState: TaxAppState): { enteredCa
   const enteredDependentsList = Array.isArray(enteredTaxState.dependents?.list) ? enteredTaxState.dependents.list : [];
   const fromThirteenthBirthday = Math.min(enteredCareExpenses,
     enteredDependentsList.reduce((careTotalSoFar, oneDependentPerson) => careTotalSoFar + careFromThirteenthBirthday(oneDependentPerson, enteredTaxState.year), 0));
-  return { enteredCareExpenses, fromThirteenthBirthday, countedCareExpenses: Math.round((enteredCareExpenses - fromThirteenthBirthday) * 100) / 100 };
+  return { enteredCareExpenses, fromThirteenthBirthday, countedCareExpenses: roundToWholeCents(enteredCareExpenses - fromThirteenthBirthday) };
 }
 
 function careFromThirteenthBirthday(oneDependentPerson: DependentPerson, returnTaxYear: number): number {
@@ -307,7 +308,7 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
     if (Number(p.careExpensesFromThirteenthBirthday) > 0) {
       const careExpensesTakenOff = careFromThirteenthBirthday(p, year);
       n.push(careExpensesTakenOff > 0 ? `Form 2441: the $${careExpensesTakenOff.toLocaleString('en-US')} of care from the 13th birthday on is taken off the care expenses.`
-        : `Form 2441: the care entered as from the 13th birthday on still counts, because this person ${p.incapableOfSelfCare ? "can't care for themselves" : 'is not 13 by the end of the year'}.`);
+        : `Form 2441: the care entered as from the 13th birthday on still counts, because this person ${p.incapableOfSelfCare ? "can't care for themselves" : r.age === null ? 'has no date of birth here: enter it so that the care is taken off' : 'is not 13 by the end of the year'}.`);
     } else if (careChild && r.age === 13) {
       n.push('Turned 13 during the year: only care before the 13th birthday counts (Form 2441). Enter the care paid from that day on, so that it is taken off the total.');
     }

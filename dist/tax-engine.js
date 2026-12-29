@@ -1740,8 +1740,8 @@ function computeReturn(state, opts) {
     const line8fReplacement = form8889PartsIIAndIII.length > 0 ? r2(hsaFormIncome - typedLine8f) : 0;
     const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
     // Form 1040 line 1h: each person's excess elective deferral and excess Trump account contributions of the employer, from
-    // W-2 box 12 (src/excess-elective-deferrals.ts). A typed
-    // line 1h item of the first kind replaces the figured amount for its person (it is already in wageLines).
+    // W-2 box 12 (src/excess-elective-deferrals.ts). A typed line 1h item of the first kind, already in wageLines, replaces
+    // the figured excess deferral of its person.
     const excessDeferrals = excessElectiveDeferrals(year, (isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer']).map(who => {
         const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
         return {
@@ -1752,15 +1752,16 @@ function computeReturn(state, opts) {
             typedExcess: wageLines.typedExcessDeferralsBy[who],
         };
     }));
-    excessDeferrals.results.filter(r => wageLines.typedExcessDeferralsBy[r.who] === null).forEach(r => {
-        wageLines.line1h = r2(wageLines.line1h + r.figuredLine1h);
-        wageLines.by[r.who] = r2(wageLines.by[r.who] + r.figuredLine1h);
+    excessDeferrals.results.forEach(r => {
+        const notInWageLinesYet = r.line1h - (wageLines.typedExcessDeferralsBy[r.who] ?? 0);
+        wageLines.line1h = r2(wageLines.line1h + notInWageLinesYet);
+        wageLines.by[r.who] = r2(wageLines.by[r.who] + notInWageLinesYet);
     });
     scheduleOneNotes.push(...excessDeferrals.notes);
     // Form 1099-R codes 8 and P from an employer plan (src/corrective-distributions.ts): line 1h, less the excess that is
     // there already; a loss on one is a negative amount on Schedule 1 line 8z.
     const excessDeferralOnLine1h = { taxpayer: 0, spouse: 0 };
-    excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = wageLines.typedExcessDeferralsBy[r.who] === null ? r2(r.line1h - r.trumpAccountExcess) : r.line1h; });
+    excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = r.excessDeferralOnLine1h; });
     const corrective = figureCorrectiveDistributions({ sources: correctiveDistributionSources, excessDeferralOnLine1h });
     corrective.distributions.forEach(d => {
         wageLines.line1h = r2(wageLines.line1h + d.line1h);
@@ -4138,6 +4139,11 @@ function computeReturn(state, opts) {
     // The single amount of this year's credit is added to the carryforward from earlier years (no child entered).
     const typedNonrefundableAdoptionCredit = adoptionChildren.length ? 0 : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
     const adoptionCreditRaw = r2((form8839 ? form8839.nonrefundableBeforeLimit : 0) + typedNonrefundableAdoptionCredit);
+    if (form8839) {
+        // The whole credit, with the typed amount, so that every screen shows what the return uses.
+        form8839.nonrefundableBeforeLimit = adoptionCreditRaw;
+        form8839.refundableCredit = adoptionCreditRefundable;
+    }
     const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;
     // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
     // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).

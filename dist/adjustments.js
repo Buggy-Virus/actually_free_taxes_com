@@ -1,3 +1,39 @@
+/**
+ * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20), the HSA
+ * deduction (line 13, Form 8889 Part I), the student loan interest deduction (line 21) and the self-employed SEP,
+ * SIMPLE and qualified plan deduction (line 16); and Schedule 1-A Parts II to V (qualified tips, overtime, car loan
+ * interest and the enhanced deduction for seniors). The engine
+ * (src/tax-engine.ts) gathers each person's facts and the modified AGI; this module does the worksheet arithmetic.
+ *
+ * Sources, read 2026-11-29:
+ * - Pub. 590-A for 2024 (irs-prior/p590a--2024), 2025 (irs-pdf/p590a, Jan 15, 2026) and 2026 (draft irs-dft/p590a--dft,
+ *   Nov 10, 2026): General Limit, Kay Bailey Hutchison Spousal IRA Limit, What Is Compensation, Tables 1-2 and 1-3,
+ *   Worksheet 1-1 (modified AGI), Worksheet 1-2 (reduced IRA deduction) with Examples 1 and 2, Appendix B (social
+ *   security recipients).
+ * - Form 1040 instructions, Schedule 1 line 20 and the IRA Deduction Worksheet, for 2024, 2025 and 2026 (draft of
+ *   Nov 24, 2026).
+ * - Notice 2023-75 (2024), Notice 2024-80 (2025) and Notice 2025-67 (2026): IRC 219(b)(5)(A) deductible amount,
+ *   219(b)(5)(B) age-50 increase, 219(g)(3)(B)(i)/(ii)/(iii) and 219(g)(7)(A) applicable amounts.
+ * - Form 8889 and its instructions for 2024 (irs-prior), 2025 (irs-pdf i8889, Nov 25, 2025) and 2026 (final form
+ *   irs-pdf/f8889, draft instructions irs-dft/i8889--dft): Part I lines 1-13, the Line 3 Limitation Chart and Worksheet,
+ *   the line 6 rules for spouses with separate HSAs, the Additional Contribution Amount Worksheet and the Employer
+ *   Contribution Worksheet. Rev. Proc. 2023-23, 2024-25 and 2025-19 (self-only and family limits). Pub. 969 for 2024,
+ *   2025 and the 2026 draft (Nov 17, 2026): Limit on Contributions, last-month rule, rules for married people,
+ *   Enrolled in Medicare.
+ * - Form 1040 instructions, Schedule 1 line 21 and the Student Loan Interest Deduction Worksheet, for 2024, 2025 and
+ *   2026 (draft of Nov 24, 2026); Pub. 970 (2024 and 2025) chapter 4, Worksheet 4-1 and the examples; Rev. Proc.
+ *   2023-34, 2024-40 and 2025-32 (phase-out amounts).
+ * - Pub. 560 for 2024 and 2025 (Feb 18, 2026): chapter 2 (SEP), chapter 3 (SIMPLE IRA plans: salary reduction,
+ *   catch-up, matching and nonelective contributions, compensation of the self-employed), chapter 4 (qualified plans),
+ *   chapter 5 (Rate Table, Rate Worksheet and Deduction Worksheet for Self-Employed) and the examples. Notices 2023-75,
+ *   2024-80 and 2025-67: IRC 415(c)(1)(A), 402(g)(1), 401(a)(17), 408(p)(2)(E), 414(v)(2)(B) and (E) limits.
+ * - Schedule 1-A for 2025 (irs-pdf/f1040s1a, created 11/4/25) and its instructions in the 2025 Form 1040 instructions;
+ *   the 2026 draft Schedule 1-A (created 6/16/26) and its instructions in the 2026 draft Form 1040 instructions
+ *   (Nov 24, 2026); Notice 2025-69; the list of occupations that customarily and regularly received tips
+ *   (IRS.gov/TippedOccupations, page updated June 28, 2026); the 2026 Instructions for Forms W-2 and W-3 (box 12 code
+ *   TP, box 14b).
+ */
+import { isAmountEntered } from './entered-amounts.js';
 import { ageAtEndOfYear } from './household.js';
 import { w2Box12Entries } from './income-docs.js';
 import { dollarsAndCents } from './amount-text.js';
@@ -176,7 +212,7 @@ export function computeForm8889PartI(year, inp) {
     // The family part of line 5 (step 1): the whole line with family coverage on December 1, otherwise the family months.
     const familyLine3 = m.december === 'family' ? line3 : r2(m.family * monthlyFamily / 12);
     const familyLine5 = anyFamily ? r2(Math.max(0, Math.min(line5, familyLine3 - line4))) : 0;
-    const shareGiven = a.familyLimitShare !== undefined && a.familyLimitShare !== null && String(a.familyLimitShare) !== '';
+    const shareGiven = isAmountEntered(a.familyLimitShare);
     const ownFamily = shareGiven ? Math.min(familyLine5, pos(a.familyLimitShare)) : r2(familyLine5 * inp.defaultFamilyShare);
     const line6 = r2(line5 - familyLine5 + ownFamily);
     const eligibleMonths = lastMonthRule ? 12 : m.self + m.family;
@@ -314,9 +350,22 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
         const pretaxSalaryReduction = Math.max(0, salaryReductionCounted + catchUpCounted - pos(retirementPlanRow.rothContributions));
         const maximumPlanDeduction = r2(pretaxSalaryReduction + employerContributionMaximum + additionalNonelectiveCounted);
         const contributionsOfPlan = r2(pretaxSalaryReduction + Math.min(pos(retirementPlanRow.employerContribution), employerContributionMaximum) + additionalNonelectiveCounted);
-        const deductionWorksheetSteps = { compensation: compensationForSimple, salaryReduction: r2(salaryReductionCounted), catchUp: r2(catchUpCounted), employerMax: r2(employerContributionMaximum) };
-        if (additionalNonelectiveCounted > 0)
+        const deductionWorksheetSteps = {
+            netProfitOfBusiness: r2(Math.max(0, incomeOfPlan(retirementPlanRow).netProfit)), compensation: compensationForSimple,
+            salaryReductionMade: pos(retirementPlanRow.electiveDeferrals), salaryReductionLimit: r2(salaryReductionLimit), salaryReduction: r2(salaryReductionCounted),
+            catchUpMade: catchUpMade(retirementPlanRow), catchUpLimitLeft: r2(Math.min(simpleCatchUpLimit, Math.max(0, catchUpContributionLimit - catchUpLimitUsed))), catchUp: r2(catchUpCounted),
+            employerRatePercent: (usesHigherRates ? 1 : 0) + ((retirementPlanRow.simpleEmployerKind || 'match') === 'nonelective' ? 2 : 3),
+            employerMax: r2(employerContributionMaximum), pretaxSalaryReduction: r2(pretaxSalaryReduction), maximumDeduction: maximumPlanDeduction,
+        };
+        if (retirementPlanRow.simpleEmployerKind === 'nonelective')
+            deductionWorksheetSteps.compensationCounted = Math.min(compensationForSimple, L.compensation);
+        if (pos(retirementPlanRow.rothContributions) > 0)
+            deductionWorksheetSteps.rothContributionsMade = pos(retirementPlanRow.rothContributions);
+        if (additionalNonelectiveCounted > 0) {
+            deductionWorksheetSteps.additionalNonelectiveMade = pos(retirementPlanRow.simpleAdditionalNonelectiveContribution);
+            deductionWorksheetSteps.additionalNonelectiveLimit = r2(Math.min(L.simpleAdditionalNonelective, 0.10 * Math.min(compensationForSimple, L.compensation)));
             deductionWorksheetSteps.additionalNonelective = r2(additionalNonelectiveCounted);
+        }
         deferralLimitUsed += salaryReductionCounted;
         catchUpLimitUsed += catchUpCounted;
         resultsByRow.set(retirementPlanRow, { id: retirementPlanRow.id, owner, planType: retirementPlanRow.planType, steps: deductionWorksheetSteps, maxDeduction: maximumPlanDeduction, contributions: contributionsOfPlan, deduction: r2(Math.min(contributionsOfPlan, maximumPlanDeduction)) });
@@ -327,13 +376,14 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
     retirementPlanRows.filter(retirementPlanRow => retirementPlanRow.planType === 'defined_benefit').forEach(retirementPlanRow => {
         const incomeOfPlanBusiness = incomeOfPlan(retirementPlanRow);
         const planSourceKey = sourceKeyOfPlan(retirementPlanRow);
-        const earnedIncomeLeft = Math.max(0, r2(incomeOfPlanBusiness.netProfit - incomeOfPlanBusiness.selfEmploymentTaxDeduction - amountTakenFromSource(definedBenefitBySource, planSourceKey)));
+        const definedBenefitTakenBefore = amountTakenFromSource(definedBenefitBySource, planSourceKey);
+        const earnedIncomeLeft = Math.max(0, r2(incomeOfPlanBusiness.netProfit - incomeOfPlanBusiness.selfEmploymentTaxDeduction - definedBenefitTakenBefore));
         const deductionFiguredByActuary = pos(retirementPlanRow.definedBenefitDeduction);
         const deductionOfPlan = r2(Math.min(deductionFiguredByActuary, earnedIncomeLeft));
         if (deductionOfPlan < deductionFiguredByActuary)
             retirementPlanNotes.push(`Schedule 1 line 16: the defined benefit deduction is limited to your net earnings from the business (${dollarsAndCents(earnedIncomeLeft)}).`);
         definedBenefitBySource[planSourceKey] = r2((definedBenefitBySource[planSourceKey] || 0) + deductionOfPlan);
-        resultsByRow.set(retirementPlanRow, { id: retirementPlanRow.id, owner, planType: retirementPlanRow.planType, steps: { actuarial: deductionFiguredByActuary, earnedIncome: earnedIncomeLeft }, maxDeduction: deductionOfPlan, contributions: deductionFiguredByActuary, deduction: deductionOfPlan });
+        resultsByRow.set(retirementPlanRow, { id: retirementPlanRow.id, owner, planType: retirementPlanRow.planType, steps: { netProfitOfBusiness: r2(incomeOfPlanBusiness.netProfit), selfEmploymentTaxDeduction: r2(incomeOfPlanBusiness.selfEmploymentTaxDeduction), ...(definedBenefitTakenBefore > 0 ? { definedBenefitTakenBefore } : {}), earnedIncome: earnedIncomeLeft, actuarial: deductionFiguredByActuary, definedBenefitAllowed: deductionOfPlan }, maxDeduction: deductionOfPlan, contributions: deductionFiguredByActuary, deduction: deductionOfPlan });
     });
     // Defined contribution plans: a SARSEP on its own first (its total limit is stricter), then the other plans of each business.
     const contributionPlanRows = retirementPlanRows.filter(retirementPlanRow => retirementPlanRow.planType !== 'simple_ira' && retirementPlanRow.planType !== 'defined_benefit');
@@ -357,13 +407,18 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
         if (definedBenefitTaken > 0)
             deductionWorksheetSteps.definedBenefitDeduction = definedBenefitTaken;
         deductionWorksheetSteps['3'] = Math.max(0, deductionWorksheetSteps['1'] - deductionWorksheetSteps['2'] - Math.round(definedBenefitTaken));
+        deductionWorksheetSteps.planRatePercent = planRateUsed;
+        deductionWorksheetSteps.compensationLimit = L.compensation;
         deductionWorksheetSteps['4'] = selfEmployedRate(planRateUsed);
         deductionWorksheetSteps['5'] = Math.round(deductionWorksheetSteps['3'] * deductionWorksheetSteps['4']);
         deductionWorksheetSteps['6'] = Math.round(L.compensation * planRateUsed / 100);
         // The 25% deduction limit is one for the business: what a SARSEP's employer part used is not available again.
         const employerPartUsed = amountTakenFromSource(employerPartBySource, planSourceKey);
         const businessEmployerLimit = Math.min(Math.round(deductionWorksheetSteps['3'] * selfEmployedRate(MAXIMUM_PLAN_RATE_PERCENT)), Math.round(L.compensation * MAXIMUM_PLAN_RATE_PERCENT / 100));
+        deductionWorksheetSteps.employerLimitLeft = r2(Math.max(0, businessEmployerLimit - employerPartUsed));
         deductionWorksheetSteps['7'] = Math.min(deductionWorksheetSteps['5'], deductionWorksheetSteps['6'], Math.max(0, businessEmployerLimit - employerPartUsed));
+        deductionWorksheetSteps.contributionLimitOfYear = L.definedContribution;
+        deductionWorksheetSteps.contributionLimitUsedBefore = r2(contributionLimitUsed);
         deductionWorksheetSteps['8'] = Math.max(0, L.definedContribution - contributionLimitUsed);
         const rowsAllowingDeferrals = rowsOfPlanGroup.filter(retirementPlanRow => retirementPlanRow.planType !== 'sep');
         const deferralsMadeTogether = rowsAllowingDeferrals.reduce((deferralsSoFar, retirementPlanRow) => deferralsSoFar + pos(retirementPlanRow.electiveDeferrals), 0);
@@ -374,21 +429,29 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
             deductionWorksheetSteps['9'] = Math.min(deferralsMadeTogether, Math.max(0, L.electiveDeferral - deferralLimitUsed));
             if (isSarsepGroup)
                 deductionWorksheetSteps['9'] = Math.min(deductionWorksheetSteps['9'], businessEmployerLimit);
+            deductionWorksheetSteps.deferralsMade = deferralsMadeTogether;
+            deductionWorksheetSteps.deferralLimitLeft = r2(Math.min(Math.max(0, L.electiveDeferral - deferralLimitUsed), isSarsepGroup ? businessEmployerLimit : Infinity));
             deductionWorksheetSteps['10'] = Math.max(0, deductionWorksheetSteps['8'] - deductionWorksheetSteps['9']);
             deductionWorksheetSteps['11'] = deductionWorksheetSteps['3'] - deductionWorksheetSteps['9'];
             deductionWorksheetSteps['12'] = Math.round(deductionWorksheetSteps['11'] / 2);
             deductionWorksheetSteps['13'] = Math.max(0, Math.min(deductionWorksheetSteps['7'], deductionWorksheetSteps['10'], deductionWorksheetSteps['12']));
-            if (isSarsepGroup)
-                deductionWorksheetSteps['13'] = Math.min(deductionWorksheetSteps['13'], Math.max(0, businessEmployerLimit - deductionWorksheetSteps['9']));
+            if (isSarsepGroup) {
+                // A SARSEP's 25% limit covers the deferrals too.
+                deductionWorksheetSteps.employerLimitAfterDeferrals = r2(Math.max(0, businessEmployerLimit - deductionWorksheetSteps['9']));
+                deductionWorksheetSteps['13'] = Math.min(deductionWorksheetSteps['13'], deductionWorksheetSteps.employerLimitAfterDeferrals);
+            }
             deductionWorksheetSteps['14'] = deductionWorksheetSteps['3'] - deductionWorksheetSteps['13'];
             deductionWorksheetSteps['15'] = Math.max(0, Math.min(deductionWorksheetSteps['9'], deductionWorksheetSteps['14'], deductionWorksheetSteps['8']));
             deductionWorksheetSteps['18'] = 0;
             if (catchUpsMade > 0) {
                 deductionWorksheetSteps['16'] = Math.max(0, deductionWorksheetSteps['14'] - deductionWorksheetSteps['15']);
+                deductionWorksheetSteps.catchUpMade = catchUpsMade;
+                deductionWorksheetSteps.catchUpLimitLeft = r2(Math.max(0, catchUpContributionLimit - catchUpLimitUsed));
                 deductionWorksheetSteps['17'] = Math.min(catchUpsMade, Math.max(0, catchUpContributionLimit - catchUpLimitUsed));
                 deductionWorksheetSteps['18'] = Math.min(deductionWorksheetSteps['16'], deductionWorksheetSteps['17']);
             }
             deductionWorksheetSteps['19'] = deductionWorksheetSteps['13'] + deductionWorksheetSteps['15'] + deductionWorksheetSteps['18'];
+            deductionWorksheetSteps.rothContributionsMade = rothContributionsMade;
             deductionWorksheetSteps['20'] = Math.min(rothContributionsMade, deductionWorksheetSteps['15'] + deductionWorksheetSteps['18']);
             deductionWorksheetSteps['21'] = Math.max(0, deductionWorksheetSteps['19'] - deductionWorksheetSteps['20']);
         }
@@ -451,7 +514,7 @@ export function phaseoutSteps(magi, threshold, perThousand, roundUp) {
  */
 export function w2QualifiedTips(year, w) {
     const t = tippedCodes(w.tippedOccupationCodes);
-    const entered = w.qualifiedTips !== undefined && w.qualifiedTips !== null && String(w.qualifiedTips) !== '';
+    const entered = isAmountEntered(w.qualifiedTips);
     if (!t.listed) {
         const hasTips = pos(w.box7) > 0 || w2Box12Entries(w).some(e => e.code === 'TP') || entered || pos(w.form4137Tips) > 0;
         return { w2Tips: 0, form4137Tips: 0, codes: t.codes, note: hasTips ? 'No listed Treasury Tipped Occupation Code: the tips are not counted.' : '' };

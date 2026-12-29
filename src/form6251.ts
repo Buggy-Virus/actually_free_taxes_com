@@ -3,7 +3,7 @@
  * tentative minimum tax before the foreign tax credit. Used for this year's return, and to refigure an earlier year's
  * AMT when an itemized deduction of that year is refunded (src/itemized-deduction-recoveries.ts).
  *
- * Sources: Form 6251 and its instructions for 2024, 2025 and 2026, and for 2021, 2022 and 2023 (irs-prior, read
+ * Sources: Form 6251 and its instructions for 2024, 2025 and 2026, and Form 6251 for 2018 to 2023 (irs-prior, read
  * 2026-12-29): the same lines in every year, with that year's amounts.
  */
 import { roundToWholeCents } from './entered-amounts.js';

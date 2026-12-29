@@ -50,7 +50,10 @@ export function excessElectiveDeferrals(year, people) {
         const trumpAccountLimit = TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT[year];
         const trumpAccountExcess = trumpAccountLimit === null ? 0 : r2(Math.max(0, trumpAccountContributions - trumpAccountLimit));
         const figuredLine1h = r2(excess - excessInBox1 + section457OnLine1h + trumpAccountExcess);
-        const line1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredLine1h;
+        // A typed excess is one of deferrals. What employers put into Trump accounts isn't a deferral, so it is always added.
+        const figuredExcessDeferral = r2(excess - excessInBox1 + section457OnLine1h);
+        const excessDeferralOnLine1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredExcessDeferral;
+        const line1h = r2(excessDeferralOnLine1h + trumpAccountExcess);
         const whose = p.who === 'spouse' ? 'Spouse' : 'Taxpayer';
         if (excess > 0 && age === null) {
             notes.push(`Form 1040 line 1h: ${whose}'s elective deferrals are over the limit without catch-up contributions; enter a date of birth so catch-up contributions at 50 or older are allowed for.`);
@@ -58,10 +61,10 @@ export function excessElectiveDeferrals(year, people) {
         if (excess > 0 && pretaxDeferrals > 0 && deferralsInBox1 > 0 && identified === 0) {
             notes.push(`Form 1040 line 1h: ${whose}'s excess deferral is counted as pre-tax deferrals first. If you told the plan that designated Roth contributions were the excess and they were paid back to you, enter that amount (Treas. Reg. 1.402(g)-1(a)).`);
         }
-        if (p.typedExcess !== null && Math.abs(p.typedExcess - figuredLine1h) >= 1) {
-            notes.push(`Form 1040 line 1h: ${whose}'s typed excess elective deferral (${p.typedExcess}) is used; from W-2 box 12 it would be ${figuredLine1h}.`);
+        if (p.typedExcess !== null && Math.abs(p.typedExcess - figuredExcessDeferral) >= 1) {
+            notes.push(`Form 1040 line 1h: ${whose}'s typed excess elective deferral (${p.typedExcess}) is used; from W-2 box 12 it would be ${figuredExcessDeferral}.`);
         }
-        if (section457Over > 0) {
+        if (section457Over > 0 && p.typedExcess === null) {
             notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${dollarsAndCents(section457Over)} over the limit of ${dollarsAndCents(section457LimitThisYear)}, and ${dollarsAndCents(section457OnLine1h)} of it is added here because it is not in box 1. Your plan may allow a higher limit in the 3 years before its normal retirement age: ask the plan administrator, and enter that limit under excess elective deferrals.`);
         }
         if (trumpAccountExcess > 0) {
@@ -69,7 +72,7 @@ export function excessElectiveDeferrals(year, people) {
         }
         return {
             who: p.who, pretaxDeferrals, deferralsInBox1, totalDeferrals, onlySimplePlans, limit, catchUpLimit, excess, excessInBox1,
-            figuredLine1h, line1h, section457Deferrals, section457LimitThisYear, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
+            figuredLine1h, line1h, excessDeferralOnLine1h, section457Deferrals, section457LimitThisYear, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
         };
     });
     return { results, notes };

@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1110 | 0 | 264 | 42 | 804 | 260 | 5 |
+| Federal | 1115 | 0 | 264 | 42 | 809 | 259 | 5 |
 | States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4823 | 22 | 466 | 452 | 3883 | 561 | 20 |
+| All | 4828 | 22 | 466 | 452 | 3888 | 560 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1253 | 6 | 141 | 196 | 910 |
-| 2025 | 2596 | 8 | 263 | 208 | 2117 |
-| 2026 | 974 | 8 | 62 | 48 | 856 |
+| 2024 | 1254 | 6 | 141 | 196 | 911 |
+| 2025 | 2599 | 8 | 263 | 208 | 2120 |
+| 2026 | 975 | 8 | 62 | 48 | 857 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1110 | 0 | 264 | 42 | 804 | 260 | 5 |
+| Federal | 1115 | 0 | 264 | 42 | 809 | 259 | 5 |
 | Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
@@ -156,7 +156,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.1d` | Form 1040 line 1d: Medicaid waiver payments not reported on Form(s) W-2 | `FED.2024.medicaid_waiver_1099_line_1d`, `FED.2025.medicaid_waiver_1099_line_1d`, `FED.2026.medicaid_waiver_1099_line_1d` |
 | `FED.f1040.1f` | Form 1040 line 1f: Employer-provided adoption benefits from Form 8839, line 31 | `FED.2025.form8839_benefits_phaseout_line_1f`, `FED.2024.form8839_benefits_no_child_entered`, `FED.2026.form8839_benefits_over_limit_and_credit`, `FED.2025.form8839_prior_year_benefits_all_excluded`, `FED.2024.form8839_prior_year_benefits_partly_excluded`, `FED.2026.form8839_prior_year_benefits_some_taxable`, `FED.2025.form8839_special_needs_exclusion_phased_out_without_benefits` |
 | `FED.f1040.1g` | Form 1040 line 1g: Wages from Form 8919, line 6 | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se` |
-| `FED.f1040.1h` | Form 1040 line 1h: Other earned income | `FED.2024.lines_1b_1h_household_and_strike`, `FED.2025.lines_1b_1h_household_and_strike`, `FED.2026.lines_1b_1h_household_and_strike`, `FED.2024.line1h_excess_deferral_401k`, `FED.2024.line1h_roth_only_excess`, `FED.2025.line1h_pretax_deferrals_first`, `FED.2025.line1h_roth_identified_and_paid_back`, `FED.2025.line1h_catch_up_age_60_to_63`, `FED.2026.line1h_only_simple_plans`, `FED.2026.line1h_simple_higher_limit`, `FED.2026.line1h_403b_fifteen_year_rule`, `FED.2025.corrective_distribution_code_8_earnings`, `FED.2025.corrective_distribution_code_8_excess_not_taxed_twice`, `FED.2024.corrective_distribution_part_of_excess`, `FED.2025.corrective_distribution_codes_b_and_8`, `FED.2025.corrective_distribution_code_p_by_april_15`, `FED.2024.corrective_distribution_code_p_after_april_15`, `FED.2026.corrective_distribution_joint_return`, `FED.2025.corrective_distribution_from_ira_line_4b`, `FED.2025.corrective_distribution_loss_schedule_1_line_8z`, `FED.2026.line1h_trump_account_contributions_over_2500`, `FED.2024.line1h_section_457_excess`, `FED.2025.line1h_section_457_increased_limit` |
+| `FED.f1040.1h` | Form 1040 line 1h: Other earned income | `FED.2024.lines_1b_1h_household_and_strike`, `FED.2025.lines_1b_1h_household_and_strike`, `FED.2026.lines_1b_1h_household_and_strike`, `FED.2024.line1h_excess_deferral_401k`, `FED.2024.line1h_roth_only_excess`, `FED.2025.line1h_pretax_deferrals_first`, `FED.2025.line1h_roth_identified_and_paid_back`, `FED.2025.line1h_catch_up_age_60_to_63`, `FED.2026.line1h_only_simple_plans`, `FED.2026.line1h_simple_higher_limit`, `FED.2026.line1h_403b_fifteen_year_rule`, `FED.2025.corrective_distribution_code_8_earnings`, `FED.2025.corrective_distribution_code_8_excess_not_taxed_twice`, `FED.2024.corrective_distribution_part_of_excess`, `FED.2025.corrective_distribution_codes_b_and_8`, `FED.2025.corrective_distribution_code_p_by_april_15`, `FED.2024.corrective_distribution_code_p_after_april_15`, `FED.2026.corrective_distribution_joint_return`, `FED.2025.corrective_distribution_from_ira_line_4b`, `FED.2025.corrective_distribution_loss_schedule_1_line_8z`, `FED.2026.line1h_trump_account_contributions_over_2500`, `FED.2024.line1h_section_457_excess`, `FED.2025.line1h_section_457_increased_limit`, `FED.2026.line1h_trump_account_excess_added_to_typed_excess_deferral` |
 | `FED.f1040.1i` | Form 1040 line 1i: Nontaxable combat pay election | `FED.2024.line_1i_combat_pay_elected`, `FED.2025.line_1i_combat_pay_elected`, `FED.2026.line_1i_combat_pay_elected`, `FED.2025.line_1i_combat_pay_not_elected` |
 | `FED.f1040.2a` | Form 1040 line 2a: Tax-exempt interest | `FED.2025.int_schedule_b_part1_adjustments`, `FED.2025.div_boxes_schedule_b_part2` |
 | `FED.f1040.2b` | Form 1040 line 2b: Taxable interest | `FED.2025.int_schedule_b_part1_adjustments` |

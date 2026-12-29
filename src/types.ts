@@ -176,6 +176,8 @@ export interface ExcessDeferralSummary {
   excessInBox1: number;
   figuredLine1h: number;
   line1h: number;
+  /** The typed excess deferral, or the figured one: `line1h` without the Trump account contributions. */
+  excessDeferralOnLine1h: number;
   section457Deferrals: number;
   section457LimitThisYear: number;
   section457Over: number;

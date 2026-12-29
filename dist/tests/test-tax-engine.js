@@ -1276,6 +1276,16 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     const limBlocks = buildCalculationBlocks(lim26State, lim26);
     const schedABlock = limBlocks.find(b => b.id === 'calc-itemized-deductions');
     assert.ok(schedABlock.lines.some(l => l.id === 'line-salt-cap' && l.label.includes('$10,000')), 'SALT line shows the year/MAGI-adjusted cap');
+    // A saved return whose rate table has not loaded yet still opens (DESIGN.md: a return saved earlier still opens). This file
+    // never loads the tables.
+    const annuityWithRefundFeature = {
+        id: 1, type: '1099-R', payer: 'Insurer', amount: 0, grossDistribution: 12000, distributionCode: '7', taxableNotDetermined: true, costInPlan: 31000,
+        annuityContractKind: 'single_life', ageAtAnnuityStart: 65, firstRegularAnnuityPayment: 1000, annuityPaymentsReceivedThisYear: 12, annuityGuaranteedAmount: 60000,
+    };
+    const returnWithSavedAnnuity = mk({ wages: 0 });
+    returnWithSavedAnnuity.otherIncome = { ...returnWithSavedAnnuity.otherIncome, sources: [annuityWithRefundFeature] };
+    const figuredBeforeTablesLoad = calculateTaxes(returnWithSavedAnnuity).retirementDistributions[0];
+    assert.ok(figuredBeforeTablesLoad.notes.some(distributionNote => distributionNote.includes('still loading')), 'The General Rule says its tables are still loading');
     console.log("✓ TS Test 21: SALT Phase-Down, Schedule 1-A (Tips/Overtime/Car Loan/Senior) & 2026 Itemized Rules verified!");
 }
 console.log("\nAll 21 TypeScript test suites PASSED with 100% accuracy!\n");

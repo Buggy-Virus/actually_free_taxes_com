@@ -577,10 +577,19 @@ export const LAST_YEAR_STATE_TAX_PAYMENT_FIELDS: DocListField[] = [
   { key: 'stateIncomeTaxPaidAfterThatYear', label: 'Part of it paid this year, such as a January estimate', kind: 'money', title: 'The refund is divided by when the tax was paid; the part for this year lowers this year\'s deduction.' },
 ];
 
+/** Form 1040 had other line numbers in some earlier years, so these labels name the amount only. */
+const EARLIER_YEAR_FIELD_LABELS: Record<string, string> = {
+  itemized: 'I itemized deductions that year',
+  filingStatus: 'Filing status that year',
+  age65OrBlindBoxes: 'Boxes checked that year for age 65 or older and blind',
+  taxableIncome: 'Taxable income on that year\'s Form 1040 (minus if it was a loss)',
+  qualifiedDividendsThatYear: 'Qualified dividends on that year\'s Form 1040',
+};
+
 /** A year before last year. */
 export const EARLIER_YEAR_RECOVERY_FIELDS: DocListField[] = [
   { key: 'refundedTaxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
-  ...PRIOR_YEAR_FIELDS,
+  ...PRIOR_YEAR_FIELDS.map(priorYearField => ({ ...priorYearField, label: EARLIER_YEAR_FIELD_LABELS[priorYearField.key] || priorYearField.label })),
   { key: 'otherRecoveriesReceived', label: 'Other deductions of that year refunded this year', kind: 'money' },
   { key: 'recoveryThatSavedNoTaxFiguredByFiler', label: 'Years before 2018 with gains, AMT or unused credits: part of the refund that leaves that year\'s tax the same when added back', kind: 'money' },
 ];

@@ -30,9 +30,7 @@
  * Part IV (filing Schedule H without Form 1040) and fiscal years do not apply here: the app prepares calendar-year returns.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { isAmountEntered } from './entered-amounts.js';
-const r2 = (n) => Math.round(n * 100) / 100;
-const amount = (v) => Math.max(0, Number(v) || 0);
+import { amountNotBelowZero, isAmountEntered, roundToWholeCents } from './entered-amounts.js';
 /** A yes/no answer saved as a boolean or as the select's 'true' / 'false'; undefined when not answered. */
 const answer = (v) => v === true || v === 'true' ? true : v === false || v === 'false' ? false : undefined;
 export const SCHEDULE_H_AMOUNTS = {
@@ -52,14 +50,16 @@ function figureLineSeventeenRow(stateContributionRow, wagesWhenLeftEmpty) {
     const isContributionEntered = isAmountEntered(stateContributionRow.contributionsPaidByDueDate);
     const isAssumedFullCredit = !isRateEntered && !isContributionEntered;
     const lineSeventeenColumns = {};
-    lineSeventeenColumns.b = isAmountEntered(stateContributionRow.stateTaxableWages) ? amount(stateContributionRow.stateTaxableWages) : wagesWhenLeftEmpty;
+    lineSeventeenColumns.b = isAmountEntered(stateContributionRow.stateTaxableWages) ? amountNotBelowZero(stateContributionRow.stateTaxableWages) : wagesWhenLeftEmpty;
     if (isRateEntered)
-        lineSeventeenColumns.d = amount(stateContributionRow.stateExperienceRate);
-    lineSeventeenColumns.e = r2(lineSeventeenColumns.b * 0.054);
-    lineSeventeenColumns.f = r2(lineSeventeenColumns.b * (lineSeventeenColumns.d || 0));
-    lineSeventeenColumns.g = isRateEntered || isAssumedFullCredit ? r2(Math.max(0, lineSeventeenColumns.e - lineSeventeenColumns.f)) : 0;
-    lineSeventeenColumns.h = isContributionEntered ? amount(stateContributionRow.contributionsPaidByDueDate) : (isRateEntered ? r2(Math.min(lineSeventeenColumns.e, lineSeventeenColumns.f)) : 0);
-    return { state: String(stateContributionRow.state || '').toUpperCase().trim(), lineSeventeenColumns, isAssumedFullCredit, hasNoRate: !isRateEntered && isContributionEntered };
+        lineSeventeenColumns.d = amountNotBelowZero(stateContributionRow.stateExperienceRate);
+    lineSeventeenColumns.e = roundToWholeCents(lineSeventeenColumns.b * 0.054);
+    if (isRateEntered)
+        lineSeventeenColumns.f = roundToWholeCents(lineSeventeenColumns.b * lineSeventeenColumns.d);
+    if (isRateEntered || isAssumedFullCredit)
+        lineSeventeenColumns.g = roundToWholeCents(Math.max(0, lineSeventeenColumns.e - (lineSeventeenColumns.f || 0)));
+    lineSeventeenColumns.h = isContributionEntered ? amountNotBelowZero(stateContributionRow.contributionsPaidByDueDate) : (isRateEntered ? roundToWholeCents(Math.min(lineSeventeenColumns.e, lineSeventeenColumns.f)) : 0);
+    return { state: String(stateContributionRow.state || '').toUpperCase().trim(), lineSeventeenColumns, isAssumedFullCredit, hasNoRate: !isRateEntered && isContributionEntered, isContributionAssumedPaid: isRateEntered && !isContributionEntered && lineSeventeenColumns.h > 0 };
 }
 export function computeScheduleH(year, rows, facts, stateContributionRows = []) {
     const A = SCHEDULE_H_AMOUNTS[year];
@@ -77,17 +77,17 @@ export function computeScheduleH(year, rows, facts, stateContributionRows = []) 
         return true;
     };
     const countedForFuta = (e) => !['spouse', 'child_under_21', 'parent'].includes(e.relationship || 'unrelated');
-    const commutingCostsOverLimit = (amountPaidBack, monthsPaidBack) => Math.max(0, amount(amountPaidBack) - A.monthlyCommutingLimit * Math.min(12, amount(monthsPaidBack)));
-    const cash = (e) => r2(amount(e.cashWages) + commutingCostsOverLimit(e.parkingCostsPaidBack, e.monthsOfParkingCostsPaidBack)
+    const commutingCostsOverLimit = (amountPaidBack, monthsPaidBack) => Math.max(0, amountNotBelowZero(amountPaidBack) - A.monthlyCommutingLimit * Math.min(12, amountNotBelowZero(monthsPaidBack)));
+    const cash = (e) => roundToWholeCents(amountNotBelowZero(e.cashWages) + commutingCostsOverLimit(e.parkingCostsPaidBack, e.monthsOfParkingCostsPaidBack)
         + commutingCostsOverLimit(e.transitCostsPaidBack, e.monthsOfTransitCostsPaidBack));
-    const wagesWithDisabilityPayments = (e) => r2(cash(e) + amount(e.stateDisabilityPlanPayments));
+    const wagesWithDisabilityPayments = (e) => roundToWholeCents(cash(e) + amountNotBelowZero(e.stateDisabilityPlanPayments));
     const meetsTest = rows.filter(e => countedForSocialSecurity(e) && cash(e) >= A.cashWageTest);
     const lineA = meetsTest.length > 0;
-    const withheld = r2(rows.reduce((t, e) => t + amount(e.federalIncomeTaxWithheld), 0));
+    const withheld = roundToWholeCents(rows.reduce((t, e) => t + amountNotBelowZero(e.federalIncomeTaxWithheld), 0));
     const lineB = withheld > 0;
     // Line C / 9: the answer when given; otherwise yes when the year's FUTA-counted cash wages reach $1,000 (a quarter of
     // $1,000 needs at least that much in the year), with a note.
-    const futaCashTotal = r2(rows.filter(countedForFuta).reduce((t, e) => t + cash(e), 0));
+    const futaCashTotal = roundToWholeCents(rows.filter(countedForFuta).reduce((t, e) => t + cash(e), 0));
     let quarterTest;
     const quarterAnswer = answer(facts.paidThousandInAnyQuarter);
     if (quarterAnswer !== undefined)
@@ -99,12 +99,12 @@ export function computeScheduleH(year, rows, facts, stateContributionRows = []) 
     }
     rows.forEach(householdEmployeeEntry => {
         const employeeDisplayName = householdEmployeeEntry.name || 'an employee';
-        const countedCommutingCosts = r2(cash(householdEmployeeEntry) - amount(householdEmployeeEntry.cashWages));
+        const countedCommutingCosts = roundToWholeCents(cash(householdEmployeeEntry) - amountNotBelowZero(householdEmployeeEntry.cashWages));
         if (countedCommutingCosts > 0)
             notes.push(`Schedule H: ${dollarsAndCents(countedCommutingCosts)} of the parking or transit costs paid back to ${employeeDisplayName} is over $${A.monthlyCommutingLimit} a month and counts as cash wages.`);
-        if (amount(householdEmployeeEntry.taxableNoncashWages) > 0)
-            notes.push(`Schedule H: the ${dollarsAndCents(amount(householdEmployeeEntry.taxableNoncashWages))} of noncash wages of ${employeeDisplayName} is not subject to these taxes. It goes in box 1 of the Form W-2 with the cash wages, not in boxes 3 and 5.`);
-        if (amount(householdEmployeeEntry.stateDisabilityPlanPayments) > 0 && !meetsTest.includes(householdEmployeeEntry))
+        if (amountNotBelowZero(householdEmployeeEntry.taxableNoncashWages) > 0)
+            notes.push(`Schedule H: the ${dollarsAndCents(amountNotBelowZero(householdEmployeeEntry.taxableNoncashWages))} of noncash wages of ${employeeDisplayName} is not subject to these taxes. It goes in box 1 of the Form W-2 with the cash wages, not in boxes 3 and 5.`);
+        if (amountNotBelowZero(householdEmployeeEntry.stateDisabilityPlanPayments) > 0 && !meetsTest.includes(householdEmployeeEntry))
             notes.push(`Schedule H: the state disability payments of ${employeeDisplayName} are not counted, because the employee's cash wages are under the line A amount or are exempt.`);
     });
     const result = { lineA, lineB, quarterTest, required: lineA || lineB || quarterTest, lines: L, total: 0, notes };
@@ -114,15 +114,15 @@ export function computeScheduleH(year, rows, facts, stateContributionRows = []) 
     }
     // Part I (lines 1-8) unless line C sends the filer straight to Part II.
     if (lineA || lineB) {
-        L[1] = r2(meetsTest.reduce((t, e) => t + Math.min(wagesWithDisabilityPayments(e), A.socialSecurityWageBase), 0));
-        L[2] = r2(L[1] * 0.124);
-        L[3] = r2(meetsTest.reduce((t, e) => t + wagesWithDisabilityPayments(e), 0));
-        L[4] = r2(L[3] * 0.029);
-        L[5] = r2(meetsTest.reduce((t, e) => t + Math.max(0, wagesWithDisabilityPayments(e) - ADDITIONAL_MEDICARE_THRESHOLD), 0));
-        L[6] = r2(L[5] * 0.009);
+        L[1] = roundToWholeCents(meetsTest.reduce((t, e) => t + Math.min(wagesWithDisabilityPayments(e), A.socialSecurityWageBase), 0));
+        L[2] = roundToWholeCents(L[1] * 0.124);
+        L[3] = roundToWholeCents(meetsTest.reduce((t, e) => t + wagesWithDisabilityPayments(e), 0));
+        L[4] = roundToWholeCents(L[3] * 0.029);
+        L[5] = roundToWholeCents(meetsTest.reduce((t, e) => t + Math.max(0, wagesWithDisabilityPayments(e) - ADDITIONAL_MEDICARE_THRESHOLD), 0));
+        L[6] = roundToWholeCents(L[5] * 0.009);
         L[7] = withheld;
-        const disabilityTaxesSubtracted = r2(meetsTest.reduce((taxesSoFar, e) => taxesSoFar + (amount(e.stateDisabilityPlanPayments) > 0 ? amount(e.taxesWithheldByStateDisabilityPlan) : 0), 0));
-        L[8] = r2(Math.max(0, L[2] + L[4] + L[6] + L[7] - disabilityTaxesSubtracted));
+        const disabilityTaxesSubtracted = roundToWholeCents(meetsTest.reduce((taxesSoFar, e) => taxesSoFar + (amountNotBelowZero(e.stateDisabilityPlanPayments) > 0 ? amountNotBelowZero(e.taxesWithheldByStateDisabilityPlan) : 0), 0));
+        L[8] = roundToWholeCents(Math.max(0, L[2] + L[4] + L[6] + L[7] - disabilityTaxesSubtracted));
         if (disabilityTaxesSubtracted > 0) {
             result.disabilityTaxesSubtracted = disabilityTaxesSubtracted;
             notes.push(`Schedule H line 8: ${dollarsAndCents(disabilityTaxesSubtracted)} of taxes withheld by the state disability plan is subtracted; write "disability" and the amount on the dotted line.`);
@@ -131,7 +131,7 @@ export function computeScheduleH(year, rows, facts, stateContributionRows = []) 
     // Part II.
     let futaTax = 0;
     if (quarterTest) {
-        const futaWages = r2(rows.filter(countedForFuta).reduce((t, e) => t + Math.min(cash(e), FUTA_WAGE_BASE), 0));
+        const futaWages = roundToWholeCents(rows.filter(countedForFuta).reduce((t, e) => t + Math.min(cash(e), FUTA_WAGE_BASE), 0));
         // Line 17 rows: the ones entered, or the one state in the answers.
         const enteredContributionRows = stateContributionRows.filter(stateContributionRow => isAmountEntered(stateContributionRow.state) || isAmountEntered(stateContributionRow.stateTaxableWages) || isAmountEntered(stateContributionRow.contributionsPaidByDueDate));
         const usedContributionRows = enteredContributionRows.length > 0 ? enteredContributionRows
@@ -146,37 +146,38 @@ export function computeScheduleH(year, rows, facts, stateContributionRows = []) 
         const allWagesStateTaxable = answer(facts.allFutaWagesTaxableForState) !== false;
         if (onlyOneState && paidOnTime && allWagesStateTaxable) {
             result.futaSection = 'A';
-            L[14] = r2(usedContributionRows.reduce((contributionsSoFar, stateContributionRow) => contributionsSoFar + amount(stateContributionRow.contributionsPaidByDueDate), 0));
+            L[14] = roundToWholeCents(usedContributionRows.reduce((contributionsSoFar, stateContributionRow) => contributionsSoFar + amountNotBelowZero(stateContributionRow.contributionsPaidByDueDate), 0));
             L[15] = futaWages;
-            L[16] = r2(L[15] * 0.006);
+            L[16] = roundToWholeCents(L[15] * 0.006);
             futaTax = L[16];
         }
         else {
             result.futaSection = 'B';
             const lineSeventeenRows = usedContributionRows.map(stateContributionRow => figureLineSeventeenRow(stateContributionRow, usedContributionRows.length === 1 ? futaWages : 0));
             result.lineSeventeenRows = lineSeventeenRows.map(({ state, lineSeventeenColumns }) => ({ state, lineSeventeenColumns }));
-            ['b', 'e', 'f', 'g', 'h'].forEach(columnLetter => { L[`17${columnLetter}`] = r2(lineSeventeenRows.reduce((columnTotalSoFar, figuredContributionRow) => columnTotalSoFar + figuredContributionRow.lineSeventeenColumns[columnLetter], 0)); });
+            ['b', 'e', 'f', 'g', 'h'].forEach(columnLetter => { L[`17${columnLetter}`] = roundToWholeCents(lineSeventeenRows.reduce((columnTotalSoFar, figuredContributionRow) => columnTotalSoFar + (figuredContributionRow.lineSeventeenColumns[columnLetter] || 0), 0)); });
+            lineSeventeenRows.filter(figuredContributionRow => figuredContributionRow.isContributionAssumedPaid).forEach(({ state, lineSeventeenColumns }) => notes.push(`Schedule H line 17: the contributions paid ${state ? `to ${state} ` : ''}are not entered; they are taken as paid on time at the state's rate (${dollarsAndCents(lineSeventeenColumns.h)}). Enter what you paid.`));
             if (lineSeventeenRows.some(figuredContributionRow => figuredContributionRow.isAssumedFullCredit))
                 notes.push('Schedule H line 17: neither the state experience rate nor the contributions paid are entered; the credit is figured as if they give the full 5.4%. Enter them: without them the form gives no credit.');
             if (lineSeventeenRows.some(figuredContributionRow => figuredContributionRow.hasNoRate))
                 notes.push('Schedule H line 17: with no state experience rate the credit is only the contributions paid. If your state gave you a rate, enter it (0 for a 0% rate).');
-            L[18] = r2(L['17g'] + L['17h']);
+            L[18] = roundToWholeCents(L['17g'] + L['17h']);
             L[19] = L[18];
             L[20] = futaWages;
-            L[21] = r2(L[20] * 0.06);
-            L[22] = r2(L[20] * 0.054);
+            L[21] = roundToWholeCents(L[20] * 0.06);
+            L[22] = roundToWholeCents(L[20] * 0.054);
             let line23 = Math.min(L[19], L[22]);
-            const lateContributions = amount(facts.contributionsPaidAfterDueDate);
+            const lateContributions = amountNotBelowZero(facts.contributionsPaidAfterDueDate);
             if (!paidOnTime && lateContributions > 0) {
                 // Worksheet 1. Credit for Late Contributions. (Line 19 holds only the contributions paid by the due date.)
                 const W = {};
                 W[1] = L[22];
                 W[2] = L[19];
-                W[3] = r2(Math.max(0, W[1] - W[2]));
+                W[3] = roundToWholeCents(Math.max(0, W[1] - W[2]));
                 W[4] = lateContributions;
                 W[5] = Math.min(W[3], W[4]);
-                W[6] = r2(W[5] * 0.90);
-                W[7] = r2(W[2] + W[6]);
+                W[6] = roundToWholeCents(W[5] * 0.90);
+                W[7] = roundToWholeCents(W[2] + W[6]);
                 W[8] = Math.min(W[1], W[7]);
                 result.worksheet1 = W;
                 line23 = W[8];
@@ -188,32 +189,34 @@ export function computeScheduleH(year, rows, facts, stateContributionRows = []) 
                 W[1] = line23;
                 W[2] = L[20];
                 let isFutaShareEstimated = false;
-                W[3] = r2(creditReductionStates.reduce((reductionSoFar, contributionStateCode) => {
+                W[3] = roundToWholeCents(creditReductionStates.reduce((reductionSoFar, contributionStateCode) => {
                     const rowsOfState = usedContributionRows.filter(stateContributionRow => String(stateContributionRow.state || '').toUpperCase().trim() === contributionStateCode);
                     const isShareEntered = rowsOfState.some(stateContributionRow => isAmountEntered(stateContributionRow.futaWagesInState));
                     const taxedWagesOfState = lineSeventeenRows.filter(figuredContributionRow => figuredContributionRow.state === contributionStateCode).reduce((wagesSoFar, figuredContributionRow) => wagesSoFar + figuredContributionRow.lineSeventeenColumns.b, 0);
                     if (!isShareEntered && statesOfContributions.length > 1)
                         isFutaShareEstimated = true;
-                    const futaWagesOfState = isShareEntered ? rowsOfState.reduce((wagesSoFar, stateContributionRow) => wagesSoFar + amount(stateContributionRow.futaWagesInState), 0)
+                    const futaWagesOfState = isShareEntered ? rowsOfState.reduce((wagesSoFar, stateContributionRow) => wagesSoFar + amountNotBelowZero(stateContributionRow.futaWagesInState), 0)
                         : (statesOfContributions.length === 1 ? L[20] : (L['17b'] > 0 ? L[20] * taxedWagesOfState / L['17b'] : 0));
-                    return reductionSoFar + r2(Math.min(L[20], futaWagesOfState) * A.creditReductionRates[contributionStateCode]);
+                    W[`futaWages${contributionStateCode}`] = roundToWholeCents(Math.min(L[20], futaWagesOfState));
+                    W[`creditReductionRate${contributionStateCode}`] = A.creditReductionRates[contributionStateCode];
+                    return reductionSoFar + roundToWholeCents(Math.min(L[20], futaWagesOfState) * A.creditReductionRates[contributionStateCode]);
                 }, 0));
                 if (isFutaShareEstimated)
                     notes.push('Schedule H Worksheet 2: the FUTA wages of the credit reduction state are not entered; its share of the wages the states taxed is used.');
                 W[4] = W[3];
-                W[5] = r2(Math.max(0, W[1] - W[4]));
+                W[5] = roundToWholeCents(Math.max(0, W[1] - W[4]));
                 result.worksheet2 = W;
                 line23 = W[5];
                 notes.push(`Schedule H Worksheet 2: ${creditReductionStates.map(contributionStateCode => `${contributionStateCode} (${A.creditReductionRates[contributionStateCode]})`).join(', ')}: credit reduction state for ${year}; the credit is reduced by ${dollarsAndCents(W[4])}.`);
             }
-            L[23] = r2(line23);
-            L[24] = r2(L[21] - L[23]);
+            L[23] = roundToWholeCents(line23);
+            L[24] = roundToWholeCents(L[21] - L[23]);
             futaTax = L[24];
         }
     }
     // Part III.
     L[25] = lineA || lineB ? L[8] : 0;
-    L[26] = r2(futaTax + L[25]);
+    L[26] = roundToWholeCents(futaTax + L[25]);
     result.total = L[26];
     return result;
 }

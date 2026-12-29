@@ -1,3 +1,26 @@
+/**
+ * Dependents, identification numbers and filing-status tests (WP-F1).
+ *
+ * Sources, read 2026-11-24:
+ * - 2025 Form 1040 instructions (i1040gi.pdf): Filing Status; Dependents; "Who Qualifies as Your Dependent"
+ *   (Steps 1 to 5, Definitions and Special Rules); line 27a EIC Steps 1 and 3; Schedule 1-A summary.
+ * - 2024 Form 1040 instructions (i1040gi--2024.pdf): the 2024 SSN rule ("you (and your spouse if filing jointly)
+ *   must have an SSN or ITIN") and the 2024 gross income limit.
+ * - Rev. Proc. 2025-32 section 4.23: 2026 qualifying-relative gross income limit.
+ * - 2025 Instructions for Form 2441: qualifying person.
+ * - 2025 Schedule 1-A lines 36a and 36b: senior deduction needs a valid SSN and a birth date before January 2, 1961.
+ * - Pub. 501 (2025), read 2026-12-01 (WP-F6b): Qualifying Child of More Than One Person (tiebreaker rules, Examples
+ *   1-10), Multiple Support Agreement (Examples 1-3), Relatives who don't have to live with you, Table 4 footnote 5
+ *   (a person claimed only under a multiple support agreement is not an HOH qualifying person). Pub. 501 (2024) has the
+ *   same rules; these rules are statutory (IRC 152(c)(4), 152(d)(3)) and carry no inflation figures, so they apply to
+ *   2026 as written.
+ * - Pub. 501 (2024, 2025 and the 2026 draft), Kidnapped child under Qualifying Relative, read 2026-12-29: a child stays a
+ *   qualifying relative if they "met the tests to be your qualifying relative for the part of the year before the date of
+ *   the kidnapping" (in the year of return, the part after it), until the year they would have reached 18.
+ * - Form 2441 instructions for 2024, 2025 and 2026, Qualifying Person, read 2026-12-29: "If the child turned 13 during the
+ *   year, the child is a qualifying person for the part of the year they were under age 13."
+ */
+import { roundToWholeCents } from './entered-amounts.js';
 /** Qualifying-relative gross income test: gross income must be less than this (IRC §152(d)(1)(B)). */
 export const QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT = {
     2024: 5050,
@@ -107,7 +130,7 @@ export function careExpensesThatCount(enteredTaxState) {
     const enteredCareExpenses = Math.max(0, Number(enteredTaxState.dependents?.childCareExpenses) || 0);
     const enteredDependentsList = Array.isArray(enteredTaxState.dependents?.list) ? enteredTaxState.dependents.list : [];
     const fromThirteenthBirthday = Math.min(enteredCareExpenses, enteredDependentsList.reduce((careTotalSoFar, oneDependentPerson) => careTotalSoFar + careFromThirteenthBirthday(oneDependentPerson, enteredTaxState.year), 0));
-    return { enteredCareExpenses, fromThirteenthBirthday, countedCareExpenses: Math.round((enteredCareExpenses - fromThirteenthBirthday) * 100) / 100 };
+    return { enteredCareExpenses, fromThirteenthBirthday, countedCareExpenses: roundToWholeCents(enteredCareExpenses - fromThirteenthBirthday) };
 }
 function careFromThirteenthBirthday(oneDependentPerson, returnTaxYear) {
     const ageAtYearEnd = ageAtEndOfYear(oneDependentPerson.dateOfBirth, returnTaxYear);
@@ -288,7 +311,7 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
         if (Number(p.careExpensesFromThirteenthBirthday) > 0) {
             const careExpensesTakenOff = careFromThirteenthBirthday(p, year);
             n.push(careExpensesTakenOff > 0 ? `Form 2441: the $${careExpensesTakenOff.toLocaleString('en-US')} of care from the 13th birthday on is taken off the care expenses.`
-                : `Form 2441: the care entered as from the 13th birthday on still counts, because this person ${p.incapableOfSelfCare ? "can't care for themselves" : 'is not 13 by the end of the year'}.`);
+                : `Form 2441: the care entered as from the 13th birthday on still counts, because this person ${p.incapableOfSelfCare ? "can't care for themselves" : r.age === null ? 'has no date of birth here: enter it so that the care is taken off' : 'is not 13 by the end of the year'}.`);
         }
         else if (careChild && r.age === 13) {
             n.push('Turned 13 during the year: only care before the 13th birthday counts (Form 2441). Enter the care paid from that day on, so that it is taken off the total.');

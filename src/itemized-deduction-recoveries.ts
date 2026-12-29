@@ -152,8 +152,11 @@ function recoveryOfOneYear(refundedTaxYear: number, incomeTaxRefund: number, oth
   if (worksheetTwoLines['8'] <= 0) return nothingIncludedInIncome;
   worksheetTwoLines['9'] = Math.min(worksheetTwoLines['3'], worksheetTwoLines['8']);
   worksheetTwoLines['10'] = roundToWholeCents(Number(deductionsOfThatYear.taxableIncome) || 0);
+  if (worksheetTwoLines['10'] < 0) worksheetTwoLines.taxableIncomeBelowZero = -worksheetTwoLines['10'];
   worksheetTwoLines['11'] = worksheetTwoLines['10'] >= 0 ? worksheetTwoLines['9'] : Math.max(0, roundToWholeCents(worksheetTwoLines['9'] + worksheetTwoLines['10']));
-  const includedRecoveryAmount = roundToWholeCents(worksheetTwoLines['11'] - recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductionsOfThatYear, recoveryFactsEntered.figureTaxOfYear, recoveryNotesOfYear));
+  const recoveryThatSavedNoTax = recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductionsOfThatYear, recoveryFactsEntered.figureTaxOfYear, recoveryNotesOfYear);
+  const includedRecoveryAmount = roundToWholeCents(worksheetTwoLines['11'] - recoveryThatSavedNoTax);
+  if (recoveryThatSavedNoTax > 0) worksheetTwoLines.recoveryThatSavedNoTax = recoveryThatSavedNoTax;
   if (includedRecoveryAmount !== worksheetTwoLines['11']) worksheetTwoLines['includedAfterRefiguring'] = includedRecoveryAmount;
   // "If line 11 is less than line 3", the included part is divided by the shares of lines 1a, 1b and 2.
   const stateIncomeTaxes = roundToWholeCents(includedRecoveryAmount * worksheetTwoLines['1a'] / worksheetTwoLines['3']);
@@ -184,10 +187,14 @@ function recoveryThatChangedNoTax(refundedTaxYear: number, worksheetTwoLines: Re
   if (minimumTaxPaid > 0 && minimumIncomeThen <= 0 && (taxesInRecovery < recoveryToTest || incomeAtGainRates > 0)) {
     recoveryNotesOfYear.push(`Schedule 1 line 1: enter line 4 of the ${refundedTaxYear} Form 6251 as well. Without it, a recovery other than state and local taxes is included in full.`);
   }
+  // Without line 4 only the state and local taxes, which the AMT never allowed, can be tested.
+  const minimumTaxCanBeRefigured = minimumTaxPaid <= 0 || minimumIncomeThen > 0;
+  const recoveryThatCanBeTested = minimumTaxCanBeRefigured ? recoveryToTest : Math.min(recoveryToTest, roundToWholeCents(taxesInRecovery));
+  if (recoveryThatCanBeTested <= 0) return 0;
   // State and local taxes were never deducted for the AMT, so only the other recoveries are added to Form 6251 line 4.
   const minimumTaxIncrease = (recoveryAmountAdded: number): number => {
     const addedToMinimumIncome = Math.max(0, recoveryAmountAdded - taxesInRecovery);
-    if (minimumIncomeThen <= 0) return addedToMinimumIncome > 0 ? creditsNotUsed + addedToMinimumIncome : 0;
+    if (minimumIncomeThen <= 0) return 0;
     const tentativeMinimumTax = (regularIncomeAdded: number, minimumIncomeAdded: number) => {
       const taxOfYear = taxOfYearWithAmountAdded(regularIncomeAdded, true) as TaxOfRefundedYear;
       return figureForm6251Lines4To7({
@@ -198,23 +205,28 @@ function recoveryThatChangedNoTax(refundedTaxYear: number, worksheetTwoLines: Re
     };
     return tentativeMinimumTax(recoveryAmountAdded, addedToMinimumIncome) - tentativeMinimumTax(0, 0);
   };
-  const totalTaxIncrease = (recoveryAmountAdded: number, useTaxRateSchedules: boolean): number => {
+  const increaseBeforeCredits = (recoveryAmountAdded: number, useTaxRateSchedules: boolean): number => {
     const regularTaxIncrease = (taxOfYearWithAmountAdded(recoveryAmountAdded, useTaxRateSchedules) as TaxOfRefundedYear).regularTax.tax - (taxOfYearWithAmountAdded(0, useTaxRateSchedules) as TaxOfRefundedYear).regularTax.tax;
-    const increaseBeforeCredits = minimumTaxPaid > 0 ? Math.max(regularTaxIncrease, minimumTaxPaid + minimumTaxIncrease(recoveryAmountAdded)) - minimumTaxPaid : regularTaxIncrease;
-    return roundToWholeCents(increaseBeforeCredits - creditsNotUsed);
+    return minimumTaxPaid > 0 ? Math.max(regularTaxIncrease, minimumTaxPaid + minimumTaxIncrease(recoveryAmountAdded)) - minimumTaxPaid : regularTaxIncrease;
   };
-  worksheetTwoLines['taxIncreaseWithRecovery'] = Math.max(0, totalTaxIncrease(recoveryToTest, false));
-  if (worksheetTwoLines['taxIncreaseWithRecovery'] <= 0) return recoveryToTest;
+  const totalTaxIncrease = (recoveryAmountAdded: number, useTaxRateSchedules: boolean): number => roundToWholeCents(increaseBeforeCredits(recoveryAmountAdded, useTaxRateSchedules) - creditsNotUsed);
+  if (recoveryThatCanBeTested === recoveryToTest) {
+    worksheetTwoLines.taxOfThatYear = roundToWholeCents((taxOfYearWithAmountAdded(0, false) as TaxOfRefundedYear).regularTax.tax + minimumTaxPaid);
+    worksheetTwoLines.taxWithRecoveryAdded = roundToWholeCents(worksheetTwoLines.taxOfThatYear + increaseBeforeCredits(recoveryToTest, false));
+    worksheetTwoLines.creditsNotUsedThatYear = creditsNotUsed;
+    worksheetTwoLines.taxIncreaseWithRecovery = Math.max(0, totalTaxIncrease(recoveryToTest, false));
+  }
+  if (totalTaxIncrease(recoveryThatCanBeTested, false) <= 0) return recoveryThatCanBeTested;
   // The tax never falls as income is added, so halve the range until the first dollar that raises it is found. The Tax
   // Rate Schedules are used because the Tax Table moves in steps of $50 of income.
   let amountChangingNothing = 0;
-  let amountRaisingTax = recoveryToTest;
-  if (totalTaxIncrease(recoveryToTest, true) <= 0) return recoveryToTest;
+  let amountRaisingTax = recoveryThatCanBeTested;
+  if (totalTaxIncrease(recoveryThatCanBeTested, true) <= 0) return recoveryThatCanBeTested;
   while (amountRaisingTax - amountChangingNothing > 0.1) {
     const amountHalfwayBetween = (amountChangingNothing + amountRaisingTax) / 2;
     if (totalTaxIncrease(amountHalfwayBetween, true) <= 0) amountChangingNothing = amountHalfwayBetween; else amountRaisingTax = amountHalfwayBetween;
   }
-  return Math.min(recoveryToTest, Math.round(amountChangingNothing));
+  return Math.min(recoveryThatCanBeTested, Math.round(amountChangingNothing));
 }
 
 /** Form 6251 line 4 without the amount that married filing separately adds above the point where the exemption is gone. */
@@ -245,8 +257,17 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered: ItemizedDeduct
   const isForEarlierYear = (refundOnForm1099G: { refundedTaxYear?: number }) => refundOnForm1099G.refundedTaxYear !== undefined && refundOnForm1099G.refundedTaxYear < returnYear - 1;
   const refundsByEarlierYear = new Map<number, number>();
   recoveryFactsEntered.stateIncomeTaxRefunds.filter(isForEarlierYear).forEach(refundOnForm1099G => refundsByEarlierYear.set(refundOnForm1099G.refundedTaxYear as number, roundToWholeCents((refundsByEarlierYear.get(refundOnForm1099G.refundedTaxYear as number) || 0) + refundOnForm1099G.refundAmountOfYear)));
+  const earlierYearsFigured = new Set<number>();
   (recoveryFactsEntered.earlierYearRecoveries || []).forEach(earlierYear => {
     const refundedTaxYear = Number(earlierYear.refundedTaxYear) || 0;
+    // One row for each year before last year, so that no refund is counted twice.
+    const reasonRowIsNotUsed = refundedTaxYear <= 0 ? 'A row for an earlier year has no tax year' : refundedTaxYear >= returnYear - 1 ? `The row for ${refundedTaxYear} is not for a year before last year: enter it with last year's Schedule A figures`
+      : earlierYearsFigured.has(refundedTaxYear) ? `There is a second row for ${refundedTaxYear}: enter the whole year in one row` : '';
+    if (reasonRowIsNotUsed) {
+      recoveriesOfAllYears.notes.push(`Refunds of earlier years: ${reasonRowIsNotUsed}. It is not used.`);
+      return;
+    }
+    earlierYearsFigured.add(refundedTaxYear);
     const incomeTaxRefund = refundsByEarlierYear.get(refundedTaxYear) || 0;
     refundsByEarlierYear.delete(refundedTaxYear);
     const recoveryOfThatYear = recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, amountNotBelowZero(earlierYear.otherRecoveriesReceived), earlierYear, recoveryFactsEntered);

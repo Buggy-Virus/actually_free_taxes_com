@@ -9,7 +9,7 @@ import type { TaxAppState } from '../types.js';
 export type { RateTable } from '../rate-tables.js';
 export {
   provideRateTable as provideLocalTable, forgetRateTable as forgetLocalTable, getRateTable as getLocalTable,
-  isRateTableLoaded as isLocalTableLoaded, loadRateTables as loadLocalTables, loadAllRateTables as loadAllLocalTables,
+  isRateTableLoaded as isLocalTableLoaded, loadRateTables as loadLocalTables,
 } from '../rate-tables.js';
 
 /** The states the inputs touch: resident state, residency periods, W-2 and 1099 states. */

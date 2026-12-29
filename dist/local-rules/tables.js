@@ -4,7 +4,7 @@
  * src/rate-tables.ts; a local table is needed when its state is in play in the return.
  */
 import { registerRateTable } from '../rate-tables.js';
-export { provideRateTable as provideLocalTable, forgetRateTable as forgetLocalTable, getRateTable as getLocalTable, isRateTableLoaded as isLocalTableLoaded, loadRateTables as loadLocalTables, loadAllRateTables as loadAllLocalTables, } from '../rate-tables.js';
+export { provideRateTable as provideLocalTable, forgetRateTable as forgetLocalTable, getRateTable as getLocalTable, isRateTableLoaded as isLocalTableLoaded, loadRateTables as loadLocalTables, } from '../rate-tables.js';
 /** The states the inputs touch: resident state, residency periods, W-2 and 1099 states. */
 function statesInPlay(returnInputsEntered) {
     const stateCodesEntered = [
