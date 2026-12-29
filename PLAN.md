@@ -3,7 +3,7 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.6 (federal lane) and 1.2 (state lane), side by side
+**Next:** 1.16 (federal lane) and 1.2 (state lane), side by side
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -32,27 +32,55 @@ Ids such as `WP-F8` in code comments, commits and registry entries come from the
 Purpose: close what the fifteen merged parts of the supporting forms left open, so that the federal
 result other groups read stops moving. Group 2 rests on it. Highest number used: 1.19.
 
-Coordination (2026-12-29): a coordinator session runs this group with `/work-plan-group 1`, one new
-session per item. Item sessions commit on their own branch; the coordinator merges into the local
-`master`, runs `npm test` and pushes `master` when it passes (the git rules of 2026-12-29 in
-`CLAUDE.md`). Once 1.6 is merged, this coordinator copies the gap-text table into `docs/`, rewrites
-this note for a cloud coordinator, pushes `master` and moves to the cloud (owner, 2026-12-29); it
-starts no other item on the owner's computer before that. Two lanes run side by side, one item of each at a
-time: the federal lane (every item in it changes `src/tax-engine.ts`) and the state lane (state
-modules, and no federal code). The state lane waits while 1.12 or 1.13 runs, because those change
-what a dozen state modules read. Items 1.10 to 1.19 came out of 1.1, ten where the owner was told to
-expect a few: the owner has been asked to look them over, and none starts before 1.6 is merged.
+Coordination, for the cloud coordinator (2026-12-29). The owner moved this group's coordinator from
+their computer to the cloud once 1.6 was merged (owner, 2026-12-29). Read
+[docs/cloud_sessions.md](docs/cloud_sessions.md) first, above all its section on `/work-plan-group`;
+the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs this group
+(`docs/owner_actions.md` D4): the one on the owner's computer started nothing after 1.6 and has
+nothing unmerged.
+
+- **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
+  No other item is started, no helper or session is running, and no branch waits to be merged.
+- **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
+  a worktree of its own, committing on its own branch. The coordinator checks the report against the
+  code, merges the branch into its own, runs `npm test`, and pushes `master`. It also pushes after
+  every commit to this plan.
+- **Before the first item:** open one page on irs.gov. If the network setting blocks it
+  (`docs/owner_actions.md` D3), start nothing that needs a tax source, and tell the owner.
+- **Two lanes, one item of each at a time.** Every federal item changes `src/tax-engine.ts`, so
+  federal items never run side by side. State items work in `src/state-rules/` and run beside a
+  federal item, except beside 1.12 and 1.13, which change what a dozen state modules read. The order
+  below puts the four state items beside 1.16, 1.7, 1.8 and 1.9, so that the state lane is finished
+  before 1.12 starts (agent's reading, 2026-12-29). Plan usage can't be read in the cloud: keep to
+  these two.
+- **Each brief** uses `.claude/skills/work-plan-group/item-brief.md` and adds what 1.1 and 1.6
+  taught:
+  - The item's entries are those naming it in `planItemsClosingGap`. Some have gap text older than
+    the code: quote the item's rows from
+    [docs/federal_gap_texts_older_than_code.md](docs/federal_gap_texts_older_than_code.md), and have
+    the helper check each against the code and a source before it changes the entry.
+  - A federal helper leaves `src/state-rules/` and `src/local-rules/` alone and reports each state
+    effect as new work. The coordinator files it in the state lane.
+  - At least one test of a new rule enters it the way the screen does. In 1.6 a case set a field
+    that no filer could reach, and passed.
+  - One full design review, then one narrow look at any fix that changed how a rule works. A finding
+    that is a fault in what the item built is fixed; one that adds a rule, an input or a year is
+    reported as new work. 1.6 ran five rounds, because each round's fixes added behaviour for the
+    next round to review.
+  - The browser check covers the panels the item changed, or every panel once if shared screen code
+    changed. Pictures don't outlast a cloud session: the coordinator shows them with the Read tool
+    and says in the report that they were not kept.
+- **Waiting on the owner** (asked 2026-12-29 and not answered; nothing waits on them yet; repeat each
+  in full in the next report):
+  1. Should Form 2555 be built in this group as 1.10, or stay with the rare forms in group 8? Until
+     2026-12-29 `docs/owner_actions.md` B2 kept it with the rare forms. The coordinator recommended
+     building it here, because the tax comes out too low today for a filer with the exclusion.
+  2. All ten items that 1.1 found (1.10 to 1.19) are filed in this group as needed, where the owner
+     had been told to expect a few. Fine unless the owner objects.
+  3. Two lanes rather than three, with 1.9 in the federal lane. Fine unless the owner objects.
 
 For every item in this group, "done" also means: each registry entry that names the item is closed,
-or names the 2026 document it waits for. To list an item's entries, search `coverage/` for its id in
-`planItemsClosingGap`, or read the "Plan item" column of
-[docs/coverage_open_gaps.md](docs/coverage_open_gaps.md). 1.1 found about 30 entries whose gap text
-looks older than the code, eleven of them marked `not_modeled` although a typed amount is accepted
-(`passthrough` by the registry's rules): a session checks each of its entries against the code
-before building, and corrects the entry. The table of them is outside the repository, at
-`C:\Users\olive\Documents\Code\actually_free_taxes_com_notes\plan_1_1\gap_texts_older_than_the_code.md`;
-each item's brief quotes the rows for its entries. Sessions save their pictures in the same notes
-folder, one subfolder per item.
+or names the 2026 document it waits for, and an entry the item finished no longer names it.
 
 - [x] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; done 2026-12-29, merge
   d99c2cf) Every one of the 144 open situational federal entries names the plan item that closes it,
@@ -62,29 +90,21 @@ folder, one subfolder per item.
   it is a whole form that isn't started, serves few filers, and no figure in this group reads it
   (owner, 2026-12-29).
 
+- [x] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; done 2026-12-29, merge e2388ce)
+  Built, each shown line by line with the filer's numbers: line 1h (excess deferrals, Trump
+  accounts), line 5b (the General Rule of Pub. 939), the social security worksheet with lump sums
+  from before 1994, Schedule 1 line 1 (refunds by tax year, with the earlier year's tax figured
+  again for 2018 and later), line 16, bankruptcy income on Schedule SE, Form 2441, a kidnapped
+  qualifying relative, Schedule H and the adoption credit by year. Nine of its twelve entries are
+  `implemented`; Form 1040 line 6c, Schedule 3 line 7 and other self-employment income stay
+  `partial` for 3.2, for 1.18 with 8.1, and for 1.12. Its readings of unclear rules are
+  `docs/owner_actions.md` B31 and B82 to B87, not ruled on. Reviews added more than the twelve
+  entries asked for: the line-by-line worksheet view with a test of every formula shown
+  (`test-figured-worksheets`), separate returns of a couple for earlier years, "Whose Form" on Form
+  1099-G, and one loader for rate tables (`src/rate-tables.ts`).
+
 ### Federal lane, in this order
 
-- [~] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; 12 entries; started 2026-12-29,
-  session `federal-lines-1-6`, branch `claude/plan-1-6-form-1040-leftover-lines-52204c`) Schedule 1 line 1
-  (last year's refund when there was alternative minimum tax, unused credits or the 0% gain rate);
-  line 16 (older drafts not limited, defined benefit plans typed, one worksheet per plan); Form 1040
-  line 5b (the General Rule of Pub. 939); employer contributions over $2,500 to a Trump account (W-2
-  code TA) on line 1h; the adoption credit carried forward by year; a kidnapped child who was a
-  qualifying relative. Also (from 1.1): Schedule H (noncash wages, state disability payments, more
-  than one state); bankruptcy income on Schedule SE; Form 2441 for a child who turned 13; excluded
-  adoption benefits, and lump sums from before 1994, in the social security worksheet.
-- [ ] **1.12. Schedules K-1 by box, with their loss limits.** (2026-12-29, from 1.1; needed, and
-  before 1.11, 1.13, 1.17 and 1.18, which read its boxes; large; 12 entries) Boxes of Forms 1065,
-  1120-S and 1041 with their character; partner and shareholder basis (Form 7203); at-risk limits
-  for K-1s; what Form 8582 leaves open; publicly traded partnerships, cooperatives and aggregation
-  in the business income deduction. Changes `residency.ts`, and twelve state modules read K-1
-  income. Done when: each box reaches its own line and losses stop at basis, at-risk and passive
-  limits.
-- [ ] **1.13. Income documents read as one amount or not at all.** (2026-12-29, from 1.1; needed:
-  rents and royalties land on the wrong line; medium; 12 entries) Form 1099-MISC by box, royalties
-  on Schedule E, Forms 1099-OID, RRB-1099 and RRB-1099-R, the remaining 1099-G boxes, the annuity
-  mark for Form 8960, and the home sale exclusion. About ten state modules read these amounts. Done
-  when: each box goes to its own line.
 - [ ] **1.16. Depreciation, home office and rental property.** (2026-12-29, from 1.1; needed:
   vehicles and improvements can't be depreciated; large; 7 entries) Form 4562's listed property and
   car limits, alternative system, improvement property and amortization; Form 8829's daycare,
@@ -106,6 +126,20 @@ folder, one subfolder per item.
   (`FED.output.refund_payment`). Also (from 1.1): filing thresholds; due dates and postponements;
   late filing and payment penalties, interest and the three-year refund limit; the rest of Form
   2210. After 1.7, because both change `form2210.ts`.
+- [ ] **1.12. Schedules K-1 by box, with their loss limits.** (2026-12-29, from 1.1; needed, and
+  before 1.11, 1.13, 1.17 and 1.18, which read its boxes; large; 12 entries) Boxes of Forms 1065,
+  1120-S and 1041 with their character; partner and shareholder basis (Form 7203); at-risk limits
+  for K-1s; what Form 8582 leaves open; publicly traded partnerships, cooperatives and aggregation
+  in the business income deduction. Changes `residency.ts`, and twelve state modules read K-1
+  income. Done when: each box reaches its own line and losses stop at basis, at-risk and passive
+  limits.
+- [ ] **1.13. Income documents read as one amount or not at all.** (2026-12-29, from 1.1; needed:
+  rents and royalties land on the wrong line; medium; 12 entries) Form 1099-MISC by box, royalties
+  on Schedule E, Forms 1099-OID, RRB-1099 and RRB-1099-R, the remaining 1099-G boxes, the annuity
+  mark for Form 8960, and the home sale exclusion. About ten state modules read these amounts. Done
+  when: each box goes to its own line.
+  Also (from 1.6): a new row in the list of earlier years' refunds starts at the year before last,
+  even when it is meant for last year.
 - [ ] **1.10. Foreign income: Form 2555, then the rest of Form 1116 (owner to confirm).**
   (2026-12-29, from 1.1; needed: tax is too low today for anyone with the exclusion; large; 18
   entries) Each spouse's own exclusion, the residence and presence tests, day limits, housing
@@ -122,6 +156,7 @@ folder, one subfolder per item.
   entries) Forms 3921 and 3922, depreciation and passive differences, refunds on line 8z, Form 6251
   for a child, Form 8801. Done when: an option exercise gives the tax this year and the credit next
   year.
+  Form 6251 lines 4 to 7 moved to `src/form6251.ts` in 1.6.
 - [ ] **1.17. Investment income, children's income and leftover itemized deductions.** (2026-12-29,
   from 1.1; needed: the 2026 limit on itemized deductions is too large with business income; medium;
   12 entries) Form 4952 with its election and carryover, Form 8960's remaining lines, Forms 8615 and
@@ -162,7 +197,13 @@ folder, one subfolder per item.
   section 179 and cannabis items are typed; Alabama and Detroit may limit moving expenses by where the
   new job is; Michigan household resources leave out Schedule 1 lines 8e to 8v; California asks an
   insolvent filer to enter the insolvent part themselves; the Georgia comment on its conformity date
-  is older than House Bill 1199.
+  is older than House Bill 1199. From 1.6 (2026-12-29; needed: amounts may be wrong): Kentucky,
+  Virginia, Missouri and West Virginia subtract the spouse's refund in the taxpayer's column, which
+  is wrong in the first three when a couple enters the spouse's own federal income. Check also:
+  whether line 1h reaches Pennsylvania and New Jersey, which start from W-2s; the care credits of
+  Colorado, Hawaii, Idaho and Wisconsin, which now read the lower expenses; Illinois, Ohio, North
+  Carolina and Kentucky, which read refund lines that now include property tax refunds and separate
+  years; state adoption credits; Maryland and Missouri, which now see whose Form 1099-G it is.
 - [ ] **1.5. State income averaging for farmers.** (2026-12-25) Oregon Schedule OR-FIA-40, North Dakota
   Schedule ND-1FA, Kentucky Form 740 line 12; Vermont's credit is typed.
 
@@ -177,7 +218,10 @@ that a printed return can be trusted. Group 3 rests on it. Highest number used: 
   From 1.1 (2026-12-29): the final 2026 Form 1040, Schedules 1-A, 2, 3, B and D and Forms 2555, 4684,
   5695, 6251 and 8962 are now posted (Schedule A and Form 4797 still showed 2025), and Schedule 2 is
   renumbered for 2026: line 17o is 13o, 17p and 17q are 19a and 19b, and 20 is 12. None of the 44
-  names a plan item in `planItemsClosingGap` yet.
+  names a plan item in `planItemsClosingGap` yet. After 1.6, `FED.sch1.1` stays `partial`: for refunds
+  of years before 2018 the filer enters part of the result, and the limit on itemized deductions of
+  years before 2010 and of 2013 to 2017 isn't figured. Few filers get such refunds now, so the owner
+  may accept it as it is.
 - [ ] **2.2. Run the IRS test returns.** (2026-11-24) Add every public IRS e-file test scenario as a
   case of kind `vendor_scenario`; there are none today. Then fill in the federal row of
   `docs/form_approval_requirements.md`.
