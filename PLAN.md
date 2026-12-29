@@ -32,7 +32,19 @@ Ids such as `WP-F8` in code comments, commits and registry entries come from the
 Purpose: close what the fifteen merged parts of the supporting forms left open, so that the federal
 result other groups read stops moving. Group 2 rests on it. Highest number used: 1.9.
 
-- [ ] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan) Read the `gap` of the 144
+Coordination (2026-12-29): a coordinator session runs this group with `/work-plan-group 1`, one new
+session per item, at most three at once. Item sessions commit on their own branch; the coordinator
+merges into the local `master` and runs `npm test`. Nothing is pushed. Until 1.1 is merged, the ids
+1.10 upward are reserved for the items it proposes, and the order of 1.2 to 1.9 is provisional: the
+federal items 1.6, 1.7, 1.8 one after another, the state items 1.2, 1.3, 1.4, 1.5 one after another,
+and 1.9 beside them, if 1.1's file lists show the three lanes don't touch the same files.
+
+- [~] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; started 2026-12-29,
+  session `federal-entries-1-1`, branch `claude/plan-1-1-sort-federal-entries-a24b84`) Two readings it
+  builds on, neither ruled on by the owner: the plan item is recorded as a new field on the registry
+  entry and shown in the open gaps report (agent's reading, 2026-12-29); an entry goes to group 8
+  when it is a whole form that isn't started, serves few filers, and that no figure in 1.2 to 1.9
+  reads (agent's reading, 2026-12-29). Read the `gap` of the 144
   open situational federal entries. For each: name the item here that closes it, add an item, or move
   it to group 8. Seven say only "Not modeled" (Schedule 2 lines 17o, 17p, 17q and 20, Schedule 3
   lines 6l and 13d, Schedule 1-A line 2c). Done when: every one names a plan item.
