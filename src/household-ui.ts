@@ -40,6 +40,7 @@ const CHECKS: [keyof DependentPerson, string][] = [
   ['otherPersonClaims', 'That other person also claims this child'],
   ['multipleSupportAgreement', 'Claiming under a multiple support agreement (Form 2120)'],
   ['presumedKidnappedChild', "Kidnapped: law enforcement presumes a non-family member took your child, who lived with you over half the year before (or, the year of return, after)"],
+  ['kidnappedQualifyingRelative', "Kidnapped: law enforcement presumes a non-family member took this child, who was your qualifying relative for the part of the year before (or, the year of return, after)"],
 ];
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -67,6 +68,7 @@ function rowHtml(p: DependentPerson): string {
           <option value="other" ${p.citizenship === 'other' ? 'selected' : ''}>Other</option>
         </select></label>
         <label>Gross income ($) <input type="number" min="0" step="any" class="w2-input" data-dep-field="grossIncome" value="${Number(p.grossIncome) || 0}"></label>
+        <label title="Form 2441: care counts only until the 13th birthday, unless the child can't care for themselves. Enter the part of the total under Child &amp; Dependent Care that was for care from that day on; it is taken off.">Care paid from the 13th birthday on ($) <input type="number" min="0" step="any" class="w2-input" data-dep-field="careExpensesFromThirteenthBirthday" value="${Number(p.careExpensesFromThirteenthBirthday) || 0}"></label>
         <label>Divorced or separated parents <select class="w2-input" data-dep-field="form8332Release">
           <option value="none" ${(p.form8332Release || 'none') === 'none' ? 'selected' : ''}>Not applicable</option>
           <option value="received" ${p.form8332Release === 'received' ? 'selected' : ''}>I'm the noncustodial parent; release received (Form 8332)</option>
@@ -279,7 +281,7 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
     if (el instanceof HTMLInputElement && el.type === 'checkbox') rec[field] = el.checked;
     else if (field === 'monthsLivedWithYou') rec[field] = Math.max(0, Math.min(12, parseInt(el.value, 10) || 0));
     else if (field === 'otherPersonMonthsWithChild') rec[field] = Math.max(0, Math.min(12, parseInt(el.value, 10) || 0));
-    else if (field === 'grossIncome' || field === 'otherPersonAgi' || field === 'multipleSupportYourPercent' || field === 'multipleSupportGroupPercent') rec[field] = Number(el.value) || 0;
+    else if (field === 'grossIncome' || field === 'otherPersonAgi' || field === 'multipleSupportYourPercent' || field === 'multipleSupportGroupPercent' || field === 'careExpensesFromThirteenthBirthday') rec[field] = Number(el.value) || 0;
     else rec[field] = el.value || undefined;
     if (field === 'relationship' && !el.value) p.relationship = 'other';
     onChange();

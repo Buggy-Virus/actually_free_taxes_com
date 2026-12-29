@@ -60,7 +60,7 @@ import {
   extractSourceIds,
   BracketSliceNode
 } from './formula-graph.js';
-import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
+import { determineDependents, checkFilingStatus, ageAtEndOfYear, careExpensesThatCount, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
 import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo, rentalPropertyAmounts } from './state-rules/residency.js';
@@ -1233,8 +1233,12 @@ function lowerAmountsCarriedToNextYear(result: TaxCalculationSummary, form982: F
   (result.scheduleOneNotes ??= []).push(...notes);
 }
 
-/** The return. Lump-sum distributions taxed on Form 4972 leave the Forms 1099-R before anything else is figured. */
-export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
+/** The return. Care from a child's 13th birthday on leaves the care expenses, and lump-sum distributions taxed on Form 4972 leave
+ * the Forms 1099-R, before anything else is figured, so the federal and state forms all read the same amounts. */
+export function calculateTaxes(enteredState: TaxAppState): TaxCalculationSummary {
+  const careExpenses = careExpensesThatCount(enteredState);
+  const state = careExpenses.fromThirteenthBirthday > 0
+    ? { ...enteredState, dependents: { ...enteredState.dependents, childCareExpenses: careExpenses.counted } } : enteredState;
   const rows = enteredLumpSums(state.otherIncome?.lumpSumDistributions);
   if (rows.length === 0) return figureWithCanceledDebts(state, {});
   const { form4972, sources } = figureLumpSumDistributions({

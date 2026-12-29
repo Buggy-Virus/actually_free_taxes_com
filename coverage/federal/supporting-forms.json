@@ -649,18 +649,15 @@
       "form": "f2441",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "const deemedPerMonth = careQualifying >= 2 ? 500 : 250;",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.pub503_spouse_unable_to_care_11_months",
-      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Open: expenses for a child who turned 13 must be limited by the user to the months before the birthday.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "testAnchor": "FED.2025.pub503_child_turned_13_on_may_1",
+      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Care from a child's 13th birthday on, entered with the child, is taken off the expenses before anything reads them (unless the child can't care for themselves).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
-        "finding": "Pub. 503 (2025) Earned Income Limit and its three examples; Form 2441 instructions 2024, 2025, 2026 draft, lines 3-6."
+        "finding": "Pub. 503 (2024, 2025), Yearly limit Example 1 ($500 a month, turned 13 on May 1: $2,000), Who Is a Qualifying Person; Form 2441 instructions 2024, 2025 and final 2026: a child who turned 13 is a qualifying person for the part of the year under 13. Read 2026-11-29: Earned Income Limit and its three examples; Form 2441 instructions, lines 3-6."
       }
     },
     {
@@ -2559,11 +2556,11 @@
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_hoh_nonresident_alien_spouse",
-      "gap": "Kidnapped child (IRC 152(f)(6)(A), (B) and (D)) is implemented from a per-child checkbox: the residency test counts as met for the dependency, CTC, EIC, HOH Test 2 and QSS (the all-year test), not Form 2441 or the married-persons-who-live-apart rule, through the year the child would reach 18. Remaining: 152(f)(6)(C), a kidnapped child who was a qualifying relative before the kidnapping stays one (the support and gross income tests are still applied as entered); births, deaths, adoptions and temporary absences rely on the months entered for each person.",
+      "gap": "Kidnapped child (IRC 152(f)(6)(A), (B) and (D)) is implemented from a per-child checkbox: the residency test counts as met for the dependency, CTC, EIC, HOH Test 2 and QSS (the all-year test), not Form 2441 or the married-persons-who-live-apart rule, through the year the child would reach 18. A child who was a qualifying relative before the kidnapping stays one (152(f)(6)(C)), from a second checkbox. Remaining: births, deaths, adoptions and temporary absences rely on the months entered for each person.",
       "verified": {
-        "date": "2026-12-18",
-        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
-        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 for 2024, 2025 and the 2026 draft, Kidnapped child under Head of Household, Qualifying Surviving Spouse, the Residency Test and Qualifying Relative: the residency test is met, and a child who met the qualifying relative tests before the kidnapping stays a qualifying relative, through the year the child would reach 18. Read 2026-12-18 and 2026-12-29."
       }
     },
     {
@@ -2578,7 +2575,7 @@
       "engineAnchor": "const dependencyQc = baseQc && supportQc && (residencyTestMet || received) && !given && !tieLost;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_lower_agi",
-      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",
+      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Kidnapped children keep the residency test, or stay qualifying relatives (IRC 152(f)(6)). Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; the sheltered-workshop income exception is not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",
       "verified": {
         "date": "2026-12-01",
         "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",

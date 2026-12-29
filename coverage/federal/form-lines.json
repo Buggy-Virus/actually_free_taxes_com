@@ -9,14 +9,14 @@
       "form": "f1040",
       "line": "filing_status",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "Federal status rules are implemented, with QSS mapped per FED.cross_cutting.qss_mapping (state returns are WP-S0) and the status tests in FED.cross_cutting.filing_status_tests, including the kidnapped-child exception. Open: that entry's remaining piece, IRC 152(f)(6)(C) for a kidnapped child who was a qualifying relative.",
+      "gap": "Federal status rules are implemented, with QSS mapped per FED.cross_cutting.qss_mapping (state returns are WP-S0) and the status tests in FED.cross_cutting.filing_status_tests, including both kidnapped-child rules (IRC 152(f)(6)).",
       "verified": {
-        "date": "2026-12-18",
-        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
-        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 for 2024, 2025 and the 2026 draft, Kidnapped child under Head of Household, Qualifying Surviving Spouse, the Residency Test and Qualifying Relative: the residency test is met, and a child who met the qualifying relative tests before the kidnapping stays a qualifying relative, through the year the child would reach 18. Read 2026-12-18 and 2026-12-29."
       },
       "testAnchor": "FED.2025.qss_kidnapped_child",
       "testFile": "coverage/cases/federal.json"

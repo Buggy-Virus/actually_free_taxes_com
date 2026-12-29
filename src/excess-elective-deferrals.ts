@@ -105,9 +105,9 @@ export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPer
     const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));
     const section457Deferrals = sum(SECTION_457_DEFERRAL_CODES);
     const section457UsualLimit = L.electiveDeferral + (age !== null && age >= 50 ? (in60to63 && L.catchUp60to63 !== null ? L.catchUp60to63 : L.catchUp) : 0);
-    const section457Limit = Math.max(section457UsualLimit, Math.min(positive(p.facts?.section457IncreasedPlanLimit), 2 * L.electiveDeferral));
-    const section457Over = r2(Math.max(0, section457Deferrals - section457Limit));
-    const section457OnLine1h = r2(section457Over - Math.max(0, sum(['EE']) - section457Limit));
+    const section457LimitThisYear = Math.max(section457UsualLimit, Math.min(positive(p.facts?.section457IncreasedPlanLimit), 2 * L.electiveDeferral));
+    const section457Over = r2(Math.max(0, section457Deferrals - section457LimitThisYear));
+    const section457OnLine1h = r2(section457Over - Math.max(0, sum(['EE']) - section457LimitThisYear));
     const figuredLine1h = r2(excess - excessInBox1 + section457OnLine1h);
     const trumpAccountContributions = sum(['TA']);
     const trumpAccountLimit = TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT[year];
@@ -124,14 +124,14 @@ export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPer
       notes.push(`Form 1040 line 1h: ${whose}'s typed excess elective deferral (${p.typedExcess}) is used; from W-2 box 12 it would be ${figuredLine1h}.`);
     }
     if (section457Over > 0) {
-      notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${section457Over} over the limit of ${section457Limit}, and ${section457OnLine1h} of it is added here because it is not in box 1. Your plan may allow a higher limit in the 3 years before its normal retirement age: ask the plan administrator, and enter that limit under excess elective deferrals.`);
+      notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${section457Over} over the limit of ${section457LimitThisYear}, and ${section457OnLine1h} of it is added here because it is not in box 1. Your plan may allow a higher limit in the 3 years before its normal retirement age: ask the plan administrator, and enter that limit under excess elective deferrals.`);
     }
     if (trumpAccountExcess > 0) {
       notes.push(`Form 1040 line 1h: ${whose}'s employers put ${trumpAccountContributions} into Trump accounts (W-2 box 12 code TA); the ${trumpAccountExcess} over ${trumpAccountLimit} is income.`);
     }
     return {
       who: p.who, pretaxDeferrals, deferralsInBox1, totalDeferrals, onlySimplePlans, limit, catchUpLimit, excess, excessInBox1,
-      figuredLine1h, line1h, section457Deferrals, section457Limit, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
+      figuredLine1h, line1h, section457Deferrals, section457LimitThisYear, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
     };
   });
   return { results, notes };

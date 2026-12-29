@@ -42649,7 +42649,7 @@
         ]
       },
       "expect": {
-        "excessElectiveDeferrals.0.section457Limit": 23000,
+        "excessElectiveDeferrals.0.section457LimitThisYear": 23000,
         "excessElectiveDeferrals.0.section457Over": 5000,
         "incomeLines.1h": 5000,
         "agiCalc.result": 85000
@@ -42681,9 +42681,314 @@
         ]
       },
       "expect": {
-        "excessElectiveDeferrals.0.section457Limit": 40000,
+        "excessElectiveDeferrals.0.section457LimitThisYear": 40000,
         "incomeLines.1h": 2000,
         "agiCalc.result": 82000
+      }
+    },
+    {
+      "id": "FED.2024.pub503_child_turned_13_on_may_1",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
+      "sourceNote": "Pub. 503 (2024), Dollar Limit, Yearly limit, Example 1 (read 2026-12-29): \"You pay $500 a month for after-school care for your son. He turned 13 on May 1 and is no longer a qualifying person. You can use the $2,000 of expenses for his care January through April\". 12 x 500 = 6,000 entered, 8 x 500 = 4,000 of it from May 1 on: Form 2441 line 3 = 2,000. AGI 60,000 is over 43,000: 20%, 400.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2011-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 2000,
+        "creditsCalc.childCareCredit": 400
+      }
+    },
+    {
+      "id": "FED.2025.pub503_child_turned_13_on_may_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Dollar Limit, Yearly limit, Example 1 (read 2026-12-29): \"You pay $500 a month for after-school care for your son. He turned 13 on May 1 and is no longer a qualifying person. You can use the $2,000 of expenses for his care January through April\". 12 x 500 = 6,000 entered, 8 x 500 = 4,000 of it from May 1 on: Form 2441 line 3 = 2,000. AGI 60,000 is over 43,000: 20%, 400.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2012-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 2000,
+        "creditsCalc.childCareCredit": 400
+      }
+    },
+    {
+      "id": "FED.2026.pub503_child_turned_13_on_may_1",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2026 Instructions for Form 2441, Who Is a Qualifying Person: \"If the child turned 13 during the year, the child is a qualifying person for the part of the year they were under age 13\"; the facts are those of Pub. 503 (2025), Example 1 (read 2026-12-29): \"You pay $500 a month for after-school care for your son. He turned 13 on May 1 and is no longer a qualifying person. You can use the $2,000 of expenses for his care January through April\". 12 x 500 = 6,000 entered, 8 x 500 = 4,000 of it from May 1 on: Form 2441 line 3 = 2,000. 50% less 1 point for each 2,000 of AGI over 15,000, not below 35% (AGI 60,000, not over 75,000): 35%, 700.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2013-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 2000,
+        "creditsCalc.childCareCredit": 700
+      }
+    },
+    {
+      "id": "FED.2025.form2441_child_turned_13_unable_to_care_for_self",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Who Is a Qualifying Person (read 2026-12-29): item 1 is a child under 13, item 3 a person \"who wasn't physically or mentally able to care for themselves\" who lived with you more than half the year and was your dependent, at any age. The same son as in Example 1, but unable to care for himself: the 4,000 from the birthday on still counts, so line 3 is the 3,000 limit; 20% = 600.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2012-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "incapableOfSelfCare": true,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 3000,
+        "creditsCalc.childCareCredit": 600
+      }
+    },
+    {
+      "id": "FED.2024.kidnapped_child_stays_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. A 12-year-old grandchild lived with the filer for 2 months, was supported by the filer and was then kidnapped: not a qualifying child (residency), and for the whole year the filer did not give over half of the support, but the tests were met before the kidnapping. The grandchild is a dependent, with the $500 credit for other dependents and no child tax credit (not a qualifying child).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2012-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 2,
+              "youProvidedOverHalfSupport": false,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingRelative": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1,
+        "dependentsCalc.ctcChildren": 0,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2025.kidnapped_child_stays_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. A 12-year-old grandchild lived with the filer for 2 months, was supported by the filer and was then kidnapped: not a qualifying child (residency), and for the whole year the filer did not give over half of the support, but the tests were met before the kidnapping. The grandchild is a dependent, with the $500 credit for other dependents and no child tax credit (not a qualifying child).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2013-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 2,
+              "youProvidedOverHalfSupport": false,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingRelative": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1,
+        "dependentsCalc.ctcChildren": 0,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2026.kidnapped_child_stays_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/p501--dft.pdf",
+      "sourceNote": "Pub. 501 (2026 draft), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. A 12-year-old grandchild lived with the filer for 2 months, was supported by the filer and was then kidnapped: not a qualifying child (residency), and for the whole year the filer did not give over half of the support, but the tests were met before the kidnapping. The grandchild is a dependent, with the $500 credit for other dependents and no child tax credit (not a qualifying child).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2014-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 2,
+              "youProvidedOverHalfSupport": false,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingRelative": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1,
+        "dependentsCalc.ctcChildren": 0,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2026.kidnapped_qualifying_relative_treatment_ends",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/p501--dft.pdf",
+      "sourceNote": "Pub. 501 (2026 draft), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. The grandchild, born in 2007, would have reached 18 in 2025, so for 2026 the tests apply again: no months in the home and no support, not a dependent.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2007-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 0,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.odcDependents": 0
       }
     }
   ]

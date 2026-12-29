@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1017 | 0 | 236 | 42 | 739 | 249 | 5 |
+| Federal | 1025 | 0 | 239 | 42 | 744 | 251 | 5 |
 | States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4730 | 22 | 438 | 452 | 3818 | 550 | 20 |
+| All | 4738 | 22 | 441 | 452 | 3823 | 552 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1230 | 6 | 135 | 196 | 893 |
-| 2025 | 2551 | 8 | 245 | 208 | 2090 |
-| 2026 | 949 | 8 | 58 | 48 | 835 |
+| 2024 | 1232 | 6 | 136 | 196 | 894 |
+| 2025 | 2554 | 8 | 246 | 208 | 2092 |
+| 2026 | 952 | 8 | 59 | 48 | 837 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1017 | 0 | 236 | 42 | 739 | 249 | 5 |
+| Federal | 1025 | 0 | 239 | 42 | 744 | 251 | 5 |
 | Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
@@ -139,12 +139,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (379)
+## 2. Implemented entries whose only cases are hand calculations (380)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
 | Entry | Rule | Cases |
 | --- | --- | --- |
+| `FED.f1040.filing_status` | Form 1040 line filing_status: Filing status (Single, MFJ, MFS, HOH, QSS) | `FED.2026.qss_230k_one_child_ctc_phaseout`, `FED.2025.hoh_without_qualifying_person`, `FED.2025.qss_eligibility_spouse_died_2023`, `FED.2025.pub501_msa_not_hoh_qualifying_person`, `FED.2025.pub501_home_cost_worksheet_over_half`, `FED.2025.pub501_hoh_nonresident_alien_spouse`, `FED.2025.pub501_mfj_nonresident_spouse_no_election`, `FED.2025.pub501_qss_not_entitled_to_joint_return`, `FED.2024.hoh_kidnapped_child_residency`, `FED.2025.qss_kidnapped_child`, `FED.2026.hoh_kidnapped_child_treatment_ends_after_age_18_year`, `FED.2026.hoh_kidnapped_child_still_missing` |
 | `FED.f1040.nra_spouse_election` | Form 1040 line nra_spouse_election: Election to treat a nonresident or dual-status alien spouse as a U.S. resident | `FED.2024.nonresident_spouse_election_joint_eic`, `FED.2024.nonresident_spouse_no_election_joint`, `FED.2025.nonresident_spouse_election_joint_eic`, `FED.2025.nonresident_spouse_no_election_joint`, `FED.2026.nonresident_spouse_election_joint_eic`, `FED.2026.nonresident_spouse_no_election_joint` |
 | `FED.f1040.digital_assets` | Form 1040 line digital_assets: Digital assets question (received, sold, exchanged or disposed of a digital asset) | `FED.2024.digital_assets_answered_no_with_sale`, `FED.2025.digital_assets_answered_yes_line_8v`, `FED.2026.digital_assets_unanswered_with_1099_da` |
 | `FED.f1040.mfs_hoh_lived_apart` | Form 1040 line mfs_hoh_lived_apart: Check if MFS or HOH and lived apart from spouse for the last 6 months / legally separated | `FED.2024.mfs_lived_apart_last_6_months_eic`, `FED.2025.mfs_lived_apart_last_6_months_eic`, `FED.2026.mfs_lived_apart_last_6_months_eic` |

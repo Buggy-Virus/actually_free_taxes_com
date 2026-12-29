@@ -177,7 +177,7 @@ export interface ExcessDeferralSummary {
   figuredLine1h: number;
   line1h: number;
   section457Deferrals: number;
-  section457Limit: number;
+  section457LimitThisYear: number;
   section457Over: number;
   /** The part of `section457Over` that is not in box 1 yet; it is in `figuredLine1h`. */
   section457OnLine1h: number;
@@ -294,8 +294,15 @@ export interface DependentPerson {
    * lived with you more than half the part of the kidnapping year before the kidnapping (in the year of the child's
    * return, more than half the part after it), with no determination of death in an earlier year. */
   presumedKidnappedChild?: boolean;
+  /** A child presumed by law enforcement to have been kidnapped by someone outside your family or the child's, who met the
+   * tests to be your qualifying relative for the part of the kidnapping year before the kidnapping (in the year of the
+   * child's return, for the part after it), with no determination of death in an earlier year (IRC 152(f)(6)(C)). */
+  kidnappedQualifyingRelative?: boolean;
   /** Physically or mentally unable to care for themselves (Form 2441). */
   incapableOfSelfCare?: boolean;
+  /** Form 2441: the part of `Dependents.childCareExpenses` paid for this child's care from the 13th birthday on. It does not
+   * count unless the child can't care for themselves. */
+  careExpensesFromThirteenthBirthday?: number;
   idType?: IdType; // default 'ssn'
   /** 'us' = U.S. citizen, U.S. national or U.S. resident alien. Default 'us'. */
   citizenship?: 'us' | 'canada_mexico_resident' | 'other';
@@ -2476,7 +2483,8 @@ export interface Dependents {
   childrenCount: number; // Legacy count of CTC children, used only when list is absent
   otherDependentsCount?: number; // Legacy count of ODC dependents, used only when list is absent
   age65OrBlindCount?: number; // Number of Age 65+ or Blind boxes checked on Form 1040 (0 to 4)
-  childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
+  /** Form 2441 care expenses. Care from a child's 13th birthday on, entered with the child, is taken off first (careExpensesThatCount). */
+  childCareExpenses?: number;
   /** Form 2441 line 9b: last year's qualified care expenses paid this year (Worksheet A). WP-F6b. */
   priorYearCareExpenses?: PriorYearCareExpenses;
   /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
