@@ -4,8 +4,8 @@ What differs when a session runs in the cloud (started with the cloud option of 
 claude.ai/code) instead of on the owner's computer. Read it before the first edit in a cloud session.
 You are in one when `~/.claude/CLAUDE_GIT.md` doesn't exist.
 
-Written 2026-12-29 from the Claude Code documentation, before any cloud session had run on this
-repository. Where a session finds that something here is wrong, it corrects this file in the same
+Written 2026-12-29 from the Claude Code documentation, and corrected the same day by the first cloud
+session on this repository. Where a session finds that something here is wrong, it corrects this file in the same
 commit.
 
 ## What a cloud session has
@@ -13,8 +13,8 @@ commit.
 - A fresh Linux machine with a clone of GitHub's `master`, and nothing from the owner's computer: no
   `~/.claude`, no hooks, no memory of earlier sessions, no folder beside the repository, and none of
   the desktop app's tools (starting sessions, reading plan usage).
-- Node 22. Run `npm ci` first. The tests are proven on Node 14 and 20 only: if one fails on 22 and
-  passes on 20, report that as its own finding. Scripts must still run on 14.
+- Node 22. Run `npm ci` first. The tests pass on Node 14, 20 and 22 (22 since 2026-12-29). If one
+  fails on 22 and passes on 20, report that as its own finding. Scripts must still run on 14.
 - Chrome at `/usr/bin/google-chrome`, which the browser check finds by itself. Where `python` is
   missing, use `python3`.
 - The machine can be replaced while the session waits, and uncommitted work is then lost. Commit
@@ -68,7 +68,10 @@ chose to run coordinators in the cloud as ordinary sessions all the same (owner,
 skill's "say so and stop" doesn't apply here. What replaces it is the agent's reading, 2026-12-29:
 
 1. **If this session has a tool that starts a separate session the owner can open**, use it as the
-   skill says, and ignore the rest of this list.
+   skill says, and ignore the rest of this list. The first cloud coordinator had one
+   (`create_session`, seen 2026-12-29) and used helpers all the same, because the owner's notes for
+   that run asked for "a helper on Opus, in the background, in its own worktree and branch" (owner,
+   2026-12-29). Notes like that come before this rule.
 2. **Otherwise each item runs in a helper**: the Agent tool, in the background, in a git worktree of
    its own (`isolation: "worktree"`, or `git worktree add` with the path named in the brief). The
    owner can't open a helper or write to it, so everything they would have asked it reaches them

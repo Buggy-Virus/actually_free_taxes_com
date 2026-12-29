@@ -3,7 +3,7 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.16 (federal lane) and 1.2 (state lane), side by side
+**Next:** 1.16.2 (federal lane) after 1.16.1, and 1.3 (state lane) after 1.2; 1.16.1 and 1.2 are being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -40,13 +40,16 @@ the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs t
 nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
-  No other item is started, no helper or session is running, and no branch waits to be merged.
+  The cloud coordinator started 1.16.1 and 1.2 in two helpers that day. Their branches exist only on
+  its machine until they are merged: if that machine is gone and neither is on `origin/master`, start
+  them again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
   a worktree of its own, committing on its own branch. The coordinator checks the report against the
   code, merges the branch into its own, runs `npm test`, and pushes `master`. It also pushes after
   every commit to this plan.
-- **Before the first item:** open one page on irs.gov. If the network setting blocks it
-  (`docs/owner_actions.md` D3), start nothing that needs a tax source, and tell the owner.
+- **Tax sites from the cloud (2026-12-29):** irs.gov opens, pages and PDFs, and so do most state
+  sites tried. revenue.ky.gov, michigan.gov and dor.ms.gov answered HTTP 403, as they do on the
+  owner's computer.
 - **Two lanes, one item of each at a time.** Every federal item changes `src/tax-engine.ts`, so
   federal items never run side by side. State items work in `src/state-rules/` and run beside a
   federal item, except beside 1.12 and 1.13, which change what a dozen state modules read. The order
@@ -104,11 +107,21 @@ or names the 2026 document it waits for, and an entry the item finished no longe
 
 ### Federal lane, in this order
 
-- [ ] **1.16. Depreciation, home office and rental property.** (2026-12-29, from 1.1; needed:
+- [~] **1.16. Depreciation, home office and rental property.** (2026-12-29, from 1.1; needed:
   vehicles and improvements can't be depreciated; large; 7 entries) Form 4562's listed property and
   car limits, alternative system, improvement property and amortization; Form 8829's daycare,
   part-year and second home; the personal part of a rental's interest and taxes. Done when: an asset
-  of any class in Pub. 946 can be entered.
+  of any class in Pub. 946 can be entered. Split into two sub-items by the cloud coordinator
+  (2026-12-29), one helper each, in this order:
+  - [~] **1.16.1. Depreciation and amortization.** (2026-12-29; started 2026-12-29 in a helper)
+    Everything about Form 4562, and what other forms read from it: `FED.f4562.depreciation`,
+    `FED.sch1.24d`, and the parts of `FED.f4684.casualty` and `FED.sch1.4` that wait for it. Done
+    when: an asset of any class in Pub. 946 can be entered.
+  - [ ] **1.16.2. Home office and rental property.** (2026-12-29) Form 8829, the personal part of a
+    rental's interest and taxes, and Pub. 527 Worksheet 5-1: `FED.f8829.form`, `FED.schE.rental` and
+    `FED.sch1.5`. After 1.16.1, whose assets it uses for improvements to a home. Done when: a
+    daycare, a home used part of the year, a second home and a vacation home each give the right
+    split between the business or rental and Schedule A.
 - [ ] **1.7. Business and farm leftovers.** (2026-12-25; 13 entries) Farm accrual method, Forms 4835,
   6198 and 2210-F; Form 4797 Part IV with Forms 6252 and 8824, and the alternative minimum tax gain
   difference; Form 4684 Sections C and D, the home office part and inventory; the Form 2106 lease
@@ -181,8 +194,8 @@ or names the 2026 document it waits for, and an entry the item finished no longe
 
 ### State lane, in this order
 
-- [ ] **1.2. Excess business loss on state returns.** (2026-12-25; held on 2026-12-29 for the
-  cloud coordinator, which starts it first) Federal Schedule 1 line 8p moves the
+- [~] **1.2. Excess business loss on state returns.** (2026-12-25; started 2026-12-29 in a
+  helper) Federal Schedule 1 line 8p moves the
   income of every state that starts from federal AGI, and no module applies the state's own limit.
   California (FTB 3461) and Kentucky (Form 461-K) have one; check every other state. Arkansas,
   Mississippi, New Jersey and Pennsylvania don't limit the loss at all.
