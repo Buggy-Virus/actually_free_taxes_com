@@ -51,8 +51,8 @@ nothing unmerged.
   federal items never run side by side. State items work in `src/state-rules/` and run beside a
   federal item, except beside 1.12 and 1.13, which change what a dozen state modules read. The order
   below puts the four state items beside 1.16, 1.7, 1.8 and 1.9, so that the state lane is finished
-  before 1.12 starts (agent's reading, 2026-12-29). Plan usage can't be read in the cloud: keep to
-  these two.
+  before 1.12 starts (the coordinator's proposal, agreed by the owner, 2026-12-29). Plan usage can't
+  be read in the cloud: keep to these two.
 - **Each brief** uses `.claude/skills/work-plan-group/item-brief.md` and adds what 1.1 and 1.6
   taught:
   - The item's entries are those naming it in `planItemsClosingGap`. Some have gap text older than
@@ -70,14 +70,13 @@ nothing unmerged.
   - The browser check covers the panels the item changed, or every panel once if shared screen code
     changed. Pictures don't outlast a cloud session: the coordinator shows them with the Read tool
     and says in the report that they were not kept.
-- **Waiting on the owner** (asked 2026-12-29 and not answered; nothing waits on them yet; repeat each
-  in full in the next report):
-  1. Should Form 2555 be built in this group as 1.10, or stay with the rare forms in group 8? Until
-     2026-12-29 `docs/owner_actions.md` B2 kept it with the rare forms. The coordinator recommended
-     building it here, because the tax comes out too low today for a filer with the exclusion.
-  2. All ten items that 1.1 found (1.10 to 1.19) are filed in this group as needed, where the owner
-     had been told to expect a few. Fine unless the owner objects.
-  3. Two lanes rather than three, with 1.9 in the federal lane. Fine unless the owner objects.
+- **Waiting on the owner:** nothing. The owner answered all three questions of 2026-12-29 the same
+  day, with "Go ahead with your recommended answers":
+  1. Form 2555 is built in this group as 1.10, not kept with the rare forms in group 8 (owner,
+     2026-12-29).
+  2. All ten items that 1.1 found (1.10 to 1.19) stay in this group as needed (owner, 2026-12-29).
+  3. Two lanes rather than three, with 1.9 in the federal lane, in the order below (owner,
+     2026-12-29).
 
 For every item in this group, "done" also means: each registry entry that names the item is closed,
 or names the 2026 document it waits for, and an entry the item finished no longer names it.
@@ -140,7 +139,7 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   when: each box goes to its own line.
   Also (from 1.6): a new row in the list of earlier years' refunds starts at the year before last,
   even when it is meant for last year.
-- [ ] **1.10. Foreign income: Form 2555, then the rest of Form 1116 (owner to confirm).**
+- [ ] **1.10. Foreign income: Form 2555, then the rest of Form 1116.**
   (2026-12-29, from 1.1; needed: tax is too low today for anyone with the exclusion; large; 18
   entries) Each spouse's own exclusion, the residence and presence tests, day limits, housing
   exclusion and deduction, the Foreign Earned Income Tax Worksheet wherever it is used, and Form
@@ -148,9 +147,9 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   Form 2555 is figured from facts for each spouse, and every figure that adds the exclusion back
   reads it. Until 2026-12-29 `docs/owner_actions.md` B2 had the Form 2555 lines waiting for the rare
   forms decision (8.1); 1.1 put them here because the form is partly built and other forms read it,
-  and the owner has been asked. Its session also corrects `FED.sch1a.3`, whose gap still says Form
-  2555 waits for the owner, and the code comment that calls Schedule 1-A line 2c the housing
-  exclusion (it is the housing deduction).
+  and the owner agreed to build it here (owner, 2026-12-29). Its session also corrects
+  `FED.sch1a.3`, whose gap still says Form 2555 waits for the owner, and the code comment that calls
+  Schedule 1-A line 2c the housing exclusion (it is the housing deduction).
 - [ ] **1.11. Alternative minimum tax: stock options, adjustments and the credit for earlier years.**
   (2026-12-29, from 1.1; needed: people who exercise stock options get no minimum tax; medium; 9
   entries) Forms 3921 and 3922, depreciation and passive differences, refunds on line 8z, Form 6251
