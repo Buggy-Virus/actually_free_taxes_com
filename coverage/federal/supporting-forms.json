@@ -1530,9 +1530,17 @@
       "form": "f4868",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4868",
-      "status": "not_modeled",
-      "gap": "No extension form or payment-with-extension line (Schedule 3 line 10).",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 4-7, the out-of-the-country and disaster boxes, the dates and the 90% test for the late payment penalty. The payment is one amount with Schedule 3 line 10. Not modeled: Form 1040-NR (line 9), fiscal years, Form 2350, and the interest and penalty themselves. The app does not send the form.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/f4868.pdf",
+        "finding": "Form 4868 for 2024, 2025 and 2026 (created 12/18/26) with their instructions: line 4 is Form 1040 line 24 (2026: 24a), line 5 is line 33 excluding Schedule 3 line 10; April 15, June 16 (2025) or June 15, and October 15; 90% paid by the due date is reasonable cause."
+      },
+      "engineFile": "src/form4868.ts",
+      "engineAnchor": "L['6'] = cents(Math.max(0, L['4'] - L['5']));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form4868_from_the_return"
     },
     {
       "id": "FED.f1040x.form",

@@ -80,6 +80,7 @@ import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeForm4868, hasExtensionRequestFacts } from './form4868.js';
 import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_2027, EstimatedTaxYearFigures } from './form1040es.js';
 import { computeForm8814, Form8814Result } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
@@ -4783,7 +4784,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       taxAfterCredits: form1040Line22,
       otherTaxes: r2(partOneOtherTaxKeys.reduce((t, k) => t + (scheduleTwo[k] || 0), 0) + distributionTaxes),
       householdEmploymentTax: scheduleTwo['9'] || 0,
-      refundableCredits: totalRefundableCredits,
+      // The payment with an extension request (Schedule 3 line 10) is a payment, not a credit.
+      refundableCredits: r2(totalRefundableCredits - schedule3['10']),
       withholding: r2(withholdingLines.line25d + excessSSTaxCredit),
       prior: state.priorYearReturn,
       facts: form2210Facts,
@@ -4882,6 +4884,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       overpaymentAppliedToNextYear: overpaymentLine36,
       usesSpecialTaxMethod: !!form8615 || usesScheduleJ || foreignEarnedExclusion > 0,
     },
+  }) : undefined;
+  const extensionRequestFacts = state.dependents?.extensionRequestFacts;
+  const form4868 = hasExtensionRequestFacts(extensionRequestFacts) ? computeForm4868({
+    year, facts: extensionRequestFacts || {}, totalTax: totalTaxLiability,
+    paymentsWithoutExtensionPayment: r2(totalWithheld - schedule3['10']), extensionPayment: schedule3['10'],
   }) : undefined;
   // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
   // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
@@ -5010,6 +5017,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form8936,
     form2210,
     form1040Es,
+    form4868,
     form8615,
     scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
     form8814,

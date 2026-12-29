@@ -5,6 +5,7 @@
 import { escapeHtml } from './income-docs-ui.js';
 import { dateInWords, dollarsAndCents } from './amount-text.js';
 import type { Form1040EsResult } from './form1040es.js';
+import type { Form4868Result } from './form4868.js';
 
 /** One row of a form shown on screen: line, what the line is, and its amount or text. */
 export type FormLineRow = [line: string, label: string, value: number | string | undefined];
@@ -37,5 +38,15 @@ export function renderForm1040EsResult(result: Form1040EsResult | undefined): st
       ['12a', 'Share of line 11c', L['12a']], ['12b', 'This year\'s tax (110% with higher income)', L['12b']], ['12c', 'Required annual payment', L['12c']],
       ['13', 'Income tax withheld', L['13']], ['14a', 'Line 12c less line 13', L['14a']], ['14b', 'Line 11c less line 13', L['14b']], ['15', 'First payment', L['15']],
     ])}
+    ${renderFormNotes(result.notes)}`;
+}
+
+export function renderForm4868Result(result: Form4868Result | undefined): string {
+  if (!result) return '';
+  const L = result.lines;
+  return `${renderFormLines('Form 4868', [
+    ['4', 'Total tax you expect', L['4']], ['5', 'Payments you expect', L['5']], ['6', 'Balance due', L['6']], ['7', 'Amount you are paying', L['7']],
+    ['', 'File the request by', dateInWords(result.requestBy)], ['', 'File the return by', dateInWords(result.returnDueWithExtension)],
+  ])}
     ${renderFormNotes(result.notes)}`;
 }

@@ -4741,7 +4741,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "implemented",
       "tier": "situational",
-      "gap": "The payment is a fact the taxpayer enters; Form 4868 itself (WP-F8) is not needed to place it.",
+      "gap": "Entered on the Form 4868 panel or with the other Schedule 3 amounts (one amount for both). It is a payment, not a refundable credit, on Form 2210 line 3.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

@@ -417,6 +417,16 @@ export const PANEL_CATALOG = [
         inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
     },
     {
+        key: 'cred-extension-request',
+        section: 'credits',
+        title: 'More Time to File',
+        officialTitle: 'Form 4868 • Schedule 3 Line 10',
+        shortExplanation: 'Request until October 15 to file, and enter what you pay with the request. The tax itself is still due in April.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'cred-next-year-estimated-tax',
         section: 'credits',
         title: 'Estimated Tax for Next Year',

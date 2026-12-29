@@ -39459,6 +39459,287 @@
         "form1040Es.lines.2a": 35500,
         "form1040Es.lines.11c": 5244
       }
+    },
+    {
+      "id": "FED.2024.form4868_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2024.pdf",
+      "sourceNote": "Line 4 is Form 1040 line 24 (60,000 of wages: tax table 5219), line 5 line 33 without Schedule 3 line 10 (4,000 withheld), line 7 the 1,000 paid with the request, which is also Schedule 3 line 10. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 1000
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 5219,
+        "form4868.lines.5": 4000,
+        "form4868.lines.6": 1219,
+        "form4868.lines.7": 1000,
+        "form4868.requestBy": "2025-04-15",
+        "form4868.returnDueWithExtension": "2025-10-15",
+        "form4868.ninetyPercentPaid": true,
+        "creditsCalc.schedule3.10": 1000,
+        "finalResultCalc.result": 219
+      }
+    },
+    {
+      "id": "FED.2025.form4868_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "Line 4 is Form 1040 line 24 (60,000 of wages: tax table 5075), line 5 line 33 without Schedule 3 line 10 (4,000 withheld), line 7 the 1,000 paid with the request, which is also Schedule 3 line 10. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 1000
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 5075,
+        "form4868.lines.5": 4000,
+        "form4868.lines.6": 1075,
+        "form4868.lines.7": 1000,
+        "form4868.requestBy": "2026-04-15",
+        "form4868.returnDueWithExtension": "2026-10-15",
+        "form4868.ninetyPercentPaid": true,
+        "creditsCalc.schedule3.10": 1000,
+        "finalResultCalc.result": 75
+      }
+    },
+    {
+      "id": "FED.2026.form4868_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4868.pdf",
+      "sourceNote": "Line 4 is Form 1040 line 24 (60,000 of wages: tax table 5023), line 5 line 33 without Schedule 3 line 10 (4,000 withheld), line 7 the 1,000 paid with the request, which is also Schedule 3 line 10. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 1000
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 5023,
+        "form4868.lines.5": 4000,
+        "form4868.lines.6": 1023,
+        "form4868.lines.7": 1000,
+        "form4868.requestBy": "2027-04-15",
+        "form4868.returnDueWithExtension": "2027-10-15",
+        "form4868.ninetyPercentPaid": true,
+        "creditsCalc.schedule3.10": 1000,
+        "finalResultCalc.result": 23
+      }
+    },
+    {
+      "id": "FED.2024.form4868_out_of_the_country",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2024.pdf",
+      "sourceNote": "Out of the country: two extra months without asking (June 16, 2025), four more with the form. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "isOutOfTheCountryOnDueDate": true
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.7": 0,
+        "form4868.requestBy": "2025-06-16",
+        "form4868.returnDueWithExtension": "2025-10-15"
+      }
+    },
+    {
+      "id": "FED.2025.form4868_nothing_due",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "Line 6: \"If line 5 is more than line 4, enter -0-.\" 5,075 of tax, 9,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 9000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.6": 0,
+        "form4868.lines.7": 0,
+        "form4868.ninetyPercentPaid": true
+      }
+    },
+    {
+      "id": "FED.2025.form4868_typed_estimates_under_90_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "20,000 of tax and 10,000 of payments expected; 7,999 paid makes 17,999, under 90% (18,000). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "estimatedTotalTax": 20000,
+            "estimatedTotalPayments": 10000
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 7999
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 20000,
+        "form4868.lines.5": 10000,
+        "form4868.lines.6": 10000,
+        "form4868.lines.7": 7999,
+        "form4868.ninetyPercentPaid": false
+      }
+    },
+    {
+      "id": "FED.2025.form4868_exactly_90_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "The same with 8,000 paid: exactly 90% on time is reasonable cause for the rest. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "estimatedTotalTax": 20000,
+            "estimatedTotalPayments": 10000
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 8000
+          }
+        }
+      },
+      "expect": {
+        "form4868.ninetyPercentPaid": true
+      }
+    },
+    {
+      "id": "FED.2025.form2210_extension_payment_is_not_a_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2210--2025.pdf",
+      "sourceNote": "Form 2210 line 3 lists refundable credits only; the 5,000 paid with Form 4868 is a payment. Line 1 is the tax on 100,000 of wages (table, 84,250: 13,455), so line 4 is 13,455 and line 5 90% of it. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f2210.form",
+        "FED.sch3.10"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box2": 0
+          }
+        ],
+        "priorYearReturn": {
+          "totalTax": 20000,
+          "adjustedGrossIncome": 100000
+        },
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 5000
+          }
+        }
+      },
+      "expect": {
+        "form2210.lines.3": 0,
+        "form2210.lines.4": 13455,
+        "form2210.lines.5": 12109.5,
+        "form2210.lines.9": 12109.5
+      }
     }
   ]
 }

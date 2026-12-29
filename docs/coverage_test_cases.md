@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 934 | 0 | 229 | 42 | 663 | 243 | 5 |
+| Federal | 942 | 0 | 229 | 42 | 671 | 244 | 5 |
 | States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4647 | 22 | 431 | 452 | 3742 | 544 | 20 |
+| All | 4655 | 22 | 431 | 452 | 3750 | 545 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1216 | 6 | 131 | 196 | 883 |
-| 2025 | 2510 | 8 | 243 | 208 | 2051 |
-| 2026 | 921 | 8 | 57 | 48 | 808 |
+| 2024 | 1218 | 6 | 131 | 196 | 885 |
+| 2025 | 2515 | 8 | 243 | 208 | 2056 |
+| 2026 | 922 | 8 | 57 | 48 | 809 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 934 | 0 | 229 | 42 | 663 | 243 | 5 |
+| Federal | 942 | 0 | 229 | 42 | 671 | 244 | 5 |
 | Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (375)
+## 2. Implemented entries whose only cases are hand calculations (376)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -295,7 +295,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch3.6m` | Schedule 3 line 6m: Credit for previously owned clean vehicles (Form 8936) | `FED.2024.form8936_previously_owned_vehicle_4000_cap`, `FED.2025.form8936_previously_owned_limited_by_tax` |
 | `FED.sch3.6z` | Schedule 3 line 6z: Other nonrefundable credits | `FED.2024.schedule_3_line_6_credits_from_other_forms`, `FED.2025.schedule_3_line_6_credits_from_other_forms` |
 | `FED.sch3.8` | Schedule 3 line 8: Total nonrefundable credits (to Form 1040, line 20) | `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2025.schedule3_credits_in_form_order`, `FED.2024.schedule_3_lines_6h_6i_6j`, `FED.2025.schedule_3_lines_6h_6i_6j`, `FED.2026.schedule_3_lines_6h_6i_6j` |
-| `FED.sch3.10` | Schedule 3 line 10: Amount paid with request for extension to file | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
+| `FED.sch3.10` | Schedule 3 line 10: Amount paid with request for extension to file | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.form2210_extension_payment_is_not_a_credit` |
 | `FED.sch3.11` | Schedule 3 line 11: Excess social security and tier 1 RRTA tax withheld | `FED.2024.schedule_3_line_11_tier_1_rrta_and_social_security`, `FED.2025.schedule_3_line_11_tier_1_rrta_and_social_security`, `FED.2026.schedule_3_line_11_tier_1_rrta_and_social_security` |
 | `FED.sch3.12` | Schedule 3 line 12: Credit for federal tax on fuels (Form 4136) | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
 | `FED.sch3.13a` | Schedule 3 line 13a: Form 2439 (undistributed capital gains tax) | `FED.2024.schedule_3_part_2_payments_and_refundable_credits`, `FED.2025.schedule_3_part_2_payments_and_refundable_credits`, `FED.2026.schedule_3_part_2_payments_and_refundable_credits` |
@@ -318,6 +318,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f8959.tax` | Additional Medicare Tax: 0.9% of Medicare wages, tips and SE income over the threshold | `FED.2025.qss_additional_medicare_threshold`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form8959_line3_form8919_wages`, `FED.2025.form8959_line3_form8919_wages`, `FED.2026.form8959_line3_form8919_wages` |
 | `FED.f8959.withholding_credit` | Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c) | `FED.2025.w2_box6_additional_medicare_withheld` |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | `FED.2026.form8995a_wage_limit_above_range`, `FED.2026.form8995_minimum_deduction` |
+| `FED.f4868.form` | Form 4868 automatic extension of time to file | `FED.2024.form4868_from_the_return`, `FED.2025.form4868_from_the_return`, `FED.2026.form4868_from_the_return`, `FED.2024.form4868_out_of_the_country`, `FED.2025.form4868_nothing_due`, `FED.2025.form4868_typed_estimates_under_90_percent`, `FED.2025.form4868_exactly_90_percent` |
 | `FED.f4137.unreported_tips` | Form 4137 social security and Medicare tax on unreported tip income | `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form4137_employer_rows_line5_government_tips`, `FED.2025.form4137_employer_rows_line5_government_tips`, `FED.2026.form4137_employer_rows_line5_government_tips` |
 | `FED.f8919.form` | Form 8919 uncollected SS/Medicare tax on wages (misclassified workers) | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se`, `FED.2025.form8919_line8_rrta_compensation` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |

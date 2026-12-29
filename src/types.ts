@@ -1918,6 +1918,18 @@ export interface NextYearEstimatedTaxFacts {
   estimatedPaymentsAlreadyMade?: number;
 }
 
+/** Form 4868 (WP-F8). The payment made with it is scheduleThreeOtherCredits.extensionPayment. */
+export interface ExtensionRequestFacts {
+  /** Show the form even when nothing else is entered. */
+  figureExtensionRequest?: boolean;
+  /** Line 4. Missing means the total tax of this return. */
+  estimatedTotalTax?: number;
+  /** Line 5. Missing means the payments of this return, without the extension payment. */
+  estimatedTotalPayments?: number;
+  isOutOfTheCountryOnDueDate?: boolean;
+  isAffectedByDeclaredDisaster?: boolean;
+}
+
 export interface PriorYearReturnFacts {
   /** Last year's Form 1040 line 11 (Form 8936 line 3a). */
   adjustedGrossIncome?: number;
@@ -2420,6 +2432,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 4868 facts (WP-F8). */
+  extensionRequestFacts?: ExtensionRequestFacts;
   /** Form 1040-ES facts for next year (WP-F8). */
   nextYearEstimatedTaxFacts?: NextYearEstimatedTaxFacts;
   /** Form 8814 children (WP-F8). */
@@ -3452,6 +3466,8 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** Form 4868 when its facts are entered (WP-F8). */
+  form4868?: import('./form4868.js').Form4868Result;
   /** Form 1040-ES for next year when its facts are entered (WP-F8). It changes nothing on this return. */
   form1040Es?: import('./form1040es.js').Form1040EsResult;
   /** Schedule H when household employees are entered (WP-F8). */

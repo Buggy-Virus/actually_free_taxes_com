@@ -1106,6 +1106,17 @@ export const FORM_2210_FACT_FIELDS = [
     { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
     { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
+/** Form 4868 (WP-F8). */
+export const EXTENSION_REQUEST_FIELDS = [
+    { key: 'figureExtensionRequest', label: 'Figure Form 4868 from this return', kind: 'check' },
+    { key: 'estimatedTotalTax', label: 'Line 4: total tax you expect (empty: line 24 of this return)', kind: 'money' },
+    { key: 'estimatedTotalPayments', label: 'Line 5: payments you expect, without the one below (empty: this return)', kind: 'money' },
+    { key: 'isOutOfTheCountryOnDueDate', label: 'Line 8: a U.S. citizen or resident who lives and works outside the United States and Puerto Rico, or serves there', kind: 'check' },
+    { key: 'isAffectedByDeclaredDisaster', label: 'Affected by a state or federally declared disaster', kind: 'check' },
+];
+export const EXTENSION_PAYMENT_FIELDS = [
+    { key: 'extensionPayment', label: 'Line 7: amount paid with the request, without any card fee (Schedule 3 line 10)', kind: 'money' },
+];
 /** Form 1040-ES (WP-F8): what the filer expects for next year. */
 export const NEXT_YEAR_ESTIMATED_TAX_FIELDS = [
     { key: 'figureNextYearEstimatedTax', label: 'Figure next year\'s estimated tax from this return (change only the amounts below that will differ)', kind: 'check' },
