@@ -38,6 +38,7 @@ The universes are kept apart from the entries on purpose. When a tax authority a
   "engineAnchor": "{ rate: 0.093, min: 68350, max: 349137 }",
   "testAnchor": null,
   "gap": "Only the 2024 schedule is in the code and it is applied to every tax year.",
+  "planItemsClosingGap": ["PLAN 4.2"],
   "verified": { "date": "2026-11-22", "source": "https://www.ftb.ca.gov/forms/2025/2025-540-tax-rate-schedules.pdf", "finding": "2024 values match. 2025 single 9.3% bracket starts at $70,606, not $68,350." },
   "notes": "Optional free text."
 }
@@ -58,6 +59,7 @@ The universes are kept apart from the entries on purpose. When a tax authority a
 | `testAnchor` | Optional. An exact substring of `src/tests/test-tax-engine.ts` (or of `testFile`) in a test that covers the rule. |
 | `testFile` | Optional, mirroring `engineFile`: the file `testAnchor` is checked against, as a path from the repository root, when it is not `src/tests/test-tax-engine.ts`. It can be another test file under `src/tests/`, or a case file such as `coverage/cases/federal.json` with the case id as `testAnchor`. Requires `testAnchor`. |
 | `gap` | Required for `partial`, `passthrough` and `not_modeled`: what is missing or wrong, specifically. |
+| `planItemsClosingGap` | Optional, on an open entry of any level: the items of [PLAN.md](../PLAN.md) that close the gap, as a list with the plan's name before each id: `["PLAN 1.7"]`, or `["PLAN 1.7", "PLAN Followup.2"]` when no single item closes it. Recorded on the entry and shown in the open gaps report (owner, 2026-12-29). A finished entry must not have it (agent's reading, 2026-12-29). |
 | `verified` | `null`, or `{ date, source, finding }`. Set it only when the source URL was actually opened and read. Never fill it from memory. |
 | `notes` | Required for `not_applicable` (say why). Optional elsewhere. |
 
@@ -153,10 +155,11 @@ node scripts/run-tests.mjs test-cases                            run only the co
 
 `coverage:branches` is the second check on `covers`, which is a claim made by whoever wrote the case. It compiles `src/` with source maps into `.cache/branch-coverage/` (git-ignored, so `dist/` is untouched) and does not gate the build. V8 reports a block only where its run count differs from the enclosing block, so the output lists every unreached block but gives no meaningful percentage. c8 is pinned to 7.x because later versions need Node 14.18 or newer.
 
-Validation fails when a file or test case is malformed, a cell of the universe has no entry, an `engineAnchor` or `testAnchor` no longer matches its file, or a state file and the local universe disagree about local taxes. Open gaps never fail validation. They are counted and listed in the generated reports.
+Validation fails when a file or test case is malformed, a cell of the universe has no entry, an `engineAnchor` or `testAnchor` no longer matches its file, or a state file and the local universe disagree about local taxes. Open gaps never fail validation. They are counted and listed in the generated reports. An open entry that names no plan item isn't an error either: `docs/coverage_open_gaps.md` counts them for each level. The check looks at the form of `planItemsClosingGap` only, not at whether the item exists, because finished items are deleted from the plan.
 
 ## When to touch the registry
 
+- **Planning or finishing work** (agent's reading, 2026-12-29). When a plan item is added, moved to another id or narrowed, correct `planItemsClosingGap` on the entries it closes. An entry that only adds up other entries names every item those name. When an item is done, take it off its entries: an entry it finished loses the field, and one still open names the item that closes the rest.
 - **The universe grows** (a new form line, category, jurisdiction or local regime). Add it to the universe file, run `npm run coverage:seed`, then audit the new `unreviewed` cells.
 - **Changing the engine.** Update the entries for the rules you changed, in the same commit, and add a case for each rule with an expected value from the source. If you renamed code an anchor points at, validation tells you.
 - **New tax year.** Add the year to `SUPPORTED_TAX_YEARS`. Every year-sensitive entry then fails until it has a status for the new year.
