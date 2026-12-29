@@ -4946,6 +4946,7 @@ function computeReturn(state, opts) {
         // The losses behind the line 8a deduction, for state returns; this year's own loss is added after the return is figured.
         ...(opts.netOperatingLossDeduction ? { form172: { carriedToYear: opts.netOperatingLossDeduction } } : {}),
         form461,
+        businessLossLimitAsFigured: form461Figured,
         form7206,
         form982: opts.form982,
         form4972: opts.form4972,
