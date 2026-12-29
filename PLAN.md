@@ -58,7 +58,8 @@ before building, and corrects the entry.
 
 ### Federal lane, in this order
 
-- [ ] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; 12 entries) Schedule 1 line 1
+- [~] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; 12 entries; started 2026-12-29,
+  session `federal-lines-1-6`, branch `claude/plan-1-6-form-1040-leftover-lines-52204c`) Schedule 1 line 1
   (last year's refund when there was alternative minimum tax, unused credits or the 0% gain rate);
   line 16 (older drafts not limited, defined benefit plans typed, one worksheet per plan); Form 1040
   line 5b (the General Rule of Pub. 939); employer contributions over $2,500 to a Trump account (W-2
@@ -140,7 +141,8 @@ before building, and corrects the entry.
 
 ### State lane, in this order
 
-- [ ] **1.2. Excess business loss on state returns.** (2026-12-25) Federal Schedule 1 line 8p moves the
+- [ ] **1.2. Excess business loss on state returns.** (2026-12-25; held on 2026-12-29 until the
+  5-hour usage window resets at 17:00 UTC, then started by the coordinator) Federal Schedule 1 line 8p moves the
   income of every state that starts from federal AGI, and no module applies the state's own limit.
   California (FTB 3461) and Kentucky (Form 461-K) have one; check every other state. Arkansas,
   Mississippi, New Jersey and Pennsylvania don't limit the loss at all.
