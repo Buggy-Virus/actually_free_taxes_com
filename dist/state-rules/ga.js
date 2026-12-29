@@ -2,6 +2,7 @@ import { alimonyReceivedAmounts } from './alimony-amounts.js';
 import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 const DOR = 'https://dor.georgia.gov/document/document';
 const FORMS = 'https://apps.dor.ga.gov/FillableForms/webpdf/examples';
 const UPDATES = 'https://dor.georgia.gov/taxes/important-tax-updates';
@@ -245,6 +246,10 @@ function computeGa(ctx, rules) {
     S['1'] = dollars(Math.max(0, pos(fedLines['2a']) - gaExempt));
     const adds = panelRows(ctx, 'ga-additions');
     ['2', '3', '4', '5'].forEach(k => { S[k] = dollars(adds.filter(r => String(r.line || '5') === k).reduce((s, r) => s + pos(r.amount), 0)); });
+    // Line 2: "Lump sum distributions from employee benefit plans reported on IRS Form 4972."
+    const typedLumpSum = S['2'];
+    if (!typedLumpSum)
+        S['2'] = dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
     // Line 4: "Net operating loss carryover deducted on Federal return" (IT-511 2024 and 2025).
     S['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['4'], 'Schedule 1 line 4', 'Enter a Georgia loss (line 15b) under the Georgia inputs.'));
     S['6'] = S['1'] + S['2'] + S['3'] + S['4'] + S['5'];
@@ -408,7 +413,7 @@ function computeGa(ctx, rules) {
         C['1'] = dollars(S['1'] * sh('2b'));
         // Line 4 adds back the federal net operating loss, which Column C does not hold when it is on the federal return.
         const lossAddBack = num(py.lines['s1-8a']?.federal) ? 0 : S['4'];
-        C['2-5'] = dollars((S['2'] + S['3'] + lossAddBack + S['5']) * py.dayShare);
+        C['2-5'] = dollars((typedLumpSum + S['3'] + lossAddBack + S['5']) * py.dayShare + (typedLumpSum ? 0 : lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')));
         C['7-retirement'] = rxC('taxpayer') + (joint ? rxC('spouse') : 0);
         C['7-military'] = dollars((S['7b'] + S['7e']) * sh('5b', '4b'));
         C['8'] = dollars(S['8'] * sh('6b'));
@@ -430,7 +435,7 @@ function computeGa(ctx, rules) {
             notes.push(`Retirement income exclusion prorated for a part-year resident (IT-511 p. 24): earned part x ${earnedRatio.toFixed(4)}, unearned part x ${unearnedRatio.toFixed(4)} (Georgia / everywhere income of each kind; this return uses both spouses' income together).`);
         if (C['2-5'] || C['9'] || C['11'] || S['12-entered'])
             notes.push('Schedule 3 Column C: the Schedule 1 amounts you typed are taken in proportion to your days of Georgia residence. Enter only the part that applies to your Georgia income if you know it.');
-        if (nr && (S['2'] + S['3'] + S['4'] + S['5'] + S['9'] + S['11'] + S['12-entered'] > 0))
+        if (nr && (typedLumpSum + S['3'] + S['4'] + S['5'] + S['9'] + S['11'] + S['12-entered'] > 0))
             notes.push('Nonresident: the Schedule 1 amounts you typed are left out of Column C (none of them is taken as relating to income from Georgia sources); enter the part that does on your return yourself.');
     }
     // ---- Lines 9 to 15c.

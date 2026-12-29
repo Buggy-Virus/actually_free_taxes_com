@@ -87,7 +87,7 @@ export function renderIncomeAssignments(state, summary) {
     const periods = (state.residencyPeriods || []).filter(p => p.state);
     // Without a move only the items a nonresident return may need a source state for are listed: the net operating loss
     // and other Schedule 1 income such as prizes, a hobby or stock options.
-    const items = incomeItems(state, summary).filter(i => i.amount && (periods.length >= 2 || incomeItemSourceMayDiffer(i.ref)));
+    const items = incomeItems(state, summary).filter(i => (i.amount || i.lumpSumOnForm4972) && (periods.length >= 2 || incomeItemSourceMayDiffer(i.ref)));
     const rows = state.incomeAssignments || [];
     const modeOf = (ref) => {
         const mine = rows.filter(r => r.item === ref);
@@ -119,7 +119,7 @@ export function renderIncomeAssignments(state, summary) {
         return `
       <div class="dependent-row" data-asg-item="${esc(it.ref)}">
         <div class="dependent-row-fields">
-          <label style="min-width: 220px;">${esc(it.label)} <span class="muted">($${Math.round(it.amount).toLocaleString('en-US')})</span>
+          <label style="min-width: 220px;">${esc(it.label)} <span class="muted">($${Math.round(it.lumpSumOnForm4972 || it.amount).toLocaleString('en-US')}${it.lumpSumOnForm4972 ? ', on Form 4972' : ''})</span>
             ${!periods.length ? '' : `<select class="w2-input" data-asg-field="mode">
               <option value="default" ${mode === 'default' ? 'selected' : ''}>Default split</option>
               ${periods.map((p, i) => `<option value="p:${p.id}" ${mode === `p:${p.id}` ? 'selected' : ''}>All while living in ${esc(pLabel(p, i))}</option>`).join('')}

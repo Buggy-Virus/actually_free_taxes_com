@@ -41,6 +41,8 @@ import type { FilingStatus, PersonRole, StudentLoanCancellationReason, TaxYear }
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
+import { Form4972ForParticipant } from '../form4972.js';
 import { mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts, type AlimonyAmounts } from './alimony-amounts.js';
@@ -229,6 +231,33 @@ export function arTableTax(netTaxable: number, rules: ArYearRules): number {
   else if (x < 75001) { lo = 74900; hi = 75001; }
   else { lo = Math.floor((x - 1) / 100) * 100 + 1; hi = lo + 100; }
   return dollars(Math.max(0, arBracketFormula((lo + hi) / 2, t)));
+}
+
+/**
+ * Tax Rate Schedule of the Form AR1000TD instructions (2024: R 10/29/2024; 2025). From the end of each schedule to $100,000
+ * the form prints single amounts in $100 rows, which are those of the regular tax table. 2026: no form yet.
+ */
+const LUMP_SUM_RATE_SCHEDULE: Record<string, { rows: [number, number, number][]; tableFrom: number; over100k: number }> = {
+  '2024': { rows: [[0, 0, 0], [5499.99, 0, 0.02], [10899.99, 107, 0.03], [15599.99, 248, 0.034], [25699.99, 591, 0.039], [29999.99, 758, 0.039], [39999.99, 1148, 0.039], [49999.99, 1538, 0.039], [59999.99, 1928, 0.039], [69999.99, 2318, 0.039], [80000.99, 2708, 0.039]], tableFrom: 92301, over100k: 3811 },
+  '2025': { rows: [[0, 0, 0], [5599.99, 0, 0.02], [11199.99, 111, 0.03], [15999.99, 255, 0.034], [26399.99, 608, 0.039], [29999.99, 748, 0.039], [39999.99, 1138, 0.039], [49999.99, 1528, 0.039], [59999.99, 1918, 0.039], [69999.99, 2308, 0.039], [80000.99, 2698, 0.039]], tableFrom: 94701, over100k: 3809 },
+};
+
+/**
+ * Form AR1000TD: 10 times the tax on a tenth of Form 1099-R boxes 2a and 8, less the minimum distribution allowance. No
+ * capital gain election, death benefit exclusion or estate tax line. Shared distributions: figured on the whole, then shared.
+ */
+export function arLumpSumTax(form: Form4972ForParticipant, year: number, rules: ArYearRules): number {
+  if (!form.usesTenYearOption) return 0;
+  const schedule = LUMP_SUM_RATE_SCHEDULE[String(year)];
+  const taxOnEqualPart = (amount: number): number => {
+    if (!schedule) return arTableTax(amount, rules);
+    if (amount >= 100000) return schedule.over100k + 0.039 * (amount - 100000);
+    return amount >= schedule.tableFrom ? arTableTax(amount, rules) : taxByRateSchedule(schedule.rows)(amount);
+  };
+  return lumpSumAveragingTax({
+    taxableAmount: form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0) / form.shareOfDistribution, annuityValue: num(form.lines['11']),
+    hasMinimumDistributionAllowance: true, taxOnEqualPart,
+  }) * form.shareOfDistribution;
 }
 
 /** The bracket formula at an amount: amount x rate - minus adjustment of the bracket the amount falls in. */
@@ -874,7 +903,7 @@ function figureAr(ctx: StateContext, rules: ArYearRules, facts: ArFacts, code: A
   // Line 31: lump-sum distribution averaging (AR1000TD), typed; line 32: 10% of the federal additional tax on early
   // distributions (Form 5329 Parts I and II).
   const tax = panelRows(ctx, 'ar-tax-credits')[0] || {};
-  lines['31'] = dollars(pos(tax.lumpSumTax));
+  lines['31'] = dollars(pos(tax.lumpSumTax) || lumpSumTotal(ctx, form => arLumpSumTax(form, ctx.year, rules), 'whole'));
   const fed5329 = (fed.retirementDistributions || []).reduce((s, d) => s + pos(d.additionalTax), 0) + pos(tax.coverdellAdditionalTax);
   lines['32'] = dollars(fed5329 * 0.10);
   lines['33'] = lines['30'] + lines['31'] + lines['32'];

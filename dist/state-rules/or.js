@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumLeftOutOfFederalIncome, lumpSumTotal } from './lump-sum-distribution.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { incomeSourcedWhileResident } from './residency.js';
 const ORDOR = 'https://www.oregon.gov/dor/forms/FormsPubs';
@@ -237,7 +238,10 @@ function computeOr(ctx, rules) {
     const typed = panelRows(ctx, 'or-asc');
     const typedSum = (section) => dollars(typed.filter(r => String(r.section) === section).reduce((s, r) => s + pos(r.amount), 0));
     ASC['A-other'] = typedSum('addition');
-    lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-other'];
+    // Code 139 (ORS 316.737): "add to Oregon income the total amount of taxable income shown on your federal Form 1099-R".
+    const isLumpSumTyped = typed.some(r => String(r.section) === 'addition' && String(r.code || '').trim() === '139' && pos(r.amount) > 0);
+    ASC['A-139'] = isLumpSumTyped ? 0 : dollars(lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'whole'));
+    lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-139'] + ASC['A-other'];
     lines['9'] = lines['7'] + lines['8'];
     // ---- Line 10: federal tax liability subtraction worksheet.
     const tl = fed.taxLines;
@@ -676,7 +680,8 @@ function computeOrPartYear(ctx, rules) {
     P['29S'] = P['20S'] - P['28S'];
     // ---- Lines 30-34: additions and subtractions. Oregon column: the part tied to income in the Oregon column.
     P['30F'] = num(R['8']);
-    P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + asc('A-other');
+    P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + asc('A-other')
+        + (asc('A-139') ? dollars(lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'receivedAsResident')) : 0);
     P['31F'] = P['29F'] + P['30F'];
     P['31S'] = P['29S'] + P['30S'];
     P['32F'] = num(R['11']);

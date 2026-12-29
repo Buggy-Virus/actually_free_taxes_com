@@ -91,7 +91,8 @@
       "engineAnchor": "L[`RS-${k}-10`] = (ages[p] ?? 0) >= 65 ? Math.min(rules.retirementExclusion65, L[`RS-${k}-9`]) : 0;",
       "testAnchor": "AL.2024.single_69_ira_exempt_pension_ss",
       "engineFile": "src/state-rules/al.ts",
-      "testFile": "coverage/cases/states/AL.json"
+      "testFile": "coverage/cases/states/AL.json",
+      "gap": "A lump sum taxed on federal Form 4972 is on Schedule RS at its full Form 1099-R box 2a amount."
     },
     {
       "id": "AL.standard_deduction",

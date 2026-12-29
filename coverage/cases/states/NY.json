@@ -5261,6 +5261,515 @@
       "expect": {
         "stateReturnsCalc.NY.lines.NYS-29": 9918
       }
+    },
+    {
+      "id": "NY.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. 5,800: 160 + 5% x 800 = 200, x 10. (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "NY"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45": 2000,
+        "stateReturnsCalc.NY.lines.IT230-24": 2000
+      }
+    },
+    {
+      "id": "NY.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 1,080 + 10 x (260 + 6% x 1,000 = 320). (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "NY"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45": 4280,
+        "stateReturnsCalc.NY.lines.IT230-2": 1080,
+        "stateReturnsCalc.NY.lines.IT230-24": 3200
+      }
+    },
+    {
+      "id": "NY.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. Half of 2,000. (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "NY"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45": 1000
+      }
+    },
+    {
+      "id": "NY.2025.lump_sum_form_4972_ten_year_option_typed_other_taxes",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. Other taxes of 500 typed for something else, answered \"No\": both. (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "NY",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-other-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "otherTaxes": 500,
+                "lumpSumInTypedAmount": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45": 2500
+      }
+    },
+    {
+      "id": "NY.2024.lump_sum_form_4972_ten_year_option_government_pension",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. A New York State, local or federal pension is reported without tax. (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "NY",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-retirement-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "governmentPension": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45": 0
+      }
+    },
+    {
+      "id": "NY.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000. IT-203-ATT: 1,080 x the income percentage (19,836 + 20,000) / 60,000 = .6639 = 717 on line 18; 3,200 on line 25. (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45-x10000": 6639,
+        "stateReturnsCalc.NY.lines.ATT-18": 717,
+        "stateReturnsCalc.NY.lines.ATT-25": 3200
+      }
+    },
+    {
+      "id": "NY.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.ATT-18": 0,
+        "stateReturnsCalc.NY.lines.ATT-25": 0
+      }
+    },
+    {
+      "id": "NY.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_nonresident",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230 with the same elections as Form 4972: 5.4% of the capital gain part, and 10 times the tax on a tenth of the rest from the State schedule. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received by a nonresident; interest 40,000. The percentage is still 30,000 / (70,000 + 20,000). (Read 2026-12-28.)",
+      "covers": [
+        "NY.surtaxes_amt_recapture.minimum_tax"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.45-x10000": 3333,
+        "stateReturnsCalc.NY.lines.ATT-25": 0
+      }
     }
   ]
 }

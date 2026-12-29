@@ -197,7 +197,8 @@
       "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
       "status": "not_applicable",
       "notes": "Montana has no individual AMT or surtax; recapture of credits applies only to specific business credits.",
-      "verified": null
+      "verified": null,
+      "gap": "Schedule IV line 7 (10% of the federal Form 4972 tax) is figured."
     },
     {
       "id": "MT.business_income",

@@ -49,7 +49,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/mn.ts",
       "engineAnchor": "M['1'] = dollars(Math.max(0, intExempt - pos(facts.mnBondInterest)));",
-      "gap": "Computed: other-state bond interest and exempt-interest dividends (M1M lines 1-2, less a typed Minnesota part), state income tax refund (M1 line 6), charitable subtraction for non-itemizers (line 11), U.S. bond interest (line 14). Typed: K-12 education expenses (line 13), Schedule M1529 (line 15), Schedule M1R (line 16), active-duty and Guard pay, reciprocity wages and the other M1M lines. 2026: Schedule M1M is a final draft that renumbers the lines (40 lines in 2025; the social security subtraction moves from 12 to 14); the return keeps the 2025 line numbers and only the social security thresholds are updated from it. 2026: line 28 is figured from student loan debt taxed federally.",
+      "gap": "Computed: other-state bond interest and exempt-interest dividends (M1M lines 1-2, less a typed Minnesota part), state income tax refund (M1 line 6), charitable subtraction for non-itemizers (line 11), U.S. bond interest (line 14). Typed: K-12 education expenses (line 13), Schedule M1529 (line 15), Schedule M1R (line 16), active-duty and Guard pay, reciprocity wages and the other M1M lines. 2026: Schedule M1M is a final draft that renumbers the lines (40 lines in 2025; the social security subtraction moves from 12 to 14); the return keeps the 2025 line numbers and only the social security thresholds are updated from it. 2026: line 28 is figured from student loan debt taxed federally. Schedule M1M line 4 and Schedule M1LS are figured from Form 4972. Schedule M1NR names no line for the M1M line 4 amount, so it does not change the Minnesota share.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
@@ -210,7 +210,7 @@
       "gap": "The 1% Minnesota net investment income tax (Schedule NIIT, net investment income over $1,000,000) is a typed amount on line 14a; Schedule NIIT is not figured.",
       "verified": null,
       "engineFile": "src/state-rules/mn.ts",
-      "engineAnchor": "L['14a'] = dollars(pos(facts.otherTaxes));"
+      "engineAnchor": "L['14a'] = dollars(typedOtherTaxes) + lumpSumTax;"
     },
     {
       "id": "MN.surtaxes_amt_recapture.amt",

@@ -3102,6 +3102,298 @@
         "stateReturnsCalc.IA.stateTaxableIncome": 43900,
         "stateReturnsCalc.IA.stateTaxBeforeCredit": 1668.2
       }
+    },
+    {
+      "id": "IA.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "IA 1040 line 6: \"Enter 25% of the federal tax from federal form 4972\"; \"Not subject to Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older, or is the surviving spouse\". Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. The filer is 89: no Iowa tax. (Read 2026-12-28.)",
+      "covers": [
+        "IA.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.6": 0
+      }
+    },
+    {
+      "id": "IA.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "IA 1040 line 6: \"Enter 25% of the federal tax from federal form 4972\"; \"Not subject to Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older, or is the surviving spouse\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. The filer is 90. (Read 2026-12-28.)",
+      "covers": [
+        "IA.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.6": 0
+      }
+    },
+    {
+      "id": "IA.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "IA 1040 line 6: \"Enter 25% of the federal tax from federal form 4972\"; \"Not subject to Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older, or is the surviving spouse\". Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. The filer is 91. (Read 2026-12-28.)",
+      "covers": [
+        "IA.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.6": 0
+      }
+    },
+    {
+      "id": "IA.2024.lump_sum_form_4972_beneficiary_under_55_taxed",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "IA 1040 line 6: \"Enter 25% of the federal tax from federal form 4972\"; \"Not subject to Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older, or is the surviving spouse\". Inherited lump sum of 60,000, 10-year option, by a filer of 44; federal tax 7,674. Marked as not exempt: 25%. (Read 2026-12-28.)",
+      "covers": [
+        "IA.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "beneficiary",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "participantBirthDate": "1935-03-01",
+              "participantDateOfBirth": "1935-03-01"
+            }
+          ]
+        },
+        "residentState": "IA",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "adjustments",
+            "itemKey": "ia-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lumpSumNotExempt": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.6": 1918.5
+      }
+    },
+    {
+      "id": "IA.2024.lump_sum_form_4972_beneficiary_under_55_not_answered",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "IA 1040 line 6: \"Enter 25% of the federal tax from federal form 4972\"; \"Not subject to Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older, or is the surviving spouse\". Inherited lump sum of 60,000, 10-year option, by a filer of 44; federal tax 7,674. Not marked: none, with a note. (Read 2026-12-28.)",
+      "covers": [
+        "IA.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "beneficiary",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "participantBirthDate": "1935-03-01",
+              "participantDateOfBirth": "1935-03-01"
+            }
+          ]
+        },
+        "residentState": "IA",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "adjustments",
+            "itemKey": "ia-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lumpSumNotExempt": false
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.6": 0
+      }
     }
   ]
 }

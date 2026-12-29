@@ -1,4 +1,5 @@
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm, addsFederalAmountBesideTyped } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { monthsOfResidence } from './residency.js';
 const UP = 'https://tax.idaho.gov/wp-content/uploads/forms';
@@ -116,7 +117,10 @@ function computeId(ctx, rules) {
     A['3'] = dollars(Math.max(0, exemptInterest - pos(facts.idahoBondInterest)));
     A['4'] = typedSum('A4');
     A['5'] = typedSum('A5');
-    A['6'] = typedSum('A6');
+    // "The amount that Idaho taxes includes the ordinary income portion and the amount eligible for the federal capital gain
+    // election" (Idaho Code 63-3022(k)).
+    A['6-lumpSum'] = addsFederalAmountBesideTyped(typedSum('A6'), facts.lumpSumInTypedAmount) ? dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole')) : 0;
+    A['6'] = typedSum('A6') + A['6-lumpSum'];
     A['7'] = A['1'] + A['2'] + A['3'] + A['4'] + A['5'] + A['6'];
     lines['8'] = A['7'];
     lines['9'] = lines['7'] + lines['8'];
@@ -512,7 +516,8 @@ function computeIdPartYear(ctx, rules) {
     NR['A-1B'] = dollars(NR['A-1A'] * share('2b', '3b'));
     NR['A-4A'] = num(R['A-7']) - NR['A-1A'];
     // Federal net operating loss, "Column B: Leave Column B blank": line 20 does not hold the loss.
-    NR['A-4B'] = NR['A-4A'] - num(R['A-1']);
+    // A lump sum: "Column B: Enter any amount in Column A received while an Idaho resident."
+    NR['A-4B'] = NR['A-4A'] - num(R['A-1']) - num(R['A-6-lumpSum']) + (num(R['A-6-lumpSum']) ? dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')) : 0);
     NR['A-5A'] = NR['A-1A'] + NR['A-4A'];
     NR['A-5B'] = NR['A-1B'] + NR['A-4B'];
     // Part B: the state tax refund, U.S. government interest, child care (Idaho earned income over earned income), Social
@@ -744,6 +749,7 @@ const PANELS = [
         ratingKey: 'adj-ira', size: 'lg',
         fields: [
             { key: 'idahoBondInterest', label: 'Part of that tax-exempt interest from Idaho bonds', kind: 'money' },
+            lumpSumInTypedAmountField('the other additions you typed (Form 39R Part A line 6)'),
             { key: 'otherExemptInterest', label: 'Other non-Idaho bond interest exempt federally, not on a 1099', kind: 'money' },
             { key: 'usObligationOther', label: 'Other U.S. government obligation interest in AGI', kind: 'money' },
             { key: 'railroadBenefitsTaxable', label: 'Taxable railroad retirement benefits (Form 1040 lines 5b / 6b from RRB forms)', kind: 'money' },

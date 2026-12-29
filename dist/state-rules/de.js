@@ -1,4 +1,5 @@
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumAveragingTax, lumpSumTotal } from './lump-sum-distribution.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { formRatio } from './residency.js';
@@ -51,6 +52,24 @@ export function deFilingStatus(status) {
     return '1';
 }
 /** Line 24: the tax table under $60,000 ($1,000 rows to $2,000 taxed 0, then $50 rows at the midpoint) or the schedule. */
+/**
+ * Form PIT-STC (30 Del. C. 1102(b)): 10 times the tax on one tenth of the total taxable amount, in the share of the ordinary
+ * part. No minimum distribution allowance. Shared distributions are figured on the whole, then shared, as on Form 4972.
+ */
+export function deLumpSumTax(ctx, recipient) {
+    if (ctx.residency === 'nonresident')
+        return 0;
+    return lumpSumTotal(ctx, form => {
+        if (!form.usesTenYearOption)
+            return 0;
+        const whole = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0) / form.shareOfDistribution;
+        if (!(whole > 0))
+            return 0;
+        const ordinaryShare = Math.max(0, 1 - form.capitalGain / form.shareOfDistribution / whole);
+        const tax = lumpSumAveragingTax({ taxableAmount: Math.max(0, whole - form.deathBenefitExclusion), annuityValue: num(form.lines['11']), hasMinimumDistributionAllowance: false, taxOnEqualPart: deTax });
+        return tax * ordinaryShare * form.shareOfDistribution;
+    }, 'whole', recipient);
+}
 export function deTax(taxable) {
     const x = Math.max(0, taxable);
     if (x >= 60000)
@@ -260,7 +279,7 @@ function computeDe(ctx, rules, opts = {}) {
         L['22'] = L['20'] + L['21'];
         L['23'] = Math.max(0, L['12'] - L['22']);
         L['24'] = deTax(L['23']);
-        L['25'] = whos.reduce((s, w) => s + modBy('lump_sum_tax', w), 0);
+        L['25'] = whos.reduce((s, w) => s + modBy('lump_sum_tax', w), 0) || dollars(whos.reduce((s, w) => s + deLumpSumTax(ctx, w), 0));
         L['26'] = L['24'] + L['25'];
         return { lines: L, itemized: itemize };
     };

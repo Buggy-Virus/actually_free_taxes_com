@@ -53,6 +53,7 @@ import type { CharityWorksheetResult } from '../itemized.js';
 import type { CharityAmounts, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
 import { otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ALLOCATION_LINES } from './residency.js';
 
@@ -340,6 +341,41 @@ export function hiOtherStateCredit(ctx: StateContext, rules: HiYearRules, home: 
   return out;
 }
 
+/** Form N-152 (2024, 2025 and 2026): the rate schedule for lines 32 and 35, as printed. */
+const N152_RATE_SCHEDULE: [number, number, number][] = [
+  [0, 0, 0.0225], [500, 11.25, 0.0375], [1000, 27.50, 0.045], [1500, 50, 0.05], [2000, 75, 0.065], [3000, 140, 0.075], [5000, 290, 0.085],
+  [10000, 715, 0.095], [14000, 1095, 0.10], [20000, 1695, 0.105], [30000, 2745, 0.11],
+];
+/** Line 12d, by filing status. */
+const N152_CAPITAL_GAIN_THRESHOLD: Record<HiSched, number> = { single: 3500, joint: 7000, hoh: 5500 };
+
+/**
+ * Form N-152, Tax on Lump-Sum Distributions. "When the employer paid for the whole plan ... No part of the distribution is
+ * subject to Hawaii income tax": the filer's mark on the Form 1099-R. A plan the employee paid into is taken as taxable in
+ * full; Schedule J, which frees the employer's part, is not figured. Not for a distribution received as a nonresident.
+ */
+function hiLumpSumTax(ctx: StateContext, hawaiiTaxableIncome: number, sched: HiSched, rules: HiYearRules): number {
+  const marks = panelRows(ctx, 'hi-retirement');
+  return lumpSumTotal(ctx, form => {
+    if (marks.some(mark => mark.kind === 'pension' && form.sourceIds.some(id => String(id) === String(mark.sourceId)))) return 0;
+    const own = form.shareOfDistribution;
+    let onCapitalGain = 0;
+    if (form.usesCapitalGainElection) {
+      const line11 = form.lines['6'] || 0;
+      const line12c = Math.max(0, hawaiiTaxableIncome) + (form.lines['10'] || 0) * own;
+      const maximum = line11 * rules.capitalGains.rate;
+      onCapitalGain = line12c <= 0 ? Math.min(maximum, hiTax(line11, sched, rules))
+        : line12c > N152_CAPITAL_GAIN_THRESHOLD[sched] ? maximum
+          : Math.min(maximum, hiTax(line11 + line12c, sched, rules) - hiTax(line12c, sched, rules));
+    }
+    const averaged = form.usesTenYearOption ? lumpSumAveragingTax({
+      taxableAmount: num(form.lines['10']), annuityValue: num(form.lines['11']), hasMinimumDistributionAllowance: true, annuityFractionPlaces: 3,
+      federalEstateTax: num(form.lines['18']), taxOnEqualPart: taxByRateSchedule(N152_RATE_SCHEDULE),
+    }) : 0;
+    return onCapitalGain + averaged * own;
+  }, 'receivedAsResident');
+}
+
 function computeHi(ctx: StateContext, rules: HiYearRules): StateComputation {
   const fed = ctx.federal;
   const year = ctx.year;
@@ -519,7 +555,9 @@ function computeHi(ctx: StateContext, rules: HiYearRules): StateComputation {
       if (W['CG-17'] < W['CG-18']) lines['27a'] = W['CG-14'];
     }
   }
-  lines['27'] = tax;
+  const lumpSumTax = dollars(hiLumpSumTax(ctx, lines['26'], st.sched, rules)); // Form N-152
+  if (lumpSumTax) lines['N152'] = lumpSumTax;
+  lines['27'] = tax + lumpSumTax;
 
   // ---- Refundable credits, lines 28-33.
   // Line 28: Form N-311 food/excise credit.
@@ -840,7 +878,8 @@ function computeHiPartYear(ctx: StateContext, rules: HiYearRules): StateComputat
     if (C['11'] < C['12']) L['44a'] = C['8'];
     Object.entries(C).forEach(([k, v]) => { L[`CG-${k}`] = v; });
   }
-  L['44'] = tax;
+  L['N152'] = dollars(hiLumpSumTax(ctx, L['43'], st.sched, rules)); // Form N-152
+  L['44'] = tax + L['N152'];
 
   // ---- Lines 45-50: refundable credits.
   // Form N-311 and Schedule X Part I: only for people present (resident) in Hawaii more than nine months; read here from

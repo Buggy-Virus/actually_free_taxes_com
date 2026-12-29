@@ -50,6 +50,9 @@
  * taxes on IT-201-ATT Part 3 (lump-sum distributions), the accumulation distribution credit, the part-year nonrefundable
  * and the refundable NYC child and dependent care credit (IT-216), Form IT-209.
  */
+import { Form4972ForParticipant } from '../form4972.js';
+import { shareOfLumpSumReceivedInPeriods } from '../state-rules/lump-sum-distribution.js';
+import { nyLumpSumTaxes } from '../state-rules/ny-lump-sum-tax.js';
 import { businessNetProfits } from '../state-rules/business-profit.js';
 import type { LocalReturnCalculation, TaxYear } from '../types.js';
 import { dollars, num, panelSum, pos, r2 } from '../state-rules/common.js';
@@ -348,6 +351,12 @@ function it219(ctx: LocalContext, partYear: boolean, ti: number, lines: Record<s
   return lines['IT219-11'];
 }
 
+/** The New York City tax on a lump sum (Form IT-230, City column), for the part of each distribution received while living there. */
+function nycLumpSumTaxes(ctx: LocalContext, shareReceivedInCity: (form: Form4972ForParticipant) => number): { onCapitalGain: number; averaged: number } {
+  const taxes = nyLumpSumTaxes(ctx, 'city', shareReceivedInCity);
+  return { onCapitalGain: dollars(taxes.onCapitalGain), averaged: dollars(taxes.averaged) };
+}
+
 function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
   const S = stateFigures(ctx);
   const sched = schedOf(S.code);
@@ -382,13 +391,18 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     lines['48'] = fullCredit;
     lines['49'] = Math.max(0, lines['47a'] - lines['48']);
     lines['50'] = 0;
-    lines['52'] = lines['49'];
-    // IT-219 lines 12-16: the credit is at most the NYC tax less the household credit (line 49; IT-201-ATT lines 32
-    // and 33, the NYC taxes on lump-sum distributions, are not figured) and goes to IT-201-ATT line 8, then line 53.
+    // Line 51: the city taxes on a lump sum (IT-201-ATT lines 32 and 33; Worksheet B takes off the unused household credit).
+    const lumpSumTaxes = nycLumpSumTaxes(ctx, () => 1);
+    lines['ATT-32'] = lumpSumTaxes.averaged;
+    lines['ATT-33'] = Math.max(0, lumpSumTaxes.onCapitalGain - Math.max(0, lines['48'] - lines['47a']));
+    lines['51'] = lines['ATT-32'] + lines['ATT-33'];
+    lines['52'] = lines['49'] + lines['51'];
+    // IT-219 lines 12-16: the credit is at most the NYC tax less the household credit (line 49) and IT-201-ATT lines 32
+    // and 33, and goes to IT-201-ATT line 8, then line 53.
     const ubtCredit = it219(ctx, false, lines['47'], lines, notes);
     if (ubtCredit !== null) {
       lines['IT219-12'] = lines['49'];
-      lines['IT219-15'] = lines['IT219-12'];
+      lines['IT219-15'] = lines['IT219-12'] + lines['51'];
       lines['IT219-16'] = Math.min(ubtCredit, lines['IT219-15']);
     }
     lines['53'] = Math.min(lines['IT219-16'] || 0, lines['52']);
@@ -398,6 +412,7 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     if (lines['48'] > 0) credits.push({ id: 'household', line: '48', label: 'NYC household credit', amount: lines['48'], refundable: false });
     st('47', 'New York City taxable income'); st('47a', `New York City resident tax (${lines['47'] < 65000 ? 'NYC tax table' : 'NYC tax rate schedule'})`);
     st('48', 'NYC household credit'); st('49', 'NYC tax after the household credit');
+    if (lines['51']) st('51', 'NYC tax on a lump-sum distribution (Form IT-230)');
   } else {
     // ---- IT-360.1 (part-year city resident): Part 1 Column B, Parts 3 and 4.
     Object.assign(lines, cityColumn(ctx, S, 'NYC').lines);
@@ -415,7 +430,12 @@ function computeNyc(ctx: LocalContext, rules: NycYearRules): LocalComputation {
     lines['360-48'] = nycTax(lines['360-47'], sched, false);
     lines['360-49'] = dollars(fullCredit * months / 12);
     lines['360-50'] = Math.max(0, lines['360-48'] - lines['360-49']);
-    lines['360-53'] = lines['360-50'];
+    const shareOfYear = nycPeriods.reduce((t, p) => t + p.days, 0) / ctx.residence.yearDays;
+    const cityPeriods = ctx.plan.periods.filter(p => nycPeriods.some(city => city.startDay === p.startDay));
+    const lumpSumTaxes = nycLumpSumTaxes(ctx, form => shareOfLumpSumReceivedInPeriods(ctx.input, form, cityPeriods, shareOfYear));
+    lines['360-51'] = lumpSumTaxes.averaged;
+    lines['360-52'] = Math.max(0, lumpSumTaxes.onCapitalGain - Math.max(0, lines['360-49'] - lines['360-48']));
+    lines['360-53'] = lines['360-50'] + lines['360-51'] + lines['360-52'];
     // IT-219 line 11 goes to IT-360.1 line 54 (the credit cannot be more than the tax).
     const ubtCredit = it219(ctx, true, lines['360-47'], lines, notes);
     lines['360-54'] = Math.min(ubtCredit || 0, lines['360-53']);

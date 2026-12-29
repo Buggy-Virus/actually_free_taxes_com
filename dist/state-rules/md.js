@@ -1,4 +1,5 @@
 import { addsFederalAmountBesideTyped, creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { lumpSumLineForFiler, lumpSumTotal } from './lump-sum-distribution.js';
 import { canceledDebtInTypedAmountField, mainHomeDebtTaxedBecauseOfDate, studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
@@ -246,7 +247,17 @@ function computeMd(ctx, rules) {
     const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
     lines['2'] = dollars(Math.max(0, exemptInterest - pos(facts.mdBondInterest)) * resShare('2b'));
     lines['3'] = typedLine('A3');
-    lines['4'] = typedLine('A4');
+    // Worksheet 12A: the ordinary part and 40% of the capital gain, less the federal minimum distribution allowance. The
+    // death benefit exclusion is divided between the two parts first. With the 20% election alone the ordinary part is in
+    // federal adjusted gross income already.
+    lines['4'] = typedLine('A4') || (ctx.residency === 'nonresident' ? 0 : dollars(lumpSumTotal(ctx, form => {
+        const whole = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0);
+        const exclusion = form.deathBenefitExclusion * form.shareOfDistribution;
+        const capitalGain = whole > 0 ? Math.max(0, form.capitalGain - exclusion * Math.min(1, form.capitalGain / whole)) : 0;
+        if (!form.usesTenYearOption)
+            return 0.4 * capitalGain;
+        return Math.max(0, Math.max(0, whole - exclusion) - 0.6 * capitalGain - lumpSumLineForFiler(form, '16'));
+    }, 'receivedAsResident')));
     // Part-year: "write on Line 5 those loss or adjustment items that were realized or paid when you were not a resident".
     let nonresLoss = 0;
     let nonresIncome = 0;

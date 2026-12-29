@@ -1,5 +1,6 @@
 import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
@@ -171,6 +172,28 @@ export function caYoungChildCredit(earned, max, threshold, perHundred) {
 }
 /** Age 65 by Dec. 31 (a 65th birthday on January 1 of the next year counts): born on or before Jan. 1 of year - 64. */
 const is65 = (dob, year) => /^\d{4}-\d{2}-\d{2}$/.test(dob || '') && String(dob) <= `${year - 64}-01-01`;
+/** Schedule G-1 Tax Rate Schedule for Part III, the same in the 2024, 2025 and 2026 instructions. */
+const CA_LUMP_SUM_RATE_SCHEDULE = [
+    [0, 0, 0.01], [3490, 34.90, 0.02], [6110, 87.30, 0.03], [8710, 165.30, 0.04], [11360, 271.30, 0.05], [13980, 402.30, 0.06],
+    [16630, 561.30, 0.07], [19220, 742.60, 0.08], [21850, 953.00, 0.09], [24460, 1187.90, 0.10], [27090, 1450.90, 0.11],
+];
+/**
+ * Schedule G-1: 5.5% of the capital gain part and the 10-year averaging method on the rest, with the same elections as on
+ * Form 4972. There is no line for the federal estate tax. "California does not impose tax on distributions from qualified
+ * retirement plans received by nonresidents."
+ */
+function caLumpSumTax(ctx) {
+    return lumpSumTotal(ctx, form => {
+        const whole = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0);
+        const capitalGainFraction = whole > 0 ? Math.min(1, form.capitalGain / whole) : 0;
+        const capitalGain = form.usesCapitalGainElection ? Math.max(0, form.capitalGain - form.deathBenefitExclusion * form.shareOfDistribution * capitalGainFraction) : 0;
+        const averaged = form.usesTenYearOption ? lumpSumAveragingTax({
+            taxableAmount: num(form.lines['10']), annuityValue: num(form.lines['11']), hasMinimumDistributionAllowance: true,
+            taxOnEqualPart: taxByRateSchedule(CA_LUMP_SUM_RATE_SCHEDULE),
+        }) : 0;
+        return capitalGain * 0.055 + averaged * form.shareOfDistribution;
+    }, 'receivedAsResident');
+}
 function computeCa(ctx, rules) {
     const year = ctx.year;
     const fedStatus = ctx.input.filingStatus;
@@ -360,7 +383,7 @@ function computeCa(ctx, rules) {
     const ex = caExemptionCredits(lines['13'], thr, mfs, personalBoxes + blindBoxes + seniorBoxes, rules.exemption.personal, dependentCount, rules.exemption.dependent);
     lines['32'] = ex.personal + ex.dependent;
     lines['33'] = Math.max(0, lines['31'] - lines['32']);
-    lines['34'] = 0; // Schedule G-1 and FTB 5870A are not figured
+    lines['34'] = dollars(caLumpSumTax(ctx)); // Schedule G-1; FTB 5870A is not figured
     lines['35'] = lines['33'] + lines['34'];
     // ---- Lines 40-47: nonrefundable credits.
     const credits = [];
@@ -694,7 +717,7 @@ function computeCaPartYear(ctx, rules) {
     // Line 39: line 11 x line 38, or, over the AGI limit, the worksheet's line n x line 38. computeCa's line 32 is line n.
     lines['39'] = dollars(F['32'] * pct38);
     lines['40'] = Math.max(0, lines['37'] - lines['39']);
-    lines['41'] = 0; // Schedule G-1 and FTB 5870A are not figured
+    lines['41'] = dollars(caLumpSumTax(ctx)); // Schedule G-1; FTB 5870A is not figured
     lines['42'] = lines['40'] + lines['41'];
     // ---- Credits. Line 50: FTB 3506 (care provided in California, California-source earned income: the full-year figure
     // is kept and the conditions are noted). Lines 51-53 times the line 54 credit percentage. Line 61: renter's credit.

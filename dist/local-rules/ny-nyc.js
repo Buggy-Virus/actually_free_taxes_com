@@ -1,55 +1,5 @@
-/**
- * New York City resident personal income tax (WP-L1, regime NY.nyc_resident) for tax years 2024, 2025 and 2026, figured
- * as a local return beside the New York State return: Form IT-201 lines 47-54 and 69-70a with line 73 (a full-year New
- * York State resident), or Form IT-360.1 Part 4 with IT-203 lines 51, 52a, 60-60b and 63 (a part-year New York City
- * resident on IT-201 line 50, or a part-year New York State resident on IT-203).
- *
- * Sources, read 2026-12-04 on tax.ny.gov:
- * - IT-201-I 2024 and 2025 (pdf/<year>/inc/it201i_<year>.pdf): lines 47-54 (NYC tax rate schedule, household credit
- *   tables 4-6 and notes), 69 and 69a (NYC school tax credit tables 1 and 2, the rate reduction schedules), 70, 70a, 73.
- * - The NYC tax tables (pit/file/tax-tables/it201i-2024.htm and it201i-2025.htm), every row read: the two years are the
- *   same table, and each row is the rate schedule applied to the row's midpoint, rounded to whole dollars (rows $0-$18,
- *   $18-$25, $25-$50, $50-$100, then $50 wide up to $65,000).
- * - IT-360.1 and IT-360.1-I 2024 and 2025: Parts 1, 3 and 4, the proration chart, household credit tables 1-3 prorated
- *   by full months of city residence.
- * - IT-215-I 2024 and 2025: the NYC EIC rate worksheet and table, Worksheet C (part-year: line 5 times IT-360.1 line 20
- *   Column B / Column A, four places, at most 1).
- * - IT-270 and IT-270-I 2025: NYC income tax elimination credit (tax years beginning on or after January 1, 2025).
- * - IT-219 and IT-219-I 2024 and 2025: credit for NYC unincorporated business tax, Parts 1-4 and Worksheets A and B.
- * - IT-203-I 2025: lines 51, 52a, 60, 60a, 60b, 63 for part-year New York State residents.
- * - 2026: IT-2105-I (2026) prints the same NYC rate schedule. The 2026 IT-201, its NYC tax table and the 2026 IT-360.1,
- *   IT-215, IT-219 and IT-270 are not published: the 2025 rules are carried and the return says so.
- *
- * Who owes it: a New York City resident (the Bronx, Brooklyn, Manhattan, Queens, Staten Island), from the residency
- * inputs (`residentLocality`, a period's `locality`), never from W-2 box 20. Box 20 only says which local tax a box 19
- * amount paid: a New York W-2 whose box 20 names Yonkers is Yonkers tax (line 74, NY.yonkers_resident); any other New
- * York box 19 amount is New York City tax withheld (IT-201 line 73, IT-203 line 63).
- *
- * Lines, full-year city resident (IT-201):
- * - 47 = line 38 (New York State taxable income); 47a NYC tax: the table under $65,000 (the schedule at the row's
- *   midpoint), the schedule from $65,000; 48 household credit (tables 4, 5, 6; none if item C is Yes); 49 = 47a - 48.
- * - 52 = 49 + 50 + 51; 53 NYC nonrefundable credits: the UBT credit (IT-219 line 16, IT-201-ATT line 8); 54 = 52 - 53.
- * - IT-219: line 6 the owner's UBT from the NY.nyc_ubt return (NYC-202S line 8, or NYC-202 line 21 entered); line 5 a
- *   partner's and line 7 a beneficiary's share, entered; line 10 by line 9 (NYC taxable income): 1.000 up to $42,000,
- *   .230 from $142,000, between them Worksheet B (1 - (income - $42,000) / $100,000 rounded to three places x .770,
- *   used unrounded); line 11 = 8 x 10; line 16 the lesser of 11 and 15 (line 49). Part-year: Worksheet A (UBT times
- *   IT-360.1 line 6 Column B / Column A for the Schedule C income, four places, at most 1), the partner worksheet
- *   (days of city residence / days in the year, four places), line 11 to IT-360.1 line 54.
- * - Refundable: 69 school tax credit fixed amount ($63 / $125, income $250,000 or less); 69a rate reduction amount
- *   (0.171% / 0.228% of line 47, income $500,000 or less); 70 NYC EIC; 70a NYC income tax elimination credit (2025 on).
- * Part-year city resident (IT-360.1): line 20 Column B is the income of the city resident period (the income items of the
- * residency periods in the city: W-2 state wages and assigned items by period, the rest by days; the New York
- * modifications by the share of days in the city, this module's reading); 44 the standard deduction prorated by full
- * months (the proration chart: the deduction times months / 12, rounded) or the itemized deduction entered from line 36;
- * 46 the prorated dependent exemptions; 48 the tax on line 47 by the rate schedule (IT-360.1-I: "using the New York City
- * tax rates", no table); 49 household credit times months / 12; 55 = 53 - 54. School tax credit: table 2 by months;
- * rate reduction on IT-360.1 line 47; NYC EIC times the line 20 Column B / Column A ratio.
- *
- * Not figured (registry gaps): a joint return where only one spouse was a city resident (IT-201 line 51, separate sheet),
- * spouses with different city resident periods, the Charitable Gifts Trust Fund worksheet (lines 47 and 43), other NYC
- * taxes on IT-201-ATT Part 3 (lump-sum distributions), the accumulation distribution credit, the part-year nonrefundable
- * and the refundable NYC child and dependent care credit (IT-216), Form IT-209.
- */
+import { shareOfLumpSumReceivedInPeriods } from '../state-rules/lump-sum-distribution.js';
+import { nyLumpSumTaxes } from '../state-rules/ny-lump-sum-tax.js';
 import { businessNetProfits } from '../state-rules/business-profit.js';
 import { dollars, num, panelSum, pos, r2 } from '../state-rules/common.js';
 import { allocateIncome, periodsLabel } from '../state-rules/residency.js';
@@ -325,6 +275,11 @@ function it219(ctx, partYear, ti, lines, notes) {
     lines['IT219-11'] = dollars(lines['IT219-8'] * pct);
     return lines['IT219-11'];
 }
+/** The New York City tax on a lump sum (Form IT-230, City column), for the part of each distribution received while living there. */
+function nycLumpSumTaxes(ctx, shareReceivedInCity) {
+    const taxes = nyLumpSumTaxes(ctx, 'city', shareReceivedInCity);
+    return { onCapitalGain: dollars(taxes.onCapitalGain), averaged: dollars(taxes.averaged) };
+}
 function computeNyc(ctx, rules) {
     const S = stateFigures(ctx);
     const sched = schedOf(S.code);
@@ -359,13 +314,18 @@ function computeNyc(ctx, rules) {
         lines['48'] = fullCredit;
         lines['49'] = Math.max(0, lines['47a'] - lines['48']);
         lines['50'] = 0;
-        lines['52'] = lines['49'];
-        // IT-219 lines 12-16: the credit is at most the NYC tax less the household credit (line 49; IT-201-ATT lines 32
-        // and 33, the NYC taxes on lump-sum distributions, are not figured) and goes to IT-201-ATT line 8, then line 53.
+        // Line 51: the city taxes on a lump sum (IT-201-ATT lines 32 and 33; Worksheet B takes off the unused household credit).
+        const lumpSumTaxes = nycLumpSumTaxes(ctx, () => 1);
+        lines['ATT-32'] = lumpSumTaxes.averaged;
+        lines['ATT-33'] = Math.max(0, lumpSumTaxes.onCapitalGain - Math.max(0, lines['48'] - lines['47a']));
+        lines['51'] = lines['ATT-32'] + lines['ATT-33'];
+        lines['52'] = lines['49'] + lines['51'];
+        // IT-219 lines 12-16: the credit is at most the NYC tax less the household credit (line 49) and IT-201-ATT lines 32
+        // and 33, and goes to IT-201-ATT line 8, then line 53.
         const ubtCredit = it219(ctx, false, lines['47'], lines, notes);
         if (ubtCredit !== null) {
             lines['IT219-12'] = lines['49'];
-            lines['IT219-15'] = lines['IT219-12'];
+            lines['IT219-15'] = lines['IT219-12'] + lines['51'];
             lines['IT219-16'] = Math.min(ubtCredit, lines['IT219-15']);
         }
         lines['53'] = Math.min(lines['IT219-16'] || 0, lines['52']);
@@ -378,6 +338,8 @@ function computeNyc(ctx, rules) {
         st('47a', `New York City resident tax (${lines['47'] < 65000 ? 'NYC tax table' : 'NYC tax rate schedule'})`);
         st('48', 'NYC household credit');
         st('49', 'NYC tax after the household credit');
+        if (lines['51'])
+            st('51', 'NYC tax on a lump-sum distribution (Form IT-230)');
     }
     else {
         // ---- IT-360.1 (part-year city resident): Part 1 Column B, Parts 3 and 4.
@@ -397,7 +359,12 @@ function computeNyc(ctx, rules) {
         lines['360-48'] = nycTax(lines['360-47'], sched, false);
         lines['360-49'] = dollars(fullCredit * months / 12);
         lines['360-50'] = Math.max(0, lines['360-48'] - lines['360-49']);
-        lines['360-53'] = lines['360-50'];
+        const shareOfYear = nycPeriods.reduce((t, p) => t + p.days, 0) / ctx.residence.yearDays;
+        const cityPeriods = ctx.plan.periods.filter(p => nycPeriods.some(city => city.startDay === p.startDay));
+        const lumpSumTaxes = nycLumpSumTaxes(ctx, form => shareOfLumpSumReceivedInPeriods(ctx.input, form, cityPeriods, shareOfYear));
+        lines['360-51'] = lumpSumTaxes.averaged;
+        lines['360-52'] = Math.max(0, lumpSumTaxes.onCapitalGain - Math.max(0, lines['360-49'] - lines['360-48']));
+        lines['360-53'] = lines['360-50'] + lines['360-51'] + lines['360-52'];
         // IT-219 line 11 goes to IT-360.1 line 54 (the credit cannot be more than the tax).
         const ubtCredit = it219(ctx, true, lines['360-47'], lines, notes);
         lines['360-54'] = Math.min(ubtCredit || 0, lines['360-53']);

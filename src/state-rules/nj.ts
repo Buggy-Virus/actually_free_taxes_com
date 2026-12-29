@@ -40,6 +40,7 @@ import type { OtherStateCreditResult, StateComputation, StateContext, StateCredi
 import type { BracketDef } from '../types.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { lumpSumForms, lumpSumLeftOutOfFederalIncome, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
 import { canceledDebtInActivities } from './canceled-debt.js';
 import { dayOfYear, monthsOfResidence, rentBeforeLossLimitOfState, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
@@ -467,6 +468,15 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
     const share = (fed.correctiveDistributions || []).some(c => c.id === d.id) ? itemShare(`source:${d.id}`) : resShare('4b', '5b');
     pension[ownerOf(d)] += taxable * share;
     excludable += Math.max(0, gross - taxable) * share;
+  });
+  // "New Jersey has no provision for income averaging of lump-sum distributions. Report the taxable amount on line 20a."
+  lumpSumForms(ctx).forEach(form => {
+    const total = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0);
+    form.distributions.forEach(d => {
+      const f = retireFacts.find(r => String(r.sourceId) === String(d.sourceId)) || {};
+      if (f.military || (f.njTaxable !== undefined && f.njTaxable !== '') || !total) return;
+      pension[form.recipient] += lumpSumLeftOutOfFederalIncome(form) * d.taxableAmount / total * (ctx.residency === 'nonresident' ? 1 : shareOfLumpSumReceivedAsResident(ctx, form));
+    });
   });
   people.forEach(p => { pension[p] += otherIncomeOnLine('20a', p); });
   lines['20a'] = dollars(pension.taxpayer + pension.spouse);

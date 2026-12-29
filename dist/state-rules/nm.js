@@ -34,6 +34,7 @@
 import { businessNetProfits } from './business-profit.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { canceledDebtLeftOutExceptInBankruptcy, ofBothPeople } from './canceled-debt.js';
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
@@ -326,7 +327,7 @@ function computeNm(ctx, rules) {
     lines['17'] = Math.max(0, lines['9'] + lines['10'] + lines['11'] - lines['12'] - lines['13'] - lines['14'] - lines['15'] - lines['16']);
     lines['18'] = nmTax(lines['17'], st.column, rules);
     // Line 19 worksheet: tax on lump-sum distributions (federal Form 4972 amount).
-    const lumpSum = pos(facts.lumpSum4972);
+    const lumpSum = pos(facts.lumpSum4972) || lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole');
     if (lumpSum > 0) {
         const L19 = {};
         L19['1'] = lines['17'];
@@ -749,6 +750,11 @@ function computeNmPartYear(ctx, rules) {
     rows.forEach(([l, keys, part]) => { B[`${l}-1`] = dollars(sumOf(keys, 'federal')); B[`${l}-2`] = dollars(sumOf(keys, part)); });
     B['2-1'] += muni;
     B['2-2'] += dollars(muni * muniShare);
+    // Line 3 includes "lump-sum distributions"; a part-year resident allocates "only the amount ... received while a resident".
+    if (!pos((panelRows(ctx, 'nm-facts')[0] || {}).lumpSum4972)) {
+        B['3-1'] += dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
+        B['3-2'] += dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident'));
+    }
     B['9-1'] = rows.reduce((s, [l]) => s + B[`${l}-1`], 0);
     B['9-2'] = rows.reduce((s, [l]) => s + B[`${l}-2`], 0);
     // ---- Line 10: federal adjustments; column 2 by the Line 10, Column 2 Worksheet.

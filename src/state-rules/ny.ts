@@ -32,6 +32,8 @@ import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, St
 import type { PartYearInfo } from './residency.js';
 import { alimonyNotOnFederalReturn, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
+import { nyLumpSumTaxes } from './ny-lump-sum-tax.js';
 import { canceledDebtInTypedAmountField, shareOfCanceledDebtIncome, studentLoanDebtTaxedFederally } from './canceled-debt.js';
 
 const PDF = 'https://www.tax.ny.gov/pdf';
@@ -347,7 +349,14 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   const tax41 = Math.min(L['41'], L['39'] - tax40);
   L['43'] = Math.min(L['39'], L['40'] + L['41'] + L['42']);
   L['44'] = L['39'] - L['43'];
-  L['45'] = dollars(pos(panelSum(ctx, 'ny-other-credits', 'otherTaxes')));
+  // Form IT-230: the separate tax on a lump sum. Worksheet A takes off the household credit that the tax did not use.
+  const typedOtherTaxes = pos(panelSum(ctx, 'ny-other-credits', 'otherTaxes'));
+  const addsLumpSumTax = addsFederalAmountBesideTyped(typedOtherTaxes, (panelRows(ctx, 'ny-other-credits')[0] || {}).lumpSumInTypedAmount);
+  const lumpSumTaxes = addsLumpSumTax ? nyLumpSumTaxes(ctx, 'state', form => shareOfLumpSumReceivedAsResident(ctx, form)) : { onCapitalGain: 0, averaged: 0 };
+  L['IT230-2'] = dollars(lumpSumTaxes.onCapitalGain);
+  L['IT230-24'] = dollars(lumpSumTaxes.averaged);
+  L['45-typed'] = dollars(typedOtherTaxes);
+  L['45'] = L['45-typed'] + Math.max(0, L['IT230-2'] - Math.max(0, L['40'] - L['39'])) + L['IT230-24'];
   L['46'] = L['44'] + L['45'];
   void tax41;
 
@@ -556,7 +565,9 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['43'] = skip ? 0 : L['IT215-16'];
   L['44'] = Math.max(0, L['42'] - L['43']);
   // Line 45: "Round the result to the fourth decimal place"; more than 1 when the NYS column is larger.
-  const pct = skip ? 0 : round4(L['NYS-31'] / L['31']);
+  // Income percentage schedule of the IT-230 instructions: the capital gain part of a lump sum is on both sides.
+  const lumpSumCapitalGain = lumpSumTotal(ctx, form => form.lines['6'] || 0, 'whole');
+  const pct = skip ? 0 : round4((L['NYS-31'] + lumpSumTotal(ctx, form => form.lines['6'] || 0, 'receivedAsResident')) / (L['31'] + lumpSumCapitalGain));
   L['45-x10000'] = Math.round(pct * 10000);
   L['46'] = dollars(L['44'] * pct);
   // IT-203-ATT line 1: the resident credit (IT-112-R) for a part-year resident, on income of the resident period. Line 25
@@ -566,18 +577,21 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   Object.assign(L, osc.lines);
   osc.notes.forEach(n => notes.push(n));
   L['112R-30'] = osc.total;
-  L['112R-33'] = L['46'] + F['45'];
+  // IT-203-ATT line 18: Worksheet C, the tax on the capital gain part times the income percentage.
+  L['ATT-18'] = dollars(Math.max(0, num(F['IT230-2']) - Math.max(0, L['39'] - L['38'])) * pct);
+  L['112R-33'] = L['46'] + F['45-typed'] + L['ATT-18'];
   L['ATT-1'] = Math.min(osc.total, L['112R-33']);
   L['47'] = F['42'] + L['ATT-1'];
   L['48'] = Math.max(0, L['46'] - L['47']);
 
   // ---- IT-203-ATT Part 2: net other New York State taxes (line 49), with the excess credits set against them.
-  L['ATT-20'] = F['45'];
+  L['ATT-20'] = F['45-typed'] + L['ATT-18'];
   L['ATT-21'] = L['47'];
   L['ATT-22'] = L['46'];
   L['ATT-23'] = Math.max(0, L['ATT-21'] - L['ATT-22']);
   L['ATT-24'] = Math.max(0, L['ATT-20'] - L['ATT-23']);
-  L['ATT-29'] = L['ATT-24'];
+  L['ATT-25'] = num(F['IT230-24']); // Form IT-230 line 24
+  L['ATT-29'] = L['ATT-24'] + L['ATT-25'];
   L['ATT-30'] = Math.max(0, L['41'] - L['40']); // IT-216 line 16
   L['ATT-31'] = Math.max(0, L['ATT-29'] - L['ATT-30']);
   L['ATT-32'] = Math.max(0, L['43'] - L['42']); // IT-215 line 20
@@ -807,6 +821,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'nonrefundable', label: 'Line 42: other nonrefundable credits (IT-201-ATT line 7)', kind: 'money' },
       { key: 'refundable', label: 'Line 71: other refundable credits (IT-201-ATT line 18)', kind: 'money' },
       { key: 'otherTaxes', label: 'Line 45: net other NYS taxes (IT-201-ATT line 30)', kind: 'money' },
+      lumpSumInTypedAmountField('the other New York State taxes you typed'),
       { key: 'salesUseTax', label: 'Line 59: sales or use tax', kind: 'money' },
       { key: 'contributions', label: 'Line 60: voluntary contributions (IT-227)', kind: 'money' },
     ],

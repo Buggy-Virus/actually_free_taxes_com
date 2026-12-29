@@ -26,6 +26,7 @@
  */
 import { dollarsAndCents } from '../amount-text.js';
 import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumOrdinaryPart, lumpSumTotal } from './lump-sum-distribution.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const IADOR = 'https://revenue.iowa.gov/media';
@@ -203,7 +204,11 @@ function computeIa(ctx, rules) {
     L['4'] = r2(L['2'] + L['3']);
     // ---- Low-income exemption, alternate tax and tax reduction: line 4 plus the deduction (not more than federal AGI), the
     // senior deduction, QBI, lump-sum distributions and the pre-2023 NOL carryover.
-    const lump = r2(pos(facts.lumpSumTaxable));
+    // "Not subject to Iowa lump-sum tax if the recipient is disabled, fifty-five years of age or older, or is the surviving
+    // spouse ... or is a survivor having an insurable interest". Form 4972 needs a participant born before 1936, so only a
+    // younger beneficiary can owe it, and an exempt distribution "shall not be included" (Iowa Code 422.5(7)).
+    const isTaxedInIowa = (form) => form.receivedAs === 'beneficiary' && !!facts.lumpSumNotExempt;
+    const lump = r2(pos(facts.lumpSumTaxable) || lumpSumTotal(ctx, form => (isTaxedInIowa(form) ? lumpSumOrdinaryPart(form) : 0), 'receivedAsResident'));
     L['ALT-1g'] = r2(L['4'] + Math.min(L['1d'], Math.max(0, L['1c'])) + L['1f'] + L['1e'] + S['17'] + lump);
     const mfs = input.filingStatus === 'married_separate';
     const spouseTotal = r2(num(facts.spouseIowaNetIncome));
@@ -244,7 +249,10 @@ function computeIa(ctx, rules) {
     }
     L['5'] = exempt ? 0 : Math.max(0, tax);
     // Line 6: "Nonresidents receiving lump-sum distributions are not subject to Iowa lump-sum tax."
-    L['6'] = ctx.residency === 'nonresident' ? 0 : r2(pos(facts.lumpSumTax));
+    L['6'] = ctx.residency === 'nonresident' ? 0 : r2(pos(facts.lumpSumTax) || lumpSumTotal(ctx, form => (isTaxedInIowa(form) ? form.tax * 0.25 : 0), 'receivedAsResident'));
+    if (ctx.residency !== 'nonresident' && (fed.form4972?.forms || []).some(form => form.receivedAs === 'beneficiary') && !facts.lumpSumNotExempt && !pos(facts.lumpSumTax)) {
+        notes.push('Lump-sum tax (line 6): none is figured for the inherited lump sum. If you are under 55, not disabled, not the surviving spouse and had no insurable interest in the person who died, say so in the Iowa facts: Iowa then takes 25% of the federal Form 4972 tax.');
+    }
     L['7'] = r2(L['5'] + L['6']);
     // ---- Lines 8-12: exemption credits, tuition and textbook, volunteer credit.
     const depCount = fed.dependentsCalc.fromList ? fed.dependentsCalc.people.filter(p => p.dependent).length
@@ -653,6 +661,7 @@ const PANELS = [
             { key: 'spouseIowaNetIncome', label: 'Married filing separately: spouse\'s Iowa net income (Alternate Tax Worksheet line 1g)', kind: 'money' },
             { key: 'spouseIowaTaxableIncome', label: 'Married filing separately: spouse\'s Iowa taxable income (IA 1040 line 4)', kind: 'money' },
             { key: 'spouse65', label: 'Married filing separately: spouse was 65 or older on December 31', kind: 'check' },
+            { key: 'lumpSumNotExempt', label: 'Inherited lump sum on Form 4972: you are under 55, not disabled, not the surviving spouse and had no insurable interest in the person who died', kind: 'check' },
             { key: 'lumpSumTaxable', label: 'Lump-sum distribution taxable income on federal Form 4972 line 8', kind: 'money' },
             { key: 'lumpSumTax', label: 'Line 6: Iowa lump-sum tax (25% of the federal Form 4972 tax; not for 55+ or disabled)', kind: 'money' },
             { key: 'volunteerMonthsTaxpayer', label: 'Months you served as a volunteer firefighter / EMS / reserve peace officer', kind: 'number' },

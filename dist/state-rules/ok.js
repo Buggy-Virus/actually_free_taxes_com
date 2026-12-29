@@ -1,4 +1,5 @@
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumForms, lumpSumTaxedAmount, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
 const OTC = 'https://oklahoma.gov/content/dam/ok/en/tax/documents/forms';
 const OLD_S = [
@@ -100,6 +101,14 @@ export function okUseTaxFromTable(agi, rules) {
     const i = t.lessThan.findIndex(lt => agi < lt);
     return i >= 0 ? i + 1 : dollars(agi * t.overRate);
 }
+/** Counts the lump sums of Form 4972 with the other pensions of the same kind (the filer's mark on the Form 1099-R). */
+function addLumpSumsByKind(ctx, marks, totals, share) {
+    lumpSumForms(ctx).forEach(form => {
+        const kind = String((marks.find(mark => form.sourceIds.some(id => String(id) === String(mark.sourceId))) || {}).kind || 'other');
+        if (totals[kind])
+            totals[kind][form.recipient] += lumpSumTaxedAmount(form) * share(form);
+    });
+}
 function computeOk(ctx, rules) {
     const fed = ctx.federal;
     const year = ctx.year;
@@ -136,6 +145,9 @@ function computeOk(ctx, rules) {
         if (sum[k])
             sum[k][who] += pos(d.taxable);
     });
+    // "The lump-sum distribution, added back on this line [511-B line 3], may qualify for an exclusion of retirement benefits".
+    if (!typedSum('B3'))
+        addLumpSumsByKind(ctx, retire, sum, () => 1);
     const both = (f) => f('taxpayer') + f('spouse');
     A['3'] = dollars(both(w => sum.csrs[w]));
     A['4'] = dollars(both(w => sum.military[w]));
@@ -155,6 +167,8 @@ function computeOk(ctx, rules) {
     const muni = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
     B['1'] = dollars(Math.max(0, muni - interest.reduce((s, r) => s + pos(r.oklahomaObligationInterest), 0)) + interest.reduce((s, r) => s + pos(r.otherStateInterestNotOn1099), 0));
     ['2', '3', '4', '5', '6', '7', '8', '9'].forEach(l => { B[l] = typedSum(`B${l}`); });
+    // "Lump-sum distributions not included in the Federal AGI shall be added to the Federal AGI."
+    B['3'] = B['3'] || dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
     // "The federal NOL(s) shall be added on Schedule 511-B, line 4" (511 packet).
     B['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, B['4'], 'Schedule 511-B line 4', 'Enter an Oklahoma loss (Schedule 511-A line 9) under the Oklahoma inputs.'));
     B['10'] = Object.keys(B).filter(k => k !== '10').reduce((s, k) => s + B[k], 0);
@@ -506,6 +520,10 @@ function computeOkPartYear(ctx, rules) {
     const s9 = lineShare('9');
     const aFrom = [['1', '1', lineShare('2b')], ['2', '3', s9], ['3', '4', col('s1-8a').federal ? 0 : s9], ['4', '5', s9], ['5', '6', s9], ['6', '7', s9], ['7', '8', s9], ['8', '9', s9]];
     aFrom.forEach(([l, b, sh]) => { SA[`F-${l}`] = r[`B-${b}`] || 0; SA[`OK-${l}`] = dollars(SA[`F-${l}`] * sh); });
+    // Line 2, Oklahoma column: "the lump-sum distribution received while a resident of Oklahoma".
+    const isLumpSumFigured = !panelRows(ctx, 'ok-schedules').some(t => String(t.line) === 'B3' && pos(t.amount) > 0);
+    if (isLumpSumFigured)
+        SA['OK-2'] = dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident'));
     SA['F-9'] = aFrom.reduce((s, [l]) => s + SA[`F-${l}`], 0);
     SA['OK-9'] = aFrom.reduce((s, [l]) => s + SA[`OK-${l}`], 0);
     // ---- Schedule 511-NR-B: subtractions. The retirement exclusions (lines 3-7) apply to the Oklahoma amounts of each
@@ -522,6 +540,8 @@ function computeOkPartYear(ctx, rules) {
             sum[k][who] += pos(d.taxable) * (itemShare(`source:${d.id}`) ?? lineShare(d.line === 'ira' ? '4b' : '5b'));
     });
     const both = (f) => f('taxpayer') + f('spouse');
+    if (isLumpSumFigured)
+        addLumpSumsByKind(ctx, retire, sum, form => shareOfLumpSumReceivedAsResident(ctx, form));
     const b5 = (w) => Math.min(rules.retirementExclusion, sum.gov[w]);
     const bFrom = [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['10', '10'],
         ['11', '11'], ['13', '12'], ['14', '13'], ['15', '14'], ['16', '15'], ['17', '16'], ['18', '17']];

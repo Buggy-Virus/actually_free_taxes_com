@@ -3845,6 +3845,215 @@
         "stateReturnsCalc.DE.stateTaxableIncome": 56750,
         "stateReturnsCalc.DE.stateTaxBeforeCredit": 2765
       }
+    },
+    {
+      "id": "DE.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "DE",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-STC_2025-01_PaperInteractiveIPM.pdf",
+      "sourceNote": "Form PIT-STC to PIT-RES line 25: 10 times the tax (tax table) on 10% of the total taxable amount, times the ordinary part's share; no minimum distribution allowance. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. 6,000: table row 6,000 to 6,050, tax on 6,025 = 66 + 3.9% x 1,025 = 106, x 10 = 1,060. (Read 2026-12-28.)",
+      "covers": [
+        "DE.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.25": 1060
+      }
+    },
+    {
+      "id": "DE.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-STC_2025-01_PaperInteractiveIPM.pdf",
+      "sourceNote": "Form PIT-STC to PIT-RES line 25: 10 times the tax (tax table) on 10% of the total taxable amount, times the ordinary part's share; no minimum distribution allowance. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 10,000: tax on 10,025 = 261 + 4.8% x 25 = 262, x 10 = 2,620, x 80% = 2,096. (Read 2026-12-28.)",
+      "covers": [
+        "DE.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.25": 2096
+      }
+    },
+    {
+      "id": "DE.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "DE",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-STC_2025-01_PaperInteractiveIPM.pdf",
+      "sourceNote": "Form PIT-STC to PIT-RES line 25: 10 times the tax (tax table) on 10% of the total taxable amount, times the ordinary part's share; no minimum distribution allowance. Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. Half of 1,060. (Read 2026-12-28.)",
+      "covers": [
+        "DE.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.25": 530
+      }
+    },
+    {
+      "id": "DE.2025.lump_sum_form_4972_capital_gain_only",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-STC_2025-01_PaperInteractiveIPM.pdf",
+      "sourceNote": "Form PIT-STC to PIT-RES line 25: 10 times the tax (tax table) on 10% of the total taxable amount, times the ordinary part's share; no minimum distribution allowance. Lump sum of 100,000 with only the 20% election for the capital gain part of 20,000 (80,000 stays on Form 1040 line 5b); interest 40,000. Only the 20% election: PIT-STC is not used. (Read 2026-12-28.)",
+      "covers": [
+        "DE.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": false,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.25": 0
+      }
     }
   ]
 }

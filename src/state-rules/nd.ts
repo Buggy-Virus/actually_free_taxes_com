@@ -29,7 +29,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { formRatio } from './residency.js';
 
 const NDT = 'https://www.tax.nd.gov/sites/www/files/documents/forms/individual';
@@ -197,7 +198,7 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
   // ---- Additions: line 2 (Schedules ND-1PG / ND-1QEC), line 3 (Schedule ND-1SA lines 1-3).
   lines['2'] = dollars(pos(sa.plannedGiftAdjustment));
   const SA: Record<string, number> = {};
-  SA['1'] = dollars(lumpSumFigure(sa.lumpSum4972, ctx.federal, 'taxedAmount'));
+  SA['1'] = dollars(pos(sa.lumpSum4972) || lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')); // not "while a nonresident"
   SA['2'] = dollars(pos(sa.sCorpLoss));
   SA['3'] = SA['1'] + SA['2'];
   lines['3'] = SA['3'];

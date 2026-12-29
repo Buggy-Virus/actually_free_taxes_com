@@ -1,5 +1,6 @@
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumTotal } from './lump-sum-distribution.js';
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 const SCHED_I_2024 = {
     muni: '1', recoveries: '2', savingsNq: '3', stateTax: '4', creditExpenses: '5', otherAdd: '6', transitionAdd: '7', federalRecovery: '8', addTotal: '9',
@@ -414,7 +415,10 @@ function computeMt(ctx, rules) {
     }
     lines['17'] = dollars(pos(tx.refundableCredits));
     // Line 19: Schedule IV (voluntary contributions, penalties, recapture and other taxes); reduces the payments.
-    lines['19'] = dollars(pos(tx.scheduleIV));
+    // Schedule IV line 7: "Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated
+    // on federal Form 4972", for distributions received while a resident.
+    lines['SIV-7'] = addsFederalAmountBesideTyped(pos(tx.scheduleIV), tx.lumpSumInTypedAmount) ? dollars(lumpSumTotal(ctx, form => form.tax * 0.1, 'receivedAsResident')) : 0;
+    lines['19'] = dollars(pos(tx.scheduleIV)) + lines['SIV-7'];
     lines['21'] = lines['11'] + lines['12'] + lines['13'] + lines['14'] + lines['15'] + lines['16'] + lines['17'] - lines['19'];
     lines['22'] = Math.max(0, lines['10'] - lines['21']);
     lines['23'] = Math.max(0, lines['21'] - lines['10']);
@@ -818,6 +822,7 @@ const PANELS = [
             { key: 'k1Withholding', label: 'Line 11d: withholding from Montana Schedules K-1', kind: 'money' },
             { key: 'loanOutWithholding', label: 'Line 11e: loan-out withholding (Form LOWCERT)', kind: 'money' },
             { key: 'scheduleIV', label: 'Line 19: voluntary contributions, penalties, interest and recapture taxes (Schedule IV)', kind: 'money' },
+            lumpSumInTypedAmountField('the Schedule IV amount'),
             { key: 'applyToNextYear', label: 'Line 24: overpayment to apply to next year\'s estimated tax', kind: 'money' },
             { key: 'deposit529', label: 'Line 25: overpayment to deposit into a 529 or 529A account', kind: 'money' },
             { key: 'localIncomeTaxPaid', label: 'Local income tax in Schedule A line 5a not on a W-2 (itemizers)', kind: 'money' },

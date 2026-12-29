@@ -48,7 +48,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/id.ts",
       "engineAnchor": "B['24'] = B['1'] + B['2'] + B['3']",
-      "gap": "Figured: Part A line 3 (1099-INT box 8 / 1099-DIV box 12 less Idaho bonds entered), Part B line 2 (state refund, itemizers), 3 (1099-INT box 3), 6 (child care worksheet from the federal Form 2441 facts), 7, 8, 10 (60% of the qualified Idaho gain entered, limited to Schedule D line 16), 11, 14 (6,000 / 12,000), 18 (health insurance premiums entered, less the federal medical deduction when Idaho itemizes). Typed amounts with no logic: Part A 2, 4-6 and Part B 1, 4, 5, 9, 12, 13, 15-17, 19-23. The federal net operating loss deduction (Schedule 1 line 8a) is added back on Form 39R Part A line 1 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed.",
+      "gap": "Figured: Part A line 3 (1099-INT box 8 / 1099-DIV box 12 less Idaho bonds entered), Part B line 2 (state refund, itemizers), 3 (1099-INT box 3), 6 (child care worksheet from the federal Form 2441 facts), 7, 8, 10 (60% of the qualified Idaho gain entered, limited to Schedule D line 16), 11, 14 (6,000 / 12,000), 18 (health insurance premiums entered, less the federal medical deduction when Idaho itemizes). Typed amounts with no logic: Part A 2, 4-6 and Part B 1, 4, 5, 9, 12, 13, 15-17, 19-23. The federal net operating loss deduction (Schedule 1 line 8a) is added back on Form 39R Part A line 1 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed. Form 39R Part A line 6 takes the lump sum of Form 4972.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",

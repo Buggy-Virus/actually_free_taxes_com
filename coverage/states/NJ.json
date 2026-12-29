@@ -84,7 +84,7 @@
       "form": "Form NJ-1040, lines 28a-28c",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "implemented",
-      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered.",
+      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered. Line 20a counts a lump sum taxed on federal Form 4972.",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",

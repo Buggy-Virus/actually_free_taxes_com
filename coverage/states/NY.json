@@ -235,7 +235,7 @@
       "form": "Form IT-220; Form IT-230",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "not_modeled",
-      "gap": "NY minimum income tax on federal tax preference items (IT-220) and the separate tax on lump-sum distributions (IT-230) are not computed.",
+      "gap": "NY minimum income tax on federal tax preference items (IT-220) and the separate tax on lump-sum distributions (IT-230) are not computed. Form IT-230 (separate tax on lump-sum distributions) is figured from Form 4972.",
       "verified": null
     },
     {

@@ -4990,6 +4990,59 @@
       "expect": {
         "stateReturnsCalc.IN.lines.S1-6": 0
       }
+    },
+    {
+      "id": "IN.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet: the add-back code 102 for lump sum distributions ran from 2003 through 2015. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. Nothing is added; federal adjusted gross income is 40,000. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "agiCalc.result": 40000
+      }
     }
   ]
 }

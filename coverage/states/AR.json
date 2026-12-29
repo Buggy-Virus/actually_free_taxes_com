@@ -423,7 +423,7 @@
       "form": "AR1000F, contribution lines",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "gap": "Line 32 is 10% of the federal additional tax on early distributions (Form 5329 Part I from the 1099-Rs; Part II Coverdell typed); line 31 (AR1000TD lump-sum averaging) is a typed tax; lines 48 and 49 (overpayment applied to next year, AR1000CO contributions) are typed. The AR1000TD averaging itself is not figured.",
+      "gap": "Line 32 is 10% of the federal additional tax on early distributions (Form 5329 Part I from the 1099-Rs; Part II Coverdell typed); line 31 (AR1000TD lump-sum averaging) is a typed tax; lines 48 and 49 (overpayment applied to next year, AR1000CO contributions) are typed. The AR1000TD averaging itself is not figured. Line 31 (Form AR1000TD) is figured from Form 4972 when nothing is typed; for 2026 with the regular 2026 table, because the form is not out.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",

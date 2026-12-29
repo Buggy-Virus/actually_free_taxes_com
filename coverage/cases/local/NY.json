@@ -2216,6 +2216,267 @@
         "localReturnsCalc.NY-nyc_ubt.lines.A6": 3400,
         "localReturnsCalc.NY-nyc_ubt.lines.A8": 0
       }
+    },
+    {
+      "id": "NY.2024.nyc_lump_sum_ten_year_option",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230, City column: 1.72% of the capital gain part, and 10 times the tax on a tenth of the rest from the City schedule. 60,000: 73 + 2% x 800 = 89, x 10 = 890, IT-201-ATT line 32 to IT-201 line 51. (Read 2026-12-28.)",
+      "covers": [
+        "NY.nyc_resident.rates"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "NY",
+        "residentLocality": "NYC"
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.51": 890,
+        "localReturnsCalc.NY-nyc_resident.lines.ATT-32": 890
+      }
+    },
+    {
+      "id": "NY.2025.nyc_lump_sum_capital_gain",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230, City column: 1.72% of the capital gain part, and 10 times the tax on a tenth of the rest from the City schedule. 20,000: 344; 80,000: 10 x (113 + 2.3% x 1,000 = 136) = 1,360. (Read 2026-12-28.)",
+      "covers": [
+        "NY.nyc_resident.rates"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "NY",
+        "residentLocality": "NYC"
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.51": 1704,
+        "localReturnsCalc.NY-nyc_resident.lines.ATT-33": 344,
+        "localReturnsCalc.NY-nyc_resident.lines.ATT-32": 1360
+      }
+    },
+    {
+      "id": "NY.2025.nyc_lump_sum_part_year_received_in_the_city",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230, City column: 1.72% of the capital gain part, and 10 times the tax on a tenth of the rest from the City schedule. City resident January to June; the lump sum received in the city: Form IT-360.1 lines 51 and 52. (Read 2026-12-28.)",
+      "covers": [
+        "NY.nyc_resident.rates"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "locality": "NYC",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "locality": "OTHER",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-51": 1360,
+        "localReturnsCalc.NY-nyc_resident.lines.360-52": 344
+      }
+    },
+    {
+      "id": "NY.2025.nyc_lump_sum_part_year_received_after_moving_out",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it230_2025_fill_in.pdf",
+      "sourceNote": "Form IT-230, City column: 1.72% of the capital gain part, and 10 times the tax on a tenth of the rest from the City schedule. City resident January to June; the lump sum received after moving out: Form IT-360.1 lines 51 and 52. (Read 2026-12-28.)",
+      "covers": [
+        "NY.nyc_resident.rates"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "locality": "NYC",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "locality": "OTHER",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-51": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.360-52": 0
+      }
     }
   ]
 }

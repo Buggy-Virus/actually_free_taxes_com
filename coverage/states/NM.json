@@ -210,7 +210,8 @@
       "engineAnchor": "L19['8'] = L19['7'] * 5;",
       "testAnchor": "NM.2024.single_300k_top_rate",
       "notes": "New Mexico has no AMT or surtax. The line 19 lump-sum worksheet (20% of the Form 4972 amount added, tax difference x 5) is figured from the Form 4972 amount entered.",
-      "testFile": "coverage/cases/states/NM.json"
+      "testFile": "coverage/cases/states/NM.json",
+      "gap": "Line 19 is figured from Form 4972 when nothing is typed, and PIT-B line 3 counts the lump sum."
     },
     {
       "id": "NM.business_income",

@@ -1,4 +1,5 @@
-import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, addsFederalAmountBesideTyped } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumOrdinaryAfterDeathBenefitExclusion, lumpSumTotal } from './lump-sum-distribution.js';
 import { formRatio, rentalPropertyAmounts } from './residency.js';
 const OTR = 'https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments';
 const BOOK_2024 = `${OTR}/2024_D40_Booklet_021925.pdf`;
@@ -268,7 +269,12 @@ function computeDc(ctx, rules, py) {
     lines['A-1'] = py ? dollars(num(py.info.lines['adj']?.federal) - num(py.info.lines['adj']?.resident)) : 0;
     lines['A-7-muni'] = muni;
     lines['A-7'] = muni + modSum('other_add');
-    lines['A-9'] = lines['A-1'] + lines['A-7'];
+    // Line 2: "Income distributions eligible for income averaging on your federal tax return (from federal Form 4972)."
+    const addsLumpSum = addsFederalAmountBesideTyped(modSum('other_add'), filing.lumpSumInTypedAmount);
+    lines['A-2'] = addsLumpSum ? dollars(lumpSumTotal(ctx, lumpSumOrdinaryAfterDeathBenefitExclusion, 'receivedAsResident')) : 0;
+    if (addsLumpSum && lumpSumTotal(ctx, form => form.lines['6'] || 0, 'receivedAsResident') > 0)
+        notes.push('Schedule I, Calculation A line 2 takes the part of your lump sum taxed with the 10-year option. The DC booklet does not say whether the capital gain part taxed at 20% belongs there too: ask the Office of Tax and Revenue, and enter it as another addition if it does.');
+    lines['A-9'] = lines['A-1'] + lines['A-2'] + lines['A-7'];
     lines['6'] = lines['A-9'];
     lines['7'] = lines['4'] + lines['5'] + lines['6'];
     // ---- Lines 8-15: subtractions.
@@ -382,7 +388,8 @@ function computeDc(ctx, rules, py) {
         const spouseAgi = dollars(num(filing.spouseAgi));
         J['a-spouse'] = spouseAgi;
         J['a-you'] = lines['4'] - spouseAgi;
-        J['b-spouse'] = Math.min(lines['5'] + lines['6'], dollars(pos(filing.spouseAdditions)) + modSpouse('franchise_tax') + modSpouse('other_add'));
+        J['b-spouse'] = Math.min(lines['5'] + lines['6'], dollars(pos(filing.spouseAdditions)) + modSpouse('franchise_tax') + modSpouse('other_add')
+            + (addsLumpSum ? dollars(lumpSumTotal(ctx, lumpSumOrdinaryAfterDeathBenefitExclusion, 'receivedAsResident', 'spouse')) : 0));
         J['b-you'] = lines['5'] + lines['6'] - J['b-spouse'];
         J['d-spouse'] = Math.min(lines['15'], dollars(pos(filing.spouseSubtractions)));
         J['d-you'] = lines['15'] - J['d-spouse'];
@@ -716,6 +723,7 @@ const PANELS = [
         fields: [
             { key: 'status', label: 'DC filing status (federal joint return)', kind: 'select', options: [['joint', 'Filing jointly'], ['same_return', 'Filing separately on the same return (Calculation J)']] },
             { key: 'spouseAgi', label: 'Calculation J: spouse\'s share of federal AGI', kind: 'signed' },
+            lumpSumInTypedAmountField('the other DC additions you typed'),
             { key: 'spouseAdditions', label: 'Calculation J: spouse\'s share of DC additions', kind: 'money' },
             { key: 'spouseSubtractions', label: 'Calculation J: spouse\'s share of DC subtractions', kind: 'money' },
             { key: 'spouseItemizes', label: 'Married filing separately: my spouse itemizes', kind: 'check' },

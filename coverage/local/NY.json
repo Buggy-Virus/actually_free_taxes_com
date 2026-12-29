@@ -26,7 +26,7 @@
       "notes": "The table rule was checked with a script against the tax.ny.gov HTML tables; the 2024 and 2025 tables are identical.",
       "engineFile": "src/local-rules/ny-nyc.ts",
       "testFile": "coverage/cases/local/NY.json",
-      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Line 47 is line 38: the Charitable Gifts Trust Fund worksheet (line 47 worksheet) is not figured; the return notes it when you itemize. Other NYC taxes on line 51 (IT-201-ATT Part 3, lump-sum distributions) are not figured."
+      "gap": "2026: the 2026 IT-201 instructions, NYC tax table, IT-360.1, IT-215 and IT-270 are not published (tax.ny.gov pdf/2026/inc/it201i_2026.pdf returned 404 on 2026-12-04); the NYC rate schedule is the one IT-2105-I (2026) prints, unchanged, and the rest is carried from 2025 with a note on the return. Line 47 is line 38: the Charitable Gifts Trust Fund worksheet (line 47 worksheet) is not figured; the return notes it when you itemize. Other NYC taxes on line 51 (IT-201-ATT Part 3, lump-sum distributions) are not figured. The City column of Form IT-230 (lump-sum distributions) is figured on line 51 and on Form IT-360.1 lines 51 and 52."
     },
     {
       "id": "NY.nyc_resident.residency_detection",

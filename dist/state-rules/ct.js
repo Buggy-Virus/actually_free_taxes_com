@@ -1,4 +1,5 @@
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 const CTDRS = 'https://portal.ct.gov/-/media/drs/forms';
 const SRC = (year, file) => `${CTDRS}/${year}/income/${file}`;
 const TCS_SOURCES = (y) => [SRC(y, `${y}-ct-1040-instructions_12${String(y).slice(2)}.pdf`), SRC(y, `ct-1040-tcs_12${String(y).slice(2)}.pdf`), SRC(y, `${y}-income-tax-tables.pdf`)];
@@ -202,7 +203,8 @@ function computeCt(ctx, rules) {
     const box12 = sources.reduce((s, x) => s + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
     L['31'] = dollars(Math.max(0, box8 - pos(interest.ctBondInterest)));
     L['32'] = dollars(Math.max(0, box12 - pos(interest.ctFundDividends)));
-    L['33'] = typedLine('33');
+    // Line 33 (Form CT-1040NR/PY line 35): the part of a distribution taxed on federal Form 4972.
+    L['33'] = typedLine('33') || dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
     L['34'] = typedLine('34');
     L['35'] = typedLine('35');
     L['36'] = typedLine('36');
@@ -532,15 +534,18 @@ function computeCtPartYear(ctx, rules) {
     });
     // Other modifications (fiduciary adjustment, bonus depreciation, CHET, ABLE, other subtractions...): by days of residence.
     const otherMods = num(F['2']) - (num(F['31']) + num(F['32'])) - (num(F['4']) - num(F['39']) - num(F['40']) - num(F['41']) - num(F['42']) - num(F['43']) - num(F['44']) - num(F['45']) - pensionSub);
+    // A lump sum from Form 4972 counts in the period it was received ("enter this amount on Schedule CT-1040AW ... Line 14").
+    const lumpSum = panelRows(ctx, 'ct-schedule-1').some(r => String(r.line) === '33' && pos(r.amount) > 0) ? 0 : num(F['33']);
+    const connecticutMods = dollars((otherMods - lumpSum) * py.dayShare + (lumpSum ? lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident') : 0));
     L['AW-14A'] += dollars(otherMods);
-    L['SI-14'] += dollars(otherMods * py.dayShare);
+    L['SI-14'] += connecticutMods;
     colA15 += dollars(otherMods);
-    si15 += dollars(otherMods * py.dayShare);
+    si15 += connecticutMods;
     L['AW-15A'] = colA15;
     L['SI-15'] = si15;
     L['AW-29A'] = dollars(pl('adj').federal);
     L['SI-29'] = dollars(pl('adj').federal * share('adj'));
-    colB30 += dollars(otherMods * py.dayShare) - dollars(pl('adj').federal * residentShare('adj'));
+    colB30 += connecticutMods - dollars(pl('adj').federal * residentShare('adj'));
     if (!nr)
         L['AW-30B'] = colB30;
     L['AW-30A'] = L['AW-15A'] - L['AW-29A'];

@@ -1,4 +1,5 @@
 import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { lumpSumForms, lumpSumLeftOutOfFederalIncome, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { w2Box12Entries } from '../income-docs.js';
@@ -238,6 +239,25 @@ function computeAl(ctx, rules) {
         taxableRet[ownerOf(d)] += amt * (isCorrective ? R.item(`source:${d.id}`) : R.line('4b', '5b'));
         if (!f && d.line === 'pension' && !isCorrective)
             unmarkedPension = true;
+    });
+    // "If you received a lump sum distribution from an Employee Benefit Plan, it should be included in gross income in the
+    // year received. There is no provision in Alabama law for forward averaging" (Form 40 booklet p. 14).
+    lumpSumForms(ctx).forEach(form => {
+        const total = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0);
+        const share = ctx.residency === 'nonresident' ? 1 : shareOfLumpSumReceivedAsResident(ctx, form);
+        form.distributions.forEach(d => {
+            const f = factOf(d.sourceId);
+            const leftOut = total > 0 ? lumpSumLeftOutOfFederalIncome(form) * d.taxableAmount / total : 0;
+            if (f && String(f.kind || 'taxable') !== 'taxable') {
+                exemptRet += leftOut;
+                return;
+            }
+            const typedForWholeForm = f && f.alabamaTaxable !== undefined && f.alabamaTaxable !== '';
+            // With the 20% election alone the ordinary part is still on the 1099-R above, and a typed amount was used there.
+            taxableRet[form.recipient] += (typedForWholeForm ? (form.usesTenYearOption ? pos(f.alabamaTaxable) : 0) : leftOut) * share;
+            if (!f)
+                unmarkedPension = true;
+        });
     });
     if (unmarkedPension)
         notes.push('A pension is taxed in Alabama: if it is from a defined benefit plan, an Alabama, federal or military retirement system, or an Alabama police or firefighter system, mark it exempt under the Alabama retirement input.');
