@@ -139,6 +139,9 @@
       },
       "engineAnchor": "const allowableGamblingLosses = Math.min(gamblingWinningsTotal, r2(gamblingLossesRaw * rules.deductibleShareOfGamblingLosses));",
       "gap": "2026: figured by the draft Schedule A and instructions (line 17a: the lesser of 90% of the losses and the winnings); no final 2026 Schedule A was posted on 2026-12-26. The draft also counts winnings reported on Schedule C or Schedule E; the app does not ask whether business income is gambling winnings, so those do not raise the limit.",
+      "planItemsClosingGap": [
+        "PLAN 1.8"
+      ],
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.irs.gov/pub/irs-dft/i1040sca--dft.pdf",
@@ -161,6 +164,9 @@
       "engineAnchor": "itemizedLimitationReduction = Math.round((2 / 37) * Math.min(totalItemizedBeforeLimit, incomeAboveTop) * 100) / 100;",
       "testAnchor": "2/37 × min($40,000, $359,400)",
       "gap": "Measures income above the 37% bracket as AGI − Schedule 1-A deductions − 37% threshold. Taxable income for §68 is also after the QBI deduction (Line 13a), which is not subtracted, so filers with QBI get too large a reduction. The SALT amount is not treated separately and the computation is not mirrored in Form 6251.",
+      "planItemsClosingGap": [
+        "PLAN 1.17"
+      ],
       "verified": null,
       "notes": "Not in law for 2024 or 2025."
     },
@@ -210,6 +216,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040",
       "status": "not_modeled",
       "gap": "No questions about foreign accounts over $10,000 or foreign trusts; Part III answers are required whenever Schedule B is filed and drive FinCEN 114 and Form 3520 obligations.",
+      "planItemsClosingGap": [
+        "PLAN 1.17"
+      ],
       "verified": null
     },
     {
@@ -295,6 +304,9 @@
       "testAnchor": "FED.2025.sdtw_single_32_percent_bracket",
       "testFile": "coverage/cases/federal.json",
       "gap": "Implemented line by line for 2024 and 2025, with the 25% and 28% layers taxed only where the ordinary rate is higher (line 47). Still open: Form 4952 lines 4e and 4g (worksheet lines 3, 4, 5 and 8 are zero), owned by WP-F8; the 2026 Instructions for Schedule D are not published (the only draft is the 2025 worksheet), so for 2026 the line 19 amount is taken from the start of the 32% bracket in Rev. Proc. 2025-32 ($201,775 single and MFS, $403,550 MFJ, $201,750 HOH) and no case reaches it; recheck when the 2026 instructions appear.",
+      "planItemsClosingGap": [
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
@@ -330,6 +342,10 @@
       "status": "partial",
       "engineAnchor": "export function computeRentalProperty(row: RentalPropertyRow, itemizes: boolean, separateReturnLivingTogether: boolean): RentalPropertyResult {",
       "gap": "Built (WP-F8, src/schedule-e-rental-properties.ts): one row per property with lines 1a-3 and 5-21, fair rental and personal use days, the expense split by days (direct rental expenses in full), the IRC 280A test of use as a home, a home rented fewer than 15 days left off Schedule E, and Pub. 527 Worksheet 5-1 with its carryover; line 22 from Form 8582; lines 23a-26 totals. A return with only the typed single amounts is figured as before (one property, the old passive loss figure) unless a passive K-1 has a loss. Open: royalties (line 4, 1099-MISC box 2) and the QJV box; the personal part of mortgage interest and taxes is not moved to Schedule A, and Worksheet 5-1 line 2b does not apply the SALT cap worksheet; Worksheet 5-1 takes the itemized treatment only when itemized deductions are chosen, not when the 'auto' choice ends up itemizing; casualty losses (lines 2c and 6a) have no input; state rules still see one property state (the first one entered).",
+      "planItemsClosingGap": [
+        "PLAN 1.13",
+        "PLAN 1.16"
+      ],
       "verified": {
         "date": "2026-12-23",
         "source": "https://www.irs.gov/pub/irs-pdf/p527.pdf",
@@ -349,6 +365,9 @@
       "status": "passthrough",
       "engineAnchor": "k1IncomeTotal += amt;",
       "gap": "One K-1 amount is added to income as ordinary income; its section 199A QBI, W-2 wages, UBIA and SSTB status can be entered for the QBI deduction (otherwise the whole amount is QBI), and box 14 code A goes to Schedule SE. A K-1 marked passive goes on Form 8582 (Part IV when it is rental real estate with active participation), with its unallowed loss from earlier years, and its Schedule E amount is the allowed figure (WP-F8). No box-level character (interest, dividends, capital gain, section 1231, royalties, guaranteed payments, credits) and no basis or at-risk limits.",
+      "planItemsClosingGap": [
+        "PLAN 1.12"
+      ],
       "verified": null
     },
     {
@@ -396,6 +415,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "partial",
       "gap": "Built (src/schedule-se.ts, WP-F7): K-1 box 14 code A, church employee income, CRP payments (line 1b), ministers' pay on line 2, Form 4361 and Form 4029, notary / foreign agreement / community income exemptions per business, and both optional methods. Open: a farm partnership's K-1 box 14 code A is treated as nonfarm (line 2), which only matters for the Part II tests; gross farm income is Schedule F line 9 plus the typed partnership amount once a farm is entered by line, and typed before that; Chapter 11 bankruptcy income has no input; with an optional method, the EIC, additional child tax credit and Form 2441 earned income still use the net profit instead of Schedule SE line 4b (FED.schEIC.earned_income).",
+      "planItemsClosingGap": [
+        "PLAN 1.6",
+        "PLAN 1.12"
+      ],
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
@@ -632,6 +655,9 @@
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub503_spouse_unable_to_care_11_months",
       "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Open: expenses for a child who turned 13 must be limited by the user to the months before the birthday.",
+      "planItemsClosingGap": [
+        "PLAN 1.6"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
@@ -818,6 +844,10 @@
       "engineAnchor": "form8960['9b'] = r2(taxesFor9b * ratio9b);",
       "testAnchor": "FED.2025.i8960_line9b_allocation_example",
       "gap": "Lines 1-12 (otherTaxesCalc.form8960): taxable interest, ordinary dividends, line 4a the Schedule E rental net after the passive loss limit (a loss reduces NII) plus K-1 amounts marked passive, line 5a Form 1040 line 7 (a capital loss reduces NII), plus Schedule 1 line 4 (Form 4797), with line 5b taking out property of a business or farm in which you materially participate, line 9a the Schedule A investment interest, line 9b the Schedule A state and local taxes (not sales taxes) allocated by line 8 / AGI as in the instructions' example. Open: line 3 nonqualified annuities (Form 1099-R has no annuity flag), royalties and rental of personal property, line 4b for a real estate professional's or other non-passive rental, line 5b for a real estate professional's rental or a K-1 activity, 5c, 6, 7 and 10 adjustments, and the Form 1040-NR and estate rules (WP-F8).",
+      "planItemsClosingGap": [
+        "PLAN 1.13",
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
@@ -835,6 +865,10 @@
       "status": "partial",
       "engineAnchor": "form8960['13'] = r2(agi + foreignEarnedExclusion);",
       "gap": "Thresholds are right (QSS takes the joint $250,000). Line 13 adds the Form 2555 foreign earned income exclusion; the housing exclusion and the deductions disallowed under section 911(d)(6) (Line 13 MAGI Worksheet) and the CFC / PFIC adjustments have no inputs (FED.f2555.feie, WP-F8).",
+      "planItemsClosingGap": [
+        "PLAN 1.10",
+        "PLAN 8.1"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
@@ -853,6 +887,9 @@
       "status": "partial",
       "engineAnchor": "form6251['1a'] = r2(chosenDeduction + qbiDeduction + additionalDeductionsTotal - seniorDeduction);",
       "gap": "Lines 1a-4 follow the form (otherTaxesCalc.form6251): line 1a is Form 1040 line 14 less the Schedule 1-A senior deduction (tips, overtime and car loan interest stay deducted), line 1b = AGI - line 1a, line 2a the Schedule A taxes or, for a filer who does not itemize, the standard deduction (so Schedule A amounts typed by a standard-deduction filer no longer reduce AMTI), line 2b the state and local income tax refund on Schedule 1 line 1, line 2g private activity bond interest, and the married-filing-separately addition to line 4. Open: line 2b leaves out tax refunds included on Schedule 1 line 8z (the other-recoveries input is one amount with no kind) (WP-F7); the 2026 net qualified disaster loss rule for line 2a and line 3 (no Form 4684 computation, FED.schA.casualty_floor, WP-F7); lines 2c-2t and 3 are FED.f6251.preferences.",
+      "planItemsClosingGap": [
+        "PLAN 1.11"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/i6251--2025.pdf",
@@ -888,6 +925,10 @@
       "tier": "situational",
       "engineAnchor": "P['40'] = Math.min(P['38'], P['39']);",
       "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII); line 10 is Form 1040 line 16 plus Schedule 2 line 1z less Schedule 3 line 1; line 8 is the foreign tax credit when it was claimed without Form 1116, the AMT Form 1116 credit when Form 1116 is figured (FED.f1116.ftc_carryover_amt), or the typed credit as before. Open: Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
+      "planItemsClosingGap": [
+        "PLAN 1.10",
+        "PLAN 1.11"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
@@ -905,6 +946,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "not_modeled",
       "gap": "No input for incentive stock option bargain element (Form 3921), private activity bond interest (1099-INT box 9 / 1099-DIV box 13), AMT depreciation, passive activity adjustments, or state refund subtraction. ISO exercisers, the main AMT population, are not covered. The net operating loss lines (2e and 2f) are figured since WP-F8 when losses are entered by year (FED.sch1.8a).",
+      "planItemsClosingGap": [
+        "PLAN 1.11"
+      ],
       "verified": null
     },
     {
@@ -918,6 +962,9 @@
       "engineAnchor": "P['11'] = Math.min(P['3'], P['10']);",
       "testAnchor": "FED.2025.form8995a_phase_in_reduction",
       "gap": "Form 8995 at or below the threshold and Form 8995-A above it are figured line by line (summary.qbi): thresholds $191,950 / $383,900 (2024), $197,300 / $394,600 (2025), $201,750 / $201,775 MFS / $403,500 (2026), phase-in range $50,000 / $100,000 ($75,000 / $150,000 for 2026), the W-2 wage and UBIA limitation per business, the Part III phased-in reduction, Schedule A for specified service businesses and Schedule C loss netting. Open (WP-F8): publicly traded partnership income (Schedule A Part II, Form 8995 line 6), patrons of agricultural or horticultural cooperatives (Schedule D, line 38), and the Schedule B aggregation election have no inputs.",
+      "planItemsClosingGap": [
+        "PLAN 1.12"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/f8995a--2025.pdf",
@@ -936,6 +983,9 @@
       "status": "partial",
       "engineAnchor": "qbi: r2(c.netProfit + form4797OrdinaryAndCapital(",
       "gap": "Each Schedule C (statutory employee wages included) and the unlinked self-employment forms are reduced by the half SE tax, SE retirement and SE health insurance deductions in proportion to profit; each Schedule K-1 uses its section 199A QBI (box 20 code Z / box 17 code V) when entered, otherwise the K-1 amount as before; the ordinary Form 4797 gain or loss of a Schedule C business or farm is in its QBI; losses net against other businesses and the prior-year carryforward (line 3) and carry forward (line 16); qualified REIT dividends (1099-DIV box 5) with their own carryforward. Open (WP-F8): PTP income, and the QBI loss tracking of losses suspended by the basis, at-risk or passive rules.",
+      "planItemsClosingGap": [
+        "PLAN 1.12"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf",
@@ -978,6 +1028,10 @@
       "status": "partial",
       "engineAnchor": "export function computeScheduleFs(",
       "gap": "Built (WP-F8, src/schedule-f.ts), one row for each farm, by the cash method: Part I with purchased and raised items, cooperative distributions, program payments, CCC loans (election or forfeiture), crop insurance with the deferral to next year, custom hire and other income; every Part II line with the mileage rate of each year, line 14 from Form 4562, the 25% limit and carryover of conservation expenses, the 50% limit on prepaid farm supplies and capitalized preproductive expenses; a net loss allowed in full, up to the typed Form 6198 amount when some investment is not at risk, or through Form 8582 for a passive farm. Line 34 feeds Schedule 1 line 6, Schedule SE line 1a, QBI and Form 8995-A; line 9 the farm optional method. A saved return with one typed farm amount is figured as before, with a note. Open: the accrual method (Part III); Form 4835 (farm rental without material participation); Form 6198; a net operating loss and its 2-year farm carryback; the Form 2210 rule for farmers and fishermen (Form 2210-F); the livestock weather deferral and the crop insurance deferral conditions are the user's answer; city and county net profits taxes do not read a farm.",
+      "planItemsClosingGap": [
+        "PLAN 1.7",
+        "PLAN 1.8"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sf.pdf",
@@ -997,6 +1051,9 @@
       "status": "partial",
       "engineAnchor": "export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts: ScheduleHFacts): ScheduleHResult {",
       "gap": "Built (WP-F8, src/schedule-h.ts) for 2024-2026 from household employee rows (Household Employment Tax panel): line A with the spouse, child under 21, parent (and the parent exception) and under-18 (and the principal occupation exception) rules, line B, line C / 9 (answered, or taken as yes when the year's counted cash wages reach $1,000, with a note), Part I with the wage base and the Additional Medicare Tax withholding over $200,000, Part II Section A or Section B for one state and one rate period with Worksheet 1 (late contributions) and Worksheet 2 (credit reduction states by year), and line 26 to Schedule 2 line 9. Form 2210 line 2 counts it under its own rule (withholding, or estimated tax required without it). The typed total is kept for returns without employees, with a note; once employees are entered it is ignored, with a note. Open: noncash wages and transportation benefits (enter the cash wages that are subject to the taxes), state disability payments, more than one state or rate period on line 17, fiscal year filers.",
+      "planItemsClosingGap": [
+        "PLAN 1.6"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
@@ -1015,6 +1072,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-j-form-1040",
       "status": "partial",
       "gap": "Built (WP-F8, src/schedule-j.ts) for 2024-2026: lines 1 to 23 with the elected capital gain, the three base years as inputs (taxable income, tax, filing status, dividends and gains, or the lines of an earlier Schedule J), the Taxable Income Worksheets, the Tax Rate Schedules of 2021 to 2025, Form 8615 lines 9, 15 and 17, and Form 6251 line 10 without averaging. Used only when it lowers the tax. Open: a base year or this year with Form 2555 (Foreign Earned Income Tax Worksheet) or Form 4952 line 4g; the elected farm income is typed, and only compared with the farms on the return; the best amount to elect is not searched for.",
+      "planItemsClosingGap": [
+        "PLAN 1.10",
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sj.pdf",
@@ -1035,6 +1096,10 @@
       "status": "partial",
       "engineAnchor": "export function computeScheduleR(i: ScheduleRInput): ScheduleRResult {",
       "gap": "Built (WP-F8, src/schedule-r.ts) for 2024-2026 from the Schedule R facts row (Elderly or Disabled Credit panel) and the return: the qualified individual tests (65 or older at year end or at death from the dates of birth; under 65 retired on permanent and total disability, not at mandatory retirement age on January 1, with taxable disability income; married filing separately only when apart all year; a nonresident alien only with the joint return election), Part I boxes 1-9, line 10 initial amounts ($5,000 / $7,500 / $3,750), line 11 taxable disability income (box 6 adds $5,000), lines 13a-13c (Form 1040 lines 6a less 6b, plus workers' compensation and other nontaxable benefits entered, and line 13b nontaxable veterans' and other pensions), lines 14-17 (half of AGI over $7,500 / $10,000 / $5,000), line 20 at 15%, and line 21 the Credit Limit Worksheet (line 18 less Schedule 3 lines 1 and 2; line 6l has no input), to Schedule 3 line 6d. The typed credit is kept for returns without facts, limited the same way, with a note; once facts are entered it is ignored, with a note. Open: the Part II physician's statement is not asked for (the disability answer is trusted); Schedule 3 line 6l (Form 8978) has no input; the credit is never figured without the facts row (a probe for filers 65 or older is not added).",
+      "planItemsClosingGap": [
+        "PLAN 1.18",
+        "PLAN 8.1"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
@@ -1054,6 +1119,9 @@
       "status": "partial",
       "engineAnchor": "export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form8889PartI {",
       "gap": "Part I is figured per account holder for 2024-2026 (FED.sch1.13). Parts II and III (src/form8889.ts) are figured per account holder from Forms 1099-SA and the testing-period facts: lines 14a-16 to Schedule 1 line 8f, the 20% tax with the death, disability and age-65 exceptions to Schedule 2 line 17c, line 18 refigured from last year's limits and months, line 19, and the 10% tax to line 17d. Open: excess employer contributions over line 8 not included on the W-2, to be reported as other income (no input); the 6% tax on excess contributions (Form 5329 Part VII, WP-F8); line 18 uses this year's marital status and does not split last year's family limit between spouses; the separate statement Forms 8889 of a beneficiary of more than one HSA are added into one Part II.",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
@@ -1073,6 +1141,9 @@
       "status": "partial",
       "engineAnchor": "export function computeForm8962(input: Form8962Input): Form8962Result | null {",
       "gap": "Built (src/form8962.ts) for 2024-2026: Forms 1095-A by month (columns A-C, more than one statement, the same-state, different-state and pre-marriage rules for column (b), VOID forms skipped), line 1 tax family, Worksheets 1-1 and 1-2 (line 2b typed), the three poverty line tables, Worksheet 2, Table 2, the annual (line 11) or monthly (lines 12-23) calculation, net credit to Schedule 3 line 9, married filing separately and Exception 2, income below 100% with its exceptions, 2026 line 6 (over 400%) and the income-based special enrollment period, and Part IV allocation situations 1-4. Not built: Part V, the alternative calculation for the year of marriage (Pub. 974 worksheets; the marriage date only sets how column (b) is added); policies shared among three or more tax families (Pub. 974); the QSEHRA reduction of column (e); people not lawfully present enrolled with lawfully present family members (Pub. 974 split of the repayment limit); Form 8814 child amounts on Worksheet 1-2 (Form 8814 is not built); line 1 of zero when the other taxpayer reconciles all advance payments; the correct SLCSP premium is entered by hand when Form 1095-A column B is missing or wrong (no Marketplace lookup). The self-employed health insurance deduction is figured together with the credit (Pub. 974) when the plan is entered for Form 7206; with only a typed premium it is taken as entered and a note says so.",
+      "planItemsClosingGap": [
+        "PLAN 1.15"
+      ],
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i8962.pdf",
@@ -1111,6 +1182,9 @@
       "status": "partial",
       "engineAnchor": "export function computeForm1116(input: Form1116Input): Form1116Result {",
       "gap": "Built (src/form1116.ts) for the passive and general categories: income and tax from 1099-INT box 6, 1099-DIV box 7 and K-1s (a foreign source amount on each form, else the whole form) and from rows for other foreign income already on the return; Part I with line 2, line 3a (standard deduction, or Schedule A medical, sales, real estate and personal property taxes within line 5e), line 3b (Schedule 1 Part II less student loan interest), 3d-3g, the line 4a home mortgage interest worksheet with the $5,000 rule, line 4b entered, line 5; the qualified dividend and capital gain adjustments (0.4054 / 0.5405, the 0% part left out, pro rata across the worksheet's rates), the adjustment exception by year (both ways are figured and the larger credit used unless declined), Worksheet A's U.S. capital loss adjustment and the Worksheet for Line 18; line 16 allocation of a foreign loss between the categories and of a U.S. loss; line 18 with the Schedule 1-A senior deduction (2025 line 37, 2026 line 43); line 20 = line 16 + Schedule 2 line 1z; Part IV to Schedule 3 line 1. The $300 / $600 election without the form is kept (now also for passive K-1 foreign tax, and limited to line 16 plus Schedule 2 line 1a). A typed credit is used as before until Form 1116 facts are entered. Open: the other categories (section 951A, foreign branch, 901(j), treaty re-sourced, lump-sum); the high-tax kickout (line 13); line 12 reductions are entered, not figured (Form 2555 taxes, the 16-day holding period, boycotts); section 904(f) recapture of overall foreign, separate limitation and overall domestic loss accounts; Pub. 514's rate-group netting of foreign capital losses against U.S. gains beyond Worksheet A, and 25% / 28% foreign gains; line 3e is figured from the return's gross amounts (or entered); line 4b's asset method is entered; tips, overtime and QBI deductions are treated as related to U.S. income.",
+      "planItemsClosingGap": [
+        "PLAN 1.10"
+      ],
       "verified": {
         "date": "2026-12-23",
         "source": "https://www.irs.gov/pub/irs-pdf/i1116.pdf",
@@ -1130,6 +1204,9 @@
       "status": "partial",
       "engineAnchor": "const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));",
       "gap": "Exclusion is capped at the annual maximum ($126,500/$130,000/$132,900) once per return, but each qualifying spouse on a joint return gets their own maximum. No bona fide residence / physical presence test or day proration, no housing exclusion/deduction. The tax is computed on remaining income from the bottom brackets; the Foreign Earned Income Tax Worksheet requires stacking the excluded income first, so tax is understated. EIC and ACTC are not blocked for Form 2555 filers.",
+      "planItemsClosingGap": [
+        "PLAN 1.10"
+      ],
       "verified": null
     },
     {
@@ -1141,6 +1218,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
       "status": "partial",
       "gap": "Built: carryover rows by category and year (line 10, Schedule B line 3 column (xiv)), the 10-year limit, current-year taxes used first and then the earliest carryovers, this year's unused tax carried back to last year up to its excess limit (entered; a note says to amend last year) and the rest forward, carryovers that expire; the AMT foreign tax credit on Form 6251 line 8 from an AMT Form 1116 (standard deduction and line 3a taxes not allowed, multipliers 0.5357 / 0.7143, the AMT Worksheet for Line 18 with 0.1071 / 0.2857 / 0.4643, line 18 = Form 6251 line 4, line 20 = line 7, the simplified limitation election, separate AMT carryover rows). Form 6251 line 10 now adds Schedule 2 line 1z. Open: carrybacks into this year from next year (an amended return); the Schedule B reconciliation columns beyond the carryover by year; carryovers on returns that switch between joint and separate (Pub. 514 Allocations Between Spouses); AMT income items that differ from the regular tax have no inputs, so the AMT Form 1116 Part I differs only by the deductions.",
+      "planItemsClosingGap": [
+        "PLAN 1.10"
+      ],
       "verified": {
         "date": "2026-12-23",
         "source": "https://www.irs.gov/pub/irs-pdf/i6251.pdf",
@@ -1162,6 +1242,9 @@
       "engineAnchor": "export function computeForm5329(input: Form5329Input): Form5329Result | null {",
       "testAnchor": "FED.2025.form5329_first_home_cap_and_simple_25_percent",
       "gap": "Built for each spouse: Part I from the Forms 1099-R with code 1, J (Form 8606 line 25c) or S (25%), with the Form 8606 line 20 homebuyer amount and a recapture input, and line 2 from each form's exception number and amount, checked against the year's list, the IRA-only and not-for-IRA rules and the dollar and balance limits of 05, 09, 19, 22, 23 and 24; Parts II-XI from the person's Form 5329 row, with lines 10, 11, 15, 19, 20, 23, 36, 43, 44 and 47 figured from the IRA rows, Forms 1099-R, Form 8853 and Form 8889. Open: the Roth IRA recapture amount, the Roth limit's modified AGI reduction (Pub. 590-A Worksheet 2-2) and the Coverdell, Archer MSA and ABLE limits are entered, not figured; line 10's and line 43's carry-in to the IRA deduction worksheet line 11 and Form 8889 line 13 is noted, not added; line 36 is the return's Form 8853 line 8 (both spouses together); exception 12 (age 59 1/2) is not checked against the birth date; without a Form 5329 row this year's excess contributions are only noted. The engine keeps everything on Schedule 2 line 8; the 2026 split between lines 5 and 18 is in the result for the printed form (WP-O2).",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i5329.pdf",
@@ -1179,6 +1262,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8606",
       "status": "partial",
       "gap": "Built for each spouse: Part I (line 1 from the IRA deduction worksheet, lines 2, 4 and 6 entered, lines 7 and 8 from the Forms 1099-R and their converted amount), Pub. 590-B Worksheet 1-1 when a contribution may not be fully deductible and there is a distribution or conversion (its taxable amount in modified AGI, then step 4 or steps 6-8), Part II, and Part III (line 19 from codes J and T, line 22 adds this year's Roth contributions, line 24 this year's line 16). Open: lines 15b and 25b need Form 8915-F (qualified disaster distributions, not in this package) and stay 0; the Line 15c and 25c Worksheets for repaid distributions; the Basis in Regular Roth IRA Contributions Worksheet and the line 24 chart (the bases are entered); separate forms for IRAs inherited from each decedent; Worksheet 1-1 in a year with a QCD (lines 6-15c are used, with a note); one-time HSA funding distributions have no 1099-R input and stay in line 7; Form 8582 modified AGI uses the Worksheet 1-1 taxable amount.",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/f8606.pdf",
@@ -1199,6 +1285,9 @@
       "status": "partial",
       "engineAnchor": "export function computeForm4562(input: Form4562Input): Form4562Result {",
       "gap": "Built (WP-F8, src/form4562.ts) for assets entered row by row: Part I section 179 with the yearly limits (2024 $1,220,000 / $3,050,000; 2025 $2,500,000 / $4,000,000; 2026 $2,560,000 / $4,090,000), the separate return half, the business income limit (wages plus each business's profit before section 179) and the carryover; the special depreciation allowance (2024 60%; 2025 100% or 40% by election for property acquired after January 19, 2025, 40% before; 2026 100% after January 19, 2025, 20% before (Rev. Proc. 2026-15); none in any year for property acquired before September 28, 2017, with a note) with the election out; MACRS GDS for 3, 5, 7, 10, 15, 20, 27.5 and 39 years from the Pub. 946 tables, half-year, mid-quarter (the 40% test) and mid-month conventions, this year's and earlier years' assets; line 22 to Schedule C line 13, Schedule E line 18 and Schedule F line 14, replacing the typed amounts (a business or property without assets keeps its typed figure, with a note). Open: qualified improvement property, ADS (which a farm that elects out of section 263A must use) and the 150% DB election, and the 150% DB rate of farm property placed in service before 2018; listed property (Part V) and the passenger automobile limits; an asset sold in the year gets the year-of-sale depreciation of its convention when its sale is entered on Form 4797; the short tax year, and assets whose basis changed (casualty); amortization (Part VI); section 179 for qualified real property and the SUV limit; Form 2106 assets; the business income limit leaves out section 1231 gains and K-1 business income.",
+      "planItemsClosingGap": [
+        "PLAN 1.16"
+      ],
       "verified": {
         "date": "2026-12-23",
         "source": "https://www.irs.gov/pub/irs-pdf/i4562.pdf",
@@ -1217,6 +1306,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-4797",
       "status": "partial",
       "gap": "Built (WP-F8, src/form4797.ts), one row for each sale: Part I (section 1231, with the livestock and farmland rules and the five-year lookback of line 8), Part II, and Part III with recapture under sections 1245, 1250, 1252, 1254 and 1255; the section 121 exclusion of a home used for business; the 2026 draft's new lines 7 and 18 (summary lines use each year's printed numbers). A sold Form 4562 asset gives its cost, dates and depreciation, the year of sale included. Feeds Schedule D line 11, Schedule 1 line 4, the Unrecaptured Section 1250 Gain Worksheet lines 1-9, Form 8582 (dispositions and Part IX), the EIC investment income test, Form 8960 line 5 and QBI. Open: Part IV (recapture when business use falls to 50% or less); Forms 6252 and 8824, whose results are typed; a sale of property not used in a business (the excess goes to Form 8949); qualified opportunity fund deferrals; partial dispositions; the section 179 worksheet for partners and shareholders; Form 6251 line 2k (a different AMT gain); the 2026 lines rest on drafts.",
+      "planItemsClosingGap": [
+        "PLAN 1.7"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-prior/i4797--2025.pdf",
@@ -1237,6 +1329,9 @@
       "status": "partial",
       "engineAnchor": "export function computeForm8582(input: Form8582Input): Form8582Result {",
       "gap": "Built (WP-F8, src/form8582.ts) when a rental property row is entered or a passive K-1 has a loss or an unallowed loss from earlier years: Parts I-VIII for rental properties, passive K-1s and farms without material participation (Part IV for active participation, Part V otherwise), line 6 modified AGI without the passive amounts, IRA, student loan interest, half of self-employment tax and the adoption benefits exclusion; $12,500 / $75,000 for a separate return of spouses who lived apart all year and Part V without the allowance if they lived together; prior-year unallowed losses and the carryover; real estate professionals and rentals with an average stay of 7 days or less; the disposition of an entire interest of a rental, with its gain from Form 4797 when the sale is entered there; Part IX for a rental or farm with losses on its schedule and on Form 4797. A return with only the typed rental amounts and no passive K-1 loss keeps the old figure (its modified AGI misses the adoption exclusion and includes passive K-1 income). Open: losses on Form 8949 in Part IX; earlier years' unallowed Form 4797 losses have no input of their own (enter them with the activity's other unallowed losses); the disposition of a K-1 activity; at-risk (Form 6198) and basis limits; passive credits (Form 8582-CR); commercial revitalization deductions (none since 2009); the section 199A deduction still uses a K-1's whole loss.",
+      "planItemsClosingGap": [
+        "PLAN 1.12"
+      ],
       "verified": {
         "date": "2026-12-23",
         "source": "https://www.irs.gov/pub/irs-pdf/i8582.pdf",
@@ -1255,6 +1350,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6198",
       "status": "not_modeled",
       "gap": "No at-risk computation for Schedule C, E or K-1 losses.",
+      "planItemsClosingGap": [
+        "PLAN 1.7",
+        "PLAN 1.12"
+      ],
       "verified": null
     },
     {
@@ -1266,6 +1365,9 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
       "status": "partial",
       "gap": "Figured from the finished return: lines 1 to 24, the farming loss (after the Form 461 threshold, which goes to farming first), the part used in a carryback (typed) and the excess business loss added to the carryforward. Open: Form 1045 and the amended returns of a carryback; farm income outside Schedule F (Form 4797 sales, farm partnerships) is not in the farming loss; the loss for the AMT and the section 1411 part are not figured for the filer to carry forward.",
+      "planItemsClosingGap": [
+        "PLAN 1.8"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
@@ -1305,6 +1407,10 @@
       "status": "partial",
       "engineAnchor": "export function computeForm4684(",
       "gap": "Built (WP-F8, src/form4684.ts), one row for each property and one event number for each casualty: Section A (lines 2-18 with Worksheet 1-1, the $100 or $500 reduction, federally declared disasters, state-declared ones from 2026, qualified disasters) and Section B (lines 20-39, with recapture through Form 4797 Part III). A net gain goes to Schedule D lines 4 and 11, Section B to Form 4797 and Schedule A line 16 (17d in 2026). Amounts typed before are kept until a personal-use property is entered. Open: Section C (Ponzi-type safe harbor), Section D (the election to deduct a disaster loss in the year before), the home office part (Form 8829 lines 9, 29 and 35), inventory, the later basis and depreciation of a damaged Form 4562 asset; the user picks the kind of disaster, which is not checked against FEMA declarations; 2026 instructions are not published.",
+      "planItemsClosingGap": [
+        "PLAN 1.7",
+        "PLAN 1.16"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-prior/i4684--2025.pdf",
@@ -1324,6 +1430,9 @@
       "status": "partial",
       "engineAnchor": "const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));",
       "gap": "The limit counts positive net capital gain as investment income by default; under Form 4952 line 4g it counts only if the filer elects, and the elected amount then loses the 0/15/20% rate (not modeled). Nonqualified ordinary dividends, royalties and other investment income are not counted. No disallowed-interest carryforward. The deduction is not allowed for AMT in the engine.",
+      "planItemsClosingGap": [
+        "PLAN 1.17"
+      ],
       "verified": null
     },
     {
@@ -1335,6 +1444,11 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8615",
       "status": "partial",
       "gap": "Built (WP-F8, src/form8615.ts) for 2024-2026 on the child's return, figured when the parent's taxable income is entered (Form 8615 panel): Who Must File (not a joint return, a parent alive, and the age test from the date of birth with the January 1 rule, the full-time student and support answers), line 1 by AGI, the Child's Unearned Income Worksheet or the Alternate Worksheet (net self-employment loss and the foreign earned income exclusion added back), line 2 for itemizers, Line 5 Worksheets #1-#3, the parent's and the other children's qualified dividends, net capital gain, 28% rate gain and unrecaptured section 1250 gain on line 8, lines 9, 15 and 17 by the Tax Table, Tax Computation Worksheet, Qualified Dividends and Capital Gain Tax Worksheet or Schedule D Tax Worksheet, lines 12a-13 and line 18 to Form 1040 line 16. Without the parent's facts the tax stays at the child's rate with a note when line 1 is over the threshold. Schedule J is used for lines 9, 15 and 17 (FED.schJ.form). Open: the Foreign Earned Income Tax Worksheet steps (line 8 and line 14 capital gain excess, line 4 from that worksheet), Form 4952 line 4g / 4e on the line 9 Schedule D Tax Worksheet, a qualified disability trust's distributions as earned income, an NOL deduction on the Alternate Worksheet (no input), and Form 6251 for a child who files Form 8615 (the exemption limited to earned income plus the year's amount). The parent's return is typed, not linked.",
+      "planItemsClosingGap": [
+        "PLAN 1.10",
+        "PLAN 1.11",
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
@@ -1354,6 +1468,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8814",
       "status": "partial",
       "gap": "Built (WP-F8, src/form8814.ts) for 2024-2026, one row for each child (Form 8814 panel): the age test from the date of birth (under 19, under 24 if a full-time student, the January 1 rule), the gross income limit on line 4, an answer for other income, withholding or estimated payments; lines 1a-15 with the base amount, the line 7 and 8 decimals, line 9 to Form 1040 lines 3a and 3b, line 10 to Schedule D line 13 with its unrecaptured section 1250 and 28% rate parts, line 12 to Schedule 1 line 8z, line 15 to Form 1040 line 16 (box 1), and the Form 1040 line 3c and 7b boxes; the EIC investment income counts line 1b and line 12 less any Alaska Permanent Fund part. Open: which parent may elect (the filer's answer is trusted), nominee amounts and the accrued interest, ABP and OID adjustments on line 1a (enter net amounts), section 1202 gain distributions, Schedule B Part I/II listing of the Form 8814 amounts and Part III for a child's foreign account, the child's private activity bond interest on Form 6251 line 2g, and the investment interest expense rule for the child's income on Form 4952.",
+      "planItemsClosingGap": [
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i8814.pdf",
@@ -1373,6 +1490,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8829",
       "status": "partial",
       "gap": "Built (WP-F8, src/form8829.ts) for each Schedule C business that enters its areas: the regular method with direct and indirect expenses, lines 10 and 11 when itemizing (the business part then leaves Schedule A lines 5b and 8e) or lines 16 and 17 with the standard deduction, the gross income limit in its three tiers, the carryovers in (lines 25, 31) and out (lines 43, 44), and home depreciation (lines 37-42, the line 41 table by month first used this year, 2.564% for earlier years after 1993), to Schedule C line 30. The simplified method ($5 a square foot up to 300, limited to line 29) and the typed Form 8829 amount are kept for businesses without the facts, with a note on the typed amount. Open: daycare (lines 4-6), casualty losses (lines 9, 29, 35), part-year use and more than one home, line 8 when part of the gross income is earned away from home (line 8 is Schedule C line 29), gains or losses from Form 4797 / 8949, improvements depreciated separately, a home first used before 1994; the Line 11 Worksheet that moves real estate taxes over the SALT limit to line 17 and the excess mortgage interest on line 16 are entered by hand; the simplified method's own carryover rule; one home shared by two businesses.",
+      "planItemsClosingGap": [
+        "PLAN 1.7",
+        "PLAN 1.16"
+      ],
       "verified": {
         "date": "2026-12-23",
         "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
@@ -1392,6 +1513,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8283",
       "status": "not_modeled",
       "gap": "Charity is one amount; no noncash section, FMV vs basis rule for capital gain property, vehicle donations (1098-C) or appraisal requirement.",
+      "planItemsClosingGap": [
+        "PLAN 1.17"
+      ],
       "verified": null
     },
     {
@@ -1405,6 +1529,9 @@
       "engineAnchor": "export function computeForm8839(input: {",
       "testAnchor": "2025 refundable adoption credit is $5,000",
       "gap": "Parts II and III built per child. Missing: the year-by-year carryforward worksheet, the Exclusion of Prior Year Benefits Worksheet for foreign adoptions, and the rules for which year each expense is counted (the filer enters the line 5 amount).",
+      "planItemsClosingGap": [
+        "PLAN 1.6"
+      ],
       "verified": {
         "date": "2026-12-10",
         "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
@@ -1427,6 +1554,9 @@
       },
       "engineAnchor": "export function computeForm5695(year: TaxYear, f: Form5695Facts): Form5695Result {",
       "gap": "Built (WP-F8, src/form5695.ts) from the costs entered: Part I lines 1-16 (solar electric, solar water heating, small wind, geothermal, battery storage of at least 3 kWh, fuel cells on the main home limited to $1,000 a kW in half-kW steps, the carryforward in and out) and Part II lines 17-32 (insulation $1,200, the most expensive door $250 and all doors $500, windows $600, central air conditioners, water heaters, furnaces and enabling property $600 each class, audits $150, the $1,200 total, heat pumps, heat pump water heaters and biomass $2,000), with the 2025 QMID rule and the 2025 line 25a enabling property test; for 2026 only the carryforward (2026 Form 5695 lines 1-4), as P.L. 119-21 ends both credits for expenditures made, or property placed in service, after December 31, 2025. The typed amounts are kept for returns without the facts, with a note. Open: joint occupants (the $1,667 a half kW fuel cell limit and the allocation; the filer enters the allocated cost), business use over 20%, condominium and cooperative shares, more than one home, the enabling property safe harbor across two years, improvements tied to construction (the filer leaves them out), and the QMIDs themselves (one check says one is missing). Part I's tax limit is taken before Schedule 3 lines 6c, 6g and 6h and before the child tax credit, where the Form 5695 worksheet subtracts them first (the order of WP-F7).",
+      "planItemsClosingGap": [
+        "PLAN 1.18"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i5695.pdf",
@@ -1446,6 +1576,10 @@
       "status": "partial",
       "engineAnchor": "export function computeForm8936(input: {",
       "gap": "Built (WP-F8, src/form8936.ts) from a Schedule A row for each vehicle: Part I modified AGI of this year (AGI plus excluded Puerto Rico income and the Form 2555 and 4563 exclusions) and of last year (a new input, with last year's filing status), the credit lost only when both years are over the limit; the P.L. 119-21 end (acquired after September 30, 2025: written binding contract and payment) and the placed-in-service year; resale within 30 days; a credit transferred to the dealer, repaid on Schedule 2 line 1b or 1c when the vehicle fails the income or resale test; the seller report's tentative credit with the MSRP limits ($80,000 vans, SUVs and pickups, $55,000 others) when the MSRP is entered; business use (Schedule A lines 10-12); previously owned vehicles at 30% of the price up to $4,000, the $25,000 price limit, the 3-year rule and the dependent test; the commercial vehicle credit (Part V lines 19-26); the tax limits of lines 11-13 and 16-18 in Schedule 3 order (6m before 6f). The typed amounts are kept for returns without vehicles, with a note. Open: the business use part (line 8) and the commercial credit (line 21) go to Form 3800, which is not built (a note says so; the filer enters them as the typed Form 3800 credit); K-1 credits (lines 7 and 20); estates and trusts; a joint return whose spouses filed separately last year (the filer enters last year's figure as wanted); recapture.",
+      "planItemsClosingGap": [
+        "PLAN 1.12",
+        "PLAN 1.18"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i8936.pdf",
@@ -1482,6 +1616,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8801",
       "status": "not_modeled",
       "gap": "No prior-year AMT carryforward input; ISO-related minimum tax credits are lost.",
+      "planItemsClosingGap": [
+        "PLAN 1.11"
+      ],
       "verified": null
     },
     {
@@ -1493,6 +1630,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-3800",
       "status": "not_modeled",
       "gap": "No business credits or carryforwards.",
+      "planItemsClosingGap": [
+        "PLAN 1.18"
+      ],
       "verified": null
     },
     {
@@ -1504,6 +1644,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8396",
       "status": "not_modeled",
       "gap": "No mortgage credit certificate input; the itemized mortgage deduction is not reduced by the credit.",
+      "planItemsClosingGap": [
+        "PLAN 1.18"
+      ],
       "verified": null
     },
     {
@@ -1515,6 +1658,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-2210",
       "status": "partial",
       "gap": "Figured only when last year's tax, dated estimated payments or Form 2210 inputs are entered (otherwise line 38 stays blank, with a note when $1,000 or more is owed). Not modeled: farmers and fishermen (Part I special rules), the 2026 instructions (not out; the 2025 rules with the 2026 dates and published rates are used, and April 1-15, 2027 is taken at 8%), a short tax year for last year beyond the 'no full-year return' check, spouses who filed separately last year and jointly now (enter the two taxes added), and Schedule AI line 12 (estates and trusts).",
+      "planItemsClosingGap": [
+        "PLAN 1.7",
+        "PLAN 1.9"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i2210.pdf",
@@ -1589,6 +1736,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040-sr",
       "status": "not_modeled",
       "gap": "Math is the same as Form 1040, but the app never produces Form 1040-SR or its larger-print standard deduction chart.",
+      "planItemsClosingGap": [
+        "PLAN 3.2"
+      ],
       "verified": null
     },
     {
@@ -1600,6 +1750,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040-nr",
       "status": "not_modeled",
       "gap": "Nonresidents are not supported; the engine always computes a resident return.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -1611,6 +1764,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8938",
       "status": "not_modeled",
       "gap": "No foreign asset thresholds or reporting.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -1622,6 +1778,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8958",
       "status": "not_modeled",
       "gap": "MFS filers in AZ, CA, ID, LA, NV, NM, TX, WA, WI must split community income and withholding 50/50; the engine uses each filer's own W-2s.",
+      "planItemsClosingGap": [
+        "PLAN 1.19"
+      ],
       "verified": null
     },
     {
@@ -1648,6 +1807,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-2106",
       "status": "partial",
       "gap": "Built (WP-F8, src/form2106.ts): Part I with the reimbursement allocation worksheet, the federal rate limit for reservists, the performing artist tests and reimbursements over the expenses (line 1a); Part II with the standard mileage rate, actual expenses, section 179, the special allowance (none, and the lower first-year car limit, for a vehicle acquired before September 28, 2017), the 200%, 150% and straight line percentages, the car limits from 2018 on and the unrecovered basis after the sixth year. Open: the lease inclusion amount is typed (Pub. 463 appendices); cars placed in service before 2018 have a typed line 28; the section 179 income limit, the 2025 election of 40% instead of 100%, the mid-quarter test and the income when business use falls to 50% or less (Form 4797 Part IV) are the filer's to check; the app does not check that a vehicle may use the standard mileage rate. States: AL, AR, MA, MS, NJ and PA do not read Schedule 1 line 12; states with their own itemized schedule do not read the impairment-related expenses (docs/implementation_plan.md, WP-F8).",
+      "planItemsClosingGap": [
+        "PLAN 1.7"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
@@ -1702,6 +1864,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8862",
       "status": "partial",
       "gap": "For the EIC, the CTC/ACTC/ODC and the American opportunity credit the user says whether a past disallowance means Form 8862 is needed this year or a 2- or 10-year ban applies; a ban sets the credit to 0 (an AOTC student is then figured for the lifetime learning credit) and a needed Form 8862 is shown as a note. Not done: the form itself is not produced (WP-O2).",
+      "planItemsClosingGap": [
+        "PLAN 3.3"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
@@ -1718,6 +1883,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8915-f",
       "status": "not_modeled",
       "gap": "Not available; 1099-R amounts are taxed in full in the year received.",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": null
     },
     {
@@ -1729,6 +1897,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6252",
       "status": "not_modeled",
       "gap": "No installment method; gross profit percentage and recapture are not computed.",
+      "planItemsClosingGap": [
+        "PLAN 1.7"
+      ],
       "verified": null
     },
     {
@@ -1740,6 +1911,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8824",
       "status": "not_modeled",
       "gap": "No deferred-gain or boot computation.",
+      "planItemsClosingGap": [
+        "PLAN 1.7"
+      ],
       "verified": null
     },
     {
@@ -1752,6 +1926,9 @@
       "status": "partial",
       "engineAnchor": "L['14'] = r2(Math.min(L['3'], L['13']));",
       "gap": "Built (WP-F8, src/form7206.ts): one form for each business with a plan, more than one self-employment source, S corporation wages, long-term care premiums with the age limit for each person, months with an employer plan left out by amount, Form 2555 income typed, the optional methods of Schedule SE, and the Pub. 974 calculation with the premium tax credit. Open: Pub. 974 for 2026 is not out, so its 2025 method is used with no repayment limit; Worksheet X Part II (income of dependents who must file) uses the household income already on Form 8962; Form 8962 Part V (year of marriage) is not built; one range of self-employment months covers all Marketplace plans on the return.",
+      "planItemsClosingGap": [
+        "PLAN 1.15"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf",
@@ -1789,6 +1966,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1310",
       "status": "not_modeled",
       "gap": "No deceased-taxpayer handling.",
+      "planItemsClosingGap": [
+        "PLAN 3.3"
+      ],
       "verified": null
     },
     {
@@ -1836,6 +2016,9 @@
       "authority": "https://www.irs.gov/instructions/iw2w3",
       "status": "not_modeled",
       "gap": "Box 7 is stored but unused (should reduce the SE tax wage base and count as qualified tips). Box 8 allocated tips are not added to income or Form 4137.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -1934,6 +2117,9 @@
       "status": "partial",
       "engineAnchor": "gamblingWinningsTotal += Math.max(0, amt);",
       "gap": "Box 1 winnings go to income and cap gambling losses; box 4 withholding is credited. Winnings not on a W-2G have no dedicated input (go to \"Other\" and do not raise the loss cap); box 15 state withholding not included in SALT.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -1964,6 +2150,9 @@
       "status": "partial",
       "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
       "gap": "Gross amount is always treated as self-employment income. No path for personal items sold at a loss (not taxable) or at a gain (Form 8949), no reconciliation for amounts also on 1099-NEC/1099-MISC, no refunds/fees adjustment.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -1976,6 +2165,9 @@
       "status": "passthrough",
       "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
       "gap": "Every box is added to income as one amount (Schedule 1 line 8). Rents (box 1) and royalties (box 2) belong on Schedule E (and NII); box 3 other income may be SE income; box 6/10 belong on Schedule C; box 8 substitute payments are ordinary but not qualified dividends.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -2006,6 +2198,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-oid",
       "status": "not_modeled",
       "gap": "No source type; OID and acquisition premium adjustments are unavailable.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -2092,6 +2287,9 @@
       "authority": "https://www.irs.gov/publications/p915",
       "status": "not_modeled",
       "gap": "No source type; tier 1 SSEB portion should go through the social security worksheet and tier 2/NSSEB through pension rules.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -2104,6 +2302,9 @@
       "status": "partial",
       "engineAnchor": "stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);",
       "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet to line 1, box 3 is recorded, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2139,6 +2340,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-q",
       "status": "not_modeled",
       "gap": "No input; earnings on nonqualified distributions and the 10% additional tax are not computed, and coordination with education credits is missing.",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": null
     },
     {
@@ -2150,6 +2354,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-s",
       "status": "not_modeled",
       "gap": "No home sale worksheet: ownership/use tests, exclusion, depreciation recapture after May 6, 1997, partial exclusion.",
+      "planItemsClosingGap": [
+        "PLAN 1.13"
+      ],
       "verified": null
     },
     {
@@ -2161,6 +2368,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-c",
       "status": "partial",
       "gap": "Each canceled debt is a row with box 1 (date), box 2 (amount), box 6 code A (bankruptcy), the part that is not income by an exception (typed: gifts, exempt student loans, deductible interest from box 3, price reductions), the kind of debt and Form 982 facts. The taxable part goes to Schedule 1 line 8c, Schedule C line 6, Schedule E line 3 or Schedule F line 8. Open: whether a student loan discharge is exempt is the filer's answer (the exception of the American Rescue Plan Act ends with 2025); box 5 (personally liable) and box 7 (value of the property) are not used, and the gain or loss on property the lender took (Pub. 4681 Worksheet for Foreclosures and Repossessions, Form 1099-A) is entered as a sale; Form 4835 line 6 is not built.",
+      "planItemsClosingGap": [
+        "PLAN 1.7",
+        "PLAN 1.8"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/p4681.pdf",
@@ -2180,6 +2391,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-ltc",
       "status": "not_modeled",
       "gap": "No input; per diem limit (Form 8853 Section C) not applied.",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": null
     },
     {
@@ -2229,6 +2443,9 @@
       "status": "partial",
       "engineAnchor": "const adjusted = r2(Math.max(0, pos(s.qualifiedExpenses) - pos(s.taxFreeAssistance)));",
       "gap": "Each student row takes the qualified expenses paid (box 1 is the payer's figure; the user enters what was paid), tax-free assistance including box 5 (reduces expenses), and the half-time test (box 8). Open: box 4 adjustments to a prior year and box 6 reductions of prior-year scholarships (credit recapture, Pub. 970), scholarships larger than expenses as taxable income (Schedule 1 line 8r), and the institution EIN (WP-F7).",
+      "planItemsClosingGap": [
+        "PLAN 1.14"
+      ],
       "verified": null,
       "engineFile": "src/credits.ts",
       "testAnchor": "FED.2025.form8863_scholarship_and_fourth_year_llc",
@@ -2273,6 +2490,9 @@
       "status": "partial",
       "engineAnchor": "if (s.k1Passive) k1PassiveNet += amt;",
       "gap": "One income or loss amount per K-1 (Schedule E Part II, treated as QBI), with a passive flag (EIC investment income) and Form 1065 box 14 code A self-employment earnings (Schedule SE line 2, EIC and Schedule 8812 earned income) for the K-1's owner. Open (WP-F8): the passive loss limits for K-1 losses (Form 8582), box-level items (interest, dividends, capital gains, section 1231, guaranteed payments, section 199A W-2 wages and UBIA, credits, foreign transactions, AMT items) and S corporation and estate K-1 boxes.",
+      "planItemsClosingGap": [
+        "PLAN 1.12"
+      ],
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
@@ -2290,6 +2510,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-3921",
       "status": "not_modeled",
       "gap": "No inputs; ISO AMT adjustment and ESPP basis/ordinary-income split are not computed.",
+      "planItemsClosingGap": [
+        "PLAN 1.11"
+      ],
       "verified": null
     },
     {
@@ -2301,6 +2524,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-2439",
       "status": "not_modeled",
       "gap": "No inputs; the Form 2439 refundable credit (Schedule 3 line 13a) and basis increase, and patronage dividends / §199A(g) deduction, are not available.",
+      "planItemsClosingGap": [
+        "PLAN 1.8",
+        "PLAN 1.12"
+      ],
       "verified": null
     },
     {
@@ -2386,6 +2613,9 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "not_modeled",
       "gap": "No determination of whether a return is required or only advisable for a refund.",
+      "planItemsClosingGap": [
+        "PLAN 1.9"
+      ],
       "verified": null
     },
     {
@@ -2452,6 +2682,11 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
       "gap": "Form 8615 is figured (FED.f8615.form) when the parent's taxable income and tax are entered on the child's return; its open items are listed there.",
+      "planItemsClosingGap": [
+        "PLAN 1.10",
+        "PLAN 1.11",
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-12-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i8615.pdf",
@@ -2470,6 +2705,9 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "not_modeled",
       "gap": "See FED.f8958.form. Also no relief rules (§66) or registered domestic partner allocation.",
+      "planItemsClosingGap": [
+        "PLAN 1.19"
+      ],
       "verified": null
     },
     {
@@ -2518,6 +2756,9 @@
       "authority": "https://www.irs.gov/payments/penalties",
       "status": "not_modeled",
       "gap": "Balance due is shown with no penalty or interest, even for prior-year (2024) returns filed late.",
+      "planItemsClosingGap": [
+        "PLAN 1.9"
+      ],
       "verified": null
     },
     {
@@ -2529,6 +2770,9 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "not_modeled",
       "gap": "No due date shown or checked; a 2024 return prepared in November 2026 gets no late-filing warning or refund statute (3-year) check.",
+      "planItemsClosingGap": [
+        "PLAN 1.9"
+      ],
       "verified": null
     },
     {
@@ -2595,6 +2839,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6781",
       "status": "not_modeled",
       "gap": "No §1256 input: futures, broad-based index options and forex contracts are not marked to market or split 60% long-term / 40% short-term; straddle loss deferral and the §1256 loss carryback election are unavailable.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2606,6 +2853,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-4972",
       "status": "partial",
       "gap": "Built (WP-F8, src/form4972.ts) for each Form 1099-R marked as a lump sum: Part I tests, the 20% capital gain election, the 10-year option with the minimum distribution allowance, an annuity contract, net unrealized appreciation, the death benefit exclusion, estate tax and more than one recipient. Line 30 goes to Form 1040 line 16, the distribution leaves lines 5a and 5b, and the tax is left out of Form 6251 line 10 and Form 1116 line 20. Open: the app does not compare the tax with and without the form; the other tests of the instructions (5% owner penalty, rollovers into the plan after 2001, plan bonds) are for the filer to check; the separate foreign tax credit for a lump sum (Form 1116 category g) and the recapture after reemployment are not built. State lines: KS, MO, NE, ND and VT read the form; the other states with a lump-sum line (CT, GA, IA, IL, KY, NM, SC, UT, VA, WI, WV) still need it typed on their panel.",
+      "planItemsClosingGap": [
+        "PLAN 1.10",
+        "PLAN 1.14"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/f4972.pdf",
@@ -2625,6 +2876,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8332",
       "status": "not_modeled",
       "gap": "Noncustodial parents cannot be told which credits the release allows (CTC/ODC yes; EIC, HOH, dependent care no); the form is not produced.",
+      "planItemsClosingGap": [
+        "PLAN 3.3"
+      ],
       "verified": null
     },
     {
@@ -2636,6 +2890,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-2120",
       "status": "not_modeled",
       "gap": "No multiple support agreement handling for qualifying relatives.",
+      "planItemsClosingGap": [
+        "PLAN 3.3"
+      ],
       "verified": null
     },
     {
@@ -2666,6 +2923,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040-v",
       "status": "not_modeled",
       "gap": "No payment voucher is produced with the printed packet for a balance due.",
+      "planItemsClosingGap": [
+        "PLAN 1.9",
+        "PLAN 3.3"
+      ],
       "verified": null
     },
     {
@@ -2677,6 +2938,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-4136",
       "status": "not_modeled",
       "gap": "No off-highway business fuel credit (Schedule 3 line 12).",
+      "planItemsClosingGap": [
+        "PLAN 1.18"
+      ],
       "verified": null
     },
     {
@@ -2688,6 +2952,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8911",
       "status": "not_modeled",
       "gap": "No home EV charger credit (30% up to $1,000 in eligible census tracts; ends for property placed in service after June 30, 2026 under OBBBA).",
+      "planItemsClosingGap": [
+        "PLAN 1.18"
+      ],
       "verified": null
     },
     {
@@ -2699,6 +2966,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-5405",
       "status": "not_modeled",
       "gap": "No recapture of the 2008 homebuyer credit on sale or change of use (Schedule 2 line 10).",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2710,6 +2980,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8828",
       "status": "not_modeled",
       "gap": "No recapture on sale of a home financed with a qualified mortgage bond or MCC within 9 years.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2721,6 +2994,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8621",
       "status": "not_modeled",
       "gap": "Foreign mutual funds/ETFs: no excess distribution, QEF or mark-to-market computation or filing.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2732,6 +3008,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8833",
       "status": "not_modeled",
       "gap": "No treaty positions or disclosure.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2743,6 +3022,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-7203",
       "status": "not_modeled",
       "gap": "No S corporation basis tracking; losses and distributions in excess of basis are not limited or taxed.",
+      "planItemsClosingGap": [
+        "PLAN 1.12"
+      ],
       "verified": null
     },
     {
@@ -2754,6 +3036,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8990",
       "status": "not_modeled",
       "gap": "No §163(j) limitation for individuals with business interest above the small-business exemption.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2765,6 +3050,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-4970",
       "status": "not_modeled",
       "gap": "No throwback tax on accumulation distributions from foreign or certain domestic trusts.",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2776,6 +3064,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8453",
       "status": "not_modeled",
       "gap": "No transmittal of paper attachments (e.g. Form 8332, Form 8283 appraisals) with an e-filed return.",
+      "planItemsClosingGap": [
+        "PLAN Undecided.1"
+      ],
       "verified": null
     },
     {
@@ -2787,6 +3078,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-3520",
       "status": "not_modeled",
       "gap": "No question or reporting for foreign gifts over $100,000 or foreign trust transactions (separate filing due with the return).",
+      "planItemsClosingGap": [
+        "PLAN 8.1"
+      ],
       "verified": null
     },
     {
@@ -2798,6 +3092,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-lep-form-1040",
       "status": "not_modeled",
       "gap": "Not offered; filers cannot request IRS correspondence in another language.",
+      "planItemsClosingGap": [
+        "PLAN 3.3"
+      ],
       "verified": null
     },
     {
@@ -2809,6 +3106,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-4835",
       "status": "not_modeled",
       "gap": "No crop-share farm rental (not SE income); only Schedule F or Schedule E inputs exist.",
+      "planItemsClosingGap": [
+        "PLAN 1.7"
+      ],
       "verified": null
     },
     {
@@ -2820,6 +3120,10 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8815",
       "status": "partial",
       "gap": "Built (WP-F8, src/form8815.ts): lines 2-14 with the Line 6 Worksheet, the Line 9 modified AGI and the phase-out for each year. Line 14 goes to Schedule B line 3; the Social Security Benefits Worksheet, the IRA deduction and Form 8582 add it back, and the states do not subtract the excluded part again as U.S. interest. Open: the dummy Form 4952 for royalty interest expense; expenses used for an education credit, a Coverdell ESA or a 529 distribution, and the reduction of educator expenses, are told to the user and not checked; one set of facts for all students; the 2026 form has no instruction pages, so the 2025 ones are used.",
+      "planItemsClosingGap": [
+        "PLAN 1.14",
+        "PLAN 1.17"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-prior/f8815--2025.pdf",
@@ -2839,6 +3143,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-982",
       "status": "partial",
       "gap": "Built (WP-F8, src/form982.ts) debt by debt: bankruptcy, main home debt (limit $750,000 / $375,000, ordering rule, written arrangement for 2026), insolvency from the Pub. 4681 worksheet, qualified farm debt and qualified real property business debt with their limits, and lines 2 and 4 to 13 in the form's order. The reductions are taken off the net operating losses, capital loss, passive losses and foreign tax credit the return carries to next year; this year's tax does not change. Open: the lower basis is listed but not put into Form 4562 or a sale; general business, minimum tax and passive credits to carry are typed; a loss typed on Schedule 1 line 8a (not on Form 172) and the loss for the alternative minimum tax are not lowered; property exempt in bankruptcy (section 1017(c)(1)) must be left out of the property list by the filer; partnership and S corporation debt, section 1245 / 1250 recapture on lowered basis, and Part III (corporations) are not built.",
+      "planItemsClosingGap": [
+        "PLAN 1.8"
+      ],
       "verified": {
         "date": "2026-12-25",
         "source": "https://www.irs.gov/pub/irs-pdf/i982.pdf",
@@ -2858,6 +3165,9 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-2350",
       "status": "not_modeled",
       "gap": "No extension to meet the Form 2555 bona fide residence or physical presence test.",
+      "planItemsClosingGap": [
+        "PLAN 1.10"
+      ],
       "verified": null
     }
   ]
