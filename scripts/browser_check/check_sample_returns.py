@@ -32,7 +32,7 @@ CASES = [
 ROW_LISTS = {
     'otherIncome.rentalProperties': ('other-income', 'Rental Real Estate', 'rentalproperty'),
     'otherIncome.scheduleFFarms': ('other-income', 'Farm by Line', 'schedulef'),
-    'otherIncome.depreciableAssets': ('other-income', 'Depreciation', 'depreciableasset'),
+    'otherIncome.depreciableAssets': ('other-income', 'Depreciation and Amortization', 'depreciableasset'),
     'otherIncome.form4797Sales': ('other-income', 'Sales of Business Property', 'form4797sale'),
     'otherIncome.netOperatingLosses': ('other-income', 'Net Operating Losses', 'netoperatinglosses'),
     'otherIncome.canceledDebts': ('other-income', 'Canceled Debt', 'canceleddebts'),

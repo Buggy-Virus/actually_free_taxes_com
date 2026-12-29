@@ -31,6 +31,15 @@ Not responsible for what a particular state or place does: that is in the parts 
 - Where a form can be figured from facts, the screen asks for the facts, not for the result. A typed
   amount from an older draft is still used while the newer facts are empty.
 - Rate tables too large for the page are loaded only when a return needs them.
+- Depreciation has one method for every kind of asset (`macrs-depreciation.ts`): the property class, the
+  method and the convention give a table percentage, or a rate on the adjusted basis when the tables
+  can't be used. What differs by kind (section 179, special allowance, vehicle limits, form line) is
+  in `form4562.ts`. Whatever needs a deduction of an earlier year asks for it there; no form keeps its
+  own percentages. (agent's reading, 2026-12-29)
+- Form 4562 is figured before the forms that take its amounts and after Forms 4684 and 4797, whose
+  gains, sales and casualties it reads. (agent's reading, 2026-12-29)
+- A row's fields can depend on its other answers (`isShownFor`). A hidden field keeps what was
+  entered, so the rules must ignore it when it doesn't apply. (agent's reading, 2026-12-29)
 - A worksheet the app fills in is shown line by line: the general formula, then the same formula with
   the filer's numbers. The rule that owns the worksheet figures it; the view only words it
   (`figured-worksheet-ui.ts`). Enforced by: `test-figured-worksheets`.

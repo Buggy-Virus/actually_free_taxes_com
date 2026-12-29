@@ -7,14 +7,18 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { adoptionCarryforwardWorksheetLines, creditReductionWorksheetLines, formulaUsedForLine, GENERAL_RULE_LINES, LATE_CONTRIBUTION_WORKSHEET_LINES, lumpSumWorksheetLines, PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, RECOVERY_WORKSHEET_LINES, renderFiguredWorksheet, RETIREMENT_PLAN_LINES, SCHEDULE_H_LINE_17_COLUMNS, SIMPLIFIED_METHOD_LINES, WorksheetLineShown } from '../figured-worksheet-ui.js';
+import { AMORTIZED_COST_LINES, amortizationTotalLines, DEPRECIABLE_ASSET_LINES, form4562WorksheetLines } from '../form-4562-ui.js';
 import { loadAllRateTables } from '../rate-tables.js';
 import { calculateTaxes } from '../tax-engine.js';
-import type { TaxCalculationSummary } from '../types.js';
+import type { TaxCalculationSummary, TaxYear } from '../types.js';
 import { makeState } from './helpers.js';
 
 const returnWithVariableAnnuity = (otherAnnuityFacts: Record<string, unknown>) => ({ otherIncome: { sources: [{ id: 1, type: '1099-R', payer: 'Insurer', amount: 0, grossDistribution: 9000, taxableNotDetermined: true, distributionCode: '7', annuityStartDate: '2025-01-01', costInPlan: 90000, ageAtAnnuityStart: 65, ageOfSecondAnnuitant: 62, annuityPaymentIsVariable: true, firstRegularAnnuityPayment: 900, annuityPaymentAfterFirstDeath: 600, annuityPaymentsReceivedThisYear: 10, ...otherAnnuityFacts }] } });
 const lumpSumOf2023 = (earlierYearStatus: string) => ({ otherIncome: { sources: [{ id: 1, type: 'SSA-1099', payer: 'SSA', amount: 20000 }, { id: 2, type: '1099-INT', payer: 'Bank', amount: 40000 }], socialSecurityLumpSums: [{ id: 1, year: 2023, lumpSumAmount: 5000, earlierYearBenefits: 12000, earlierYearAgi: 38000, earlierYearExclusions: 0, earlierYearTaxExemptInterest: 0, earlierYearTaxableBenefits: 0, earlierYearStatus }] } });
 const businessWithPlans = (seRetirementPlans: Record<string, unknown>[]) => ({ taxpayer: { dateOfBirth: '1970-01-01' }, otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 150000 }] }, adjustments: { seRetirementPlans } });
+const carPlacedInService2023 = (otherCarFacts: Record<string, unknown>) => ({ id: 1, description: 'Car', usedIn: 'business:1', propertyKindForDepreciation: 'passengerCar', datePlacedInService: '2023-03-10', cost: 40000, businessUsePercent: 80, ...otherCarFacts });
+const businessWithCar = (otherCarFacts: Record<string, unknown>, otherIncomeFacts: Record<string, unknown> = {}) => ({ otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 150000 }], depreciableAssets: [carPlacedInService2023(otherCarFacts)], ...otherIncomeFacts } });
+const TAX_YEAR_TO_SEPTEMBER = { form4562Facts: { shortTaxYearFirstDay: '2025-01-01', shortTaxYearLastDay: '2025-09-30' } };
 const RETURNS_REACHING_OTHER_FORMULAS: { id: string; year: number; input: Record<string, unknown> }[] = [
   // Every kind of annuity whose return is figured from the tables, with payments that are fixed or variable, with children's annuities or none.
   ...['single_life', 'joint_and_survivor', 'changes_at_first_death', 'fixed_period', 'life_or_period'].flatMap(annuityContractKind => [true, false].flatMap(annuityPaymentIsVariable => [0, 9000].map(otherAnnuitiesExpectedReturn => (
@@ -27,6 +31,13 @@ const RETURNS_REACHING_OTHER_FORMULAS: { id: string; year: number; input: Record
   { id: 'lump sum of a year married filing separately', year: 2025, input: lumpSumOf2023('mfs_lived_together') },
   { id: 'SIMPLE IRA with Roth contributions', year: 2025, input: businessWithPlans([{ id: 1, planType: 'simple_ira', electiveDeferrals: 9000, rothContributions: 2000, employerContribution: 3000, simpleEmployerKind: 'match' }]) },
   { id: 'two defined benefit plans', year: 2025, input: businessWithPlans([{ id: 1, planType: 'defined_benefit', definedBenefitDeduction: 60000 }, { id: 2, planType: 'defined_benefit', definedBenefitDeduction: 90000 }]) },
+  { id: 'car whose basis changed', year: 2025, input: businessWithCar({ basisChangeThisYear: -3000 }) },
+  { id: 'car whose basis changed in a short tax year', year: 2025, input: businessWithCar({ basisChangeThisYear: -3000 }, TAX_YEAR_TO_SEPTEMBER) },
+  { id: 'car in a short tax year', year: 2025, input: businessWithCar({}, TAX_YEAR_TO_SEPTEMBER) },
+  { id: 'car after a short tax year', year: 2025, input: businessWithCar({ adjustedBasisAtStart: 15000 }) },
+  { id: 'car sold', year: 2025, input: businessWithCar({}, { form4797Sales: [{ id: 1, depreciableAssetId: 1, dateSold: '2025-05-01', grossSalesPrice: 15000 }] }) },
+  { id: 'machine whose basis changed in a short tax year, separate return', year: 2025, input: { filingStatus: 'married_separate', ...businessWithCar({ propertyKindForDepreciation: '', recoveryPeriod: '7', basisChangeThisYear: 2000 }, TAX_YEAR_TO_SEPTEMBER) } },
+  { id: 'section 179 carryover on a car of an earlier year', year: 2025, input: businessWithCar({ priorSpecialAllowance: 5000 }, { form4562Facts: { section179Carryover: 1000 } }) },
   { id: 'household employee, state figures not entered', year: 2026, input: { dependents: { householdEmployees: [{ id: 1, name: 'N', relationship: 'unrelated', cashWages: 9000 }], scheduleHFacts: { allFutaWagesTaxableForState: false } } } },
 ];
 
@@ -34,7 +45,7 @@ type FiguredAmounts = Record<string, number> | undefined;
 interface WorksheetToCheck { nameOfWorksheet: string; linesOfWorksheet: WorksheetLineShown[]; figuredLineAmounts: FiguredAmounts; largestAllowedDifference: number }
 
 function worksheetsOfReturn(figuredCaseReturn: TaxCalculationSummary, taxReturnYear: number): WorksheetToCheck[] {
-  const { recoveries, form8839, socialSecurity, retirementDistributions } = figuredCaseReturn;
+  const { recoveries, form8839, socialSecurity, retirementDistributions, form4562, amortizationOfYear: amortizationOfYear } = figuredCaseReturn;
   const householdEmploymentTaxes = figuredCaseReturn.scheduleH;
   const worksheetToCheck = (nameOfWorksheet: string, linesOfWorksheet: WorksheetLineShown[], figuredLineAmounts: FiguredAmounts, largestAllowedDifference = 0.02) => ({ nameOfWorksheet, linesOfWorksheet, figuredLineAmounts, largestAllowedDifference });
   return [
@@ -49,6 +60,10 @@ function worksheetsOfReturn(figuredCaseReturn: TaxCalculationSummary, taxReturnY
     worksheetToCheck('Schedule H Worksheet 2', creditReductionWorksheetLines(householdEmploymentTaxes?.worksheet2), householdEmploymentTaxes?.worksheet2),
     worksheetToCheck('adoption carryforward', adoptionCarryforwardWorksheetLines(taxReturnYear), form8839?.carryforwardWorksheet),
     worksheetToCheck('adoption benefits of earlier years', PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, form8839?.priorYearBenefitsWorksheet),
+    worksheetToCheck('Form 4562', form4562WorksheetLines(taxReturnYear as TaxYear, figuredCaseReturn.filingStatus === 'married_separate', form4562?.lines), form4562?.lines),
+    ...(form4562?.assets || []).map(figuredDepreciableAsset => worksheetToCheck('depreciable asset', DEPRECIABLE_ASSET_LINES, figuredDepreciableAsset.workingOfAsset)),
+    worksheetToCheck('amortization in total', amortizationTotalLines(taxReturnYear as TaxYear), amortizationOfYear?.amortizationFormLines),
+    ...(amortizationOfYear?.figuredAmortizedCosts || []).map(figuredAmortizedCost => worksheetToCheck('amortized cost', AMORTIZED_COST_LINES, figuredAmortizedCost.workingOfCost)),
     ...Object.values(socialSecurity?.worksheet2 || {}).map(worksheetAmounts => worksheetToCheck('Pub. 915 Worksheet 2', lumpSumWorksheetLines(false), worksheetAmounts)),
     ...Object.values(socialSecurity?.worksheet3 || {}).map(worksheetAmounts => worksheetToCheck('Pub. 915 Worksheet 3', lumpSumWorksheetLines(true), worksheetAmounts)),
   ];

@@ -927,15 +927,28 @@ export interface RentalPropertyRow {
 }
 
 /**
- * One depreciable asset on Form 4562 (WP-F8): MACRS GDS property of 5, 7, 27.5 or 39 years. Its depreciation goes to
- * the Schedule C business or rental property named in usedIn, replacing the depreciation typed there.
+ * One depreciable asset on Form 4562. Its depreciation goes to the business, farm, rental property or Form 2106 named in
+ * usedIn, replacing the depreciation typed there.
  */
 export interface DepreciableAssetRow {
   id: number;
   description?: string;
-  /** 'business:<Schedule C id>', 'farm:<Schedule F id>' or 'rental:<rental property id>'. */
+  /** 'business:<Schedule C id>', 'farm:<Schedule F id>', 'rental:<rental property id>' or 'employee:<Form 2106 id>'. */
   usedIn?: string;
-  recoveryPeriod?: '3' | '5' | '7' | '10' | '15' | '20' | '27.5' | '39';
+  /** What the asset is, when its class has rules of its own; empty: the recovery period says it all. */
+  propertyKindForDepreciation?: '' | 'qualifiedImprovementProperty' | 'buildingSystemOrRoof' | 'fruitOrNutTreeOrVine' | 'passengerCar'
+    | 'lightTruckOrVan' | 'heavySportUtilityVehicle' | 'otherListedProperty' | 'computerSoftware' | 'qualifiedProductionProperty'
+    | 'methodNotBasedOnYears' | 'otherDepreciation';
+  /** The property class under GDS. 25: water utility property; 31.5: a building placed in service before May 13, 1993;
+   * 50: railroad grading or tunnel bore. */
+  recoveryPeriod?: '3' | '5' | '7' | '10' | '15' | '20' | '25' | '27.5' | '31.5' | '39' | '50';
+  /** Empty: the method of the property class. alternativeRequired: ADS because the law asks for it (a farm that elected out
+   * of section 263A, an electing real property business, property used abroad), so no special allowance. */
+  depreciationMethodChosen?: '' | 'decliningBalance150' | 'straightLine' | 'alternativeElected' | 'alternativeRequired';
+  /** ADS recovery period (Pub. 946 Appendix B), when the property class doesn't give it. */
+  alternativeRecoveryYears?: number;
+  /** On an Indian reservation and placed in service before 2022: shorter GDS periods. */
+  isIndianReservationProperty?: boolean;
   datePlacedInService?: string; // YYYY-MM-DD
   /** Date acquired (bought or under a binding contract), for the special allowance; empty: the date placed in service. */
   dateAcquired?: string;
@@ -953,6 +966,43 @@ export interface DepreciableAssetRow {
   /** Earlier years' assets other than buildings: the convention that year (mid-quarter if more than 40% of that year's
    * property was placed in service in October-December). Empty: half-year. */
   convention?: 'half_year' | 'mid_quarter';
+  /** Listed property: use to produce income that isn't a trade or business. It counts for the depreciation, but not for the
+   * more-than-50% test. */
+  investmentUsePercent?: number;
+  /** Long production period property and certain aircraft: a higher special allowance rate while the rates went down. */
+  isLongProductionProperty?: boolean;
+  /** Fruit or nut trees and vines: the special allowance was elected for the year planted or grafted (dateAcquired). */
+  electSpecialAllowanceWhenPlanted?: boolean;
+  /** Qualified production property: the part of the basis designated for the 100% allowance. */
+  designatedProductionBasis?: number;
+  /** A passenger automobile past its recovery period: what the yearly limits left, figured as if all use was business. */
+  unrecoveredBasisAtStart?: number;
+  /** When the percentage tables stopped applying in an earlier year (a casualty, a short tax year, a credit recaptured):
+   * the business part's adjusted basis on January 1, and the recovery period left then. */
+  adjustedBasisAtStart?: number;
+  recoveryYearsLeftAtStart?: number;
+  /** A change in the basis this year other than depreciation, minus for a decrease: repairs after a casualty, for one. A
+   * casualty on Form 4684 that names this asset is added by itself. */
+  basisChangeThisYear?: number;
+  /** methodNotBasedOnYears and otherDepreciation: this year's amount (Form 4562 line 15 or 16). */
+  depreciationFiguredElsewhere?: number;
+}
+
+/** One cost amortized on Form 4562 Part VI (2026: Form 4562-B). */
+export interface AmortizedCostRow {
+  id: number;
+  description?: string;
+  /** As for a depreciable asset; 'timber' for reforestation costs of timber held outside a business (Schedule 1 line 24d). */
+  usedIn?: string;
+  /** What the cost is: the law that lets it be amortized, its period and when it starts. */
+  kindOfAmortizedCost?: '' | 'section197Intangible' | 'startupCosts' | 'reforestationCosts' | 'leaseAcquisitionCosts' | 'pollutionControlFacility'
+    | 'domesticResearch' | 'domesticResearchBefore2025' | 'foreignResearch' | 'geologicalCosts' | 'optionalWriteOff' | 'otherIntangible';
+  /** The whole cost, before any part deducted at once. */
+  costToAmortize?: number;
+  /** The first month amortized, or the date the cost was paid when the law starts the period itself. */
+  dateAmortizationBegins?: string;
+  /** Asked only when the law leaves the period open. */
+  monthsOfAmortization?: number;
 }
 
 /** One sale of business property on Form 4797 (WP-F8). */
@@ -1332,6 +1382,9 @@ export interface CasualtyPropertyRow {
   depreciation?: number;
   isDepreciableRealProperty?: boolean;
   additionalDepreciation?: number;
+  /** Business property that is on Form 4562: its cost and depreciation are used when they aren't typed here, and its later
+   * depreciation is figured on what is left. */
+  damagedAssetId?: string;
 }
 
 /** Form 4797 amounts that don't come from a sale row (WP-F8). */
@@ -1425,6 +1478,9 @@ export interface ScheduleFFarm {
 export interface Form4562Facts {
   /** Line 10: section 179 deduction carried over from last year (last year's line 13). */
   section179Carryover?: number;
+  /** A tax year of less than 12 months: its first and last day. Empty: the calendar year. */
+  shortTaxYearFirstDay?: string;
+  shortTaxYearLastDay?: string;
 }
 
 /** One Form 1098, Mortgage Interest Statement (WP-F4). */
@@ -1767,6 +1823,8 @@ export interface OtherIncome {
   form982Properties?: Form982PropertyRow[];
   form172Facts?: Form172Facts;
   form4562Facts?: Form4562Facts;
+  /** Costs amortized on Form 4562 Part VI (2026: Form 4562-B). */
+  amortizedCosts?: AmortizedCostRow[];
   alimonyReceived?: number; // Schedule 1 Line 2a (Pre-2019 divorce)
   foreignEarnedIncomeExclusion?: number; // Form 2555 exclusion (up to $126,500/$130,000)
   /** Income from sources within Puerto Rico excluded from income (IRC 933): Schedule 1-A line 2a, Schedule A SALT
@@ -3728,6 +3786,8 @@ export interface TaxCalculationSummary {
   form8582?: import('./form8582.js').Form8582Result;
   /** Form 4562, when depreciable assets are entered (WP-F8). */
   form4562?: import('./form4562.js').Form4562Result;
+  /** Form 4562 Part VI; Form 4562-B from 2026. */
+  amortizationOfYear?: import('./amortization.js').AmortizationOfYear;
   /** Schedule F for each farm entered (WP-F8). */
   scheduleF?: import('./schedule-f.js').ScheduleFResult[];
   /** Form 4797, when a sale or one of its other amounts is entered (WP-F8). */

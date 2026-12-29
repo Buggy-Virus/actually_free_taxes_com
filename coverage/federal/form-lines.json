@@ -1559,8 +1559,7 @@
       "tier": "situational",
       "gap": "Form 4797 line 18b (20b in 2026), with the Form 4684 Section B gains and losses. Open: what those two forms leave open (FED.f4797.form, FED.f4684.casualty).",
       "planItemsClosingGap": [
-        "PLAN 1.7",
-        "PLAN 1.16"
+        "PLAN 1.7"
       ],
       "verified": {
         "date": "2026-12-25",
@@ -2473,21 +2472,17 @@
       "form": "sch1",
       "line": "24d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Entered as one amount (line 24d item). Reforestation amortization is figured on Form 4562 Part VI (2026: Form 4562-B), which WP-F8 builds.",
-      "planItemsClosingGap": [
-        "PLAN 1.16"
-      ],
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024 (irs-prior/i1040gi--2024.pdf), 2025 (irs-pdf/i1040gi.pdf) and 2026 draft (irs-dft/i1040gi--dft.pdf), and Schedule 1 (Form 1040) 2024, 2025 and 2026: line 24d, \"Enter reforestation amortization and expenses (see the Instructions for Form 4562)\" (2026 draft: Form 4562-B)."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+        "finding": "Instructions for Schedule C (2026) Part V: up to $10,000 ($5,000 married filing separately) for each qualified timber property, the rest over 84 months; 26 U.S.C. 194: the 84 months begin with the second half of the tax year. Instructions for Form 1040 (2024, 2025, 2026 draft) line 24d: \"Enter reforestation amortization and expenses\". Form 4562 Part VI (2024, 2025) and Form 4562-B (2026 draft)."
       },
-      "engineFile": "src/schedule1-other-lines.ts",
-      "engineAnchor": "byLine[item.line] = r2((byLine[item.line] || 0) + amount);",
+      "engineFile": "src/amortization.ts",
+      "engineAnchor": "deductedAtOnce = Math.min(costToAmortize, mostDeductedAtOnce);\n      Object.assign(workingOfCost, { mostDeductedAtOnce, deductedAtOnce });",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.sch1_line8_and_line24_items"
+      "testAnchor": "FED.2025.reforestation_first_year_line_24d"
     },
     {
       "id": "FED.sch1.24e",

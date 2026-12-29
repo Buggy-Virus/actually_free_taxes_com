@@ -17,10 +17,16 @@
  *
  * Not modeled: Section C (Ponzi-type schemes, safe harbor) and Section D (the election to deduct a disaster loss in the
  * year before: enter the loss on that year's return); the home office part (Form 8829 lines 9, 29 and 35); inventory;
- * the basis and later depreciation of a damaged Form 4562 asset; postponing a gain is an amount the user gives.
+ * postponing a gain is an amount the user gives.
+ *
+ * A damaged Form 4562 asset (Pub. 946 (2025) chapter 4, Basis adjustment due to casualty loss, and Pub. 551, Decreases to
+ * Basis; read 2026-12-29): its basis goes down by the reimbursement and the deductible loss, and up by a gain reported
+ * and by what is spent on repairs. One destroyed or stolen is disposed of on the day of the casualty.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { CasualtyPropertyRow, TaxYear } from './types.js';
+import { isAmountEntered } from './entered-amounts.js';
+import { depreciationBeforeYear, depreciationThroughSale } from './form4562.js';
+import { CasualtyPropertyRow, DepreciableAssetRow, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const positive = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -99,6 +105,36 @@ function propertyGainOrLoss(row: CasualtyPropertyRow, isBusiness: boolean): { ga
   const decrease = Math.max(0, positive(row.fairMarketValueBefore) - positive(row.fairMarketValueAfter));
   const loss = isBusiness && row.totallyDestroyedOrStolen ? basis : Math.min(basis, decrease);
   return { gain: 0, loss: r2(Math.max(0, loss - reimbursement)) };
+}
+
+const damagedAssetOf = (casualtyPropertyRow: CasualtyPropertyRow, depreciableAssetRows: DepreciableAssetRow[]) => (casualtyPropertyRow.propertyUse === 'business' && casualtyPropertyRow.damagedAssetId ? depreciableAssetRows.find(depreciableAssetRow => String(depreciableAssetRow.id) === String(casualtyPropertyRow.damagedAssetId)) : undefined);
+
+/** Business property that names its Form 4562 asset gets that asset's cost, depreciation and business where none is typed. */
+export function fillCasualtiesFromAssets(taxReturnYear: TaxYear, casualtyPropertyRows: CasualtyPropertyRow[], depreciableAssetRows: DepreciableAssetRow[]): CasualtyPropertyRow[] {
+  return casualtyPropertyRows.map(casualtyPropertyRow => {
+    const damagedAssetRow = damagedAssetOf(casualtyPropertyRow, depreciableAssetRows);
+    if (!damagedAssetRow) return casualtyPropertyRow;
+    const { businessBasis: businessPartOfBasis, total: depreciationTakenBefore } = casualtyPropertyRow.totallyDestroyedOrStolen ? depreciationThroughSale(damagedAssetRow, taxReturnYear, casualtyPropertyRow.dateOfCasualty || `${taxReturnYear}-12-31`) : depreciationBeforeYear(damagedAssetRow, taxReturnYear);
+    return {
+      ...casualtyPropertyRow, usedIn: casualtyPropertyRow.usedIn || damagedAssetRow.usedIn, dateAcquired: casualtyPropertyRow.dateAcquired || damagedAssetRow.dateAcquired || damagedAssetRow.datePlacedInService,
+      costOrOtherBasis: isAmountEntered(casualtyPropertyRow.costOrOtherBasis) ? casualtyPropertyRow.costOrOtherBasis : businessPartOfBasis, depreciation: isAmountEntered(casualtyPropertyRow.depreciation) ? casualtyPropertyRow.depreciation : depreciationTakenBefore,
+    };
+  });
+}
+
+/** What the casualties do to the Form 4562 assets they name: the change in basis, or the day of the total loss. */
+export function casualtyEffectsOnAssets(casualtyPropertyRows: CasualtyPropertyRow[], figuredCasualtyForm: Form4684Result | undefined, depreciableAssetRows: DepreciableAssetRow[]): { basisChangeByAsset: Record<string, number>; dateDestroyedByAsset: Record<string, string> } {
+  const basisChangeByAsset: Record<string, number> = {};
+  const dateDestroyedByAsset: Record<string, string> = {};
+  casualtyPropertyRows.forEach(casualtyPropertyRow => {
+    const damagedAssetRow = damagedAssetOf(casualtyPropertyRow, depreciableAssetRows);
+    const figuredCasualtyProperty = figuredCasualtyForm?.properties.find(propertyOnForm4684 => propertyOnForm4684.id === casualtyPropertyRow.id);
+    if (!damagedAssetRow || !figuredCasualtyProperty) return;
+    const keyOfDamagedAsset = String(damagedAssetRow.id);
+    if (casualtyPropertyRow.totallyDestroyedOrStolen) dateDestroyedByAsset[keyOfDamagedAsset] = casualtyPropertyRow.dateOfCasualty || '';
+    else basisChangeByAsset[keyOfDamagedAsset] = r2((basisChangeByAsset[keyOfDamagedAsset] || 0) - positive(casualtyPropertyRow.reimbursement) - figuredCasualtyProperty.loss + figuredCasualtyProperty.gain);
+  });
+  return { basisChangeByAsset, dateDestroyedByAsset };
 }
 
 export function computeForm4684(year: TaxYear, rows: CasualtyPropertyRow[]): Form4684Result {

@@ -17,7 +17,9 @@
  */
 import { dollarsAndCents } from './amount-text.js';
 import { MILEAGE_RATE } from './income-docs.js';
-import { macrsTablePercent, specialAllowanceRate } from './form4562.js';
+import { specialAllowanceRate } from './form4562.js';
+import { macrsTablePercent } from './macrs-depreciation.js';
+import { automobileLimitForYearOfUse, passengerAutomobileLimits, SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT } from './passenger-automobile-limits.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
@@ -34,21 +36,6 @@ const STRAIGHT_LINE = {
     januaryToSeptember: [10, 20, 20, 20, 20, 10],
     octoberToDecember: [2.5, 20, 20, 20, 20, 17.5],
 };
-/** Line 36: the most depreciation for a passenger automobile, by the calendar year it was placed in service: first year with
- * the special allowance, first year without it, second, third, and each later year. */
-const PASSENGER_AUTOMOBILE_LIMITS = {
-    2018: [18000, 10000, 16000, 9600, 5760],
-    2019: [18100, 10100, 16100, 9700, 5760],
-    2020: [18100, 10100, 16100, 9700, 5760],
-    2021: [18200, 10200, 16400, 9800, 5860],
-    2022: [19200, 11200, 18000, 10800, 6460],
-    2023: [20200, 12200, 19500, 11700, 6960],
-    2024: [20400, 12400, 19800, 11900, 7160],
-    2025: [20200, 12200, 19600, 11800, 7060],
-    2026: [20300, 12300, 19800, 11900, 7160],
-};
-/** The part of the cost of a sport utility vehicle (not under the line 36 limits) that section 179 can cover. */
-const SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT = { 2024: 30500, 2025: 31300, 2026: 32000 };
 /** Line 34, a vehicle sold in the year and placed in service October to December: the part of the year's depreciation. */
 const yearOfSaleShare = (monthSold) => [0.125, 0.375, 0.625, 0.875][Math.floor((monthSold - 1) / 3)];
 export function enteredEmployeeBusinessExpenses(forms) {
@@ -99,7 +86,7 @@ function depreciationOfVehicle(vehicle, year, businessShare, L, notes) {
     const yearPlaced = Number(vehicle.datePlacedInService.slice(0, 4));
     const yearOfUse = year - yearPlaced + 1;
     const isUnderLimits = !vehicle.isNotUnderPassengerAutomobileLimits;
-    const limits = PASSENGER_AUTOMOBILE_LIMITS[yearPlaced];
+    const limits = yearPlaced >= 2018 ? passengerAutomobileLimits(yearPlaced) : undefined;
     if (isUnderLimits && !limits) {
         notes.push('Form 2106 line 36: the limits for a car placed in service before 2018 are in Pub. 463; figure its depreciation there and enter it as line 28.');
         return 0;
@@ -119,7 +106,7 @@ function depreciationOfVehicle(vehicle, year, businessShare, L, notes) {
     if (isFirstYear && isMostlyBusiness && vehicle.takesSpecialDepreciationAllowance && !takesSpecialAllowance) {
         notes.push('Form 2106 line 31: a vehicle acquired before September 28, 2017 gets no special depreciation allowance, so none is taken and the lower first-year limit applies on line 36.');
     }
-    const yearLimit = !isUnderLimits ? undefined : isFirstYear ? limits[takesSpecialAllowance ? 0 : 1] : limits[Math.min(yearOfUse, 4)];
+    const yearLimit = !isUnderLimits || !limits ? undefined : automobileLimitForYearOfUse(limits, yearOfUse, takesSpecialAllowance);
     L['30'] = cost;
     if (yearLimit !== undefined) {
         L['36'] = yearLimit;
@@ -187,7 +174,7 @@ export function computeForm2106(input) {
         L['1'] = r2(vehicles.reduce((t, v) => t + v.expense, 0));
         L['2'] = positive(form.parkingTollsAndLocalTransportation);
         L['3'] = r2(positive(form.lodging) + positive(form.otherTravel));
-        L['4'] = positive(form.otherExpenses);
+        L['4'] = r2(positive(form.otherExpenses) + (input.depreciationOfOtherAssets?.(form.id) || 0));
         L['5'] = positive(form.meals);
         L['6A'] = r2(L['1'] + L['2'] + L['3'] + L['4']);
         L['6B'] = L['5'];

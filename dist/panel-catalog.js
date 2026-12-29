@@ -161,9 +161,9 @@ export const PANEL_CATALOG = [
     {
         key: 'form-4562-depreciation',
         section: 'other-income',
-        title: 'Depreciation',
-        officialTitle: 'Form 4562 • Section 179, special allowance, MACRS (Schedule C line 13, Schedule E line 18, Schedule F line 14)',
-        shortExplanation: 'Business, farm and rental assets: cost, date placed in service and recovery period; the depreciation is figured.',
+        title: 'Depreciation and Amortization',
+        officialTitle: 'Form 4562 • Section 179, special allowance, MACRS, vehicles, amortization (Schedule C line 13, Schedule E line 18, Schedule F line 14)',
+        shortExplanation: 'Business, farm, rental and job assets, and costs such as startup, goodwill and reforestation: this year\'s deduction is figured.',
         ratingKey: 'sched-e-rental',
         size: 'full',
         inputIds: []

@@ -21,6 +21,7 @@
 import { dollarsAndCents } from './amount-text.js';
 import { BusinessPropertySale, DepreciableAssetRow, Form4797Facts, TaxYear } from './types.js';
 import { depreciationThroughSale } from './form4562.js';
+import { propertyClassOfAsset, ShortTaxYearDates } from './macrs-depreciation.js';
 import { Form4684ToForm4797 } from './form4684.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -97,6 +98,8 @@ export interface Form4797Input {
   passiveLossNotAllowed?: Record<string, { partI: number; partII: number }>;
   /** Form 4684 Section B. */
   casualties?: Form4684ToForm4797;
+  /** The dates of a tax year of less than 12 months, for the depreciation in the year of sale. */
+  shortTaxYear?: ShortTaxYearDates;
 }
 
 /** The printed number of a 2025 line on the year's form: the 2026 form adds lines 7 and 18. */
@@ -172,13 +175,13 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
   const sales = kept.map((s): Form4797SaleResult => {
     const description = (s.description || '').trim() || `Sale ${s.id}`;
     const asset = s.depreciableAssetId ? input.assets.find(a => String(a.id) === String(s.depreciableAssetId)) : undefined;
-    const figured = asset ? depreciationThroughSale(asset, year, s.dateSold || `${year}-12-31`) : undefined;
+    const figured = asset ? depreciationThroughSale(asset, year, s.dateSold || `${year}-12-31`, input.shortTaxYear) : undefined;
     const usedIn = s.usedIn || asset?.usedIn || '';
     const acquired = s.dateAcquired || asset?.dateAcquired || asset?.datePlacedInService || '';
     const sold = s.dateSold || `${year}-12-31`;
     let propertyType = s.propertyType || '';
     if (!propertyType) {
-      const building = !!asset && ['15', '20', '27.5', '39'].includes(asset.recoveryPeriod || '7') && !(figured && figured.section179 > 0);
+      const building = !!asset && ['15', '20', '27.5', '31.5', '39', '50'].includes(propertyClassOfAsset(asset)) && !(figured && figured.section179 > 0);
       propertyType = building ? 'section1250' : asset || positive(s.depreciation) > 0 ? 'section1245' : 'land';
     }
     const isLivestock = propertyType in LIVESTOCK_MONTHS;

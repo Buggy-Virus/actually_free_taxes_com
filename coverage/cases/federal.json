@@ -47246,6 +47246,1634 @@
         "recoveries.earlierYears.0.lines.7": 0,
         "recoveries.earlierYears.1.lines.7": 21900
       }
+    },
+    {
+      "id": "FED.2025.p463_car_used_40_percent_straight_line",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4, Car Used 50% or Less for Business, example: car bought in May 2025 for $17,500, used 40% for business: no section 179 deduction or special allowance, straight line over 5 years, $17,500 × 40% × 10% = $700, under the limit of $12,200 × 40% = $4,880. The section 179 election entered is ignored. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-05-10",
+              "cost": 17500,
+              "propertyKindForDepreciation": "passengerCar",
+              "businessUsePercent": 40,
+              "section179Elected": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.27": 700,
+        "form4562.lines.25": 0,
+        "form4562.lines.12": 0,
+        "form4562.lines.21": 700,
+        "form4562.assets.0.workingOfAsset.limitForBusinessUse": 4880,
+        "scheduleC.0.lines.13": 700
+      }
+    },
+    {
+      "id": "FED.2025.p463_truck_90_percent_use_second_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4, MACRS Depreciation Chart example: used truck bought in February 2024 for $9,200, no section 179 deduction or special allowance, used 90% for business in 2025: $9,200 × 90% × 32% = $2,650. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Truck",
+              "usedIn": "business:1",
+              "datePlacedInService": "2024-02-10",
+              "cost": 9200,
+              "propertyKindForDepreciation": "lightTruckOrVan",
+              "businessUsePercent": 90
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 2650,
+        "form4562.lines.17": 0,
+        "form4562.lines.22": 2650
+      }
+    },
+    {
+      "id": "FED.2024.p463_car_last_year_of_recovery_period",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4, Unrecovered basis, example: car bought in April 2019 for $61,500, no section 179 deduction or special allowance; 2024 is the sixth year: 5.76% = $3,542, under the limit of $5,760. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2019-04-10",
+              "cost": 61500,
+              "propertyKindForDepreciation": "passengerCar"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 3542,
+        "form4562.assets.0.workingOfAsset.yearlyLimitForAutomobile": 5760
+      }
+    },
+    {
+      "id": "FED.2025.p463_car_unrecovered_basis_after_recovery_period",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4, Unrecovered basis, example: car bought in April 2019 for $61,500, no section 179 deduction or special allowance; at the end of 2024 the unrecovered basis is $10,538 ($61,500 − $50,962), and in 2025 the deduction is the lesser of $5,760 and that basis. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2019-04-10",
+              "cost": 61500,
+              "propertyKindForDepreciation": "passengerCar"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 5760,
+        "form4562.assets.0.workingOfAsset.unrecoveredBasis": 10538
+      }
+    },
+    {
+      "id": "FED.2025.p463_car_unrecovered_basis_60_percent_use",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4, Unrecovered basis, example: car bought in April 2019 for $61,500, no section 179 deduction or special allowance; with 60% business use the unrecovered basis is still $10,538, so 2025 gives the lesser of $10,538 × 60% and $5,760 × 60% = $3,456. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2019-04-10",
+              "cost": 61500,
+              "propertyKindForDepreciation": "passengerCar",
+              "businessUsePercent": 60
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 3456,
+        "form4562.assets.0.workingOfAsset.unrecoveredBasis": 10538
+      }
+    },
+    {
+      "id": "FED.2024.rev_proc_2019_13_example_1_seventh_year",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-19-13.pdf",
+      "sourceNote": "Rev. Proc. 2019-13 section 4, Example 1: automobile of $60,000 placed in service in 2018, 100% allowance held to $18,000; depreciation of 2019 to 2023 by the tables on $42,000 is $33,599, so $8,401 is left on January 1, 2024: $5,760 is deducted for 2024. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2018-01-10",
+              "cost": 60000,
+              "propertyKindForDepreciation": "passengerCar",
+              "priorSpecialAllowance": 18000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 5760
+      }
+    },
+    {
+      "id": "FED.2025.rev_proc_2019_13_example_1_eighth_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-19-13.pdf",
+      "sourceNote": "Rev. Proc. 2019-13 section 4, Example 1, figured in cents: $60,000 − $18,000 − $13,440 − $8,064 − $4,838.40 − $4,838.40 − $2,419.20 − $5,760 = $2,640 left for 2025. The example rounds each year to whole dollars and so has $2,641. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2018-01-10",
+              "cost": 60000,
+              "propertyKindForDepreciation": "passengerCar",
+              "priorSpecialAllowance": 18000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 2640
+      }
+    },
+    {
+      "id": "FED.2024.rev_proc_2019_13_example_2_section_179",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-19-13.pdf",
+      "sourceNote": "Rev. Proc. 2019-13 section 4, Example 2: the same automobile with an $18,000 section 179 deduction in 2018 (and the 100% allowance not elected out of): the excess of $42,000 is deducted from 2024 on, $5,760 a year. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2018-01-10",
+              "cost": 60000,
+              "propertyKindForDepreciation": "passengerCar",
+              "priorSection179": 18000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.26": 5760,
+        "form4562.assets.0.workingOfAsset.unrecoveredBasis": 42000
+      }
+    },
+    {
+      "id": "FED.2025.car_100_percent_allowance_held_to_first_year_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4: car bought and placed in service in 2025 for $50,000, used 80% for business. The 100% allowance on $40,000 is held to $20,200 × 80% = $16,160, and nothing is left of the limit for other depreciation. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-10",
+              "cost": 50000,
+              "propertyKindForDepreciation": "passengerCar",
+              "dateAcquired": "2025-03-01",
+              "businessUsePercent": 80
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.25": 16160,
+        "form4562.lines.26": 0,
+        "form4562.lines.28": 16160,
+        "form4562.lines.14": 0,
+        "form4562.assets.0.workingOfAsset.basisForDepreciation": 23840
+      }
+    },
+    {
+      "id": "FED.2025.car_section_179_and_40_percent_allowance",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p463.pdf",
+      "sourceNote": "Pub. 463 (2025) chapter 4 and Pub. 946 (2025) chapter 5: car acquired December 2024, placed in service January 2025 for $30,000, $6,000 elected under section 179: the 40% allowance on $24,000 is $9,600, 20% of the other $14,400 is $2,880; $6,000 + $9,600 + $2,880 is under $20,200, so all of it is allowed. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Car",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-01-10",
+              "cost": 30000,
+              "propertyKindForDepreciation": "passengerCar",
+              "dateAcquired": "2024-12-20",
+              "section179Elected": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.7": 6000,
+        "form4562.lines.12": 6000,
+        "form4562.lines.25": 9600,
+        "form4562.lines.26": 2880,
+        "form4562.lines.22": 18480
+      }
+    },
+    {
+      "id": "FED.2025.sport_utility_vehicle_section_179_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 2, Sport Utility and Certain Other Vehicles: no more than $31,300 of a heavy sport utility vehicle can be expensed in 2025. Cost $80,000, election of $50,000, no special allowance: the other $48,700 at 20% (Table A-1) is $9,740; no passenger automobile limit applies over 6,000 pounds. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "SUV",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-06-10",
+              "cost": 80000,
+              "propertyKindForDepreciation": "heavySportUtilityVehicle",
+              "section179Elected": 50000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 31300,
+        "form4562.lines.26": 9740,
+        "form4562.lines.22": 41040
+      }
+    },
+    {
+      "id": "FED.2025.listed_property_investment_use",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 5, Property Used for Both Business and Investment: investment use doesn't count for the more-than-50% test but does for depreciation. Boat of $50,000, 45% business and 30% investment use: straight line over the ADS period. 10 years are entered; Table A-8 gives 5% for the first year: $50,000 × 75% × 5% = $1,875. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Boat",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-04-10",
+              "cost": 50000,
+              "propertyKindForDepreciation": "otherListedProperty",
+              "recoveryPeriod": "10",
+              "businessUsePercent": 45,
+              "investmentUsePercent": 30,
+              "alternativeRecoveryYears": 10
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.27": 1875,
+        "form4562.lines.25": 0
+      }
+    },
+    {
+      "id": "FED.2025.p946_tara_short_tax_year_half_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Property Placed in Service in a Short Tax Year, Example 1: tax year March 15 to December 31, 5-year property of $1,000 placed in service March 16, no special allowance: treated as placed in service August 1, $1,000 × 40% × 5/12 = $167. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Item",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-16",
+              "cost": 1000,
+              "recoveryPeriod": "5",
+              "electOutOfSpecialAllowance": true
+            }
+          ],
+          "form4562Facts": {
+            "shortTaxYearFirstDay": "2025-03-15",
+            "shortTaxYearLastDay": "2025-12-31"
+          }
+        }
+      },
+      "expect": {
+        "form4562.lines.19b": 167,
+        "form4562.assets.0.workingOfAsset.monthsInService": 5
+      }
+    },
+    {
+      "id": "FED.2025.p946_tara_short_tax_year_mid_quarter",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Property Placed in Service in a Short Tax Year, Example 2: the same tax year, the item placed in service October 16: mid-quarter convention, treated as placed in service September 1, $1,000 × 40% × 4/12 = $133. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Item",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-10-16",
+              "cost": 1000,
+              "recoveryPeriod": "5",
+              "electOutOfSpecialAllowance": true
+            }
+          ],
+          "form4562Facts": {
+            "shortTaxYearFirstDay": "2025-03-15",
+            "shortTaxYearLastDay": "2025-12-31"
+          }
+        }
+      },
+      "expect": {
+        "form4562.lines.19b": 133
+      }
+    },
+    {
+      "id": "FED.2026.p946_tara_year_after_short_tax_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Depreciation After a Short Tax Year, simplified method: the adjusted basis on January 1 is $833 ($1,000 − $167); 40% of it is $333. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Item",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-16",
+              "cost": 1000,
+              "recoveryPeriod": "5",
+              "adjustedBasisAtStart": 833
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.17": 333
+      }
+    },
+    {
+      "id": "FED.2025.p946_elm_casualty_basis_adjustment",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Basis adjustment due to casualty loss: 7-year property of $39,000 bought in 2024, $24,000 expensed, 2024 depreciation $536 (mid-quarter table, fourth quarter; $535.50 in cents), casualty loss of $3,000 in July 2025: the adjusted basis is $11,464 ($11,464.50 in cents) and the tables can't be used. The rate is 0.28571 (chapter 4, Example 4 of the same publication): $3,275.52. The casualty names the asset, whose cost, depreciation and loss then come from Form 4684 (value $10,000 before, $7,000 after). (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.f4684.casualty",
+        "FED.sch1.4"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "datePlacedInService": "2024-11-10",
+              "cost": 39000,
+              "recoveryPeriod": "7",
+              "convention": "mid_quarter",
+              "priorSection179": 24000
+            }
+          ],
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "description": "Vandalized machine",
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "none",
+              "dateOfCasualty": "2025-07-10",
+              "fairMarketValueBefore": 10000,
+              "fairMarketValueAfter": 7000,
+              "damagedAssetId": "1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4684.properties.0.loss": 3000,
+        "form4562.assets.0.workingOfAsset.adjustedBasisBeforeYear": 14464.5,
+        "form4562.assets.0.workingOfAsset.basisChangeInYear": -3000,
+        "form4562.lines.17": 3275.52
+      }
+    },
+    {
+      "id": "FED.2025.p946_example_4_casualty_and_repairs",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4, Example 4 (200% DB method and half-year convention): 7-year property of $39,000 bought in July of last year, $24,000 expensed, first-year depreciation $2,144; this year a casualty loss of $3,000 and repairs of $3,500: adjusted basis $13,356 × 0.28571 = $3,816. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "dollar",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "datePlacedInService": "2024-07-10",
+              "cost": 39000,
+              "recoveryPeriod": "7",
+              "priorSection179": 24000,
+              "basisChangeThisYear": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.17": 3816
+      }
+    },
+    {
+      "id": "FED.2025.destroyed_asset_depreciation_to_casualty_date",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 4 (half a year's depreciation in the year of disposition) and Pub. 551: 5-year property of $10,000 placed in service in 2023, no allowance, destroyed by fire in July 2025. Depreciation 20% + 32% + half of 19.20% = $6,160, adjusted basis $3,840, all of it lost (no insurance). (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.f4684.casualty",
+        "FED.sch1.4"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Oven",
+              "usedIn": "business:1",
+              "datePlacedInService": "2023-03-10",
+              "cost": 10000,
+              "recoveryPeriod": "5"
+            }
+          ],
+          "casualtyProperties": [
+            {
+              "id": 1,
+              "description": "Oven",
+              "eventNumber": 1,
+              "propertyUse": "business",
+              "disaster": "none",
+              "dateOfCasualty": "2025-07-10",
+              "fairMarketValueBefore": 5000,
+              "fairMarketValueAfter": 0,
+              "totallyDestroyedOrStolen": true,
+              "damagedAssetId": "1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.17": 960,
+        "form4684.properties.0.loss": 3840
+      }
+    },
+    {
+      "id": "FED.2025.p946_dean_partner_business_income_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 2, Partnerships and Partners, example (Dean): business income of $50,000 and $35,000 from two partnerships less a $5,000 loss of a sole proprietorship: the business income limit is $80,000 and $45,000 of the $125,000 is carried over. The partnerships' $70,000 of section 179 deductions is entered on line 10, as there is no input for it on Schedule K-1. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000,
+              "expenses": {
+                "supplies": 15000
+              }
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-10",
+              "cost": 55000,
+              "recoveryPeriod": "7",
+              "section179Elected": 55000
+            }
+          ],
+          "form4562Facts": {
+            "section179Carryover": 70000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Beech Partnership",
+              "amount": 50000
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Cedar Partnership",
+              "amount": 35000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.11": 80000,
+        "form4562.lines.12": 80000,
+        "form4562.lines.13": 45000
+      }
+    },
+    {
+      "id": "FED.2025.section_179_income_limit_with_section_1231_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 2, Taxable income: section 1231 gains and losses count in the business income limit. Business profit of $10,000 before the deduction and a $7,000 gain on business land: line 11 is $17,000. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Machine",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-10",
+              "cost": 30000,
+              "recoveryPeriod": "7",
+              "section179Elected": 30000
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "description": "Lot",
+              "usedIn": "business:1",
+              "propertyType": "land",
+              "dateAcquired": "2015-01-01",
+              "dateSold": "2025-06-01",
+              "grossSalesPrice": 27000,
+              "costOrOtherBasis": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.11": 17000,
+        "form4562.lines.12": 17000,
+        "form4562.lines.13": 13000
+      }
+    },
+    {
+      "id": "FED.2025.qualified_improvement_property_section_179_and_allowance",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025): qualified improvement property is 15-year property, straight line, and section 179 property (chapters 2 and 4). $120,000 acquired in 2024 and placed in service in March 2025, $20,000 expensed: 40% allowance on $100,000 = $40,000; $60,000 × 3.33% (Table A-8, 15 years, half-year) = $1,998. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Store remodel",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-10",
+              "cost": 120000,
+              "propertyKindForDepreciation": "qualifiedImprovementProperty",
+              "dateAcquired": "2024-10-01",
+              "section179Elected": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 20000,
+        "form4562.lines.14": 40000,
+        "form4562.lines.19e": 1998,
+        "form4562.lines.22": 61998
+      }
+    },
+    {
+      "id": "FED.2026.roof_expensed_as_qualified_real_property",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 2, Qualified section 179 real property: a new roof on a nonresidential building qualifies; the rest is 39-year property without a special allowance. $50,000 placed in service in July 2026, $40,000 expensed: $10,000 × 1.177% (Table A-7a, month 7) = $117.70. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Roof",
+              "usedIn": "business:1",
+              "datePlacedInService": "2026-07-10",
+              "cost": 50000,
+              "propertyKindForDepreciation": "buildingSystemOrRoof",
+              "section179Elected": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.12": 40000,
+        "form4562.lines.14": 0,
+        "form4562.lines.19j": 117.7
+      }
+    },
+    {
+      "id": "FED.2025.alternative_system_elected_with_allowance",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapters 3 and 4: ADS that is elected doesn't rule out the special allowance. Office furniture (10-year class life, Appendix B) of $10,000 acquired in 2024: 40% = $4,000; $6,000 × 5% (Table A-8, 10 years) = $300 on line 20a. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Desks",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-02-10",
+              "cost": 10000,
+              "recoveryPeriod": "7",
+              "dateAcquired": "2024-12-01",
+              "depreciationMethodChosen": "alternativeElected",
+              "alternativeRecoveryYears": 10
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 4000,
+        "form4562.lines.20a": 300,
+        "form4562.lines.19": 0
+      }
+    },
+    {
+      "id": "FED.2025.p225_farm_required_alternative_system",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p225.pdf",
+      "sourceNote": "Pub. 225 (2025) chapters 6 and 7: a farmer who elects not to apply the uniform capitalization rules must use ADS for farm property, without the special allowance. New tractor of $80,000 with a 10-year class life (Pub. 946 Appendix B, asset class 01.1): $80,000 × 5% (Table A-8) = $4,000 on line 20a, and on Schedule F line 14. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Almonds",
+              "salesOfProductsRaised": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "description": "Tractor",
+              "usedIn": "farm:1",
+              "datePlacedInService": "2025-02-10",
+              "cost": 80000,
+              "recoveryPeriod": "5",
+              "depreciationMethodChosen": "alternativeRequired",
+              "alternativeRecoveryYears": 10,
+              "id": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 0,
+        "form4562.lines.20a": 4000,
+        "scheduleF.0.lines.14": 4000
+      }
+    },
+    {
+      "id": "FED.2024.farm_machinery_of_2017_uses_150_percent",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2024) chapter 4: 7-year farm property placed in service after 1988 and before 2018 uses the 150% declining balance method. Machinery of $100,000 placed in service in 2017, eighth year: Table A-14 gives 6.13% = $6,130 (Table A-1 would give 4.46%). (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Corn",
+              "salesOfProductsRaised": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "description": "Combine",
+              "usedIn": "farm:1",
+              "datePlacedInService": "2017-05-10",
+              "cost": 100000,
+              "recoveryPeriod": "7",
+              "id": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.17": 6130
+      }
+    },
+    {
+      "id": "FED.2024.150_percent_and_straight_line_elections",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2024) chapter 4 and Appendix A: 7-year property of $10,000 with the 150% election, Table A-14 first year 10.71% = $1,071; 5-year property of $20,000 with the straight line election, Table A-8 first year 10% = $2,000. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Shelves",
+              "usedIn": "business:1",
+              "datePlacedInService": "2024-05-10",
+              "cost": 10000,
+              "recoveryPeriod": "7",
+              "depreciationMethodChosen": "decliningBalance150",
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Computers",
+              "usedIn": "business:1",
+              "datePlacedInService": "2024-05-10",
+              "cost": 20000,
+              "recoveryPeriod": "5",
+              "depreciationMethodChosen": "straightLine",
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.19c": 1071,
+        "form4562.lines.19b": 2000,
+        "form4562.assets.0.nameOfMethod": "150 DB",
+        "form4562.assets.1.nameOfMethod": "S/L"
+      }
+    },
+    {
+      "id": "FED.2025.vines_allowance_elected_when_planted",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i4562.pdf",
+      "sourceNote": "Instructions for Form 4562 (2025) line 14, Certain plants bearing fruits and nuts: elected for the year planted; planted after January 19, 2025: 100%. Vines of $30,000 planted in March 2025, not yet in service. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Grapes",
+              "salesOfProductsRaised": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Vines",
+              "usedIn": "farm:1",
+              "propertyKindForDepreciation": "fruitOrNutTreeOrVine",
+              "dateAcquired": "2025-03-10",
+              "cost": 30000,
+              "electSpecialAllowanceWhenPlanted": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 30000,
+        "form4562.lines.22": 30000,
+        "scheduleF.0.lines.14": 30000
+      }
+    },
+    {
+      "id": "FED.2026.qualified_production_property",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f4562--dft.pdf",
+      "sourceNote": "Form 4562 for 2026 (draft created 12/14/26) lines 14d and 19k, and Pub. 946 (2025) chapter 3, Qualified production property: 100% of the part of the basis designated. Factory of $1,000,000 placed in service in April 2026, $800,000 designated: $800,000 on line 14d; $200,000 × 1.819% (Table A-7a, month 4) = $3,638 on line 19k. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 2000000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Factory",
+              "usedIn": "business:1",
+              "datePlacedInService": "2026-04-10",
+              "cost": 1000000,
+              "propertyKindForDepreciation": "qualifiedProductionProperty",
+              "designatedProductionBasis": 800000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14d": 800000,
+        "form4562.lines.14a": 0,
+        "form4562.lines.14": 800000,
+        "form4562.lines.19k": 3638,
+        "form4562.lines.22": 803638
+      }
+    },
+    {
+      "id": "FED.2024.long_production_property_allowance",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i4562.pdf",
+      "sourceNote": "Instructions for Form 4562 (2024) line 14: 80% for property with a long production period placed in service in 2024. $100,000 of 10-year property: $80,000, and $20,000 × 10% (Table A-1) = $2,000. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Barge",
+              "usedIn": "business:1",
+              "datePlacedInService": "2024-05-10",
+              "cost": 100000,
+              "recoveryPeriod": "10",
+              "isLongProductionProperty": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.14": 80000,
+        "form4562.lines.19d": 2000
+      }
+    },
+    {
+      "id": "FED.2025.computer_software_36_months",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) chapter 1, Computer software: straight line over 36 months from the month placed in service. $3,600 placed in service in April 2025, no special allowance: 9 months × $100 = $900, on line 16; other depreciation of $1,234 figured elsewhere is on the same line, and $500 by units of production on line 15. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Accounting software",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-04-10",
+              "cost": 3600,
+              "propertyKindForDepreciation": "computerSoftware",
+              "electOutOfSpecialAllowance": true
+            },
+            {
+              "id": 2,
+              "description": "Old machine",
+              "usedIn": "business:1",
+              "propertyKindForDepreciation": "otherDepreciation",
+              "depreciationFiguredElsewhere": 1234
+            },
+            {
+              "id": 3,
+              "description": "Mold",
+              "usedIn": "business:1",
+              "propertyKindForDepreciation": "methodNotBasedOnYears",
+              "depreciationFiguredElsewhere": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.16": 2134,
+        "form4562.lines.15": 500,
+        "form4562.lines.22": 2634
+      }
+    },
+    {
+      "id": "FED.2025.water_utility_and_40_year_building",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+      "sourceNote": "Pub. 946 (2025) Appendix A: nonresidential building of $400,000 under ADS, placed in service in March 2025: Table A-13a, month 3, 1.979% = $7,916, on line 20d; residential building of $300,000 under ADS, month 3: Table A-13, 2.649% = $7,947, on line 20c. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Shop building",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-10",
+              "cost": 400000,
+              "recoveryPeriod": "39",
+              "depreciationMethodChosen": "alternativeElected"
+            },
+            {
+              "id": 2,
+              "description": "Staff housing",
+              "usedIn": "business:1",
+              "datePlacedInService": "2025-03-10",
+              "cost": 300000,
+              "recoveryPeriod": "27.5",
+              "depreciationMethodChosen": "alternativeElected"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.20d": 7916,
+        "form4562.lines.20c": 7947,
+        "form4562.lines.20": 15863
+      }
+    },
+    {
+      "id": "FED.2025.form_2106_equipment_on_line_4",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2106.pdf",
+      "sourceNote": "Instructions for Form 2106, line 4: depreciation of other property used in the job, figured on Form 4562. A reservist's equipment of $2,000 (5-year property, no allowance): 20% = $400, with $100 of other expenses. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation",
+        "FED.f2106.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "otherExpenses": 100
+            }
+          ]
+        },
+        "otherIncome": {
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Radio",
+              "usedIn": "employee:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2025-04-10",
+              "cost": 2000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.19b": 400,
+        "form2106.forms.0.lines.4": 500
+      }
+    },
+    {
+      "id": "FED.2025.startup_costs_first_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "Instructions for Schedule C, Part V, Amortization: startup costs up to $5,000, less the costs over $50,000, and the rest over 180 months from the month the business begins. $53,000, business begun in July 2025: $2,000 at once; $51,000 ÷ 180 × 6 = $1,700 on Form 4562 line 42; $3,700 on Schedule C line 27b. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "amortizedCosts": [
+            {
+              "id": 1,
+              "description": "Startup costs",
+              "usedIn": "business:1",
+              "kindOfAmortizedCost": "startupCosts",
+              "costToAmortize": 53000,
+              "dateAmortizationBegins": "2025-07-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "amortizationOfYear.amortizationFormLines.42": 1700,
+        "amortizationOfYear.amortizationFormLines.43": 0,
+        "amortizationOfYear.amortizationFormLines.44": 1700,
+        "amortizationOfYear.amortizationByActivity.business:1": 3700,
+        "scheduleC.0.lines.28": 3700
+      }
+    },
+    {
+      "id": "FED.2026.goodwill_later_year_form_4562_b",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f4562b--dft.pdf",
+      "sourceNote": "Form 4562-B (December 2026 draft, created 12/10/26) lines 1 to 3, and Instructions for Form 4562 (2025) line 42, section 197 intangibles over 180 months: goodwill of $90,000 bought in March 2024 gives $500 a month, $6,000 on line 2; a customer list of $18,000 bought in October 2026 gives 3 × $100 on line 1. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "amortizedCosts": [
+            {
+              "id": 1,
+              "description": "Goodwill",
+              "usedIn": "business:1",
+              "kindOfAmortizedCost": "section197Intangible",
+              "costToAmortize": 90000,
+              "dateAmortizationBegins": "2024-03-15"
+            },
+            {
+              "id": 2,
+              "description": "Customer list",
+              "usedIn": "business:1",
+              "kindOfAmortizedCost": "section197Intangible",
+              "costToAmortize": 18000,
+              "dateAmortizationBegins": "2026-10-20"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "amortizationOfYear.amortizationFormLines.1": 300,
+        "amortizationOfYear.amortizationFormLines.2": 6000,
+        "amortizationOfYear.amortizationFormLines.3": 6300,
+        "scheduleC.0.lines.28": 6300
+      }
+    },
+    {
+      "id": "FED.2025.reforestation_first_year_line_24d",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "Instructions for Schedule C (2026) Part V, reforestation costs, and 26 U.S.C. 194: up to $10,000 deducted at once, the rest over 84 months that begin with the second half of the tax year, and Instructions for Form 4562 (2025) line 42. $18,400 paid in April 2025: $10,000, and $8,400 ÷ 84 × 6 = $600; $10,600 on Schedule 1 line 24d. (read 2026-12-29)",
+      "covers": [
+        "FED.sch1.24d",
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "amortizedCosts": [
+            {
+              "description": "Seedlings",
+              "usedIn": "timber",
+              "kindOfAmortizedCost": "reforestationCosts",
+              "costToAmortize": 18400,
+              "dateAmortizationBegins": "2025-04-10",
+              "id": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "amortizationOfYear.amortizationFormLines.42": 600,
+        "schedule1AdjustmentLines.24d": 10600
+      }
+    },
+    {
+      "id": "FED.2026.reforestation_second_year_line_24d",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "Instructions for Schedule C (2026) Part V, reforestation costs, and 26 U.S.C. 194: $18,400 paid in April 2025, $10,000 of it deducted then: 12 of the 84 months, $1,200, on Form 4562-B line 2 and Schedule 1 line 24d. (read 2026-12-29)",
+      "covers": [
+        "FED.sch1.24d",
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "amortizedCosts": [
+            {
+              "description": "Seedlings",
+              "usedIn": "timber",
+              "kindOfAmortizedCost": "reforestationCosts",
+              "costToAmortize": 18400,
+              "dateAmortizationBegins": "2025-04-10",
+              "id": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "amortizationOfYear.amortizationFormLines.2": 1200,
+        "schedule1AdjustmentLines.24d": 1200
+      }
+    },
+    {
+      "id": "FED.2024.reforestation_separate_return",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "Instructions for Schedule C (2026) Part V, reforestation costs, and 26 U.S.C. 194(b)(1): $5,000 for a married person filing separately. $13,400 paid in 2024: $5,000, and $8,400 ÷ 84 × 6 = $600. (read 2026-12-29)",
+      "covers": [
+        "FED.sch1.24d",
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_separate",
+        "otherIncome": {
+          "amortizedCosts": [
+            {
+              "description": "Seedlings",
+              "usedIn": "timber",
+              "kindOfAmortizedCost": "reforestationCosts",
+              "costToAmortize": 13400,
+              "dateAmortizationBegins": "2024-04-10",
+              "id": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1AdjustmentLines.24d": 5600
+      }
+    },
+    {
+      "id": "FED.2024.lease_cost_last_months_and_research",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i4562.pdf",
+      "sourceNote": "Instructions for Form 4562 (2024) lines 42 and 43. Lease cost of $6,000 over a 60-month lease that began in May 2019: 4 months left in 2024, $400. Research in the United States of $50,000 paid in 2023, over 60 months from the middle of 2023: $10,000. Research paid in 2024, $20,000: 6 months, $2,000. (read 2026-12-29)",
+      "covers": [
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ],
+          "amortizedCosts": [
+            {
+              "id": 1,
+              "description": "Lease",
+              "usedIn": "business:1",
+              "kindOfAmortizedCost": "leaseAcquisitionCosts",
+              "costToAmortize": 6000,
+              "monthsOfAmortization": 60,
+              "dateAmortizationBegins": "2019-05-01"
+            },
+            {
+              "id": 2,
+              "description": "Research 2023",
+              "usedIn": "business:1",
+              "kindOfAmortizedCost": "domesticResearchBefore2025",
+              "costToAmortize": 50000,
+              "dateAmortizationBegins": "2023-02-01"
+            },
+            {
+              "id": 3,
+              "description": "Research 2024",
+              "usedIn": "business:1",
+              "kindOfAmortizedCost": "domesticResearchBefore2025",
+              "costToAmortize": 20000,
+              "dateAmortizationBegins": "2024-02-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "amortizationOfYear.amortizationFormLines.42": 2000,
+        "amortizationOfYear.amortizationFormLines.43": 10400,
+        "amortizationOfYear.amortizationFormLines.44": 12400
+      }
     }
   ]
 }

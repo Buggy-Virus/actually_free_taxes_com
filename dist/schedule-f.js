@@ -90,6 +90,11 @@ export function computeScheduleFs(farms, options) {
         if (mileage > 0 && positive(e.carTruckActual) > 0)
             notes.push('line 10 has both standard mileage and actual car expenses; use one method for each vehicle.');
         PLAIN_EXPENSE_LINES.forEach(([line, key]) => { L[line] = r2(positive(e[key])); });
+        const amortizationThisYear = options.amortizationOfFarm?.(farm.id) || 0;
+        if (amortizationThisYear > 0) {
+            L['32a'] = r2(L['32a'] + amortizationThisYear);
+            notes.push(`line 32: ${dollarsAndCents(amortizationThisYear)} of amortization is added to the other expenses.`);
+        }
         if (year >= 2026) {
             L['21b'] = r2(positive(e.vehicleLoanInterest));
             L['21c'] = r2(positive(e.otherInterest));

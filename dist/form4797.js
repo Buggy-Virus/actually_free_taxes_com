@@ -20,6 +20,7 @@
  */
 import { dollarsAndCents } from './amount-text.js';
 import { depreciationThroughSale } from './form4562.js';
+import { propertyClassOfAsset } from './macrs-depreciation.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 const signed = (v) => Number(v) || 0;
@@ -98,13 +99,13 @@ export function computeForm4797(input) {
     const sales = kept.map((s) => {
         const description = (s.description || '').trim() || `Sale ${s.id}`;
         const asset = s.depreciableAssetId ? input.assets.find(a => String(a.id) === String(s.depreciableAssetId)) : undefined;
-        const figured = asset ? depreciationThroughSale(asset, year, s.dateSold || `${year}-12-31`) : undefined;
+        const figured = asset ? depreciationThroughSale(asset, year, s.dateSold || `${year}-12-31`, input.shortTaxYear) : undefined;
         const usedIn = s.usedIn || asset?.usedIn || '';
         const acquired = s.dateAcquired || asset?.dateAcquired || asset?.datePlacedInService || '';
         const sold = s.dateSold || `${year}-12-31`;
         let propertyType = s.propertyType || '';
         if (!propertyType) {
-            const building = !!asset && ['15', '20', '27.5', '39'].includes(asset.recoveryPeriod || '7') && !(figured && figured.section179 > 0);
+            const building = !!asset && ['15', '20', '27.5', '31.5', '39', '50'].includes(propertyClassOfAsset(asset)) && !(figured && figured.section179 > 0);
             propertyType = building ? 'section1250' : asset || positive(s.depreciation) > 0 ? 'section1245' : 'land';
         }
         const isLivestock = propertyType in LIVESTOCK_MONTHS;

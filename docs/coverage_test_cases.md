@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
+| Federal | 1161 | 0 | 275 | 42 | 844 | 260 | 5 |
 | States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4836 | 22 | 466 | 452 | 3896 | 560 | 20 |
+| All | 4874 | 22 | 477 | 452 | 3923 | 561 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1254 | 6 | 141 | 196 | 911 |
-| 2025 | 2607 | 8 | 263 | 208 | 2128 |
-| 2026 | 975 | 8 | 62 | 48 | 857 |
+| 2024 | 1262 | 6 | 144 | 196 | 916 |
+| 2025 | 2632 | 8 | 270 | 208 | 2146 |
+| 2026 | 980 | 8 | 63 | 48 | 861 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
+| Federal | 1161 | 0 | 275 | 42 | 844 | 260 | 5 |
 | Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (380)
+## 2. Implemented entries whose only cases are hand calculations (381)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -218,6 +218,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.24a` | Schedule 1 line 24a: Jury duty pay (given to employer) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.24b` | Schedule 1 line 24b: Expenses related to rental of personal property (line 8l) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.24c` | Schedule 1 line 24c: Nontaxable value of Olympic and Paralympic medals and USOC prize money | `FED.2024.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_excluded`, `FED.2026.sch1_olympic_medals_excluded`, `FED.2025.sch1_olympic_medals_taxable_mfs` |
+| `FED.sch1.24d` | Schedule 1 line 24d: Reforestation amortization and expenses | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items`, `FED.2025.reforestation_first_year_line_24d`, `FED.2026.reforestation_second_year_line_24d`, `FED.2024.reforestation_separate_return` |
 | `FED.sch1.24e` | Schedule 1 line 24e: Repayment of supplemental unemployment benefits (Trade Act of 1974) | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.24f` | Schedule 1 line 24f: Contributions to section 501(c)(18)(D) pension plans | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |
 | `FED.sch1.24g` | Schedule 1 line 24g: Contributions by certain chaplains to section 403(b) plans | `FED.2024.sch1_line8_and_line24_items`, `FED.2025.sch1_line8_and_line24_items`, `FED.2026.sch1_line8_and_line24_items` |

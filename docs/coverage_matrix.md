@@ -12,25 +12,25 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 259 | 119 | 4 | 54 | 7 | 59 | 1123 |
+| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1161 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 560 | 769 | 73 | 128 | 196 | 303 | 4836 |
+| All | 1726 | 0 | 561 | 768 | 73 | 128 | 196 | 303 | 4874 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 40 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 1254 |
-| 2025 | 40 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 2607 |
-| 2026 | 42 | 134 | 0 of 43 | 0 of 43 | 1 of 27 | 975 |
+| 2024 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 1262 |
+| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2632 |
+| 2026 | 42 | 133 | 0 of 43 | 0 of 43 | 1 of 27 | 980 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 59 | 16 | 0 | 0 | 3 | 7 | 9 | 379 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 48 | 12 | 2 | 0 | 1 | 2 | 12 | 261 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 2 | 11 | 266 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 34 | 7 | 0 | 4 | 0 | 1 | 10 | 78 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 23 | 7 | 0 | 2 | 1 | 0 | 9 | 75 |
@@ -60,13 +60,13 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 53 |
 | Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
 | Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 172 (Net Operating Losses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Form 461 (Limitation on Business Losses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
-| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 19 |
+| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
 | Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
 | Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
@@ -88,7 +88,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8938 and FBAR (Foreign Financial Assets) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8958 (Community Property Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 3903 (Moving Expenses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 11 |
+| Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 12 |
 | Form 4137 (Tax on Unreported Tip Income) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
 | Form 8919 (Uncollected Social Security and Medicare Tax on Wages) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
 | Form 8862 (Claiming Credits After Disallowance) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
