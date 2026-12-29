@@ -631,6 +631,12 @@ export const MI = {
         return { taxable, tax: taxable * rules.rate, deduction };
     },
     // Booklet p. 7: "Illinois, Indiana, Kentucky, Minnesota, Ohio, and Wisconsin have reciprocal agreements with Michigan."
+    treatmentOfFederalLossAmounts: {
+        excessBusinessLoss: {
+            kind: 'own_rule_not_figured', fromTaxYear: 2024,
+            sentenceOnReturn: 'Michigan has its own form for a limited business loss (Form MI-461), which this app does not fill in: your federal excess business loss is kept. Check Form MI-461 before you file.',
+        },
+    },
     reciprocalWith: ['IL', 'IN', 'KY', 'MN', 'OH', 'WI'],
     panels: PANELS,
 };

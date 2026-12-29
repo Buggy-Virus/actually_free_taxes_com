@@ -5797,6 +5797,126 @@
       "expect": {
         "agiCalc.result": 40000
       }
+    },
+    {
+      "id": "IL.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf",
+      "sourceNote": "Form IL-1040 line 1 is federal adjusted gross income, and no Schedule M line changes the business loss limit. The Illinois statute site could not be reached. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. IL-1040 line 1 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 295000
+      }
+    },
+    {
+      "id": "IL.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf",
+      "sourceNote": "Form IL-1040 line 1 is federal adjusted gross income, and no Schedule M line changes the business loss limit. The Illinois statute site could not be reached. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. IL-1040 line 1 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 287000
+      }
+    },
+    {
+      "id": "IL.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "IL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf",
+      "sourceNote": "Form IL-1040 line 1 is federal adjusted gross income, and no Schedule M line changes the business loss limit. The Illinois statute site could not be reached. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. IL-1040 line 1 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 344000
+      }
     }
   ]
 }

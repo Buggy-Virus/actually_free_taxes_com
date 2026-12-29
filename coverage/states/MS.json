@@ -203,6 +203,18 @@
       "engineFile": "src/state-rules/ms.ts"
     },
     {
+      "id": "MS.business_income.excess_business_loss",
+      "category": "business_income",
+      "title": "Limit on business losses: none on the Mississippi return",
+      "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
+      "authority": "https://www.dor.ms.gov",
+      "status": "partial",
+      "engineFile": "src/state-rules/ms.ts",
+      "engineAnchor": "split('39', num(s1['3']), se);",
+      "gap": "The module starts from the state's own income lines and does not read federal Schedule 1 line 8p, so business losses count in full. dor.ms.gov answered HTTP 403 on 2026-12-29, so whether Mississippi has a limit was not read (docs/owner_actions.md A9).",
+      "verified": null
+    },
+    {
       "id": "MS.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state",

@@ -6136,6 +6136,451 @@
       "expect": {
         "stateReturnsCalc.CA.lines.41": 0
       }
+    },
+    {
+      "id": "CA.2026.form_3461_limit_differs_from_federal",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/11.html",
+      "sourceNote": "California limit $320,000 (single); the federal one is $256,000. Wages 600,000, business loss 500,000. Federal line 8p 244,000 (column B); California 500,000 - 320,000 = 180,000 (column C). California AGI = 600,000 - 500,000 + 180,000 = 280,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8pB": 244000,
+        "stateReturnsCalc.CA.lines.CA-s1-8pC": 180000,
+        "stateReturnsCalc.CA.lines.3461-carried-to-next-year": 180000,
+        "stateReturnsCalc.CA.lines.17": 280000
+      }
+    },
+    {
+      "id": "CA.2026.form_3461_joint",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/11.html",
+      "sourceNote": "California limit $640,000 (joint). Wages 900,000, business loss 700,000: line 16 = 60,000. California AGI = 900,000 - 700,000 + 60,000 = 260,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 700000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 900000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 900000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3461-15": 640000,
+        "stateReturnsCalc.CA.lines.CA-s1-8pC": 60000,
+        "stateReturnsCalc.CA.lines.17": 260000
+      }
+    },
+    {
+      "id": "CA.2024.form_3461_wages_line_1",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-3461-instructions.pdf",
+      "sourceNote": "Form FTB 3461 2024 line 1 is the wages. Wages 100,000, business loss 500,000: line 14a = -400,000, line 15 = 305,000, line 16 = -95,000. Federal line 8p = 195,000 (column B). California AGI = 100,000 - 500,000 + 95,000 = -305,000. That wages stay business income in 2024 is a reading (docs/owner_actions.md B89). (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3461-14a": -400000,
+        "stateReturnsCalc.CA.lines.CA-s1-8pB": 195000,
+        "stateReturnsCalc.CA.lines.CA-s1-8pC": 95000,
+        "stateReturnsCalc.CA.lines.17": -305000
+      }
+    },
+    {
+      "id": "CA.2025.form_3461_same_as_federal",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf",
+      "sourceNote": "Line 1 is reserved from 2025. Wages 600,000, business loss 500,000: line 16 = 500,000 - 313,000 = 187,000, the federal amount. California AGI = 287,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8pB": 187000,
+        "stateReturnsCalc.CA.lines.CA-s1-8pC": 187000,
+        "stateReturnsCalc.CA.lines.17": 287000
+      }
+    },
+    {
+      "id": "CA.2025.form_3461_carryover_against_business_income",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf",
+      "sourceNote": "\"enter the line 14b amount (up to the business income amount) ... line 8z, column B\". Business income 100,000 and 150,000 carried from last year: 100,000 is deducted and 50,000 carried on. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {},
+              "otherReceipts": 100000
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-business-loss-limit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "priorYearExcessBusinessLossCarryover": 150000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8zB": 100000,
+        "stateReturnsCalc.CA.lines.3461-carried-to-next-year": 50000
+      }
+    },
+    {
+      "id": "CA.2025.form_3461_carryover_with_loss_under_limit",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf",
+      "sourceNote": "\"when line 14a, current year business loss (positive number), does not exceed line 15 ... subtract line 14a (positive number) from line 15 and enter the result on ... line 8z, column B\". Business loss 200,000 and carryover 150,000: 313,000 - 200,000 = 113,000 is deducted; 37,000 is carried on. California AGI = 300,000 - 200,000 - 113,000 = -13,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 200000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 300000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-business-loss-limit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "priorYearExcessBusinessLossCarryover": 150000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8zB": 113000,
+        "stateReturnsCalc.CA.lines.3461-carried-to-next-year": 37000,
+        "stateReturnsCalc.CA.lines.17": -13000
+      }
+    },
+    {
+      "id": "CA.2025.form_3461_carryover_with_loss_over_limit",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf",
+      "sourceNote": "Business loss 500,000, carryover 150,000 that was all added to income before. Line 14c = -650,000, line 16 = -337,000 (carried to 2026), line 17 = 337,000 - 150,000 = 187,000 (line 8p, column C). (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "adjustments",
+            "itemKey": "ca-business-loss-limit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "priorYearExcessBusinessLossCarryover": 150000,
+                "excessBusinessLossIncludedInPriorYearsIncome": 150000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3461-14c": -650000,
+        "stateReturnsCalc.CA.lines.3461-16": -337000,
+        "stateReturnsCalc.CA.lines.3461-17": 187000,
+        "stateReturnsCalc.CA.lines.CA-s1-8pC": 187000,
+        "stateReturnsCalc.CA.lines.3461-carried-to-next-year": 337000
+      }
+    },
+    {
+      "id": "CA.2025.form_3461_nonresident_column_e",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf",
+      "sourceNote": "Form 540NR uses column E. Florida resident, wages 600,000 in Florida, a loss of 500,000 from a California partnership and income of 200,000 from a Florida one. The federal net loss of 300,000 is under the limit, so line 8p is 0; the California loss of 500,000 is 187,000 over it. Column D = 600,000 - 500,000 + 200,000 + 187,000 = 487,000; column E = -500,000 + 187,000 = -313,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss",
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "CA"
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership 2",
+              "amount": 200000,
+              "state": "FL"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8pC": 187000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 487000,
+        "stateReturnsCalc.CA.lines.CANR-27E": -313000
+      }
+    },
+    {
+      "id": "CA.2026.schedule_s_with_california_excess_business_loss",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
+      "sourceNote": "Wages 700,000 earned in New York and 400,000 at home, a loss of 500,000 from a New York partnership. Schedule S Part I, column (b), \"the amount of income from that item taxed by California\", to line 3: 700,000 - 500,000 + 180,000 = 380,000. The 180,000 is California's excess business loss (500,000 - 320,000), not the federal 244,000. Line 4, California adjusted gross income = 1,100,000 - 500,000 + 180,000 = 780,000; line 5 = 0.4872. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss",
+        "CA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 700000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 700000
+              }
+            ]
+          },
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 400000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "NY"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.S-NY-3": 380000,
+        "stateReturnsCalc.CA.lines.S-NY-4": 780000,
+        "stateReturnsCalc.CA.lines.S-NY-5-x10000": 4872,
+        "stateReturnsCalc.CA.lines.S-NY-8": 380000
+      }
     }
   ]
 }

@@ -3738,6 +3738,8 @@ export interface TaxCalculationSummary {
   form8815?: import('./form8815.js').Form8815Result;
   /** Form 461, when a business loss makes it required or an amount is typed on Schedule 1 line 8p (WP-F8). */
   form461?: import('./form461.js').Form461Result;
+  /** Form 461 worked out on every return, filed or not, for a state that limits business losses by its own rule. */
+  businessLossLimitAsFigured?: import('./form461.js').Form461Result;
   /** Schedule K-1 amounts marked as not from a trade or business. */
   nonbusinessK1Amounts?: number[];
   form7206?: import('./form7206.js').Form7206Result;

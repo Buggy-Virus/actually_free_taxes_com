@@ -559,6 +559,18 @@ export function incomeSourcedWhileResident(items, federal, home, other) {
     return out;
 }
 /**
+ * Of the excess business loss adjustment on the return of `stateOfResidence`, the share sourced to `stateOfSource` while a
+ * resident.
+ * It follows the adjustment's own split, or the business losses where the federal return has no adjustment.
+ */
+export function shareOfExcessBusinessLossTaxedByBoth(incomeItemsOfYear, stateOfResidence, stateOfSource) {
+    const itemsOfFederalAdjustment = incomeItemsOfYear.filter(incomeItem => incomeItem.ref === EXCESS_BUSINESS_LOSS_ITEM);
+    const partsOfAdjustment = (itemsOfFederalAdjustment.length ? itemsOfFederalAdjustment : incomeItemsOfYear.filter(incomeItem => BUSINESS_LOSS_LINES.includes(incomeItem.line) && incomeItem.amount < 0)).flatMap(incomeItem => incomeItem.parts);
+    const sumOfParts = (countsPartOfItem) => partsOfAdjustment.filter(countsPartOfItem).reduce((sumSoFar, partOfIncomeItem) => sumSoFar + partOfIncomeItem.amount, 0);
+    const partOnHomeReturn = sumOfParts(partOfIncomeItem => partOfIncomeItem.periodState === stateOfResidence || partOfIncomeItem.sourceState === stateOfResidence);
+    return partOnHomeReturn ? sumOfParts(partOfIncomeItem => partOfIncomeItem.periodState === stateOfResidence && partOfIncomeItem.sourceState === stateOfSource) / partOnHomeReturn : 0;
+}
+/**
  * Months of residence in `periods` (day numbers within `year`, as in ResolvedPeriod), counted by the form's rule. Days in
  * overlapping periods count once per period, as the periods' own day counts do.
  */

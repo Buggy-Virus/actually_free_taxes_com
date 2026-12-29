@@ -3520,6 +3520,126 @@
       "expect": {
         "stateReturnsCalc.UT.lines.A-51": 30000
       }
+    },
+    {
+      "id": "UT.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S103.html",
+      "sourceNote": "Utah Code 59-10-103: the Code includes comparable provisions as amended, redesignated or reenacted. Form TC-40 line 4 is federal adjusted gross income. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. TC-40 line 4 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "UT.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.4": 295000
+      }
+    },
+    {
+      "id": "UT.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S103.html",
+      "sourceNote": "Utah Code 59-10-103: the Code includes comparable provisions as amended, redesignated or reenacted. Form TC-40 line 4 is federal adjusted gross income. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. TC-40 line 4 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "UT.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.4": 287000
+      }
+    },
+    {
+      "id": "UT.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S103.html",
+      "sourceNote": "Utah Code 59-10-103: the Code includes comparable provisions as amended, redesignated or reenacted. Form TC-40 line 4 is federal adjusted gross income. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. TC-40 line 4 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "UT.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.4": 344000
+      }
     }
   ]
 }

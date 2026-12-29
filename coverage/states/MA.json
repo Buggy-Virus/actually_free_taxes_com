@@ -193,6 +193,23 @@
       "verified": null
     },
     {
+      "id": "MA.business_income.excess_business_loss",
+      "category": "business_income",
+      "title": "Limit on business losses",
+      "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
+      "authority": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section1",
+      "status": "not_modeled",
+      "gap": "Massachusetts has no module, and business losses do not enter its computation, so no limit is applied. mass.gov refuses automated reading (docs/owner_actions.md A1).",
+      "planItemsClosingGap": [
+        "PLAN 4.1"
+      ],
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section1",
+        "finding": "G.L. c. 62 s. 1(c): the Code as of January 1, 2024, which has the limit in 2024 and 2025; the paragraph was amended by chapter 101 of 2026 for 2026."
+      }
+    },
+    {
       "id": "MA.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other jurisdictions (Schedule OJC)",

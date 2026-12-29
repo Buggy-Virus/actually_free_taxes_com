@@ -658,6 +658,19 @@ export function incomeSourcedWhileResident(items: AllocatedItem[], federal: Fede
 }
 
 /**
+ * Of the excess business loss adjustment on the return of `stateOfResidence`, the share sourced to `stateOfSource` while a
+ * resident.
+ * It follows the adjustment's own split, or the business losses where the federal return has no adjustment.
+ */
+export function shareOfExcessBusinessLossTaxedByBoth(incomeItemsOfYear: AllocatedItem[], stateOfResidence: string, stateOfSource: string): number {
+  const itemsOfFederalAdjustment = incomeItemsOfYear.filter(incomeItem => incomeItem.ref === EXCESS_BUSINESS_LOSS_ITEM);
+  const partsOfAdjustment = (itemsOfFederalAdjustment.length ? itemsOfFederalAdjustment : incomeItemsOfYear.filter(incomeItem => BUSINESS_LOSS_LINES.includes(incomeItem.line) && incomeItem.amount < 0)).flatMap(incomeItem => incomeItem.parts);
+  const sumOfParts = (countsPartOfItem: (partOfIncomeItem: AllocationPart) => boolean) => partsOfAdjustment.filter(countsPartOfItem).reduce((sumSoFar, partOfIncomeItem) => sumSoFar + partOfIncomeItem.amount, 0);
+  const partOnHomeReturn = sumOfParts(partOfIncomeItem => partOfIncomeItem.periodState === stateOfResidence || partOfIncomeItem.sourceState === stateOfResidence);
+  return partOnHomeReturn ? sumOfParts(partOfIncomeItem => partOfIncomeItem.periodState === stateOfResidence && partOfIncomeItem.sourceState === stateOfSource) / partOnHomeReturn : 0;
+}
+
+/**
  * How a form counts months of residence:
  * - 'at_least_15_days': a month counts when the periods cover 15 days or more of it ("15 days or more is considered a
  *   month": New Jersey GIT-6, Maryland Instruction 13).

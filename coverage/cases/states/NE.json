@@ -2506,6 +2506,126 @@
         "stateReturnsCalc.NE.stateTaxableIncome": 51150,
         "stateReturnsCalc.NE.stateTaxBeforeCredit": 2026
       }
+    },
+    {
+      "id": "NE.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2714",
+      "sourceNote": "Neb. Rev. Stat. 77-2714: the Internal Revenue Code as it is amended from time to time. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. Form 1040N line 5 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "NE.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.5": 295000
+      }
+    },
+    {
+      "id": "NE.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2714",
+      "sourceNote": "Neb. Rev. Stat. 77-2714: the Internal Revenue Code as it is amended from time to time. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. Form 1040N line 5 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "NE.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.5": 287000
+      }
+    },
+    {
+      "id": "NE.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "NE",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2714",
+      "sourceNote": "Neb. Rev. Stat. 77-2714: the Internal Revenue Code as it is amended from time to time. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. Form 1040N line 5 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "NE.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.5": 344000
+      }
     }
   ]
 }

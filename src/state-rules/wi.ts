@@ -33,6 +33,7 @@ import { lumpSumLineForFiler, lumpSumTaxedAmount, lumpSumTotal } from './lump-su
 import { Form4972ForParticipant } from '../form4972.js';
 import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, canceledDebtInTypedAmountField, mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { ageAtEndOfYear } from '../household.js';
+import { federalExcessBusinessLoss } from './excess-business-loss.js';
 import { formRatio } from './residency.js';
 import type { AllocationPart, PartYearInfo } from './residency.js';
 
@@ -290,7 +291,15 @@ function figureWi(ctx: StateContext, rules: WiYearRules, claimRetirement67: bool
     : 'Schedule I: canceled debt that Wisconsin taxes (lines 1a and 1g) is taken to be in the net adjustment you typed. If it is not, answer the question there.');
   F['I-1a'] = addsCanceledDebt ? dollars(homeDebtForScheduleI) : 0;
   F['I-1g'] = addsCanceledDebt ? dollars(studentLoansForScheduleI) : 0;
-  F['2'] = dollars(num(opts.scheduleI)) + F['I-1a'] + F['I-1g'];
+  // "The excess business loss limitation does not apply for Wisconsin" (Schedule I instructions 2024, 2025 and 2026): the
+  // amount added back on federal Schedule 1 line 8p comes out. A typed net amount may hold it.
+  const excessBusinessLossTakenOut = federalExcessBusinessLoss(ctx);
+  const takesOutExcessBusinessLoss = addsFederalAmountBesideTyped(num(opts.scheduleI), opts.excessBusinessLossInTypedAmount);
+  F['I-excess-business-loss'] = takesOutExcessBusinessLoss ? -dollars(excessBusinessLossTakenOut) || 0 : 0;
+  if (excessBusinessLossTakenOut > 0) notes.push(takesOutExcessBusinessLoss
+    ? `Schedule I: minus the federal excess business loss (Schedule 1 line 8p) = -$${dollars(excessBusinessLossTakenOut).toLocaleString('en-US')}.`
+    : 'Schedule I: the federal excess business loss is taken to be already subtracted in the net adjustment you typed. If it is not, answer the question there.');
+  F['2'] = dollars(num(opts.scheduleI)) + F['I-1a'] + F['I-1g'] + F['I-excess-business-loss'];
   F['3'] = F['1'] + F['2'];
 
   // ---- Schedule SB (subtractions), lines figured from federal amounts.
@@ -794,7 +803,9 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   const lumpSum = num(R['lumpSumFigured']);
   L['M-add'] = dollars(ad('1') * share('2b') + ad('2') * share('7') + (adShared - lumpSum) * py.dayShare
     + (lumpSum ? lumpSumTotal(ctx, wiLumpSumAddition, 'receivedAsResident') : 0));
-  L['16B'] = dollars(col('9').state + schedI * py.dayShare) + L['M-add'];
+  // Column B never held the federal excess business loss (residency.ts), so its subtraction in the adjustment stays in column A.
+  const scheduleIForColumnB = schedI + dollars(federalExcessBusinessLoss(ctx));
+  L['16B'] = dollars(col('9').state + scheduleIForColumnB * py.dayShare) + L['M-add'];
 
   // ---- Lines 17-29: adjustments. Column A the federal adjustments; column B their Wisconsin part plus the Schedule M
   // subtractions, each by the share of the income it subtracts.
@@ -929,7 +940,7 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
     notes.push('Column B counts the income you received while a Wisconsin resident. Items without a W-2 state line or an assignment were split by days of residence: assign them on the "Moved during the year?" panel if you received them at other times.');
   }
   notes.push('Schedule M: the Wisconsin additions and subtractions were split like the income they adjust (the rest by days of residence); enter them on Schedule M as received while a resident.');
-  if (schedI) notes.push('The Schedule I adjustment was put in column A in full and in column B by days of residence.');
+  if (scheduleIForColumnB) notes.push('The Schedule I adjustment was put in column A in full and in column B by days of residence.');
   if (nr && ctx.nonresident?.reciprocalWages) notes.push('Reciprocity: wages a resident of Illinois, Indiana, Kentucky or Michigan earned in Wisconsin are not Wisconsin income (column B line 1). Other Wisconsin income, such as rent or self-employment income, stays taxable.');
   else notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan while a resident of that state are not Wisconsin income (reciprocity).');
   if (farmland > 0) notes.push('Farmland preservation credit (line 61): only full-year Wisconsin residents are eligible, so it is left off. On a joint return where one spouse was a full-year resident, that spouse may claim it: enter it by hand.');
@@ -1020,6 +1031,7 @@ const PANELS: StatePanelDef[] = [
     fields: [
       { key: 'scheduleI', label: 'Line 2: Schedule I line 3 net adjustment (negative to subtract)', kind: 'signed' },
       canceledDebtInTypedAmountField('that Schedule I amount'),
+      { key: 'excessBusinessLossInTypedAmount', label: 'If your federal return adds back an excess business loss (Form 461): is it already subtracted in that Schedule I amount?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: subtract it'], ['yes', 'Yes: do not count it again']] },
       { key: 'retirement67', label: 'Retirement income subtraction for age 67+ (2025 on)', kind: 'select', options: [['auto', 'Claim it only if it gives the better result'], ['yes', 'Claim it'], ['no', 'Do not claim it']] },
       { key: 'spouseAgi', label: 'Married filing separately: your spouse\'s federal AGI', kind: 'money' },
     ],
@@ -1172,6 +1184,10 @@ export const WI: StateModule<WiYearRules> = {
     const deduction = rules.standard.max[st.column];
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: bracketTax(taxable, rules.brackets[st.schedule]), deduction };
+  },
+  treatmentOfFederalLossAmounts: {
+    // "The excess business loss limitation does not apply for Wisconsin" (Schedule I instructions); figureWi adds the note.
+    excessBusinessLoss: { kind: 'left_out' },
   },
   reciprocalWith: WI_RECIPROCAL,
   panels: PANELS,

@@ -1040,6 +1040,12 @@ export const SC: StateModule<ScYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: Math.max(0, scScheduleTax(taxable, rules.schedule)), deduction };
   },
+  treatmentOfFederalLossAmounts: {
+    excessBusinessLoss: {
+      kind: 'own_rule_not_figured', fromTaxYear: 2026,
+      sentenceOnReturn: 'South Carolina follows the federal tax law as of December 31, 2024, so its 2026 limit on business losses is not the new federal one. No official amount for it was published, so your federal excess business loss is kept, and it may be too high for South Carolina.',
+    },
+  },
   reciprocalWith: [], // South Carolina has no reciprocal wage agreements (Schedule NR and SC1040TC instructions: none listed)
   panels: PANELS,
 };

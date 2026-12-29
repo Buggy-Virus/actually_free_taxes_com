@@ -5043,6 +5043,192 @@
       "expect": {
         "agiCalc.result": 40000
       }
+    },
+    {
+      "id": "IN.2025.code_151_booklet_example_add_back_under_loss",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "The booklet's first example for code 151: federal AGI 100,000 = 370,000 salary less a 270,000 allowable loss, 300,000 excess business loss disallowed, 80,000 bonus depreciation add-back: \"Bob will report the $80,000 add-back for bonus depreciation and also report an $80,000 deduction using Code 151.\" (Read 2026-12-29.)",
+      "covers": [
+        "IN.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 370000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 370000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership A",
+              "amount": -570000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8p",
+              "amount": 300000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-schedule-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "S1-4",
+                "amount": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 100000,
+        "stateReturnsCalc.IN.lines.S1-6-code151": -80000,
+        "stateReturnsCalc.IN.lines.3": 100000
+      }
+    },
+    {
+      "id": "IN.2025.code_151_booklet_example_add_back_over_loss",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "The booklet's second example for code 151: a 320,000 bonus depreciation add-back; \"because the excess business loss is less than the Indiana add-back, the Code 151 deduction is limited to the $300,000 excess business loss.\" Line 3 = 100,000 + 320,000 - 300,000. (Read 2026-12-29.)",
+      "covers": [
+        "IN.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 370000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 370000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership A",
+              "amount": -570000
+            }
+          ],
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8p",
+              "amount": 300000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-schedule-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "S1-4",
+                "amount": 320000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S1-6-code151": -300000,
+        "stateReturnsCalc.IN.lines.3": 120000
+      }
+    },
+    {
+      "id": "IN.2025.code_151_nonresident",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "IT-40PNR code 151: the part of the federal line 8p from Indiana sources. Florida resident, wages 600,000 in Florida, a loss of 500,000 from an Indiana partnership (187,000 over the federal limit, all Indiana); bonus depreciation add-back 250,000. The lesser is 187,000. Line 1 = -500,000 + 187,000 = -313,000; line 3 = -313,000 + 250,000 - 187,000 = -250,000. (Read 2026-12-29.)",
+      "covers": [
+        "IN.business_income.excess_business_loss",
+        "IN.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "IN"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-schedule-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "S1-4",
+                "amount": 250000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": -313000,
+        "stateReturnsCalc.IN.lines.S1-6-code151": -187000,
+        "stateReturnsCalc.IN.lines.3": -250000
+      }
     }
   ]
 }
