@@ -1918,8 +1918,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   form8889PartsIIAndIII.forEach(f => scheduleOneNotes.push(...f.notes));
   const line8fReplacement = form8889PartsIIAndIII.length > 0 ? r2(hsaFormIncome - typedLine8f) : 0;
   const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
-  // Form 1040 line 1h: each person's excess elective deferral from W-2 box 12 (src/excess-elective-deferrals.ts). A
-  // typed line 1h item of that kind replaces the figured amount for its person (it is already in wageLines).
+  // Form 1040 line 1h: each person's excess elective deferral and excess Trump account contributions of the employer, from
+  // W-2 box 12 (src/excess-elective-deferrals.ts). A typed
+  // line 1h item of the first kind replaces the figured amount for its person (it is already in wageLines).
   const excessDeferrals = excessElectiveDeferrals(year, (isJointReturn ? ['taxpayer', 'spouse'] as PersonRole[] : ['taxpayer'] as PersonRole[]).map(who => {
     const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
     return {
@@ -1931,9 +1932,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     };
   }));
   excessDeferrals.results.forEach(r => {
-    if (wageLines.typedExcessDeferralsBy[r.who] !== null) return;
-    wageLines.line1h = r2(wageLines.line1h + r.figuredLine1h);
-    wageLines.by[r.who] = r2(wageLines.by[r.who] + r.figuredLine1h);
+    const addedToLine1h = r2(r.trumpAccountExcess + (wageLines.typedExcessDeferralsBy[r.who] !== null ? 0 : r.figuredLine1h));
+    wageLines.line1h = r2(wageLines.line1h + addedToLine1h);
+    wageLines.by[r.who] = r2(wageLines.by[r.who] + addedToLine1h);
   });
   scheduleOneNotes.push(...excessDeferrals.notes);
   // Form 1099-R codes 8 and P from an employer plan (src/corrective-distributions.ts): line 1h, less the excess that is
@@ -2170,7 +2171,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     if (ownsFarm && typedFacts.useFarmOptionalMethod && (Number(typedFacts.grossFarmIncome) || 0) > 0) {
       scheduleOneNotes.push(`Schedule SE Part II: the gross farm income typed (${formatCurrency(Number(typedFacts.grossFarmIncome))}) is ignored; Schedule F line 9 is ${formatCurrency(grossFarmIncomeBy[who])}.`);
     }
-    const hasFacts = (Number(facts.churchEmployeeIncome) || 0) > 0 || (Number(facts.ministerialEarnings) || 0) > 0 || !!facts.useFarmOptionalMethod || !!facts.useNonfarmOptionalMethod;
+    const hasFacts = (Number(facts.churchEmployeeIncome) || 0) > 0 || (Number(facts.ministerialEarnings) || 0) > 0 || (Number(facts.chapterElevenBankruptcyNetProfit) || 0) !== 0 || !!facts.useFarmOptionalMethod || !!facts.useNonfarmOptionalMethod;
     if (r2(seProfitBy[who]) === 0 && !hasFacts) return;
     const se = computeScheduleSEPerson({
       year,

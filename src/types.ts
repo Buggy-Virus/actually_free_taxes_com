@@ -140,6 +140,9 @@ export interface SelfEmploymentTaxFacts {
   nonfarmOptionalMethodYearsUsedBefore?: number;
   /** Gross nonfarm income from partnerships (Schedule K-1 (Form 1065) box 14 code C); Schedule C line 7 is added. */
   partnershipGrossNonfarmIncome?: number;
+  /** Net profit or loss from self-employment that the Form 1041 of the person's Chapter 11 bankruptcy estate reports. It is
+   * not income on this return, but the person owes the self-employment tax on it (Schedule SE line 3). */
+  chapterElevenBankruptcyNetProfit?: number;
 }
 
 /** Why a business's net profit is not net earnings from self-employment (Schedule SE and Schedule 2 line 4 box 1 or 3). */
@@ -155,6 +158,9 @@ export interface ElectiveDeferralFacts {
   /** The part of the excess deferral the person identified to the plan as designated Roth contributions and received
    * back as a corrective distribution (Treas. Reg. 1.402(g)-1(a)). It is in W-2 box 1 already. */
   rothExcessDistributed?: number;
+  /** The limit the person's section 457(b) plan allows in the last 3 years before its normal retirement age, when it is
+   * more than the usual limit plus catch-up contributions (Pub. 525, Increased limit). At most twice the usual limit. */
+  section457IncreasedPlanLimit?: number;
 }
 
 /** Form 1040 line 1h: one person's excess elective deferral figured from W-2 box 12 (WP-F7). */
@@ -171,7 +177,13 @@ export interface ExcessDeferralSummary {
   figuredLine1h: number;
   line1h: number;
   section457Deferrals: number;
+  section457Limit: number;
   section457Over: number;
+  /** The part of `section457Over` that is not in box 1 yet; it is in `figuredLine1h`. */
+  section457OnLine1h: number;
+  /** W-2 box 12 code TA (2026 on): the employers' Trump account contributions, and the part over the yearly exclusion. */
+  trumpAccountContributions: number;
+  trumpAccountExcess: number;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */

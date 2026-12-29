@@ -42432,6 +42432,259 @@
         "form9465.lines.9": 1000,
         "form9465.lines.10": 100
       }
+    },
+    {
+      "id": "FED.2024.schedule_se_chapter_11_bankruptcy_income",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net profit \"won't be included in your Form 1040 or 1040-SR income\" but the debtor pays the SE tax. \"Enter on the dotted line to the left of Schedule SE, line 3, \"Chap. 11 bankruptcy income\" and the amount of your net profit or (loss). Combine that amount with the total of lines 1a, 1b, and 2 (if any) and enter the result on line 3.\" Schedule C profit 10,000 (line 2) and a bankruptcy estate business profit of 40,000: line 3 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08 (1,339.075); line 12 7,064.78; line 13 3,532.39. Income holds only the 10,000: AGI = 10,000 - 3,532.39 = 6,467.61.",
+      "covers": [
+        "FED.schSE.other_se_income",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": 40000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 10000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 50000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 46175,
+        "otherTaxesCalc.scheduleSE.taxpayer.13": 3532.39,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 6467.61
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_chapter_11_bankruptcy_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net profit \"won't be included in your Form 1040 or 1040-SR income\" but the debtor pays the SE tax. \"Enter on the dotted line to the left of Schedule SE, line 3, \"Chap. 11 bankruptcy income\" and the amount of your net profit or (loss). Combine that amount with the total of lines 1a, 1b, and 2 (if any) and enter the result on line 3.\" Schedule C profit 10,000 (line 2) and a bankruptcy estate business profit of 40,000: line 3 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08 (1,339.075); line 12 7,064.78; line 13 3,532.39. Income holds only the 10,000: AGI = 10,000 - 3,532.39 = 6,467.61.",
+      "covers": [
+        "FED.schSE.other_se_income",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": 40000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 10000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 50000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 46175,
+        "otherTaxesCalc.scheduleSE.taxpayer.13": 3532.39,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 6467.61
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.schedule_se_chapter_11_bankruptcy_income",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sse.pdf",
+      "sourceNote": "2026 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net profit \"won't be included in your Form 1040 or 1040-SR income\" but the debtor pays the SE tax. \"Enter on the dotted line to the left of Schedule SE, line 3, \"Chap. 11 bankruptcy income\" and the amount of your net profit or (loss). Combine that amount with the total of lines 1a, 1b, and 2 (if any) and enter the result on line 3.\" Schedule C profit 10,000 (line 2) and a bankruptcy estate business profit of 40,000: line 3 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08 (1,339.075); line 12 7,064.78; line 13 3,532.39. Income holds only the 10,000: AGI = 10,000 - 3,532.39 = 6,467.61.",
+      "covers": [
+        "FED.schSE.other_se_income",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": 40000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 10000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 50000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 46175,
+        "otherTaxesCalc.scheduleSE.taxpayer.13": 3532.39,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 6467.61
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_chapter_11_bankruptcy_loss_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net loss is combined with lines 1a, 1b and 2 on line 3. Schedule C profit 30,000 and an estate loss of 10,000: line 3 = 20,000; line 4a 18,470; line 12 = 18,470 x 15.3% = 2,825.91 (2,290.28 + 535.63). The loss does not reduce income: AGI = 30,000 - 1,412.96 (line 13: 1,412.955) = 28,587.04.",
+      "covers": [
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": -10000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 20000,
+        "otherTaxesCalc.selfEmploymentTax": 2825.91,
+        "agiCalc.result": 28587.04
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.line1h_trump_account_contributions_over_2500",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 1h (read 2026-12-29), \"Excess employer contributions to Trump accounts\": W-2 code TA, \"If the total amount you deferred for 2026 under all plans was more than $2,500, include the excess on line 1h.\" Final 2026 Instructions for Forms W-2 and W-3, Code TA: \"up to $2,500 a year ... excluded from the gross income of the employee\". Two employers contribute 2,000 and 1,500: 3,500 - 2,500 = 1,000 on line 1h; line 1z = 60,000 + 1,000. The spouse's 2,500 has no excess (each employee has their own limit).",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box12aCode": "TA",
+            "box12aAmount": 2000
+          },
+          {
+            "box1": 10000,
+            "box12aCode": "TA",
+            "box12aAmount": 1500
+          },
+          {
+            "box1": 10000,
+            "owner": "spouse",
+            "box12aCode": "TA",
+            "box12aAmount": 2500
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1a": 60000,
+        "incomeLines.1h": 1000,
+        "incomeLines.1z": 61000,
+        "agiCalc.result": 61000
+      }
+    },
+    {
+      "id": "FED.2024.line1h_section_457_excess",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Limit for deferrals under section 457 plans (read 2026-12-29): \"no more than the lesser of your includible compensation or $23,000 in 2024\"; Excess deferrals: \"add the excess deferral amount to earned income on line 1h\". Age 40. Two employers' 457(b) plans, code G 14,000 each: 28,000 - 23,000 = 5,000 on line 1h. The 401(k) deferral of 10,000 (code D) has its own limit and gives no excess.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1984-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "G",
+            "box12aAmount": 14000
+          },
+          {
+            "box1": 30000,
+            "box12aCode": "G",
+            "box12aAmount": 14000,
+            "box12bCode": "D",
+            "box12bAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.section457Limit": 23000,
+        "excessElectiveDeferrals.0.section457Over": 5000,
+        "incomeLines.1h": 5000,
+        "agiCalc.result": 85000
+      }
+    },
+    {
+      "id": "FED.2025.line1h_section_457_increased_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Increased limit (read 2026-12-29): in the last 3 years before normal retirement age the plan may allow the lesser of \"Twice the annual limit ($47,000 for 2025)\" or the basic limit plus what was not used in prior years, \"only allowed if not using age 50-or-over catch-up contributions\". Age 62; the plan allows 40,000 (more than 23,500 + 11,250 = 34,750). Code G 42,000: 2,000 on line 1h.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1963-03-01",
+          "electiveDeferralFacts": {
+            "section457IncreasedPlanLimit": 40000
+          }
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "box12aCode": "G",
+            "box12aAmount": 42000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.section457Limit": 40000,
+        "incomeLines.1h": 2000,
+        "agiCalc.result": 82000
+      }
     }
   ]
 }

@@ -62,7 +62,10 @@ export function computeScheduleSEPerson(inp) {
         L['16'] = r2(L['14'] - L['15']);
         L['17'] = useNonfarm ? Math.min(r2(positive(L.grossNonfarmIncome) * 2 / 3), L['16']) : 0;
     }
-    L['3'] = r2((useFarm ? 0 : L['1a'] + L['1b']) + (useNonfarm ? 0 : L['2']));
+    const bankruptcyProfit = r2(Number(f.chapterElevenBankruptcyNetProfit) || 0);
+    if (bankruptcyProfit !== 0)
+        L['3 Chap. 11 bankruptcy income'] = bankruptcyProfit;
+    L['3'] = r2((useFarm ? 0 : L['1a'] + L['1b']) + (useNonfarm ? 0 : L['2']) + bankruptcyProfit);
     L['4a'] = L['3'] > 0 ? r2(L['3'] * 0.9235) : L['3'];
     L['4b'] = r2((L['15'] || 0) + (L['17'] || 0));
     L['4c'] = r2(L['4a'] + L['4b']);

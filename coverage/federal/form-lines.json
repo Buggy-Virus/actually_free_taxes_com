@@ -247,16 +247,13 @@
       "form": "f1040",
       "line": "1h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Line 1h items are entered with their kind; the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limits, with the Roth part left out (Treas. Reg. 1.402(g)-1(a)); and Forms 1099-R with code 8 or P from an employer plan go here (src/corrective-distributions.ts), less the part that pays back this year's excess, which is here already. Open: section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only; for 2026, employer contributions to a Trump account over $2,500 (W-2 box 12 code TA) are not added (Form 1040 instructions, 2026 draft) and must be typed.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "Line 1h items are entered with their kind. Figured for each person from W-2 box 12: the excess elective deferral (codes D, E, F, S, AA, BB and H) against the year's limits, with the Roth part left out (Treas. Reg. 1.402(g)-1(a)); the section 457(b) excess (codes G and EE) against its own limit, or the higher limit the plan allows in the last 3 years before normal retirement age, entered by the filer; and from 2026 employer contributions to Trump accounts over $2,500 (code TA). Forms 1099-R with code 8 or P from an employer plan go here (src/corrective-distributions.ts), less the part that pays back this year's excess, which is here already. The 2026 amounts are from the draft Form 1040 instructions and the final Instructions for Forms W-2 and W-3.",
       "verified": {
-        "date": "2026-12-25",
-        "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
-        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior), 2025 and the 2026 draft (irs-dft): corrective distributions of excess elective deferrals and excess contributions (plus earnings) go on line 1h, IRA ones on lines 4a and 4b. Pub. 525 (2024, 2025; no 2026 edition read), Excess Deferrals, Excess Contributions and Excess Annual Additions: the excess is income of the year of the deferral, and again of the year received if after April 15; its income is taxed when paid out; code 8, codes B and 8, code P; loss on Schedule 1 line 8z; no 10% tax, no rollover; code E stays on lines 5a and 5b. Instructions for Forms 1099-R and 5498 (2024, 2025, 2026), Corrective Distributions and Table 1. Limits and catch-up amounts of line 1h: read 2026-12-10 in the Form 1040 instructions ($23,000 / $23,500 / $24,500) and Treas. Reg. 1.402(g)-1."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+        "finding": "2026 draft Form 1040 instructions line 1h: code TA, the excess over $2,500 is included; final 2026 Instructions for Forms W-2 and W-3, Code TA: up to $2,500 a year from July 4, 2026. Pub. 525 (2024, 2025), Limit for deferrals under section 457 plans ($23,000 / $23,500), Increased limit (at most twice the annual limit, not with the age 50 catch-up), Excess deferrals (line 1h). Read 2026-12-25: Form 1040 instructions line 1h for 2024 (irs-prior), 2025 and the 2026 draft and Pub. 525, Excess Deferrals, Excess Contributions and Excess Annual Additions, code 8, codes B and 8, code P. Limits and catch-up amounts of line 1h ($23,000 / $23,500 / $24,500) and Treas. Reg. 1.402(g)-1: read 2026-12-10."
       },
       "engineFile": "src/excess-elective-deferrals.ts",
       "engineAnchor": "const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));",

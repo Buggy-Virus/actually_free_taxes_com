@@ -12,27 +12,27 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 248 | 130 | 4 | 54 | 7 | 59 | 1010 |
+| Federal | 443 | 0 | 249 | 129 | 4 | 54 | 7 | 59 | 1017 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 549 | 780 | 73 | 128 | 196 | 303 | 4723 |
+| All | 1726 | 0 | 550 | 779 | 73 | 128 | 196 | 303 | 4730 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 42 | 142 | 0 of 43 | 0 of 43 | 6 of 27 | 1228 |
-| 2025 | 42 | 142 | 0 of 43 | 0 of 43 | 6 of 27 | 2548 |
-| 2026 | 44 | 143 | 0 of 43 | 0 of 43 | 1 of 27 | 947 |
+| 2024 | 42 | 141 | 0 of 43 | 0 of 43 | 6 of 27 | 1230 |
+| 2025 | 42 | 141 | 0 of 43 | 0 of 43 | 6 of 27 | 2551 |
+| 2026 | 44 | 142 | 0 of 43 | 0 of 43 | 1 of 27 | 949 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 55 | 20 | 0 | 0 | 3 | 8 | 12 | 343 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 56 | 19 | 0 | 0 | 3 | 8 | 11 | 346 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 47 | 13 | 2 | 0 | 1 | 2 | 13 | 218 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
-| Schedule 2 (Additional Taxes) | 45 | 0 | 33 | 8 | 0 | 4 | 0 | 1 | 11 | 66 |
+| Schedule 2 (Additional Taxes) | 45 | 0 | 33 | 8 | 0 | 4 | 0 | 1 | 11 | 69 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 22 | 8 | 0 | 2 | 1 | 0 | 10 | 66 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 4 | 5 | 0 | 0 | 0 | 3 | 2 | 66 |
 | Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
@@ -44,7 +44,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Schedule H (Household Employment Taxes) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 9 |
 | Schedule R (Credit for the Elderly or the Disabled) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
-| Schedule SE (Self-Employment Tax) | 4 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 16 |
+| Schedule SE (Self-Employment Tax) | 4 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 20 |
 | Schedule 8812 (Credits for Qualifying Children and Other Dependents) | 5 | 0 | 2 | 3 | 0 | 0 | 0 | 3 | 0 | 22 |
 | Schedule EIC (Earned Income Credit) | 6 | 0 | 4 | 2 | 0 | 0 | 0 | 2 | 0 | 65 |
 | Form 2441 (Child and Dependent Care Expenses) | 3 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 11 |

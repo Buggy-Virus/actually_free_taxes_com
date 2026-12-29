@@ -9,6 +9,9 @@ export const IN_BOX_1_DEFERRAL_CODES = ['AA', 'BB', 'H'];
 export const SECTION_457_DEFERRAL_CODES = ['G', 'EE'];
 /** The 403(b) 15-year rule raises the limit by at most $3,000 (Pub. 525, Limit for tax-sheltered annuities). */
 export const SECTION_403B_FIFTEEN_YEAR_MAXIMUM = 3000;
+/** W-2 box 12 code TA: the most an employee can leave out of income in a year, by year ("up to $2,500 a year"). The code
+ * is new for 2026. */
+export const TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT = { 2026: 2500 };
 export function excessElectiveDeferrals(year, people) {
     const L = SE_RETIREMENT_LIMITS[year];
     const notes = [];
@@ -37,11 +40,16 @@ export function excessElectiveDeferrals(year, people) {
         const inBox1ByRule = Math.max(0, deferralsInBox1 - allowed);
         const identified = positive(p.facts?.rothExcessDistributed);
         const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));
-        const figuredLine1h = r2(excess - excessInBox1);
-        const line1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredLine1h;
         const section457Deferrals = sum(SECTION_457_DEFERRAL_CODES);
-        const section457Allowed = L.electiveDeferral + (age !== null && age >= 50 ? (in60to63 && L.catchUp60to63 !== null ? L.catchUp60to63 : L.catchUp) : 0);
-        const section457Over = r2(Math.max(0, section457Deferrals - section457Allowed));
+        const section457UsualLimit = L.electiveDeferral + (age !== null && age >= 50 ? (in60to63 && L.catchUp60to63 !== null ? L.catchUp60to63 : L.catchUp) : 0);
+        const section457Limit = Math.max(section457UsualLimit, Math.min(positive(p.facts?.section457IncreasedPlanLimit), 2 * L.electiveDeferral));
+        const section457Over = r2(Math.max(0, section457Deferrals - section457Limit));
+        const section457OnLine1h = r2(section457Over - Math.max(0, sum(['EE']) - section457Limit));
+        const figuredLine1h = r2(excess - excessInBox1 + section457OnLine1h);
+        const trumpAccountContributions = sum(['TA']);
+        const trumpAccountLimit = TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT[year];
+        const trumpAccountExcess = trumpAccountLimit === undefined ? 0 : r2(Math.max(0, trumpAccountContributions - trumpAccountLimit));
+        const line1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredLine1h;
         const whose = p.who === 'spouse' ? 'Spouse' : 'Taxpayer';
         if (excess > 0 && age === null) {
             notes.push(`Form 1040 line 1h: ${whose}'s elective deferrals are over the limit without catch-up contributions; enter a date of birth so catch-up contributions at 50 or older are allowed for.`);
@@ -53,11 +61,14 @@ export function excessElectiveDeferrals(year, people) {
             notes.push(`Form 1040 line 1h: ${whose}'s typed excess elective deferral (${p.typedExcess}) is used; from W-2 box 12 it would be ${figuredLine1h}.`);
         }
         if (section457Over > 0) {
-            notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${section457Over} over the yearly limit. A plan may allow a higher limit in the 3 years before normal retirement age; if not, ask the plan administrator and enter any excess as a line 1h item.`);
+            notes.push(`Form 1040 line 1h: ${whose}'s section 457(b) deferrals (W-2 box 12 codes G and EE) are ${section457Over} over the limit of ${section457Limit}, and ${section457OnLine1h} of it is added here because it is not in box 1. Your plan may allow a higher limit in the 3 years before its normal retirement age: ask the plan administrator, and enter that limit under excess elective deferrals.`);
+        }
+        if (trumpAccountExcess > 0) {
+            notes.push(`Form 1040 line 1h: ${whose}'s employers put ${trumpAccountContributions} into Trump accounts (W-2 box 12 code TA); the ${trumpAccountExcess} over ${trumpAccountLimit} is income.`);
         }
         return {
             who: p.who, pretaxDeferrals, deferralsInBox1, totalDeferrals, onlySimplePlans, limit, catchUpLimit, excess, excessInBox1,
-            figuredLine1h, line1h, section457Deferrals, section457Over,
+            figuredLine1h, line1h, section457Deferrals, section457Limit, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
         };
     });
     return { results, notes };

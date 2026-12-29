@@ -414,15 +414,14 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "partial",
-      "gap": "Built (src/schedule-se.ts, WP-F7): K-1 box 14 code A, church employee income, CRP payments (line 1b), ministers' pay on line 2, Form 4361 and Form 4029, notary / foreign agreement / community income exemptions per business, and both optional methods. Open: a farm partnership's K-1 box 14 code A is treated as nonfarm (line 2), which only matters for the Part II tests; gross farm income is Schedule F line 9 plus the typed partnership amount once a farm is entered by line, and typed before that; Chapter 11 bankruptcy income has no input; with an optional method, the EIC, additional child tax credit and Form 2441 earned income still use the net profit instead of Schedule SE line 4b (FED.schEIC.earned_income).",
+      "gap": "Built (src/schedule-se.ts, WP-F7): K-1 box 14 code A, church employee income, CRP payments (line 1b), ministers' pay on line 2, Form 4361 and Form 4029, notary / foreign agreement / community income exemptions per business, both optional methods, and the profit or loss of a Chapter 11 bankruptcy estate (line 3). With an optional method the earned income credit, Form 2441 and Schedule 8812 use Schedule SE lines 4b and 15 (src/earned-income-from-self-employment.ts). Open: a farm partnership's K-1 box 14 code A is treated as nonfarm (line 2), which only matters for the Part II tests; gross farm income is Schedule F line 9 plus the typed partnership amount once a farm is entered by line, and typed before that.",
       "planItemsClosingGap": [
-        "PLAN 1.6",
         "PLAN 1.12"
       ],
       "verified": {
-        "date": "2026-12-18",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
-        "finding": "Instructions for Schedule SE 2024, 2025 and 2026: Employees of Churches ($108.28), Ministers, Members of Certain Religious Sects, Community Income, Income and Losses Not Included (notary, CRP), Part II optional methods; Form 1040 instructions (2025) Self-Employed Health Insurance Deduction Worksheet footnote: with an optional method enter Schedule SE line 4b."
+        "finding": "Instructions for Schedule SE 2024, 2025 and 2026, Chapter 11 Bankruptcy Cases: the net profit or loss goes on the dotted line left of line 3 and is combined into line 3; it is not in Form 1040 income. Read 2026-12-18: Employees of Churches ($108.28), Ministers, Members of Certain Religious Sects, Community Income, Income and Losses Not Included (notary, CRP), Part II optional methods."
       },
       "engineAnchor": "export function computeScheduleSEPerson(inp: ScheduleSEPersonInput): ScheduleSEPersonResult {",
       "engineFile": "src/schedule-se.ts",

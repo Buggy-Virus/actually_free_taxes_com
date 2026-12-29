@@ -1524,6 +1524,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
   { key: 'form4029Approved', label: 'Form 4029 approved (religious sect member: no self-employment tax)', kind: 'check' },
   { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
   { key: 'conservationReservePaymentsWithSocialSecurity', label: 'Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement or disability benefits', kind: 'money' },
+  { key: 'chapterElevenBankruptcyNetProfit', label: 'Line 3: net profit (or loss) from self-employment on the Form 1041 of your Chapter 11 bankruptcy estate', kind: 'signed', title: 'While you are a debtor in a Chapter 11 case, this profit is income of the bankruptcy estate, not of this return, but you owe the self-employment tax on it. Do not also enter the business here.' },
   { key: 'useFarmOptionalMethod', label: 'Use the farm optional method (Part II)', kind: 'check' },
   { key: 'grossFarmIncome', label: 'Gross farm income (Schedule F line 9), used until the farm is entered by line', kind: 'money' },
   { key: 'partnershipGrossFarmIncome', label: 'Gross farm partnership income (K-1 box 14 code B)', kind: 'money' },
@@ -1577,6 +1578,7 @@ export const MEDICAID_WAIVER_FIELDS: DocListField[] = [
 export const ELECTIVE_DEFERRAL_FACT_FIELDS: DocListField[] = [
   { key: 'simpleHigherLimit', label: 'My SIMPLE plan allows the higher SIMPLE limit', kind: 'check', title: 'Ask the plan administrator. The higher limit is $17,600 for 2024 and 2025 and $18,100 for 2026.' },
   { key: 'section403bFifteenYearIncrease', label: '403(b) 15-year rule increase to the limit (at most $3,000)', kind: 'money', title: 'For at least 15 years of service with a public school system, hospital, home health or health and welfare service agency, or church (Pub. 571).' },
+  { key: 'section457IncreasedPlanLimit', label: 'Higher limit my 457(b) plan allows this year, in the 3 years before its normal retirement age (blank: the usual limit)', kind: 'money', title: 'Ask the plan administrator. Enter the whole limit, not the increase. It is at most twice the usual limit, and you can\'t use it together with the catch-up contributions at 50 (Pub. 525).' },
   { key: 'rothExcessDistributed', label: 'Part of the excess I told the plan was Roth contributions and was paid back', kind: 'money', title: 'Leave blank unless you told the plan which contributions were the excess. Otherwise the excess counts as pre-tax deferrals first.' },
 ];
 

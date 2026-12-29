@@ -22,6 +22,9 @@
  * - Ministers: "If you must pay SE tax, include this income on Schedule SE, line 2" (salary, the rental value of a home or
  *   an allowance for one, meals and lodging furnished, less allowable unreimbursed expenses as a church employee); with an
  *   approved Form 4361 it is exempt, and with no other income subject to SE tax Schedule 2 line 4 box 1 is checked.
+ * - Chapter 11 bankruptcy: the person's net profit or loss from self-employment is on the bankruptcy estate's Form 1041, not
+ *   on Form 1040, but "you (not the bankruptcy estate) are responsible for paying SE tax": it is entered on the dotted line
+ *   left of line 3 and combined with lines 1a, 1b and 2.
  * - Form 4029 approved: "you are exempt from SE tax ... don't file Schedule SE", Schedule 2 line 4 box 2.
  */
 import { SelfEmploymentTaxFacts, TaxYear } from './types.js';
@@ -116,7 +119,9 @@ export function computeScheduleSEPerson(inp: ScheduleSEPersonInput): ScheduleSEP
     L['16'] = r2(L['14'] - L['15']);
     L['17'] = useNonfarm ? Math.min(r2(positive(L.grossNonfarmIncome) * 2 / 3), L['16']) : 0;
   }
-  L['3'] = r2((useFarm ? 0 : L['1a'] + L['1b']) + (useNonfarm ? 0 : L['2']));
+  const bankruptcyProfit = r2(Number(f.chapterElevenBankruptcyNetProfit) || 0);
+  if (bankruptcyProfit !== 0) L['3 Chap. 11 bankruptcy income'] = bankruptcyProfit;
+  L['3'] = r2((useFarm ? 0 : L['1a'] + L['1b']) + (useNonfarm ? 0 : L['2']) + bankruptcyProfit);
   L['4a'] = L['3'] > 0 ? r2(L['3'] * 0.9235) : L['3'];
   L['4b'] = r2((L['15'] || 0) + (L['17'] || 0));
   L['4c'] = r2(L['4a'] + L['4b']);
