@@ -1455,10 +1455,13 @@ export const HSA_DISTRIBUTION_FIELDS: DocListField[] = [
   { key: 'amountMeetingException', label: 'Taxable part paid after the account beneficiary turned 65 or became disabled (when box 3 does not show it)', kind: 'money' },
 ];
 
+/** Kinds of self-employed retirement plans, as saved and as shown. */
+export const SE_PLAN_TYPE_NAMES: [string, string][] = [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['sarsep', 'SARSEP (a SEP from before 1997 with salary reduction)'], ['defined_benefit', 'Defined benefit']];
+
 /** Self-employed retirement plans (Schedule 1 line 16), one row per plan. */
 export const SE_PLAN_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose self-employment', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
-  { key: 'planType', label: 'Plan', kind: 'select', options: [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['sarsep', 'SARSEP (a SEP from before 1997 with salary reduction)'], ['defined_benefit', 'Defined benefit']] },
+  { key: 'planType', label: 'Plan', kind: 'select', options: SE_PLAN_TYPE_NAMES },
   { key: 'contributionRatePercent', label: 'Plan contribution rate for employer contributions, % (SEP, 401(k), profit-sharing)', kind: 'number', title: 'The rate in the plan, before the self-employed reduction (25% gives 20%).' },
   { key: 'employerContribution', label: 'Employer contributions made for yourself', kind: 'money', title: 'Add contributions carried over from earlier years because they were over the limit then.' },
   { key: 'electiveDeferrals', label: 'Elective deferrals / SIMPLE salary reduction (not catch-up)', kind: 'money' },

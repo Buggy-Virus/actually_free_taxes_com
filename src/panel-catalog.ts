@@ -210,7 +210,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'ssa-lump-sum',
     section: 'other-income',
     title: 'Social Security Lump Sum for Earlier Years',
-    officialTitle: 'Pub. 915 Worksheets 2 and 4 • Form 1040 line 6c',
+    officialTitle: 'Pub. 915 Worksheets 2 to 4 • Form 1040 line 6c',
     shortExplanation: 'Back benefits paid this year for an earlier year: the lump-sum election can lower the taxable part. Enter the earlier year figures from that year\'s return.',
     ratingKey: 'income-ssa-1099',
     size: 'full',
@@ -319,7 +319,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     officialTitle: 'Schedule 1 • Line 16',
     shortExplanation: 'Self-employed retirement plan contributions (SEP IRA, SIMPLE, Solo 401k).',
     ratingKey: 'adj-se-retirement',
-    size: 'sm',
+    size: 'full',
     inputIds: ['input-adj-se-retirement']
   },
   {
@@ -766,7 +766,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     officialTitle: 'Form 8839 • Form 1040 Lines 1f and 30 • Schedule 3 Line 6c',
     shortExplanation: 'Adoption credit and employer adoption benefits for each child, up to $16,810 (2024) / $17,280 (2025) / $17,670 (2026); up to $5,000 ($5,120 in 2026) of the credit is refundable from 2025.',
     ratingKey: 'credits-children',
-    size: 'sm',
+    size: 'full',
     inputIds: ['input-adoption-credit', 'input-adoption-carryforward']
   },
   {
@@ -816,7 +816,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     officialTitle: 'Schedule H • Schedule 2 Line 9',
     shortExplanation: 'FICA & FUTA taxes owed for a nanny, housekeeper, or household employee.',
     ratingKey: 'credits-child-care',
-    size: 'sm',
+    size: 'full',
     inputIds: ['input-household-tax']
   },
   {

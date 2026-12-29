@@ -16,7 +16,13 @@ export function renderFiguredWorksheet(titleOfWorksheet, linesOfWorksheet, figur
         const unitOfLine = lineByKey.get(keyOfLine)?.unitOfLine;
         return unitOfLine === 'percent' ? `${figuredLineAmount}%` : unitOfLine === 'number' ? String(figuredLineAmount) : dollarsAndCents(figuredLineAmount);
     };
-    const lineReferenceText = (keyOfLine) => (isFormLineNumber(keyOfLine) ? `line ${keyOfLine}` : (lineByKey.get(keyOfLine)?.nameOfLine || keyOfLine).toLowerCase());
+    // "Column b: wages the state taxed" is referred to as "column b". "Table V multiple" keeps its capital V.
+    const lineReferenceText = (keyOfLine) => {
+        if (isFormLineNumber(keyOfLine))
+            return `line ${keyOfLine}`;
+        const shortNameOfLine = (lineByKey.get(keyOfLine)?.nameOfLine || keyOfLine).split(':')[0];
+        return shortNameOfLine.charAt(0).toLowerCase() + shortNameOfLine.slice(1);
+    };
     const renderedWorksheetLines = linesOfWorksheet.filter(({ keyOfLine }) => figuredLineAmounts[keyOfLine] !== undefined).map(({ keyOfLine, nameOfLine, formulaOfLine }) => {
         const generalFormulaText = formulaOfLine ? ` = ${formulaOfLine.replace(/\{(\w+)\}/g, (_, referencedLineKey) => lineReferenceText(referencedLineKey))}` : '';
         const formulaWithAmounts = formulaOfLine ? `${formulaOfLine.replace(/\{(\w+)\}/g, (_, referencedLineKey) => amountAsText(referencedLineKey))} = ` : '';
@@ -43,7 +49,13 @@ export const RECOVERY_WORKSHEET_LINES = [
     describeWorksheetLine('includedAfterRefiguring', 'Part of line 11 that had lowered that year\'s tax'),
 ];
 /** Pub. 939, General Rule. The expected return's formula depends on the kind of annuity. */
-export function generalRuleWorksheetLines(annuityContractKind) {
+export function generalRuleWorksheetLines(retirementForm1099R) {
+    const annuityContractKind = String(retirementForm1099R.annuityContractKind || '');
+    const survivorPaymentIsShown = annuityContractKind === 'joint_and_survivor' || annuityContractKind === 'changes_at_first_death';
+    const paidToSurvivorNow = Boolean(retirementForm1099R.annuityPaidToSurvivorNow);
+    const taxFreePerPaymentFormula = paidToSurvivorNow && (retirementForm1099R.annuityPaymentIsVariable || !survivorPaymentIsShown) ? undefined
+        : retirementForm1099R.annuityPaymentIsVariable ? '{investmentInContract} ÷ {expectedPayments}'
+            : `{exclusionPercentage} × ${paidToSurvivorNow ? '{paymentAfterFirstDeath}' : '{firstRegularPayment}'}`;
     const yearlyPaymentsTerm = '{firstRegularPayment} × {paymentsPerYear}';
     const otherAnnuitiesTerm = ' + {otherAnnuitiesExpectedReturn}';
     const expectedReturnFormula = annuityContractKind === 'fixed_period' ? `${yearlyPaymentsTerm} × {yearsOfPayments}`
@@ -67,7 +79,7 @@ export function generalRuleWorksheetLines(annuityContractKind) {
         describeWorksheetLine('expectedReturnOfContract', 'Expected return', `${expectedReturnFormula}${otherAnnuitiesTerm}`),
         describeWorksheetLine('expectedPayments', 'Expected number of payments', undefined, 'number'),
         describeWorksheetLine('exclusionPercentage', 'Exclusion percentage', annuityContractKind === 'exclusion_known' ? undefined : '{investmentInContract} ÷ {expectedReturnOfContract}', 'percent'),
-        describeWorksheetLine('taxFreePerPayment', 'Tax-free part of each payment'),
+        describeWorksheetLine('taxFreePerPayment', 'Tax-free part of each payment', taxFreePerPaymentFormula),
         describeWorksheetLine('paymentsReceivedThisYear', 'Payments received this year', undefined, 'number'),
         describeWorksheetLine('costNotYetRecovered', 'Cost not yet recovered'),
         describeWorksheetLine('taxFreeThisYear', 'Tax free this year', '{taxFreePerPayment} × {paymentsReceivedThisYear}, at most the cost not yet recovered'),
@@ -126,7 +138,7 @@ export const SCHEDULE_H_LINE_17_COLUMNS = [
     describeWorksheetLine('d', 'Column d: state experience rate', undefined, 'number'),
     describeWorksheetLine('e', 'Column e: credit at 5.4%', '{b} × 0.054'),
     describeWorksheetLine('f', 'Column f: credit at the state rate', '{b} × {d}'),
-    describeWorksheetLine('g', 'Column g: credit for the lower rate'),
+    describeWorksheetLine('g', 'Column g: credit for the lower rate, if the state gave a rate', '{e} − {f}, not below zero'),
     describeWorksheetLine('h', 'Column h: contributions paid to the state'),
 ];
 /** Schedule H Worksheet 1, Credit for Late Contributions. */
