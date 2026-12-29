@@ -3871,20 +3871,17 @@
       "form": "sch2",
       "line": "9",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "const householdEmploymentTax = scheduleH ? scheduleH.total : householdEmploymentTaxTyped;",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 9: \"Household employment taxes (Schedule H)\"."
+        "finding": "2025 Schedule 2 line 9 \"Household employment taxes (Schedule H)\"; the 2026 form (created 4/27/26) and the 2026 Schedule H line 27 put the same amount on line 17a."
       },
       "testAnchor": "FED.2025.schedule_h_pub926_mary_brown",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Schedule H line 26 when household employees are entered (FED.schH.household_employment, WP-F8); the typed total otherwise, with a note. Open only as far as Schedule H is (noncash wages, state disability payments, more than one state).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ]
+      "gap": "Schedule H line 26 when household employees are entered (FED.schH.household_employment); the typed total otherwise, with a note."
     },
     {
       "id": "FED.sch2.10",

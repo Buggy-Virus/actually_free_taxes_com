@@ -2151,9 +2151,36 @@ export interface HouseholdEmployee {
   parentExceptionApplies?: boolean;
   /** An employee under 18 who is not a student and whose principal occupation is household work. */
   householdWorkIsPrincipalOccupation?: boolean;
-  /** Cash wages paid in the year (not noncash items; less excludable transportation reimbursements). */
+  /** Cash wages paid in the year (not noncash items, and not the commuting costs paid back below). */
   cashWages?: number;
   federalIncomeTaxWithheld?: number;
+  /** The value of food, lodging, clothing, transit passes and other noncash wages that are taxable to the employee: in box 1 of
+   * the Form W-2 only, not subject to the taxes on Schedule H. */
+  taxableNoncashWages?: number;
+  /** Cash that paid the employee back for parking near work, and the number of months it was for. What is over the monthly
+   * limit counts as cash wages. */
+  parkingCostsPaidBack?: number;
+  monthsOfParkingCostsPaidBack?: number;
+  /** The same for transit passes and commuter highway vehicles together. */
+  transitCostsPaidBack?: number;
+  monthsOfTransitCostsPaidBack?: number;
+  /** State disability plan payments treated as wages, from the state's notice (lines 1, 3 and 5), and the employee's social
+   * security and Medicare taxes the state withheld from them (subtracted on line 8). */
+  stateDisabilityPlanPayments?: number;
+  taxesWithheldByStateDisabilityPlan?: number;
+}
+
+/** Schedule H line 17: one state's unemployment contributions, or one of the periods with a different experience rate. */
+export interface HouseholdUnemploymentContributionRow {
+  id: number;
+  state?: string; // (a), two letters
+  stateTaxableWages?: number; // (b)
+  rateStartDate?: string; // (c)
+  rateEndDate?: string; // (c)
+  stateExperienceRate?: number; // (d) as a decimal; empty when the state gave no rate
+  contributionsPaidByDueDate?: number; // (h)
+  /** Worksheet 2: the part of the FUTA wages (line 20) that was subject to this state's unemployment tax. */
+  futaWagesInState?: number;
 }
 
 /**
@@ -2537,6 +2564,8 @@ export interface Dependents {
   /** Schedule H employees and answers (WP-F8). */
   householdEmployees?: HouseholdEmployee[];
   scheduleHFacts?: ScheduleHFacts;
+  /** Schedule H line 17 by state and rate period. Any row replaces the one state in `scheduleHFacts`. */
+  householdUnemploymentContributionRows?: HouseholdUnemploymentContributionRow[];
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
   /** Each estimated tax payment with its date (WP-F8). When any is entered, their total replaces `estimatedTaxPayments`. */
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];

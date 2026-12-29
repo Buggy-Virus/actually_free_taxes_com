@@ -4587,7 +4587,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const scheduleHNotes: string[] = [];
   let scheduleH: ScheduleHResult | undefined;
   if (hasScheduleHFacts(state.dependents?.householdEmployees)) {
-    scheduleH = computeScheduleH(year as TaxYear, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {});
+    scheduleH = computeScheduleH(year as TaxYear, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {}, state.dependents?.householdUnemploymentContributionRows);
     scheduleHNotes.push(...scheduleH.notes);
     if (householdEmploymentTaxTyped > 0) scheduleHNotes.push(`Schedule 2 line 9: the typed household employment taxes (${formatCurrencyExact(householdEmploymentTaxTyped)}) are ignored; Schedule H line 26 from the employees entered is ${formatCurrencyExact(scheduleH.total)}.`);
   } else if (householdEmploymentTaxTyped > 0) {

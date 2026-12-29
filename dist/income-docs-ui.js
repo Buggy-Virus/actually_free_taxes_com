@@ -1222,8 +1222,25 @@ export const HOUSEHOLD_EMPLOYEE_FIELDS = [
     { key: 'relationship', label: 'Who the employee is to you', kind: 'select', options: [['', 'Not your spouse, child under 21 or parent, and 18 or older'], ['spouse', 'Your spouse'], ['child_under_21', 'Your child under 21'], ['parent', 'Your parent'], ['under_18', 'Under 18 at any time in the year']] },
     { key: 'parentExceptionApplies', label: 'Parent: cares for your child under 18 (or needing care) and you are divorced, widowed or your spouse can\'t care for the child', kind: 'check' },
     { key: 'householdWorkIsPrincipalOccupation', label: 'Under 18: not a student, and household work is their principal occupation', kind: 'check' },
-    { key: 'cashWages', label: 'Cash wages paid this year', kind: 'money' },
+    { key: 'cashWages', label: 'Cash wages paid this year (checks, money orders and cash; not noncash items or the commuting costs below)', kind: 'money' },
     { key: 'federalIncomeTaxWithheld', label: 'Federal income tax you withheld', kind: 'money' },
+    { key: 'taxableNoncashWages', label: 'Value of food, lodging, clothing and other noncash pay that is taxable to the employee (Form W-2 box 1 only)', kind: 'money' },
+    { key: 'parkingCostsPaidBack', label: 'Cash that paid the employee back for parking near work', kind: 'money' },
+    { key: 'monthsOfParkingCostsPaidBack', label: 'Months the parking was paid back for', kind: 'number' },
+    { key: 'transitCostsPaidBack', label: 'Cash that paid the employee back for transit passes and commuter vehicles', kind: 'money' },
+    { key: 'monthsOfTransitCostsPaidBack', label: 'Months the transit was paid back for', kind: 'number' },
+    { key: 'stateDisabilityPlanPayments', label: 'State disability plan payments treated as wages (from the state\'s notice)', kind: 'money' },
+    { key: 'taxesWithheldByStateDisabilityPlan', label: 'Social security and Medicare taxes the state withheld from those payments', kind: 'money' },
+];
+/** Schedule H line 17: one row for each state, or for each period with its own experience rate. */
+export const HOUSEHOLD_UNEMPLOYMENT_CONTRIBUTION_FIELDS = [
+    { key: 'state', label: '(a) State (two letters)', kind: 'text' },
+    { key: 'stateTaxableWages', label: '(b) Wages the state taxed for unemployment', kind: 'money' },
+    { key: 'rateStartDate', label: '(c) Rate period from', kind: 'date' },
+    { key: 'rateEndDate', label: '(c) Rate period to', kind: 'date' },
+    { key: 'stateExperienceRate', label: '(d) State experience rate as a decimal (0.027 for 2.7%; leave blank if the state gave none)', kind: 'number' },
+    { key: 'contributionsPaidByDueDate', label: '(h) Contributions paid to the state by April 15 of next year', kind: 'money' },
+    { key: 'futaWagesInState', label: 'Federal unemployment (FUTA) wages in this state: the first $7,000 of each employee (blank: shared by column b)', kind: 'money' },
 ];
 /** Schedule H answers (WP-F8). */
 export const SCHEDULE_H_FACT_FIELDS = [

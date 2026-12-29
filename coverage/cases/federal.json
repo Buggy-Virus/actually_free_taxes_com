@@ -43324,6 +43324,387 @@
         "socialSecurity.worksheet1.5": 5000,
         "incomeLines.6b": 5350
       }
+    },
+    {
+      "id": "FED.2024.schedule_h_state_disability_payments",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Instructions for Schedule H (2024), State Disability Payments (read 2026-12-29): the payments go on lines 1 and 3; add lines 2, 4, 6 and 7 and subtract the taxes withheld by the state. Cash wages 20,000, disability payments 2,000, 153 withheld: line 1 22,000; line 2 2,728; line 4 638; line 8 3,366 - 153 = 3,213.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000,
+              "stateDisabilityPlanPayments": 2000,
+              "taxesWithheldByStateDisabilityPlan": 153
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 22000,
+        "scheduleH.lines.2": 2728,
+        "scheduleH.lines.4": 638,
+        "scheduleH.lines.8": 3213,
+        "otherTaxesCalc.scheduleTwo.9": 3213
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_state_disability_payments",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), State Disability Payments (read 2026-12-29): the payments go on lines 1 and 3; add lines 2, 4, 6 and 7 and subtract the taxes withheld by the state. Cash wages 20,000, disability payments 2,000, 153 withheld: line 1 22,000; line 2 2,728; line 4 638; line 8 3,366 - 153 = 3,213.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000,
+              "stateDisabilityPlanPayments": 2000,
+              "taxesWithheldByStateDisabilityPlan": 153
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 22000,
+        "scheduleH.lines.2": 2728,
+        "scheduleH.lines.4": 638,
+        "scheduleH.lines.8": 3213,
+        "otherTaxesCalc.scheduleTwo.9": 3213
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_state_disability_payments",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2026), State Disability Payments (read 2026-12-29): the payments go on lines 1 and 3; add lines 2, 4, 6 and 7 and subtract the taxes withheld by the state. Cash wages 20,000, disability payments 2,000, 153 withheld: line 1 22,000; line 2 2,728; line 4 638; line 8 3,366 - 153 = 3,213.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000,
+              "stateDisabilityPlanPayments": 2000,
+              "taxesWithheldByStateDisabilityPlan": 153
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 22000,
+        "scheduleH.lines.2": 2728,
+        "scheduleH.lines.4": 638,
+        "scheduleH.lines.8": 3213,
+        "otherTaxesCalc.scheduleTwo.9": 3213
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_noncash_wages_and_commuting_costs",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Instructions for Schedule H (2024), Cash wages, Noncash wages and Transportation (commuting) benefits (read 2026-12-29): noncash wages are not subject to social security or Medicare taxes; up to $315 a month for parking and $315 a month for transit can be paid back without counting as cash wages. Cash wages 10,000, noncash 5,000, transit 4,200 for 12 months, parking 3,000 for 8 months: the excess is 420 + 480, so line 1 is 10,900.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 10000,
+              "taxableNoncashWages": 5000,
+              "transitCostsPaidBack": 4200,
+              "monthsOfTransitCostsPaidBack": 12,
+              "parkingCostsPaidBack": 3000,
+              "monthsOfParkingCostsPaidBack": 8
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 10900,
+        "scheduleH.lines.2": 1351.6,
+        "scheduleH.lines.4": 316.1,
+        "otherTaxesCalc.scheduleTwo.9": 1667.7
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_noncash_wages_and_commuting_costs",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), Cash wages, Noncash wages and Transportation (commuting) benefits (read 2026-12-29): noncash wages are not subject to social security or Medicare taxes; up to $325 a month for parking and $325 a month for transit can be paid back without counting as cash wages. Cash wages 10,000, noncash 5,000, transit 4,200 for 12 months, parking 3,000 for 8 months: the excess is 300 + 400, so line 1 is 10,700.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 10000,
+              "taxableNoncashWages": 5000,
+              "transitCostsPaidBack": 4200,
+              "monthsOfTransitCostsPaidBack": 12,
+              "parkingCostsPaidBack": 3000,
+              "monthsOfParkingCostsPaidBack": 8
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 10700,
+        "scheduleH.lines.2": 1326.8,
+        "scheduleH.lines.4": 310.3,
+        "otherTaxesCalc.scheduleTwo.9": 1637.1
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_noncash_wages_and_commuting_costs",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2026), Cash wages, Noncash wages and Transportation (commuting) benefits (read 2026-12-29): noncash wages are not subject to social security or Medicare taxes; up to $340 a month for parking and $340 a month for transit can be paid back without counting as cash wages. Cash wages 10,000, noncash 5,000, transit 4,200 for 12 months, parking 3,000 for 8 months: the excess is 120 + 280, so line 1 is 10,400.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 10000,
+              "taxableNoncashWages": 5000,
+              "transitCostsPaidBack": 4200,
+              "monthsOfTransitCostsPaidBack": 12,
+              "parkingCostsPaidBack": 3000,
+              "monthsOfParkingCostsPaidBack": 8
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 10400,
+        "scheduleH.lines.2": 1289.6,
+        "scheduleH.lines.4": 301.6,
+        "otherTaxesCalc.scheduleTwo.9": 1591.2
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_two_states_one_with_credit_reduction",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2026), line 17 and Worksheet 2 (read 2026-12-29): one line for each state; California credit reduction rate 0.015 on its own FUTA wages. California: wages 7,000, rate 3.4%, paid 238: (e) 378, (f) 238, (g) 140. Nevada: wages 10,000, rate 2%, paid 200: (e) 540, (f) 200, (g) 340. Line 19 = 480 + 438 = 918; line 20 14,000; line 21 840; line 22 756; Worksheet 2: 756 - 7,000 x 0.015 = 651; line 24 189. Part I on 30,000: 3,720 + 870 = 4,590. Line 26 4,779.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000
+            },
+            {
+              "id": 2,
+              "relationship": "unrelated",
+              "cashWages": 10000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true
+          },
+          "householdUnemploymentContributionRows": [
+            {
+              "id": 1,
+              "state": "CA",
+              "stateTaxableWages": 7000,
+              "stateExperienceRate": 0.034,
+              "contributionsPaidByDueDate": 238,
+              "futaWagesInState": 7000
+            },
+            {
+              "id": 2,
+              "state": "NV",
+              "stateTaxableWages": 10000,
+              "stateExperienceRate": 0.02,
+              "contributionsPaidByDueDate": 200,
+              "futaWagesInState": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleH.futaSection": "B",
+        "scheduleH.lines.19": 918,
+        "scheduleH.lines.22": 756,
+        "scheduleH.worksheet2.4": 105,
+        "scheduleH.lines.23": 651,
+        "scheduleH.lines.24": 189,
+        "scheduleH.total": 4779
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_two_rate_periods",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), line 17 (read 2026-12-29): \"you must complete a separate line for each rate period\". Not all FUTA wages taxable for the state (line 12 No). First period 3,000 at 2.7%, paid 81: (e) 162, (f) 81, (g) 81. Second 2,000 at 6%, paid 120: (e) 108, (f) 120, (g) 0. Line 19 = 81 + 201 = 282; line 21 = 7,000 x 6% = 420; line 23 282; line 24 138. Part I on 8,000: 992 + 232 = 1,224. Line 26 1,362.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 8000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "allFutaWagesTaxableForState": false
+          },
+          "householdUnemploymentContributionRows": [
+            {
+              "id": 1,
+              "state": "TX",
+              "rateStartDate": "2025-01-01",
+              "rateEndDate": "2025-06-30",
+              "stateTaxableWages": 3000,
+              "stateExperienceRate": 0.027,
+              "contributionsPaidByDueDate": 81
+            },
+            {
+              "id": 2,
+              "state": "TX",
+              "rateStartDate": "2025-07-01",
+              "rateEndDate": "2025-12-31",
+              "stateTaxableWages": 2000,
+              "stateExperienceRate": 0.06,
+              "contributionsPaidByDueDate": 120
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleH.lines.18": 282,
+        "scheduleH.lines.23": 282,
+        "scheduleH.lines.24": 138,
+        "scheduleH.total": 1362
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_no_state_experience_rate",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Instructions for Schedule H (2024), line 17 (read 2026-12-29): \"You must complete columns (a), (b), and (h), even if you weren't given an experience rate\"; columns (c) to (g) only with a rate, so the credit is the 100 paid. Line 21 = 7,000 x 6% = 420; line 23 100; line 24 320. Part I on 8,000: 1,224. Line 26 1,544.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 8000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "allFutaWagesTaxableForState": false,
+            "unemploymentState": "OH",
+            "stateTaxableWages": 5000,
+            "stateContributionsPaid": 100
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.18": 100,
+        "scheduleH.lines.23": 100,
+        "scheduleH.lines.24": 320,
+        "scheduleH.total": 1544
+      }
     }
   ]
 }

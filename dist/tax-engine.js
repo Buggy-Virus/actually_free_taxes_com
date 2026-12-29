@@ -4395,7 +4395,7 @@ function computeReturn(state, opts) {
     const scheduleHNotes = [];
     let scheduleH;
     if (hasScheduleHFacts(state.dependents?.householdEmployees)) {
-        scheduleH = computeScheduleH(year, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {});
+        scheduleH = computeScheduleH(year, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {}, state.dependents?.householdUnemploymentContributionRows);
         scheduleHNotes.push(...scheduleH.notes);
         if (householdEmploymentTaxTyped > 0)
             scheduleHNotes.push(`Schedule 2 line 9: the typed household employment taxes (${formatCurrencyExact(householdEmploymentTaxTyped)}) are ignored; Schedule H line 26 from the employees entered is ${formatCurrencyExact(scheduleH.total)}.`);
