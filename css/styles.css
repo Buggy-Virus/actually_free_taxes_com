@@ -2300,6 +2300,15 @@ body.filter-hide-niche .priority-skip {
   animation: fadeIn 0.2s ease;
 }
 
+.amended-return-filing-notice {
+  border: 2px solid #b91c1c;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.86rem;
+  color: #0f172a;
+}
+
 .irs-mailing-addresses {
   display: flex;
   flex-wrap: wrap;

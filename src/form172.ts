@@ -242,3 +242,7 @@ export function computeNetOperatingLossOfYear(input: { result: TaxCalculationSum
   }
   return { lines: L, netOperatingLoss: r2(netOperatingLoss), excessBusinessLoss: r2(excessBusinessLoss), farmingLoss, carriedForward, notes };
 }
+
+/** Federal AGI as the form adds it: below zero when losses are larger than the income, where the engine's AGI is zero. */
+export const federalAdjustedGrossIncomeOnForm = (federalReturnSummary: Pick<TaxCalculationSummary, 'agiCalc' | 'incomeLines' | 'schedule1AdjustmentLines'>): number =>
+  (Number(federalReturnSummary.agiCalc?.result) || 0) || Math.min(0, adjustedGrossIncomeWithoutFloor(federalReturnSummary));

@@ -3256,7 +3256,7 @@ function computeReturn(state, opts) {
     // 6. Taxable Income - Line 15 on Form 1040 (AGI − Line 12 Deduction − Line 13a QBI Deduction − Line 13b Additional Deductions)
     const taxableIncome = Math.round(Math.max(0, agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal) * 100) / 100;
     // Form 1040 lines 12e-14 as each year's form numbers them: through 2025, 12e the standard or itemized deduction, 13a QBI
-    // and 13b Schedule 1-A; for 2026 (draft Form 1040), 12f the non-itemizer charitable deduction, 13a Schedule 1-A and 13b
+    // and 13b Schedule 1-A; for 2026, 12f the non-itemizer charitable deduction, 13a Schedule 1-A and 13b
     // QBI.
     const deductionLines = year >= 2026
         ? { '12e': chosenDeduction, '12f': nonItemizerCharityDeduction, '13a': scheduleOneATotal, '13b': qbiDeduction }

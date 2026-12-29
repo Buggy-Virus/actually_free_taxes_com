@@ -3,7 +3,7 @@
  */
 import type { BracketDef, PersonRole, RetirementDistribution, TaxAppState, TaxCalculationSummary, StatePanelItem, StateReturnCalculation } from '../types.js';
 import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
-import { adjustedGrossIncomeWithoutFloor } from '../form172.js';
+import { adjustedGrossIncomeWithoutFloor, federalAdjustedGrossIncomeOnForm } from '../form172.js';
 import type { StateComputation, StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
@@ -56,9 +56,7 @@ export function noteFederalNetOperatingLossKept(ctx: StateContext, notes: string
   if (federalDeduction && ctx.residency === 'resident') notes.push(`Your federal net operating loss deduction of $${dollars(federalDeduction).toLocaleString('en-US')} lowers your income on this return too. ${exception}`);
 }
 
-/** Federal AGI as the form adds it: below zero when losses are larger than the income, where the engine's AGI is zero. */
-export const federalAdjustedGrossIncomeOnForm = (federal: Pick<TaxCalculationSummary, 'agiCalc' | 'incomeLines' | 'schedule1AdjustmentLines'>): number =>
-  num(federal.agiCalc?.result) || Math.min(0, adjustedGrossIncomeWithoutFloor(federal));
+export { federalAdjustedGrossIncomeOnForm };
 
 /** The federal net operating loss deduction, for a state that allows only the part the federal return could use (WP-F8). */
 export interface FederalNetOperatingLossUse {

@@ -1,5 +1,5 @@
 import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
-import { adjustedGrossIncomeWithoutFloor } from '../form172.js';
+import { adjustedGrossIncomeWithoutFloor, federalAdjustedGrossIncomeOnForm } from '../form172.js';
 import { incomeSourcedWhileResident } from './residency.js';
 /** Round to cents. */
 export const r2 = (n) => Math.round(n * 100) / 100;
@@ -49,8 +49,7 @@ export function noteFederalNetOperatingLossKept(ctx, notes, exception) {
     if (federalDeduction && ctx.residency === 'resident')
         notes.push(`Your federal net operating loss deduction of $${dollars(federalDeduction).toLocaleString('en-US')} lowers your income on this return too. ${exception}`);
 }
-/** Federal AGI as the form adds it: below zero when losses are larger than the income, where the engine's AGI is zero. */
-export const federalAdjustedGrossIncomeOnForm = (federal) => num(federal.agiCalc?.result) || Math.min(0, adjustedGrossIncomeWithoutFloor(federal));
+export { federalAdjustedGrossIncomeOnForm };
 /**
  * How much of the federal net operating loss deduction the federal return used. Losses from before 2018 have no 80%
  * limit, so they can be larger than the year's taxable income; so can a line 8a typed without the loss years. The

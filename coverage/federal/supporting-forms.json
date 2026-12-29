@@ -2542,6 +2542,7 @@
       "engineFile": "src/form1040-worksheet.ts",
       "engineAnchor": "export function form1040WorksheetRows(",
       "gap": "Prints a worksheet, not Form 1040, schedules or supporting forms, and not an acceptable substitute form; the page says it is not a return and must not be mailed. It lists the year's Form 1040 amount lines with their amounts, and marks 2026 lines 24b (Form 1062) and 32b (Schedule 3-A) as not figured. No name, SSN, address, dependents, check boxes or schedules are printed.",
+      "notes": "The filing screen's mailing addresses (src/irs-mailing-addresses.ts) follow the IRS where-to-file page for Form 1040, read 2026-12-29. Check them for each filing season.",
       "verified": null
     },
     {

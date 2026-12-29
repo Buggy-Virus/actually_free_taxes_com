@@ -39,5 +39,5 @@ const MAILING_ADDRESSES_BY_STATE_GROUP: { stateCodesInGroup: string; addressesFo
 
 /** The addresses for a state or DC, or undefined when the IRS table has no row for the code. */
 export function irsMailingAddressesFor(homeStateCode: string | undefined): IrsMailingAddresses | undefined {
-  return MAILING_ADDRESSES_BY_STATE_GROUP.find(group => group.stateCodesInGroup.split(' ').includes(homeStateCode || 'none chosen'))?.addressesForGroup;
+  return MAILING_ADDRESSES_BY_STATE_GROUP.find(stateAddressGroup => stateAddressGroup.stateCodesInGroup.split(' ').includes(homeStateCode || 'none chosen'))?.addressesForGroup;
 }

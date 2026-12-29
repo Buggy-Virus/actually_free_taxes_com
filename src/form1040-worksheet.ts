@@ -6,13 +6,14 @@
  * (irs.gov/pub/irs-prior/f1040--2025.pdf) and 2026 (irs.gov/pub/irs-pdf/f1040.pdf, created 11/17/26).
  */
 import { escapeHtml } from './income-docs-ui.js';
+import { federalAdjustedGrossIncomeOnForm } from './form172.js';
 import { formatCurrencyExact } from './tax-engine.js';
 import type { TaxCalculationSummary, TaxYear } from './types.js';
 
 export interface Form1040WorksheetRow {
   formLineNumber: string;
   formLineDescription: string;
-  /** Null for a line this app does not work out. */
+  /** Null for a line this app does not work out, or has no amount for. */
   amountOnLine: number | null;
 }
 
@@ -24,6 +25,8 @@ export function form1040WorksheetRows(worksheetTaxYear: TaxYear, figuredTaxSumma
   const withholdingAmountsByLine = figuredTaxSummary.withholdingLines;
   const overpaymentAmountsByLine = figuredTaxSummary.overpaymentLines;
   const allowedTaxCredits = figuredTaxSummary.creditsCalc;
+  // The form lets this line go below zero; the engine's own figure stops at zero.
+  const adjustedGrossIncomeOnForm = federalAdjustedGrossIncomeOnForm(figuredTaxSummary);
   const isTaxYear2024 = worksheetTaxYear === 2024;
   const isTaxYear2026 = worksheetTaxYear >= 2026;
   const earnedIncomeCreditLine = isTaxYear2024 ? '27' : '27a';
@@ -31,7 +34,7 @@ export function form1040WorksheetRows(worksheetTaxYear: TaxYear, figuredTaxSumma
 
   const form1040LineRows: Form1040WorksheetRow[] = [];
   const addWorksheetRow = (formLineNumber: string, formLineDescription: string, amountOnLine: number | null | undefined) => {
-    form1040LineRows.push({ formLineNumber, formLineDescription, amountOnLine: amountOnLine === null ? null : amountOnLine || 0 });
+    form1040LineRows.push({ formLineNumber, formLineDescription, amountOnLine: amountOnLine ?? null });
   };
 
   addWorksheetRow('1a', 'Total amount from Form(s) W-2, box 1', incomeAmountsByLine['1a']);
@@ -58,8 +61,8 @@ export function form1040WorksheetRows(worksheetTaxYear: TaxYear, figuredTaxSumma
   addWorksheetRow('8', 'Additional income from Schedule 1, line 10', incomeAmountsByLine['8']);
   addWorksheetRow('9', 'Total income', incomeAmountsByLine['9']);
   addWorksheetRow('10', 'Adjustments to income from Schedule 1, line 26', figuredTaxSummary.adjustmentsCalc.result);
-  addWorksheetRow(isTaxYear2024 ? '11' : '11a', 'Adjusted gross income', figuredTaxSummary.agiCalc.result);
-  if (!isTaxYear2024) addWorksheetRow('11b', 'Amount from line 11a (adjusted gross income)', figuredTaxSummary.agiCalc.result);
+  addWorksheetRow(isTaxYear2024 ? '11' : '11a', 'Adjusted gross income', adjustedGrossIncomeOnForm);
+  if (!isTaxYear2024) addWorksheetRow('11b', 'Amount from line 11a (adjusted gross income)', adjustedGrossIncomeOnForm);
 
   addWorksheetRow(isTaxYear2024 ? '12' : '12e', 'Standard deduction or itemized deductions (from Schedule A)', deductionAmountsByLine['12e']);
   if (isTaxYear2026) {
@@ -95,7 +98,7 @@ export function form1040WorksheetRows(worksheetTaxYear: TaxYear, figuredTaxSumma
   addWorksheetRow(earnedIncomeCreditLine, 'Earned income credit (EIC)', allowedTaxCredits.eitc);
   addWorksheetRow('28', 'Additional child tax credit from Schedule 8812', allowedTaxCredits.additionalChildTaxCredit);
   addWorksheetRow('29', 'American opportunity credit from Form 8863, line 8', allowedTaxCredits.educationCreditRefundable);
-  if (!isTaxYear2024) addWorksheetRow('30', 'Refundable adoption credit from Form 8839, line 13', allowedTaxCredits.adoptionCreditRefundable);
+  if (!isTaxYear2024) addWorksheetRow('30', 'Refundable adoption credit from Form 8839, line 13', allowedTaxCredits.adoptionCreditRefundable ?? 0);
   addWorksheetRow('31', 'Amount from Schedule 3, line 15', allowedTaxCredits.schedule3?.['15']);
   addWorksheetRow(isTaxYear2026 ? '32a' : '32', `Add lines ${earnedIncomeCreditLine}, 28, 29, ${isTaxYear2024 ? 'and 31' : '30, and 31'}`, totalOtherPayments);
   if (isTaxYear2026) {
@@ -108,21 +111,24 @@ export function form1040WorksheetRows(worksheetTaxYear: TaxYear, figuredTaxSumma
   addWorksheetRow('35a', 'Amount of line 34 you want refunded to you', overpaymentAmountsByLine?.line35a);
   addWorksheetRow('36', `Amount of line 34 you want applied to your ${worksheetTaxYear + 1} estimated tax`, overpaymentAmountsByLine?.line36);
   addWorksheetRow('37', 'Amount you owe', figuredTaxSummary.finalResultCalc.isRefund ? 0 : figuredTaxSummary.finalResultCalc.result);
-  addWorksheetRow('38', 'Estimated tax penalty', overpaymentAmountsByLine?.line38);
+  addWorksheetRow('38', 'Estimated tax penalty', overpaymentAmountsByLine?.line38 ?? 0);
   return form1040LineRows;
 }
 
 /** Table rows with the line number, its description and the amount. */
 export function form1040WorksheetTableRowsHtml(form1040LineRows: Form1040WorksheetRow[]): string {
-  return form1040LineRows.map(row => `<tr><td><strong>Line ${row.formLineNumber}</strong></td><td>${escapeHtml(row.formLineDescription)}</td><td class="td-val">${
-    row.amountOnLine === null ? 'Not figured' : formatCurrencyExact(row.amountOnLine)}</td></tr>`).join('');
+  return form1040LineRows.map(worksheetLineRow => `<tr><td><strong>Line ${worksheetLineRow.formLineNumber}</strong></td><td>${escapeHtml(worksheetLineRow.formLineDescription)}</td><td class="td-val">${
+    worksheetLineRow.amountOnLine === null ? 'Not figured' : formatCurrencyExact(worksheetLineRow.amountOnLine)}</td></tr>`).join('');
 }
+
+/** Shown on the worksheet and on the filing screen when the return amends one already filed. */
+export const AMENDED_RETURN_FILING_NOTICE = 'You are amending a return. These are the corrected Form 1040 amounts. File Form 1040-X, not Form 1040 alone: what you owe or get back is on Form 1040-X lines 20 to 22, not on lines 34 to 37 here, which leave out what you already paid or were refunded.';
 
 /** The whole page that the print button opens. */
 export function form1040WorksheetPageHtml(worksheetPageFacts: {
-  worksheetTaxYear: TaxYear; filingStatusLabel: string; homeStateCode: string; form1040LineRows: Form1040WorksheetRow[];
+  worksheetTaxYear: TaxYear; filingStatusLabel: string; homeStateCode: string; isAmendedReturn: boolean; form1040LineRows: Form1040WorksheetRow[];
 }): string {
-  const { worksheetTaxYear, filingStatusLabel, homeStateCode, form1040LineRows } = worksheetPageFacts;
+  const { worksheetTaxYear, filingStatusLabel, homeStateCode, isAmendedReturn, form1040LineRows } = worksheetPageFacts;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,6 +156,7 @@ export function form1040WorksheetPageHtml(worksheetPageFacts: {
   <div class="not-a-return-notice">
     <strong>This is a worksheet, not a tax return. Do not sign it or mail it to the IRS.</strong>
     <p>Copy the amounts onto the official ${worksheetTaxYear} Form 1040 from irs.gov, or into software that files your return. Your return is not filed until you do that and send it.</p>
+    ${isAmendedReturn ? `<p><strong>${AMENDED_RETURN_FILING_NOTICE}</strong></p>` : ''}
     <p>The worksheet leaves out your name, Social Security number, address, dependents and check boxes, and the schedules and forms that go with your return. Check every amount against the IRS instructions.</p>
   </div>
   <table>

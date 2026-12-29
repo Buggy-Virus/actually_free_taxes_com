@@ -28,11 +28,11 @@ const LINES_THAT_DIFFER_BY_YEAR = {
 for (const worksheetTaxYear of [2024, 2025, 2026])
     for (const [wagesInBox1, estimatedTaxPaid] of [[30000, 500], [90000, 0]]) {
         const form1040LineRows = worksheetRowsFor(worksheetTaxYear, wagesInBox1, estimatedTaxPaid);
-        const worksheetLineNumbers = form1040LineRows.map(row => row.formLineNumber);
+        const worksheetLineNumbers = form1040LineRows.map(worksheetLineRow => worksheetLineRow.formLineNumber);
         assert.strictEqual(new Set(worksheetLineNumbers).size, worksheetLineNumbers.length, 'a line is listed twice');
-        assert.deepStrictEqual(worksheetLineNumbers.filter(line => /^(7|11|12|13|24|27|30|32)[a-f]?$/.test(line)), LINES_THAT_DIFFER_BY_YEAR[worksheetTaxYear].split(' '));
+        assert.deepStrictEqual(worksheetLineNumbers.filter(worksheetLineNumber => /^(7|11|12|13|24|27|30|32)[a-f]?$/.test(worksheetLineNumber)), LINES_THAT_DIFFER_BY_YEAR[worksheetTaxYear].split(' '));
         const amountOnFormLine = (...possibleLineNumbers) => {
-            const matchingWorksheetRow = form1040LineRows.find(row => possibleLineNumbers.includes(row.formLineNumber));
+            const matchingWorksheetRow = form1040LineRows.find(worksheetLineRow => possibleLineNumbers.includes(worksheetLineRow.formLineNumber));
             assert.ok(matchingWorksheetRow, `${worksheetTaxYear} has no line ${possibleLineNumbers.join(' or ')}`);
             return matchingWorksheetRow.amountOnLine || 0;
         };
@@ -53,10 +53,41 @@ for (const worksheetTaxYear of [2024, 2025, 2026])
         assertNearlyEqualAmounts(amountOnFormLine('34') - amountOnFormLine('37'), amountOnFormLine('33') - amountOnFormLine('24', '24c'), checkedReturnName + '34 and 37');
         assert.ok(wagesInBox1 === 90000 ? amountOnFormLine('37') > 0 : amountOnFormLine('32', '32a') > 0 && amountOnFormLine('34') > 0, 'the two returns are one refund and one amount owed');
     }
+// Adjusted gross income goes below zero, as the form lets it, while taxable income stops at zero.
+for (const worksheetTaxYear of [2024, 2025, 2026]) {
+    const returnsBelowZero = [
+        makeState({ year: worksheetTaxYear, otherIncome: { interest: 100 }, adjustments: { hsa: 3000 } }),
+        makeState({ year: worksheetTaxYear, otherIncome: { otherIncomeItems: [{ id: 1, line: '8z', amount: 1000 }], netOperatingLosses: [{ id: 1, lossYear: 2016, amount: 5000 }] } }),
+    ];
+    const adjustedGrossIncomes = returnsBelowZero.map(returnBelowZero => {
+        const form1040LineRows = form1040WorksheetRows(worksheetTaxYear, calculateTaxes(returnBelowZero));
+        const amountOnFormLine = (formLineNumber) => form1040LineRows.find(worksheetLineRow => worksheetLineRow.formLineNumber === formLineNumber)?.amountOnLine || 0;
+        const adjustedGrossIncome = amountOnFormLine(worksheetTaxYear === 2024 ? '11' : '11a');
+        assertNearlyEqualAmounts(adjustedGrossIncome, amountOnFormLine('9') - amountOnFormLine('10'), `${worksheetTaxYear} line 11`);
+        assert.strictEqual(amountOnFormLine('15'), 0);
+        // Only the lines of forms the app does not have are without an amount.
+        assert.deepStrictEqual(form1040LineRows.filter(worksheetLineRow => worksheetLineRow.amountOnLine === null).map(worksheetLineRow => worksheetLineRow.formLineNumber), worksheetTaxYear === 2026 ? ['24b', '32b'] : []);
+        return adjustedGrossIncome;
+    });
+    assert.ok(adjustedGrossIncomes.every(adjustedGrossIncome => adjustedGrossIncome < 0), `${worksheetTaxYear}: ${adjustedGrossIncomes}`);
+}
+// A penalty larger than the overpayment: the overpayment stays on line 34, none is refunded, and the rest is owed.
+{
+    const figuredTaxReturn = calculateTaxes(makeState({ year: 2025, w2s: [{ box1: 60000, box2: 6000 }] }));
+    figuredTaxReturn.overpaymentLines = { line34: 50, line35a: 0, line36: 0, line38: 80 };
+    figuredTaxReturn.finalResultCalc = { ...figuredTaxReturn.finalResultCalc, isRefund: false, result: 30 };
+    const lastFormLines = form1040WorksheetRows(2025, figuredTaxReturn).slice(-5).map(worksheetLineRow => [worksheetLineRow.formLineNumber, worksheetLineRow.amountOnLine]);
+    assert.deepStrictEqual(lastFormLines, [['34', 50], ['35a', 0], ['36', 0], ['37', 30], ['38', 80]]);
+}
+// An amended return is sent to Form 1040-X; any other return is not.
+for (const isAmendedReturn of [true, false]) {
+    const worksheetPageText = form1040WorksheetPageHtml({ worksheetTaxYear: 2025, filingStatusLabel: 'Single', homeStateCode: 'TX', isAmendedReturn, form1040LineRows: [] });
+    assert.strictEqual(worksheetPageText.includes('File Form 1040-X'), isAmendedReturn);
+}
 // A line the app does not work out says so, and the page says it is not a return.
 {
     const worksheetPageText = form1040WorksheetPageHtml({
-        worksheetTaxYear: 2026, filingStatusLabel: 'Single', homeStateCode: '<b>', form1040LineRows: worksheetRowsFor(2026, 30000, 0),
+        worksheetTaxYear: 2026, filingStatusLabel: 'Single', homeStateCode: '<b>', isAmendedReturn: false, form1040LineRows: worksheetRowsFor(2026, 30000, 0),
     });
     assert.ok(/Line 24b<\/strong><\/td><td>[^<]*<\/td><td class="td-val">Not figured/.test(worksheetPageText));
     assert.ok(worksheetPageText.includes('not a tax return. Do not sign it or mail it'));
@@ -82,7 +113,7 @@ for (const worksheetTaxYear of [2024, 2025, 2026])
 {
     const projectRootFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
     for (const screenSourceFile of ['index.html', 'src/app.ts']) {
-        assert.ok(!/direct ?file/i.test(fs.readFileSync(path.join(projectRootFolder, screenSourceFile), 'utf8')), `${screenSourceFile} mentions Direct File`);
+        assert.ok(!/IRS Direct File|directfile\.irs\.gov/i.test(fs.readFileSync(path.join(projectRootFolder, screenSourceFile), 'utf8')), `${screenSourceFile} sends filers to IRS Direct File`);
     }
 }
 console.log('test-form1040-worksheet: all passed');
