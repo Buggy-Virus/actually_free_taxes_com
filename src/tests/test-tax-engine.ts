@@ -1425,10 +1425,10 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
 
 // Refunds of deductions of earlier years: when a refund isn't taxed or a row isn't used, a note says so and what to do.
 {
-  const notesOfRefunds = (filingStatus: FilingStatus, returnRows: Record<string, unknown>[], refundForms: Record<string, unknown>[]): string => {
-    const returnWithRefunds = makeState({ year: 2025, filingStatus });
-    returnWithRefunds.otherIncome.sources = refundForms.map((refundForm, i) => ({ id: i + 1, type: '1099-G', payer: 'State', amount: 0, ...refundForm })) as unknown as IncomeSource[];
-    returnWithRefunds.otherIncome.earlierYearDeductionRecoveries = returnRows.map((rowOfReturn, i) => ({ id: i + 1, itemized: true, incomeTaxesDeducted: 9000, saltPaid: 9000, saltDeducted: 9000, totalItemized: 20000, filingStatus: 'single', taxableIncome: 60000, ...rowOfReturn })) as unknown as EarlierYearDeductionRecovery[];
+  const notesOfRefunds = (filingStatusThisYear: FilingStatus, rowsOfEarlierReturns: Record<string, unknown>[], refundsOnForms1099G: Record<string, unknown>[]): string => {
+    const returnWithRefunds = makeState({ year: 2025, filingStatus: filingStatusThisYear });
+    returnWithRefunds.otherIncome.sources = refundsOnForms1099G.map((refundOnForm1099G, i) => ({ id: i + 1, type: '1099-G', payer: 'State', amount: 0, ...refundOnForm1099G })) as unknown as IncomeSource[];
+    returnWithRefunds.otherIncome.earlierYearDeductionRecoveries = rowsOfEarlierReturns.map((rowOfReturn, i) => ({ id: i + 1, itemized: true, incomeTaxesDeducted: 9000, saltPaid: 9000, saltDeducted: 9000, totalItemized: 20000, filingStatus: 'single', taxableIncome: 60000, ...rowOfReturn })) as unknown as EarlierYearDeductionRecovery[];
     return calculateTaxes(returnWithRefunds).recoveries!.notes.join(' | ');
   };
   const ownReturnOf2024 = { refundedTaxYear: 2024, separateReturnFiledBy: 'taxpayer' };
