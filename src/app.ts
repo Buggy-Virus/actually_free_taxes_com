@@ -4936,6 +4936,9 @@ class TaxApp {
       ...(this.state.otherIncome?.scheduleCBusinesses || []).map(b => [`business:${b.id}`, `Schedule C: ${b.name || `business ${b.id}`}`] as [string, string]),
       ...(this.state.otherIncome?.scheduleFFarms || []).map(f => [`farm:${f.id}`, `Schedule F: ${f.principalCropOrActivity || `farm ${f.id}`}`] as [string, string]),
       ...(this.state.otherIncome?.rentalProperties || []).map(r => [`rental:${r.id}`, `Schedule E: ${r.address || `property ${r.id}`}`] as [string, string])];
+    /** Every source of self-employment income: businesses, farms and Schedules K-1. */
+    const selfEmploymentIncomeOptions = (labelWhenNoneChosen: string): [string, string][] => [...businessFarmAndRentalOptions(labelWhenNoneChosen).filter(([key]) => !key.startsWith('rental:')),
+      ...(this.state.otherIncome?.sources || []).filter(s => s.type === 'Schedule K-1').map(s => [`k1:${s.id}`, `Schedule K-1: ${s.payer || s.id}`] as [string, string])];
     /** Whose an adjustment is, asked on a joint return only, for the states that split a couple's income. */
     const personOfAdjustment = (list: string, fields: typeof STUDENT_LOAN_INTEREST_PERSON_FIELDS) => (this.state.filingStatus !== 'married_joint' ? ''
       : renderDocList(list, 'For states that split a couple\'s income', [this.state.adjustments] as unknown as Record<string, unknown>[], fields, '', undefined, true));
@@ -5110,9 +5113,9 @@ class TaxApp {
       const rows = this.state.adjustments.seRetirementPlans;
       const se = this.figureReturn().schedule1Adjustments?.seRetirement;
       const result = se && se.plans.length ? se.plans.map(p => `${p.planType.replace('_', ' ')}: maximum ${formatCurrency(p.maxDeduction)}, deduction ${formatCurrency(p.deduction)}`).join('; ') : '';
-      inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Plan deduction as one amount (older entry; used as entered until a plan is added below)')}
-        ${renderDocList('seplan', 'Self-employed retirement plans', (rows || []) as unknown as Record<string, unknown>[], SE_PLAN_FIELDS, '+ Add plan')}
-        <div class="w2-extra-hint">Limits use the owner's Schedule C and partnership self-employment profit, the deduction for half of self-employment tax and W-2 deferrals (box 12 codes D, E, F, S, AA, BB). Ages 50 and 60-63 come from the date of birth.${result ? ` ${result}.` : ''}</div>`;
+      inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Plan deduction as one amount (older entry; limited only by your net earnings from self-employment; add the plan below to apply its own limits)')}
+        ${renderDocList('seplan', 'Self-employed retirement plans', (rows || []) as unknown as Record<string, unknown>[], [{ key: 'businessKeyOfPlan', label: 'Business that has the plan', kind: 'select' as const, options: selfEmploymentIncomeOptions('All of the owner\'s self-employment') }, ...SE_PLAN_FIELDS], '+ Add plan')}
+        <div class="w2-extra-hint">Limits use the owner's Schedule C and partnership self-employment profit, the deduction for half of self-employment tax and W-2 deferrals (box 12 codes D, E, F, S, AA, BB). Ages 50 and 60-63 come from the date of birth.${result ? ` ${result}. Plans of one business share one limit.` : ''}</div>`;
     } else if (entry.key === 'schedule-e-rental') {
       // Schedule E Part I by property and Form 8582 (WP-F8); the typed amounts stay for returns without property rows.
       const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
@@ -5348,8 +5351,7 @@ class TaxApp {
       const seHealthResult = this.figureReturn();
       const ws = seHealthResult.selfEmployedHealthInsuranceWorksheet;
       const healthPlans = adj.selfEmployedHealthPlans || [];
-      const planBusinessOptions: [string, string][] = [...businessFarmAndRentalOptions('Self-employment income not linked to a business').filter(([key]) => !key.startsWith('rental:')),
-        ...(this.state.otherIncome?.sources || []).filter(s => s.type === 'Schedule K-1').map(s => [`k1:${s.id}`, `Schedule K-1: ${s.payer || s.id}`] as [string, string]),
+      const planBusinessOptions: [string, string][] = [...selfEmploymentIncomeOptions('Self-employment income not linked to a business'),
         ['s_corporation', 'S corporation in which you own more than 2%']];
       const planFields = [{ key: 'businessKey', label: 'Plan established under', kind: 'select' as const, options: planBusinessOptions },
         ...(joint ? [{ key: 'owner', label: 'Whose (S corporation or income not linked to a business)', kind: 'select' as const, options: [['taxpayer', 'You'], ['spouse', 'Your spouse']] as [string, string][] }] : []), ...SELF_EMPLOYED_HEALTH_PLAN_FIELDS];

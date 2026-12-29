@@ -13,7 +13,7 @@ import { computePayrollContributions } from './state-rules/payroll-contributions
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction, reached65 } from './adjustments.js';
+import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSelfEmployedRetirementPlans, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction, reached65 } from './adjustments.js';
 import { computeForm8863, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, computeForm8853PartII, computeForm8853SectionC } from './form8853.js';
 import { earnedIncomeFromSelfEmployment } from './earned-income-from-self-employment.js';
@@ -2112,25 +2112,59 @@ function computeReturn(state, opts) {
     const educatorExpenses = educatorExpensesBy
         ? r2(educatorExpensesBy.taxpayer + educatorExpensesBy.spouse)
         : Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
-    // Schedule 1 line 16 (src/adjustments.ts): each self-employed plan with Pub. 560's limits, from the owner's net
-    // profit and line 15 deduction. A return saved before the plan rows holds one typed amount, kept as the taxpayer's.
+    // Each source of a person's self-employment income, for the plans (line 16) and the health insurance (line 17) that belong
+    // to one business. What no form is linked to is one more source.
+    const selfEmploymentSourcesOf = (planOwnerRole) => {
+        const farms = scheduleF.filter(f => f.owner === planOwnerRole).map(f => ({ key: `farm:${f.id}`, netProfit: f.netProfit, gross: Math.max(0, f.lines['9']) }));
+        const nonfarm = [
+            ...scheduleC.filter(c => c.owner === planOwnerRole && !c.statutoryEmployee).map(c => ({ key: `business:${c.id}`, netProfit: c.netProfit })),
+            ...extraSources.filter(s => s.type === 'Schedule K-1' && ownerOf(s) === planOwnerRole && (Number(s.partnershipSeEarnings) || 0) !== 0).map(s => ({ key: `k1:${s.id}`, netProfit: Number(s.partnershipSeEarnings) || 0 })),
+        ];
+        const linkedNetProfit = [...farms, ...nonfarm].reduce((profitSoFar, selfEmploymentIncomeSource) => profitSoFar + selfEmploymentIncomeSource.netProfit, 0);
+        nonfarm.push({ key: `unlinked:${planOwnerRole}`, netProfit: r2(seProfitBy[planOwnerRole] - linkedNetProfit) });
+        return { farms, nonfarm };
+    };
+    // Schedule 1 line 16 (src/adjustments.ts): all of a person's self-employed plans with Pub. 560's limits, from the net profit
+    // and line 15 deduction of the business that has the plan (line 15 is shared by net profit).
     const sePlanRows = state.adjustments?.seRetirementPlans;
-    const seRetirementPlans = (sePlanRows || []).filter(p => isJointReturn || ownerOf(p) === 'taxpayer').map(p => {
-        const who = ownerOf(p);
-        const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
-        const w2Deferrals = w2List.filter(w => ownerOf(w) === who).reduce((t, w) => t + w2Box12Entries(w).filter(e => ['D', 'E', 'F', 'S', 'AA', 'BB'].includes(e.code)).reduce((a, e) => a + e.amount, 0), 0);
-        return computeSeRetirementPlan(year, p, who, {
-            netProfit: seProfitBy[who],
-            halfSeTax: seTaxBy[who] / 2,
-            age: ageAtEndOfYear(info.dateOfBirth, year),
+    const seRetirementPlans = [];
+    const seRetirementBy = { taxpayer: 0, spouse: 0 };
+    (isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer']).forEach(planOwnerRole => {
+        const { farms, nonfarm } = selfEmploymentSourcesOf(planOwnerRole);
+        const sourcesWithProfit = [...farms, ...nonfarm].filter(selfEmploymentIncomeSource => selfEmploymentIncomeSource.netProfit > 0);
+        const profitOfAllSources = sourcesWithProfit.reduce((profitSoFar, selfEmploymentIncomeSource) => profitSoFar + selfEmploymentIncomeSource.netProfit, 0);
+        const ownPlanRows = (sePlanRows || []).filter(planRow => {
+            const ownerOfBusiness = ['taxpayer', 'spouse'].find(person => planRow.businessKeyOfPlan && [...selfEmploymentSourcesOf(person).farms, ...selfEmploymentSourcesOf(person).nonfarm].some(selfEmploymentIncomeSource => selfEmploymentIncomeSource.key === planRow.businessKeyOfPlan));
+            return (ownerOfBusiness || ownerOf(planRow)) === planOwnerRole;
+        });
+        if (!ownPlanRows.length)
+            return;
+        const w2Deferrals = w2List.filter(w => ownerOf(w) === planOwnerRole).reduce((t, w) => t + w2Box12Entries(w).filter(e => ['D', 'E', 'F', 'S', 'AA', 'BB'].includes(e.code)).reduce((a, e) => a + e.amount, 0), 0);
+        const plansOfPerson = computeSelfEmployedRetirementPlans(year, ownPlanRows, planOwnerRole, {
+            incomeSources: [...farms, ...nonfarm].map(selfEmploymentIncomeSource => ({ key: selfEmploymentIncomeSource.key, netProfit: selfEmploymentIncomeSource.netProfit, selfEmploymentTaxDeduction: selfEmploymentIncomeSource.netProfit > 0 ? seTaxBy[planOwnerRole] / 2 * selfEmploymentIncomeSource.netProfit / profitOfAllSources : 0 })),
+            netProfit: seProfitBy[planOwnerRole],
+            selfEmploymentTaxDeduction: seTaxBy[planOwnerRole] / 2,
+            age: ageAtEndOfYear(((planOwnerRole === 'spouse' ? state.spouse : state.taxpayer) || {}).dateOfBirth, year),
             w2ElectiveDeferrals: w2Deferrals,
         });
+        seRetirementPlans.push(...plansOfPerson.results);
+        scheduleOneNotes.push(...plansOfPerson.notes);
+        plansOfPerson.results.forEach(planResult => { seRetirementBy[planOwnerRole] += planResult.deduction; });
     });
-    const seRetirementBy = { taxpayer: 0, spouse: 0 };
-    if (sePlanRows)
-        seRetirementPlans.forEach(p => { seRetirementBy[p.owner] += p.deduction; });
-    else
-        seRetirementBy.taxpayer = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+    if (!sePlanRows) {
+        // A return saved before the plan rows holds one amount, with no plan type to give a limit. No plan allows more than the net
+        // earnings from self-employment (Pub. 560 chapter 4, Self-employed individual), so that is its limit.
+        const typedPlanDeduction = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+        const netEarningsOf = (planOwnerRole) => Math.max(0, r2(seProfitBy[planOwnerRole] - seTaxBy[planOwnerRole] / 2));
+        seRetirementBy.taxpayer = Math.min(typedPlanDeduction, netEarningsOf('taxpayer'));
+        if (isJointReturn)
+            seRetirementBy.spouse = r2(Math.min(typedPlanDeduction - seRetirementBy.taxpayer, netEarningsOf('spouse')));
+        const typedPlanDeductionNotAllowed = r2(typedPlanDeduction - seRetirementBy.taxpayer - seRetirementBy.spouse);
+        if (typedPlanDeductionNotAllowed > 0)
+            scheduleOneNotes.push(`Schedule 1 line 16: ${formatCurrencyExact(typedPlanDeductionNotAllowed)} of the plan deduction typed is more than the net earnings from self-employment and is not deducted.`);
+        else if (typedPlanDeduction > 0)
+            scheduleOneNotes.push('Schedule 1 line 16: the plan deduction is one typed amount, limited only by the net earnings from self-employment. Add the plan to apply its own limits.');
+    }
     const seRetirement = Math.round((seRetirementBy.taxpayer + seRetirementBy.spouse) * 100) / 100;
     // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet (2024, 2025 and 2026 instructions): line 1
     // the premiums paid for coverage established under the business, not counting months eligible for an employer's
@@ -2148,13 +2182,7 @@ function computeReturn(state, opts) {
     if (selfEmployedHealthPlans.length > 0) {
         const sources = [];
         ['taxpayer', 'spouse'].filter(who => isJointReturn || who === 'taxpayer').forEach(who => {
-            const farms = scheduleF.filter(f => f.owner === who).map(f => ({ key: `farm:${f.id}`, netProfit: f.netProfit, gross: Math.max(0, f.lines['9']) }));
-            const nonfarm = [
-                ...scheduleC.filter(c => c.owner === who && !c.statutoryEmployee).map(c => ({ key: `business:${c.id}`, netProfit: c.netProfit })),
-                ...extraSources.filter(s => s.type === 'Schedule K-1' && ownerOf(s) === who && (Number(s.partnershipSeEarnings) || 0) !== 0).map(s => ({ key: `k1:${s.id}`, netProfit: Number(s.partnershipSeEarnings) || 0 })),
-            ];
-            const linked = [...farms, ...nonfarm].reduce((t, s) => t + s.netProfit, 0);
-            nonfarm.push({ key: `unlinked:${who}`, netProfit: r2(seProfitBy[who] - linked) });
+            const { farms, nonfarm } = selfEmploymentSourcesOf(who);
             // "If you used either optional method ... enter the amount attributable to that business from Schedule SE, line 4b."
             const optionalFarm = scheduleSEBy[who]?.lines['15'] || 0;
             const optionalNonfarm = scheduleSEBy[who]?.lines['17'] || 0;

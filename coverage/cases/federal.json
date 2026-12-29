@@ -44261,6 +44261,560 @@
         "form8839.children.0.partII.5": 5000,
         "creditsCalc.adoptionCreditRefundable": 5000
       }
+    },
+    {
+      "id": "FED.2025.se_plan_uses_only_the_business_that_has_it",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 1, Earned income (read 2026-12-29): \"If you have more than one business, but only one has a retirement plan, only the earned income from that business is considered for that plan.\" Profits 60,000 and 40,000; line 15 is 7,064.78, 60% of it 4,239 (shared by profit: the app's reading). SEP of 25% for the first: step 3 55,761; step 5 at 0.2 = 11,152. Contributed 15,000.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            },
+            {
+              "id": 2,
+              "name": "Business 2"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 60000,
+              "businessId": 1
+            },
+            {
+              "id": 2,
+              "type": "1099-NEC",
+              "payer": "Client 2",
+              "amount": 40000,
+              "businessId": 2
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 15000,
+              "businessKeyOfPlan": "business:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.3": 55761,
+        "schedule1Adjustments.seRetirement.plans.0.steps.21": 11152,
+        "schedule1Adjustments.seRetirement.deduction": 11152
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_two_plans_of_one_business_share_25_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 4, Deduction Limits, and chapter 5 worksheet (read 2026-12-29); one worksheet for both plans is the app's reading. Profit 100,000, step 3 92,935. Money purchase 10% and profit-sharing 15%: 25% together, reduced 0.2: 18,587. Contributed 10,000 and 12,000: 10,000 and 8,587 deducted.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "profit_sharing",
+              "contributionRatePercent": 10,
+              "employerContribution": 10000
+            },
+            {
+              "id": 2,
+              "planType": "profit_sharing",
+              "contributionRatePercent": 15,
+              "employerContribution": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.7": 18587,
+        "schedule1Adjustments.seRetirement.plans.0.deduction": 10000,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 8587,
+        "schedule1Adjustments.seRetirement.deduction": 18587
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_two_businesses_share_contribution_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Notice 2025-67 ($72,000 limit) and Pub. 560 (2025), chapter 2, More than one plan (read 2026-12-29): \"you must add your contributions to all defined contribution plans maintained by you\". Profits 300,000 and 200,000; line 15 18,134.38 (184,500 x 12.4% + 461,750 x 2.9%, halved), 60% and 40% of it. First SEP: step 3 289,119, step 5 57,824, contributed 50,000. Second: step 8 = 72,000 - 50,000 = 22,000; contributed 30,000, 22,000 deducted.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            },
+            {
+              "id": 2,
+              "name": "Business 2"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 300000,
+              "businessId": 1
+            },
+            {
+              "id": 2,
+              "type": "1099-NEC",
+              "payer": "Client 2",
+              "amount": 200000,
+              "businessId": 2
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 50000,
+              "businessKeyOfPlan": "business:1"
+            },
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 30000,
+              "businessKeyOfPlan": "business:2"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.5": 57824,
+        "schedule1Adjustments.seRetirement.plans.0.deduction": 50000,
+        "schedule1Adjustments.seRetirement.plans.1.steps.8": 22000,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 22000,
+        "schedule1Adjustments.seRetirement.deduction": 72000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_simple_and_w2_deferrals_share_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 3, Salary reduction contributions (read 2026-12-29): salary reduction contributions under a SIMPLE IRA plan \"also count toward the overall annual limit ($23,500 for 2025...)\". W-2 code D 15,000 leaves 8,500 of the 12,000. Net earnings 92,350; match 2,000 (3% would allow 2,770.50). 10,500.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "electiveDeferrals": 12000,
+              "employerContribution": 2000
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "box12aCode": "D",
+            "box12aAmount": 15000
+          }
+        ]
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.salaryReduction": 8500,
+        "schedule1Adjustments.seRetirement.deduction": 10500
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_simple_higher_match_and_additional_contribution",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Notice 2025-67 ($18,100 higher limit; additional nonelective contributions $5,300) and Notice 2024-2, Q&A E-5 (match \"increased from 3 percent\" to 4) (read 2026-12-29). Net earnings 92,350. Salary reduction 18,100; match 4% = 3,694; additional contribution 5,300 of the 6,000 made. 27,094.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "simpleHigherLimit": true,
+              "simpleHigherEmployerContributions": true,
+              "electiveDeferrals": 18100,
+              "employerContribution": 4000,
+              "simpleAdditionalNonelectiveContribution": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.employerMax": 3694,
+        "schedule1Adjustments.seRetirement.plans.0.steps.additionalNonelective": 5300,
+        "schedule1Adjustments.seRetirement.deduction": 27094
+      }
+    },
+    {
+      "id": "FED.2024.se_plan_simple_higher_nonelective",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-24-02.pdf",
+      "sourceNote": "Notice 2024-2, section II.E (read 2026-12-29): nonelective contribution of 3% (increased from 2%) for an employer that elects the higher limits; additional nonelective contributions \"initially limited to $5,000\". Net earnings 92,350: 10,000 + 2,770.50 + 5,000 = 17,770.50.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "simpleEmployerKind": "nonelective",
+              "simpleHigherLimit": true,
+              "simpleHigherEmployerContributions": true,
+              "electiveDeferrals": 10000,
+              "employerContribution": 3000,
+              "simpleAdditionalNonelectiveContribution": 5500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.employerMax": 2770.5,
+        "schedule1Adjustments.seRetirement.deduction": 17770.5
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_sarsep_total_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 2, SARSEPs, Overall limit on SEP contributions (read 2026-12-29): nonelective and elective contributions together \"can't exceed the lesser of 25% of the employee's compensation, or $70,000\", also for your own SEP IRA (20% of net earnings before the contributions). Step 3 92,935, limit 18,587. Deferrals 15,000 and 5,000 more: 18,587.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sarsep",
+              "contributionRatePercent": 10,
+              "electiveDeferrals": 15000,
+              "employerContribution": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.13": 3587,
+        "schedule1Adjustments.seRetirement.deduction": 18587
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_sarsep_catch_up",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 2, SARSEPs, Limit on Elective Deferrals (read 2026-12-29), with the 2026 amounts it gives ($24,500; catch-up $8,000). Step 3 92,935, 25% limit 18,587. Deferrals 18,000 and catch-up 3,000, which isn't subject to the 25% limit: 21,000.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sarsep",
+              "electiveDeferrals": 18000,
+              "catchUpContributions": 3000
+            }
+          ]
+        },
+        "taxpayer": {
+          "dateOfBirth": "1970-05-01"
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.9": 18000,
+        "schedule1Adjustments.seRetirement.plans.0.steps.18": 3000,
+        "schedule1Adjustments.seRetirement.deduction": 21000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_defined_benefit_limited_to_net_earnings",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 4, Self-employed individual, and chapter 1, Net earnings (read 2026-12-29): contributions for yourself only from net earnings from self-employment. Profit 30,000 less line 15 2,119.43 = 27,880.57; the actuary's figure is 40,000.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 30000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "defined_benefit",
+              "definedBenefitDeduction": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.deduction": 27880.57
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_defined_benefit_lowers_base_of_sep",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 1, Net earnings from self-employment (read 2026-12-29): net earnings take into account \"the deduction for contributions to the plan made on your behalf\". Profit 200,000, line 15 13,596 as in FED.2025.se_plan_pub560_rate_8_5_percent, defined benefit 60,000: step 3 126,404; SEP rate 6%, 0.056604: 7,155. Together 67,155.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 200000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "defined_benefit",
+              "definedBenefitDeduction": 60000
+            },
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 6,
+              "employerContribution": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.1.steps.3": 126404,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 7155,
+        "schedule1Adjustments.seRetirement.deduction": 67155
+      }
+    },
+    {
+      "id": "FED.2024.se_plan_typed_amount_limited_to_net_earnings",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p560--2024.pdf",
+      "sourceNote": "Pub. 560 (2024), chapter 4, Self-employed individual (read 2026-12-29): no contributions for yourself without net earnings from self-employment, and annual additions not over 100% of compensation. One typed amount of 15,000; profit 10,000 less line 15 706.48 = 9,293.52.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 10000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 15000
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.deduction": 9293.52
+      }
     }
   ]
 }

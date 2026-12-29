@@ -1409,14 +1409,16 @@ export const HSA_DISTRIBUTION_FIELDS: DocListField[] = [
 /** Self-employed retirement plans (Schedule 1 line 16), one row per plan. */
 export const SE_PLAN_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose self-employment', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
-  { key: 'planType', label: 'Plan', kind: 'select', options: [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['defined_benefit', 'Defined benefit']] },
+  { key: 'planType', label: 'Plan', kind: 'select', options: [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['sarsep', 'SARSEP (a SEP from before 1997 with salary reduction)'], ['defined_benefit', 'Defined benefit']] },
   { key: 'contributionRatePercent', label: 'Plan contribution rate for employer contributions, % (SEP, 401(k), profit-sharing)', kind: 'number', title: 'The rate in the plan, before the self-employed reduction (25% gives 20%).' },
-  { key: 'employerContribution', label: 'Employer contributions made for yourself', kind: 'money' },
+  { key: 'employerContribution', label: 'Employer contributions made for yourself', kind: 'money', title: 'Add contributions carried over from earlier years because they were over the limit then.' },
   { key: 'electiveDeferrals', label: 'Elective deferrals / SIMPLE salary reduction (not catch-up)', kind: 'money' },
   { key: 'catchUpContributions', label: 'Catch-up contributions (age 50+)', kind: 'money' },
   { key: 'rothContributions', label: 'Designated Roth part of the deferrals and catch-up', kind: 'money' },
   { key: 'simpleEmployerKind', label: 'SIMPLE employer contribution', kind: 'select', options: [['match', 'Match up to 3%'], ['nonelective', '2% nonelective']] },
   { key: 'simpleHigherLimit', label: 'SIMPLE plan uses the higher SECURE 2.0 limits', kind: 'check' },
+  { key: 'simpleHigherEmployerContributions', label: 'SIMPLE employer (more than 25 employees) that chose the higher limits: 4% match or 3% nonelective', kind: 'check' },
+  { key: 'simpleAdditionalNonelectiveContribution', label: 'SIMPLE: additional nonelective contributions for yourself', kind: 'money' },
   { key: 'definedBenefitDeduction', label: 'Defined benefit: deduction figured by the actuary', kind: 'money' },
 ];
 

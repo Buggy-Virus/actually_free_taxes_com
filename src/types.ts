@@ -2352,9 +2352,12 @@ export interface SeRetirementPlan {
   owner?: PersonRole; // whose self-employment (default taxpayer); spouse rows count on a joint return only
   /**
    * 'sep' (SEP-IRA), 'profit_sharing' (profit-sharing or money purchase plan), 'solo_401k' (401(k) with employer
-   * contributions), 'simple_ira', or 'defined_benefit' (the deduction figured by the plan's actuary).
+   * contributions), 'simple_ira', 'sarsep' (a SEP from before 1997 with salary reduction), or 'defined_benefit' (the
+   * deduction figured by the plan's actuary).
    */
-  planType: 'sep' | 'profit_sharing' | 'solo_401k' | 'simple_ira' | 'defined_benefit';
+  planType: 'sep' | 'profit_sharing' | 'solo_401k' | 'simple_ira' | 'sarsep' | 'defined_benefit';
+  /** The business that has the plan: 'business:1', 'farm:1' or 'k1:1'. Empty: all of the owner's self-employment. */
+  businessKeyOfPlan?: string;
   /** SEP, profit-sharing and 401(k): the plan's contribution rate for employer contributions, in percent (e.g. 25). */
   contributionRatePercent?: number;
   /** Employer (nonelective or matching) contributions made for yourself. */
@@ -2369,6 +2372,10 @@ export interface SeRetirementPlan {
   simpleEmployerKind?: 'match' | 'nonelective';
   /** SIMPLE IRA plan with the higher SECURE 2.0 section 117 limits. */
   simpleHigherLimit?: boolean;
+  /** SIMPLE IRA: the employer elected the higher limits and so contributes a 4% match or 3% nonelective. */
+  simpleHigherEmployerContributions?: boolean;
+  /** SIMPLE IRA: additional nonelective contributions (up to 10% of compensation or the year's dollar limit). */
+  simpleAdditionalNonelectiveContribution?: number;
   /** Defined benefit plan: the deductible contribution figured by the plan's actuary. */
   definedBenefitDeduction?: number;
 }
