@@ -37503,6 +37503,4935 @@
       "expect": {
         "agiCalc.result": 50000
       }
+    },
+    {
+      "id": "FED.2024.eic_minister_with_housing_allowance",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, line 27a Step 5 \"Clergy\" and Worksheet B Part 1; Pub. 596 \"Minister's housing\" (read 2026-12-28): the allowance is in net earnings from self-employment, so it is earned income for the EIC. W-2 pay 6,000 and a housing allowance of 4,000, one child. Schedule SE line 2 and line 3 10,000; line 4a 9,235; line 10 1,145.14; line 11 267.82; line 13 706.48. Step 5: 6,000 on line 1z less the 6,000 also on Schedule SE = 0; Worksheet B 10,000 - 706.48 = 9,293.52. EIC Table row 9,250-9,300, 1 child: 34% of 9,275 = 3,153.50, printed 3,154. AGI 5,293.52 is under the phaseout. Schedule 8812 line 18a: 9,293.52 less the allowance 4,000 = 5,293.52; less 2,500, x 15% = 419.03.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 10000,
+            "ministerialPayInWages": 6000,
+            "ministerialHousingAndMealsNotTaxed": 4000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 9293.52,
+        "creditsCalc.eitc": 3154,
+        "creditsCalc.eic.ministerFilingScheduleSE": true,
+        "creditsCalc.schedule8812.additionalChildTaxCredit": 419.03
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.eic_minister_with_housing_allowance",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+      "sourceNote": "2025 Form 1040 instructions, line 27a Step 5 \"Clergy\" and Worksheet B Part 1; Pub. 596 \"Minister's housing\" (read 2026-12-28): the allowance is in net earnings from self-employment, so it is earned income for the EIC. W-2 pay 6,000 and a housing allowance of 4,000, one child. Schedule SE line 2 and line 3 10,000; line 4a 9,235; line 10 1,145.14; line 11 267.82; line 13 706.48. Step 5: 6,000 on line 1z less the 6,000 also on Schedule SE = 0; Worksheet B 10,000 - 706.48 = 9,293.52. EIC Table row 9,250-9,300, 1 child: 34% of 9,275 = 3,153.50, printed 3,154. AGI 5,293.52 is under the phaseout. Schedule 8812 line 18a: 9,293.52 less the allowance 4,000 = 5,293.52; less 2,500, x 15% = 419.03.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 10000,
+            "ministerialPayInWages": 6000,
+            "ministerialHousingAndMealsNotTaxed": 4000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 9293.52,
+        "creditsCalc.eitc": 3154,
+        "creditsCalc.eic.ministerFilingScheduleSE": true,
+        "creditsCalc.schedule8812.additionalChildTaxCredit": 419.03
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.eic_minister_with_housing_allowance",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions, line 27a Step 5 \"Clergy\" and Worksheet B Part 1; Pub. 596 \"Minister's housing\" (read 2026-12-28): the allowance is in net earnings from self-employment, so it is earned income for the EIC. W-2 pay 6,000 and a housing allowance of 4,000, one child. Schedule SE line 2 and line 3 10,000; line 4a 9,235; line 10 1,145.14; line 11 267.82; line 13 706.48. Step 5: 6,000 on line 1z less the 6,000 also on Schedule SE = 0; Worksheet B 10,000 - 706.48 = 9,293.52. EIC Table row 9,250-9,300, 1 child: 34% of 9,275 = 3,153.50, printed 3,154. AGI 5,293.52 is under the phaseout. Schedule 8812 line 18a: 9,293.52 less the allowance 4,000 = 5,293.52; less 2,500, x 15% = 419.03.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 10000,
+            "ministerialPayInWages": 6000,
+            "ministerialHousingAndMealsNotTaxed": 4000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 9293.52,
+        "creditsCalc.eitc": 3154,
+        "creditsCalc.eic.ministerFilingScheduleSE": true,
+        "creditsCalc.schedule8812.additionalChildTaxCredit": 419.03
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.eic_minister_part_of_pay_not_on_w2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Step 5 \"Clergy\" (read 2026-12-28). W-2 wages 8,000, of which 6,000 is ministerial pay and 2,000 is from another job; ministerial pay on Schedule SE line 2 is 10,000 (6,000 plus a 4,000 allowance). Step 5: 8,000 - 6,000 = 2,000; Worksheet B 10,000 - 706.48 = 9,293.52; earned income 11,293.52. EIC Table row 11,250-11,300: 34% of 11,275 = 3,833.50, printed 3,834.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 10000,
+            "ministerialPayInWages": 6000,
+            "ministerialHousingAndMealsNotTaxed": 4000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          },
+          {
+            "box1": 2000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 11293.52,
+        "creditsCalc.eitc": 3834
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.eic_minister_form_4361_allowance_not_earned",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+      "sourceNote": "Pub. 596 \"Approved Form 4361\" (read 2026-12-28): employee pay for ministerial duties counts as earned income; a nontaxable housing allowance does not. W-2 pay 6,000, allowance 4,000: earned income 6,000. EIC Table row 6,000-6,050: 34% of 6,025 = 2,048.50, printed 2,049. No self-employment tax.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 10000,
+            "form4361Approved": true
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 6000,
+        "creditsCalc.eitc": 2049,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.eic_minister_form_4361_fees_not_earned",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "Pub. 596 \"Approved Form 4361\" (read 2026-12-28): amounts received for ministerial duties but not as an employee (fees for marriages) don't count as earned income. W-2 pay 6,000 and fees of 3,000 on Schedule C marked Form 4361: earned income 6,000. EIC Table row 6,000-6,050: 34% of 6,025 = 2,048.50, printed 2,049; AGI 9,000 is under the phaseout.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Ceremonies",
+              "otherReceipts": 3000,
+              "selfEmploymentTaxExemption": "minister_form_4361"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 6000,
+        "creditsCalc.eitc": 2049
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.eic_notary_fees_not_earned",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, Worksheet B line 2 (read 2026-12-28): \"Don't include on these lines ... any net profit ... from services performed as a notary public, or any other amounts exempt from self-employment tax\". Wages 6,000 and notary fees 3,000: earned income 6,000. EIC Table row 6,000-6,050: 34% of 6,025 = 2,048.50, printed 2,049.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Notary",
+              "otherReceipts": 3000,
+              "selfEmploymentTaxExemption": "notary_public"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 6000,
+        "creditsCalc.eitc": 2049
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.eic_form_4029_profit_not_earned",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "Pub. 596 \"Approved Form 4029\" (read 2026-12-28): amounts received as a self-employed individual don't count as earned income. Profit 20,000 is the only income: earned income 0 and no EIC.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "form4029Approved": true
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 0,
+        "creditsCalc.eitc": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.eic_nonfarm_optional_method",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Worksheet B line 1 (Schedule SE lines 3 and 4b less line 13) and Schedule 8812 instructions, Earned Income Chart: with an optional method line 18a uses the Earned Income Worksheet (read 2026-12-28). Gross 9,000, expenses 4,000: Schedule SE line 3 0, line 4b 6,000, line 13 459. Earned income 5,541: EIC Table row 5,500-5,550, 34% of 5,525 = 1,878.50, printed 1,879. Schedule 8812 worksheet: net profit 5,000 - 459 = 4,541; less 2,500, x 15% = 306.15.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "useNonfarmOptionalMethod": true,
+            "regularlySelfEmployedInPriorYears": true
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 9000,
+              "expenses": {
+                "otherExpenses": 4000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 5541,
+        "creditsCalc.eitc": 1879,
+        "creditsCalc.schedule8812.additionalChildTaxCredit": 306.15
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.eic_church_employee",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, Step 5 \"Church employees\" and Worksheet B Part 1 (read 2026-12-28): wages 9,000 are on line 1a and on Schedule SE line 5a, so they are taken off line 1a and come back through line 5a. Line 5b 8,311.50; line 10 1,030.63; line 11 241.03; line 13 635.83. Earned income 9,000 - 635.83 = 8,364.17. EIC Table row 8,350-8,400: 34% of 8,375 = 2,847.50, printed 2,848.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "churchEmployeeIncome": 9000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 8364.17,
+        "creditsCalc.eitc": 2848,
+        "creditsCalc.eic.worksheet": "B"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.eic_both_spouses_ministers",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, Worksheet B Part 1: \"combine your spouse's amounts with yours\" (read 2026-12-28). Each spouse has W-2 pay of 3,000 and an allowance of 2,000: Schedule SE line 3 5,000, line 4a 4,617.50, line 12 572.57 + 133.91 = 706.48. Earned income 10,000 - 706.48 = 9,293.52: EIC Table row 9,250-9,300, 1 child, 3,154. \"Clergy\" is written next to line 27.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 5000,
+            "ministerialPayInWages": 3000,
+            "ministerialHousingAndMealsNotTaxed": 2000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1990-06-06",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 5000,
+            "ministerialPayInWages": 3000,
+            "ministerialHousingAndMealsNotTaxed": 2000
+          }
+        },
+        "w2s": [
+          {
+            "owner": "taxpayer",
+            "box1": 3000
+          },
+          {
+            "owner": "spouse",
+            "box1": 3000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.earnedIncome": 9293.52,
+        "creditsCalc.eitc": 3154
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form2441_earned_income_of_minister",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "2025 Form 2441 instructions, lines 4 and 5 (read 2026-12-28): line 1z less the amount also on Schedule SE because you were a member of the clergy, plus Schedule SE line 3 less Schedule 1 line 15. W-2 pay 6,000 and allowance 4,000: 0 + 10,000 - 706.48 = 9,293.52.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.f1040.27b"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn",
+          "selfEmploymentTaxFacts": {
+            "ministerialEarnings": 10000,
+            "ministerialPayInWages": 6000,
+            "ministerialHousingAndMealsNotTaxed": 4000
+          }
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.form2441.4": 9293.52
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_d_gains_from_other_forms",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+      "sourceNote": "Schedule D lines 4, 5, 11 and 12; 28% Rate Gain Worksheet line 4 (Form 2439 box 1d) and Unrecaptured Section 1250 Gain Worksheet line 11 (box 1b). Line 4 = Form 6781 -2,000; line 5 = K-1 700; line 7 -1,300. Line 11 = Form 2439 5,000 + Form 6252 8,000 - Form 6781 3,000 + Form 8824 1,000 = 11,000; line 12 = 1,200 + 900 = 2,100; line 15 13,100; line 16 11,800. 28% worksheet: 500 - 1,300, so line 18 is 0. 1250 worksheet: line 13 1,000, line 14 500, line 15 -1,300, line 17 800, line 18 200. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form2439",
+              "longTermGain": 5000,
+              "collectiblesGain": 500,
+              "unrecaptured1250Gain": 1000
+            },
+            {
+              "id": 2,
+              "reportedOnForm": "form6252",
+              "longTermGain": 8000
+            },
+            {
+              "id": 3,
+              "reportedOnForm": "form6781",
+              "shortTermGain": -2000,
+              "longTermGain": -3000
+            },
+            {
+              "id": 4,
+              "reportedOnForm": "form8824",
+              "longTermGain": 1000
+            },
+            {
+              "id": 5,
+              "reportedOnForm": "k1PartnershipOrSCorporation",
+              "shortTermGain": 700,
+              "longTermGain": 1200
+            },
+            {
+              "id": 6,
+              "reportedOnForm": "k1EstateOrTrust",
+              "longTermGain": 900
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.4": -2000,
+        "scheduleD.lines.5": 700,
+        "scheduleD.lines.11": 11000,
+        "scheduleD.lines.12": 2100,
+        "scheduleD.lines.16": 11800,
+        "scheduleD.lines.18": 0,
+        "scheduleD.lines.19": 200,
+        "incomeLines.7": 11800
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.schedule_d_other_forms_loss_limited",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2024.pdf",
+      "sourceNote": "Schedule D line 21: Form 6781 losses of 4,000 short-term and 6,000 long-term make line 16 -10,000; the deduction is 3,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form6781",
+              "shortTermGain": -4000,
+              "longTermGain": -6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.16": -10000,
+        "incomeLines.7": -3000
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.form2439_small_business_stock_half_excluded",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2024.pdf",
+      "sourceNote": "\"Gain from Form 2439\": the whole box 1a gain is on line 11, the exclusion is a Form 8949 row with code Q and a negative column (g), and is entered on line 2 of the 28% Rate Gain Worksheet. Gain 10,000, 50% exclusion 5,000: line 11 10,000, line 10 -5,000, line 15 5,000, line 18 5,000. Form 6251: 7% of the exclusion = 350. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.netting",
+        "FED.schD.sch_d_tax_worksheet"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form2439",
+              "longTermGain": 10000,
+              "smallBusinessStockExclusion": 5000,
+              "smallBusinessStockExclusionPercent": "50"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.10": -5000,
+        "scheduleD.lines.11": 10000,
+        "scheduleD.lines.15": 5000,
+        "scheduleD.lines.18": 5000,
+        "otherTaxesCalc.form6251.2h": 350
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.small_business_stock_sale_60_percent_excluded",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040sd--dft.pdf",
+      "sourceNote": "28% Rate Gain Worksheet line 2: 2/3 of a 60% exclusion. Sale 30,000, basis 10,000, code Q -12,000: gain 8,000. Worksheet line 2 = 8,000, line 18 8,000. Form 6251: 7% x 12,000 = 840. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.netting",
+        "FED.schD.sch_d_tax_worksheet"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2012-01-05",
+              "dateSold": "2026-05-05",
+              "proceeds": 30000,
+              "costBasis": 10000,
+              "reportedOn": "none",
+              "adjustmentCode": "Q",
+              "adjustmentAmount": -12000,
+              "smallBusinessStockExclusionPercent": "60"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.15": 8000,
+        "scheduleD.lines.18": 8000,
+        "otherTaxesCalc.form6251.2h": 840
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.small_business_stock_sale_75_percent_excluded",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+      "sourceNote": "28% Rate Gain Worksheet line 2: 1/3 of a 75% exclusion. Gain 20,000 less 15,000 = 5,000; line 2 = 5,000; line 18 5,000. Form 6251: 7% x 15,000 = 1,050. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.netting",
+        "FED.schD.sch_d_tax_worksheet"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2009-06-05",
+              "dateSold": "2025-05-05",
+              "proceeds": 30000,
+              "costBasis": 10000,
+              "reportedOn": "none",
+              "adjustmentCode": "Q",
+              "adjustmentAmount": -15000,
+              "smallBusinessStockExclusionPercent": "75"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.15": 5000,
+        "scheduleD.lines.18": 5000,
+        "otherTaxesCalc.form6251.2h": 1050
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.installment_sale_small_business_stock_all_excluded",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+      "sourceNote": "\"Gain from an Installment Sale of QSB Stock\" and worksheet line 2: \"if you excluded 100% of the gain, don't enter an amount\". Form 6252 gain 9,000, all excluded: line 11 9,000, line 10 -9,000, line 16 0, line 18 0, no Form 6251 amount. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form6252",
+              "longTermGain": 9000,
+              "smallBusinessStockExclusion": 9000,
+              "smallBusinessStockExclusionPercent": "100"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.10": -9000,
+        "scheduleD.lines.11": 9000,
+        "scheduleD.lines.16": 0,
+        "scheduleD.lines.18": 0,
+        "otherTaxesCalc.form6251.2h": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.partnership_interest_sale_unrecaptured_1250_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+      "sourceNote": "Unrecaptured Section 1250 Gain Worksheet line 10: the gain on the sale of a partnership interest attributable to unrecaptured section 1250 gain. Gain 10,000, 3,000 of it from the partnership's real estate: line 10 3,000, line 19 3,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "partnershipInterestUnrecaptured1250Gain": 3000,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Partnership interest",
+              "dateAcquired": "2015-01-05",
+              "dateSold": "2025-05-05",
+              "proceeds": 30000,
+              "costBasis": 20000,
+              "reportedOn": "none"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.unrecaptured1250.10": 3000,
+        "scheduleD.lines.19": 3000
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8853_section_c_irs_example_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "Instructions, Section C, Example 1: Alex got $24,000 ($2,000 x 12 months), costs $54,750, reimbursed $27,375, one period of 365 days. Line 21 $153,300, line 23 $153,300, line 25 $125,925, line 26 $0. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Alex",
+              "youAreTheInsured": true,
+              "perDiemPayments": 24000,
+              "daysInPeriod": 365,
+              "costsOfCare": 54750,
+              "reimbursements": 27375
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.20": 24000,
+        "form8853SectionC.sections.0.lines.21": 153300,
+        "form8853SectionC.sections.0.lines.23": 153300,
+        "form8853SectionC.sections.0.lines.25": 125925,
+        "form8853SectionC.sections.0.lines.26": 0,
+        "schedule1Lines.8e": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8853_section_c_irs_example_2_insured",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "Instructions, Section C, Example 2, Alex: first period of 181 days, line 21 $76,020, line 25 $62,445; second period of 184 days with $51,000 paid to Blair and Casey: the statement's line 20 $63,000, line 21 $77,280, line 25 $63,480, and Alex's share is the $12,000 received. Line 26 $0 for both. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Alex",
+              "youAreTheInsured": true,
+              "perDiemPayments": 12000,
+              "daysInPeriod": 181,
+              "costsOfCare": 27150,
+              "reimbursements": 13575
+            },
+            {
+              "id": 2,
+              "insuredName": "Alex",
+              "youAreTheInsured": true,
+              "perDiemPayments": 12000,
+              "daysInPeriod": 184,
+              "costsOfCare": 27600,
+              "reimbursements": 13800,
+              "paymentsToOtherPeople": 51000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.21": 76020,
+        "form8853SectionC.sections.0.lines.25": 62445,
+        "form8853SectionC.sections.1.lines.statement20": 63000,
+        "form8853SectionC.sections.1.lines.statement21": 77280,
+        "form8853SectionC.sections.1.lines.statement25": 63480,
+        "form8853SectionC.sections.1.lines.25": 12000,
+        "form8853SectionC.taxable": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8853_section_c_irs_example_2_other_payee",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "Instructions, Section C, Example 2, Blair: after Alex's $12,000 the remaining limitation is $51,480; Blair's $33,000 is 64.7% of the $51,000 paid to Blair and Casey. The example prints $33,311 using the rounded ratio 64.7%; the exact ratio 33,000 / 51,000 gives $33,310.59. Line 26 $0. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Alex",
+              "perDiemPayments": 33000,
+              "daysInPeriod": 184,
+              "costsOfCare": 27600,
+              "reimbursements": 13800,
+              "paymentsToTheInsured": 12000,
+              "paymentsToOtherPeople": 18000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.25": 33310.59,
+        "form8853SectionC.taxable": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.form8853_section_c_over_the_daily_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2024.pdf",
+      "sourceNote": "2024 Form 8853 line 21: $410 a day. 100 days at $500 = 50,000; limit 41,000; costs 15,000 are lower; line 26 = 9,000 on Schedule 1 line 8e. Income 109,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Parent",
+              "perDiemPayments": 50000,
+              "daysInPeriod": 100,
+              "costsOfCare": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.21": 41000,
+        "form8853SectionC.sections.0.lines.26": 9000,
+        "schedule1Lines.8e": 9000,
+        "agiCalc.result": 109000
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.form8853_section_c_unused_limit_does_not_cover_another_period",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8853.pdf",
+      "sourceNote": "2026 Form 8853 line 21: $430 a day; instructions (2025): separate Sections C for each LTC period, and only the line 26 totals are added. Period 1: 30 days, 20,000 paid, costs 14,000, limit 14,000 (over 12,900), taxable 6,000. Period 2: 100 days, 20,000 paid, limit 43,000, taxable 0. Total 6,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Parent",
+              "perDiemPayments": 20000,
+              "daysInPeriod": 30,
+              "costsOfCare": 14000
+            },
+            {
+              "id": 2,
+              "insuredName": "Parent",
+              "perDiemPayments": 20000,
+              "daysInPeriod": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.25": 14000,
+        "form8853SectionC.sections.0.lines.26": 6000,
+        "form8853SectionC.sections.1.lines.26": 0,
+        "schedule1Lines.8e": 6000
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8853_section_c_reimbursed_and_chronic_illness_benefits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "Lines 19 and 24: 10 days, 3,000 from the contract and 2,000 of accelerated death benefits for chronic illness = 5,000; line 21 4,200 less 1,000 reimbursed = 3,200; line 26 1,800. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Parent",
+              "perDiemPayments": 3000,
+              "acceleratedDeathBenefitsForChronicIllness": 2000,
+              "daysInPeriod": 10,
+              "reimbursements": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.20": 5000,
+        "form8853SectionC.sections.0.lines.25": 3200,
+        "schedule1Lines.8e": 1800
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8853_section_c_terminally_ill",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
+      "sourceNote": "Line 16: if the only payments were accelerated death benefits because the insured was terminally ill, \"skip lines 17 through 25 and enter -0- on line 26\". (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8853.form"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "adjustments": {
+          "longTermCarePayments": [
+            {
+              "id": 1,
+              "insuredName": "Parent",
+              "onlyPaidBecauseTerminallyIll": true,
+              "acceleratedDeathBenefitsForChronicIllness": 90000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8853SectionC.sections.0.lines.26": 0,
+        "schedule1Lines.8e": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.form1040es_for_2025_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040es--2025.pdf",
+      "sourceNote": "Empty amounts come from the 2024 return. 60,000 - 15,750 (standard deduction after the law of July 4, 2025) = 44,250; 1,192.50 + 12% over 11,925 = 5,071.50. Line 12b: the 2024 tax. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "figureNextYearEstimatedTax": true
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.1": 60000,
+        "form1040Es.lines.3": 44250,
+        "form1040Es.lines.4": 5071.5,
+        "form1040Es.lines.13": 5000,
+        "form1040Es.outcome": "withholding_covers_required_payment",
+        "form1040Es.lines.2a": 15750,
+        "form1040Es.lines.11c": 5071.5,
+        "form1040Es.lines.12a": 4564.35,
+        "form1040Es.lines.14a": -435.65
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_for_2026_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "60,000 - 16,100 = 43,900; Schedule X 2026: 1,240 + 12% over 12,400 = 5,020. 90% is 4,518, under the 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "figureNextYearEstimatedTax": true
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.3": 43900,
+        "form1040Es.lines.4": 5020,
+        "form1040Es.outcome": "withholding_covers_required_payment",
+        "form1040Es.lines.12a": 4518,
+        "form1040Es.lines.14a": -482
+      }
+    },
+    {
+      "id": "FED.2026.form1040es_for_2027_single",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+      "sourceNote": "2027 figures: standard deduction 16,600; 1,280 + 12% over 12,800 on 43,400 = 4,952. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "figureNextYearEstimatedTax": true
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.3": 43400,
+        "form1040Es.lines.4": 4952,
+        "form1040Es.lines.2a": 16600
+      }
+    },
+    {
+      "id": "FED.2026.form1040es_for_2027_joint",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+      "sourceNote": "333,200 - 33,200 = 300,000 joint; 37,098 + 24% over 218,250 = 56,718. No tax withheld next year; 90% is 51,046.20. Four payments; January 15, 2028 is a Saturday and Monday the 17th a holiday, so January 18 (IRC 7503). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedFilingStatus": "married_joint",
+            "expectedAdjustedGrossIncome": 333200,
+            "expectedIncomeTaxWithheld": 0,
+            "thisYearsTaxForLine12b": 60000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.4": 56718,
+        "form1040Es.lines.15": 12761.55,
+        "form1040Es.lines.12a": 51046.2,
+        "form1040Es.lines.12b": 60000,
+        "form1040Es.lines.14a": 51046.2,
+        "form1040Es.payments.0.dueDate": "2027-04-15",
+        "form1040Es.payments.3.dueDate": "2028-01-18",
+        "form1040Es.payments.3.amountToPay": 12761.55
+      }
+    },
+    {
+      "id": "FED.2026.form1040es_for_2027_head_of_household_and_capital_gain",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+      "sourceNote": "Head of household, 124,925 - 24,925 = 100,000, of it 20,000 long-term gain: 80,000 at 7,993 + 22% over 69,650 = 10,270; the gain is above the 68,350 zero-rate limit, 15% = 3,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedFilingStatus": "head_of_household",
+            "expectedAdjustedGrossIncome": 124925,
+            "expectedNetCapitalGain": 20000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.3": 100000,
+        "form1040Es.lines.4": 13270
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_pub505_higher_income_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p505.pdf",
+      "sourceNote": "Pub. 505 (2026) chapter 2 example: 2025 tax 42,581, expected 2026 tax 71,253, 2025 AGI 180,000. 110% of 42,581 = 46,839 is less than 90% of 71,253 = 64,128. Here the 71,253 is entered as line 6 tax on no income. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 180000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 71253,
+            "thisYearsTaxForLine12b": 42581,
+            "expectedIncomeTaxWithheld": 0
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.11c": 71253,
+        "form1040Es.lines.12a": 64127.7,
+        "form1040Es.lines.12b": 46839.1,
+        "form1040Es.lines.12c": 46839.1
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_pub505_amended_estimate_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p505.pdf",
+      "sourceNote": "Pub. 505 (2026) chapter 2 example: refigured estimated tax 4,100 after two payments of 450; the September payment is 2,175 and the January payment 1,025 (Worksheet 2-12). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 71253,
+            "thisYearsTaxForLine12b": 4100,
+            "expectedIncomeTaxWithheld": 0,
+            "nextPaymentDueMonth": "september",
+            "estimatedPaymentsAlreadyMade": 900
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.15": 2175,
+        "form1040Es.lines.14a": 4100,
+        "form1040Es.payments.0.dueDate": "2026-09-15",
+        "form1040Es.payments.0.amountToPay": 2175,
+        "form1040Es.payments.1.amountToPay": 1025
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_amended_estimate_june",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p505.pdf",
+      "sourceNote": "Worksheet 2-12 with the next payment in June: 50% of 4,000 less 500 = 1,500; the 2,000 left in two halves. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 71253,
+            "thisYearsTaxForLine12b": 4000,
+            "expectedIncomeTaxWithheld": 0,
+            "nextPaymentDueMonth": "june",
+            "estimatedPaymentsAlreadyMade": 500
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.15": 1500,
+        "form1040Es.payments.1.amountToPay": 1000,
+        "form1040Es.payments.2.amountToPay": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_exactly_1000_due",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 14b: \"Is the result less than $1,000?\" 1,000 is not, so payments are due: 90% of 1,000 in four. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 1000,
+            "expectedIncomeTaxWithheld": 0,
+            "thisYearHasNoFullYearReturn": true
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.15": 225,
+        "form1040Es.outcome": "payments_required",
+        "form1040Es.lines.14b": 1000,
+        "form1040Es.lines.14a": 900
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_under_1000_due",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 14b under 1,000: no payments. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 999.99,
+            "expectedIncomeTaxWithheld": 0,
+            "thisYearHasNoFullYearReturn": true
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.outcome": "expected_balance_under_1000",
+        "form1040Es.lines.14b": 999.99
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_self_employment_two_spouses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Worksheet for each spouse. You: 200,000 x 92.35% = 184,700; 2.9% = 5,356.30; wages 50,000 leave 134,500 x 12.4% = 16,678; 22,034.30. Spouse: 20,000 - 5,000 of Conservation Reserve payments is only on the first worksheet, so 20,000 x 92.35% = 18,470 x 15.3% = 2,825.91. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "filingStatus": "married_joint",
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedFilingStatus": "married_joint",
+            "expectedAdjustedGrossIncome": 250000,
+            "expectedSelfEmploymentProfit": 200000,
+            "expectedWagesOfSelfEmployedPerson": 50000,
+            "expectedSpouseSelfEmploymentProfit": 20000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.9": 24860.21
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_self_employment_conservation_payments_and_under_400",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "5,400 - 5,000 of Conservation Reserve Program payments = 400 x 92.35% = 369.40, under 400: no self-employment tax (Schedule SE line 4c). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedSelfEmploymentProfit": 5400,
+            "expectedConservationReservePayments": 5000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.9": 0
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_farmer",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Farmers: 66 2/3% of 30,000 = 20,000, or 100% of the 2025 tax (no 110%), in one payment by January 15, 2027. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 180000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 30000,
+            "expectedIncomeTaxWithheld": 0,
+            "isFarmerOrFisher": true,
+            "thisYearsTaxForLine12b": 25000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.15": 20000,
+        "form1040Es.lines.12a": 20000,
+        "form1040Es.lines.12b": 25000,
+        "form1040Es.payments.0.dueDate": "2027-01-15"
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_married_separate_over_75000",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 12b: AGI over 75,000 and married filing separately for 2026: 110% of 10,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedFilingStatus": "married_separate",
+            "thisYearsTaxForLine12b": 10000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.12b": 11000
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_agi_exactly_150000",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 12b: 110% applies when AGI is more than 150,000; at 150,000 it is 100%. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 150000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "thisYearsTaxForLine12b": 10000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.12b": 10000
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_overpayment_applied",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 15 is less the overpayment applied: 1,500 of the 2025 overpayment is applied. Next year 4,000 is required in payments of 1,000: 0, 500, 1,000 and 1,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 9000
+          }
+        ],
+        "dependents": {
+          "overpaymentAppliedToNextYearEstimatedTax": 1500,
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 0,
+            "expectedOtherLine16Taxes": 71253,
+            "thisYearsTaxForLine12b": 4000,
+            "expectedIncomeTaxWithheld": 0
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.15": 0,
+        "form1040Es.payments.1.amountToPay": 500,
+        "form1040Es.payments.2.amountToPay": 1000,
+        "form1040Es.payments.3.amountToPay": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_household_tax_left_out",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 10 Exception 1: no withholding and no estimated tax required without it, so 3,000 of household employment taxes is left out. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 16100,
+            "expectedHouseholdEmploymentTax": 3000,
+            "expectedIncomeTaxWithheld": 0
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.10": 0,
+        "form1040Es.lines.11c": 0,
+        "form1040Es.outcome": "withholding_covers_required_payment"
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_household_tax_with_withholding",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 10 Exception 1: tax will be withheld, so the household employment taxes count. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 16100,
+            "expectedHouseholdEmploymentTax": 3000,
+            "expectedIncomeTaxWithheld": 100
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.10": 3000,
+        "form1040Es.lines.11c": 3000
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_charity_without_itemizing_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 2a: the standard deduction plus up to 1,000 of cash gifts. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedCharitableGiftsWithoutItemizing": 1500
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.2a": 17100
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_itemized_deductions_and_qualified_dividends",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "150,000 - 30,000 = 120,000, of it 10,000 qualified dividends: 110,000 at 17,966 + 24% over 105,700 = 18,998, plus 15% of 10,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedAdjustedGrossIncome": 150000,
+            "expectedItemizedDeductions": 30000,
+            "expectedQualifiedDividends": 10000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.4": 20498,
+        "form1040Es.lines.2a": 30000
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_home_energy_credit_ended",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Line 7: \"Credit for energy efficient home improvements\" can't be claimed in 2026, so 600 of the 2025 credit is left out. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "dependents": {
+          "cleanEnergyCredit": 600,
+          "nextYearEstimatedTaxFacts": {
+            "figureNextYearEstimatedTax": true
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.7": 0
+      }
+    },
+    {
+      "id": "FED.2025.form1040es_refundable_credits_and_65_or_older",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+      "sourceNote": "Married, both 65 at the end of 2026: 32,200 + 2 x 1,650 = 35,500. Refundable credits of 2,000 lower line 11c. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040es.estimated_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5000
+          }
+        ],
+        "filingStatus": "married_joint",
+        "dependents": {
+          "nextYearEstimatedTaxFacts": {
+            "expectedFilingStatus": "married_joint",
+            "expectedAdjustedGrossIncome": 100000,
+            "expectedAgeOrBlindnessBoxes": 2,
+            "expectedRefundableCredits": 2000
+          }
+        }
+      },
+      "expect": {
+        "form1040Es.lines.3": 64500,
+        "form1040Es.lines.4": 7244,
+        "form1040Es.lines.2a": 35500,
+        "form1040Es.lines.11c": 5244
+      }
+    },
+    {
+      "id": "FED.2024.form4868_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2024.pdf",
+      "sourceNote": "Line 4 is Form 1040 line 24 (60,000 of wages: tax table 5219), line 5 line 33 without Schedule 3 line 10 (4,000 withheld), line 7 the 1,000 paid with the request, which is also Schedule 3 line 10. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 1000
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 5219,
+        "form4868.lines.5": 4000,
+        "form4868.lines.6": 1219,
+        "form4868.lines.7": 1000,
+        "form4868.requestBy": "2025-04-15",
+        "form4868.returnDueWithExtension": "2025-10-15",
+        "form4868.ninetyPercentPaid": true,
+        "creditsCalc.schedule3.10": 1000,
+        "finalResultCalc.result": 219
+      }
+    },
+    {
+      "id": "FED.2025.form4868_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "Line 4 is Form 1040 line 24 (60,000 of wages: tax table 5075), line 5 line 33 without Schedule 3 line 10 (4,000 withheld), line 7 the 1,000 paid with the request, which is also Schedule 3 line 10. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 1000
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 5075,
+        "form4868.lines.5": 4000,
+        "form4868.lines.6": 1075,
+        "form4868.lines.7": 1000,
+        "form4868.requestBy": "2026-04-15",
+        "form4868.returnDueWithExtension": "2026-10-15",
+        "form4868.ninetyPercentPaid": true,
+        "creditsCalc.schedule3.10": 1000,
+        "finalResultCalc.result": 75
+      }
+    },
+    {
+      "id": "FED.2026.form4868_from_the_return",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f4868.pdf",
+      "sourceNote": "Line 4 is Form 1040 line 24 (60,000 of wages: tax table 5023), line 5 line 33 without Schedule 3 line 10 (4,000 withheld), line 7 the 1,000 paid with the request, which is also Schedule 3 line 10. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 1000
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 5023,
+        "form4868.lines.5": 4000,
+        "form4868.lines.6": 1023,
+        "form4868.lines.7": 1000,
+        "form4868.requestBy": "2027-04-15",
+        "form4868.returnDueWithExtension": "2027-10-15",
+        "form4868.ninetyPercentPaid": true,
+        "creditsCalc.schedule3.10": 1000,
+        "finalResultCalc.result": 23
+      }
+    },
+    {
+      "id": "FED.2024.form4868_out_of_the_country",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2024.pdf",
+      "sourceNote": "Out of the country: two extra months without asking (June 16, 2025), four more with the form. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "isOutOfTheCountryOnDueDate": true
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.7": 0,
+        "form4868.requestBy": "2025-06-16",
+        "form4868.returnDueWithExtension": "2025-10-15"
+      }
+    },
+    {
+      "id": "FED.2025.form4868_nothing_due",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "Line 6: \"If line 5 is more than line 4, enter -0-.\" 5,075 of tax, 9,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 9000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "figureExtensionRequest": true
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.6": 0,
+        "form4868.lines.7": 0,
+        "form4868.ninetyPercentPaid": true
+      }
+    },
+    {
+      "id": "FED.2025.form4868_typed_estimates_under_90_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "20,000 of tax and 10,000 of payments expected; 7,999 paid makes 17,999, under 90% (18,000). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "estimatedTotalTax": 20000,
+            "estimatedTotalPayments": 10000
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 7999
+          }
+        }
+      },
+      "expect": {
+        "form4868.lines.4": 20000,
+        "form4868.lines.5": 10000,
+        "form4868.lines.6": 10000,
+        "form4868.lines.7": 7999,
+        "form4868.ninetyPercentPaid": false
+      }
+    },
+    {
+      "id": "FED.2025.form4868_exactly_90_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f4868--2025.pdf",
+      "sourceNote": "The same with 8,000 paid: exactly 90% on time is reasonable cause for the rest. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f4868.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "extensionRequestFacts": {
+            "estimatedTotalTax": 20000,
+            "estimatedTotalPayments": 10000
+          },
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 8000
+          }
+        }
+      },
+      "expect": {
+        "form4868.ninetyPercentPaid": true
+      }
+    },
+    {
+      "id": "FED.2025.form2210_extension_payment_is_not_a_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2210--2025.pdf",
+      "sourceNote": "Form 2210 line 3 lists refundable credits only; the 5,000 paid with Form 4868 is a payment. Line 1 is the tax on 100,000 of wages (table, 84,250: 13,455), so line 4 is 13,455 and line 5 90% of it. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f2210.form",
+        "FED.sch3.10"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000,
+            "box2": 0
+          }
+        ],
+        "priorYearReturn": {
+          "totalTax": 20000,
+          "adjustedGrossIncome": 100000
+        },
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 5000
+          }
+        }
+      },
+      "expect": {
+        "form2210.lines.3": 0,
+        "form2210.lines.4": 13455,
+        "form2210.lines.5": 12109.5,
+        "form2210.lines.9": 12109.5
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_another_w2_after_a_refund",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "A second Form W-2 (5,000 of wages, 300 withheld) after a return with 60,000 of wages and 6,000 withheld that gave a refund. Tax on the return 5219 (table), corrected 6147. Line 17 is 6,300, line 18 the refund 781 already received; the extra tax of 928 less 300 withheld is 628 to pay. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          },
+          {
+            "box1": 5000,
+            "box2": 300
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "explanationOfChanges": "Received another Form W-2",
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 14600,
+              "taxIncludingScheduleTwoPartOne": 5219,
+              "taxWithheld": 6000,
+              "overpaymentOnReturn": 781
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 6300,
+        "form1040X.lines.18": 781,
+        "form1040X.lines.19": 5519,
+        "form1040X.lines.20": 628,
+        "form1040X.lines.21": 0,
+        "form1040X.rows.0.original": 60000,
+        "form1040X.rows.0.change": 5000,
+        "form1040X.rows.0.corrected": 65000,
+        "form1040X.rows.6.change": 928,
+        "form1040X.rows.10.corrected": 6147,
+        "form1040X.rows.11.change": 300,
+        "form1040X.taxMethod": "Table"
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_another_w2_after_a_refund",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "A second Form W-2 (5,000 of wages, 300 withheld) after a return with 60,000 of wages and 6,000 withheld that gave a refund. Tax on the return 5075 (table), corrected 5755. Line 17 is 6,300, line 18 the refund 925 already received; the extra tax of 680 less 300 withheld is 380 to pay. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          },
+          {
+            "box1": 5000,
+            "box2": 300
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "explanationOfChanges": "Received another Form W-2",
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 5075,
+              "taxWithheld": 6000,
+              "overpaymentOnReturn": 925
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 6300,
+        "form1040X.lines.18": 925,
+        "form1040X.lines.19": 5375,
+        "form1040X.lines.20": 380,
+        "form1040X.lines.21": 0,
+        "form1040X.rows.0.original": 60000,
+        "form1040X.rows.0.change": 5000,
+        "form1040X.rows.0.corrected": 65000,
+        "form1040X.rows.6.change": 680,
+        "form1040X.rows.10.corrected": 5755,
+        "form1040X.rows.11.change": 300,
+        "form1040X.taxMethod": "Table"
+      }
+    },
+    {
+      "id": "FED.2026.form1040x_another_w2_after_a_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "A second Form W-2 (5,000 of wages, 300 withheld) after a return with 60,000 of wages and 6,000 withheld that gave a refund. Tax on the return 5023 (table), corrected 5623. Line 17 is 6,300, line 18 the refund 977 already received; the extra tax of 600 less 300 withheld is 300 to pay. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          },
+          {
+            "box1": 5000,
+            "box2": 300
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "explanationOfChanges": "Received another Form W-2",
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 16100,
+              "taxIncludingScheduleTwoPartOne": 5023,
+              "taxWithheld": 6000,
+              "overpaymentOnReturn": 977
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 6300,
+        "form1040X.lines.18": 977,
+        "form1040X.lines.19": 5323,
+        "form1040X.lines.20": 300,
+        "form1040X.lines.21": 0,
+        "form1040X.rows.0.original": 60000,
+        "form1040X.rows.0.change": 5000,
+        "form1040X.rows.0.corrected": 65000,
+        "form1040X.rows.6.change": 600,
+        "form1040X.rows.10.corrected": 5623,
+        "form1040X.rows.11.change": 300,
+        "form1040X.taxMethod": "Table"
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_tax_paid_with_the_original_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "The original return owed 1,075 (5,075 less 4,000 withheld), paid with it. A foreign tax credit of 300 forgotten then gives 300 back, not a second bill for the 1,075. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "foreignTaxCredit": 300,
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "amountPaidWithOriginalReturn": 1075,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 5075,
+              "taxWithheld": 4000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.16": 1075,
+        "form1040X.lines.17": 5075,
+        "form1040X.lines.18": 0,
+        "form1040X.lines.20": 0,
+        "form1040X.lines.21": 300,
+        "form1040X.lines.22": 300,
+        "form1040X.rows.7.change": 300
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_penalty_in_the_payment_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Instructions, line 16 example: a check for 1,500 with the original return for 1,400 of tax and a 100 estimated tax penalty; line 16 is 1,400. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3819
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "amountPaidWithOriginalReturn": 1500,
+            "penaltyAndInterestInThosePayments": 100,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.16": 1400
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_line1_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Instructions, column C example: 21,000 of adjusted gross income reported in 2024, another Form W-2 for 500: 21,000, 500 and 21,500. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 21000,
+            "box2": 0
+          },
+          {
+            "box1": 500,
+            "box2": 0
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 21000,
+              "deduction": 14600
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.rows.0.original": 21000,
+        "form1040X.rows.0.change": 500,
+        "form1040X.rows.0.corrected": 21500
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_loss_in_column_a_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Instructions, line 5 example: 0 of taxable income on the original return but really a loss of 1,000, then 2,000 more income: (1,000), 2,000 and 1,000. Here 13,600 of wages less 14,600. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 13600,
+            "box2": 0
+          },
+          {
+            "box1": 2000,
+            "box2": 0
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 13600,
+              "deduction": 14600
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.rows.5.original": -1000,
+        "form1040X.rows.5.change": 2000,
+        "form1040X.rows.5.corrected": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_larger_overpayment_applied_to_next_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "60,000 of wages, 7,000 withheld; the return showed 925 over (1,000 of tax too much: 6,075). Corrected tax 5,075: 1,925 over in all, 1,000 new. 1,500 asked for next year is limited to 1,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "overpaymentToApplyToNextYear": 1500,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 6075,
+              "taxWithheld": 7000,
+              "overpaymentOnReturn": 925
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 7000,
+        "form1040X.lines.18": 925,
+        "form1040X.lines.19": 6075,
+        "form1040X.lines.21": 1000,
+        "form1040X.lines.22": 0,
+        "form1040X.lines.23": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_line19_negative",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Line 19 under zero: \"treat the amount on line 19 as positive and add it to the amount on line 11\". 3,649 refunded (3,000 withheld and an earned income credit of 649) when only 1,000 was withheld; no tax on 10,000 of wages: 2,000 to pay back. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 10000,
+            "box2": 1000
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 10000,
+              "deduction": 15750,
+              "taxWithheld": 3000,
+              "earnedIncomeCredit": 649,
+              "overpaymentOnReturn": 3649
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.19": -2000,
+        "form1040X.lines.20": 2000,
+        "form1040X.lines.21": 0
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_extension_and_later_payments",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Line 16 adds the 500 paid with Form 4868, 575 with the return and 200 later: 1,275. Payments 5,275 against 5,075 of tax: 200 back. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500
+          },
+          "amendedReturnFacts": {
+            "amountPaidWithOriginalReturn": 575,
+            "amountPaidAfterOriginalReturn": 200,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 5075,
+              "taxWithheld": 4000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.16": 1275,
+        "form1040X.lines.17": 5275,
+        "form1040X.lines.21": 200
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_joint_with_children_and_earned_income_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Married, 30,000 of wages; a child forgotten on the original return. The corrected column takes the earned income credit and the refundable child tax credit as Form 1040 lines 27a and 28 have them; the whole of both is new. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box2": 0
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 30000,
+              "deduction": 31500
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.21": 6028,
+        "form1040X.rows.13.original": 0,
+        "form1040X.rows.13.corrected": 4328,
+        "form1040X.rows.14.corrected": 1700
+      }
+    },
+    {
+      "id": "FED.2024.form8379_two_forms_w2",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): wages and withholding go to the spouse who earned them, and each spouse has half of the basic standard deduction (29200). 60,000 with 7,000 withheld and 40,000 with 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.onJointReturn": 100000,
+        "form8379.rows.0.injuredSpouse": 40000,
+        "form8379.rows.0.otherSpouse": 60000,
+        "form8379.rows.1.injuredSpouse": 0,
+        "form8379.rows.3.onJointReturn": 29200,
+        "form8379.rows.3.injuredSpouse": 14600,
+        "form8379.rows.3.otherSpouse": 14600,
+        "form8379.rows.7.injuredSpouse": 5000,
+        "form8379.rows.7.otherSpouse": 7000,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2025.form8379_two_forms_w2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): wages and withholding go to the spouse who earned them, and each spouse has half of the basic standard deduction (31500). 60,000 with 7,000 withheld and 40,000 with 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.onJointReturn": 100000,
+        "form8379.rows.0.injuredSpouse": 40000,
+        "form8379.rows.0.otherSpouse": 60000,
+        "form8379.rows.1.injuredSpouse": 0,
+        "form8379.rows.3.onJointReturn": 31500,
+        "form8379.rows.3.injuredSpouse": 15750,
+        "form8379.rows.3.otherSpouse": 15750,
+        "form8379.rows.7.injuredSpouse": 5000,
+        "form8379.rows.7.otherSpouse": 7000,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2026.form8379_two_forms_w2",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): wages and withholding go to the spouse who earned them, and each spouse has half of the basic standard deduction (32200). 60,000 with 7,000 withheld and 40,000 with 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.onJointReturn": 100000,
+        "form8379.rows.0.injuredSpouse": 40000,
+        "form8379.rows.0.otherSpouse": 60000,
+        "form8379.rows.1.injuredSpouse": 0,
+        "form8379.rows.3.onJointReturn": 32200,
+        "form8379.rows.3.injuredSpouse": 16100,
+        "form8379.rows.3.otherSpouse": 16100,
+        "form8379.rows.7.injuredSpouse": 5000,
+        "form8379.rows.7.otherSpouse": 7000,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2024.form8379_age_box_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 15 worksheet: the additional amount for age (1550) goes to the spouse aged 65. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1974-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.3.onJointReturn": 30750,
+        "form8379.rows.3.injuredSpouse": 16150,
+        "form8379.rows.3.otherSpouse": 14600
+      }
+    },
+    {
+      "id": "FED.2025.form8379_age_box_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 15 worksheet: the additional amount for age (1600) goes to the spouse aged 65. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "taxpayer": {
+          "dateOfBirth": "1959-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.3.onJointReturn": 33100,
+        "form8379.rows.3.injuredSpouse": 17350,
+        "form8379.rows.3.otherSpouse": 15750
+      }
+    },
+    {
+      "id": "FED.2026.form8379_age_box_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 15 worksheet: the additional amount for age (1650) goes to the spouse aged 65. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "taxpayer": {
+          "dateOfBirth": "1960-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1976-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.3.onJointReturn": 33850,
+        "form8379.rows.3.injuredSpouse": 17750,
+        "form8379.rows.3.otherSpouse": 16100
+      }
+    },
+    {
+      "id": "FED.2025.form8379_community_property_state",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 5: a resident of Texas skips lines 6 to 9 and completes the form; the IRS applies state law (Rev. Rul. 2004-74). The injured spouse here had no income and made no payment. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.communityPropertyStates.0": "TX",
+        "form8379.rows.7.injuredSpouse": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8379_no_income_payments_or_credits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): lines 6 to 9: the same couple in Illinois. No payment, no earned income and no refundable credit: do not file. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "no_income_payments_or_credits"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_earned_income_without_withholding",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): lines 7 and 8: wages of 9,000 without withholding, and an earned income credit on the joint return: file. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 5000,
+            "box2": 100,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 9000,
+            "box2": 0,
+            "owner": "spouse"
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1985-01-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1985-01-05"
+        },
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.injuredSpouse": 9000,
+        "form8379.rows.5.onJointReturn": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8379_earned_income_without_those_credits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): lines 7 to 9: the same wages, but 95,000 in all and no credit: do not file. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 86000,
+            "box2": 8000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 9000,
+            "box2": 0,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "no_income_payments_or_credits"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_debt_of_both_spouses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 3 No: stop, not an injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "debt_is_not_only_the_other_spouses"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_injured_spouse_owes_the_debt",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 4 Yes: stop, not an injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "yes"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "injured_spouse_owes_the_debt"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_separate_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 2 No: stop, not an injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "not_a_joint_return"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_estimated_tax_must_be_divided",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 20: joint estimated tax payments are divided as both agree, so the app asks. Interest of 800 (line 13b) is typed as 400. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "estimatedTaxPayments": 2000,
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "allocatedToInjuredSpouse": {
+              "13b": 400
+            }
+          }
+        },
+        "otherIncome": {
+          "interest": 800
+        }
+      },
+      "expect": {
+        "form8379.rows.1.onJointReturn": 800,
+        "form8379.rows.1.otherSpouse": 400,
+        "form8379.rows.8.onJointReturn": 2000,
+        "form8379.linesNotAllocated": "20"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_estimated_tax_divided",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): the same with 1,500 of the payments for the injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "estimatedTaxPayments": 2000,
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "allocatedToInjuredSpouse": {
+              "20": 1500,
+              "13b": 400
+            }
+          }
+        },
+        "otherIncome": {
+          "interest": 800
+        }
+      },
+      "expect": {
+        "form8379.rows.8.injuredSpouse": 1500,
+        "form8379.rows.8.otherSpouse": 500,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2025.form8379_self_employment_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 18: self-employment tax goes to the spouse who earned the income: 20,000 x 92.35% x 15.3% = 2,825.91. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 9000,
+            "owner": "taxpayer"
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "spouse",
+              "otherReceipts": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.0.injuredSpouse": 60000,
+        "form8379.rows.1.onJointReturn": 20000,
+        "form8379.rows.6.onJointReturn": 2825.91,
+        "form8379.rows.6.injuredSpouse": 0,
+        "form8379.rows.6.otherSpouse": 2825.91,
+        "form8379.linesNotAllocated": "13b, 14"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_child_tax_credit_must_be_assigned",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 16: child credits go to the spouse who would claim the child, which only the couple knows. One child: 2,200. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ],
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.4.onJointReturn": 2200,
+        "form8379.linesNotAllocated": "16"
+      }
+    },
+    {
+      "id": "FED.2024.refund_deposit_one_account",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Lines 35b to 35d: the whole refund (6,000 withheld less 5219 of tax) to one account, without Form 8888. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.refund": 781,
+        "refundDeposit.rows.0.line": "35",
+        "refundDeposit.rows.0.amount": 781,
+        "refundDeposit.rows.0.maskedAccountNumber": "****2086",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_one_account",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Lines 35b to 35d: the whole refund (6,000 withheld less 5075 of tax) to one account, without Form 8888. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.refund": 925,
+        "refundDeposit.rows.0.line": "35",
+        "refundDeposit.rows.0.amount": 925,
+        "refundDeposit.rows.0.maskedAccountNumber": "****2086",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_one_account",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Lines 35b to 35d: the whole refund (6,000 withheld less 5023 of tax) to one account, without Form 8888. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.refund": 977,
+        "refundDeposit.rows.0.line": "35",
+        "refundDeposit.rows.0.amount": 977,
+        "refundDeposit.rows.0.maskedAccountNumber": "****2086",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2024.refund_deposit_three_accounts",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/f8888--2024.pdf",
+      "sourceNote": "Form 8888: a refund of 300 split as 100, 100 and 100, as in the example under Math Errors. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5519
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 100,
+                "routingNumber": "120139013",
+                "accountNumber": "55-A1234",
+                "accountType": "savings"
+              },
+              {
+                "id": 3,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.refund": 300,
+        "refundDeposit.lines.5": 300,
+        "refundDeposit.rows.1.amount": 100,
+        "refundDeposit.rows.1.maskedRoutingNumber": "****9013",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_three_accounts",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888: a refund of 300 split as 100, 100 and 100, as in the example under Math Errors. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5375
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 100,
+                "routingNumber": "120139013",
+                "accountNumber": "55-A1234",
+                "accountType": "savings"
+              },
+              {
+                "id": 3,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.refund": 300,
+        "refundDeposit.lines.5": 300,
+        "refundDeposit.rows.1.amount": 100,
+        "refundDeposit.rows.1.maskedRoutingNumber": "****9013",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_three_accounts",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888: a refund of 300 split as 100, 100 and 100, as in the example under Math Errors. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 5323
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 100,
+                "routingNumber": "120139013",
+                "accountNumber": "55-A1234",
+                "accountType": "savings"
+              },
+              {
+                "id": 3,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.refund": 300,
+        "refundDeposit.lines.5": 300,
+        "refundDeposit.rows.1.amount": 100,
+        "refundDeposit.rows.1.maskedRoutingNumber": "****9013",
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2024.refund_deposit_part_by_paper_check",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8888--2024.pdf",
+      "sourceNote": "Form 8888 (Rev. October 2024) line 4: 200 of 781 by paper check, the rest to one account. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ],
+            "amountByPaperCheck": 200
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.rows.0.amount": 581,
+        "refundDeposit.lines.4": 200,
+        "refundDeposit.lines.5": 781,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_paper_check_no_longer_possible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888 (Rev. December 2025 and November 2026): line 4 is reserved. A typed amount is not used and the account gets the whole refund. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ],
+            "amountByPaperCheck": 200
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.rows.0.amount": 925,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_paper_check_no_longer_possible",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Form 8888 (Rev. December 2025 and November 2026): line 4 is reserved. A typed amount is not used and the account gets the whole refund. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ],
+            "amountByPaperCheck": 200
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "deposit",
+        "refundDeposit.rows.0.amount": 977,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_total_differs_from_the_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Line 5 must equal the refund: 400 and 400 are 800, but the refund is 977. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 400,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 400,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.lines.5": 800,
+        "refundDeposit.refund": 977,
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_deposit_under_one_dollar",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Each deposit must be at least 1 dollar: 0.50 is not enough. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 0.5,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "amount": 976.5,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.lines.5": 977,
+        "refundDeposit.rows.0.problems.0": "each deposit must be at least $1",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_injured_spouse_cannot_split",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "A refund cannot go to more than one account with Form 8379. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          },
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "amount": 100,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              },
+              {
+                "id": 2,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "form8888",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_no_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Amount you owe: an account may still be given on lines 35b to 35d, without an amount on line 35a. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.method": "none",
+        "refundDeposit.refund": 0,
+        "refundDeposit.rows.0.amount": 0,
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2026.refund_deposit_part_applied_to_next_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Line 36: 500 of the overpayment of 977 goes to next year, so 477 is refunded. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "overpaymentAppliedToNextYearEstimatedTax": 500,
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250024",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.refund": 477,
+        "refundDeposit.rows.0.amount": 477,
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_check_digit_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "Publication 1346, routing number 120139013: 3 + 14 + 0 + 3 + 21 + 9 + 0 + 7 = 57, and 60 less 57 is the ninth digit, 3. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_check_digit_zero",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "Publication 1346 note: a sum divisible by 10 has the check digit 0: 01000010 gives 7 + 3 = 10, so the number is 010000100. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "010000100",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.isComplete": true
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_sample_check_fails_check_digit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "The routing number on the sample check of the IRS instructions, 250250025, is not a real one: 6 + 35 + 0 + 6 + 35 + 0 + 0 + 14 = 96, so the ninth digit would be 4. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "250250025",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the routing number fails its check digit, so one of its digits is wrong",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_two_digits_exchanged",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+      "sourceNote": "120139013 typed as 210139013 has the sum 53, so the ninth digit would be 7. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "210139013",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the routing number fails its check digit, so one of its digits is wrong",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_eight_digits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "The routing number must be nine digits. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "12013901",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the routing number must be nine digits",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_first_two_digits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "The first two digits must be 01 through 12 or 21 through 32; 13 is outside. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "130000002",
+                "accountNumber": "20202086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the first two digits of the routing number must be 01 through 12 or 21 through 32",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_account_number_too_long",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "The account number can be up to 17 characters; this one has 18. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "123456789012345678",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the account number can be up to 17 characters",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_account_number_with_a_space",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Omit spaces and special symbols. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "2020 2086",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "the account number may hold only digits, letters and hyphens, without spaces",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2025.refund_deposit_account_number_missing",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+      "sourceNote": "Example in the instructions: a deposit without an account number is not made to that account. Bank numbers are made up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8888.form",
+        "FED.output.refund_payment"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "refundDepositFacts": {
+            "accounts": [
+              {
+                "id": 1,
+                "routingNumber": "120139013",
+                "accountNumber": "",
+                "accountType": "checking"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "refundDeposit.rows.0.problems.0": "enter the account number",
+        "refundDeposit.isComplete": false
+      }
+    },
+    {
+      "id": "FED.2024.form9465_amount_owed_on_the_return",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 5 is the amount owed on the return: tax of 5219 less 3,000 withheld. 500 is paid now. No payment is offered, so line 9 is divided by 72 months. $50,000 or less: apply online ($69 instead of $178). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountPaidWithRequest": 500
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 2219,
+        "form9465.lines.7": 2219,
+        "form9465.lines.8": 500,
+        "form9465.lines.9": 1719,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 23.88,
+        "form9465.setupFeeOnline": 69,
+        "form9465.setupFeeWithForm": 178,
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2025.form9465_amount_owed_on_the_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 5 is the amount owed on the return: tax of 5075 less 3,000 withheld. 500 is paid now. No payment is offered, so line 9 is divided by 72 months. $50,000 or less: apply online ($69 instead of $178). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountPaidWithRequest": 500
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 2075,
+        "form9465.lines.7": 2075,
+        "form9465.lines.8": 500,
+        "form9465.lines.9": 1575,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 21.88,
+        "form9465.setupFeeOnline": 69,
+        "form9465.setupFeeWithForm": 178,
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_amount_owed_on_the_return",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 5 is the amount owed on the return: tax of 5023 less 3,000 withheld. 500 is paid now. No payment is offered, so line 9 is divided by 72 months. $50,000 or less: apply online ($69 instead of $178). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountPaidWithRequest": 500
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 2023,
+        "form9465.lines.7": 2023,
+        "form9465.lines.8": 500,
+        "form9465.lines.9": 1523,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 21.16,
+        "form9465.setupFeeOnline": 69,
+        "form9465.setupFeeWithForm": 178,
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_balance_of_exactly_50000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 9 of exactly 50,000 (43,200 and 6,800 of other balances) can still go online; 50,000 / 72 = 694.45 rounded up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 43200,
+            "otherBalancesDue": 6800
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.7": 50000,
+        "form9465.lines.9": 50000,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 694.45
+      }
+    },
+    {
+      "id": "FED.2026.form9465_balance_over_50000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "One dollar more: the form, with the fees of the form. Direct debit costs 107. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 50001,
+            "routingNumber": "120139013",
+            "accountNumber": "20202086",
+            "monthlyPayment": 800,
+            "dayOfMonthForPayment": 15
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.10": 800,
+        "form9465.way": "file_form9465",
+        "form9465.setupFeeWithForm": 107,
+        "form9465.setupFeeOnline": 29,
+        "form9465.maskedAccountNumber": "****2086",
+        "form9465.dayOfMonth": 15
+      }
+    },
+    {
+      "id": "FED.2026.form9465_payment_now_opens_the_online_application",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "60,000 owed and 10,000 paid with the request leaves 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 60000,
+            "amountPaidWithRequest": 10000
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.9": 50000,
+        "form9465.way": "apply_online"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_can_pay_within_180_days",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/payments/online-payment-agreement-application",
+      "sourceNote": "Who should not use this form: a filer who can pay in full within 180 days. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 20000,
+            "canPayInFullWithin180Days": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.9": 20000,
+        "form9465.way": "pay_within_180_days"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_bankruptcy",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "In bankruptcy: do not file, call the IRS. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 20000,
+            "isInBankruptcyOrOfferInCompromise": true,
+            "canPayInFullWithin180Days": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.way": "call_the_irs"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_refund_and_nothing_owed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "A return with a refund of 977 owes nothing; line 5 is 0. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "monthlyPayment": 100
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 0,
+        "form9465.lines.9": 0,
+        "form9465.way": "nothing_owed"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_guaranteed_plan",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Tax of 10,000 without 400 of penalties and interest, paid within 3 years: 10,400 / 36 = 288.89 a month, and the 5-year rule met. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 10400,
+            "penaltiesAndInterestInBalance": 400,
+            "monthlyPayment": 288.89,
+            "meetsFiveYearRuleOfGuaranteedPlan": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.9": 10400,
+        "form9465.way": "apply_online",
+        "form9465.mayQualifyForGuaranteedPlan": true
+      }
+    },
+    {
+      "id": "FED.2026.form9465_guaranteed_plan_payment_too_small",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "One cent less a month does not pay 10,400 in 36 months. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 10400,
+            "penaltiesAndInterestInBalance": 400,
+            "monthlyPayment": 288.88,
+            "meetsFiveYearRuleOfGuaranteedPlan": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_guaranteed_plan_tax_too_large",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Tax of 10,001: over 10,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 10001,
+            "monthlyPayment": 400,
+            "meetsFiveYearRuleOfGuaranteedPlan": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_low_income_direct_debit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Low-income taxpayer with direct debit: the fee is waived. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "isLowIncomeTaxpayer": true,
+            "routingNumber": "120139013",
+            "accountNumber": "20202086"
+          }
+        }
+      },
+      "expect": {
+        "form9465.setupFeeOnline": 0,
+        "form9465.setupFeeWithForm": 0,
+        "form9465.paymentTheIrsWouldSet": 50
+      }
+    },
+    {
+      "id": "FED.2026.form9465_low_income_without_direct_debit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Low-income taxpayer without direct debit: 43 either way, paid back with line 12c. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "isLowIncomeTaxpayer": true,
+            "cannotPayByDirectDebit": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.setupFeeOnline": 43,
+        "form9465.setupFeeWithForm": 43
+      }
+    },
+    {
+      "id": "FED.2026.form9465_day_after_the_28th",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 11: no day later than the 28th. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "dayOfMonthForPayment": 29
+          }
+        }
+      },
+      "expect": {
+        "form9465.problems.0": "line 11: choose a day from 1 to 28"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_routing_number_wrong",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 12a: a routing number that fails its check digit. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "routingNumber": "250250025",
+            "accountNumber": "20202086"
+          }
+        }
+      },
+      "expect": {
+        "form9465.problems.0": "line 12a: the routing number fails its check digit, so one of its digits is wrong"
+      }
+    },
+    {
+      "id": "FED.2025.form9465_amended_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "On an amended return line 5 is line 20 of Form 1040-X: corrected tax 5,075 less 4,000 withheld and 75 paid with the original return = 1,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "amountPaidWithOriginalReturn": 75,
+            "originalReturn": {
+              "adjustedGrossIncome": 52000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 4075,
+              "taxWithheld": 4000
+            }
+          },
+          "paymentPlanFacts": {
+            "monthlyPayment": 100
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 1000,
+        "form9465.lines.9": 1000,
+        "form9465.lines.10": 100
+      }
     }
   ]
 }

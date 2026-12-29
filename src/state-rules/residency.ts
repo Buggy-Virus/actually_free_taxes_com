@@ -12,7 +12,7 @@
  * Nothing here is specific to one state. A state's own part-year rule (ratio, proration, separate schedule) is in its
  * module (`StateModule.partYear`). Guide: docs/state_module_guide.md, "Part-year returns".
  */
-import { businessNetProfits } from './business-profit.js';
+import { businessNetProfits, typedFarmNetProfits } from './business-profit.js';
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState } from '../types.js';
 import type { FederalResult } from './types.js';
 import { federalAdjustedGrossIncomeOnForm, num, r2 } from './common.js';
@@ -228,6 +228,8 @@ export interface IncomeItem {
   ownState?: string;
   /** Rental properties in more than one state: the net rent of each state's properties, adding up to `amount`. */
   amountByOwnState?: { state?: string; amount: number }[];
+  /** A Form 1099-R taxed on Form 4972: its amount, which is not in federal income but follows the same periods on a state return. */
+  lumpSumOnForm4972?: number;
   w2StateLines?: { state: string; wages: number }[];
 }
 
@@ -347,11 +349,13 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): IncomeI
   });
   const retire = federal.retirementDistributions || [];
   const businesses = businessNetProfits({ input, federal });
+  const typedFarms = typedFarmNetProfits({ input, federal });
   (input.otherIncome?.sources || []).forEach((s, i) => {
     const ref = `source:${s.id ?? i}`;
     const label = `${s.type} ${s.payer || i + 1}`;
     let line = 's1-8z';
     let amount = num(s.amount);
+    let lumpSumOnForm4972 = 0;
     switch (s.type) {
       case '1099-INT': line = '2b'; amount = Math.max(0, amount - num(s.accruedInterestPaid)) + num(s.treasuryInterest); break;
       case '1099-DIV': line = '3b'; break;
@@ -361,6 +365,7 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): IncomeI
         if (corrective) { line = '1z'; amount = corrective.line1h; break; }
         line = r && r.line === 'ira' ? '4b' : '5b';
         amount = r ? (r.line === 'none' ? 0 : r.taxable) : amount;
+        lumpSumOnForm4972 = (federal.form4972?.forms || []).flatMap(form => form.distributions).filter(d => String(d.sourceId) === String(s.id)).reduce((t, d) => t + d.taxableAmount, 0);
         break;
       }
       case 'SSA-1099': line = '6b'; break;
@@ -376,13 +381,14 @@ export function incomeItems(input: TaxAppState, federal: FederalResult): IncomeI
       case 'Schedule K-1': line = 's1-5'; break;
       case 'Schedule F':
         if (federal.scheduleF) return; // the typed amount is not used once the farm is entered by line
+        amount = typedFarms.find(f => f.sourceId === s.id)?.netProfit ?? amount; // after the typed business expenses
         line = 's1-6'; break;
       default: line = 's1-8z';
     }
     // WP-M2: business income on a form that names a state (1099-NEC, 1099-K, Schedule K-1) is sourced to that state
     // (business carried on there). Interest, dividends, pensions and the like follow the residence.
     const formState = ['1099-NEC', '1099-K', 'Schedule K-1'].includes(s.type) ? String(s.state || '').toUpperCase().trim() : '';
-    items.push({ ref, label, line, amount, ...(formState ? { ownState: formState } : {}) });
+    items.push({ ref, label, line, amount, ...(formState ? { ownState: formState } : {}), ...(lumpSumOnForm4972 ? { lumpSumOnForm4972 } : {}) });
   });
   (federal.scheduleC || []).forEach(b => items.push({ ref: `business:${b.id}`, label: `Schedule C ${b.name || b.id}`, line: 's1-3', amount: num(b.netProfit) }));
   (federal.scheduleF || []).forEach(f => items.push({ ref: `farm:${f.id}`, label: `Schedule F ${f.name}`, line: 's1-6', amount: num(f.netProfit) }));

@@ -4651,6 +4651,398 @@
         "stateReturnsCalc.IN.lines.7": 59000,
         "stateReturnsCalc.IN.lines.8": 1770
       }
+    },
+    {
+      "id": "IN.2024.code_150_student_loans",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet, code 150: \"If you had a student loan discharged during the taxable year and you excluded the amount of the discharge from your federal gross income, add back the amount\", but not Public Service Loan Forgiveness, closed school, death or disability, or insolvency \"up to the amount the borrower was insolvent\". Income-driven 20,000 with insolvency of 6,000: 14,000; the others nothing. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment",
+              "insolvencyBeforeCancellation": 6000
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 8000,
+              "amountNotIncome": 8000,
+              "kind": "personal",
+              "studentLoanReason": "workRequirement"
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 7000,
+              "amountNotIncome": 7000,
+              "kind": "personal",
+              "studentLoanReason": "closedSchoolOrMisled"
+            },
+            {
+              "id": 4,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.2": 14000,
+        "stateReturnsCalc.IN.lines.S1-6": 14000
+      }
+    },
+    {
+      "id": "IN.2025.code_150_student_loans",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet, code 150: \"If you had a student loan discharged during the taxable year and you excluded the amount of the discharge from your federal gross income, add back the amount\", but not Public Service Loan Forgiveness, closed school, death or disability, or insolvency \"up to the amount the borrower was insolvent\". Income-driven 20,000 with insolvency of 6,000: 14,000; the others nothing. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment",
+              "insolvencyBeforeCancellation": 6000
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 8000,
+              "amountNotIncome": 8000,
+              "kind": "personal",
+              "studentLoanReason": "workRequirement"
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 7000,
+              "amountNotIncome": 7000,
+              "kind": "personal",
+              "studentLoanReason": "closedSchoolOrMisled"
+            },
+            {
+              "id": 4,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.2": 14000,
+        "stateReturnsCalc.IN.lines.S1-6": 14000
+      }
+    },
+    {
+      "id": "IN.2026.code_150_ended_2026",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/files/legislative-synopsis-2026.pdf",
+      "sourceNote": "SEA 243 of 2026: the add-back \"pertains to taxable years ending after December 31, 2020, and before January 1, 2026\". (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 8000,
+              "amountNotIncome": 8000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S1-6": 0
+      }
+    },
+    {
+      "id": "IN.2025.main_home_debt_follows_federal",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Indiana starts from federal AGI under the Code of January 1, 2023, after the extension of the main home exclusion; the booklet has no add-back for it. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 60000,
+        "stateReturnsCalc.IN.lines.2": 0
+      }
+    },
+    {
+      "id": "IN.2025.code_150_part_year",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40PNR Schedule 1: the add-back counts for the Indiana period; not on any item of the split, so by days of residence: 20,000 x 181/365 = 9,918. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S1-6": 9918
+      }
+    },
+    {
+      "id": "IN.2025.code_150_nonresident",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "A nonresident has no Indiana source income from a canceled student loan: 0. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S1-6": 0
+      }
+    },
+    {
+      "id": "IN.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet: the add-back code 102 for lump sum distributions ran from 2003 through 2015. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. Nothing is added; federal adjusted gross income is 40,000. (Read 2026-12-28.)",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "agiCalc.result": 40000
+      }
     }
   ]
 }

@@ -416,6 +416,66 @@ export const PANEL_CATALOG = [
         size: 'sm',
         inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
     },
+    {
+        key: 'cred-payment-plan',
+        section: 'credits',
+        title: 'Paying in Monthly Installments',
+        officialTitle: 'Form 9465 • Payment Plan Request (Installment Agreement)',
+        shortExplanation: 'When you cannot pay all you owe: the monthly payment, the fees, and whether to apply online instead.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'cred-refund-deposit',
+        section: 'credits',
+        title: 'Direct Deposit of Your Refund',
+        officialTitle: 'Form 1040 lines 35b to 35d, Form 8888 • Allocation of Refund',
+        shortExplanation: 'The bank account for your federal refund, or two or three accounts to split it between.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'cred-injured-spouse',
+        section: 'credits',
+        title: 'Refund Taken for a Spouse\'s Debt',
+        officialTitle: 'Form 8379 • Injured Spouse Allocation',
+        shortExplanation: 'On a joint return: ask for your part of a refund the IRS uses, or will use, for a past-due debt that only your spouse owes.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'cred-amended-return',
+        section: 'credits',
+        title: 'Amend a Return You Already Filed',
+        officialTitle: 'Form 1040-X • Lines 1-23 and Part II',
+        shortExplanation: 'Compare the return you filed with the corrected return entered here, and see what you still owe or get back.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'cred-extension-request',
+        section: 'credits',
+        title: 'More Time to File',
+        officialTitle: 'Form 4868 • Schedule 3 Line 10',
+        shortExplanation: 'Request until October 15 to file, and enter what you pay with the request. The tax itself is still due in April.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
+        key: 'cred-next-year-estimated-tax',
+        section: 'credits',
+        title: 'Estimated Tax for Next Year',
+        officialTitle: 'Form 1040-ES • Estimated Tax Worksheet',
+        shortExplanation: 'What to pay next year in estimated tax, and when, if withholding will not cover it. This changes nothing on this year\'s return.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
     // ===================== ITEMIZED DEDUCTIONS =====================
     {
         key: 'itemized-medical',
@@ -582,9 +642,9 @@ export const PANEL_CATALOG = [
     {
         key: 'adj-archer-msa',
         section: 'adjustments',
-        title: 'Archer MSA Contributions',
-        officialTitle: 'Form 8853 Part I • Schedule 1 Line 23',
-        shortExplanation: 'Your own contributions to an Archer medical savings account, limited by the high deductible health plan and your compensation.',
+        title: 'Archer MSAs and Long-Term Care Payments',
+        officialTitle: 'Form 8853 • Schedule 1 Lines 8e and 23',
+        shortExplanation: 'Your own contributions to an Archer medical savings account and what you took out, and payments from a long-term care insurance contract (Form 1099-LTC), which are taxed only above a daily limit.',
         ratingKey: 'adj-educator',
         size: 'sm',
         inputIds: []

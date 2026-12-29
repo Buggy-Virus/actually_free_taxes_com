@@ -1,6 +1,7 @@
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { ALLOCATION_LINES, formRatio, incomeSourcedWhileResident } from './residency.js';
 import { creditableReturns, dollars, federalNetOperatingLossUse, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { computeEic } from '../family-credits.js';
 import { TAX_CONSTANTS } from '../tax-engine.js';
 const CUR = 'https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual';
@@ -580,6 +581,11 @@ function computeIl(ctx, rules) {
         if (k in M)
             M[k] += pos(r.amount);
     });
+    // 35 ILCS 5/203(a)(2)(II), for 2021 through 2025: student loan forgiveness that is in federal AGI. Schedule M names no line
+    // for it (docs/owner_actions.md B75), so it has a key of its own in the total.
+    M['studentLoanForgiveness'] = ctx.year <= 2025 ? dollars(studentLoanDebtTaxedFederally(ctx)) : 0;
+    if (M['studentLoanForgiveness'] > 0)
+        notes.push(`Illinois subtracts canceled student loans that are in your federal income: $${M['studentLoanForgiveness'].toLocaleString('en-US')} (35 ILCS 5/203(a)(2)(II)). The 2024 and 2025 Schedule M do not name a line for it: ask the Department of Revenue where to enter it.`);
     // Line 20: Illinois ABLE contributions (Table 20), limited to $10,000 / $20,000.
     M['20a'] = dollars(panelSum(ctx, 'il-able-deduction'));
     M['20'] = Math.min(M['20a'], cap);
@@ -595,7 +601,7 @@ function computeIl(ctx, rules) {
     M['25'] = dollars(Math.max(0, sch1Line1 - ilShare) + pos(fed.recoveries?.scheduleLine8z));
     ['14', '15', '16', '17', '18', '19', '23', '24', '26', '27', '28', '29', '30', '31', '34', '35', '36', '37', '38', '39', '40', '41'].forEach(k => { M[k] = dollars(M[k]); });
     M['32'] = ['13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31'].reduce((s, k) => s + M[k], 0);
-    M['33'] = M['32'];
+    M['33'] = M['32'] + M['studentLoanForgiveness'];
     M['42'] = M['33'] + ['34', '35', '36', '37', '38', '39', '40', '41'].reduce((s, k) => s + M[k], 0);
     lines['7'] = M['42'];
     lines['8'] = lines['5'] + lines['6'] + lines['7'];

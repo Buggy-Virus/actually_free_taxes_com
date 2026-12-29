@@ -4341,6 +4341,634 @@
         "stateReturnsCalc.MD.lines.13D-5a": 100000,
         "stateReturnsCalc.MD.lines.13D-5b": 20000
       }
+    },
+    {
+      "id": "MD.2026.student_loans_and_main_home_debt",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "Tax-General 10-207(aa): \"the amount of student loan indebtedness discharged\" (code nn); (ee): main home debt \"without regard to the date limitation in 108(a)(1)(E)\", up to $100,000 for an individual (code qq). Loan 20,000; main home 130,000 taxed federally because the exclusion ended with 2025: 100,000. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 130000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13": 120000,
+        "agiCalc.result": 210000,
+        "stateReturnsCalc.MD.lines.SU-nn": 20000,
+        "stateReturnsCalc.MD.lines.SU-qq": 100000
+      }
+    },
+    {
+      "id": "MD.2026.main_home_debt_joint_limit",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "10-207(ee)(3): $200,000 for a joint return. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 250000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-qq": 200000
+      }
+    },
+    {
+      "id": "MD.2025.main_home_debt_left_out_federally",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "2025: the federal exclusion covers it, so nothing is in federal AGI to subtract. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MD.lines.SU-qq": 0
+      }
+    },
+    {
+      "id": "MD.2026.student_loan_part_year",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "10-207(aa), Form 502 part-year: the part of the canceled debt that is in Maryland income comes off (181/365 of 20,000 = 9,918). (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MD",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-nn": 9918
+      }
+    },
+    {
+      "id": "MD.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. 60,000 - 2,000. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 58000
+      }
+    },
+    {
+      "id": "MD.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 80,000 + 40% x 20,000. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 88000
+      }
+    },
+    {
+      "id": "MD.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. Half of 58,000. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 29000
+      }
+    },
+    {
+      "id": "MD.2025.lump_sum_form_4972_capital_gain_only",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of 100,000 with only the 20% election for the capital gain part of 20,000 (80,000 stays on Form 1040 line 5b); interest 40,000. 40% x 20,000; the ordinary part is in federal AGI. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": false,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 8000
+      }
+    },
+    {
+      "id": "MD.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MD",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 88000
+      }
+    },
+    {
+      "id": "MD.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MD",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 0
+      }
+    },
+    {
+      "id": "MD.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_typed",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-204",
+      "sourceNote": "Form 502 line 4 (worksheet 12A), Tax-General 10-204(d): the total taxable amount less 60% of the capital gain part and the minimum distribution allowance. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. A typed line 4 is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "MD",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MD",
+            "section": "adjustments",
+            "itemKey": "md-other-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "A4",
+                "amount": 50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.4": 50000
+      }
     }
   ]
 }

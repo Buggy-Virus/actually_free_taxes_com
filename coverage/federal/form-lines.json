@@ -1153,14 +1153,17 @@
       "form": "f1040",
       "line": "27b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Clergy earned income rules for the EIC are not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 27b: \"Clergy filing Schedule SE checkbox\"."
-      }
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+        "finding": "Line 27b (2025, 2026 draft): check it if you are a minister, a member of a religious order without a vow of poverty or a Christian Science practitioner, and Schedule SE line 2 includes an amount also on line 1z. 2024 has no box: \"Clergy\" next to line 27. Shown as a note with the credit."
+      },
+      "engineFile": "src/tax-engine.ts",
+      "engineAnchor": "eicCalc.ministerFilingScheduleSE = true;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.eic_minister_with_housing_allowance"
     },
     {
       "id": "FED.f1040.27c",
@@ -1671,8 +1674,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "'8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),",
-      "gap": "Form 8853 Part II line 8 and Section B line 12 are figured from the distribution rows (Archer MSA panel) and added to any typed line 8e item. Open: Section C (long-term care insurance contracts, line 26) has no computation and stays a typed line 8e item.",
+      "engineAnchor": "'8e': r2((scheduleOneItems.byLine['8e'] || 0) + form8853TaxableIncome),",
+      "gap": "Form 8853 Part II line 8 and Section B line 12 are figured from the distribution rows, and Section C line 26 (long-term care payments) from its own rows, in the same panel; all are added to any typed line 8e item.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
@@ -4738,7 +4741,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "implemented",
       "tier": "situational",
-      "gap": "The payment is a fact the taxpayer enters; Form 4868 itself (WP-F8) is not needed to place it.",
+      "gap": "Entered on the Form 4868 panel or with the other Schedule 3 amounts (one amount for both). It is a payment, not a refundable credit, on Form 2210 line 3.",
       "verified": {
         "date": "2026-12-18",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

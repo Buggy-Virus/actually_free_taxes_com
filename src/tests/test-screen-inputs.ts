@@ -10,6 +10,7 @@ import { makeState } from './helpers.js';
 import { calculateTaxes } from '../tax-engine.js';
 import { getStateCatalogForSection, saveChoicesShownInStatePanels } from '../state-panel-catalog.js';
 import { fillBoxesThatFollowBox1, saveChoicesShownFirst } from '../income-docs-ui.js';
+import { copyWithoutBankNumbers, hasBankNumbers } from '../refund-deposit.js';
 import type { FilingStatus, StatePanelItem, TaxYear, W2Data } from '../types.js';
 
 const SECTIONS: StatePanelItem['section'][] = ['other-income', 'adjustments', 'credits', 'itemized'];
@@ -33,6 +34,23 @@ const STATES = 'AL AZ AR CA CO CT DE DC GA HI ID IL IN IA KS KY LA ME MD MA MI M
   w2.box3 = 180000; w2.states[0].stateWages = 1;
   typeBox1('90000');
   assert.deepStrictEqual([w2.box3, w2.box5, w2.states[0].stateWages], [180000, 90000, 1], 'an amount of its own stays');
+}
+
+// Bank numbers of the refund stay in the draft: neither the exported copy nor any result, note or line holds a whole one.
+{
+  const account = { id: 1, amount: 100, routingNumber: '120139013', accountType: 'checking' as const, accountNumber: '55-A12340987' };
+  const state = makeState({ year: 2026, w2s: [{ box1: 60000, box2: 6000 }] as unknown as W2Data[] });
+  state.dependents.refundDepositFacts = { accounts: [account, { ...account, id: 2, amount: undefined, routingNumber: '12013901' }] };
+  state.dependents.paymentPlanFacts = { routingNumber: account.routingNumber, accountNumber: account.accountNumber, otherBalancesDue: 5000 };
+  const result = calculateTaxes(state);
+  assert.strictEqual(result.refundDeposit?.rows.length, 2);
+  assert.strictEqual(result.form9465?.maskedAccountNumber, '****0987');
+  for (const text of [JSON.stringify(copyWithoutBankNumbers(state)), JSON.stringify(result)]) {
+    for (const number of [account.routingNumber, '12013901', account.accountNumber]) assert.ok(!text.includes(number), 'a whole bank number left the draft');
+  }
+  assert.ok(hasBankNumbers(state) && !hasBankNumbers(copyWithoutBankNumbers(state)));
+  assert.deepStrictEqual(copyWithoutBankNumbers(state).dependents.refundDepositFacts?.accounts?.[0], { id: 1, amount: 100, accountType: 'checking' });
+  assert.strictEqual(state.dependents.refundDepositFacts?.accounts?.[0].accountNumber, account.accountNumber, 'the draft itself is unchanged');
 }
 
 // The first choice of a select without an empty option is saved, and an answer is never replaced.

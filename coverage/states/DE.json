@@ -207,14 +207,14 @@
       "form": "PIT-RES, line 25; Form PIT-STC",
       "authority": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
       "status": "passthrough",
-      "gap": "The PIT-STC tax on a lump sum distribution (line 25) is a typed amount; Delaware has no AMT and the 2025 PIT-RES has no other recapture line.",
+      "gap": "The PIT-STC tax on a lump sum distribution (line 25) is a typed amount; Delaware has no AMT and the 2025 PIT-RES has no other recapture line. Form PIT-STC is figured from Form 4972 when the 10-year option is used and nothing is typed; not for nonresidents.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
         "finding": "Line 25 Lump Sum Distribution instructions."
       },
       "engineFile": "src/state-rules/de.ts",
-      "engineAnchor": "L['25'] = whos.reduce((s, w) => s + modBy('lump_sum_tax', w), 0);"
+      "engineAnchor": "L['25'] = whos.reduce((s, w) => s + modBy('lump_sum_tax', w), 0) || dollars(whos.reduce((s, w) => s + deLumpSumTax(ctx, w), 0));"
     },
     {
       "id": "DE.business_income",

@@ -4631,6 +4631,733 @@
         "stateReturnsCalc.WI.lines.S2-5A": 17000,
         "stateReturnsCalc.WI.lines.S2-4B": 0
       }
+    },
+    {
+      "id": "WI.2024.schedule_i_1a_main_home_debt",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleI-Inst.pdf",
+      "sourceNote": "Schedule I instructions, line 1a: \"The exclusion from gross income for income from discharge of indebtedness does not apply for Wisconsin.\" 30,000 of main home debt excluded federally: Form 1 line 2 = 30,000. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 30000,
+        "stateReturnsCalc.WI.lines.3": 90000,
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WI.lines.I-1a": 30000
+      }
+    },
+    {
+      "id": "WI.2025.schedule_i_1a_main_home_debt",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "Schedule I instructions, line 1a: \"The exclusion from gross income for income from discharge of indebtedness does not apply for Wisconsin.\" 30,000 of main home debt excluded federally: Form 1 line 2 = 30,000. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 30000,
+        "stateReturnsCalc.WI.lines.3": 90000,
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WI.lines.I-1a": 30000
+      }
+    },
+    {
+      "id": "WI.2026.schedule_i_1a_main_home_debt",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleI-Inst.pdf",
+      "sourceNote": "Schedule I instructions, line 1a: \"The exclusion from gross income for income from discharge of indebtedness does not apply for Wisconsin.\" 30,000 of main home debt excluded federally: Form 1 line 2 = 30,000. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 30000,
+        "stateReturnsCalc.WI.lines.3": 90000,
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WI.lines.I-1a": 30000
+      }
+    },
+    {
+      "id": "WI.2025.schedule_i_1g_student_loans",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "Line 1g: loans discharged under section 108(f)(5) are income; \"Student loans discharged on account of death or total and permanent disability of the student are excluded\"; loans under section 108(f)(1) stay out. 20,000 income-driven + 5,000 private = 25,000; 9,000 disability and 7,000 public service are not added. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "amountNotIncome": 5000,
+              "kind": "personal",
+              "studentLoanReason": "privateLender"
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            },
+            {
+              "id": 4,
+              "creditor": "Lender",
+              "amountCanceled": 7000,
+              "amountNotIncome": 7000,
+              "kind": "personal",
+              "studentLoanReason": "workRequirement"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 25000,
+        "stateReturnsCalc.WI.lines.I-1g": 25000
+      }
+    },
+    {
+      "id": "WI.2026.schedule_i_1g_disability_discharge",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleI-Inst.pdf",
+      "sourceNote": "Line 1g, 2026: Wisconsin's version \"only applies to amounts discharged on account of death or disability prior to January 1, 2026\": a 9,000 disability discharge is income in Wisconsin only. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 9000,
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WI.lines.I-1g": 9000
+      }
+    },
+    {
+      "id": "WI.2025.schedule_i_typed_amount",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "Line 1a. A net adjustment of 4,000 typed for something else with the answer \"No\": 4,000 + 30,000. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "scheduleI": 4000,
+                "canceledDebtInTypedAmount": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 34000
+      }
+    },
+    {
+      "id": "WI.2025.schedule_i_typed_amount_not_answered",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "Line 1a. The same without an answer: the typed 4,000 is used alone, with a note. (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "scheduleI": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": 4000
+      }
+    },
+    {
+      "id": "WI.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Schedule AD line 6: Form 4972 line 6 and \"the taxable amount from line 10\"; Schedule M line 6 \"received ... while a Wisconsin resident\". Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.AD-6": 60000
+      }
+    },
+    {
+      "id": "WI.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Schedule AD line 6: Form 4972 line 6 and \"the taxable amount from line 10\"; Schedule M line 6 \"received ... while a Wisconsin resident\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.AD-6": 100000
+      }
+    },
+    {
+      "id": "WI.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Schedule AD line 6: Form 4972 line 6 and \"the taxable amount from line 10\"; Schedule M line 6 \"received ... while a Wisconsin resident\". Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.AD-6": 30000
+      }
+    },
+    {
+      "id": "WI.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Schedule AD line 6: Form 4972 line 6 and \"the taxable amount from line 10\"; Schedule M line 6 \"received ... while a Wisconsin resident\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WI",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.M-add": 100000
+      }
+    },
+    {
+      "id": "WI.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Schedule AD line 6: Form 4972 line 6 and \"the taxable amount from line 10\"; Schedule M line 6 \"received ... while a Wisconsin resident\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WI",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.M-add": 0
+      }
+    },
+    {
+      "id": "WI.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_nonresident",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Schedule AD line 6: Form 4972 line 6 and \"the taxable amount from line 10\"; Schedule M line 6 \"received ... while a Wisconsin resident\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received by a nonresident; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.M-add": 0
+      }
     }
   ]
 }

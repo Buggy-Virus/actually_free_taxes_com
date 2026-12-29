@@ -72,13 +72,20 @@ import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
 import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
-import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII } from './form8853.js';
+import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII, computeForm8853SectionC } from './form8853.js';
+import { earnedIncomeFromSelfEmployment, EarnedIncomeFromSelfEmployment } from './earned-income-from-self-employment.js';
 import { computeScheduleSEPerson, ScheduleSEPersonResult } from './schedule-se.js';
 import { figureDeemedEarnedIncome, studentOrDisabledMonths } from './form2441-deemed-earned-income.js';
 import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeForm9465, hasPaymentPlanFacts } from './form9465.js';
+import { computeRefundDeposit, hasRefundDepositFacts } from './refund-deposit.js';
+import { computeForm8379, hasInjuredSpouseFacts, Form8379AllocationLine } from './form8379.js';
+import { computeForm1040X, hasAmendedReturnFacts, ReturnAmountsForForm1040X } from './form1040x.js';
+import { computeForm4868, hasExtensionRequestFacts } from './form4868.js';
+import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_2027, EstimatedTaxYearFigures } from './form1040es.js';
 import { computeForm8814, Form8814Result } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
 import { computeScheduleR, hasScheduleRFacts, ScheduleRResult, ScheduleRPerson } from './schedule-r.js';
@@ -107,7 +114,7 @@ import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
-import { form1099KBusinessPart, w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { form1099KBusinessPart, w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalGainsFromOtherFormsByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -590,6 +597,17 @@ export const TAX_CONSTANTS: Record<TaxYear, YearTaxRules> = {
 };
 
 export const SUPPORTED_TAX_YEARS: TaxYear[] = [2024, 2025, 2026];
+
+/** The rates and deductions Form 1040-ES needs for the year after the return. */
+function estimatedTaxYearFigures(returnYear: TaxYear): EstimatedTaxYearFigures {
+  if (returnYear === 2026) return ESTIMATED_TAX_FIGURES_2027;
+  const nextYearRules = TAX_CONSTANTS[(returnYear + 1) as TaxYear];
+  return {
+    brackets: nextYearRules.brackets, capitalGainBrackets: nextYearRules.ltcgBrackets,
+    standardDeduction: nextYearRules.standardDeduction, additionalStandardDeduction: nextYearRules.additionalStdDeduction,
+    dependentStandardDeduction: nextYearRules.dependentStandardDeduction, socialSecurityWageBase: nextYearRules.ssWageLimit,
+  };
+}
 
 export const NYC_LOCAL_BRACKETS: Record<CoreFilingStatus, BracketDef[]> = {
   single: [
@@ -1556,6 +1574,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     casualtyLongTermGain: form4684?.longTermGain,
     unrecaptured1250WorksheetLines1To9: form4797?.unrecaptured1250Worksheet,
     sales: state.otherIncome?.capitalSales || [],
+    gainsFromOtherForms: state.otherIncome?.capitalGainsFromOtherForms,
+    partnershipInterestUnrecaptured1250Gain: state.otherIncome?.partnershipInterestUnrecaptured1250Gain,
     legacy: state.otherIncome?.capitalGains,
     capitalGainDistributions,
     distributionUnrecaptured1250: divForms.reduce((t, d) => t + d.unrecaptured1250, 0) + (form8814?.unrecaptured1250 || 0),
@@ -1867,8 +1887,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 8853 Part II line 8 and Section B line 12: taxable MSA distributions, added to Schedule 1 line 8e with any
   // typed line 8e item (Section C long-term care payments, line 26, have no computation).
   const form8853PartII = (state.adjustments?.msaDistributions || []).length > 0 ? computeForm8853PartII(state.adjustments?.msaDistributions, isJointReturn) : undefined;
-  const msaTaxableDistributions = form8853PartII ? r2(form8853PartII.lines['8'] + form8853PartII.lines['12']) : 0;
   if (form8853PartII) scheduleOneNotes.push(...form8853PartII.notes);
+  const form8853SectionC = (state.adjustments?.longTermCarePayments || []).length > 0 ? computeForm8853SectionC(year, state.adjustments?.longTermCarePayments) : undefined;
+  if (form8853SectionC) scheduleOneNotes.push(...form8853SectionC.notes);
+  // Schedule 1 line 8e: lines 8, 12 and 26.
+  const form8853TaxableIncome = r2((form8853PartII ? form8853PartII.lines['8'] + form8853PartII.lines['12'] : 0) + (form8853SectionC?.taxable || 0));
   // Form 8889 Parts II and III for each account holder (src/form8889.ts): lines 16 and 20 go to Schedule 1 line 8f and
   // lines 17b and 21 to Schedule 2 lines 17c and 17d. With them, the typed line 8f items and the typed 17c and 17d
   // amounts of a return saved earlier are not used.
@@ -1989,7 +2012,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const employeeExpensesLine12 = form2106?.scheduleOneLine12 || 0;
   const excessReimbursementLine1a = form2106?.excessReimbursement || 0;
   const wageLinesTotal = r2(movingReimbursementLine1h + excessReimbursementLine1a + wageLines.line1b + wageLines.line1h + medicaidWaiver.line1d - scheduleOneItems.movedFromW2Box1 + line1fAdoptionBenefits + line1gForm8919Wages);
-  nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + msaTaxableDistributions + line8fReplacement;
+  nonSsaExtraSourcesTotal += scheduleOneItems.total + medicaidWaiver.line8s + form8853TaxableIncome + line8fReplacement;
 
   // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
   // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
@@ -2194,8 +2217,17 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // actual earnings is used. "If, in the same month, both you and your spouse were either students or disabled, only
   // one of you can be treated as having earned income in that month": the months that must overlap (both counts less
   // 12) go to whichever spouse gives the larger smaller-of-the-two.
+  // Schedule SE amounts count in place of the wages they repeat (src/earned-income-from-self-employment.ts, WP-F8).
+  const earnedFromSelfEmploymentBy = (['taxpayer', 'spouse'] as PersonRole[]).reduce((out, who) => {
+    out[who] = earnedIncomeFromSelfEmployment({
+      scheduleSE: scheduleSEBy[who], facts: (who === 'spouse' ? state.spouse : state.taxpayer)?.selfEmploymentTaxFacts || {},
+      farmProfit: r2(seFarmProfitBy[who]), nonfarmProfit: r2(seProfitBy[who] - seFarmProfitBy[who] - seExemptProfitBy[who]),
+      wages: personWages(who, w => w.box1), personName: who === 'spouse' ? 'your spouse' : 'you',
+    });
+    return out;
+  }, {} as Record<PersonRole, EarnedIncomeFromSelfEmployment>);
   const careActual = (who: PersonRole) => personWages(who, w => w.box1) + wageLines.by[who] + medicaidWaiver.line1dBy[who]
-    + unreportedTipsBy[who] + form8919WagesBy[who] - (who === 'taxpayer' ? foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
+    + unreportedTipsBy[who] + form8919WagesBy[who] - (who === 'taxpayer' ? foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + earnedFromSelfEmploymentBy[who].addedToWages;
   const careMonthsOf = (who: PersonRole) => {
     const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
     const entered = Math.max(0, Math.min(12, Math.floor(Number(info.monthsStudentOrDisabled) || 0)));
@@ -2804,7 +2836,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ...scheduleOneItems.byLine,
     '8b': r2(gamblingWinningsTotal),
     '8d': r2(-foreignEarnedExclusion),
-    '8e': r2((scheduleOneItems.byLine['8e'] || 0) + msaTaxableDistributions),
+    '8e': r2((scheduleOneItems.byLine['8e'] || 0) + form8853TaxableIncome),
     ...(form8889PartsIIAndIII.length > 0 ? { '8f': hsaFormIncome } : {}),
     ...(excessBusinessLossOnReturn > 0 || typedExcessBusinessLoss !== 0 ? { '8p': excessBusinessLossOnReturn } : {}),
     '8s': medicaidWaiver.line8s,
@@ -3807,7 +3839,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     const line3aTaxes = itemizingFor1116
       ? Math.max(0, Math.min((salesTaxElected ? scheduleALine5a : 0) + realEstateTax + scheduleALine5c, allowableSalt - line2StateTaxes))
       : 0;
-    const positiveCapitalGains = r2(scheduleD.form8949.reduce((t, row) => t + Math.max(0, row.gain), 0) + capitalGainDistributions
+    const gainsFromOtherForms = capitalGainsFromOtherFormsByTerm(state.otherIncome?.capitalGainsFromOtherForms);
+    const positiveCapitalGains = r2(scheduleD.form8949.reduce((t, row) => t + Math.max(0, row.gain), 0) + capitalGainDistributions + Math.max(0, gainsFromOtherForms.short) + Math.max(0, gainsFromOtherForms.long)
       + (scheduleD.form8949.length === 0 ? Math.max(0, Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + Math.max(0, Number(state.otherIncome?.capitalGains?.longTerm) || 0) : 0));
     const scheduleOnePositiveOtherIncome = r2(Object.keys(schedule1Lines).filter(k => /^8[a-z]$/.test(k) && k !== '8d' && !(k === '8p' && form461?.isUsedOnReturn)).reduce((t, k) => t + Math.max(0, schedule1Lines[k]), 0));
     const computedGrossIncomeAllSources = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b']
@@ -3859,13 +3892,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   form6251['3'] = increasedStandardDeduction ? standardDeductionBeforeDisasterLoss : 0;
   form6251['2b'] = -recoveries.scheduleLine1;
   form6251['2g'] = r2(privateActivityBondInterest);
-  let amtLine4 = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2g'] + form6251['3']);
+  // Line 2h: 7% of a 50%, 60% or 75% section 1202 exclusion (Schedule D instructions, "Alternative Minimum Tax").
+  form6251['2h'] = r2(0.07 * scheduleD.partlyExcludedSmallBusinessStockGain);
+  let amtLine4 = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2g'] + form6251['2h'] + form6251['3']);
   if (opts.netOperatingLossDeduction) {
     // Line 1b can be negative. Line 2e adds back Schedule 1 line 8a; line 2f takes the loss figured for the AMT, at most
     // 90% of lines 1 through 3 without it.
     form6251['1b'] = r2(incomeLines['9'] - totalAdjustments - form6251['1a']);
     form6251['2e'] = opts.netOperatingLossDeduction.deduction;
-    const withoutAlternativeTaxLoss = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2e'] + form6251['2g'] + form6251['3']);
+    const withoutAlternativeTaxLoss = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2e'] + form6251['2g'] + form6251['2h'] + form6251['3']);
     const alternativeTaxLosses = opts.netOperatingLossDeduction.losses.reduce((t, loss) => t + loss.alternativeTaxAmount, 0);
     form6251['2f'] = r2(-Math.min(alternativeTaxLosses, Math.max(0, withoutAlternativeTaxLoss) * 0.9)) || 0;
     amtLine4 = r2(withoutAlternativeTaxLoss + form6251['2f']);
@@ -4016,14 +4051,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const combatPayBy: Record<PersonRole, number> = w2Summary.combatPay;
   const nontaxableCombatPay = combatPayBy.taxpayer + combatPayBy.spouse;
 
-  // Earned income. Form 1040 line 1z here is W-2 box 1 plus Form 4137 tips (line 1c). Self-employment: EIC Worksheet B
-  // lines 1e and 2c and the Schedule 8812 Earned Income Worksheet lines 2b, 2e and 5 both take the net profit less the
-  // deductible part of self-employment tax (Schedule 1 line 15).
+  // Earned income. Form 1040 line 1z here is W-2 box 1 plus Form 4137 tips (line 1c). Self-employment, ministers and church
+  // employees: EIC Worksheet B lines 1e and 2c and the Schedule 8812 Earned Income Worksheet lines 2b, 2e and 5
+  // (src/earned-income-from-self-employment.ts).
   // Statutory employee wages are Schedule C line 1, which EIC Worksheet B Part 3 and the Schedule 8812 earned income
   // count as earned income; they stay in this figure.
   const line1zWages = Math.round((wageIncome + unreportedTips) * 100) / 100;
   // EIC Worksheet B line 1a/2b and the Schedule 8812 earned income include partnership SE earnings (K-1 box 14 code A).
-  const netSelfEmployment = Math.round((netScheduleCProfit + k1SeEarnings - halfSelfEmploymentTaxDeduction) * 100) / 100;
+  const earnedFromSelfEmployment = isJointReturn ? [earnedFromSelfEmploymentBy.taxpayer, earnedFromSelfEmploymentBy.spouse] : [earnedFromSelfEmploymentBy.taxpayer];
+  earnedFromSelfEmployment.forEach(e => scheduleOneNotes.push(...e.notes));
   const files2555 = foreignEarnedExclusion > 0;
   const hh = state.household || {};
 
@@ -4051,8 +4087,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     agi,
     // EIC Step 5 line 3: line 1z less the line 8s Medicaid waiver payments not chosen as earned income.
     wages: r2(line1zWages - medicaidWaiver.excludedFromEarnedIncome),
-    selfEmployment: netSelfEmployment,
-    selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0 || k1SeEarnings !== 0,
+    selfEmployment: r2(earnedFromSelfEmployment.reduce((t, e) => t + e.addedToWages, 0)),
+    selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0 || k1SeEarnings !== 0 || earnedFromSelfEmployment.some(e => e.isMinisterOrChurchEmployee),
     combatPay: isJointReturn ? [combatPayBy.taxpayer, combatPayBy.spouse] : [combatPayBy.taxpayer],
     investmentIncome: Math.round(investmentIncomeForEitc * 100) / 100,
     hasQualifyingChild: hasEicQualifyingChild,
@@ -4069,6 +4105,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     declined: !!hh.declineEarnedIncomeCredit,
   });
   const eitc = eicCalc.credit;
+  if (eitc > 0 && earnedFromSelfEmployment.some(e => e.isMinisterWithPayOnLine1z)) {
+    eicCalc.ministerFilingScheduleSE = true;
+    eicCalc.notes.push(year === 2024 ? 'EIC: write "Clergy" on the dotted line next to Form 1040 line 27.' : 'EIC: check the box on Form 1040 line 27b (clergy filing Schedule SE).');
+  }
   incomeLines['1i'] = eicCalc.combatPayElected;
   // Form 2441 Part II (2024, 2025 and 2026 forms and instructions). Line 3: qualified expenses up to $3,000 / $6,000 (or
   // Part III line 31). Lines 4 and 5: each spouse's earned income on a joint return; on any other return line 5 is
@@ -4362,8 +4402,12 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     creditsBeforeCtc,
     creditLimitWorksheetB,
     files2555,
-    // Earned Income Worksheet: lines 1a-2e, less line 4 (Medicaid waiver payments on line 8s not chosen as earned income).
-    earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment - medicaidWaiver.excludedFromEarnedIncome) * 100) / 100,
+    // Line 18a, Earned Income Chart. Taking the earned income credit with Worksheet B and no optional method: its line 4b
+    // less a minister's housing and meals. Otherwise the Earned Income Worksheet: lines 1a-2e, less line 4 (Medicaid waiver
+    // payments on line 8s not chosen as earned income) and line 5.
+    earnedIncome: r2(line1zWages + nontaxableCombatPay - medicaidWaiver.excludedFromEarnedIncome + (eitc > 0 && !earnedFromSelfEmployment.some(e => e.usesOptionalMethod)
+      ? earnedFromSelfEmployment.reduce((t, e) => t + e.addedToWages - e.ministerHousingAndMeals, 0)
+      : earnedFromSelfEmployment.reduce((t, e) => t + e.addedToWagesOnSchedule8812Worksheet, 0))),
     nontaxableCombatPay,
     // Additional Medicare Tax and RRTA Tax Worksheet: lines 1-6 (boxes 4 and 6, Form 8959 lines 7 and 22), line 7
     // (half of Form 8959 line 13) and lines 8-10 (tier 1 and Medicare RRTA tax from W-2 box 14, Form 8959 line 17).
@@ -4744,7 +4788,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       taxAfterCredits: form1040Line22,
       otherTaxes: r2(partOneOtherTaxKeys.reduce((t, k) => t + (scheduleTwo[k] || 0), 0) + distributionTaxes),
       householdEmploymentTax: scheduleTwo['9'] || 0,
-      refundableCredits: totalRefundableCredits,
+      // The payment with an extension request (Schedule 3 line 10) is a payment, not a credit.
+      refundableCredits: r2(totalRefundableCredits - schedule3['10']),
       withholding: r2(withholdingLines.line25d + excessSSTaxCredit),
       prior: state.priorYearReturn,
       facts: form2210Facts,
@@ -4799,6 +4844,127 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
       : 'Line 36: there is no overpayment on line 34 to apply to next year\'s estimated tax.');
   }
+  // Form 1040-ES for next year (WP-F8), from what the filer expects and this return. Nothing on this return depends on it.
+  const nextYearEstimatedTaxFacts = state.dependents?.nextYearEstimatedTaxFacts;
+  const creditLinesThatEnded = year >= 2025 ? ['5a', '5b', '6f', '6m', ...(year >= 2026 ? ['6j'] : [])] : [];
+  const creditsThatEnded = r2(creditLinesThatEnded.reduce((t, k) => t + (schedule3[k] || 0), 0));
+  const taxesDueOnlyWithTheReturn = ['13', '17b', '17k', '17m', '17n'];
+  const estimatedOtherTaxes = r2(['8', '10', '11', '12', '14', '15', '16', '18', '19'].reduce((t, k) => t + (scheduleTwo[k] || 0), 0)
+    - ['17b', '17k', '17m', '17n'].reduce((t, k) => t + (scheduleTwo[k] || 0), 0));
+  const form1040Es = hasNextYearEstimatedTaxFacts(nextYearEstimatedTaxFacts) ? computeForm1040Es({
+    returnYear: year,
+    facts: nextYearEstimatedTaxFacts || {},
+    figures: estimatedTaxYearFigures(year),
+    taxOnTaxableIncome: t => computeLine16Tax({ ...t, useTaxRateSchedules: true }).tax,
+    thisYear: {
+      filingStatus: state.filingStatus || effectiveStatus,
+      adjustedGrossIncome: agi,
+      itemizes: chosenMethod === 'itemized',
+      itemizedDeductions: totalItemized,
+      charitableDeductionWithoutItemizing: nonItemizerCharityDeduction,
+      ageOrBlindnessBoxes: age65OrBlindCount,
+      claimedAsDependent: claimableFiler,
+      earnedIncome: dependentEarnedIncome,
+      standardDeductionIsZero: spouseItemizesSeparately || dualStatusNoStandardDeduction,
+      qualifiedBusinessIncomeDeduction: qbiDeduction,
+      scheduleOneADeductions: scheduleOneATotal,
+      qualifiedDividends: qualifiedDividendsTotal,
+      scheduleDLine15, scheduleDLine16, scheduleDLine18: collectiblesGain, scheduleDLine19: unrecaptured1250Gain,
+      alternativeMinimumTax: scheduleTwo['2'],
+      childInterestAndDividendTaxForm8814: form8814?.tax || 0,
+      creditsAllowedAgainNextYear: r2(totalNonRefundableCredits - creditsThatEnded),
+      creditsThatEnded,
+      selfEmploymentTax: scheduleTwo['4'],
+      householdEmploymentTax: scheduleTwo['9'],
+      otherTaxesWithoutHousehold: estimatedOtherTaxes,
+      refundableCredits: r2(totalRefundableCredits - schedule3['10']),
+      incomeTaxWithheld: withholdingLines.line25d,
+      // Line 24 less Schedule 2 lines 5 and 6, the line 8 taxes on excess contributions and accumulations, the Exception 2
+      // taxes, and the refundable credits of lines 27a to 30 and Schedule 3 lines 9 and 12.
+      taxForPriorYearRule: r2(Math.max(0, totalTaxLiability - scheduleTwo['7'] - scheduleTwo['8']
+        + r2(form5329.reduce((t, f) => t + f.scheduleTwoLine5For2026, 0))
+        - taxesDueOnlyWithTheReturn.reduce((t, k) => t + (scheduleTwo[k] || 0), 0)
+        - (totalRefundableCredits - schedule3['10'] - schedule3['14']))),
+      overpaymentAppliedToNextYear: overpaymentLine36,
+      usesSpecialTaxMethod: !!form8615 || usesScheduleJ || foreignEarnedExclusion > 0,
+    },
+  }) : undefined;
+  const extensionRequestFacts = state.dependents?.extensionRequestFacts;
+  const form4868 = hasExtensionRequestFacts(extensionRequestFacts) ? computeForm4868({
+    year, facts: extensionRequestFacts || {}, totalTax: totalTaxLiability,
+    paymentsWithoutExtensionPayment: r2(totalWithheld - schedule3['10']), extensionPayment: schedule3['10'],
+  }) : undefined;
+  // Form 1040-X (WP-F8): this return in the lines of the form, and the form when the return is an amended one.
+  const returnAmountsForForm1040X: ReturnAmountsForForm1040X = {
+    adjustedGrossIncome: agi,
+    deduction: r2(chosenDeduction + nonItemizerCharityDeduction),
+    charityInDeduction: nonItemizerCharityDeduction,
+    qualifiedBusinessIncomeDeduction: qbiDeduction,
+    scheduleOneADeductions: scheduleOneATotal,
+    taxIncludingScheduleTwoPartOne: form1040Line18,
+    nonrefundableCredits: totalNonRefundableCredits,
+    otherTaxes: scheduleTwoPartTwoTotal,
+    taxWithheld: r2(withholdingLines.line25d + excessSSTaxCredit),
+    estimatedTaxPayments,
+    earnedIncomeCredit: eitc,
+    otherRefundableCredits: r2(totalRefundableCredits - eitc - schedule3['10']),
+    overpaymentOnReturn: overpaymentLine34,
+    extensionPayment: schedule3['10'],
+    taxMethod: form8615 ? 'F8615' : usesScheduleJ ? 'Sch J' : foreignEarnedExclusion > 0 ? 'FEITW'
+      : { tax_table: 'Table', tax_computation_worksheet: 'TCW', qdcg_worksheet: 'QDCGTW', schedule_d_worksheet: 'Sch D' }[line16.method],
+  };
+  const amendedReturnFacts = state.dependents?.amendedReturnFacts;
+  const form1040X = hasAmendedReturnFacts(amendedReturnFacts)
+    ? computeForm1040X({ year, facts: amendedReturnFacts || {}, corrected: returnAmountsForForm1040X }) : undefined;
+  // Form 8379 (WP-F8): the items of the joint return, and those the return itself shows for one spouse.
+  const injuredSpouseFacts = state.dependents?.injuredSpouseFacts;
+  let form8379: import('./form8379.js').Form8379Result | undefined;
+  if (hasInjuredSpouseFacts(injuredSpouseFacts)) {
+    const lineOneA = w2Summary.line1a - scheduleOneItems.movedFromW2Box1 + excessReimbursementLine1a;
+    const onJointReturn: Record<Form8379AllocationLine, number> = {
+      '13a': r2(lineOneA), '13b': r2(agi + totalAdjustments - lineOneA), '14': totalAdjustments, '15': chosenDeduction,
+      '16': totalNonRefundableCredits, '17': returnAmountsForForm1040X.otherRefundableCredits,
+      '18': r2(scheduleTwo['1z'] + scheduleTwoPartTwoTotal), '19': returnAmountsForForm1040X.taxWithheld,
+      '20': r2(estimatedTaxPayments + schedule3['10']),
+    };
+    const ofW2s = (person: PersonRole, box: 'box1' | 'box2') => r2(w2List.filter(w => (w.owner === 'spouse' ? 'spouse' : 'taxpayer') === person)
+      .reduce((t, w) => t + (Number(w[box]) || 0), 0));
+    const knownBySpouse: Parameters<typeof computeForm8379>[0]['knownBySpouse'] = {};
+    // Only when the Forms W-2 make up the whole line; otherwise the couple divides it.
+    const wagesOf = { taxpayer: ofW2s('taxpayer', 'box1'), spouse: ofW2s('spouse', 'box1') };
+    if (Math.abs(wagesOf.taxpayer + wagesOf.spouse - onJointReturn['13a']) < 0.01) knownBySpouse['13a'] = wagesOf;
+    const withheldOf = { taxpayer: ofW2s('taxpayer', 'box2'), spouse: ofW2s('spouse', 'box2') };
+    if (Math.abs(withheldOf.taxpayer + withheldOf.spouse - onJointReturn['19']) < 0.01) knownBySpouse['19'] = withheldOf;
+    // Line 15: half of the basic standard deduction, and each spouse's own boxes for age and blindness.
+    if (chosenMethod === 'standard' && netQualifiedDisasterLoss === 0 && (age65OrBlindCount === 0 || tpInfo.dateOfBirth)) {
+      knownBySpouse['15'] = {
+        taxpayer: r2(basicStandardDeduction / 2 + (age65OrBlindCount ? boxesFor(tpInfo) * perBoxAddStdDed : 0)),
+        spouse: r2(basicStandardDeduction / 2 + (age65OrBlindCount ? boxesFor(spInfo) * perBoxAddStdDed : 0)),
+      };
+    }
+    // Line 18: self-employment tax belongs to the spouse who earned the income.
+    const selfEmploymentTaxOf = { taxpayer: r2(scheduleSEBy.taxpayer?.tax || 0), spouse: r2(scheduleSEBy.spouse?.tax || 0) };
+    if (onJointReturn['18'] > 0 && Math.abs(selfEmploymentTaxOf.taxpayer + selfEmploymentTaxOf.spouse - onJointReturn['18']) < 0.01) knownBySpouse['18'] = selfEmploymentTaxOf;
+    const periodStates = (state.residencyPeriods || []).map(p => p.state);
+    form8379 = computeForm8379({
+      facts: injuredSpouseFacts || {}, isJointReturn, onJointReturn, knownBySpouse,
+      statesOfResidence: periodStates.length ? periodStates : [state.residentState || ''],
+      claimsEarnedIncomeOrAdditionalChildCredit: eitc > 0 || additionalChildTaxCredit > 0,
+      hasRefundableCredits: r2(onJointReturn['17'] - additionalChildTaxCredit) > 0,
+      overpayment: overpaymentLine34,
+    });
+  }
+  // Lines 35b to 35d and Form 8888 (WP-F8).
+  const refundDepositFacts = state.dependents?.refundDepositFacts;
+  const refundDeposit = hasRefundDepositFacts(refundDepositFacts) ? computeRefundDeposit({
+    year, facts: refundDepositFacts || {}, refund: form1040X ? form1040X.lines['22'] || 0 : overpaymentLines.line35a,
+    isAmendedReturn: !!form1040X, filesForm8379: form8379?.outcome === 'file_form', isJointReturn,
+  }) : undefined;
+  // Form 9465 (WP-F8): line 5 is line 37, or line 20 of Form 1040-X.
+  const paymentPlanFacts = state.dependents?.paymentPlanFacts;
+  const form9465 = hasPaymentPlanFacts(paymentPlanFacts) ? computeForm9465({
+    facts: paymentPlanFacts || {}, amountOwedOnReturn: form1040X ? form1040X.lines['20'] || 0 : isRefund ? 0 : finalAmount,
+  }) : undefined;
   // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
   // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
   // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
@@ -4925,6 +5091,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form5695,
     form8936,
     form2210,
+    form1040Es,
+    form4868,
+    returnAmountsForForm1040X,
+    form1040X,
+    form8379,
+    refundDeposit,
+    form9465,
     form8615,
     scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
     form8814,
@@ -4953,6 +5126,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     excessElectiveDeferrals: excessDeferrals.results,
     form8853PartI,
     form8853PartII: form8853PartII?.lines,
+    form8853SectionC,
     withholdingLines,
     form1099KNotIncomeTotal,
     selfEmployedHealthInsuranceWorksheet,
@@ -5353,8 +5527,9 @@ export function calculateStateReturnsAndUnifiedSummary(
 
   // Sales entered row by row (Form 8949) count with the totals typed as one figure.
   const salesNet = salesNetByTerm(state.otherIncome?.capitalSales);
-  const stGain = (Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + salesNet.short;
-  const ltGain = (Number(state.otherIncome?.capitalGains?.longTerm) || 0) + salesNet.long;
+  const otherFormsNet = capitalGainsFromOtherFormsByTerm(state.otherIncome?.capitalGainsFromOtherForms);
+  const stGain = (Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + salesNet.short + otherFormsNet.short;
+  const ltGain = (Number(state.otherIncome?.capitalGains?.longTerm) || 0) + salesNet.long + otherFormsNet.long;
   const netLtcg = Math.max(0, ltGain + Math.min(0, stGain));
 
   let residentReturn: StateReturnCalculation | null = null;

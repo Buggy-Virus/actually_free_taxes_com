@@ -443,7 +443,7 @@
       "form": "SC1040 lines 7, 26, 28-31; I-330",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "partial",
-      "gap": "Use tax (line 26) from the worksheet with the county rate entered, the 2.5% tax on excess catastrophe savings withdrawals, lines 27-28 (credit to next year, check-offs) are figured. The SC4972 lump-sum tax is typed, not figured.",
+      "gap": "Use tax (line 26) from the worksheet with the county rate entered, the 2.5% tax on excess catastrophe savings withdrawals, lines 27-28 (credit to next year, check-offs) are figured. The SC4972 lump-sum tax is figured from Form 4972 when nothing is typed (its line 4 for a surviving spouse is not).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",

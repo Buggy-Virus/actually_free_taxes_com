@@ -36,6 +36,7 @@
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 
 const WVD = 'https://tax.wv.gov/Documents';
@@ -328,6 +329,10 @@ function computeWv(ctx: StateContext, rules: WvYearRules): StateComputation {
   const muni = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) - pos(src.taxExemptBondPremium) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
   M[m.add_otherStateBonds!] = dollars(Math.max(0, muni - interestFacts.reduce((s, r) => s + pos(r.wvBondInterest), 0)) + interestFacts.reduce((s, r) => s + pos(r.otherStateInterestNotOn1099), 0));
   (['add_fedObligations', 'add_bondInterest', 'add_lumpSum', 'add_other', 'add_529', 'add_able', 'add_jumpstart'] as MLine[]).forEach(k => { M[m[k]!] = typedSum(k); });
+  // "Any qualifying 402(e) lump sum distributions not included in your federal adjusted gross income that was separately
+  // reported and taxed on federal Form 4972."
+  lines['lumpSumFigured'] = M[m.add_lumpSum!] ? 0 : dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
+  M[m.add_lumpSum!] = M[m.add_lumpSum!] || lines['lumpSumFigured'];
   M[m.totalAdditions!] = (['add_fedObligations', 'add_otherStateBonds', 'add_bondInterest', 'add_lumpSum', 'add_other', 'add_529', 'add_able', 'add_jumpstart'] as MLine[]).reduce((s, k) => s + (M[m[k]!] || 0), 0);
 
   lines['2'] = M[m.totalAdditions!];
@@ -610,7 +615,8 @@ function computeWvScheduleA(ctx: StateContext, rules: WvYearRules): StateComputa
   const mAdd = (k: MLine) => num(F[`M-${rules.m[k]}`]);
   const intShare = col('2b').federal ? Math.min(1, Math.max(0, col('2b').resident / col('2b').federal)) : py.dayShare;
   const intAdds = mAdd('add_fedObligations') + mAdd('add_otherStateBonds');
-  lines['A-25'] = dollars(intAdds * intShare + Math.max(0, num(F['2']) - intAdds) * py.dayShare);
+  const lumpSum = num(F['lumpSumFigured']);
+  lines['A-25'] = dollars(intAdds * intShare + Math.max(0, num(F['2']) - intAdds - lumpSum) * py.dayShare + (lumpSum ? lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident') : 0));
   lines['A-26'] = lines['A-24'] + lines['A-25'];
 
   // ---- Part I.
@@ -620,6 +626,7 @@ function computeWvScheduleA(ctx: StateContext, rules: WvYearRules): StateComputa
   const ratio = lines['A-I-2'] <= 0 ? 0 : lines['A-I-3'] <= 0 ? 1 : Math.round((lines['A-I-2'] / lines['A-I-3']) * 10000 + 1e-9) / 10000;
   lines['A-I-ratio-x10000'] = Math.round(ratio * 10000);
   lines['A-I-4'] = dollars(lines['A-I-1'] * ratio);
+  if (ratio > 1) notes.push('Schedule A Part I: your West Virginia income is more than your federal adjusted gross income, so the form gives more tax than a full-year resident pays on the same income. The law lets the Tax Commissioner grant relief when the result is "out of all appropriate proportion" to that income (W. Va. Code 11-21-30): ask the Tax Division before you pay.');
   lines['8'] = lines['A-I-4'];
 
   // ---- Tax Credit Recap on the allocated tax: Family Tax Credit (FTC-1 line 7 = IT-140 line 8), child care credit,

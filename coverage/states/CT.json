@@ -47,7 +47,7 @@
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "partial",
       "engineAnchor": "L['31'] = dollars(Math.max(0, box8 - pos(interest.ctBondInterest)));",
-      "gap": "Figured: non-Connecticut municipal interest and exempt-interest dividends (lines 31-32, from 1099-INT box 8 and 1099-DIV box 12 less the Connecticut part the user enters), U.S. government interest (line 39, 1099-INT box 3), state income tax refunds (line 42, Schedule 1 line 1), 80% of Section 179 (line 36a), CHET and ABLE (lines 48, 48d). Typed as amounts: lines 33-37, 40, 46, 47, 48a, 48c, 49 (lump sums, fiduciary adjustments, Connecticut bond gains and losses, 168(k) and its 25% recovery, qualifying fund dividends, other items).",
+      "gap": "Figured: non-Connecticut municipal interest and exempt-interest dividends (lines 31-32, from 1099-INT box 8 and 1099-DIV box 12 less the Connecticut part the user enters), U.S. government interest (line 39, 1099-INT box 3), state income tax refunds (line 42, Schedule 1 line 1), 80% of Section 179 (line 36a), CHET and ABLE (lines 48, 48d). Typed as amounts: lines 33-37, 40, 46, 47, 48a, 48c, 49 (lump sums, fiduciary adjustments, Connecticut bond gains and losses, 168(k) and its 25% recovery, qualifying fund dividends, other items). Line 33 is figured from Form 4972 when nothing is typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",

@@ -116,6 +116,12 @@ export interface SelfEmploymentTaxFacts {
    * not on a Schedule C: W-2 pay, the rental value or allowance for a home and meals and lodging furnished, less the
    * allowable unreimbursed business expenses (Schedule SE instructions, Ministers). Goes on line 2. */
   ministerialEarnings?: number;
+  /** The part of `ministerialEarnings` that is also in W-2 box 1 (Form 1040 line 1z), before expenses: taken off the wages
+   * for the earned income credit, because Schedule SE line 2 holds it. */
+  ministerialPayInWages?: number;
+  /** The part of `ministerialEarnings` that is a rental value or nontaxable housing allowance, or meals and lodging:
+   * earned income for the earned income credit, but not for the additional child tax credit. */
+  ministerialHousingAndMealsNotTaxed?: number;
   /** Form 4361 approved: those ministerial earnings are exempt (Schedule 2 line 4 box 1 with no other such income). */
   form4361Approved?: boolean;
   /** Form 4029 approved (member of a recognized religious sect): no self-employment tax; Schedule 2 line 4 box 2. */
@@ -476,6 +482,25 @@ export type IncomeSourceType =
   | 'Other';
 
 /** Form 8853 Part I for one account holder (WP-F7). */
+/** Form 8853 Section C: payments for one insured person in one long-term care (LTC) period. */
+export interface LongTermCarePaymentsRow {
+  id: number;
+  insuredName?: string;
+  /** You, or your spouse on a joint return, are the insured person. */
+  youAreTheInsured?: boolean;
+  /** Lines 16 and 26: the only payments were accelerated death benefits because the insured was terminally ill. */
+  onlyPaidBecauseTerminallyIll?: boolean;
+  perDiemPayments?: number; // line 17: Form 1099-LTC box 1 with "Per diem" checked in box 3
+  paymentsFromContractsNotQualified?: number; // the part of line 17 that is not on line 18
+  acceleratedDeathBenefitsForChronicIllness?: number; // line 19
+  daysInPeriod?: number; // line 21
+  costsOfCare?: number; // line 22
+  reimbursements?: number; // line 24
+  /** Line 15: what others received for the same insured and period, apart from the insured. */
+  paymentsToOtherPeople?: number;
+  paymentsToTheInsured?: number;
+}
+
 /** One account holder's Archer MSA or Medicare Advantage MSA distributions for the year (Form 8853 Part II, WP-F7). */
 export interface MsaDistributionRow {
   id: number;
@@ -732,7 +757,29 @@ export interface CapitalAssetSale {
   adjustmentAmount?: number; // other column (g) adjustment, negative to reduce the gain
   collectibles?: boolean; // box 3: collectibles (28% rate gain when long-term)
   federalTaxWithheld?: number; // box 4
+  /** Code Q (section 1202): the part of the gain on small business stock that is excluded; empty is read as 100. */
+  smallBusinessStockExclusionPercent?: SmallBusinessStockExclusionPercent;
   owner?: PersonRole;
+}
+
+export type SmallBusinessStockExclusionPercent = '' | '50' | '60' | '75' | '100';
+
+/** A gain or loss that reaches Schedule D from another form or a Schedule K-1, not from Form 8949 (lines 4, 5, 11 and 12). WP-F8. */
+export interface CapitalGainFromAnotherForm {
+  id: number;
+  /** Form 2439 (line 11), Forms 6252, 6781 and 8824 (lines 4 and 11), Schedules K-1 (lines 5 and 12). */
+  reportedOnForm: '' | 'form2439' | 'form6252' | 'form6781' | 'form8824' | 'k1PartnershipOrSCorporation' | 'k1EstateOrTrust';
+  payer?: string;
+  owner?: PersonRole;
+  shortTermGain?: number;
+  longTermGain?: number;
+  /** The part of the long-term gain or loss from collectibles: 28% Rate Gain Worksheet line 3 or 4. */
+  collectiblesGain?: number;
+  /** The part that is unrecaptured section 1250 gain: that worksheet's line 5 (partnership or S corporation), 11 (estate, trust, Form 2439) or 12. */
+  unrecaptured1250Gain?: number;
+  /** Part of the long-term gain excluded under section 1202: Form 8949 code Q. */
+  smallBusinessStockExclusion?: number;
+  smallBusinessStockExclusionPercent?: SmallBusinessStockExclusionPercent;
 }
 
 /**
@@ -967,6 +1014,12 @@ export interface LumpSumDistributionRow {
   estateTaxOnLumpSum?: number;
 }
 
+/**
+ * Why a student loan was canceled. workRequirement: Public Service Loan Forgiveness, teacher or health service programs;
+ * educationDepartment: income-driven repayment and any other federal program.
+ */
+export type StudentLoanCancellationReason = 'deathOrDisability' | 'workRequirement' | 'closedSchoolOrMisled' | 'educationDepartment' | 'stateProgram' | 'privateLender';
+
 /** One canceled debt (Form 1099-C), for Form 982 (WP-F8). With any row, taxable debt goes to its own line. */
 export interface CanceledDebtRow {
   id: number;
@@ -979,6 +1032,8 @@ export interface CanceledDebtRow {
   /** The part that is not income to begin with: a gift, an exempt student loan discharge, interest that would have been
    * deductible, or a price reduction by the seller. */
   amountNotIncome?: number;
+  /** Blank when it is not a student loan. Some states have rules of their own for it. */
+  studentLoanReason?: StudentLoanCancellationReason | '';
   /** Box 6 code A, or granted by the court in a title 11 case. */
   isInBankruptcy?: boolean;
   /** business: also farm and rental debt, with usedIn. */
@@ -1589,6 +1644,10 @@ export interface OtherIncome {
   sources?: IncomeSource[];
   /** Form 1099-B / 1099-DA sales, one per row of Form 8949 (WP-F4). */
   capitalSales?: CapitalAssetSale[];
+  /** Schedule D lines 4, 5, 11 and 12: gains from Forms 2439, 6252, 6781 and 8824 and Schedules K-1 (WP-F8). */
+  capitalGainsFromOtherForms?: CapitalGainFromAnotherForm[];
+  /** Unrecaptured Section 1250 Gain Worksheet line 10: gain on selling a partnership interest that comes from its real estate. */
+  partnershipInterestUnrecaptured1250Gain?: number;
   /** Schedule C businesses (WP-F4). 1099-NEC and 1099-K forms link to one by businessId. */
   scheduleCBusinesses?: ScheduleCBusiness[];
   /** Last year's Schedule A figures, for refunds and other recoveries this year (Pub. 525). */
@@ -1821,6 +1880,146 @@ export interface CleanVehicle {
 }
 
 /** Figures from last year's return that this year's forms need (WP-F8). */
+/** Form 1040-ES (WP-F8): what the filer expects for next year. An amount left empty is taken from this year's return. */
+export interface NextYearEstimatedTaxFacts {
+  /** Figure the worksheet even when nothing else is entered. */
+  figureNextYearEstimatedTax?: boolean;
+  /** Missing means this year's filing status. */
+  expectedFilingStatus?: FilingStatus | '';
+  expectedAdjustedGrossIncome?: number;
+  expectedItemizedDeductions?: number;
+  expectedCharitableGiftsWithoutItemizing?: number;
+  /** Boxes for being 65 or older or blind at the end of next year (0-4). */
+  expectedAgeOrBlindnessBoxes?: number;
+  expectedQualifiedBusinessIncomeDeduction?: number;
+  expectedScheduleOneADeductions?: number;
+  expectedQualifiedDividends?: number;
+  expectedNetCapitalGain?: number;
+  expectedAlternativeMinimumTax?: number;
+  /** Form 8814, Form 4972 and education credit recapture (part of line 6). */
+  expectedOtherLine16Taxes?: number;
+  expectedNonrefundableCredits?: number;
+  expectedSelfEmploymentProfit?: number;
+  expectedConservationReservePayments?: number;
+  expectedWagesOfSelfEmployedPerson?: number;
+  expectedSpouseSelfEmploymentProfit?: number;
+  expectedSpouseWages?: number;
+  expectedOtherTaxes?: number;
+  expectedHouseholdEmploymentTax?: number;
+  expectedRefundableCredits?: number;
+  expectedIncomeTaxWithheld?: number;
+  /** At least two-thirds of gross income this year or next from farming or fishing. */
+  isFarmerOrFisher?: boolean;
+  /** Line 12b when the filer changes between a joint and another return. */
+  thisYearsTaxForLine12b?: number;
+  thisYearHasNoFullYearReturn?: boolean;
+  /** Pub. 505 Worksheet 2-12: the next payment to make, when it is not the April one. */
+  nextPaymentDueMonth?: '' | 'june' | 'september' | 'january';
+  estimatedPaymentsAlreadyMade?: number;
+}
+
+/** Form 9465 (WP-F8). The two bank numbers are left out of exports: see refund-deposit.ts. */
+export interface PaymentPlanFacts {
+  /** Line 5. Missing means the amount owed on this return. */
+  amountOwedOnReturnsAndNotices?: number;
+  /** Line 6. */
+  otherBalancesDue?: number;
+  /** Line 8. */
+  amountPaidWithRequest?: number;
+  /** Line 10. */
+  monthlyPayment?: number;
+  /** Line 11, 1 to 28. */
+  dayOfMonthForPayment?: number;
+  /** Lines 12a and 12b. */
+  routingNumber?: string;
+  accountNumber?: string;
+  /** Line 12c. */
+  cannotPayByDirectDebit?: boolean;
+  /** Adjusted gross income at or below 250% of the federal poverty guidelines (Form 13844). */
+  isLowIncomeTaxpayer?: boolean;
+  canPayInFullWithin180Days?: boolean;
+  isInBankruptcyOrOfferInCompromise?: boolean;
+  /** For the guaranteed plan: the part of line 9 that is not tax, and the rule for the past 5 years. */
+  penaltiesAndInterestInBalance?: number;
+  meetsFiveYearRuleOfGuaranteedPlan?: boolean;
+}
+
+/** One bank account for the refund (WP-F8). The two numbers are left out of exports: see refund-deposit.ts. */
+export interface RefundDepositAccount {
+  id: number;
+  /** Missing on one account means the rest of the refund. */
+  amount?: number;
+  routingNumber?: string;
+  accountType?: '' | 'checking' | 'savings';
+  accountNumber?: string;
+}
+
+/** Form 1040 lines 35b to 35d and Form 8888 (WP-F8). */
+export interface RefundDepositFacts {
+  /** Up to three. */
+  accounts?: RefundDepositAccount[];
+  /** Form 8888 line 4, on the 2024 form only. */
+  amountByPaperCheck?: number;
+}
+
+/** Form 8379 (WP-F8). */
+export interface InjuredSpouseFacts {
+  injuredSpouse?: PersonRole | '';
+  /** Line 3. */
+  debtIsOwedOnlyByOtherSpouse?: '' | 'yes' | 'no';
+  /** Line 4. */
+  injuredSpouseLegallyOwesDebt?: '' | 'yes' | 'no';
+  /** Lines 6 and 7. Missing means as the allocation shows. */
+  injuredSpouseMadePayments?: '' | 'yes' | 'no';
+  injuredSpouseHadEarnedIncome?: '' | 'yes' | 'no';
+  /** Line 11. */
+  refundIsIssuedInBothNames?: boolean;
+  /** Part III column (b) by line. Missing means what the return shows for that spouse. */
+  allocatedToInjuredSpouse?: Partial<Record<'13a' | '13b' | '14' | '15' | '16' | '17' | '18' | '19' | '20', number>>;
+}
+
+/** Form 1040-X column A (WP-F8): the original return, or that return as the IRS or an earlier Form 1040-X changed it. */
+export interface OriginalReturnAmounts {
+  adjustedGrossIncome?: number; // line 1
+  deduction?: number; // line 2
+  qualifiedBusinessIncomeDeduction?: number; // line 4a
+  scheduleOneADeductions?: number; // line 4b
+  taxIncludingScheduleTwoPartOne?: number; // line 6: Form 1040 line 18
+  nonrefundableCredits?: number; // line 7: Form 1040 line 21
+  otherTaxes?: number; // line 10: Form 1040 line 23
+  taxWithheld?: number; // line 12: Form 1040 line 25d and Schedule 3 line 11
+  estimatedTaxPayments?: number; // line 13
+  earnedIncomeCredit?: number; // line 14
+  otherRefundableCredits?: number; // line 15
+  overpaymentOnReturn?: number; // line 18: Form 1040 line 34
+}
+
+/** Form 1040-X facts (WP-F8). The rest of the draft is the corrected return. */
+export interface AmendedReturnFacts {
+  isAmendedReturn?: boolean;
+  originalReturn?: OriginalReturnAmounts;
+  /** Line 16, with any penalty and interest that was in the payment. */
+  amountPaidWithOriginalReturn?: number;
+  amountPaidAfterOriginalReturn?: number;
+  penaltyAndInterestInThosePayments?: number;
+  /** Line 23. */
+  overpaymentToApplyToNextYear?: number;
+  /** Part II. */
+  explanationOfChanges?: string;
+}
+
+/** Form 4868 (WP-F8). The payment made with it is scheduleThreeOtherCredits.extensionPayment. */
+export interface ExtensionRequestFacts {
+  /** Show the form even when nothing else is entered. */
+  figureExtensionRequest?: boolean;
+  /** Line 4. Missing means the total tax of this return. */
+  estimatedTotalTax?: number;
+  /** Line 5. Missing means the payments of this return, without the extension payment. */
+  estimatedTotalPayments?: number;
+  isOutOfTheCountryOnDueDate?: boolean;
+  isAffectedByDeclaredDisaster?: boolean;
+}
+
 export interface PriorYearReturnFacts {
   /** Last year's Form 1040 line 11 (Form 8936 line 3a). */
   adjustedGrossIncome?: number;
@@ -2170,6 +2369,8 @@ export interface Adjustments {
   archerMsaAccounts?: ArcherMsaAccount[];
   /** Form 8853 Part II and Section B: Archer MSA and Medicare Advantage MSA distributions (WP-F7). */
   msaDistributions?: MsaDistributionRow[];
+  /** Form 8853 Section C, Form 1099-LTC: one row for each insured person and long-term care period (WP-F8). */
+  longTermCarePayments?: LongTermCarePaymentsRow[];
   /** Form 8889 Part II: HSA distributions (Forms 1099-SA), one row per form (WP-F8). */
   hsaDistributions?: HsaDistributionRow[];
   /** Form 8606 facts, one row per spouse who files the form (WP-F8). Line 1 comes from the IRA deduction worksheet. */
@@ -2321,6 +2522,18 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 9465 facts (WP-F8). */
+  paymentPlanFacts?: PaymentPlanFacts;
+  /** Refund direct deposit and Form 8888 (WP-F8). */
+  refundDepositFacts?: RefundDepositFacts;
+  /** Form 8379 facts (WP-F8). */
+  injuredSpouseFacts?: InjuredSpouseFacts;
+  /** Form 1040-X facts (WP-F8). */
+  amendedReturnFacts?: AmendedReturnFacts;
+  /** Form 4868 facts (WP-F8). */
+  extensionRequestFacts?: ExtensionRequestFacts;
+  /** Form 1040-ES facts for next year (WP-F8). */
+  nextYearEstimatedTaxFacts?: NextYearEstimatedTaxFacts;
   /** Form 8814 children (WP-F8). */
   form8814Children?: Form8814Child[];
   /** Form 8615 facts, on a child's return (WP-F8). */
@@ -3153,6 +3366,8 @@ export interface ScheduleDResult {
   /** Schedule D lines by number: '1a' .. '21', plus 'legacyShortTerm' / 'legacyLongTerm' for totals entered as one figure. */
   lines: Record<string, number>;
   rateGain28: Record<string, number>;
+  /** Section 1202 exclusions of 50%, 60% and 75%: Form 6251 line 2h is 7% of them. */
+  partlyExcludedSmallBusinessStockGain: number;
   unrecaptured1250: Record<string, number>;
   /** Capital Loss Carryover Worksheet run on this year's return: line 8 (short-term) and line 13 (long-term) to next year. */
   carryoverToNextYear?: Record<string, number>;
@@ -3329,6 +3544,8 @@ export interface TaxCalculationSummary {
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
   /** Form 8853 Part II lines 6a-9b and Section B lines 10-13b (WP-F7). */
   form8853PartII?: Record<string, number>;
+  /** Form 8853 Section C, one for each insured person and long-term care period; line 26 is on Schedule 1 line 8e. */
+  form8853SectionC?: { sections: { insuredName: string; lines: Record<string, number> }[]; taxable: number; notes: string[] };
   /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
   form3903?: Record<string, number>;
   /** Form 1040 line 1h: each person's excess elective deferral from W-2 box 12. */
@@ -3347,6 +3564,20 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** This return's amounts as Form 1040-X lists them (WP-F8), so that a saved original return can fill column A. */
+  returnAmountsForForm1040X?: import('./form1040x.js').ReturnAmountsForForm1040X;
+  /** Form 9465 when its facts are entered (WP-F8). Bank numbers are masked. */
+  form9465?: import('./form9465.js').Form9465Result;
+  /** Form 1040 lines 35b to 35d or Form 8888, when an account is entered (WP-F8). Bank numbers are masked. */
+  refundDeposit?: import('./refund-deposit.js').RefundDepositResult;
+  /** Form 8379 when its facts are entered (WP-F8). */
+  form8379?: import('./form8379.js').Form8379Result;
+  /** Form 1040-X when its facts are entered (WP-F8). */
+  form1040X?: import('./form1040x.js').Form1040XResult;
+  /** Form 4868 when its facts are entered (WP-F8). */
+  form4868?: import('./form4868.js').Form4868Result;
+  /** Form 1040-ES for next year when its facts are entered (WP-F8). It changes nothing on this return. */
+  form1040Es?: import('./form1040es.js').Form1040EsResult;
   /** Schedule H when household employees are entered (WP-F8). */
   scheduleH?: import('./schedule-h.js').ScheduleHResult;
   scheduleR?: import('./schedule-r.js').ScheduleRResult;

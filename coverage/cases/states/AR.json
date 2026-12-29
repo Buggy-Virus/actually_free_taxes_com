@@ -5162,6 +5162,726 @@
         "stateReturnsCalc.AR.lines.ADJ-6": 2000,
         "stateReturnsCalc.AR.lines.ADJ-6-B": 0
       }
+    },
+    {
+      "id": "AR.2024.main_home_debt_taxed",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf",
+      "sourceNote": "Act 870 of 2019 adopts section 108 \"as in effect on January 1, 2019\", whose main home exclusion covers debt discharged before January 1, 2018. AR-OI line 8: 30,000; insolvent by 10,000, which section 108(a)(1)(B) leaves out: 20,000. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 10000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 20000,
+        "stateReturnsCalc.AR.lines.23": 80000
+      }
+    },
+    {
+      "id": "AR.2025.main_home_debt_taxed",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf",
+      "sourceNote": "Act 870 of 2019 adopts section 108 \"as in effect on January 1, 2019\", whose main home exclusion covers debt discharged before January 1, 2018. AR-OI line 8: 30,000; insolvent by 10,000, which section 108(a)(1)(B) leaves out: 20,000. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 10000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 20000,
+        "stateReturnsCalc.AR.lines.23": 80000
+      }
+    },
+    {
+      "id": "AR.2026.main_home_debt_taxed",
+      "jurisdiction": "AR",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf",
+      "sourceNote": "Act 870 of 2019 adopts section 108 \"as in effect on January 1, 2019\", whose main home exclusion covers debt discharged before January 1, 2018. AR-OI line 8: 30,000; insolvent by 10,000, which section 108(a)(1)(B) leaves out: 20,000. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 10000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 20000,
+        "stateReturnsCalc.AR.lines.23": 80000
+      }
+    },
+    {
+      "id": "AR.2025.student_loans",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Instructions item 15: \"amounts discharged under the Public Service Loan Forgiveness (\"PSLF\") program should be excluded from gross income but amounts discharged from other programs would be included\"; AR-OI line 8 also excepts total and permanent disability. 20,000 income-driven + 3,000 closed school; 8,000 and 9,000 stay out. Joint, the spouse's loan in column B. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment",
+              "owner": "spouse"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 3000,
+              "amountNotIncome": 3000,
+              "kind": "personal",
+              "studentLoanReason": "closedSchoolOrMisled"
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 8000,
+              "amountNotIncome": 8000,
+              "kind": "personal",
+              "studentLoanReason": "workRequirement"
+            },
+            {
+              "id": 4,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.22": 3000,
+        "stateReturnsCalc.AR.lines.22-B": 20000
+      }
+    },
+    {
+      "id": "AR.2025.main_home_debt_part_year",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf",
+      "sourceNote": "AR1000NR column C: the 30,000 counts by days of residence, 181/365: 14,877. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.C-22": 14877
+      }
+    },
+    {
+      "id": "AR.2025.main_home_debt_nonresident",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf",
+      "sourceNote": "AR1000NR: the debt is in total income of columns A and B, and not in column C (no Arkansas source). (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.C-22": 0,
+        "stateReturnsCalc.AR.lines.C-23": 60000
+      }
+    },
+    {
+      "id": "AR.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TD_LumpSumDistributionAveraging.pdf",
+      "sourceNote": "Form AR1000TD to line 31: 10 times the tax on a tenth of the distribution less the minimum distribution allowance; no capital gain election. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. 5,800: 2% over 5,499.99 = 6.00, x 10. (Read 2026-12-28.)",
+      "covers": [
+        "AR.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.31": 60
+      }
+    },
+    {
+      "id": "AR.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TD_LumpSumDistributionAveraging.pdf",
+      "sourceNote": "Form AR1000TD to line 31: 10 times the tax on a tenth of the distribution less the minimum distribution allowance; no capital gain election. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 10,000: 2% over 5,599.99 = 88.00, x 10. (Read 2026-12-28.)",
+      "covers": [
+        "AR.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.31": 880
+      }
+    },
+    {
+      "id": "AR.2025.lump_sum_form_4972_ten_year_option_typed",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TD_LumpSumDistributionAveraging.pdf",
+      "sourceNote": "Form AR1000TD to line 31: 10 times the tax on a tenth of the distribution less the minimum distribution allowance; no capital gain election. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. A typed line 31 is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "AR.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "AR",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-tax-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lumpSumTax": 123
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.31": 123
+      }
+    },
+    {
+      "id": "AR.2024.employee_expenses_reservist_and_official",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. Spouse: 1,500 lodging at the federal rate + 400 = 1,900 on line 15; 500 + 600 and the official's 3,000 = 4,100 on AR3. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-15": 1900,
+        "stateReturnsCalc.AR.lines.AR3-20": 4100
+      }
+    },
+    {
+      "id": "AR.2025.employee_expenses_reservist_and_official",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. Spouse: 1,500 lodging at the federal rate + 400 = 1,900 on line 15; 500 + 600 and the official's 3,000 = 4,100 on AR3. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-15": 1900,
+        "stateReturnsCalc.AR.lines.AR3-20": 4100
+      }
+    },
+    {
+      "id": "AR.2026.employee_expenses_reservist_and_official",
+      "jurisdiction": "AR",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. Spouse: 1,500 lodging at the federal rate + 400 = 1,900 on line 15; 500 + 600 and the official's 3,000 = 4,100 on AR3. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-15": 1900,
+        "stateReturnsCalc.AR.lines.AR3-20": 4100
+      }
+    },
+    {
+      "id": "AR.2025.employee_expenses_official",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. A fee-basis official has no special rule: all on AR3 line 20, less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-20": 3000,
+        "stateReturnsCalc.AR.lines.AR3-25": 2000
+      }
+    },
+    {
+      "id": "AR.2025.employee_expenses_typed_line_20",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. An amount typed on AR3 line 20 is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "itemized",
+            "itemKey": "ar-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "employeeBusinessExpenses": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-20": 2500
+      }
     }
   ]
 }

@@ -3439,6 +3439,768 @@
         "stateReturnsCalc.OR.lines.FT-8": 0,
         "stateReturnsCalc.OR.lines.10": 2675
       }
+    },
+    {
+      "id": "OR.2024.federal_tax_subtraction_with_recaptures",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal tax liability subtraction worksheet. Line 1: 40,000 - 14,600 = 25,400: tax table row 25,400-25,450, 1,160 + 12% x (25,425 - 11,600) = 2,819. Line 4: the recaptures on Schedule 2 line 16 (100), 17a (300) and 17b (200) and the 2008 homebuyer credit repayment on line 10 (500); the interest on lines 17h (50) and 17n (40) and the unnamed line 17z (70) are left out (\"Don't include any additions to tax from Schedule 2, line 17 that are penalties, interest, excise tax, or other amounts that aren't income tax\"). Line 10 = 2819 + 1,100, under the Table 4 maximum.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "lowIncomeHousingCreditRecapture": 100,
+            "otherCreditsRecapture": 300,
+            "federalMortgageSubsidyRecapture": 200,
+            "section409AInterest": 50,
+            "lookBackInterest": 40,
+            "anyOtherTaxes": 70,
+            "firstTimeHomebuyerCreditRepayment": 500
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 3919
+      }
+    },
+    {
+      "id": "OR.2025.federal_tax_subtraction_with_recaptures",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal tax liability subtraction worksheet. Line 1: 40,000 - 15,750 = 24,250: tax table row 24,250-24,300, 1,192.50 + 12% x (24,275 - 11,925) = 2,674.50. Line 4: the recaptures on Schedule 2 line 16 (100), 17a (300) and 17b (200); the interest on lines 17h (50) and 17n (40) and the unnamed line 17z (70) are left out (\"Don't include any additions to tax from Schedule 2, line 17 that are penalties, interest, excise tax, or other amounts that aren't income tax\"). Line 10 = 2675 + 600, under the Table 4 maximum.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "lowIncomeHousingCreditRecapture": 100,
+            "otherCreditsRecapture": 300,
+            "federalMortgageSubsidyRecapture": 200,
+            "section409AInterest": 50,
+            "lookBackInterest": 40,
+            "anyOtherTaxes": 70
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 3275
+      }
+    },
+    {
+      "id": "OR.2026.federal_tax_subtraction_with_recaptures",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal tax liability subtraction worksheet. Line 1: 40,000 - 16,100 = 23,900: row 23,900-23,950, 1,240 + 12% x (23,925 - 12,400) = 2,623. Line 4: the recaptures on Schedule 2 line 16 (100), 17a (300) and 17b (200); the interest on lines 17h (50) and 17n (40) and the unnamed line 17z (70) are left out (\"Don't include any additions to tax from Schedule 2, line 17 that are penalties, interest, excise tax, or other amounts that aren't income tax\"). Line 10 = 2623 + 600, under the Table 4 maximum. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "lowIncomeHousingCreditRecapture": 100,
+            "otherCreditsRecapture": 300,
+            "federalMortgageSubsidyRecapture": 200,
+            "section409AInterest": 50,
+            "lookBackInterest": 40,
+            "anyOtherTaxes": 70
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 3223
+      }
+    },
+    {
+      "id": "OR.2025.federal_tax_subtraction_recaptures_over_the_limit",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Wages 100,000: federal tax 13,455 is over the Table 4 maximum of 8,500 before the 5,000 recapture of other credits, so line 10 stays 8,500.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "scheduleTwoOtherTaxes": {
+            "otherCreditsRecapture": 5000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 8500
+      }
+    },
+    {
+      "id": "OR.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "No difference from the federal exclusions: Publication OR-17: \"a rolling tie to changes made to the definition of federal taxable income\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; OR taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "OR.starting_point"
+      ],
+      "input": {
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.OR.stateTaxableIncome": 52036,
+        "stateReturnsCalc.OR.stateTaxBeforeCredit": 4251
+      }
+    },
+    {
+      "id": "OR.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "No difference from the federal exclusions: Publication OR-17: \"a rolling tie to changes made to the definition of federal taxable income\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; OR taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "OR.starting_point"
+      ],
+      "input": {
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.OR.stateTaxableIncome": 52090,
+        "stateReturnsCalc.OR.stateTaxBeforeCredit": 4248
+      }
+    },
+    {
+      "id": "OR.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "No difference from the federal exclusions: Publication OR-17: \"a rolling tie to changes made to the definition of federal taxable income\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; OR taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "OR.starting_point"
+      ],
+      "input": {
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.OR.stateTaxableIncome": 52067,
+        "stateReturnsCalc.OR.stateTaxBeforeCredit": 4237
+      }
+    },
+    {
+      "id": "OR.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.8": 60000,
+        "stateReturnsCalc.OR.lines.ASC-A-139": 60000
+      }
+    },
+    {
+      "id": "OR.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.8": 100000
+      }
+    },
+    {
+      "id": "OR.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.8": 30000
+      }
+    },
+    {
+      "id": "OR.2025.lump_sum_form_4972_capital_gain_only",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of 100,000 with only the 20% election for the capital gain part of 20,000 (80,000 stays on Form 1040 line 5b); interest 40,000. Only the 20,000 is left out of federal income. (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": false,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.8": 20000
+      }
+    },
+    {
+      "id": "OR.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_typed",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. A typed code 139 row is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "OR",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "139",
+                "amount": 95000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.8": 95000
+      }
+    },
+    {
+      "id": "OR.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.30F": 100000,
+        "stateReturnsCalc.OR.lines.30S": 100000
+      }
+    },
+    {
+      "id": "OR.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Schedule OR-ASC code 139 (ORS 316.737): \"add to Oregon income the total amount of taxable income shown on your federal Form 1099-R\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.30F": 100000,
+        "stateReturnsCalc.OR.lines.30S": 0
+      }
     }
   ]
 }

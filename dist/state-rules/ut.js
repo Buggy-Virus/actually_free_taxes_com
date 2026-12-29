@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 const UTFORMS = 'https://files.tax.utah.gov/tax/forms';
 const SRC = (year, file) => `${UTFORMS}/${year}/${file}`;
 export const UT_RULES = {
@@ -138,6 +139,9 @@ function computeUt(ctx, rules) {
     const box8 = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
     A['57'] = dollars(Math.max(0, box8 - pos(facts.utahExemptInterest)));
     ADDITION_CODES.filter(c => c !== '57').forEach(c => { A[c] = typedCode(c); });
+    // Code 51: Form 4972 "Part II, line 6 and ... Part III, line 10", line 10 times the box 9a percentage.
+    A['51-figured'] = A['51'] ? 0 : dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
+    A['51'] = A['51'] || A['51-figured'];
     L['5'] = ADDITION_CODES.reduce((s, c) => s + A[c], 0);
     L['6'] = L['4'] + L['5'];
     // Line 7: state tax refund on federal Schedule 1 line 1 (taxable only after itemizing last year).
@@ -413,7 +417,8 @@ function computeUtPartYear(ctx, rules) {
     // Line 15: additions (TC-40A Part 1). Non-Utah municipal interest (code 57) in the proportion of the interest and
     // dividends of the Utah column; the additions typed by code as entered.
     B['15B'] = at('5');
-    B['15A'] = dollars(A('57') * share('2b', '3b')) + (at('5') - A('57'));
+    B['15A'] = dollars(A('57') * share('2b', '3b')) + (at('5') - A('57') - A('51-figured'))
+        + (A('51-figured') ? dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')) : 0);
     const sumCol = (from, to, side) => {
         let t = 0;
         for (let i = from; i <= to; i++)

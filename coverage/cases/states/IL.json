@@ -5659,6 +5659,144 @@
         "stateReturnsCalc.IL.lines.CR-33B": 18000,
         "stateReturnsCalc.IL.lines.CR-43-x1000": 265
       }
+    },
+    {
+      "id": "IL.2025.student_loan_in_federal_income",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ilga.gov/Documents/legislation/ilcs/documents/003500050K203.htm",
+      "sourceNote": "35 ILCS 5/203(a)(2)(II), 2021 through 2025: subtract student loan forgiveness included in federal AGI. 20,000 canceled by the lender for work done for it. (Read 2026-12-28.)",
+      "covers": [
+        "IL.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "privateLender"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 80000,
+        "stateReturnsCalc.IL.lines.7": 20000,
+        "stateReturnsCalc.IL.lines.9": 60000
+      }
+    },
+    {
+      "id": "IL.2026.student_loan_in_federal_income",
+      "jurisdiction": "IL",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ilga.gov/Documents/legislation/ilcs/documents/003500050K203.htm",
+      "sourceNote": "The subtraction is for years that \"begin before January 1, 2026\". (Read 2026-12-28.)",
+      "covers": [
+        "IL.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "privateLender"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.7": 0,
+        "stateReturnsCalc.IL.lines.9": 80000
+      }
+    },
+    {
+      "id": "IL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ilga.gov/Documents/legislation/ilcs/documents/003500050K203.htm",
+      "sourceNote": "35 ILCS 5/203 starts from federal AGI and has no addition for a lump sum. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. Nothing is added; federal adjusted gross income is 40,000. (Read 2026-12-28.)",
+      "covers": [
+        "IL.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "agiCalc.result": 40000
+      }
     }
   ]
 }

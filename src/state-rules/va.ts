@@ -45,7 +45,10 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumLineForFiler, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
+import { Form4972ForParticipant } from '../form4972.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 import type { NonresidentInfo } from './residency.js';
@@ -267,6 +270,9 @@ export function vaItemizedLimitation(items: number, exempt: number, fagi: number
   return { line17: lines['12a'], line18: lines['15'], lines };
 }
 
+const vaLumpSumAddition = (form: Form4972ForParticipant): number =>
+  Math.max(0, lumpSumTaxedAmount(form) - lumpSumLineForFiler(form, '16') - lumpSumLineForFiler(form, '18'));
+
 /** Schedule ADJ addition codes (lines 2b-2c) and subtraction codes (lines 6b-6d) the user can enter by code. */
 const ADDITION_CODES: [string, string][] = [
   ['conformity', '2a Conformity addition (bonus depreciation and other conformity items)'],
@@ -403,6 +409,15 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     if (String(r.code) === 'conformity') conformityAdd += amt; else otherAdd += amt;
     addBy[ownerOf(r)] += amt;
   });
+  // Code 12: the distribution "subject to federal tax (ordinary income and capital gain)" less the federal minimum
+  // distribution allowance, death benefit exclusion and estate tax. Form 760PY: received "while you were a Virginia resident".
+  if (!panelRows(ctx, 'va-additions').some(r => String(r.code) === '12' && pos(r.amount) > 0)) {
+    (['taxpayer', 'spouse'] as PersonRole[]).forEach(person => {
+      const amount = dollars(lumpSumTotal(ctx, vaLumpSumAddition, ctx.residency === 'nonresident' ? 'whole' : 'receivedAsResident', person));
+      otherAdd += amount;
+      addBy[person] += amount;
+    });
+  }
   adj['2a'] = conformityAdd;
   adj['2b'] = otherAdd;
   adj['3'] = adj['1'] + adj['2a'] + adj['2b'];
@@ -701,7 +716,8 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   const nr = ctx.residency === 'nonresident' ? ctx.nonresident : undefined;
   let alloc: Record<string, number> = {};
   if (nr) {
-    alloc = vaNonresidentAllocation(nr, adj['1']);
+    alloc = vaNonresidentAllocation(nr, adj['1'], panelRows(ctx, 'va-additions').some(r => String(r.code) === '12' && pos(r.amount) > 0)
+      ? 0 : dollars(lumpSumTotal(ctx, vaLumpSumAddition, 'whole')));
     lines['16-x10'] = alloc['15-x10'];
     lines['17'] = dollars(Math.max(0, lines['15']) * alloc['15-x10'] / 1000);
     lines['16'] = belowThreshold ? 0 : vaTax(lines['17'], rules);
@@ -936,6 +952,8 @@ export function estimateSpouseFagi(ctx: StateContext): number {
   (ctx.input.otherIncome?.capitalSales || []).forEach(sale => {
     if (isSpouse(sale)) t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
   });
+  const spouseGainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, 'spouse');
+  t += spouseGainsFromOtherForms.short + spouseGainsFromOtherForms.long;
   const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
   t += spouseForm4797.ordinary + spouseForm4797.capital;
   const typed = typedAmountsOfEachSpouse(ctx);
@@ -964,7 +982,7 @@ function vaPctX10(n: number, d: number): number {
  * income split (reciprocal wages already out). Line 15 = line 14 B / line 14 A to one decimal place, 0% to 100%, as
  * tenths (`15-x10`). Federal Social Security and state tax refunds are not on the table.
  */
-export function vaNonresidentAllocation(nr: NonresidentInfo, otherStateInterest: number): Record<string, number> {
+export function vaNonresidentAllocation(nr: NonresidentInfo, otherStateInterest: number, lumpSumDistributions = 0): Record<string, number> {
   const rows: [string, string[]][] = [['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-2a']], ['5', ['s1-3']], ['6', ['7']], ['7', ['s1-4']],
     ['8', ['4b', '5b']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', 's1-8a', 's1-8b', 's1-8p', 's1-8z']]];
   const L: Record<string, number> = {};
@@ -974,7 +992,8 @@ export function vaNonresidentAllocation(nr: NonresidentInfo, otherStateInterest:
   });
   L['12-A'] = dollars(otherStateInterest);
   L['12-B'] = 0;
-  L['14-A'] = rows.reduce((t, [ln]) => t + L[`${ln}-A`], 0) + L['12-A'];
+  L['13-A'] = lumpSumDistributions; // a nonresident's pension is not Virginia-source income
+  L['14-A'] = rows.reduce((t, [ln]) => t + L[`${ln}-A`], 0) + L['12-A'] + L['13-A'];
   L['14-B'] = rows.reduce((t, [ln]) => t + L[`${ln}-B`], 0);
   L['15-x10'] = L['14-B'] <= 0 ? 0 : L['14-A'] <= 0 ? 1000 : Math.min(1000, Math.round((L['14-B'] / L['14-A']) * 1000 + 1e-9));
   return L;

@@ -45,6 +45,7 @@
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumLeftOutOfFederalIncome, lumpSumTotal } from './lump-sum-distribution.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { incomeSourcedWhileResident } from './residency.js';
 
@@ -217,6 +218,19 @@ export function orTax(taxable: number, chart: OrChart, rules: OrYearRules): numb
   return dollars(dollars(chartBaseTax(top, b)) + (x - top) * b.rates[3]);
 }
 
+/**
+ * Federal tax liability subtraction worksheet line 4: "any tax recaptures or other additions to tax that include only
+ * income tax, from Form 1040, Schedule 2, lines 8, 16, and 17", and for 2024 the first-time homebuyer credit repayment
+ * (line 10; the federal line is empty from 2025). "Don't include any additions to tax from Schedule 2, line 17 that are
+ * penalties, interest, excise tax, or other amounts that aren't income tax", so these are left out: 17i (the typed
+ * amount holds interest), 17j (section 72(m)(5), "Penalties"), 17k and 17m (excise taxes), 17n (interest), 17z (unknown),
+ * and the interest in line 17h.
+ */
+export function orOtherFederalIncomeTaxes(scheduleTwo: Record<string, number> | undefined, section409AInterest: unknown): number {
+  const incomeTaxLines = ['8', '10', '16', '17a', '17b', '17c', '17d', '17e', '17f', '17g', '17l'];
+  return incomeTaxLines.reduce((total, key) => total + pos(scheduleTwo?.[key]), 0) + Math.max(0, pos(scheduleTwo?.['17h']) - pos(section409AInterest));
+}
+
 /** Line 10, Table 4: the maximum federal tax liability subtraction for the filing status and federal AGI. */
 export function orFederalTaxCap(agi: number, key: OrStatus, rules: OrYearRules): number {
   const f = rules.federalTaxSubtraction;
@@ -305,7 +319,10 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   const typed = panelRows(ctx, 'or-asc');
   const typedSum = (section: string) => dollars(typed.filter(r => String(r.section) === section).reduce((s, r) => s + pos(r.amount), 0));
   ASC['A-other'] = typedSum('addition');
-  lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-other'];
+  // Code 139 (ORS 316.737): "add to Oregon income the total amount of taxable income shown on your federal Form 1099-R".
+  const isLumpSumTyped = typed.some(r => String(r.section) === 'addition' && String(r.code || '').trim() === '139' && pos(r.amount) > 0);
+  ASC['A-139'] = isLumpSumTyped ? 0 : dollars(lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'whole'));
+  lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-139'] + ASC['A-other'];
   lines['9'] = lines['7'] + lines['8'];
 
   // ---- Line 10: federal tax liability subtraction worksheet.
@@ -314,7 +331,10 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   W['1'] = dollars(pos(tl?.line22));
   W['2'] = dollars(pos(fed.otherTaxesCalc?.scheduleTwo?.['1a'])); // excess advance premium tax credit repayment (Schedule 2 line 1a)
   W['3'] = Math.max(0, W['1'] - W['2']);
-  W['4'] = dollars(pos(fed.otherTaxesCalc.earlyDistributionPenaltyTax)); // Schedule 2 line 8
+  W['4'] = dollars(orOtherFederalIncomeTaxes(fed.otherTaxesCalc.scheduleTwo, ctx.input.dependents?.scheduleTwoOtherTaxes?.section409AInterest));
+  const leftOutOfFederalTax = [['17i', 'section 457A compensation, typed with its interest'], ['17j', 'section 72(m)(5) excess benefits'], ['17z', 'any other taxes']]
+    .filter(([key]) => pos(fed.otherTaxesCalc.scheduleTwo?.[key]) > 0);
+  if (leftOutOfFederalTax.length) notes.push(`Federal tax liability subtraction (line 10): Schedule 2 ${leftOutOfFederalTax.map(([key, label]) => `line ${key} (${label})`).join(', ')} is left out, because Oregon counts only income tax there, not penalties, interest or excise tax. If part of it is income tax, your subtraction may be too small.`);
   W['5'] = W['3'] + W['4'];
   W['6'] = dollars(pos(fed.creditsCalc.educationCreditRefundable)); // Form 1040 line 29
   W['7'] = year >= 2025 ? dollars(pos(fed.creditsCalc.adoptionCreditRefundable)) : 0; // 2025 line 7 (Form 1040 line 30)
@@ -725,7 +745,8 @@ function computeOrPartYear(ctx: StateContext, rules: OrYearRules): StateComputat
   P['29S'] = P['20S'] - P['28S'];
   // ---- Lines 30-34: additions and subtractions. Oregon column: the part tied to income in the Oregon column.
   P['30F'] = num(R['8']);
-  P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + asc('A-other');
+  P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + asc('A-other')
+    + (asc('A-139') ? dollars(lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'receivedAsResident')) : 0);
   P['31F'] = P['29F'] + P['30F'];
   P['31S'] = P['29S'] + P['30S'];
   P['32F'] = num(R['11']);

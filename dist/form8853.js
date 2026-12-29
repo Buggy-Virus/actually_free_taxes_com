@@ -99,3 +99,55 @@ export function computeForm8853PartII(rows, joint) {
     });
     return { lines: L, notes };
 }
+/** Form 8853 line 21, the amount for each day: 2024 ($410), 2025 ($420) and 2026 ($430) forms, read 2026-12-28. */
+export const LONG_TERM_CARE_PER_DIEM_LIMIT = { 2024: 410, 2025: 420, 2026: 430 };
+/**
+ * Form 8853 Section C (Form 1099-LTC): one row for each insured person and LTC period, because "you must separately
+ * calculate the taxable amount of the payments received during each LTC period". Line 26 = line 20 - line 25, not below
+ * zero, so an unused limit in one period does not cover another. When other people were paid for the same insured (line 15),
+ * lines 21 to 25 are for everyone together and the limitation goes "first to the insured to the extent of the total
+ * payments the insured received", then to the others by their payments (2024 and 2025 instructions, Multiple Payees).
+ */
+export function computeForm8853SectionC(year, rows) {
+    const notes = [];
+    const perDay = LONG_TERM_CARE_PER_DIEM_LIMIT[year];
+    const daysInYear = year % 4 === 0 ? 366 : 365;
+    const sections = (rows || []).map(row => {
+        const insuredName = row.insuredName || 'the insured person';
+        const L = {};
+        if (row.onlyPaidBecauseTerminallyIll) {
+            L['26'] = 0;
+            return { insuredName, lines: L };
+        }
+        L['17'] = r2(pos(row.perDiemPayments));
+        const notQualified = Math.min(L['17'], pos(row.paymentsFromContractsNotQualified));
+        L['18'] = r2(L['17'] - notQualified);
+        if (notQualified > 0)
+            notes.push(`Form 8853 Section C: ${Math.round(notQualified).toLocaleString('en-US')} for ${insuredName} is from a contract that isn't a qualified long-term care contract and is not counted. If it isn't excludable (for example as accident or health insurance for injury or sickness), enter it on Schedule 1 line 8e.`);
+        L['19'] = r2(pos(row.acceleratedDeathBenefitsForChronicIllness));
+        L['20'] = r2(L['18'] + L['19']);
+        const days = Math.min(daysInYear, pos(row.daysInPeriod));
+        if (L['20'] > 0 && days === 0)
+            notes.push(`Form 8853 line 21: enter the number of days in the long-term care period of ${insuredName}; without it the whole payment is taxed.`);
+        const line21 = r2(perDay * days);
+        const line22 = r2(pos(row.costsOfCare));
+        const line23 = Math.max(line21, line22);
+        const line24 = r2(pos(row.reimbursements));
+        const limitation = r2(Math.max(0, line23 - line24));
+        const paidToOthers = pos(row.paymentsToOtherPeople);
+        const paidToInsured = row.youAreTheInsured ? 0 : pos(row.paymentsToTheInsured);
+        if (paidToOthers + paidToInsured > 0) {
+            // "Leave lines 21 through 24 blank": they are on the statement for everyone.
+            const leftAfterInsured = Math.max(0, limitation - paidToInsured);
+            L['25'] = r2(row.youAreTheInsured ? Math.min(limitation, L['20']) : L['20'] > 0 ? leftAfterInsured * L['20'] / (L['20'] + paidToOthers) : 0);
+            Object.assign(L, { statement20: r2(L['20'] + paidToOthers + paidToInsured), statement21: line21, statement22: line22, statement23: line23, statement24: line24, statement25: limitation });
+            notes.push(`Form 8853 Section C: attach a statement with lines 18 to 26 for everyone who was paid for ${insuredName}. All must use the same long-term care period.`);
+        }
+        else {
+            Object.assign(L, { 21: line21, 22: line22, 23: line23, 24: line24, 25: limitation });
+        }
+        L['26'] = r2(Math.max(0, L['20'] - L['25']));
+        return { insuredName, lines: L };
+    });
+    return { sections, taxable: r2(sections.reduce((t, s) => t + s.lines['26'], 0)), notes };
+}

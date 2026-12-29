@@ -84,7 +84,7 @@
       "form": "Form NJ-1040, lines 28a-28c",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "implemented",
-      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered.",
+      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered. Line 20a counts a lump sum taxed on federal Form 4972.",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
@@ -221,8 +221,8 @@
       "form": "Form NJ-1040, lines 18, 21, 22; Schedule NJ-BUS-1",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));",
-      "gap": "Line 18 uses the federal Schedule C and F results; federal K-1 amounts go to line 21 unless NJ K-1 amounts replace them (lines 21-22 by NJ line on the panel); rents use Schedule E before the passive limit. Not figured: NJ depreciation adjustments (GIT-DEP), NJ-BUS-1 per-entity netting and NJ-BUS-2 (needs Form 4562 and K-1 detail, WP-F8).",
+      "engineAnchor": "lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) - canceledBusinessDebt + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));",
+      "gap": "Line 18 uses the federal Schedule C and F results; federal K-1 amounts go to line 21 unless NJ K-1 amounts replace them (lines 21-22 by NJ line on the panel); rents use Schedule E before the passive limit. Not figured: NJ depreciation adjustments (GIT-DEP), NJ-BUS-1 per-entity netting and NJ-BUS-2 (needs Form 4562 and K-1 detail, WP-F8). Canceled debt in the federal business, farm and rental income is taken out.",
       "verified": null,
       "engineFile": "src/state-rules/nj.ts"
     },

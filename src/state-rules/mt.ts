@@ -46,6 +46,7 @@ import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumTotal } from './lump-sum-distribution.js';
 
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 
@@ -344,8 +345,20 @@ function computeMt(ctx: StateContext, rules: MtYearRules): StateComputation {
   // less, enter 0". Income assigned to another state is not from Montana. Gains on Form 4797 are on no line of the form
   // (line 3 is Schedule 1 line 3).
   const montanaWages = isFullYearResident ? ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + Math.max(0, d.stateIncome), 0) : Math.max(0, earnedInMontanaAsResident('1z', 0));
-  const montanaBusinessIncome = Math.max(0, earnedInMontanaAsResident('s1-3', num(fed.schedule1Lines?.['3'])));
-  const farmProfitInMontana = earnedInMontanaAsResident('s1-6', num(fed.schedule1Lines?.['6']));
+  // ARM 42.15.1501(2): this income "does not include income from any passive activity as that term is defined in 26 USC
+  // 469(c)", and line 3 is for "residents that materially participate in a business". Not answered: counted, with a note.
+  const businessProfitInMontana = Math.max(0, earnedInMontanaAsResident('s1-3', num(fed.schedule1Lines?.['3'])));
+  const businessParticipation = String(tx.wmreMaterialParticipationInBusiness || '');
+  const montanaBusinessIncome = businessParticipation === 'no' ? 0
+    : businessParticipation === 'some' ? Math.min(businessProfitInMontana, pos(tx.wmreProfitOfBusinessesWithParticipation)) : businessProfitInMontana;
+  const wholeFarmProfitInMontana = earnedInMontanaAsResident('s1-6', num(fed.schedule1Lines?.['6']));
+  const farmParticipation = String(tx.wmreMaterialParticipationInFarm || '');
+  const farmProfitInMontana = farmParticipation === 'no' ? Math.min(0, wholeFarmProfitInMontana) : wholeFarmProfitInMontana;
+  if (militaryRetirement) {
+    const notAnswered = [...(businessProfitInMontana > 0 && !businessParticipation ? ['business (Schedule C)'] : []), ...(wholeFarmProfitInMontana > 0 && !farmParticipation ? ['farm (Schedule F)'] : [])];
+    if (notAnswered.length) notes.push(`Form WMRE: your ${notAnswered.join(' and ')} profit is counted as income you worked for. It counts only if you materially participate, because passive income does not (ARM 42.15.1501). Answer the question under the Montana credits and other inputs.`);
+    if (businessParticipation === 'some' && !pos(tx.wmreProfitOfBusinessesWithParticipation)) notes.push('Form WMRE line 3: enter the profit of the businesses in which you materially participate; until then none is counted.');
+  }
   const typedWmreIncome = pos(tx.wmreOtherMontanaIncome);
   const addsFarmProfit = addsFederalAmountBesideTyped(typedWmreIncome, tx.wmreTypedIncomeIncludesFarm);
   const wmreFarmIncome = addsFarmProfit ? pos(farmProfitInMontana) : 0;
@@ -474,7 +487,10 @@ function computeMt(ctx: StateContext, rules: MtYearRules): StateComputation {
   }
   lines['17'] = dollars(pos(tx.refundableCredits));
   // Line 19: Schedule IV (voluntary contributions, penalties, recapture and other taxes); reduces the payments.
-  lines['19'] = dollars(pos(tx.scheduleIV));
+  // Schedule IV line 7: "Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated
+  // on federal Form 4972", for distributions received while a resident.
+  lines['SIV-7'] = addsFederalAmountBesideTyped(pos(tx.scheduleIV), tx.lumpSumInTypedAmount) ? dollars(lumpSumTotal(ctx, form => form.tax * 0.1, 'receivedAsResident')) : 0;
+  lines['19'] = dollars(pos(tx.scheduleIV)) + lines['SIV-7'];
   lines['21'] = lines['11'] + lines['12'] + lines['13'] + lines['14'] + lines['15'] + lines['16'] + lines['17'] - lines['19'];
   lines['22'] = Math.max(0, lines['10'] - lines['21']);
   lines['23'] = Math.max(0, lines['21'] - lines['10']);
@@ -875,11 +891,15 @@ const PANELS: StatePanelDef[] = [
       { key: 'k1Withholding', label: 'Line 11d: withholding from Montana Schedules K-1', kind: 'money' },
       { key: 'loanOutWithholding', label: 'Line 11e: loan-out withholding (Form LOWCERT)', kind: 'money' },
       { key: 'scheduleIV', label: 'Line 19: voluntary contributions, penalties, interest and recapture taxes (Schedule IV)', kind: 'money' },
+      lumpSumInTypedAmountField('the Schedule IV amount'),
       { key: 'applyToNextYear', label: 'Line 24: overpayment to apply to next year\'s estimated tax', kind: 'money' },
       { key: 'deposit529', label: 'Line 25: overpayment to deposit into a 529 or 529A account', kind: 'money' },
       { key: 'localIncomeTaxPaid', label: 'Local income tax in Schedule A line 5a not on a W-2 (itemizers)', kind: 'money' },
       { key: 'wmreOtherMontanaIncome', label: 'Form WMRE line 4: Montana partnership and S corporation income (farm profit is read from Schedule F)', kind: 'money' },
       { key: 'wmreTypedIncomeIncludesFarm', label: 'Form WMRE: does the amount above already include your farm profit (Schedule F)?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it from my federal return'], ['yes', 'Yes: do not add it']] },
+      { key: 'wmreMaterialParticipationInBusiness', label: 'Form WMRE line 3: do you materially participate in the business (Schedule C)? Passive income does not count', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes, in all of them'], ['some', 'In some of them'], ['no', 'No']] },
+      { key: 'wmreProfitOfBusinessesWithParticipation', label: 'Form WMRE line 3: if in some of them, the profit of those', kind: 'money' },
+      { key: 'wmreMaterialParticipationInFarm', label: 'Form WMRE line 5: do you materially participate in the farm (Schedule F)?', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
       { key: 'volunteerResponders', label: '2026: number of qualified volunteer firefighters / emergency care providers on the return', kind: 'number' },
       { key: 'tribalOrAgOrg', label: 'Enrolled tribal member on your reservation, or member of a 501(d) agricultural organization', kind: 'check' },
     ],

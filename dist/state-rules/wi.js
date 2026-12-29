@@ -1,4 +1,6 @@
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { addsFederalAmountBesideTyped, federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumLineForFiler, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
+import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, canceledDebtInTypedAmountField, mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const WIDOR = 'https://www.revenue.wi.gov';
@@ -175,6 +177,7 @@ const SB_TYPED = [
     ['46', '46 Tax-option (S) corporation entity level tax election'], ['47', '47 Partnership, LLC, trust or estate adjustments'],
     ['48', '48 Partnership entity level tax election'], ['49', '49 Other subtractions'],
 ];
+const wiLumpSumAddition = (form) => Math.max(0, lumpSumTaxedAmount(form) - lumpSumLineForFiler(form, '18'));
 const AD_TYPED = [
     ['3', '3 Nonqualified Edvest / Tomorrow\'s Scholar distributions'], ['4', '4 Nonqualified ABLE distributions'],
     ['5', '5 Federal net operating loss deduction'], ['6', '6 Lump-sum distributions (federal Form 4972)'],
@@ -205,9 +208,22 @@ function figureWi(ctx, rules, claimRetirement67) {
     const opts = panelRows(ctx, 'wi-options')[0] || {};
     const ageOf = (who) => ageAtEndOfYear((who === 'spouse' ? input.spouse : input.taxpayer)?.dateOfBirth, year);
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
-    // ---- Lines 1-3: federal AGI and the Schedule I adjustment (typed: Wisconsin's Internal Revenue Code differences).
+    // ---- Lines 1-3: federal AGI and the Schedule I adjustment (canceled debt, and typed: Wisconsin's other Internal Revenue Code differences).
     F['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
-    F['2'] = dollars(num(opts.scheduleI));
+    // Schedule I lines 1a and 1g: Wisconsin has not adopted the main home exclusion for these years, nor the federal rules
+    // for student loans canceled after 2020 (from 2026 not even for death or disability). Loans canceled for a work requirement,
+    // and debt also covered by insolvency or bankruptcy, stay out. A typed net amount may hold them.
+    const taxedStudentLoanReasons = year >= 2026 ? [...STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, 'deathOrDisability'] : STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN;
+    const homeDebtForScheduleI = ofBothPeople(mainHomeDebtLeftOutOnlyAsSuch(ctx));
+    const studentLoansForScheduleI = ofBothPeople(studentLoanDebtLeftOutFederally(ctx, taxedStudentLoanReasons));
+    const addsCanceledDebt = addsFederalAmountBesideTyped(num(opts.scheduleI), opts.canceledDebtInTypedAmount);
+    if (homeDebtForScheduleI + studentLoansForScheduleI > 0)
+        notes.push(addsCanceledDebt
+            ? `Schedule I: Wisconsin taxes $${dollars(homeDebtForScheduleI + studentLoansForScheduleI).toLocaleString('en-US')} of canceled debt that your federal return leaves out (line 1a main home debt, line 1g student loans). If you received Social Security, the taxable part changes too: figure it again with this income and enter the difference in the Schedule I amount.`
+            : 'Schedule I: canceled debt that Wisconsin taxes (lines 1a and 1g) is taken to be in the net adjustment you typed. If it is not, answer the question there.');
+    F['I-1a'] = addsCanceledDebt ? dollars(homeDebtForScheduleI) : 0;
+    F['I-1g'] = addsCanceledDebt ? dollars(studentLoansForScheduleI) : 0;
+    F['2'] = dollars(num(opts.scheduleI)) + F['I-1a'] + F['I-1g'];
     F['3'] = F['1'] + F['2'];
     // ---- Schedule SB (subtractions), lines figured from federal amounts.
     const interestFacts = panelRows(ctx, 'wi-interest-facts')[0] || {};
@@ -293,6 +309,9 @@ function figureWi(ctx, rules, claimRetirement67) {
     AD['1'] = dollars(Math.max(0, exemptInterest - pos(interestFacts.wiExemptInterest)));
     const typedAd = panelRows(ctx, 'wi-schedule-ad');
     AD_TYPED.forEach(([l]) => { AD[l] = dollars(typedAd.filter(r => String(r.line) === l).reduce((s, r) => s + pos(r.amount), 0)); });
+    // Line 6: Form 4972 lines 6 and 10; "You may reduce this amount by any federal estate tax on line 18 of Form 4972."
+    F['lumpSumFigured'] = AD['6'] ? 0 : dollars(lumpSumTotal(ctx, wiLumpSumAddition, 'whole'));
+    AD['6'] = AD['6'] || F['lumpSumFigured'];
     // Line 5: "Fill in the amount of the federal net operating loss deduction from line 8a of federal Schedule 1".
     AD['5'] = dollars(federalNetOperatingLossAddBack(ctx, notes, AD['5'], 'Schedule AD line 5', 'Enter a Wisconsin loss (Schedule SB line 23) under the Wisconsin inputs.'));
     // ---- Schedule WD: Wisconsin capital gain or loss (30% exclusion of net long-term gain, 60% for farm assets; loss limit
@@ -721,7 +740,10 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
     const adShared = Object.keys(R).filter(k => /^AD-\d+$/.test(k) && k !== 'AD-33' && k !== 'AD-1' && k !== 'AD-2'
         // The federal net operating loss added back is not in column B when it is on the federal return.
         && !(k === 'AD-5' && col('s1-8a').federal)).reduce((t, k) => t + R[k], 0);
-    L['M-add'] = dollars(ad('1') * share('2b') + ad('2') * share('7') + adShared * py.dayShare);
+    // Schedule M line 6: "If you received a lump-sum distribution while a Wisconsin resident".
+    const lumpSum = num(R['lumpSumFigured']);
+    L['M-add'] = dollars(ad('1') * share('2b') + ad('2') * share('7') + (adShared - lumpSum) * py.dayShare
+        + (lumpSum ? lumpSumTotal(ctx, wiLumpSumAddition, 'receivedAsResident') : 0));
     L['16B'] = dollars(col('9').state + schedI * py.dayShare) + L['M-add'];
     // ---- Lines 17-29: adjustments. Column A the federal adjustments; column B their Wisconsin part plus the Schedule M
     // subtractions, each by the share of the income it subtracts.
@@ -961,6 +983,7 @@ const PANELS = [
         ratingKey: 'adj-ira', size: 'lg',
         fields: [
             { key: 'scheduleI', label: 'Line 2: Schedule I line 3 net adjustment (negative to subtract)', kind: 'signed' },
+            canceledDebtInTypedAmountField('that Schedule I amount'),
             { key: 'retirement67', label: 'Retirement income subtraction for age 67+ (2025 on)', kind: 'select', options: [['auto', 'Claim it only if it gives the better result'], ['yes', 'Claim it'], ['no', 'Do not claim it']] },
             { key: 'spouseAgi', label: 'Married filing separately: your spouse\'s federal AGI', kind: 'money' },
         ],

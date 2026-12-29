@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumOrdinaryPart, lumpSumTotal } from './lump-sum-distribution.js';
 import { formRatio } from './residency.js';
 const DOC = 'https://azdor.gov/sites/default/files/document';
 /** Form 140PTC 2024 and 2025 page 2: income rows and credits (Schedule 1 in $100 steps from $1,750, Schedule 2 in $150 steps from $2,500). */
@@ -161,6 +162,10 @@ function computeAz(ctx, rules) {
     panelRows(ctx, 'az-additions').forEach(r => { const c = String(r.code || 'S'); adds[c] = (adds[c] || 0) + dollars(pos(r.amount)); });
     if (!adds['K'])
         noteFederalNetOperatingLossKept(ctx, notes, 'If the loss came from sources outside Arizona while you lived elsewhere, Arizona does not allow it: enter it under the Arizona other additions, 18K.');
+    // Line 18, item C: "Arizona law does not provide for averaging. Enter the amount of the distribution that you treated as
+    // ordinary income on your federal return." Form 140PY line 31: "received while an Arizona resident".
+    if (!adds['C'])
+        adds['C'] = dollars(lumpSumTotal(ctx, lumpSumOrdinaryPart, 'receivedAsResident'));
     L['16'] = adds['16'] || 0;
     L['17'] = adds['17'] || 0;
     L['18'] = Object.entries(adds).filter(([c]) => c !== '16' && c !== '17').reduce((s, [, v]) => s + v, 0);

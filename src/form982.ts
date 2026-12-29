@@ -17,7 +17,7 @@
  *   discharge" (26 U.S.C. 108(b)(4)(A)), so this year's tax does not change; only what carries to next year does.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { CanceledDebtRow, FilingStatus, Form982Facts, Form982PropertyRow, TaxYear } from './types.js';
+import { CanceledDebtRow, FilingStatus, Form982Facts, Form982PropertyRow, PersonRole, StudentLoanCancellationReason, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const positive = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -38,7 +38,10 @@ export type CanceledDebtIncomeLine = 'schedule1_8c' | 'scheduleC' | 'scheduleE' 
 export interface CanceledDebtResult {
   id: number;
   name: string;
+  owner: PersonRole;
   amount: number;
+  studentLoanReason?: StudentLoanCancellationReason;
+  isInBankruptcy: boolean;
   /** Not income to begin with, such as a gift or a price reduction (no attribute is reduced for it). */
   notIncomeByException: number;
   /** What each box of Form 982 line 1 excludes: 1a bankruptcy, 1b insolvency, 1c farm, 1d real property, 1e home. */
@@ -48,6 +51,13 @@ export interface CanceledDebtResult {
   incomeLine: CanceledDebtIncomeLine;
   /** 'business:<id>', 'farm:<id>' or 'rental:<id>' when the taxable part goes to Schedule C, F or E. */
   usedIn?: string;
+  /**
+   * How much of the main home exclusion (box 1e) or of the student loan part that is not income would be left out for
+   * insolvency or bankruptcy without them. For states that do not follow those two exclusions.
+   */
+  otherExclusionsCoveredByInsolvency: number;
+  /** Main home debt in income only because the federal exclusion ended with 2025 (Maryland leaves it out). */
+  mainHomeDebtTaxedBecauseOfDate: number;
 }
 
 /** What is left of each attribute after this year's tax is figured, before Form 982 lowers it. */
@@ -142,11 +152,23 @@ export function computeForm982(input: {
   // ---- Boxes 1a, 1e and 1b, debt by debt in the order canceled.
   let homeDebtLimitLeft: number = input.filingStatus === 'married_separate' ? QUALIFIED_PRINCIPAL_RESIDENCE_DEBT_LIMIT.marriedSeparate : QUALIFIED_PRINCIPAL_RESIDENCE_DEBT_LIMIT.other;
   const insolvencyExcludedByDate: Record<string, number> = {};
+  // Each cancellation lowers what is owed, so a later one meets a smaller insolvency.
+  const insolvencyLeftFor = (row: CanceledDebtRow): number => {
+    if (isEntered(row.insolvencyBeforeCancellation)) return positive(row.insolvencyBeforeCancellation);
+    const date = String(row.dateCanceled || '');
+    const canceledEarlier = rows.filter(other => String(other.dateCanceled || '') < date).reduce((t, other) => t + positive(other.amountCanceled), 0);
+    return worksheet['38'] - canceledEarlier - (insolvencyExcludedByDate[date] || 0);
+  };
+  const countInsolvencyUsed = (row: CanceledDebtRow, used: number) => {
+    const date = String(row.dateCanceled || '');
+    insolvencyExcludedByDate[date] = r2((insolvencyExcludedByDate[date] || 0) + used);
+  };
   const debts = rows.map((row): CanceledDebtResult => {
     const name = row.creditor || 'Canceled debt';
     const amount = r2(positive(row.amountCanceled));
     const notIncomeByException = r2(Math.min(amount, positive(row.amountNotIncome)));
     let left = r2(amount - notIncomeByException);
+    let mainHomeExclusionEndedByDate = 0;
     const excludedByBox = { '1a': 0, '1b': 0, '1c': 0, '1d': 0, '1e': 0 };
     const take = (box: keyof typeof excludedByBox, limit: number) => {
       const taken = r2(Math.min(left, Math.max(0, limit)));
@@ -157,30 +179,40 @@ export function computeForm982(input: {
       take('1a', left);
     } else {
       if (row.kind === 'mainHome' && !row.useInsolvencyForMainHome) {
+        const loan = Math.max(positive(row.loanBalanceBefore), left);
         if (input.year <= LAST_YEAR_OF_PRINCIPAL_RESIDENCE_EXCLUSION || row.wasAgreedInWritingBefore2026) {
-          const loan = Math.max(positive(row.loanBalanceBefore), left);
           if (!isEntered(row.loanBalanceBefore)) notes.push(`${name}: enter the loan balance before the cancellation, and how much of it was used to buy, build or improve the home; the whole canceled amount is treated as such a debt.`);
           const qualified = Math.min(loan, isEntered(row.qualifiedPartOfLoan) ? positive(row.qualifiedPartOfLoan) : loan, homeDebtLimitLeft);
           homeDebtLimitLeft = r2(homeDebtLimitLeft - qualified);
           // Ordering rule: only the canceled amount over the part of the loan that is not qualified is excluded.
           take('1e', left - (loan - qualified));
         } else {
+          const qualified = Math.min(loan, isEntered(row.qualifiedPartOfLoan) ? positive(row.qualifiedPartOfLoan) : loan, homeDebtLimitLeft);
+          mainHomeExclusionEndedByDate = Math.max(0, left - (loan - qualified));
           notes.push(`${name}: canceled main home debt is left out of income as such only through ${LAST_YEAR_OF_PRINCIPAL_RESIDENCE_EXCLUSION}, or when the arrangement was made in writing before 2026. Bankruptcy or insolvency can still apply.`);
         }
       }
       if (left > 0) {
-        // Each cancellation lowers what is owed, so a later one meets a smaller insolvency.
-        const date = String(row.dateCanceled || '');
-        const canceledEarlier = rows.filter(other => String(other.dateCanceled || '') < date).reduce((t, other) => t + positive(other.amountCanceled), 0);
-        const insolvency = isEntered(row.insolvencyBeforeCancellation) ? positive(row.insolvencyBeforeCancellation)
-          : worksheet['38'] - canceledEarlier - (insolvencyExcludedByDate[date] || 0);
-        take('1b', insolvency);
-        insolvencyExcludedByDate[date] = r2((insolvencyExcludedByDate[date] || 0) + excludedByBox['1b']);
+        take('1b', insolvencyLeftFor(row));
+        countInsolvencyUsed(row, excludedByBox['1b']);
       }
     }
     const incomeLine = canceledDebtIncomeLine(row);
     if (row.kind === 'business' && incomeLine === 'schedule1_8c') notes.push(`${name}: choose the business, farm or rental property the debt was used in; until then its taxable part is on Schedule 1 line 8c.`);
-    return { id: row.id, name, amount, notIncomeByException, excludedByBox, excluded: 0, taxable: left, incomeLine, usedIn: incomeLine === 'schedule1_8c' ? undefined : row.usedIn };
+    return {
+      id: row.id, name, owner: row.owner === 'spouse' ? 'spouse' : 'taxpayer', amount, isInBankruptcy: !!row.isInBankruptcy, studentLoanReason: row.kind !== 'mainHome' && row.kind !== 'business' && row.studentLoanReason ? row.studentLoanReason : undefined,
+      notIncomeByException, excludedByBox, excluded: 0, taxable: left, incomeLine, usedIn: incomeLine === 'schedule1_8c' ? undefined : row.usedIn,
+      otherExclusionsCoveredByInsolvency: 0, mainHomeDebtTaxedBecauseOfDate: r2(Math.min(left, mainHomeExclusionEndedByDate)),
+    };
+  });
+  // The insolvency the exclusions above did not use, for the states that have no main home or student loan exclusion.
+  debts.forEach((debt, i) => {
+    const row = rows[i];
+    const otherExclusions = r2(debt.excludedByBox['1e'] + (debt.studentLoanReason ? debt.notIncomeByException : 0));
+    if (row.isInBankruptcy) { debt.otherExclusionsCoveredByInsolvency = otherExclusions; return; }
+    const left = isEntered(row.insolvencyBeforeCancellation) ? insolvencyLeftFor(row) - debt.excludedByBox['1b'] : insolvencyLeftFor(row);
+    debt.otherExclusionsCoveredByInsolvency = r2(Math.min(otherExclusions, Math.max(0, left)));
+    countInsolvencyUsed(row, debt.otherExclusionsCoveredByInsolvency);
   });
   const totalOf = (box: keyof CanceledDebtResult['excludedByBox']) => r2(debts.reduce((t, d) => t + d.excludedByBox[box], 0));
 
@@ -288,6 +320,11 @@ export function computeForm982(input: {
     if (!isEntered(facts.mainHomeBasis)) notes.push('Form 982 line 10b: enter the basis of your main home (cost plus improvements); it goes down by the canceled debt left out of income.');
   }
   lines['2'] = r2(debts.reduce((t, d) => t + d.excluded, 0));
+  if (input.year <= LAST_YEAR_OF_PRINCIPAL_RESIDENCE_EXCLUSION) {
+    debts.filter(d => d.studentLoanReason && d.taxable > 0).forEach(d => notes.push(`${d.name}: through 2025 a canceled student loan is almost always left out of federal income, but not when the lender canceled it for work you did for the lender. If yours is left out, enter it as the part that is not income to begin with.`));
+  } else if (debts.some(d => d.studentLoanReason && !['deathOrDisability', 'workRequirement', 'closedSchoolOrMisled'].includes(d.studentLoanReason) && d.notIncomeByException > 0)) {
+    notes.push('From 2026 a canceled student loan is left out of federal income only for death or disability, a work requirement, or relief for a closed or dishonest school. Check the part entered as not income.');
+  }
   const boxesChecked = (['1a', '1b', '1c', '1d', '1e'] as const).filter(box => totalOf(box) > 0);
 
   const taxable = r2(debts.reduce((t, d) => t + d.taxable, 0));

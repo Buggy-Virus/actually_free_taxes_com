@@ -24,7 +24,9 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm, addsFederalAmountBesideTyped } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumForms, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
+import { studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ageAtEndOfYear } from '../household.js';
 
@@ -221,6 +223,8 @@ function computeMn(ctx: StateContext, rules: MnYearRules): StateComputation {
   const typed = panelRows(ctx, 'mn-m1m');
   const typedLine = (l: string) => dollars(typed.filter(r => String(r.line) === l).reduce((s, r) => s + pos(r.amount), 0));
   ['3', '4', '5', '6', '9'].forEach(l => { M[l] = typedLine(l); });
+  // Line 4: "enter the capital gain from line 6 of federal Form 4972".
+  M['4'] = M['4'] || dollars(lumpSumTotal(ctx, form => form.lines['6'] || 0, 'whole'));
   M['10'] = ADD_LINES.reduce((s, l) => s + M[l], 0);
   L['2'] = M['10'];
   L['3'] = L['1'] + L['2'];
@@ -343,6 +347,9 @@ function computeMn(ctx: StateContext, rules: MnYearRules): StateComputation {
   M['17'] = dollars(marked('railroad') + tier1);
   M['25'] = dollars(marked('military'));
   M1M_TYPED.forEach(([l]) => { if (!ADD_LINES.includes(l)) M[l] = (M[l] || 0) + typedLine(l); });
+  // Line 28: from 2026 a student loan discharge that would have qualified under section 9675 of P.L. 117-2 is subtracted
+  // (Minn. Stat. 290.0132 subd. 24). That section covered private lenders too, but not a loan canceled for work for the lender.
+  if (year >= 2026 && !M['28']) M['28'] = dollars(studentLoanDebtTaxedFederally(ctx));
   const subtractionLines = Object.keys(M).filter(k => Number(k) >= 11 && k !== rules.m1mTotal);
   M[rules.m1mTotal] = subtractionLines.reduce((s, k) => s + M[k], 0);
   L['7'] = M[rules.m1mTotal];
@@ -352,7 +359,23 @@ function computeMn(ctx: StateContext, rules: MnYearRules): StateComputation {
   L['11'] = dollars(pos(facts.amt));
   L['12'] = L['10'] + L['11'];
   L['13'] = L['12'];
-  L['14a'] = dollars(pos(facts.otherTaxes));
+  // Schedule M1LS: five times the tax for single persons on a fifth of Form 4972 line 19, less the same on line 22. Line 2:
+  // the part of the age 65 or disabled subtraction (Schedule M1R) that the income left unused.
+  const typedOtherTaxes = pos(facts.otherTaxes);
+  let lumpSumTax = 0;
+  if (addsFederalAmountBesideTyped(typedOtherTaxes, facts.lumpSumInTypedAmount) && ctx.residency !== 'nonresident') {
+    let unusedSubtraction = L['3'] <= 0 ? num(M['16']) : L['3'] - L['8'] <= 0 ? Math.min(L['8'] - L['3'], num(M['16'])) : 0;
+    lumpSumForms(ctx).filter(form => form.usesTenYearOption && shareOfLumpSumReceivedAsResident(ctx, form) > 0).forEach(form => {
+      const averaged = dollars(num(form.lines['19']));
+      const subtracted = Math.min(averaged, unusedSubtraction);
+      unusedSubtraction -= subtracted;
+      const taxOnFiveParts = (amount: number) => 5 * mnTax(dollars(amount * 0.2), 'single', rules);
+      const tax = taxOnFiveParts(averaged - subtracted) - (form.lines['22'] ? taxOnFiveParts(dollars(form.lines['22'])) : 0);
+      lumpSumTax += dollars(Math.max(0, tax) * form.shareOfDistribution);
+    });
+  }
+  L['M1LS-11'] = lumpSumTax;
+  L['14a'] = dollars(typedOtherTaxes) + lumpSumTax;
   L['14b'] = 0;
   L['15'] = L['13'] + L['14a'] + L['14b'];
 
@@ -818,6 +841,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'tier1Railroad', label: 'Tier 1 railroad retirement benefits included in taxable social security', kind: 'money' },
       { key: 'amt', label: 'Line 11: alternative minimum tax (Schedule M1MT)', kind: 'money' },
       { key: 'otherTaxes', label: 'Line 14a: other taxes (M1HOME, M1529, M1LS recapture; Schedule NIIT)', kind: 'money' },
+      lumpSumInTypedAmountField('the other taxes you typed for line 14a'),
       { key: 'spouseItemizesMn', label: 'Married filing separately: my spouse itemizes on Schedule M1SA', kind: 'check' },
     ],
   },

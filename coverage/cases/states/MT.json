@@ -3371,6 +3371,1351 @@
       "expect": {
         "stateReturnsCalc.MT.lines.SIII-ID-3": 80000
       }
+    },
+    {
+      "id": "MT.2024.wmre_participates_in_business_and_farm",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Both answered yes: 5,000 + 20,000 + 7,000 = 32,000. The 2024 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "yes",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-15": 32000
+      }
+    },
+    {
+      "id": "MT.2024.wmre_passive_business_does_not_count",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). No participation in the business: 5,000 + 0 + 7,000 = 12,000. The 2024 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "no",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-15": 12000
+      }
+    },
+    {
+      "id": "MT.2024.wmre_participates_in_one_of_two_businesses",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Participation in the first business only, and not in the farm: 5,000 + 12,000 = 17,000. The 2024 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "some",
+                "wmreProfitOfBusinessesWithParticipation": 12000,
+                "wmreMaterialParticipationInFarm": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-15": 17000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_participates_in_business_and_farm",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Both answered yes: 5,000 + 20,000 + 7,000 = 32,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "yes",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 32000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_passive_business_does_not_count",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). No participation in the business: 5,000 + 0 + 7,000 = 12,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "no",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 12000
+      }
+    },
+    {
+      "id": "MT.2025.wmre_participates_in_one_of_two_businesses",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Participation in the first business only, and not in the farm: 5,000 + 12,000 = 17,000.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "some",
+                "wmreProfitOfBusinessesWithParticipation": 12000,
+                "wmreMaterialParticipationInFarm": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 17000
+      }
+    },
+    {
+      "id": "MT.2026.wmre_participates_in_business_and_farm",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Both answered yes: 5,000 + 20,000 + 7,000 = 32,000. The 2026 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "yes",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 32000
+      }
+    },
+    {
+      "id": "MT.2026.wmre_passive_business_does_not_count",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). No participation in the business: 5,000 + 0 + 7,000 = 12,000. The 2026 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "no",
+                "wmreMaterialParticipationInFarm": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 12000
+      }
+    },
+    {
+      "id": "MT.2026.wmre_participates_in_one_of_two_businesses",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf",
+      "sourceNote": "Line 3: \"Residents that materially participate in a business as a sole proprietor enter the total business income\"; ARM 42.15.1501(2) leaves out \"income from any passive activity as that term is defined in 26 USC 469(c)\". Wages 5,000, businesses 12,000 and 8,000, farm 7,000, military retirement 80,000 (half is 40,000). Participation in the first business only, and not in the farm: 5,000 + 12,000 = 17,000. The 2026 form is not posted; the 2025 form (V1 6/2025) is used.",
+      "covers": [
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 12000
+            },
+            {
+              "id": 2,
+              "name": "Royalties of a studio",
+              "otherReceipts": 8000
+            }
+          ],
+          "scheduleFFarms": [
+            {
+              "id": 1,
+              "principalCropOrActivity": "Hay",
+              "salesOfRaisedProducts": 7000
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 80000,
+              "grossDistribution": 80000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wmreMaterialParticipationInBusiness": "some",
+                "wmreProfitOfBusinessesWithParticipation": 12000,
+                "wmreMaterialParticipationInFarm": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 17000
+      }
+    },
+    {
+      "id": "MT.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
+      "sourceNote": "No difference from the federal exclusions: MCA 15-30-2101(14): the Code \"as amended\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; MT taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "MT.starting_point"
+      ],
+      "input": {
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MT.stateTaxableIncome": 45400,
+        "stateReturnsCalc.MT.stateTaxBeforeCredit": 2433
+      }
+    },
+    {
+      "id": "MT.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
+      "sourceNote": "No difference from the federal exclusions: MCA 15-30-2101(14): the Code \"as amended\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; MT taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "MT.starting_point"
+      ],
+      "input": {
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MT.stateTaxableIncome": 44250,
+        "stateReturnsCalc.MT.stateTaxBeforeCredit": 2358
+      }
+    },
+    {
+      "id": "MT.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "MT",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html",
+      "sourceNote": "No difference from the federal exclusions: MCA 15-30-2101(14): the Code \"as amended\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; MT taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "MT.starting_point"
+      ],
+      "input": {
+        "residentState": "MT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MT.stateTaxableIncome": 43900,
+        "stateReturnsCalc.MT.stateTaxBeforeCredit": 2063
+      }
+    },
+    {
+      "id": "MT.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule IV line 7: \"Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated on federal Form 4972.\" Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. 10% of 7,674. (Read 2026-12-28.)",
+      "covers": [
+        "MT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIV-7": 767
+      }
+    },
+    {
+      "id": "MT.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule IV line 7: \"Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated on federal Form 4972.\" Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 10% of 15,105 = 1,510.50. (Read 2026-12-28.)",
+      "covers": [
+        "MT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIV-7": 1511
+      }
+    },
+    {
+      "id": "MT.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule IV line 7: \"Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated on federal Form 4972.\" Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000. \"received while a resident of Montana\". (Read 2026-12-28.)",
+      "covers": [
+        "MT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MT",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIV-7": 1511
+      }
+    },
+    {
+      "id": "MT.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule IV line 7: \"Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated on federal Form 4972.\" Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "MT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MT",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SIV-7": 0
+      }
+    },
+    {
+      "id": "MT.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_nonresident",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "Schedule IV line 7: \"Your Montana tax liability on the lump-sum distribution is 10 percent of the federal tax calculated on federal Form 4972.\" Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received by a nonresident; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "MT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.19": 0
+      }
     }
   ]
 }

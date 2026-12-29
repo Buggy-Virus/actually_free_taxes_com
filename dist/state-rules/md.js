@@ -1,4 +1,6 @@
-import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { lumpSumLineForFiler, lumpSumTotal } from './lump-sum-distribution.js';
+import { canceledDebtInTypedAmountField, mainHomeDebtTaxedBecauseOfDate, studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
@@ -245,7 +247,17 @@ function computeMd(ctx, rules) {
     const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
     lines['2'] = dollars(Math.max(0, exemptInterest - pos(facts.mdBondInterest)) * resShare('2b'));
     lines['3'] = typedLine('A3');
-    lines['4'] = typedLine('A4');
+    // Worksheet 12A: the ordinary part and 40% of the capital gain, less the federal minimum distribution allowance. The
+    // death benefit exclusion is divided between the two parts first. With the 20% election alone the ordinary part is in
+    // federal adjusted gross income already.
+    lines['4'] = typedLine('A4') || (ctx.residency === 'nonresident' ? 0 : dollars(lumpSumTotal(ctx, form => {
+        const whole = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0);
+        const exclusion = form.deathBenefitExclusion * form.shareOfDistribution;
+        const capitalGain = whole > 0 ? Math.max(0, form.capitalGain - exclusion * Math.min(1, form.capitalGain / whole)) : 0;
+        if (!form.usesTenYearOption)
+            return 0.4 * capitalGain;
+        return Math.max(0, Math.max(0, whole - exclusion) - 0.6 * capitalGain - lumpSumLineForFiler(form, '16'));
+    }, 'receivedAsResident')));
     // Part-year: "write on Line 5 those loss or adjustment items that were realized or paid when you were not a resident".
     let nonresLoss = 0;
     let nonresIncome = 0;
@@ -355,7 +367,20 @@ function computeMd(ctx, rules) {
     if (SU['ab'] > 0 && lines['1'] > thresholdHh) {
         SU['hh'] = Math.max(0, regularCount * ex(lines['1'] - SU['ab']) - regularCount * ex(lines['1']));
     }
-    SU['total'] = SU['ab'] + SU['u'] + SU['v'] + SU['xa'] + SU['xb'] + SU['xd'] + SU['hh'] + SU['other'];
+    // Codes nn and qq: canceled student loans, and canceled main home debt "without regard to the date limitation", up to
+    // $100,000 ($200,000), when they are in federal AGI (Tax-General 10-207(aa) and (ee)). A typed amount may hold them.
+    const typedSubtractionRows = typed.filter(r => String(r.line) === 'SU');
+    const subtractsCanceledDebt = addsFederalAmountBesideTyped(SU['other'], (typedSubtractionRows.find(r => r.canceledDebtInTypedAmount) || {}).canceledDebtInTypedAmount);
+    const mainHomeDebtLimit = mfj || ['head_of_household', 'qualifying_surviving_spouse'].includes(ctx.input.filingStatus) ? 200000 : 100000;
+    const canceledStudentLoans = studentLoanDebtTaxedFederally(ctx) * resShare('s1-8z');
+    const canceledMainHomeDebt = Math.min(mainHomeDebtLimit, mainHomeDebtTaxedBecauseOfDate(ctx)) * resShare('s1-8z');
+    SU['nn'] = subtractsCanceledDebt ? dollars(canceledStudentLoans) : 0;
+    SU['qq'] = subtractsCanceledDebt ? dollars(canceledMainHomeDebt) : 0;
+    if (canceledStudentLoans + canceledMainHomeDebt > 0)
+        notes.push(subtractsCanceledDebt
+            ? 'Form 502SU: Maryland leaves out canceled student loans (code nn; attach the notice) and canceled debt on the home you own and live in (code qq) that your federal return taxes.'
+            : 'Form 502SU: your canceled student loan or main home debt (codes nn and qq) is taken to be in the subtraction you typed. If it is not, answer the question there.');
+    SU['total'] = SU['nn'] + SU['qq'] + SU['ab'] + SU['u'] + SU['v'] + SU['xa'] + SU['xb'] + SU['xd'] + SU['hh'] + SU['other'];
     lines['13'] = SU['total'];
     // Line 14: two-income subtraction (Worksheet 13D): the smaller spouse's income (wages, self-employment, their own
     // 1099s, retirement and amounts typed on the federal return less their subtractions), up to $1,200.
@@ -930,6 +955,7 @@ const PANELS = [
             { key: 'line', label: 'Line', kind: 'select', options: TYPED_LINES },
             { key: 'code', label: 'Code letter', kind: 'text' },
             { key: 'amount', label: 'Amount', kind: 'money' },
+            canceledDebtInTypedAmountField('this subtraction (Form 502SU codes nn and qq)'),
         ],
     },
     {

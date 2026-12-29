@@ -54,7 +54,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/in.ts",
       "engineAnchor": "Math.max(0, exemptInterest - pos(ded.exemptInterestNotAddedBack))",
-      "gap": "Figured: Schedule 1 line 3 (other-state bond interest less the part the user marks as Indiana or pre-2012), Schedule 2 lines 3, 4, 7, 8, 10 and codes 602 (capped at $5,200), 608, 621, 647-649 (2026). Typed amounts with no logic (passthrough): Schedule 1 lines 1, 4, 5 and other add-backs (line 6, incl. the wagering tax share), Schedule 2 line 9 (IT-40NOL) and the other line 11 codes. 2026: no IT-40 is published; amounts are carried from 2025 (the module notes it on every 2026 return). The federal net operating loss deduction (Schedule 1 line 8a) is added back on Schedule 1 line 2 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed.",
+      "gap": "Figured: Schedule 1 line 3 (other-state bond interest less the part the user marks as Indiana or pre-2012), Schedule 2 lines 3, 4, 7, 8, 10 and codes 602 (capped at $5,200), 608, 621, 647-649 (2026). Typed amounts with no logic (passthrough): Schedule 1 lines 1, 4, 5 and other add-backs (line 6, incl. the wagering tax share), Schedule 2 line 9 (IT-40NOL) and the other line 11 codes. 2026: no IT-40 is published; amounts are carried from 2025 (the module notes it on every 2026 return). The federal net operating loss deduction (Schedule 1 line 8a) is added back on Schedule 1 line 2 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed. Code 150 (canceled student loans, 2024 and 2025) is figured from the canceled debts.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://forms.in.gov/Download.aspx?id=16915",

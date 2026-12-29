@@ -47,7 +47,7 @@
       "form": "Form 500 Schedule 1",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "gap": "Figured: line 1 (with the Georgia part entered), 7a-7f, 8, 9, 10, other-state refunds in line 12, organ donation cap, 2026 overtime and tips (once per return, our reading). Typed with no logic: lump sum, depreciation, HDHP premiums (the itemizer reduction is not figured), combat pay, entity-level taxed income (PTEADD / PTEDED, other-state entity tax), federal tax change adjustments. The federal net operating loss deduction (Schedule 1 line 8a) is added back on Schedule 1 line 4 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed.",
+      "gap": "Figured: line 1 (with the Georgia part entered), 7a-7f, 8, 9, 10, other-state refunds in line 12, organ donation cap, 2026 overtime and tips (once per return, our reading). Typed with no logic: lump sum, depreciation, HDHP premiums (the itemizer reduction is not figured), combat pay, entity-level taxed income (PTEADD / PTEDED, other-state entity tax), federal tax change adjustments. The federal net operating loss deduction (Schedule 1 line 8a) is added back on Schedule 1 line 4 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed. Schedule 1 line 2 is figured from Form 4972 when nothing is typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",

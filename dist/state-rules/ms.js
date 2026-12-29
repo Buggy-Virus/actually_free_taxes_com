@@ -1,4 +1,6 @@
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident, typedOtherIncomeOfPerson } from './common.js';
+import { debtLeftOutForInsolvencyOrBusiness, mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutExceptInBankruptcy } from './canceled-debt.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { formRatio } from './residency.js';
@@ -92,6 +94,20 @@ const ADJ_LINES = ['50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '
  * is withdrawn from medical savings, health savings and ABLE accounts for other purposes as gross income. No paragraph
  * of 27-7-15(4) leaves out canceled debt (but for 2020 and 2021 relief laws), prizes or taxable scholarships.
  */
+/**
+ * Canceled debt left out federally that is Mississippi income (Schedule N): "we do not follow federal provisions for
+ * cancellation of debt. All COD is included in gross income ... with the exception of debt discharged through bankruptcy"
+ * (Department of Revenue Notice 80-19-001, January 28, 2019). Main home debt is not added: Miss. Code 27-7-15(4)(mm),
+ * which is newer, may exempt it (docs/owner_actions.md B75).
+ */
+function msCanceledDebtLeftOutFederally(ctx) {
+    const typed = panelRows(ctx, 'ms-schedule-n').filter(r => String(r.kind || 'add') !== 'subtract' && pos(r.amount) > 0);
+    if (typed.length && !typed.some(r => r.federalOtherIncomeInTypedAmount === 'no'))
+        return { taxpayer: 0, spouse: 0 };
+    const debts = debtLeftOutForInsolvencyOrBusiness(ctx);
+    const loans = studentLoanDebtLeftOutExceptInBankruptcy(ctx);
+    return { taxpayer: debts.taxpayer + loans.taxpayer, spouse: debts.spouse + loans.spouse };
+}
 const MS_NOT_RECEIVED_INCOME = 'Mississippi taxes income "for the taxable year in which received" (Miss. Code 27-7-15(1)), and an inclusion under section 951 or 951A is not a payment you received. If Mississippi taxes it in your case, enter it on Schedule N.';
 const MS_SCHEDULE_N = { line: '48' };
 const MS_LINE_OF_OTHER_INCOME = {
@@ -135,7 +151,8 @@ function gatherFacts(ctx, rules) {
             spouseCap += num(s.proceeds) - num(s.costBasis) + num(s.adjustmentAmount); });
         sources.forEach(s => { if (s.owner === 'spouse' && s.type === '1099-DIV')
             spouseCap += pos(s.capitalGainDistributions); });
-        spouseCap += form4797Amounts(input, fed, { owner: 'spouse' }).capital;
+        const spouseGainsFromOtherForms = capitalGainsFromOtherFormsByTerm(input.otherIncome?.capitalGainsFromOtherForms, 'spouse');
+        spouseCap += form4797Amounts(input, fed, { owner: 'spouse' }).capital + spouseGainsFromOtherForms.short + spouseGainsFromOtherForms.long;
         spouseCap = fedCap >= 0 ? Math.max(0, Math.min(spouseCap, fedCap)) : Math.min(0, Math.max(spouseCap, fedCap));
     }
     L['40'].spouse += spouseCap;
@@ -231,6 +248,12 @@ function gatherFacts(ctx, rules) {
     const otherIncome = msOtherIncomeOnScheduleN(ctx);
     otherIncome.counted.forEach(a => { L['48'][a.owner] += a.amount; });
     notes.push(...otherIncome.notes);
+    const debtTaxedByMississippiOnly = msCanceledDebtLeftOutFederally(ctx);
+    WHO.forEach(w => { L['48'][w] += debtTaxedByMississippiOnly[w]; });
+    if (ofBothPeople(debtTaxedByMississippiOnly) > 0)
+        notes.push(`Mississippi does not follow the federal rules for canceled debt: only debt canceled in bankruptcy is left out. $${dollars(ofBothPeople(debtTaxedByMississippiOnly)).toLocaleString('en-US')} that your federal return leaves out is added on Schedule N.`);
+    if (ofBothPeople(mainHomeDebtLeftOutOnlyAsSuch(ctx)) > 0)
+        notes.push('Canceled main home debt: the Department of Revenue said in 2019 that all canceled debt except in bankruptcy is income, but a later law exempts canceled debt "provided for under" the Consolidated Appropriations Act of 2021, which is the act that extended the federal exclusion. It is left out here. Ask the Department before you file.');
     panelRows(ctx, 'ms-schedule-n').forEach(r => { L['48'][ownerOf(r)] += String(r.kind || 'add') === 'subtract' ? -pos(r.amount) : pos(r.amount); });
     // Adjustments, lines 50-64.
     const sa = fed.schedule1Adjustments;
@@ -597,13 +620,15 @@ function computeMsPartYear(ctx, rules) {
     });
     // Schedule N: each Schedule 1 amount of its own item follows that item; the rest follows lines 8b, 8d and 8z.
     const otherIncome = msOtherIncomeOnScheduleN(ctx).counted;
-    if (otherIncome.length) {
+    const debtTaxedByMississippiOnly = msCanceledDebtLeftOutFederally(ctx);
+    if (otherIncome.length || ofBothPeople(debtTaxedByMississippiOnly)) {
+        const debtShare = shareOfDebtNotOnFederalReturn(ctx);
         const rest = allocationLinesWithoutOtherIncomeItems(ctx, 'MS', ['s1-8b', 's1-8z']);
         const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : py.dayShare;
         const sum = (amounts, field) => amounts.reduce((t, a) => t + a[field], 0);
         const spouses = otherIncome.filter(a => a.owner === 'spouse');
-        L['MS-49'] = dollars((L['49'] - sum(otherIncome, 'amount')) * restShare + sum(otherIncome, 'stateAmount'));
-        msSpouse['49'] = dollars((facts.L['48'].spouse - sum(spouses, 'amount')) * restShare + sum(spouses, 'stateAmount'));
+        L['MS-49'] = dollars((L['49'] - sum(otherIncome, 'amount') - ofBothPeople(debtTaxedByMississippiOnly)) * restShare + sum(otherIncome, 'stateAmount') + ofBothPeople(debtTaxedByMississippiOnly) * debtShare);
+        msSpouse['49'] = dollars((facts.L['48'].spouse - sum(spouses, 'amount') - debtTaxedByMississippiOnly.spouse) * restShare + sum(spouses, 'stateAmount') + debtTaxedByMississippiOnly.spouse * debtShare);
     }
     // The spouse's Mississippi wages from the spouse's own W-2s (each W-2 is its own item in the split).
     if (combined) {

@@ -1,11 +1,12 @@
 import { addsFederalAmountBesideTyped, form4797Amounts, num, pos, r2 } from '../state-rules/common.js';
+import { typedFarmNetProfits } from '../state-rules/business-profit.js';
 const ownerOf = (row) => (row.owner === 'spouse' ? 'spouse' : 'taxpayer');
 /** Schedule F line 34 of a person's farms, or of both spouses' (the typed total when no farm is entered by line). */
 export function farmNetProfit(ctx, owner) {
     const byLine = ctx.federal.scheduleF;
     if (byLine)
         return r2(byLine.filter(f => !owner || f.owner === owner).reduce((sum, f) => sum + num(f.netProfit), 0));
-    return r2((ctx.input.otherIncome?.sources || []).filter(s => s.type === 'Schedule F' && (!owner || ownerOf(s) === owner)).reduce((sum, s) => sum + num(s.amount), 0));
+    return r2(typedFarmNetProfits(ctx).filter(f => !owner || f.owner === owner).reduce((sum, f) => sum + f.netProfit, 0));
 }
 /** Schedule F line 9, gross farm income (a typed farm total has only its profit). */
 export function farmGrossIncome(ctx, owner) {

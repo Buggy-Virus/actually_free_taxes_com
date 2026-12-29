@@ -308,6 +308,8 @@ export interface DocListField {
   kind: 'money' | 'signed' | 'check' | 'text' | 'select' | 'number' | 'date';
   options?: [string, string][];
   title?: string;
+  /** A bank number: the browser neither remembers it nor sends it to a spelling service. */
+  isBankNumber?: boolean;
 }
 
 /**
@@ -349,7 +351,7 @@ export function renderDocList(list: string, title: string, rows: Record<string, 
         const o = (f.options || []).map(([val, lab]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(lab)}</option>`).join('');
         return `<label${t}>${esc(f.label)}<select class="w2-input" ${a}>${o}</select></label>`;
       }
-      if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem" ${a} value="${esc(v)}"></label>`;
+      if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem"${f.isBankNumber ? ' autocomplete="off" spellcheck="false" inputmode="text"' : ''} ${a} value="${esc(v)}"></label>`;
       const step = f.kind === 'number' ? '1' : 'any';
       const min = f.kind === 'signed' ? '' : ' min="0"';
       return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${amountShown(v)}" placeholder="${amountPlaceholder(f)}"></label>`;
@@ -417,6 +419,8 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
 }
 
 /** Form 8949 sale fields (one row per 1099-B / 1099-DA sale). */
+const SMALL_BUSINESS_STOCK_EXCLUSION_PERCENT_OPTIONS: [string, string][] = [['', '100% (or none excluded)'], ['50', '50%'], ['60', '60%'], ['75', '75%'], ['100', '100%']];
+
 export const SALE_FIELDS: DocListField[] = [
   { key: 'description', label: '1a Description', kind: 'text' },
   { key: 'dateAcquired', label: '1b Date acquired', kind: 'date', title: 'Leave empty for "Various".' },
@@ -432,7 +436,20 @@ export const SALE_FIELDS: DocListField[] = [
   { key: 'collectibles', label: 'Collectibles (box 3)', kind: 'check' },
   { key: 'adjustmentCode', label: 'Other adjustment code (f)', kind: 'text' },
   { key: 'adjustmentAmount', label: 'Other adjustment (g), minus to lower gain', kind: 'signed' },
+  { key: 'smallBusinessStockExclusionPercent', label: 'Code Q: part of the gain excluded (section 1202)', kind: 'select', options: SMALL_BUSINESS_STOCK_EXCLUSION_PERCENT_OPTIONS },
   { key: 'federalTaxWithheld', label: 'Box 4 Federal tax withheld', kind: 'money' },
+];
+
+/** Schedule D lines 4, 5, 11 and 12: gains that come from another form, not from Form 8949 (WP-F8). */
+export const CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS: DocListField[] = [
+  { key: 'reportedOnForm', label: 'Where the gain comes from', kind: 'select', options: [['', 'Choose'], ['form2439', 'Form 2439 (undistributed fund gains)'], ['form6252', 'Form 6252 (installment sale)'], ['form6781', 'Form 6781 (section 1256 contracts and straddles)'], ['form8824', 'Form 8824 (like-kind exchange)'], ['k1PartnershipOrSCorporation', 'Schedule K-1 of a partnership or S corporation'], ['k1EstateOrTrust', 'Schedule K-1 of an estate or trust']], title: 'Enter the result of the form: this app does not figure Forms 6252, 6781 and 8824. Do not enter ordinary income, or gain that goes on Form 4797.' },
+  { key: 'payer', label: 'Name of the fund, partnership or property', kind: 'text' },
+  { key: 'shortTermGain', label: 'Short-term gain, minus for a loss (line 4 or 5)', kind: 'signed' },
+  { key: 'longTermGain', label: 'Long-term gain, minus for a loss (line 11 or 12; Form 2439 box 1a)', kind: 'signed' },
+  { key: 'collectiblesGain', label: 'Part of it from collectibles, 28% rate (Form 2439 box 1d)', kind: 'signed' },
+  { key: 'unrecaptured1250Gain', label: 'Part of it that is unrecaptured section 1250 gain (Form 2439 box 1b)', kind: 'money' },
+  { key: 'smallBusinessStockExclusion', label: 'Small business stock gain you exclude (section 1202)', kind: 'money', title: 'It is taken off here: enter the long-term gain above in full.' },
+  { key: 'smallBusinessStockExclusionPercent', label: 'Part of that stock\'s gain that is excluded', kind: 'select', options: SMALL_BUSINESS_STOCK_EXCLUSION_PERCENT_OPTIONS },
 ];
 
 /** Pub. 915 lump-sum election: one row per earlier year paid in this year's benefits. */
@@ -853,6 +870,7 @@ export const CANCELED_DEBT_FIELDS: DocListField[] = [
   { key: 'dateCanceled', label: 'Date canceled (Form 1099-C box 1)', kind: 'date' },
   { key: 'amountCanceled', label: 'Amount canceled (box 2); for a joint debt, your share', kind: 'money' },
   { key: 'amountNotIncome', label: 'Part that is not income to begin with', kind: 'money', title: 'A gift; a student loan canceled under an exception (through 2025 most of them; from 2026 only for death, disability, work requirements or a repayment program); interest you could have deducted if you had paid it; a price cut by the seller. See Pub. 4681.' },
+  { key: 'studentLoanReason', label: 'If it was a student loan: why it was canceled (some states tax it)', kind: 'select', options: [['', 'Not a student loan'], ['deathOrDisability', 'Death, or total and permanent disability'], ['workRequirement', 'Public Service Loan Forgiveness, or a teacher or health service program'], ['closedSchoolOrMisled', 'The school closed or misled you'], ['educationDepartment', 'Income-driven repayment, or another program of the U.S. Department of Education'], ['stateProgram', 'A state\'s program'], ['privateLender', 'A private lender canceled it']] },
   { key: 'isInBankruptcy', label: 'Canceled in a bankruptcy case (box 6 code A)', kind: 'check' },
   { key: 'kind', label: 'Kind of debt', kind: 'select', options: [['personal', 'Personal (credit card, car, student loan)'], ['mainHome', 'Loan on your main home'], ['business', 'Business, farm or rental']] },
   { key: 'loanBalanceBefore', label: 'Loan balance right before (home and real property loans)', kind: 'money' },
@@ -1145,6 +1163,122 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
 
+/** Form 9465 (WP-F8). */
+export const PAYMENT_PLAN_FIELDS: DocListField[] = [
+  { key: 'canPayInFullWithin180Days', label: 'I can pay all I owe within 180 days', kind: 'check' },
+  { key: 'isInBankruptcyOrOfferInCompromise', label: 'I am in bankruptcy, or the IRS is reviewing or has accepted my offer in compromise', kind: 'check' },
+  { key: 'amountOwedOnReturnsAndNotices', label: 'Line 5: amount owed on your returns or notices (empty: the amount owed on this return)', kind: 'money' },
+  { key: 'otherBalancesDue', label: 'Line 6: other balances you owe the IRS, with those in a payment plan', kind: 'money' },
+  { key: 'amountPaidWithRequest', label: 'Line 8: amount you pay now', kind: 'money' },
+  { key: 'monthlyPayment', label: 'Line 10: amount you can pay each month', kind: 'money' },
+  { key: 'dayOfMonthForPayment', label: 'Line 11: day of the month for the payment (1 to 28)', kind: 'number' },
+  { key: 'routingNumber', label: 'Line 12a: routing number, for direct debit from checking', kind: 'text', isBankNumber: true },
+  { key: 'accountNumber', label: 'Line 12b: account number', kind: 'text', isBankNumber: true },
+  { key: 'isLowIncomeTaxpayer', label: 'Adjusted gross income at or below 250% of the federal poverty guidelines (see Form 13844)', kind: 'check' },
+  { key: 'cannotPayByDirectDebit', label: 'Line 12c: low income, and I cannot pay by direct debit', kind: 'check' },
+  { key: 'penaltiesAndInterestInBalance', label: 'Penalties and interest included in the balance', kind: 'money' },
+  { key: 'meetsFiveYearRuleOfGuaranteedPlan', label: 'In the past 5 years: all income tax returns filed and tax paid on time, and no payment plan (both spouses)', kind: 'check' },
+];
+
+/** Form 1040 lines 35b to 35d and Form 8888 (WP-F8). */
+export const REFUND_DEPOSIT_ACCOUNT_FIELDS: DocListField[] = [
+  { key: 'amount', label: 'Amount for this account (empty: the rest of the refund)', kind: 'money' },
+  { key: 'routingNumber', label: 'Routing number (nine digits)', kind: 'text', isBankNumber: true },
+  { key: 'accountType', label: 'Type of account', kind: 'select', options: [['', 'Choose'], ['checking', 'Checking'], ['savings', 'Savings']] },
+  { key: 'accountNumber', label: 'Account number (without the check number)', kind: 'text', isBankNumber: true },
+];
+export const REFUND_PAPER_CHECK_FIELDS: DocListField[] = [
+  { key: 'amountByPaperCheck', label: 'Form 8888 line 4: part of the refund by paper check (2024 form only)', kind: 'money' },
+];
+
+/** Form 8379 (WP-F8). */
+export const INJURED_SPOUSE_FIELDS: DocListField[] = [
+  { key: 'injuredSpouse', label: 'Line 10: the injured spouse (who does not owe the debt)', kind: 'select', options: [['', 'You (first on the return)'], ['spouse', 'Your spouse (second on the return)']] },
+  { key: 'debtIsOwedOnlyByOtherSpouse', label: 'Line 3: is the past-due debt owed only by the other spouse (federal or state tax, unemployment compensation, child or spousal support, student loan)?', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'injuredSpouseLegallyOwesDebt', label: 'Line 4: is the injured spouse legally obligated to pay it?', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'injuredSpouseMadePayments', label: 'Line 6: did the injured spouse make payments, such as withholding or estimated tax?', kind: 'select', options: [['', 'As lines 19 and 20 show'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'injuredSpouseHadEarnedIncome', label: 'Line 7: did the injured spouse have earned income?', kind: 'select', options: [['', 'As line 13a shows'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'refundIsIssuedInBothNames', label: 'Line 11: issue the refund in both names (otherwise in separate names)', kind: 'check' },
+];
+export const INJURED_SPOUSE_ALLOCATION_FIELDS: DocListField[] = [
+  { key: '13a', label: 'Line 13a: income on Forms W-2 (empty: from the Forms W-2)', kind: 'money' },
+  { key: '13b', label: 'Line 13b: all other income', kind: 'signed' },
+  { key: '14', label: 'Line 14: adjustments to income', kind: 'money' },
+  { key: '15', label: 'Line 15: standard or itemized deductions (empty: half of the basic standard deduction and your own age and blindness amounts)', kind: 'money' },
+  { key: '16', label: 'Line 16: nonrefundable credits (child credits go to the spouse who would claim the child)', kind: 'money' },
+  { key: '17', label: 'Line 17: refundable credits, without the earned income credit', kind: 'money' },
+  { key: '18', label: 'Line 18: other taxes (self-employment tax goes to the spouse who earned the income)', kind: 'money' },
+  { key: '19', label: 'Line 19: federal income tax withheld (empty: from the Forms W-2)', kind: 'money' },
+  { key: '20', label: 'Line 20: estimated tax and extension payments', kind: 'money' },
+];
+
+/** Form 1040-X (WP-F8): column A. */
+export const ORIGINAL_RETURN_FIELDS: DocListField[] = [
+  { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income (Form 1040 line 11)', kind: 'signed' },
+  { key: 'deduction', label: 'Line 2: itemized or standard deduction (Form 1040 line 12e; 2026: with line 12f)', kind: 'money' },
+  { key: 'qualifiedBusinessIncomeDeduction', label: 'Line 4a: qualified business income deduction', kind: 'money' },
+  { key: 'scheduleOneADeductions', label: 'Line 4b: Schedule 1-A deductions (from 2025)', kind: 'money' },
+  { key: 'taxIncludingScheduleTwoPartOne', label: 'Line 6: tax (Form 1040 line 18)', kind: 'money' },
+  { key: 'nonrefundableCredits', label: 'Line 7: nonrefundable credits (Form 1040 line 21)', kind: 'money' },
+  { key: 'otherTaxes', label: 'Line 10: other taxes (Form 1040 line 23)', kind: 'money' },
+  { key: 'taxWithheld', label: 'Line 12: tax withheld (Form 1040 line 25d, and Schedule 3 line 11)', kind: 'money' },
+  { key: 'estimatedTaxPayments', label: 'Line 13: estimated tax payments (Form 1040 line 26)', kind: 'money' },
+  { key: 'earnedIncomeCredit', label: 'Line 14: earned income credit (Form 1040 line 27)', kind: 'money' },
+  { key: 'otherRefundableCredits', label: 'Line 15: other refundable credits (Form 1040 lines 28 to 30, Schedule 3 lines 9 and 12 to 14)', kind: 'money' },
+  { key: 'overpaymentOnReturn', label: 'Line 18: overpayment on that return (Form 1040 line 34), refunded or applied', kind: 'money' },
+];
+export const AMENDED_RETURN_FACT_FIELDS: DocListField[] = [
+  { key: 'isAmendedReturn', label: 'This is an amended return: the rest of this draft holds the corrected amounts', kind: 'check' },
+  { key: 'amountPaidWithOriginalReturn', label: 'Line 16: amount you paid with the original return (not card fees; amounts paid with Form 4868 are added from that panel)', kind: 'money' },
+  { key: 'amountPaidAfterOriginalReturn', label: 'Line 16: tax you paid for this year after that return', kind: 'money' },
+  { key: 'penaltyAndInterestInThosePayments', label: 'Penalty and interest included in those two amounts', kind: 'money' },
+  { key: 'overpaymentToApplyToNextYear', label: 'Line 23: part of the new overpayment to apply to next year\'s estimated tax', kind: 'money' },
+  { key: 'explanationOfChanges', label: 'Part II: why you are amending (for example, "Received another Form W-2 after I filed")', kind: 'text' },
+];
+
+/** Form 4868 (WP-F8). */
+export const EXTENSION_REQUEST_FIELDS: DocListField[] = [
+  { key: 'figureExtensionRequest', label: 'Figure Form 4868 from this return', kind: 'check' },
+  { key: 'estimatedTotalTax', label: 'Line 4: total tax you expect (empty: line 24 of this return)', kind: 'money' },
+  { key: 'estimatedTotalPayments', label: 'Line 5: payments you expect, without the one below (empty: this return)', kind: 'money' },
+  { key: 'isOutOfTheCountryOnDueDate', label: 'Line 8: a U.S. citizen or resident who lives and works outside the United States and Puerto Rico, or serves there', kind: 'check' },
+  { key: 'isAffectedByDeclaredDisaster', label: 'Affected by a state or federally declared disaster', kind: 'check' },
+];
+export const EXTENSION_PAYMENT_FIELDS: DocListField[] = [
+  { key: 'extensionPayment', label: 'Line 7: amount paid with the request, without any card fee (Schedule 3 line 10)', kind: 'money' },
+];
+
+/** Form 1040-ES (WP-F8): what the filer expects for next year. */
+export const NEXT_YEAR_ESTIMATED_TAX_FIELDS: DocListField[] = [
+  { key: 'figureNextYearEstimatedTax', label: 'Figure next year\'s estimated tax from this return (change only the amounts below that will differ)', kind: 'check' },
+  { key: 'expectedFilingStatus', label: 'Filing status next year', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+  { key: 'expectedAdjustedGrossIncome', label: 'Line 1: adjusted gross income you expect', kind: 'signed' },
+  { key: 'expectedItemizedDeductions', label: 'Line 2a: itemized deductions you expect (0 for the standard deduction)', kind: 'money' },
+  { key: 'expectedCharitableGiftsWithoutItemizing', label: 'Line 2a: cash gifts to charity if you don\'t itemize (from 2026; $1,000 at most, $2,000 jointly)', kind: 'money' },
+  { key: 'expectedAgeOrBlindnessBoxes', label: 'Line 2a: how many of "65 or older" and "blind" will apply at the end of next year, for you and a spouse on the return', kind: 'number' },
+  { key: 'expectedQualifiedBusinessIncomeDeduction', label: 'Line 2b: qualified business income deduction', kind: 'money' },
+  { key: 'expectedScheduleOneADeductions', label: 'Line 2c: Schedule 1-A deductions (tips, overtime, car loan interest, seniors)', kind: 'money' },
+  { key: 'expectedQualifiedDividends', label: 'Line 4: qualified dividends in line 1', kind: 'money' },
+  { key: 'expectedNetCapitalGain', label: 'Line 4: net long-term capital gain in line 1', kind: 'money' },
+  { key: 'expectedAlternativeMinimumTax', label: 'Line 5: alternative minimum tax', kind: 'money' },
+  { key: 'expectedOtherLine16Taxes', label: 'Line 6: taxes from Forms 8814 and 4972 and education credits to pay back', kind: 'money' },
+  { key: 'expectedNonrefundableCredits', label: 'Line 7: credits such as the child tax credit (no withholding, no refundable credits)', kind: 'money' },
+  { key: 'expectedSelfEmploymentProfit', label: 'Line 9: net profit from self-employment', kind: 'money' },
+  { key: 'expectedConservationReservePayments', label: 'Line 9: Conservation Reserve Program payments in that profit, if you get social security', kind: 'money' },
+  { key: 'expectedWagesOfSelfEmployedPerson', label: 'Line 9: your wages subject to social security tax', kind: 'money' },
+  { key: 'expectedSpouseSelfEmploymentProfit', label: 'Line 9: spouse\'s net profit from self-employment', kind: 'money' },
+  { key: 'expectedSpouseWages', label: 'Line 9: spouse\'s wages subject to social security tax', kind: 'money' },
+  { key: 'expectedOtherTaxes', label: 'Line 10: other taxes (early distributions, Additional Medicare Tax, net investment income tax)', kind: 'money' },
+  { key: 'expectedHouseholdEmploymentTax', label: 'Line 10: household employment taxes', kind: 'money' },
+  { key: 'expectedRefundableCredits', label: 'Line 11b: refundable credits', kind: 'money' },
+  { key: 'expectedIncomeTaxWithheld', label: 'Line 13: income tax that will be withheld', kind: 'money' },
+  { key: 'isFarmerOrFisher', label: 'At least two-thirds of your gross income this year or next is from farming or fishing', kind: 'check' },
+  { key: 'thisYearsTaxForLine12b', label: 'Line 12b: this year\'s tax, only if you change between a joint and another return (see the line 12b instructions)', kind: 'money' },
+  { key: 'thisYearHasNoFullYearReturn', label: 'Line 12b: you don\'t have to file for this year, or the return covers less than 12 months', kind: 'check' },
+  { key: 'nextPaymentDueMonth', label: 'Your next payment is due in', kind: 'select', options: [['', 'April (the first payment)'], ['june', 'June'], ['september', 'September'], ['january', 'January']] },
+  { key: 'estimatedPaymentsAlreadyMade', label: 'Estimated tax you already paid for next year', kind: 'money' },
+];
+
 /** Schedule H household employee rows (WP-F8). */
 export const HOUSEHOLD_EMPLOYEE_FIELDS: DocListField[] = [
   { key: 'name', label: 'Employee\'s name', kind: 'text' },
@@ -1384,6 +1518,8 @@ export const SCHEDULE_TWO_OTHER_TAX_FIELDS: DocListField[] = [
 /** One person's Schedule SE facts beyond the businesses and K-1s (WP-F7). */
 export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
   { key: 'ministerialEarnings', label: 'Line 2: pay as a minister not on a Schedule C (W-2 pay, home or housing allowance, meals and lodging, less unreimbursed expenses)', kind: 'money', title: 'Members of religious orders without a vow of poverty and Christian Science practitioners too. Not retirement benefits or a housing allowance after retirement.' },
+  { key: 'ministerialPayInWages', label: 'How much of that pay is also in W-2 box 1', kind: 'money', title: 'For the earned income credit: this pay is counted once, from Schedule SE. Left empty, all of your W-2 wages up to that pay are taken to be in it.' },
+  { key: 'ministerialHousingAndMealsNotTaxed', label: 'How much of that pay is a nontaxable housing allowance, the rental value of a home, or meals and lodging', kind: 'money', title: 'It counts for the earned income credit, but not for the additional child tax credit.' },
   { key: 'form4361Approved', label: 'Form 4361 approved (ministerial earnings exempt)', kind: 'check' },
   { key: 'form4029Approved', label: 'Form 4029 approved (religious sect member: no self-employment tax)', kind: 'check' },
   { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
@@ -1469,6 +1605,21 @@ export const ARCHER_MSA_FIELDS: DocListField[] = [
   { key: 'employerContributions', label: 'Line 1: employer contributions (blank: W-2 box 12 code R)', kind: 'money' },
   { key: 'compensation', label: 'Line 4: compensation from the employer with the plan, or earned income from your business (blank: all wages and self-employment earnings)', kind: 'money' },
 ];
+/** Form 8853 Section C, Form 1099-LTC: one row for each insured person and long-term care period (WP-F8). */
+export const LONG_TERM_CARE_PAYMENT_FIELDS: DocListField[] = [
+  { key: 'insuredName', label: 'Line 14a: insured person', kind: 'text' },
+  { key: 'youAreTheInsured', label: 'You (or your spouse on a joint return) are the insured', kind: 'check' },
+  { key: 'onlyPaidBecauseTerminallyIll', label: 'Line 16: the only payments were accelerated death benefits because the insured was terminally ill (not taxed)', kind: 'check' },
+  { key: 'perDiemPayments', label: 'Line 17: payments by the day or period (Form 1099-LTC box 1, "Per diem" checked in box 3)', kind: 'money', title: 'Leave out payments made on a reimbursement basis.' },
+  { key: 'paymentsFromContractsNotQualified', label: 'Part of line 17 from contracts that are not qualified long-term care contracts', kind: 'money' },
+  { key: 'acceleratedDeathBenefitsForChronicIllness', label: 'Line 19: accelerated death benefits paid by the day or period because of chronic illness', kind: 'money' },
+  { key: 'daysInPeriod', label: 'Line 21: days in the long-term care period', kind: 'number', title: 'One row for each period with the same payment rate, or for each period of the contract.' },
+  { key: 'costsOfCare', label: 'Line 22: cost of the insured\'s long-term care in the period', kind: 'money' },
+  { key: 'reimbursements', label: 'Line 24: reimbursements for that care', kind: 'money', title: 'Generally leave out contracts issued before August 1, 1996.' },
+  { key: 'paymentsToTheInsured', label: 'Line 15: paid by the day to the insured, when that is not you', kind: 'money' },
+  { key: 'paymentsToOtherPeople', label: 'Line 15: paid by the day to other people for this insured', kind: 'money' },
+];
+
 /** Form 8853 Part II and Section B: one account holder's MSA distributions (WP-F7). */
 export const MSA_DISTRIBUTION_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Account holder', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },

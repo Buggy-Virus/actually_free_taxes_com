@@ -49,7 +49,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/ms.ts",
       "engineAnchor": "WHO.forEach(w => { L['55'][w] = Math.min(rules.nationalGuardCap, L['55'][w]); });",
-      "gap": "Figured: U.S. obligation interest left out and other states' bond interest added (Schedule B), Mississippi casino winnings left out, National Guard pay capped at $15,000 per taxpayer, IRA / SEP / early withdrawal penalty / alimony / moving / self-employed health insurance / HSA / half of self-employment tax from the federal return. Typed: catastrophe savings (its caps by insurance deductible are not checked), first-time home buyer, agricultural disaster, ABLE deposits and other Schedule N items.",
+      "gap": "Figured: U.S. obligation interest left out and other states' bond interest added (Schedule B), Mississippi casino winnings left out, National Guard pay capped at $15,000 per taxpayer, IRA / SEP / early withdrawal penalty / alimony / moving / self-employed health insurance / HSA / half of self-employment tax from the federal return. Typed: catastrophe savings (its caps by insurance deductible are not checked), first-time home buyer, agricultural disaster, ABLE deposits and other Schedule N items. Canceled debt left out federally for any reason but bankruptcy is added on Schedule N, except main home debt (unconfirmed, docs/owner_actions.md B75).",
       "verified": {
         "date": "2026-12-28",
         "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",

@@ -2371,6 +2371,186 @@
     "stateReturnsCalc.LA.lines.10": 8500,
     "stateReturnsCalc.LA.lines.11": 255
    }
-  }
+  },
+    {
+      "id": "LA.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "LA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://legis.la.gov/legis/Law.aspx?d=101760",
+      "sourceNote": "No difference from the federal exclusions: R.S. 47:293(9)(a) names no addition for canceled debt. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; LA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "LA.starting_point"
+      ],
+      "input": {
+        "residentState": "LA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "LA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.LA.stateTaxableIncome": 60000,
+        "stateReturnsCalc.LA.stateTaxBeforeCredit": 1886
+      }
+    },
+    {
+      "id": "LA.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "LA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://legis.la.gov/legis/Law.aspx?d=101760",
+      "sourceNote": "No difference from the federal exclusions: R.S. 47:293(9)(a) names no addition for canceled debt. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; LA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "LA.starting_point"
+      ],
+      "input": {
+        "residentState": "LA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "LA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.LA.stateTaxableIncome": 47500,
+        "stateReturnsCalc.LA.stateTaxBeforeCredit": 1425
+      }
+    },
+    {
+      "id": "LA.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "LA",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://legis.la.gov/legis/Law.aspx?d=101760",
+      "sourceNote": "No difference from the federal exclusions: R.S. 47:293(9)(a) names no addition for canceled debt. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; LA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "LA.starting_point"
+      ],
+      "input": {
+        "residentState": "LA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "LA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.LA.stateTaxableIncome": 47125,
+        "stateReturnsCalc.LA.stateTaxBeforeCredit": 1414
+      }
+    }
  ]
 }

@@ -1,4 +1,6 @@
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumForms, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 const KYDOR = 'https://revenue.ky.gov/Forms';
 /** Build the printed table from its columns of bounds (100%, 90%, ... 10%). */
@@ -260,6 +262,8 @@ export function kyEstimateSpouseAgi(ctx) {
         if (isSpouse(sale))
             t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
     });
+    const spouseGainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, 'spouse');
+    t += spouseGainsFromOtherForms.short + spouseGainsFromOtherForms.long;
     const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
     t += spouseForm4797.ordinary + spouseForm4797.capital;
     const typed = typedAmountsOfEachSpouse(ctx);
@@ -430,7 +434,10 @@ function figureKy(ctx, rules, facts, code) {
     const familySize = Math.min(4, 1 + (spouseCounted ? 1 : 0) + kids);
     // MGI worksheet (a)-(j).
     const mfsTogether = code === '4' && !livedApart;
-    const lump = dollars(pos(filing.lumpSumNotInAgi));
+    // "Lump-sum pension distributions taxed under the special transition rules" are in modified gross income (KRS 141.010).
+    const lump = dollars(pos(filing.lumpSumNotInAgi) || lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
+    if (lumpSumForms(ctx).length > 0)
+        notes.push('Form 740 line 13: you used federal Form 4972 for a lump sum, and Kentucky has its own Form 4972-K for the tax on it. The app does not figure that form. Fill it in and enter the tax under the Kentucky inputs (line 13).');
     lines['MGI-a'] = Math.max(0, facts.agi);
     lines['MGI-b'] = mfsTogether ? Math.max(0, dollars(num(filing.spouseFederalAgiMfs))) : 0;
     lines['MGI-c'] = facts.muniInterest;

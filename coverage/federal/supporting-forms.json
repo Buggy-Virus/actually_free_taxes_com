@@ -271,16 +271,15 @@
       "title": "Netting of short-term and long-term gain; net capital gain for preferential rates (lines 7, 15, 16)",
       "form": "schD",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "L['16'] = r2(L['7'] + L['15']);",
-      "testAnchor": "FED.2025.b_boxes_carryovers_and_wash_sale",
+      "testAnchor": "FED.2025.schedule_d_gains_from_other_forms",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Lines 1a-16 are figured from the Form 8949 rows, the short-term (line 6) and long-term (line 14) carryovers and 1099-DIV box 2a (line 13); lines 18 and 19 come from the 28% Rate Gain Worksheet and the Unrecaptured Section 1250 Gain Worksheet (lines 1-9 from Form 4797, 11-18); line 21 limits a loss to $3,000 ($1,500 MFS). The older single carryover is read as short-term. Open: except for the Form 4684 and Form 4797 gains, lines 4 and 11 (Forms 6252, 6781, 8824) and lines 5 and 12 (K-1 gains) have no inputs (WP-F8, WP-F9); the Capital Loss Carryover Worksheet for the next year is not produced (WP-O2).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
-        "finding": "Schedule D (2024, 2025, 2026 draft) Parts I-III; Instructions for Schedule D (2024, 2025; the 2026 draft still carries the 2025 text): lines 6 and 14, 28% Rate Gain Worksheet lines 1-7, Unrecaptured Section 1250 Gain Worksheet lines 1-18, line 21."
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+        "finding": "Schedule D (2024, 2025, 2026) lines 1a-16 and 21; Instructions for Schedule D (2024, 2025; the 2026 draft carries the 2025 text): lines 4, 5, 11 and 12 take the results of Forms 2439, 6252, 6781 and 8824 and Schedules K-1 from typed rows (the app does not figure Forms 6252, 6781 and 8824); section 1202 exclusions on Form 8949 with code Q; 28% Rate Gain Worksheet lines 1-7 with line 2 by the excluded percentage; Unrecaptured Section 1250 Gain Worksheet lines 1-18, line 10 for a partnership interest; 7% of a 50%, 60% or 75% exclusion for the AMT."
       },
       "engineFile": "src/income-docs.ts"
     },
@@ -592,16 +591,16 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "partial",
-      "engineAnchor": "const netSelfEmployment = Math.round((netScheduleCProfit + k1SeEarnings - halfSelfEmploymentTaxDeduction) * 100) / 100;",
-      "gap": "Step 5 and Worksheet B are implemented for the inputs the app has: Form 1040 line 1z (W-2 box 1, Form 4137 tips, Form 2441 line 26), net self-employment profit or loss from every Schedule C and from Schedule K-1 box 14 code A less the Schedule 1 line 15 deduction (Worksheet B lines 1a-1e and 2a-2c), statutory employee wages (Part 3), and the nontaxable combat pay election (W-2 box 12 code Q, chosen per spouse for the larger credit). Open: Medicaid waiver payments (Schedule 1 line 8s, W-2 box 12 code II) have no election input (WP-F7); clergy and church employee income and the Schedule SE optional methods have no inputs (WP-F8).",
+      "status": "implemented",
+      "engineAnchor": "const earnedFromSelfEmployment = isJointReturn ? [earnedFromSelfEmploymentBy.taxpayer, earnedFromSelfEmploymentBy.spouse] : [earnedFromSelfEmploymentBy.taxpayer];",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 5 lines 1-5 (line 1z less excluded Medicaid waiver payments, plus elected combat pay) and Worksheet B Parts 1-4 (Schedule SE line 3 less line 13; net profit when not required to file Schedule SE; statutory employees); IRC 32(c)(2)."
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-prior/p596--2024.pdf",
+        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 5 and Worksheet B Parts 1-4, and Pub. 596 (2024) chapters 1 and 4: wages, combat pay and Medicaid waiver elections; Schedule SE lines 3, 4b and 5a less line 13 in place of the wages they repeat (ministers and church employees, src/earned-income-from-self-employment.ts); housing allowance counted unless Form 4361 is approved; amounts exempt from self-employment tax left out; statutory employees."
       },
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.eic_self_employed_worksheet_b"
+      "testAnchor": "FED.2025.eic_minister_with_housing_allowance",
+      "engineFile": "src/tax-engine.ts"
     },
     {
       "id": "FED.schEIC.disqualifiers",
@@ -1463,15 +1462,16 @@
       "form": "f8853",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
-      "status": "partial",
-      "gap": "Section A Part I (the Archer MSA deduction, Schedule 1 line 23), Part II (distributions, line 8 to Schedule 1 line 8e and the 20% tax on line 9b to Schedule 2 line 17e) and Section B (Medicare Advantage MSA, line 12 and the 50% tax on line 13b to Schedule 2 line 17f) are built in src/form8853.ts. Open: Section C (long-term care per diem payments, Form 1099-LTC, line 26) has no computation and stays a typed Schedule 1 line 8e item.",
+      "status": "implemented",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-28",
         "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
-        "finding": "Form 8853 Part I built for 2024-2026 (cases FED.2024.form8853_archer_msa_self_only and others)."
+        "finding": "Form 8853 (2024, 2025, 2026): Section A Part I and II, Section B, and Section C with $410, $420 and $430 a day on line 21, one section for each insured and long-term care period, and the limitation shared between payees (instructions, Multiple Payees, Examples 1 and 2). The 2026 instructions are not published: the 2025 rules are carried."
       },
       "engineAnchor": "export function computeArcherMsaDeduction(input: {",
-      "engineFile": "src/form8853.ts"
+      "engineFile": "src/form8853.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8853_section_c_irs_example_2_insured"
     },
     {
       "id": "FED.f8801.form",
@@ -1530,9 +1530,17 @@
       "form": "f4868",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-4868",
-      "status": "not_modeled",
-      "gap": "No extension form or payment-with-extension line (Schedule 3 line 10).",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 4-7, the out-of-the-country and disaster boxes, the dates and the 90% test for the late payment penalty. The payment is one amount with Schedule 3 line 10. Not modeled: Form 1040-NR (line 9), fiscal years, Form 2350, and the interest and penalty themselves. The app does not send the form.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/f4868.pdf",
+        "finding": "Form 4868 for 2024, 2025 and 2026 (created 12/18/26) with their instructions: line 4 is Form 1040 line 24 (2026: 24a), line 5 is line 33 excluding Schedule 3 line 10; April 15, June 16 (2025) or June 15, and October 15; 90% paid by the due date is reasonable cause."
+      },
+      "engineFile": "src/form4868.ts",
+      "engineAnchor": "L['6'] = cents(Math.max(0, L['4'] - L['5']));",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form4868_from_the_return"
     },
     {
       "id": "FED.f1040x.form",
@@ -1541,21 +1549,36 @@
       "form": "f1040x",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040x",
-      "status": "not_modeled",
-      "gap": "No amended-return workflow or original-vs-corrected columns.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 1 to 23 with the original amounts typed or copied from a saved draft of the same year, the corrected return from the draft, payments with and after the original return less penalty and interest, the overpayment on the original return, and the explanation. The filer files the form; the app does not send it. Not modeled: carryback claims (a note on lines 1 and 7 is not made), Part I dependents beyond the list on the return, amended nonresident returns, interest, the time limit for refunds, and the state amended returns.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+        "finding": "Form 1040-X and instructions (Rev. December 2025): columns A to C, lines 1-23; examples for line 1 ($21,000 + $500), line 5 (loss of $1,000 in column A) and line 16 ($1,500 less a $100 penalty) are test cases; line 19 may be negative; line 23 is limited to line 21; part of an overpayment already applied to next year cannot be taken back."
+      },
+      "engineFile": "src/form1040x.ts",
+      "engineAnchor": "L['17'] = cents(C['12'] + C['13'] + C['14'] + C['15'] + L['16']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form1040x_loss_in_column_a_example"
     },
     {
       "id": "FED.f1040es.estimated_payments",
       "category": "f1040es",
-      "title": "Form 1040-ES estimated tax payments (credited on Form 1040 line 26) and next-year vouchers",
+      "title": "Form 1040-ES: estimated tax payments (credited on Form 1040 line 26) and the worksheet for next year",
       "form": "f1040es",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040-es",
-      "status": "passthrough",
-      "engineAnchor": "const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);",
-      "gap": "Payments are a typed total or dated payments (WP-F8, used by Form 2210). No Form 1040-ES worksheet or vouchers for next year.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "L['12c'] = requiredPayment(L['11c']);",
+      "gap": "The worksheet for next year is figured when the filer asks for it: expected amounts, or this year's where nothing is entered; the self-employment worksheet for each spouse; 90%, 66 2/3%, 100% and 110% rules; payments and due dates; Pub. 505 Worksheet 2-12 for a changed estimate. For 2027 the form is not published: the 2026 lines are used with the 2027 amounts of Rev. Proc. 2026-35 and Pub. 15 (2027). Not modeled: the annualized income installment method for next year, fiscal years, Form 2555 and Form 8615 tax in the estimate (a note says so), Forms 1040-ES(NR) and 1040-SS, and printed vouchers (WP-O2).",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "finding": "Form 1040-ES for 2025 and 2026: Estimated Tax Worksheet lines 1-15, the $1,000 test, exceptions for household employment taxes and taxes due with the return, line 12b instructions, due dates. Pub. 505 (2026) examples of $42,581 / $71,253 and $1,800 / $4,100 are test cases."
+      },
+      "engineFile": "src/form1040es.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form1040es_pub505_higher_income_example"
     },
     {
       "id": "FED.f1040sr.form",
@@ -1745,9 +1768,17 @@
       "form": "f8379",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8379",
-      "status": "not_modeled",
-      "gap": "Not available.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Part I (lines 2 to 9) and Part III (lines 13a to 20). Wages, withholding on Forms W-2, the standard deduction and self-employment tax are divided from the return; the couple types the rest. The IRS figures the refund, so the app shows none. Not modeled: the mailing address for the refund (line 12), and the amount a community property state lets the IRS take (a note names the revenue ruling).",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+        "finding": "Form 8379 and instructions (Rev. December 2026): stop rules of lines 2, 3, 4 and 9; community property states of line 5 skip lines 6 to 9; half of the basic standard deduction each and the additional amounts to the spouse with the box; earned income credit left out of line 17; self-employment tax to the spouse who earned the income."
+      },
+      "engineFile": "src/form8379.ts",
+      "engineAnchor": "// Lines 6 to 9.",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8379_two_forms_w2"
     },
     {
       "id": "FED.f1310.form",
@@ -1767,9 +1798,17 @@
       "form": "f9465",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-9465",
-      "status": "not_modeled",
-      "gap": "Not available; balance due is shown without payment options.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 5 to 12c, line 9 over 72 months, who should apply online, call, or ask for 180 days, the setup fees and the guaranteed plan. Not modeled: interest and penalties to come, the low-income test (the filer answers it, Form 13844), Forms 433-F and 2159, and the mailing addresses.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+        "finding": "Form 9465 and instructions (Rev. December 2026): line 10 without an amount is line 9 divided by 72 months; online application up to $50,000 (long term) and $100,000 (180 days); guaranteed plan for tax of $10,000 or less paid within 3 years; fees from July 5, 2026: $29/$107 direct debit, $69/$178 other, $43 low income."
+      },
+      "engineFile": "src/form9465.ts",
+      "engineAnchor": "const paymentTheIrsWouldSet = roundedUpToTheCent(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form9465_balance_of_exactly_50000"
     },
     {
       "id": "FED.input_docs.w2_boxes_1_6",
@@ -2534,9 +2573,17 @@
       "form": "output",
       "tier": "core",
       "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
-      "status": "not_modeled",
-      "gap": "No routing/account fields, refund split, or payment voucher; amounts owed have no payment path.",
-      "verified": null
+      "status": "partial",
+      "gap": "Lines 35b to 35d and Form 8888 are figured, with the check digit of the routing number. Not available: Form 1040-V and the ways to pay an amount owed.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/p1346.pdf",
+        "finding": "Publication 1346, optional validation of the routing number: first eight digits times 3, 7, 1, 3, 7, 1, 3, 7; example 120139013. Form 1040 instructions: nine digits, first two 01-12 or 21-32; account number up to 17 letters, digits and hyphens."
+      },
+      "engineFile": "src/refund-deposit.ts",
+      "engineAnchor": "export function routingNumberProblem(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.refund_deposit_one_account"
     },
     {
       "id": "FED.f6781.form",
@@ -2593,13 +2640,21 @@
     {
       "id": "FED.f8888.form",
       "category": "f8888",
-      "title": "Form 8888 (Allocation of Refund, Including Savings Bond Purchases)",
+      "title": "Form 8888 (Allocation of Refund)",
       "form": "f8888",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8888",
-      "status": "not_modeled",
-      "gap": "No refund split across accounts or Series I bond purchase.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 1 to 5: up to three accounts, line 4 (paper check) on the 2024 form only. Savings bonds are not on any form from 2024. Not modeled: how a refund that the IRS changes or takes for a debt is divided (notes only).",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8888.pdf",
+        "finding": "Forms 8888 (Rev. October 2024, December 2025, November 2026) and instructions: line 4 for a check until the October 2024 form, reserved after; each deposit at least $1; line 5 equals the refund; after a delay all goes to the first account (2024) or the last valid account (later); not with Form 8379."
+      },
+      "engineFile": "src/refund-deposit.ts",
+      "engineAnchor": "const lines: Record<string, number> = isSplit ?",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.refund_deposit_three_accounts"
     },
     {
       "id": "FED.f1040v.form",

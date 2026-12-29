@@ -509,6 +509,27 @@ export function form8949Box(sale, term, year) {
     const groups = term === 'short' ? (digital ? 'GHI' : 'ABC') : (digital ? 'JKL' : 'DEF');
     return groups[i];
 }
+/** Net gain of one row that is not on Form 8949, after its section 1202 exclusion. Form 2439 has long-term gain only. */
+function netOfGainFromAnotherForm(row) {
+    const long = Number(row.longTermGain) || 0;
+    const exclusion = Math.min(pos(row.smallBusinessStockExclusion), Math.max(0, long));
+    return { short: row.reportedOnForm === 'form2439' ? 0 : Number(row.shortTermGain) || 0, long, exclusion };
+}
+/** Net gain of the rows that are not on Form 8949, for states that add up gains or divide them between spouses. */
+export function capitalGainsFromOtherFormsByTerm(rows, owner) {
+    const total = { short: 0, long: 0, exclusion: 0 };
+    (rows || []).filter(row => !owner || (row.owner === 'spouse' ? 'spouse' : 'taxpayer') === owner).forEach(row => {
+        const net = netOfGainFromAnotherForm(row);
+        total.short += net.short;
+        total.long += net.long - net.exclusion;
+        total.exclusion += net.exclusion;
+    });
+    return { short: r2(total.short), long: r2(total.long), exclusion: r2(total.exclusion) };
+}
+/** 28% Rate Gain Worksheet line 2: all of a 50% exclusion, 2/3 of a 60% one, 1/3 of a 75% one, nothing of a 100% one. */
+function smallBusinessStockExclusionTaxedAt28Percent(exclusion, percent) {
+    return exclusion * ({ 50: 1, 60: 2 / 3, 75: 1 / 3 }[String(percent || '')] || 0);
+}
 /**
  * Form 8949 and Schedule D lines 1a-16, 18 and 19, and the line 21 loss limit is applied by the caller. Sources read
  * 2026-11-29: Schedule D (2024, 2025, 2026 draft) Parts I-III; Instructions for Schedule D (2024, 2025): lines 1a and 8a
@@ -547,13 +568,19 @@ export function computeScheduleD(inp) {
         };
     });
     const sum = (f) => r2(rows.filter(f).reduce((t, r) => t + r.gain, 0));
+    const otherForms = (inp.gainsFromOtherForms || []).map(row => ({ row, net: netOfGainFromAnotherForm(row), fromK1: row.reportedOnForm === 'k1PartnershipOrSCorporation' || row.reportedOnForm === 'k1EstateOrTrust' }));
+    const sumOther = (f) => r2(otherForms.reduce((t, r) => t + f(r), 0));
+    const excludedSmallBusinessStockGains = [
+        ...inp.sales.filter(s => String(s.adjustmentCode || '').toUpperCase().includes('Q')).map(s => ({ exclusion: pos(-(Number(s.adjustmentAmount) || 0)), percent: s.smallBusinessStockExclusionPercent })),
+        ...otherForms.map(({ row, net }) => ({ exclusion: net.exclusion, percent: row.smallBusinessStockExclusionPercent })),
+    ].filter(x => x.exclusion > 0);
     const onLine1a8a = (r) => (r.box === 'A' || r.box === 'G' || r.box === 'D' || r.box === 'J') && r.adjustment === 0 && !r.collectibles;
     L['1a'] = sum(r => r.term === 'short' && onLine1a8a(r));
     L['1b'] = sum(r => (r.box === 'A' || r.box === 'G') && !onLine1a8a(r));
     L['2'] = sum(r => r.box === 'B' || r.box === 'H');
     L['3'] = sum(r => r.box === 'C' || r.box === 'I');
-    L['4'] = r2(inp.casualtyShortTermGain || 0);
-    L['5'] = 0;
+    L['4'] = r2((inp.casualtyShortTermGain || 0) + sumOther(r => r.fromK1 ? 0 : r.net.short));
+    L['5'] = sumOther(r => r.fromK1 ? r.net.short : 0);
     const legacyCarry = pos(inp.legacy?.carryoverLoss);
     L['6'] = -r2(pos(inp.legacy?.shortTermCarryover) + legacyCarry);
     L['legacyShortTerm'] = r2(Number(inp.legacy?.shortTerm) || 0);
@@ -561,9 +588,10 @@ export function computeScheduleD(inp) {
     L['8a'] = sum(r => r.term === 'long' && onLine1a8a(r));
     L['8b'] = sum(r => (r.box === 'D' || r.box === 'J') && !onLine1a8a(r));
     L['9'] = sum(r => r.box === 'E' || r.box === 'K');
-    L['10'] = sum(r => r.box === 'F' || r.box === 'L');
-    L['11'] = r2((inp.form4797LongTermGain || 0) + (inp.casualtyLongTermGain || 0));
-    L['12'] = 0;
+    // A section 1202 exclusion on a gain from another form is its own Form 8949 row, code Q, with only column (g).
+    L['10'] = r2(sum(r => r.box === 'F' || r.box === 'L') - sumOther(r => r.net.exclusion));
+    L['11'] = r2((inp.form4797LongTermGain || 0) + (inp.casualtyLongTermGain || 0) + sumOther(r => r.fromK1 ? 0 : r.net.long));
+    L['12'] = sumOther(r => r.fromK1 ? r.net.long : 0);
     L['13'] = r2(inp.capitalGainDistributions);
     L['14'] = -r2(pos(inp.legacy?.longTermCarryover));
     L['legacyLongTerm'] = r2(Number(inp.legacy?.longTerm) || 0);
@@ -572,18 +600,23 @@ export function computeScheduleD(inp) {
     // 28% Rate Gain Worksheet (line 18).
     const W = {};
     W['1'] = r2(sum(r => r.term === 'long' && r.collectibles) + pos(inp.legacy?.collectiblesGain));
-    W['2'] = 0;
-    W['3'] = 0;
-    W['4'] = r2(inp.distributionCollectibles);
+    const reportedByPayer = (r) => r.fromK1 || r.row.reportedOnForm === 'form2439';
+    W['2'] = r2(excludedSmallBusinessStockGains.reduce((t, x) => t + smallBusinessStockExclusionTaxedAt28Percent(x.exclusion, x.percent), 0));
+    W['3'] = sumOther(r => reportedByPayer(r) ? 0 : Number(r.row.collectiblesGain) || 0);
+    W['4'] = r2(inp.distributionCollectibles + sumOther(r => reportedByPayer(r) ? Number(r.row.collectiblesGain) || 0 : 0));
     W['5'] = L['14'];
     W['6'] = Math.min(0, L['7']);
     W['7'] = r2(Math.max(0, W['1'] + W['2'] + W['3'] + W['4'] + W['5'] + W['6']));
-    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 are from Form 4797; line 10 has no input.
+    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 are from Form 4797.
+    // Line 5 (partnerships and S corporations) is reached only with a gain on Form 4797 line 7, so a row's amount for one
+    // goes on line 12, where nothing limits it to the section 1231 gain.
     const U = { ...(inp.unrecaptured1250WorksheetLines1To9 || {}) };
-    U['11'] = r2(inp.distributionUnrecaptured1250);
-    U['12'] = r2(pos(inp.legacy?.unrecaptured1250Gain));
-    U['13'] = r2((U['9'] || 0) + U['11'] + U['12']);
-    const hasCollectibles = W['1'] !== 0 || W['4'] !== 0;
+    const paidByFundOrTrust = (r) => r.row.reportedOnForm === 'form2439' || r.row.reportedOnForm === 'k1EstateOrTrust';
+    U['10'] = r2(pos(inp.partnershipInterestUnrecaptured1250Gain));
+    U['11'] = r2(inp.distributionUnrecaptured1250 + sumOther(r => paidByFundOrTrust(r) ? pos(r.row.unrecaptured1250Gain) : 0));
+    U['12'] = r2(pos(inp.legacy?.unrecaptured1250Gain) + sumOther(r => paidByFundOrTrust(r) ? 0 : pos(r.row.unrecaptured1250Gain)));
+    U['13'] = r2((U['9'] || 0) + U['10'] + U['11'] + U['12']);
+    const hasCollectibles = [1, 2, 3, 4].some(n => W[n] !== 0);
     U['14'] = hasCollectibles ? r2(W['1'] + W['2'] + W['3'] + W['4']) : 0;
     U['15'] = Math.min(0, L['7']);
     U['16'] = L['14'];
@@ -593,7 +626,9 @@ export function computeScheduleD(inp) {
     // Line 17: both lines 15 and 16 gains; lines 18 and 19 only then matter (the worksheets use them only in that case).
     L['18'] = W['7'];
     L['19'] = U['18'];
-    return { form8949: rows, lines: L, rateGain28: W, unrecaptured1250: U };
+    const partlyExcluded = excludedSmallBusinessStockGains.filter(x => ['50', '60', '75'].includes(String(x.percent)));
+    return { form8949: rows, lines: L, rateGain28: W, unrecaptured1250: U,
+        partlyExcludedSmallBusinessStockGain: r2(partlyExcluded.reduce((t, x) => t + x.exclusion, 0)) };
 }
 /** Net short-term and long-term gain of the sales entered row by row (for the state returns, which read the totals). */
 export function salesNetByTerm(sales) {

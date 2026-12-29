@@ -8,26 +8,37 @@
  */
 import { form1099KBusinessPart } from '../income-docs.js';
 import { num, pos, r2 } from './common.js';
+/** The amounts the typed business expenses are taken from, in entry order, as the federal return figures them. */
+function typedBusinessAmounts(ctx) {
+    const businessIds = new Set((ctx.input.otherIncome?.scheduleCBusinesses || []).map(b => Number(b.id)));
+    const amounts = [];
+    let expensesLeft = pos(ctx.input.otherIncome?.scheduleCExpenses);
+    (ctx.input.otherIncome?.sources || []).forEach(source => {
+        if (source.type !== '1099-NEC' && source.type !== '1099-K' && source.type !== 'Schedule F')
+            return;
+        const isLinked = source.businessId !== undefined && source.businessId !== '' && businessIds.has(Number(source.businessId));
+        // The typed farm total is not used once the farm is entered by line.
+        if (source.type === 'Schedule F' ? !!ctx.federal.scheduleF : isLinked)
+            return;
+        const gross = source.type === '1099-K' ? form1099KBusinessPart(source).business : num(source.amount);
+        const expenses = Math.min(Math.max(0, gross), expensesLeft);
+        expensesLeft -= expenses;
+        amounts.push({ type: source.type, sourceId: source.id, owner: source.owner === 'spouse' ? 'spouse' : 'taxpayer', gross, netProfit: r2(Math.max(0, gross - expenses)) });
+    });
+    return amounts;
+}
+/** The profit of each farm total typed as one amount, by the id of its income document, after the typed business expenses. */
+export function typedFarmNetProfits(ctx) {
+    return typedBusinessAmounts(ctx).filter(a => a.type === 'Schedule F').map(({ sourceId, owner, netProfit }) => ({ sourceId, owner, netProfit }));
+}
 /** Every business but a statutory employee's (that income is wages), of one person or of both. */
 export function businessNetProfits(ctx, owner) {
     const personOf = (row) => (row.owner === 'spouse' ? 'spouse' : 'taxpayer');
     const businesses = (ctx.federal.scheduleC || []).filter(b => !b.statutoryEmployee).map(b => ({
         ref: `business:${b.id}`, owner: personOf(b), netProfit: num(b.netProfit), receipts: num(b.lines?.['3']), grossReceipts: num(b.lines?.['3']) + num(b.lines?.['6']),
     }));
-    // As the federal return figures them, farm totals typed as one amount included in the order.
-    const businessIds = new Set((ctx.input.otherIncome?.scheduleCBusinesses || []).map(b => Number(b.id)));
-    let expensesLeft = pos(ctx.input.otherIncome?.scheduleCExpenses);
-    (ctx.input.otherIncome?.sources || []).forEach(source => {
-        const isBusinessForm = source.type === '1099-NEC' || source.type === '1099-K';
-        const isLinked = source.businessId !== undefined && source.businessId !== '' && businessIds.has(Number(source.businessId));
-        if (isBusinessForm ? isLinked : source.type !== 'Schedule F' || !!ctx.federal.scheduleF)
-            return;
-        const gross = source.type === '1099-K' ? form1099KBusinessPart(source).business : num(source.amount);
-        const expenses = Math.min(Math.max(0, gross), expensesLeft);
-        expensesLeft -= expenses;
-        if (!isBusinessForm)
-            return;
-        businesses.push({ ref: `source:${source.id}`, owner: personOf(source), netProfit: r2(Math.max(0, gross - expenses)), receipts: gross, grossReceipts: gross });
+    typedBusinessAmounts(ctx).filter(a => a.type !== 'Schedule F').forEach(a => {
+        businesses.push({ ref: `source:${a.sourceId}`, owner: a.owner, netProfit: a.netProfit, receipts: a.gross, grossReceipts: a.gross });
     });
     return businesses.filter(b => !owner || b.owner === owner);
 }

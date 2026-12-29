@@ -4354,6 +4354,417 @@
         "stateReturnsCalc.MN.lines.3": 21000,
         "stateReturnsCalc.MN.lines.9": 6050
       }
+    },
+    {
+      "id": "MN.2026.student_loan_subtraction",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.0132",
+      "sourceNote": "290.0132 subd. 24: a discharge after December 31, 2025 that \"otherwise qualifies for the exclusion under\" section 9675 of P.L. 117-2 is a qualified student loan discharge. 20,000 taxed on federal line 8c is subtracted on Schedule M1M line 28. (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 80000,
+        "stateReturnsCalc.MN.lines.M1M-28": 20000
+      }
+    },
+    {
+      "id": "MN.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.032",
+      "sourceNote": "Schedule M1LS (Minn. Stat. 290.032): 5 times the tax-table tax for single persons on 20% of Form 4972 line 19, to Form M1 line 14; the capital gain part goes on Schedule M1M line 4 (290.0131 subd. 4). Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. 20% of 58,000 = 11,600: 5 x 623. (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1LS-11": 3115
+      }
+    },
+    {
+      "id": "MN.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.032",
+      "sourceNote": "Schedule M1LS (Minn. Stat. 290.032): 5 times the tax-table tax for single persons on 20% of Form 4972 line 19, to Form M1 line 14; the capital gain part goes on Schedule M1M line 4 (290.0131 subd. 4). Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 16,000: 5 x 859 = 4,295; line 4 20,000. (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1LS-11": 4295,
+        "stateReturnsCalc.MN.lines.M1M-4": 20000
+      }
+    },
+    {
+      "id": "MN.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.032",
+      "sourceNote": "Schedule M1LS (Minn. Stat. 290.032): 5 times the tax-table tax for single persons on 20% of Form 4972 line 19, to Form M1 line 14; the capital gain part goes on Schedule M1M line 4 (290.0131 subd. 4). Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. Half of the tax on 58,000: 5 x 623 / 2. (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1LS-11": 1558
+      }
+    },
+    {
+      "id": "MN.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.032",
+      "sourceNote": "Schedule M1LS (Minn. Stat. 290.032): 5 times the tax-table tax for single persons on 20% of Form 4972 line 19, to Form M1 line 14; the capital gain part goes on Schedule M1M line 4 (290.0131 subd. 4). Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000. Schedule M1LS: \"include the full amount\" when received as a resident. (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1LS-11": 4295
+      }
+    },
+    {
+      "id": "MN.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.032",
+      "sourceNote": "Schedule M1LS (Minn. Stat. 290.032): 5 times the tax-table tax for single persons on 20% of Form 4972 line 19, to Form M1 line 14; the capital gain part goes on Schedule M1M line 4 (290.0131 subd. 4). Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1LS-11": 0
+      }
+    },
+    {
+      "id": "MN.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_nonresident",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.032",
+      "sourceNote": "Schedule M1LS (Minn. Stat. 290.032): 5 times the tax-table tax for single persons on 20% of Form 4972 line 19, to Form M1 line 14; the capital gain part goes on Schedule M1M line 4 (290.0131 subd. 4). Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received by a nonresident; interest 40,000. 290.032 subd. 3: not \"applicable to a nonresident individual\". (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1LS-11": 0
+      }
     }
   ]
 }

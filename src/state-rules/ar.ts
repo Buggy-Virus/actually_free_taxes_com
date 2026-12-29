@@ -37,9 +37,14 @@
  * as 'Net Qualified Disaster Loss'". Impairment-related work expenses are there too: the AR2106 instructions take them off
  * line 20, and line 28 has the deductions "not subject to the two percent (2% or .02) AGI limit".
  */
-import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
+import type { FilingStatus, PersonRole, StudentLoanCancellationReason, TaxYear } from '../types.js';
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
+import { employeeBusinessExpensesByPerson } from './employee-business-expenses.js';
+import { Form4972ForParticipant } from '../form4972.js';
+import { mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts, type AlimonyAmounts } from './alimony-amounts.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
@@ -229,6 +234,33 @@ export function arTableTax(netTaxable: number, rules: ArYearRules): number {
   return dollars(Math.max(0, arBracketFormula((lo + hi) / 2, t)));
 }
 
+/**
+ * Tax Rate Schedule of the Form AR1000TD instructions (2024: R 10/29/2024; 2025). From the end of each schedule to $100,000
+ * the form prints single amounts in $100 rows, which are those of the regular tax table. 2026: no form yet.
+ */
+const LUMP_SUM_RATE_SCHEDULE: Record<string, { rows: [number, number, number][]; tableFrom: number; over100k: number }> = {
+  '2024': { rows: [[0, 0, 0], [5499.99, 0, 0.02], [10899.99, 107, 0.03], [15599.99, 248, 0.034], [25699.99, 591, 0.039], [29999.99, 758, 0.039], [39999.99, 1148, 0.039], [49999.99, 1538, 0.039], [59999.99, 1928, 0.039], [69999.99, 2318, 0.039], [80000.99, 2708, 0.039]], tableFrom: 92301, over100k: 3811 },
+  '2025': { rows: [[0, 0, 0], [5599.99, 0, 0.02], [11199.99, 111, 0.03], [15999.99, 255, 0.034], [26399.99, 608, 0.039], [29999.99, 748, 0.039], [39999.99, 1138, 0.039], [49999.99, 1528, 0.039], [59999.99, 1918, 0.039], [69999.99, 2308, 0.039], [80000.99, 2698, 0.039]], tableFrom: 94701, over100k: 3809 },
+};
+
+/**
+ * Form AR1000TD: 10 times the tax on a tenth of Form 1099-R boxes 2a and 8, less the minimum distribution allowance. No
+ * capital gain election, death benefit exclusion or estate tax line. Shared distributions: figured on the whole, then shared.
+ */
+export function arLumpSumTax(form: Form4972ForParticipant, year: number, rules: ArYearRules): number {
+  if (!form.usesTenYearOption) return 0;
+  const schedule = LUMP_SUM_RATE_SCHEDULE[String(year)];
+  const taxOnEqualPart = (amount: number): number => {
+    if (!schedule) return arTableTax(amount, rules);
+    if (amount >= 100000) return schedule.over100k + 0.039 * (amount - 100000);
+    return amount >= schedule.tableFrom ? arTableTax(amount, rules) : taxByRateSchedule(schedule.rows)(amount);
+  };
+  return lumpSumAveragingTax({
+    taxableAmount: form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0) / form.shareOfDistribution, annuityValue: num(form.lines['11']),
+    hasMinimumDistributionAllowance: true, taxOnEqualPart,
+  }) * form.shareOfDistribution;
+}
+
 /** The bracket formula at an amount: amount x rate - minus adjustment of the bracket the amount falls in. */
 export function arBracketFormula(amount: number, t: ArRegularTable): number {
   for (const b of t.base) if (amount <= b.upTo) return amount * b.rate - b.minus;
@@ -370,6 +402,20 @@ const OI_SUB = ['12', '13', '14', '15', '16', '17', '18'];
  * other numbers for "Other"). Ark. Code 26-51-404(a)(1)(E) taxes "income derived from any source whatever". The federal
  * exclusions behind lines 8c and 8r are Arkansas law: sections 108 (26-51-404(b)(10)) and 117 (26-51-404(a)(4)).
  */
+const AR_TAXED_STUDENT_LOAN_REASONS: StudentLoanCancellationReason[] = ['closedSchoolOrMisled', 'educationDepartment', 'stateProgram', 'privateLender'];
+/**
+ * Canceled debt left out federally that is Arkansas income (AR-OI line 8). Sections 108 and 1017 are adopted "as in effect
+ * on January 1, 2019" (Act 870 of 2019, Ark. Code 26-51-404(b)(10)), before the main home exclusion was extended past 2017;
+ * student loans canceled "from other programs would be included" (instructions, item 15). An amount typed on AR-OI line 8
+ * is used alone until the filer says it does not hold the federal amounts.
+ */
+function arCanceledDebtLeftOutFederally(ctx: StateContext): Record<PersonRole, number> {
+  const typed = panelRows(ctx, 'ar-other-income').filter(r => String(r.line) === '8' && pos(r.amount) > 0);
+  if (typed.length && !typed.some(r => r.federalOtherIncomeInTypedAmount === 'no')) return { taxpayer: 0, spouse: 0 };
+  const home = mainHomeDebtLeftOutOnlyAsSuch(ctx);
+  const loans = studentLoanDebtLeftOutFederally(ctx, AR_TAXED_STUDENT_LOAN_REASONS);
+  return { taxpayer: home.taxpayer + loans.taxpayer, spouse: home.spouse + loans.spouse };
+}
 const AR_NOT_RECEIVED_INCOME = 'Arkansas taxes income "in the taxable year in which received" (Ark. Code 26-51-404(a)(2)), and an inclusion under section 951 or 951A is not a payment you received. If Arkansas taxes it in your case, enter it as an AR-OI addition.';
 const AR_OI_LINE_OF_OTHER_INCOME: StateLineOfOtherIncome = {
   '8c': { line: '8' }, '8e medical savings account': { line: '2' }, '8e typed': { line: '3' }, '8f': { line: '2' },
@@ -483,6 +529,10 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
   const otherIncome = arOtherIncomeOnOi(ctx);
   otherIncome.counted.forEach(a => { L['22'][a.owner] += a.amount; });
   notes.push(...otherIncome.notes);
+  const debtTaxedByArkansasOnly = arCanceledDebtLeftOutFederally(ctx);
+  WHO.forEach(who => { L['22'][who] += debtTaxedByArkansasOnly[who]; });
+  if (ofBothPeople(mainHomeDebtLeftOutOnlyAsSuch(ctx)) > 0) notes.push('Arkansas taxes canceled main home debt that federal law leaves out (AR-OI line 8): it follows section 108 as in effect on January 1, 2019, which covers only debt canceled before 2018 or under an arrangement in writing before 2018. If yours was agreed in writing before 2018, enter it as a subtraction on AR-OI.');
+  if (ofBothPeople(studentLoanDebtLeftOutFederally(ctx, AR_TAXED_STUDENT_LOAN_REASONS)) > 0) notes.push('Arkansas taxes canceled student loans that federal law leaves out, except Public Service Loan Forgiveness and total and permanent disability (AR-OI line 8).');
   panelRows(ctx, 'ar-other-income').forEach(r => {
     const line = String(r.line || '');
     const amt = pos(r.amount);
@@ -578,6 +628,8 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
     // Line 2: $5,000 per taxpayer for the Arkansas plan, $3,000 for another state's plan, $7,500 for a rollover.
     const t = Math.min(caps.tuitionAr, tuition.ar[who]) + Math.min(caps.tuitionOther, tuition.other[who]) + Math.min(caps.tuitionRollover, tuition.rollover[who]);
     adj['2'][who] += t;
+    // Line 15: a reservist's travel more than 100 miles from home, "whether or not you itemize" (AR2106 instructions, line 10).
+    if (!adj['15'][who]) adj['15'][who] = employeeBusinessExpensesByPerson(ctx)[who].reservistTravel;
     if (tuition.ar[who] > caps.tuitionAr) adjNotes.push(`AR1000ADJ line 2: $${dollars(tuition.ar[who] - caps.tuitionAr)} of tuition savings contributions over $${caps.tuitionAr} may be carried forward to the next 4 years.`);
   });
   const studentLoanPaid: ByWho = { taxpayer: pos(adjIn.studentLoan), spouse: 0 };
@@ -607,6 +659,7 @@ function arSpouseCapital(ctx: StateContext, term: 'long' | 'short'): number {
   });
   if (term === 'long') (ctx.input.otherIncome?.sources || []).forEach(s => { if (s.owner === 'spouse' && s.type === '1099-DIV') t += pos(s.capitalGainDistributions); });
   if (term === 'long') t += form4797Amounts(ctx.input, ctx.federal, { owner: 'spouse' }).capital;
+  t += capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, 'spouse')[term];
   return t;
 }
 
@@ -789,7 +842,10 @@ function figureAr(ctx: StateContext, rules: ArYearRules, facts: ArFacts, code: A
   A['17'] = A['13'] + A['14'] + A['15'] + A['16'];
   A['18'] = dollars(pos(ded.casualtyLoss));
   A['19'] = dollars(pos(ded.tuitionDeduction));
-  A['20'] = dollars(pos(ded.employeeBusinessExpenses));
+  // Line 20: "Any part of the line 10 total that is not deducted according to the special rules" (AR2106 instructions).
+  const employeeExpenses = employeeBusinessExpensesByPerson(ctx);
+  A['20'] = dollars(pos(ded.employeeBusinessExpenses)
+    || WHO.reduce((sum, who) => sum + employeeExpenses[who].allExpenses - employeeExpenses[who].reservistTravel, 0));
   A['21'] = dollars(pos(ded.otherMiscellaneous2pct));
   A['22'] = A['20'] + A['21'];
   A['23'] = agi;
@@ -853,7 +909,7 @@ function figureAr(ctx: StateContext, rules: ArYearRules, facts: ArFacts, code: A
   // Line 31: lump-sum distribution averaging (AR1000TD), typed; line 32: 10% of the federal additional tax on early
   // distributions (Form 5329 Parts I and II).
   const tax = panelRows(ctx, 'ar-tax-credits')[0] || {};
-  lines['31'] = dollars(pos(tax.lumpSumTax));
+  lines['31'] = dollars(pos(tax.lumpSumTax) || lumpSumTotal(ctx, form => arLumpSumTax(form, ctx.year, rules), 'whole'));
   const fed5329 = (fed.retirementDistributions || []).reduce((s, d) => s + pos(d.additionalTax), 0) + pos(tax.coverdellAdditionalTax);
   lines['32'] = dollars(fed5329 * 0.10);
   lines['33'] = lines['30'] + lines['31'] + lines['32'];
@@ -1130,10 +1186,12 @@ function computeArPartYear(ctx: StateContext, rules: ArYearRules): StateComputat
   cMap.forEach(([line, keys]) => { L[`C-${line}`] = dollars(ab(line) * share(...keys)); });
   // Line 22: each Schedule 1 amount of its own item follows that item; the rest follows lines 8b, 8d and 8z.
   const otherIncome = arOtherIncomeOnOi(ctx).counted;
-  if (otherIncome.length) {
+  const debtTaxedByArkansasOnly = ofBothPeople(arCanceledDebtLeftOutFederally(ctx));
+  if (otherIncome.length || debtTaxedByArkansasOnly) {
     const rest = allocationLinesWithoutOtherIncomeItems(ctx, 'AR', ['s1-8b', 's1-8z']);
     const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : py.dayShare;
-    L['C-22'] = dollars((ab('22') - otherIncome.reduce((t, a) => t + a.amount, 0)) * restShare + otherIncome.reduce((t, a) => t + a.stateAmount, 0));
+    L['C-22'] = dollars((ab('22') - otherIncome.reduce((t, a) => t + a.amount, 0) - debtTaxedByArkansasOnly) * restShare + otherIncome.reduce((t, a) => t + a.stateAmount, 0)
+      + debtTaxedByArkansasOnly * shareOfDebtNotOnFederalReturn(ctx));
   }
   L['C-23'] = cMap.reduce((t, [line]) => t + L[`C-${line}`], 0);
   // The Texarkana exemption (AR1000ADJ line 1) is income earned in Texarkana, Arkansas (or while a resident there), all

@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, sourcedWhileResident, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumAveragingTax, lumpSumForms, shareOfLumpSumReceivedAsResident, taxByRateSchedule } from './lump-sum-distribution.js';
 import { formRatio } from './residency.js';
 const SCDOR = 'https://dor.sc.gov/sites/dor/files';
 const COMMON = {
@@ -109,6 +110,12 @@ const halfEven = (v) => {
  * SC1040 line 6 (2026 line 8a): below $100,000 the SC1040TT tax table (rows $50 wide below $7,000 and $100 wide from
  * $7,000, each taxed at its midpoint); from $100,000 the rate schedule (rate x income, rounded, minus the constant).
  */
+/** SC4972 tax schedules for lines 19 and 22: over, tax on that amount, rate on the rest (2024: 6.2% less $659 and so on). */
+const LUMP_SUM_RATE_SCHEDULE = {
+    '2024': [[0, 0, 0], [3460, 3460 * 0.03 - 104, 0.03], [17330, 17330 * 0.062 - 659, 0.062]],
+    '2025': [[0, 0, 0], [3560, 3560 * 0.03 - 107, 0.03], [17830, 17830 * 0.06 - 642, 0.06]],
+    '2026': [[0, 0, 0.0199], [30000, 30000 * 0.0521 - 966, 0.0521]],
+};
 export function scTax(taxable, rules) {
     const x = Math.max(0, dollars(taxable));
     if (x >= 100000)
@@ -611,7 +618,34 @@ function computeSc(ctx, rules) {
     // ---- Tax: line 6 (2026 8a) from the table or the rate schedule; lines 7-9 (2026 8b-8d) as entered.
     const cr = panelRows(ctx, 'sc-credits')[0] || {};
     const tax = scTax(incomeSubjectToTax, rules);
-    const lumpSum = dollars(pos(cr.lumpSumTax));
+    // Form SC4972: 3.92% of the capital gain part and 10-year averaging on the rest. Lines 4 and 5 take the retirement and
+    // age 65 deductions that the SC1040 or Schedule NR did not use.
+    let figuredLumpSumTax = 0;
+    if (!pos(cr.lumpSumTax)) {
+        const deductionsBeyondIncome = { taxpayer: 0, spouse: 0 };
+        let incomeShortfall = py ? 0 : Math.max(0, num(L[agiLayout ? '6' : '4']) - num(L['3']));
+        people.forEach(p => { deductionsBeyondIncome[p] = Math.min(age65Ded[p], incomeShortfall); incomeShortfall -= deductionsBeyondIncome[p]; });
+        lumpSumForms(ctx).forEach(form => {
+            const person = form.recipient;
+            const share = form.shareOfDistribution;
+            const capitalGainTax = form.usesCapitalGainElection ? form.capitalGain * 0.0392 : 0;
+            let averagedTax = 0;
+            if (form.usesTenYearOption) {
+                const taxable = num(form.lines['10']);
+                const mostRetirement = is65(person) ? rules.retirement.age65 : rules.retirement.under65;
+                const retirementLeft = form.receivedAs === 'beneficiary' ? 0 : Math.min(taxable * share, Math.max(0, mostRetirement - retDed[person] - milDed[person]));
+                const ageLeft = is65(person) && !nr ? Math.max(0, deductionsBeyondIncome[person] - retirementLeft) : 0;
+                averagedTax = lumpSumAveragingTax({
+                    taxableAmount: Math.max(0, taxable - (retirementLeft + ageLeft) / share), annuityValue: num(form.lines['11']), hasMinimumDistributionAllowance: true,
+                    taxOnEqualPart: taxByRateSchedule(LUMP_SUM_RATE_SCHEDULE[String(year)]),
+                }) * share;
+                if (form.receivedAs === 'beneficiary')
+                    notes.push('SC4972 line 4: the retirement deduction for a surviving spouse is not taken off the lump sum. If you are the surviving spouse, figure SC4972 with it and enter the tax under the South Carolina credits.');
+            }
+            figuredLumpSumTax += (capitalGainTax + averagedTax) * shareOfLumpSumReceivedAsResident(ctx, form);
+        });
+    }
+    const lumpSum = dollars(pos(cr.lumpSumTax) || figuredLumpSumTax);
     const atbiTax = dollars(pos(cr.atbiTax));
     const catastrophe = dollars(pos(cr.catastropheExcess) * 0.025); // "taxed an additional 2.5%"
     const T = agiLayout ? { tax: '8a', lump: '8b', atbi: '8c', cat: '8d', total: '9' } : { tax: '6', lump: '7', atbi: '8', cat: '9', total: '10' };

@@ -32,6 +32,9 @@ import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, St
 import type { PartYearInfo } from './residency.js';
 import { alimonyNotOnFederalReturn, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
+import { nyLumpSumTaxes } from './ny-lump-sum-tax.js';
+import { canceledDebtInTypedAmountField, shareOfCanceledDebtIncome, studentLoanDebtTaxedFederally } from './canceled-debt.js';
 
 const PDF = 'https://www.tax.ny.gov/pdf';
 
@@ -297,7 +300,15 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   L['29'] = dollars(l29);
   // Line 30: NY 529 contributions (up to $5,000, $10,000 joint) and the 529 distributions included in federal AGI.
   L['30'] = dollars(Math.min(joint ? 10000 : 5000, pos(panelSum(ctx, 'ny-modifications', 'ny529Contributions')) + pos(panelSum(ctx, 'ny-529-deduction'))) + pos(panelSum(ctx, 'ny-modifications', 'ny529Earnings')));
-  L['31'] = dollars(typedSubtractions) + L['S-136'];
+  // Form IT-225 subtractions S-134, S-142 and S-144: student loans canceled for death or disability, by New York State, or
+  // under a federal program, "to the extent it was included in federal adjusted gross income" (from 2026 most are).
+  const studentLoansSubtracted = dollars(studentLoanDebtTaxedFederally(ctx, reason => reason !== 'privateLender'));
+  const subtractsStudentLoans = addsFederalAmountBesideTyped(typedSubtractions, (panelRows(ctx, 'ny-modifications')[0] || {}).canceledDebtInTypedAmount);
+  L['S-144'] = subtractsStudentLoans ? studentLoansSubtracted : 0;
+  if (studentLoansSubtracted) notes.push(subtractsStudentLoans
+    ? 'Form IT-225: New York leaves out student loans canceled for death or disability (S-134), by a New York State program (S-142) or under a federal program (S-144) that your federal return taxes. A program of another state does not count.'
+    : 'Form IT-225: your canceled student loan (S-134, S-142 or S-144) is taken to be in the other subtractions you typed. If it is not, answer the question there.');
+  L['31'] = dollars(typedSubtractions) + L['S-136'] + L['S-144'];
   L['32'] = L['25'] + L['26'] + L['27'] + L['28'] + L['29'] + L['30'] + L['31'];
   L['33'] = L['24'] - L['32'];
 
@@ -338,7 +349,14 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   const tax41 = Math.min(L['41'], L['39'] - tax40);
   L['43'] = Math.min(L['39'], L['40'] + L['41'] + L['42']);
   L['44'] = L['39'] - L['43'];
-  L['45'] = dollars(pos(panelSum(ctx, 'ny-other-credits', 'otherTaxes')));
+  // Form IT-230: the separate tax on a lump sum. Worksheet A takes off the household credit that the tax did not use.
+  const typedOtherTaxes = pos(panelSum(ctx, 'ny-other-credits', 'otherTaxes'));
+  const addsLumpSumTax = addsFederalAmountBesideTyped(typedOtherTaxes, (panelRows(ctx, 'ny-other-credits')[0] || {}).lumpSumInTypedAmount);
+  const lumpSumTaxes = addsLumpSumTax ? nyLumpSumTaxes(ctx, 'state', form => shareOfLumpSumReceivedAsResident(ctx, form)) : { onCapitalGain: 0, averaged: 0 };
+  L['IT230-2'] = dollars(lumpSumTaxes.onCapitalGain);
+  L['IT230-24'] = dollars(lumpSumTaxes.averaged);
+  L['45-typed'] = dollars(typedOtherTaxes);
+  L['45'] = L['45-typed'] + Math.max(0, L['IT230-2'] - Math.max(0, L['40'] - L['39'])) + L['IT230-24'];
   L['46'] = L['44'] + L['45'];
   void tax41;
 
@@ -488,13 +506,20 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['NYS-17'] = incomeMap.reduce((t, [line]) => t + L[`NYS-${line}`], 0);
   L['19'] = F['19'];
   L['18'] = L['17'] - L['19'];
-  L['NYS-18'] = dollars(col('adj').state);
+  // "You must use the following formula" for alimony paid (Line 18, Special rules): line 17 of the New York State column
+  // over line 17 of the Federal column, times the federal deduction; not above it, and zero when negative. The other
+  // adjustments keep the split of the adjustments. Later agreements use the same share in S-136 below.
+  const federalAlimonyPaid = alimonyPaidAmounts(ctx).onFederalReturn;
+  const alimonyShareOfNewYork = () => (L['17'] > 0 ? Math.min(1, Math.max(0, L['NYS-17'] / L['17'])) : 0);
+  const otherAdjustmentsOfNewYork = col('adj').federal ? col('adj').state * (col('adj').federal - federalAlimonyPaid) / col('adj').federal : 0;
+  L['NYS-18'] = dollars(otherAdjustmentsOfNewYork + federalAlimonyPaid * alimonyShareOfNewYork());
   // "Your NOL deduction is limited to the lesser of" the New York source part of the federal deduction and the New York
   // State amount of federal AGI "(but not less than zero) calculated without the NOL deduction" (line 16).
   const newYorkLoss = Math.max(0, -dollars(col('s1-8a').state));
   const disallowedLoss = Math.max(0, newYorkLoss - Math.max(0, L['NYS-17'] - L['NYS-18'] + newYorkLoss));
   L['NYS-16'] += disallowedLoss;
   L['NYS-17'] += disallowedLoss;
+  L['NYS-18'] = dollars(otherAdjustmentsOfNewYork + federalAlimonyPaid * alimonyShareOfNewYork());
   L['NYS-19'] = L['NYS-17'] - L['NYS-18'];
 
   // ---- Lines 20-31: additions and subtractions. Federal column: as on IT-201 (computeNy). NYS column: "the portion of
@@ -512,9 +537,8 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['28'] = F['29']; L['NYS-28'] = dollars(F['29'] * share('4b', '5b'));
   // S-136: line 17 of the New York State column over line 17 of the Federal column, times the alimony; no more than the
   // alimony, and zero when negative.
-  const alimonyShare = L['17'] > 0 ? Math.min(1, Math.max(0, L['NYS-17'] / L['17'])) : 0;
-  L['NYS-S-136'] = dollars(F['S-136'] * alimonyShare);
-  L['29'] = F['30'] + F['31']; L['NYS-29'] = dollars((L['29'] - F['S-136']) * py.dayShare) + L['NYS-S-136'];
+  L['NYS-S-136'] = dollars(F['S-136'] * alimonyShareOfNewYork());
+  L['29'] = F['30'] + F['31']; L['NYS-29'] = dollars((L['29'] - F['S-136'] - F['S-144']) * py.dayShare) + L['NYS-S-136'] + dollars(F['S-144'] * shareOfCanceledDebtIncome(ctx, 'NY'));
   L['30'] = F['32'];
   L['NYS-30'] = L['NYS-24'] + L['NYS-25'] + L['NYS-26'] + L['NYS-27'] + L['NYS-28'] + L['NYS-29'];
   L['31'] = F['33'];
@@ -541,7 +565,9 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['43'] = skip ? 0 : L['IT215-16'];
   L['44'] = Math.max(0, L['42'] - L['43']);
   // Line 45: "Round the result to the fourth decimal place"; more than 1 when the NYS column is larger.
-  const pct = skip ? 0 : round4(L['NYS-31'] / L['31']);
+  // Income percentage schedule of the IT-230 instructions: the capital gain part of a lump sum is on both sides.
+  const lumpSumCapitalGain = lumpSumTotal(ctx, form => form.lines['6'] || 0, 'whole');
+  const pct = skip ? 0 : round4((L['NYS-31'] + lumpSumTotal(ctx, form => form.lines['6'] || 0, 'receivedAsResident')) / (L['31'] + lumpSumCapitalGain));
   L['45-x10000'] = Math.round(pct * 10000);
   L['46'] = dollars(L['44'] * pct);
   // IT-203-ATT line 1: the resident credit (IT-112-R) for a part-year resident, on income of the resident period. Line 25
@@ -551,18 +577,21 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   Object.assign(L, osc.lines);
   osc.notes.forEach(n => notes.push(n));
   L['112R-30'] = osc.total;
-  L['112R-33'] = L['46'] + F['45'];
+  // IT-203-ATT line 18: Worksheet C, the tax on the capital gain part times the income percentage.
+  L['ATT-18'] = dollars(Math.max(0, num(F['IT230-2']) - Math.max(0, L['39'] - L['38'])) * pct);
+  L['112R-33'] = L['46'] + F['45-typed'] + L['ATT-18'];
   L['ATT-1'] = Math.min(osc.total, L['112R-33']);
   L['47'] = F['42'] + L['ATT-1'];
   L['48'] = Math.max(0, L['46'] - L['47']);
 
   // ---- IT-203-ATT Part 2: net other New York State taxes (line 49), with the excess credits set against them.
-  L['ATT-20'] = F['45'];
+  L['ATT-20'] = F['45-typed'] + L['ATT-18'];
   L['ATT-21'] = L['47'];
   L['ATT-22'] = L['46'];
   L['ATT-23'] = Math.max(0, L['ATT-21'] - L['ATT-22']);
   L['ATT-24'] = Math.max(0, L['ATT-20'] - L['ATT-23']);
-  L['ATT-29'] = L['ATT-24'];
+  L['ATT-25'] = num(F['IT230-24']); // Form IT-230 line 24
+  L['ATT-29'] = L['ATT-24'] + L['ATT-25'];
   L['ATT-30'] = Math.max(0, L['41'] - L['40']); // IT-216 line 16
   L['ATT-31'] = Math.max(0, L['ATT-29'] - L['ATT-30']);
   L['ATT-32'] = Math.max(0, L['43'] - L['42']); // IT-215 line 20
@@ -761,6 +790,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'federalNolInOtherAdditions', label: 'If your federal net operating loss deduction is larger than your taxable income: is the rest (A-215) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
       { key: 'alimonyReceivedInOtherAdditions', label: 'If you received alimony under an agreement from 2019 or later: is it (A-119) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it'], ['yes', 'Yes']] },
       { key: 'otherSubtractions', label: 'Line 31: other subtractions (Form IT-225 line 18)', kind: 'money' },
+      canceledDebtInTypedAmountField('those other subtractions'),
       { key: 'alimonyPaidInOtherSubtractions', label: 'If you paid alimony under an agreement from 2019 or later: is it (S-136) in those other subtractions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: subtract it'], ['yes', 'Yes']] },
     ],
   },
@@ -791,6 +821,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'nonrefundable', label: 'Line 42: other nonrefundable credits (IT-201-ATT line 7)', kind: 'money' },
       { key: 'refundable', label: 'Line 71: other refundable credits (IT-201-ATT line 18)', kind: 'money' },
       { key: 'otherTaxes', label: 'Line 45: net other NYS taxes (IT-201-ATT line 30)', kind: 'money' },
+      lumpSumInTypedAmountField('the other New York State taxes you typed'),
       { key: 'salesUseTax', label: 'Line 59: sales or use tax', kind: 'money' },
       { key: 'contributions', label: 'Line 60: voluntary contributions (IT-227)', kind: 'money' },
     ],

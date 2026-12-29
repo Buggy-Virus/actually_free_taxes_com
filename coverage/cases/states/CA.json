@@ -5318,6 +5318,824 @@
       "expect": {
         "stateReturnsCalc.CA.lines.CANR-19aE": 2000
       }
+    },
+    {
+      "id": "CA.2024.nonresident_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, column E: California ratio = California AGI without the alimony deduction over total AGI without it = 60,000 / 120,000 = 0.5; 12,000 x 0.5 = 6,000; line 27 column E = 54,000, column D = 108,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 6000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 108000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 54000
+      }
+    },
+    {
+      "id": "CA.2024.part_year_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, part-year resident: alimony paid while a resident, read by days, 12,000 x 182/366 = 5967.21, plus the rest times the California ratio 30,000 / 120,000 = 0.25: 1508.20; together 7475. Line 27 column E = 30,000 - 7475.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 7475,
+        "stateReturnsCalc.CA.lines.CANR-27E": 22525
+      }
+    },
+    {
+      "id": "CA.2025.nonresident_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, column E: California ratio = California AGI without the alimony deduction over total AGI without it = 60,000 / 120,000 = 0.5; 12,000 x 0.5 = 6,000; line 27 column E = 54,000, column D = 108,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 6000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 108000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 54000
+      }
+    },
+    {
+      "id": "CA.2025.part_year_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, part-year resident: alimony paid while a resident, read by days, 12,000 x 181/365 = 5950.68, plus the rest times the California ratio 30,000 / 120,000 = 0.25: 1512.33; together 7463. Line 27 column E = 30,000 - 7463.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 7463,
+        "stateReturnsCalc.CA.lines.CANR-27E": 22537
+      }
+    },
+    {
+      "id": "CA.2026.nonresident_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, column E: California ratio = California AGI without the alimony deduction over total AGI without it = 60,000 / 120,000 = 0.5; 12,000 x 0.5 = 6,000; line 27 column E = 54,000, column D = 108,000. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 6000,
+        "stateReturnsCalc.CA.lines.CANR-27D": 108000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 54000
+      }
+    },
+    {
+      "id": "CA.2026.part_year_federal_alimony_paid",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "Line 19a, part-year resident: alimony paid while a resident, read by days, 12,000 x 181/365 = 5950.68, plus the rest times the California ratio 30,000 / 120,000 = 0.25: 1512.33; together 7463. Line 27 column E = 30,000 - 7463. The 2026 instructions are not published; the 2025 rule is carried.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 7463,
+        "stateReturnsCalc.CA.lines.CANR-27E": 22537
+      }
+    },
+    {
+      "id": "CA.2025.nonresident_alimony_ratio_capped_at_one",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-ca-instructions.html",
+      "sourceNote": "California wages 60,000 and a Texas partnership loss of 20,000: 60,000 / 40,000 is over 1.00, so \"enter the amount from line 19a, column D on line 19a, column E\": 12,000.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "state": "TX",
+              "amount": -20000
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaid": 0,
+          "alimonyPaidAgreements": [
+            {
+              "id": 1,
+              "amount": 12000,
+              "agreementDate": "2015-03-01",
+              "recipientSsn": "000-00-0000"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CANR-19aE": 12000,
+        "stateReturnsCalc.CA.lines.CANR-27E": 48000
+      }
+    },
+    {
+      "id": "CA.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. (60,000 - 2,000) / 10 = 5,800: 34.90 + 2% x 2,310 = 81.10, x 10 = 811. (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.34": 811
+      }
+    },
+    {
+      "id": "CA.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. 1,100 + 10 x (87.30 + 3% x 1,890 = 144.00) = 2,540. (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.34": 2540
+      }
+    },
+    {
+      "id": "CA.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. Half of 811: 406. (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.34": 406
+      }
+    },
+    {
+      "id": "CA.2025.lump_sum_form_4972_capital_gain_only",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of 100,000 with only the 20% election for the capital gain part of 20,000 (80,000 stays on Form 1040 line 5b); interest 40,000. 5.5% x 20,000. (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": false,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.34": 1100
+      }
+    },
+    {
+      "id": "CA.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000. Form 540NR line 41. (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.41": 2540
+      }
+    },
+    {
+      "id": "CA.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.41": 0
+      }
+    },
+    {
+      "id": "CA.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_nonresident",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-g-1-instructions.html",
+      "sourceNote": "Schedule G-1: 5.5% of the capital gain part, and 10 times the tax on a tenth of the rest from its rate schedule; to Form 540 line 34. Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received by a nonresident; interest 40,000. \"California does not impose tax on distributions from qualified retirement plans received by nonresidents.\" (Read 2026-12-28.)",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.41": 0
+      }
     }
   ]
 }

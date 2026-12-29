@@ -373,7 +373,7 @@
       "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
       "status": "partial",
       "engineAnchor": "export function kyFamilySizePercent(",
-      "gap": "The Family Size Tax Credit Table is stored as printed for 2024 and 2025, with family size (you, your spouse unless status 4 living apart, IRC 152(c) qualifying children, at most 4) and the MGI worksheet (federal AGI plus non-Kentucky municipal interest and lump sums, or KY AGI; the spouse's income for status 4 living together, entered). 2026: the thresholds follow the 2026 federal poverty level and are not published; the 2025 table is carried.",
+      "gap": "The Family Size Tax Credit Table is stored as printed for 2024 and 2025, with family size (you, your spouse unless status 4 living apart, IRC 152(c) qualifying children, at most 4) and the MGI worksheet (federal AGI plus non-Kentucky municipal interest and lump sums, or KY AGI; the spouse's income for status 4 living together, entered). 2026: the thresholds follow the 2026 federal poverty level and are not published; the 2025 table is carried. Modified gross income takes the lump sum of Form 4972. The tax of Form 4972-K is typed (the state's site refuses automated reading).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",

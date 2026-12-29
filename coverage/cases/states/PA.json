@@ -6731,6 +6731,259 @@
         "stateReturnsCalc.PA.lines.6": 12000,
         "stateReturnsCalc.PA.lines.12": 368
       }
+    },
+    {
+      "id": "PA.2025.gains_from_other_forms_by_spouse",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "PA-40 line 5 (booklet, 2025): net gain or loss from the sale, exchange or disposition of property, with no short-term and long-term difference. Taxpayer: Form 6252 gain 6,000. Spouse: Form 8824 gain 1,500. Line 5 = 7,500.",
+      "covers": [
+        "PA.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form6252",
+              "longTermGain": 6000
+            },
+            {
+              "id": 2,
+              "reportedOnForm": "form8824",
+              "longTermGain": 1500,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.5": 7500
+      }
+    },
+    {
+      "id": "PA.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "PA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/cancellation-of-debt-and-bankruptcy-considerations.html",
+      "sourceNote": "No difference from the federal exclusions: Personal Income Tax Guide: a canceled \"personal, nonbusiness debt\" is not taxable. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; PA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.PA.stateTaxableIncome": 60000,
+        "stateReturnsCalc.PA.stateTaxBeforeCredit": 1842
+      }
+    },
+    {
+      "id": "PA.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/cancellation-of-debt-and-bankruptcy-considerations.html",
+      "sourceNote": "No difference from the federal exclusions: Personal Income Tax Guide: a canceled \"personal, nonbusiness debt\" is not taxable. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; PA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.PA.stateTaxableIncome": 60000,
+        "stateReturnsCalc.PA.stateTaxBeforeCredit": 1842
+      }
+    },
+    {
+      "id": "PA.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "PA",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/cancellation-of-debt-and-bankruptcy-considerations.html",
+      "sourceNote": "No difference from the federal exclusions: Personal Income Tax Guide: a canceled \"personal, nonbusiness debt\" is not taxable. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; PA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.PA.stateTaxableIncome": 60000,
+        "stateReturnsCalc.PA.stateTaxBeforeCredit": 1842
+      }
+    },
+    {
+      "id": "PA.2025.employee_expenses_need_schedule_ue",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet p. 14: \"PA law does not follow federal law for allowable employee business expenses.\" They are entered on Schedule UE; the federal deduction does not carry over. (Read 2026-12-28.)",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 47000,
+        "stateReturnsCalc.PA.lines.1c": 50000
+      }
     }
   ]
 }

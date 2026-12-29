@@ -1,4 +1,6 @@
-import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { lumpSumForms, lumpSumLeftOutOfFederalIncome, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
+import { employeeBusinessExpensesByPerson } from './employee-business-expenses.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { w2Box12Entries } from '../income-docs.js';
@@ -239,6 +241,25 @@ function computeAl(ctx, rules) {
         if (!f && d.line === 'pension' && !isCorrective)
             unmarkedPension = true;
     });
+    // "If you received a lump sum distribution from an Employee Benefit Plan, it should be included in gross income in the
+    // year received. There is no provision in Alabama law for forward averaging" (Form 40 booklet p. 14).
+    lumpSumForms(ctx).forEach(form => {
+        const total = form.distributions.reduce((sum, d) => sum + d.taxableAmount, 0);
+        const share = ctx.residency === 'nonresident' ? 1 : shareOfLumpSumReceivedAsResident(ctx, form);
+        form.distributions.forEach(d => {
+            const f = factOf(d.sourceId);
+            const leftOut = total > 0 ? lumpSumLeftOutOfFederalIncome(form) * d.taxableAmount / total : 0;
+            if (f && String(f.kind || 'taxable') !== 'taxable') {
+                exemptRet += leftOut;
+                return;
+            }
+            const typedForWholeForm = f && f.alabamaTaxable !== undefined && f.alabamaTaxable !== '';
+            // With the 20% election alone the ordinary part is still on the 1099-R above, and a typed amount was used there.
+            taxableRet[form.recipient] += (typedForWholeForm ? (form.usesTenYearOption ? pos(f.alabamaTaxable) : 0) : leftOut) * share;
+            if (!f)
+                unmarkedPension = true;
+        });
+    });
     if (unmarkedPension)
         notes.push('A pension is taxed in Alabama: if it is from a defined benefit plan, an Alabama, federal or military retirement system, or an Alabama police or firefighter system, mark it exempt under the Alabama retirement input.');
     people.forEach(p => {
@@ -344,7 +365,11 @@ function computeAl(ctx, rules) {
     // Line 19: "the amount of loss as shown on line 15 or line 16 (Section A) of Form 4684" less 10% of Alabama AGI. The
     // lines are not for income-producing property, and line 25 is a closed list that names impairment-related work expenses.
     A['19c'] = mo(personalCasualtyLossWithStateFloor(ctx, agi));
-    A['22'] = mo(pos(aFacts.miscTwoPercent));
+    // Line 20: "enter the net deductible amount from Federal Form 2106" for any job expenses not reimbursed.
+    const employeeExpenses = employeeBusinessExpensesByPerson(ctx);
+    A['20'] = addsFederalAmountBesideTyped(pos(aFacts.miscTwoPercent), aFacts.form2106InTypedAmount)
+        ? mo(employeeExpenses.taxpayer.allExpenses + (joint ? employeeExpenses.spouse.allExpenses : 0)) : 0;
+    A['22'] = A['20'] + mo(pos(aFacts.miscTwoPercent));
     A['23'] = Math.max(0, dollars(agi * rules.miscFloor));
     A['24'] = Math.max(0, A['22'] - A['23']);
     // Gambling losses "to the extent of gambling winnings": the federal 90% limit of 2026 is "Tied to Federal: No" (ADOR
@@ -688,7 +713,9 @@ export function computeAlNonresident(ctx, rules) {
     A['22-x10000'] = L['10-x10000'];
     A['23'] = pro(A['21']);
     A['24c'] = FL['A-19c']; // casualty and theft loss as the federal Schedule A allows it (own reading: not prorated)
-    A['27'] = FL['A-22'];
+    // Line 25: Form 2106 "adjusted to include only job expenses related to your Alabama source income", by the wages.
+    A['25'] = dollars(FL['A-20'] * S.line('1z'));
+    A['27'] = FL['A-22'] - FL['A-20'] + A['25'];
     A['28'] = Math.max(0, dollars(L['12C'] * rules.miscFloor));
     A['29'] = Math.max(0, A['27'] - A['28']);
     A['30'] = A['23'] + A['24c'] + A['29'];
@@ -851,6 +878,7 @@ const PANELS = [
             { key: 'railroadTier1', label: 'Line 7: railroad retirement tax (tier 1) paid', kind: 'money' },
             { key: 'otherTaxes', label: 'Line 8: other deductible taxes (S.U.I. paid to another state, gift tax, GST tax)', kind: 'money' },
             { key: 'miscTwoPercent', label: 'Lines 20-21: unreimbursed employee expenses and other expenses subject to the 2% limit', kind: 'money' },
+            { key: 'form2106InTypedAmount', label: 'If you filled in Form 2106: are those expenses already in the lines 20-21 amount?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add them from my federal return'], ['yes', 'Yes: do not count them again']] },
             { key: 'longTermCare', label: 'Line 26: qualified long-term care insurance premiums', kind: 'money' },
         ],
     },

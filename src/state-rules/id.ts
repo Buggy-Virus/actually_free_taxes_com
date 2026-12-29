@@ -33,7 +33,8 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm, addsFederalAmountBesideTyped } from './common.js';
+import { lumpSumInTypedAmountField, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { monthsOfResidence } from './residency.js';
 
@@ -196,7 +197,10 @@ function computeId(ctx: StateContext, rules: IdYearRules): StateComputation {
   A['3'] = dollars(Math.max(0, exemptInterest - pos(facts.idahoBondInterest)));
   A['4'] = typedSum('A4');
   A['5'] = typedSum('A5');
-  A['6'] = typedSum('A6');
+  // "The amount that Idaho taxes includes the ordinary income portion and the amount eligible for the federal capital gain
+  // election" (Idaho Code 63-3022(k)).
+  A['6-lumpSum'] = addsFederalAmountBesideTyped(typedSum('A6'), facts.lumpSumInTypedAmount) ? dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole')) : 0;
+  A['6'] = typedSum('A6') + A['6-lumpSum'];
   A['7'] = A['1'] + A['2'] + A['3'] + A['4'] + A['5'] + A['6'];
   lines['8'] = A['7'];
   lines['9'] = lines['7'] + lines['8'];
@@ -536,27 +540,39 @@ function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputat
   const fedTotal = dollars(col('9').federal - col('s1-8a').federal);
   const incomeRatio = fedTotal > 0 ? Math.min(1, Math.max(0, L['20'] / fedTotal)) : py.dayShare;
 
-  // ---- Lines 21-27: Idaho adjustments. Line 21 IRA and HSA by earned income of the Idaho period; line 22 moving
+  // ---- Lines 21-27: Idaho adjustments. Line 21 IRA, HSA, Archer MSA and section 501(c)(18)(D) plan contributions
+  // (Schedule 1 lines 20, 13, 23 and 24f) by earned income of the Idaho period; line 22 moving
   // expenses, alimony paid and student loan interest (Schedule 1 lines 14, 19a and 21) by line 20 over federal total income; line 23 self-employment deductions by the Idaho share of
-  // business income; line 24 the early withdrawal penalty by the Idaho share of interest; line 25 educator expenses by
-  // the Idaho share of wages. When the adjustments are assigned to periods, each is taken in that proportion.
+  // business income; line 24 the early withdrawal penalty by the Idaho share of interest; line 25 each other
+  // deduction by the Idaho share of the income it relates to (educator and Form 2106 expenses: wages; jury duty pay: that
+  // pay). The instructions name no rule for lines 24c, 24e, 24g, 24j and 24k; they are read the same way here. When the adjustments are assigned to periods, each is taken in that proportion.
   const sa = fed.schedule1Adjustments;
   const adjFed = dollars(col('adj').federal);
-  const iraHsa = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction);
-  const movingAlimonyAndStudentLoan = pos(fed.schedule1AdjustmentLines?.['14']) + alimonyPaidAmounts(ctx).onFederalReturn + pos(sa?.studentLoanInterest);
-  const penalty = pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
-  const restAdj = Math.max(0, adjFed - iraHsa - movingAlimonyAndStudentLoan - penalty);
-  const educator = Math.min(restAdj, pos(fed.schedule1AdjustmentLines?.['11']));
-  const seAdj = restAdj - educator;
+  const adjustmentLine = (key: string) => pos(fed.schedule1AdjustmentLines?.[key]);
+  const retirementAndMedicalAccounts = adjustmentLine('13') + adjustmentLine('20') + adjustmentLine('23') + adjustmentLine('24f');
+  const movingAlimonyAndStudentLoan = adjustmentLine('14') + alimonyPaidAmounts(ctx).onFederalReturn + pos(sa?.studentLoanInterest);
+  const penalty = adjustmentLine('18');
+  const seAdj = adjustmentLine('15') + adjustmentLine('16') + adjustmentLine('17');
+  /** Idaho's share of one line of other income (Schedule 1 lines 8h, 8l and 8m). */
+  const shareOfOtherIncomeLine = (line: string) => {
+    const item = py.items.find(i => i.ref === `schedule1Line:${line}`);
+    const ofIdaho = (item?.parts || []).filter(p => p.periodState === 'ID' || p.sourceState === 'ID').reduce((t, p) => t + p.amount, 0);
+    return item?.amount ? Math.min(1, Math.max(0, ofIdaho / item.amount)) : share('s1-8z');
+  };
+  const otherDeductions = (adjustmentLine('11') + adjustmentLine('12') + adjustmentLine('24g') + adjustmentLine('24j')) * share('1z')
+    + adjustmentLine('24a') * shareOfOtherIncomeLine('8h') + adjustmentLine('24b') * shareOfOtherIncomeLine('8l') + adjustmentLine('24c') * shareOfOtherIncomeLine('8m')
+    + adjustmentLine('24e') * share('s1-7') + (adjustmentLine('24h') + adjustmentLine('24i')) * share('s1-8z')
+    + (adjustmentLine('24d') + adjustmentLine('24k')) * incomeRatio;
+  const otherDeductionsFederal = ['11', '12', '24a', '24b', '24c', '24d', '24e', '24g', '24h', '24i', '24j', '24k'].reduce((t, k) => t + adjustmentLine(k), 0);
   const assigned = py.items.some(i => i.ref === 'adjustments' && i.parts.some(p => p.how === 'assigned'));
   const adjShare = adjFed ? Math.min(1, Math.max(0, col('adj').state / col('adj').federal)) : py.dayShare;
   L['W-21-3-x10000'] = Math.round((assigned ? adjShare : share('1z', 's1-3', 's1-6')) * 10000);
-  L['21'] = dollars(iraHsa * (assigned ? adjShare : share('1z', 's1-3', 's1-6')));
+  L['21'] = dollars(retirementAndMedicalAccounts * (assigned ? adjShare : share('1z', 's1-3', 's1-6')));
   L['W-22-3-x10000'] = Math.round((assigned ? adjShare : incomeRatio) * 10000);
   L['22'] = dollars(movingAlimonyAndStudentLoan * (assigned ? adjShare : incomeRatio));
   L['23'] = dollars(seAdj * (assigned ? adjShare : share('s1-3', 's1-5', 's1-6')));
   L['24'] = dollars(penalty * (assigned ? adjShare : share('2b')));
-  L['25'] = dollars(educator * (assigned ? adjShare : share('1z')));
+  L['25'] = dollars(assigned ? otherDeductionsFederal * adjShare : otherDeductions);
   L['26'] = L['21'] + L['22'] + L['23'] + L['24'] + L['25'];
   L['27'] = L['20'] - L['26'];
 
@@ -570,7 +586,8 @@ function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputat
   NR['A-1B'] = dollars(NR['A-1A'] * share('2b', '3b'));
   NR['A-4A'] = num(R['A-7']) - NR['A-1A'];
   // Federal net operating loss, "Column B: Leave Column B blank": line 20 does not hold the loss.
-  NR['A-4B'] = NR['A-4A'] - num(R['A-1']);
+  // A lump sum: "Column B: Enter any amount in Column A received while an Idaho resident."
+  NR['A-4B'] = NR['A-4A'] - num(R['A-1']) - num(R['A-6-lumpSum']) + (num(R['A-6-lumpSum']) ? dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')) : 0);
   NR['A-5A'] = NR['A-1A'] + NR['A-4A'];
   NR['A-5B'] = NR['A-1B'] + NR['A-4B'];
   // Part B: the state tax refund, U.S. government interest, child care (Idaho earned income over earned income), Social
@@ -772,6 +789,7 @@ const PANELS: StatePanelDef[] = [
     ratingKey: 'adj-ira', size: 'lg',
     fields: [
       { key: 'idahoBondInterest', label: 'Part of that tax-exempt interest from Idaho bonds', kind: 'money' },
+      lumpSumInTypedAmountField('the other additions you typed (Form 39R Part A line 6)'),
       { key: 'otherExemptInterest', label: 'Other non-Idaho bond interest exempt federally, not on a 1099', kind: 'money' },
       { key: 'usObligationOther', label: 'Other U.S. government obligation interest in AGI', kind: 'money' },
       { key: 'railroadBenefitsTaxable', label: 'Taxable railroad retirement benefits (Form 1040 lines 5b / 6b from RRB forms)', kind: 'money' },

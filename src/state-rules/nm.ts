@@ -34,7 +34,10 @@
 import { businessNetProfits } from './business-profit.js';
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
+import { canceledDebtLeftOutExceptInBankruptcy, ofBothPeople } from './canceled-debt.js';
 
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
@@ -389,7 +392,7 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   lines['17'] = Math.max(0, lines['9'] + lines['10'] + lines['11'] - lines['12'] - lines['13'] - lines['14'] - lines['15'] - lines['16']);
   lines['18'] = nmTax(lines['17'], st.column, rules);
   // Line 19 worksheet: tax on lump-sum distributions (federal Form 4972 amount).
-  const lumpSum = pos(facts.lumpSum4972);
+  const lumpSum = pos(facts.lumpSum4972) || lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole');
   if (lumpSum > 0) {
     const L19: Record<string, number> = {};
     L19['1'] = lines['17']; L19['2'] = dollars(lumpSum); L19['3'] = dollars(L19['2'] * 0.20); L19['4'] = L19['1'] + L19['3'];
@@ -431,10 +434,13 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   RC['6'] = dollars(pos(s1['7']) + pos(rc.workersComp));
   RC['7'] = dollars(pos(rc.publicAssistance));
   RC['8'] = dollars(businessNetProfits(ctx).reduce((s, b) => s + Math.max(0, b.netProfit), 0) + Math.max(0, num(s1['5'])) + Math.max(0, num(s1['6'])));
-  // Gains typed as totals have no sales on Form 8949.
-  RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
+  // Gains typed as totals and gains from other forms (Schedule D lines 4, 5, 11 and 12) have no sales on Form 8949.
+  const gainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms);
+  RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + pos(gainsFromOtherForms.short) + pos(gainsFromOtherForms.long) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
   RC['10'] = dollars(pos(rc.gifts));
-  RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(rc.otherIncome));
+  // "Income from discharge of indebtedness not involving bankruptcy" counts (PIT-RC line 11 list), so what Form 982 leaves
+  // out for insolvency, a main home, a farm or real property business debt does too.
+  RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(s1['8c']) + ofBothPeople(canceledDebtLeftOutExceptInBankruptcy(ctx)) + pos(rc.otherIncome));
   const mgiSum = ['4', '5', '6', '7', '8', '9', '10', '11'].reduce((s, l) => s + RC[l], 0) + (mfs ? dollars(pos(rc.spouseIncome)) : 0);
   // "Total must equal or exceed Federal Adjusted Gross Income".
   RC['12'] = Math.max(mgiSum, agi);
@@ -799,6 +805,11 @@ function computeNmPartYear(ctx: StateContext, rules: NmYearRules): StateComputat
   rows.forEach(([l, keys, part]) => { B[`${l}-1`] = dollars(sumOf(keys, 'federal')); B[`${l}-2`] = dollars(sumOf(keys, part)); });
   B['2-1'] += muni;
   B['2-2'] += dollars(muni * muniShare);
+  // Line 3 includes "lump-sum distributions"; a part-year resident allocates "only the amount ... received while a resident".
+  if (!pos((panelRows(ctx, 'nm-facts')[0] || {}).lumpSum4972)) {
+    B['3-1'] += dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
+    B['3-2'] += dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident'));
+  }
   B['9-1'] = rows.reduce((s, [l]) => s + B[`${l}-1`], 0);
   B['9-2'] = rows.reduce((s, [l]) => s + B[`${l}-2`], 0);
   // ---- Line 10: federal adjustments; column 2 by the Line 10, Column 2 Worksheet.

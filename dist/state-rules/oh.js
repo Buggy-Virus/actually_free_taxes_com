@@ -417,6 +417,8 @@ function computeOh(ctx, rules, py) {
     // Line 3: lump sum retirement credit (worksheet p. 43), for each person who elects it; it replaces line 2.
     C['3'] = 0;
     const lumpRetirePeople = people.filter(p => !!lump[`${p}RetirementCredit`]);
+    if (lumpRetirePeople.length && (ctx.federal.form4972?.forms || []).some(form => form.usesTenYearOption))
+        notes.push('Lump sum retirement credit: only for a distribution that is in your Ohio adjusted gross income. One taxed with the 10-year option on federal Form 4972 is not, so it gives no credit.');
     if (underCreditLimit)
         lumpRetirePeople.forEach(p => {
             const age = ages[p];

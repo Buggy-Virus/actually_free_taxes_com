@@ -48,7 +48,7 @@
       "status": "partial",
       "engineAnchor": "A['57'] = dollars(Math.max(0, box8 - pos(facts.utahExemptInterest)));",
       "testAnchor": "UT.2025.interest_additions_subtractions",
-      "gap": "Figured: non-Utah municipal interest (code 57, from 1099-INT box 8 and 1099-DIV box 12 less the part the user marks exempt), U.S. government interest (code 71, 1099-INT box 3), railroad retirement (code 78, 1099-Rs the user marks plus railroad benefits in line 6b), the state refund (line 7). Typed by code: 51, 53, 54, 56, 60, 61, 67, 68, 69, 71 (Utah municipal interest in AGI), 77, 79, 82, 85, 88, 89, 90 and the 2026 Social Security repayment subtraction.",
+      "gap": "Figured: non-Utah municipal interest (code 57, from 1099-INT box 8 and 1099-DIV box 12 less the part the user marks exempt), U.S. government interest (code 71, 1099-INT box 3), railroad retirement (code 78, 1099-Rs the user marks plus railroad benefits in line 6b), the state refund (line 7). Typed by code: 51, 53, 54, 56, 60, 61, 67, 68, 69, 71 (Utah municipal interest in AGI), 77, 79, 82, 85, 88, 89, 90 and the 2026 Social Security repayment subtraction. Code 51 is figured from Form 4972 when nothing is typed.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",

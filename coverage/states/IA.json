@@ -186,13 +186,13 @@
       "form": "IA 1040, Line 6",
       "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "passthrough",
-      "gap": "The Iowa lump-sum tax (line 6: 25% of the federal Form 4972 tax, not for a recipient 55 or older, disabled or a survivor) is a typed amount. Iowa has no minimum tax from 2023.",
+      "gap": "The Iowa lump-sum tax (line 6: 25% of the federal Form 4972 tax, not for a recipient 55 or older, disabled or a survivor) is a typed amount. Iowa has no minimum tax from 2023. Line 6 is 25% of the federal Form 4972 tax only for a beneficiary who says no exemption applies.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://revenue.iowa.gov/media/4435/download?inline",
         "finding": "Line 6 (2025 instructions p. 13): 25% of the federal tax from Form 4972 for Iowa residents, with the 2025 exception for recipients 55 or older, disabled or survivors."
       },
-      "engineAnchor": "L['6'] = ctx.residency === 'nonresident' ? 0 : r2(pos(facts.lumpSumTax));",
+      "engineAnchor": "L['6'] = ctx.residency === 'nonresident' ? 0 : r2(pos(facts.lumpSumTax) || lumpSumTotal(ctx, form => (isTaxedInIowa(form) ? form.tax * 0.25 : 0), 'receivedAsResident'));",
       "engineFile": "src/state-rules/ia.ts"
     },
     {

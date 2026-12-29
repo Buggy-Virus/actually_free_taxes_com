@@ -1,4 +1,5 @@
 import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { lumpSumLeftOutOfFederalIncome, lumpSumTotal } from './lump-sum-distribution.js';
 import { ageAtEndOfYear } from '../household.js';
 const FORMS = 'https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT';
 const USE_TAX = {
@@ -354,9 +355,11 @@ function computeMi(ctx, rules) {
         H['15'] = dollars(pos(inc['2a']) + pos(inc['2b']) + pos(inc['3b']));
         H['16'] = Math.max(0, dollars(num(s1['3']) + num(s1['6'])));
         H['17'] = Math.max(0, dollars(num(s1['5'])));
-        H['18'] = dollars(pos(inc['4b']) + pos(inc['5b']));
+        // A lump sum taxed on Form 4972 is "income specifically excluded" from federal adjusted gross income (MCL 206.510).
+        H['18'] = dollars(pos(inc['4b']) + pos(inc['5b']) + lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'whole'));
         H['19'] = dollars(num(inc['7']));
-        H['20'] = dollars(pos(s1['2a']) + Math.max(0, pos(s1['8b']) - 300) + num(s1['8z']));
+        // Household income is federal AGI plus what it leaves out (MCL 206.510(1)), so taxable canceled debt counts.
+        H['20'] = dollars(pos(s1['2a']) + Math.max(0, pos(s1['8b']) - 300) + pos(s1['8c']) + num(s1['8z']));
         H['21'] = Math.max(0, dollars(pos(inc['6a']) - pos(hp.medicarePremiums)));
         H['22'] = dollars(pos(hp.childSupport));
         H['23'] = dollars(pos(s1['7']));

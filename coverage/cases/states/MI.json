@@ -2252,6 +2252,242 @@
         "stateReturnsCalc.MI.lines.16": 54200,
         "stateReturnsCalc.MI.lines.17": 2304
       }
+    },
+    {
+      "id": "MI.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "MI",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+      "sourceNote": "No difference from the federal exclusions: MCL 206.30(1) starts from federal AGI and names no addition for canceled debt (a filer may use the current Code). Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; MI taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "MI.starting_point"
+      ],
+      "input": {
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MI.stateTaxableIncome": 54400,
+        "stateReturnsCalc.MI.stateTaxBeforeCredit": 2312
+      }
+    },
+    {
+      "id": "MI.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "MI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+      "sourceNote": "No difference from the federal exclusions: MCL 206.30(1) starts from federal AGI and names no addition for canceled debt (a filer may use the current Code). Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; MI taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "MI.starting_point"
+      ],
+      "input": {
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MI.stateTaxableIncome": 54200,
+        "stateReturnsCalc.MI.stateTaxBeforeCredit": 2304
+      }
+    },
+    {
+      "id": "MI.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "MI",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+      "sourceNote": "No difference from the federal exclusions: MCL 206.30(1) starts from federal AGI and names no addition for canceled debt (a filer may use the current Code). Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; MI taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "MI.starting_point"
+      ],
+      "input": {
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MI.stateTaxableIncome": 54100,
+        "stateReturnsCalc.MI.stateTaxBeforeCredit": 2299
+      }
+    },
+    {
+      "id": "MI.2025.household_resources_count_canceled_debt",
+      "jurisdiction": "MI",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-510",
+      "sourceNote": "MCL 206.510(1): income for the homestead credit is \"federal adjusted gross income ... plus all income specifically excluded\". Wages 20,000 and 6,000 of taxable canceled debt: household resources 26,000. (Read 2026-12-28.)",
+      "covers": [
+        "MI.property_rent_credits.homestead"
+      ],
+      "input": {
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 20000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Card",
+              "amountCanceled": 6000,
+              "kind": "personal"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-homestead",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.CR-20": 6000,
+        "stateReturnsCalc.MI.lines.CR-33": 26000
+      }
     }
   ]
 }

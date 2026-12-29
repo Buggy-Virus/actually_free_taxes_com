@@ -34,6 +34,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import type { PartYearInfo } from './residency.js';
 
 const NCDOR = 'https://www.ncdor.gov';
@@ -204,8 +205,8 @@ const SCHEDULE_S_TYPED: [string, string][] = [
   ['6', 'A6 Federal basis over state basis of property disposed of'], ['7', 'A7 Federal net operating loss deduction'],
   ['8', 'A8 Income taxes deducted by an S corporation, partnership, estate or trust'],
   ['9', 'A9 NC 529 withdrawal not used for a permitted purpose (amount deducted before 2014)'],
-  ['10', 'A10 Discharge of qualified principal residence debt'], ['11', 'A11 Employer payments of qualified education loans'],
-  ['12', 'A12 Expenses allocable to income not taxed by NC'], ['13', 'A13 Discharge of certain student loan debt'],
+  ['10', 'A10 Discharge of qualified principal residence debt (through 2025; blank: from Form 982)'], ['11', 'A11 Employer payments of qualified education loans'],
+  ['12', 'A12 Expenses allocable to income not taxed by NC'], ['13', 'A13 Discharge of certain student loan debt (through 2025; blank: from the canceled debts)'],
   ['14', 'A14 Taxed pass-through entity loss'], ['15', 'A15 Other addition (e.g. "Domestic R&E", NCDOR notice)'],
   ['22', 'B22 Bonus asset basis'], ['23f', 'B23 Bonus depreciation (20% of 2020-2024 add-backs)'],
   ['24f', 'B24 IRC section 179 expense (20% of 2020-2024 add-backs)'], ['25', 'B25 Recognized IRC 1400Z-2 gain'],
@@ -331,6 +332,12 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
   const typed = panelRows(ctx, 'nc-schedule-s');
   const typedLine = (line: string) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
   ADDITION_LINES.slice(1).forEach(l => { S[l] = typedLine(l); });
+  // Lines 10 and 13, for 2014 and 2021 through 2025: canceled main home debt, and student loans left out only by the
+  // American Rescue Plan Act, less what insolvency would leave out (G.S. 105-153.5(c)).
+  if (ctx.year <= 2025) {
+    if (!S['10']) S['10'] = dollars(ofBothPeople(mainHomeDebtLeftOutOnlyAsSuch(ctx)));
+    if (!S['13']) S['13'] = dollars(ofBothPeople(studentLoanDebtLeftOutFederally(ctx, STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN)));
+  }
   // Line 7: "If you utilized a federal net operating loss ... enter the amount of the loss deducted" (D-401).
   S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule S line 7', 'Enter a North Carolina loss (line 39, Form NC-NOL) under the North Carolina inputs.'));
   S['16'] = ADDITION_LINES.reduce((s, l) => s + S[l], 0);

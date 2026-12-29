@@ -2895,6 +2895,860 @@
         "stateReturnsCalc.AL.lines.P2-3C": 3500,
         "stateReturnsCalc.AL.lines.9C": 46500
       }
+    },
+    {
+      "id": "AL.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://admincode.legislature.state.al.us/api/rule/810-3-14-.02",
+      "sourceNote": "No difference from the federal exclusions: rule 810-3-14-.02 applies \"26 U.S.C. 108\" with no date. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; AL taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "AL.starting_point"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.AL.stateTaxableIncome": 50781,
+        "stateReturnsCalc.AL.stateTaxBeforeCredit": 2498
+      }
+    },
+    {
+      "id": "AL.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://admincode.legislature.state.al.us/api/rule/810-3-14-.02",
+      "sourceNote": "No difference from the federal exclusions: rule 810-3-14-.02 applies \"26 U.S.C. 108\" with no date. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; AL taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "AL.starting_point"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.AL.stateTaxableIncome": 50925,
+        "stateReturnsCalc.AL.stateTaxBeforeCredit": 2508
+      }
+    },
+    {
+      "id": "AL.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://admincode.legislature.state.al.us/api/rule/810-3-14-.02",
+      "sourceNote": "No difference from the federal exclusions: rule 810-3-14-.02 applies \"26 U.S.C. 108\" with no date. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; AL taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "AL.starting_point"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.AL.stateTaxableIncome": 50977,
+        "stateReturnsCalc.AL.stateTaxBeforeCredit": 2508
+      }
+    },
+    {
+      "id": "AL.2024.lump_sum_form_4972_ten_year_option",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 booklet p. 14: a lump sum \"should be included in gross income in the year received. There is no provision in Alabama law for forward averaging\". Lump sum of 60,000, 10-year option (Form 4972 lines 8 and 10 60,000, line 16 2,000); interest 40,000. Schedule RS line 9 60,000 less the 6,000 exclusion at 65: 54,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.retirement_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 60000,
+              "grossDistribution": 60000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true
+            }
+          ]
+        },
+        "residentState": "AL"
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.RS-P-9": 60000,
+        "stateReturnsCalc.AL.lines.RS-P-10": 6000,
+        "stateReturnsCalc.AL.lines.RS-P-11": 54000
+      }
+    },
+    {
+      "id": "AL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 booklet p. 14: a lump sum \"should be included in gross income in the year received. There is no provision in Alabama law for forward averaging\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option; interest 40,000. The capital gain part too: 100,000 less 6,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.retirement_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "AL"
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.RS-P-11": 94000
+      }
+    },
+    {
+      "id": "AL.2026.lump_sum_form_4972_shared_distribution",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 booklet p. 14: a lump sum \"should be included in gross income in the year received. There is no provision in Alabama law for forward averaging\". Lump sum of the filer's half, 30,000, of a distribution of 60,000 shared by two (box 9a 50%); interest 40,000. Own half only. (Read 2026-12-28.)",
+      "covers": [
+        "AL.retirement_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 30000,
+              "grossDistribution": 30000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "shareOfDistributionPercent": 50
+            }
+          ]
+        },
+        "residentState": "AL"
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.RS-P-9": 30000,
+        "stateReturnsCalc.AL.lines.RS-P-11": 24000
+      }
+    },
+    {
+      "id": "AL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 booklet p. 14: a lump sum \"should be included in gross income in the year received. There is no provision in Alabama law for forward averaging\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received while living in the state (January to June); interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "AL.retirement_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AL",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.RS-P-9": 100000
+      }
+    },
+    {
+      "id": "AL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 booklet p. 14: a lump sum \"should be included in gross income in the year received. There is no provision in Alabama law for forward averaging\". Lump sum of 100,000, of which 20,000 capital gain at 20% and 80,000 under the 10-year option, received after moving to Florida; interest 40,000.  (Read 2026-12-28.)",
+      "covers": [
+        "AL.retirement_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1935-03-01"
+        },
+        "w2s": [],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 40000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Plan",
+              "distributionCode": "7",
+              "owner": "taxpayer",
+              "amount": 100000,
+              "grossDistribution": 100000
+            }
+          ],
+          "lumpSumDistributions": [
+            {
+              "id": 1,
+              "sourceId": 2,
+              "receivedAs": "participant",
+              "isWholeBalance": true,
+              "wasInPlanFiveYears": true,
+              "electsTenYearOption": true,
+              "electsCapitalGain": true,
+              "capitalGainBox3": 20000
+            }
+          ]
+        },
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AL",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.RS-P-9": 0
+      }
+    },
+    {
+      "id": "AL.2024.employee_expenses_form_2106",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 3,000 less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 50000,
+        "stateReturnsCalc.AL.lines.A-20": 3000,
+        "stateReturnsCalc.AL.lines.A-22": 3000,
+        "stateReturnsCalc.AL.lines.A-23": 1000,
+        "stateReturnsCalc.AL.lines.A-24": 2000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_form_2106",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 3,000 less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 50000,
+        "stateReturnsCalc.AL.lines.A-20": 3000,
+        "stateReturnsCalc.AL.lines.A-22": 3000,
+        "stateReturnsCalc.AL.lines.A-23": 1000,
+        "stateReturnsCalc.AL.lines.A-24": 2000
+      }
+    },
+    {
+      "id": "AL.2026.employee_expenses_form_2106",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 3,000 less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 50000,
+        "stateReturnsCalc.AL.lines.A-20": 3000,
+        "stateReturnsCalc.AL.lines.A-22": 3000,
+        "stateReturnsCalc.AL.lines.A-23": 1000,
+        "stateReturnsCalc.AL.lines.A-24": 2000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_reservist_and_official",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. Any employee: line 10 of both spouses, 2,000 + 400 + 600 + 3,000 = 6,000, also what the federal rate for lodging cuts. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-20": 6000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_impairment_related",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Impairment-related work expenses are on Schedule A line 25, not under the 2% limit. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-20": 0,
+        "stateReturnsCalc.AL.lines.A-25": 3000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_typed_amount",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 1,000 of union dues typed and answered \"No\": both. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "itemized",
+            "itemKey": "al-itemized",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "miscTwoPercent": 1000,
+                "form2106InTypedAmount": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-22": 4000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_typed_amount_not_answered",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. The same without an answer: the typed amount is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "itemized",
+            "itemKey": "al-itemized",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "miscTwoPercent": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-22": 1000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_nonresident",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40NR Schedule A line 25: Form 2106 \"must be adjusted to include only job expenses related to your Alabama source income\". 30,000 of 60,000 wages are from Alabama: half of 3,000 (our reading of the share). (Read 2026-12-28.)",
+      "covers": [
+        "AL.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-27": 1500
+      }
     }
   ]
 }

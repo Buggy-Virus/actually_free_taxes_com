@@ -39,6 +39,15 @@ export interface Form4972ForParticipant {
   /** The plan participant: the recipient, or the name typed. */
   participant: string;
   sourceIds: number[];
+  /** The filer's own Forms 1099-R box 2a, with unrealized appreciation the filer elects to have taxed now. */
+  distributions: { sourceId: number; taxableAmount: number }[];
+  /** The filer's own box 3 (with its part of that appreciation), whether or not the 20% election is made. */
+  capitalGain: number;
+  /** Box 9a as a fraction: lines 8 to 28 are for the whole distribution. */
+  shareOfDistribution: number;
+  /** The whole death benefit exclusion, before it is divided between lines 6 and 9. */
+  deathBenefitExclusion: number;
+  receivedAs: 'participant' | 'beneficiary' | 'alternatePayee';
   usesCapitalGainElection: boolean;
   usesTenYearOption: boolean;
   lines: Record<string, number>;
@@ -49,7 +58,7 @@ export interface Form4972ForParticipant {
 export interface Form4972Result {
   forms: Form4972ForParticipant[];
   tax: number;
-  /** Lines 6 and 10 together, the amount some states add to income. */
+  /** Lines 6 and 10 together, the filer's own part: the amount some states add to income. */
   taxedAmount: number;
   notes: string[];
 }
@@ -176,13 +185,15 @@ export function figureLumpSumDistributions(input: {
     const percent = (typed: unknown, fallback: number) => (positive(typed) > 0 ? Math.min(1, positive(typed) / 100) : fallback);
     const shareOfDistribution = percent(first.shareOfDistributionPercent, 1);
     const mayExcludeDeathBenefit = first.receivedAs === 'beneficiary' && !!first.participantDeathDate && first.participantDeathDate < DEATH_BENEFIT_EXCLUSION_DIED_BEFORE;
+    const appreciationOf = (g: { row: LumpSumDistributionRow }) => (g.row.includesUnrealizedAppreciation ? positive(g.row.unrealizedAppreciationBox6) : 0);
+    const taxableAmount = total(g => positive(g.source.amount));
+    const capitalGain = total(g => Math.min(positive(g.source.amount), positive(g.row.capitalGainBox3)));
+    const deathBenefitExclusion = mayExcludeDeathBenefit ? Math.min(DEATH_BENEFIT_EXCLUSION_LIMIT, positive(first.deathBenefitExclusion)) : 0;
     const lines = computeForm4972Lines({
-      taxableAmount: total(g => positive(g.source.amount)),
-      capitalGain: total(g => Math.min(positive(g.source.amount), positive(g.row.capitalGainBox3))),
-      unrealizedAppreciationIncluded: total(g => (g.row.includesUnrealizedAppreciation ? positive(g.row.unrealizedAppreciationBox6) : 0)),
+      taxableAmount, capitalGain, unrealizedAppreciationIncluded: total(appreciationOf),
       annuityValue: total(g => positive(g.row.annuityValueBox8)),
       shareOfDistribution, shareOfAnnuity: percent(first.shareOfAnnuityPercent, shareOfDistribution),
-      deathBenefitExclusion: mayExcludeDeathBenefit ? Math.min(DEATH_BENEFIT_EXCLUSION_LIMIT, positive(first.deathBenefitExclusion)) : 0,
+      deathBenefitExclusion,
       estateTax: first.receivedAs === 'beneficiary' ? positive(first.estateTaxOnLumpSum) : 0,
       electsCapitalGain, electsTenYearOption,
     });
@@ -208,15 +219,17 @@ export function figureLumpSumDistributions(input: {
     const recipient = recipientOf(group[0].source);
     return {
       recipient, participant: String(first.participantName || '').trim() || (first.receivedAs === 'participant' || !first.receivedAs ? 'the recipient' : 'the participant'),
-      sourceIds: group.map(g => g.source.id), usesCapitalGainElection: electsCapitalGain, usesTenYearOption: electsTenYearOption,
+      sourceIds: group.map(g => g.source.id), distributions: group.map(g => ({ sourceId: g.source.id, taxableAmount: r2(positive(g.source.amount) + appreciationOf(g)) })),
+      capitalGain: taxableAmount > 0 ? r2(capitalGain * (1 + total(appreciationOf) / taxableAmount)) : 0, shareOfDistribution, deathBenefitExclusion, receivedAs: first.receivedAs || 'participant',
+      usesCapitalGainElection: electsCapitalGain, usesTenYearOption: electsTenYearOption,
       lines, tax: electsTenYearOption ? lines['30'] : lines['7'] || 0,
     };
   }).filter(form => form.usesCapitalGainElection || form.usesTenYearOption);
   const tax = r2(forms.reduce((t, f) => t + f.tax, 0));
-  const taxedAmount = r2(forms.reduce((t, f) => t + (f.lines['6'] || 0) + (f.lines['10'] || 0), 0));
+  const taxedAmount = r2(forms.reduce((t, f) => t + (f.lines['6'] || 0) + (f.lines['10'] || 0) * f.shareOfDistribution, 0));
   if (tax > 0) {
     notes.unshift(`Line 16: includes ${dollarsAndCents(tax)} of tax on a lump-sum distribution from Form 4972 (check box 2).`);
-    notes.push('A state that taxes lump sums has its own line for the amount or the tax from Form 4972. Kansas, Missouri, Nebraska, North Dakota and Vermont get it from this form; in any other state, look at its panel.');
+    notes.push('Most states with an income tax also tax a lump sum. Their returns here take it from this form, except Kentucky, which has its own Form 4972-K to fill in.');
   }
   return { form4972: { forms, tax, taxedAmount, notes }, sources: input.sources.map(s => replaced.get(s.id) || s) };
 }
