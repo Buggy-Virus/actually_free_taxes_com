@@ -487,6 +487,7 @@ export function computeForm4562(input: Form4562Input): Form4562Result {
       ...(dateAssetSold ? { dateAssetSold } : {}), shortTaxYear, basisChangeInYear, usesAdjustedBasisEntered: !current,
     });
     const { figuredMethodYear } = figuredAssetYear;
+    if (current && !a.propertyKindForDepreciation && isPersonal(a) && percentsUsedByOwner.percentInBusiness <= 50) notes.push(`Form 4562: if ${nameOfAsset(a)} is a vehicle, a boat, an aircraft or property used for entertainment, choose that kind of property. Used 50% or less for business, it can't have the special allowance and is depreciated by the straight line method.`);
     if (figuredMethodYear.isTableMissing) notes.push(`Form 4562: the percentage table for ${nameOfAsset(a)} is still loading, so its depreciation is not figured yet.`);
     if (figuredAssetYear.isUnrecoveredBasisNeeded) notes.push(`Form 4562 Part V: the recovery period of ${nameOfAsset(a)} is over. Enter its unrecovered basis (Pub. 463, Deductions in years after the recovery period); nothing is deducted without it.`);
     if (isPassengerAutomobile(a) && figuredAssetYear.yearlyLimitForAutomobile === undefined && !figuredAssetYear.isUnrecoveredBasisNeeded) notes.push(`Form 4562 Part V: the yearly limit for ${nameOfAsset(a)}, placed in service before 2004, is not in this app, so no limit is applied.`);

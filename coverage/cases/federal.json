@@ -48257,7 +48257,7 @@
             {
               "id": 1,
               "principalCropOrActivity": "Almonds",
-              "salesOfProductsRaised": 200000
+              "salesOfRaisedProducts": 200000
             }
           ],
           "depreciableAssets": [
@@ -48298,7 +48298,7 @@
             {
               "id": 1,
               "principalCropOrActivity": "Corn",
-              "salesOfProductsRaised": 200000
+              "salesOfRaisedProducts": 200000
             }
           ],
           "depreciableAssets": [
@@ -48387,7 +48387,7 @@
             {
               "id": 1,
               "principalCropOrActivity": "Grapes",
-              "salesOfProductsRaised": 200000
+              "salesOfRaisedProducts": 200000
             }
           ],
           "depreciableAssets": [

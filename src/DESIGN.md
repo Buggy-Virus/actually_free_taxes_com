@@ -34,8 +34,8 @@ Not responsible for what a particular state or place does: that is in the parts 
 - Depreciation has one method for every kind of asset (`macrs-depreciation.ts`): the property class, the
   method and the convention give a table percentage, or a rate on the adjusted basis when the tables
   can't be used. What differs by kind (section 179, special allowance, vehicle limits, form line) is
-  in `form4562.ts`. Whatever needs a deduction of an earlier year asks for it there; no form keeps its
-  own percentages. (agent's reading, 2026-12-29)
+  in `form4562.ts`. A sale or casualty asks it for the deductions of earlier years. Forms 2106 and
+  8829 keep the percentages their own instructions print. (agent's reading, 2026-12-29)
 - Form 4562 is figured before the forms that take its amounts and after Forms 4684 and 4797, whose
   gains, sales and casualties it reads. (agent's reading, 2026-12-29)
 - A row's fields can depend on its other answers (`isShownFor`). A hidden field keeps what was

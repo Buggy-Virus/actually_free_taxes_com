@@ -401,8 +401,11 @@ export function bindDocList(list, getRows, makeRow, onChange, rerender, onRemove
             else
                 target[k] = el.value;
             onChange();
-            if (el.dataset.docChangesFields)
+            if (el.dataset.docChangesFields) {
                 rerender();
+                // The list was drawn again: someone stepping through the choices with the keyboard stays in the same field.
+                document.querySelector(`[data-doclist="${list}"][data-doc-index="${i}"][data-doc-field="${key}"]`)?.focus();
+            }
         });
     });
     document.querySelectorAll(`[data-doclist-add="${list}"]`).forEach(btn => {

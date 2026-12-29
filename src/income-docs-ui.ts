@@ -422,7 +422,11 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
       else if (kind === 'money' || kind === 'signed' || kind === 'number') saveAmount(target, k, el.value);
       else target[k] = el.value;
       onChange();
-      if (el.dataset.docChangesFields) rerender();
+      if (el.dataset.docChangesFields) {
+        rerender();
+        // The list was drawn again: someone stepping through the choices with the keyboard stays in the same field.
+        document.querySelector<HTMLSelectElement>(`[data-doclist="${list}"][data-doc-index="${i}"][data-doc-field="${key}"]`)?.focus();
+      }
     });
   });
   document.querySelectorAll<HTMLButtonElement>(`[data-doclist-add="${list}"]`).forEach(btn => {

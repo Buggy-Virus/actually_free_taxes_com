@@ -419,6 +419,8 @@ export function computeForm4562(input) {
             ...(dateAssetSold ? { dateAssetSold } : {}), shortTaxYear, basisChangeInYear, usesAdjustedBasisEntered: !current,
         });
         const { figuredMethodYear } = figuredAssetYear;
+        if (current && !a.propertyKindForDepreciation && isPersonal(a) && percentsUsedByOwner.percentInBusiness <= 50)
+            notes.push(`Form 4562: if ${nameOfAsset(a)} is a vehicle, a boat, an aircraft or property used for entertainment, choose that kind of property. Used 50% or less for business, it can't have the special allowance and is depreciated by the straight line method.`);
         if (figuredMethodYear.isTableMissing)
             notes.push(`Form 4562: the percentage table for ${nameOfAsset(a)} is still loading, so its depreciation is not figured yet.`);
         if (figuredAssetYear.isUnrecoveredBasisNeeded)

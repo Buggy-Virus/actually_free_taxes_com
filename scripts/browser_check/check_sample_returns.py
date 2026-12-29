@@ -23,6 +23,15 @@ CASES = [
     'FED.2025.form_2106_pub_463_reimbursement_allocation_worksheet',
     'FED.2025.form_172_eighty_percent_limit',               # a net operating loss
     'FED.2025.form_172_section_1411_example',
+    'FED.2025.listed_property_investment_use',              # depreciation whose fields depend on the kind of asset
+    'FED.2025.p225_farm_required_alternative_system',
+    'FED.2025.vines_allowance_elected_when_planted',
+    'FED.2026.qualified_production_property',
+    'FED.2025.p946_tara_short_tax_year_half_year',
+    'FED.2025.p946_example_4_casualty_and_repairs',
+    'FED.2025.computer_software_36_months',
+    'FED.2024.lease_cost_last_months_and_research',         # amortization
+    'FED.2025.reforestation_first_year_line_24d',
     'WI.2025.part_year_pa_wages_os',                        # a move, with the income list
     'MO.2025.combined_split_two_taxes',                     # a couple with "Whose W-2" answers
     'MD.2025.county_part_year_move_in',                     # a move and a county tax
@@ -33,6 +42,9 @@ ROW_LISTS = {
     'otherIncome.rentalProperties': ('other-income', 'Rental Real Estate', 'rentalproperty'),
     'otherIncome.scheduleFFarms': ('other-income', 'Farm by Line', 'schedulef'),
     'otherIncome.depreciableAssets': ('other-income', 'Depreciation and Amortization', 'depreciableasset'),
+    'otherIncome.amortizedCosts': ('other-income', 'Depreciation and Amortization', 'amortizedcost'),
+    'otherIncome.form4562Facts': ('other-income', 'Depreciation and Amortization', 'form4562facts'),
+    'otherIncome.scheduleCBusinesses': ('other-income', 'Business Expenses', 'business'),
     'otherIncome.form4797Sales': ('other-income', 'Sales of Business Property', 'form4797sale'),
     'otherIncome.netOperatingLosses': ('other-income', 'Net Operating Losses', 'netoperatinglosses'),
     'otherIncome.canceledDebts': ('other-income', 'Canceled Debt', 'canceleddebts'),
@@ -112,13 +124,15 @@ class ReturnTyper:
     def enter_rows(self, path, rows):
         menu, title, row_list = ROW_LISTS[path]
         self.open_panel(menu, title)
-        for index, row in enumerate(rows):
+        has_one_row_only = isinstance(rows, dict)  # facts asked once, without a button to add a row
+        for index, row in enumerate([rows] if has_one_row_only else rows):
             self.new_ids[(path.split('.')[1], row.get('id'))] = index + 1
             if 'depreciableAssetId' in row:
                 row = dict(row, depreciableAssetId=self.new_ids[('depreciableAssets', int(row['depreciableAssetId']))])
             if row.get('formId') == 1 and len(rows) == 1:
                 row = {k: v for k, v in row.items() if k != 'formId'}  # with one job there is nothing to ask
-            self.browser.click('[data-doclist-add="%s"]' % row_list)
+            if not has_one_row_only:
+                self.browser.click('[data-doclist-add="%s"]' % row_list)
             for key, value in row.items():
                 inner = [(key + '.' + k, v) for k, v in value.items()] if isinstance(value, dict) else [(key, value)]
                 for field, amount in inner:
@@ -146,7 +160,7 @@ class ReturnTyper:
                 if field in period:
                     self.set_field(row + '[data-res-field="%s"]' % field, period[field])
         for section in ('otherIncome', 'adjustments', 'dependents'):
-            for name, value in sorted(given.pop(section, {}).items(), key=lambda item: ['rentalProperties', 'scheduleFFarms', 'sources'].count(item[0]) == 0):
+            for name, value in sorted(given.pop(section, {}).items(), key=lambda item: ['rentalProperties', 'scheduleFFarms', 'scheduleCBusinesses', 'sources'].count(item[0]) == 0):
                 path = section + '.' + name
                 if path == 'otherIncome.sources':
                     for position, source in enumerate(value):
