@@ -40,11 +40,12 @@ federal items 1.6, 1.7, 1.8 one after another, the state items 1.2, 1.3, 1.4, 1.
 and 1.9 beside them, if 1.1's file lists show the three lanes don't touch the same files.
 
 - [~] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; started 2026-12-29,
-  session `federal-entries-1-1`, branch `claude/plan-1-1-sort-federal-entries-a24b84`) Two readings it
-  builds on, neither ruled on by the owner: the plan item is recorded as a new field on the registry
-  entry and shown in the open gaps report (agent's reading, 2026-12-29); an entry goes to group 8
-  when it is a whole form that isn't started, serves few filers, and that no figure in 1.2 to 1.9
-  reads (agent's reading, 2026-12-29). Read the `gap` of the 144
+  session `federal-entries-1-1`, branch `claude/plan-1-1-sort-federal-entries-a24b84`) Two rules it
+  builds on, proposed by the coordinator and accepted by the owner with "go": the plan item is
+  recorded as a new field on the registry entry and shown in the open gaps report (owner,
+  2026-12-29); an entry goes to group 8 only when it is a whole form that isn't started, serves few
+  filers, and that no figure in 1.2 to 1.9 reads, so group 1 may grow by a few items (owner,
+  2026-12-29). Read the `gap` of the 144
   open situational federal entries. For each: name the item here that closes it, add an item, or move
   it to group 8. Seven say only "Not modeled" (Schedule 2 lines 17o, 17p, 17q and 20, Schedule 3
   lines 6l and 13d, Schedule 1-A line 2c). Done when: every one names a plan item.
