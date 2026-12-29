@@ -1106,6 +1106,36 @@ export const FORM_2210_FACT_FIELDS = [
     { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
     { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
+/** Form 1040-ES (WP-F8): what the filer expects for next year. */
+export const NEXT_YEAR_ESTIMATED_TAX_FIELDS = [
+    { key: 'figureNextYearEstimatedTax', label: 'Figure next year\'s estimated tax from this return (change only the amounts below that will differ)', kind: 'check' },
+    { key: 'expectedFilingStatus', label: 'Filing status next year', kind: 'select', options: [['', 'Same as this year'], ['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+    { key: 'expectedAdjustedGrossIncome', label: 'Line 1: adjusted gross income you expect', kind: 'signed' },
+    { key: 'expectedItemizedDeductions', label: 'Line 2a: itemized deductions you expect (0 for the standard deduction)', kind: 'money' },
+    { key: 'expectedCharitableGiftsWithoutItemizing', label: 'Line 2a: cash gifts to charity if you don\'t itemize (from 2026; $1,000 at most, $2,000 jointly)', kind: 'money' },
+    { key: 'expectedAgeOrBlindnessBoxes', label: 'Line 2a: how many of "65 or older" and "blind" will apply at the end of next year, for you and a spouse on the return', kind: 'number' },
+    { key: 'expectedQualifiedBusinessIncomeDeduction', label: 'Line 2b: qualified business income deduction', kind: 'money' },
+    { key: 'expectedScheduleOneADeductions', label: 'Line 2c: Schedule 1-A deductions (tips, overtime, car loan interest, seniors)', kind: 'money' },
+    { key: 'expectedQualifiedDividends', label: 'Line 4: qualified dividends in line 1', kind: 'money' },
+    { key: 'expectedNetCapitalGain', label: 'Line 4: net long-term capital gain in line 1', kind: 'money' },
+    { key: 'expectedAlternativeMinimumTax', label: 'Line 5: alternative minimum tax', kind: 'money' },
+    { key: 'expectedOtherLine16Taxes', label: 'Line 6: taxes from Forms 8814 and 4972 and education credits to pay back', kind: 'money' },
+    { key: 'expectedNonrefundableCredits', label: 'Line 7: credits such as the child tax credit (no withholding, no refundable credits)', kind: 'money' },
+    { key: 'expectedSelfEmploymentProfit', label: 'Line 9: net profit from self-employment', kind: 'money' },
+    { key: 'expectedConservationReservePayments', label: 'Line 9: Conservation Reserve Program payments in that profit, if you get social security', kind: 'money' },
+    { key: 'expectedWagesOfSelfEmployedPerson', label: 'Line 9: your wages subject to social security tax', kind: 'money' },
+    { key: 'expectedSpouseSelfEmploymentProfit', label: 'Line 9: spouse\'s net profit from self-employment', kind: 'money' },
+    { key: 'expectedSpouseWages', label: 'Line 9: spouse\'s wages subject to social security tax', kind: 'money' },
+    { key: 'expectedOtherTaxes', label: 'Line 10: other taxes (early distributions, Additional Medicare Tax, net investment income tax)', kind: 'money' },
+    { key: 'expectedHouseholdEmploymentTax', label: 'Line 10: household employment taxes', kind: 'money' },
+    { key: 'expectedRefundableCredits', label: 'Line 11b: refundable credits', kind: 'money' },
+    { key: 'expectedIncomeTaxWithheld', label: 'Line 13: income tax that will be withheld', kind: 'money' },
+    { key: 'isFarmerOrFisher', label: 'At least two-thirds of your gross income this year or next is from farming or fishing', kind: 'check' },
+    { key: 'thisYearsTaxForLine12b', label: 'Line 12b: this year\'s tax, only if you change between a joint and another return (see the line 12b instructions)', kind: 'money' },
+    { key: 'thisYearHasNoFullYearReturn', label: 'Line 12b: you don\'t have to file for this year, or the return covers less than 12 months', kind: 'check' },
+    { key: 'nextPaymentDueMonth', label: 'Your next payment is due in', kind: 'select', options: [['', 'April (the first payment)'], ['june', 'June'], ['september', 'September'], ['january', 'January']] },
+    { key: 'estimatedPaymentsAlreadyMade', label: 'Estimated tax you already paid for next year', kind: 'money' },
+];
 /** Schedule H household employee rows (WP-F8). */
 export const HOUSEHOLD_EMPLOYEE_FIELDS = [
     { key: 'name', label: 'Employee\'s name', kind: 'text' },

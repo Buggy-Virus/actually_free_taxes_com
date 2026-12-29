@@ -1548,14 +1548,21 @@
     {
       "id": "FED.f1040es.estimated_payments",
       "category": "f1040es",
-      "title": "Form 1040-ES estimated tax payments (credited on Form 1040 line 26) and next-year vouchers",
+      "title": "Form 1040-ES: estimated tax payments (credited on Form 1040 line 26) and the worksheet for next year",
       "form": "f1040es",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040-es",
-      "status": "passthrough",
-      "engineAnchor": "const estimatedTaxPaymentRows = (state.dependents?.estimatedTaxPaymentRows || []).filter(p => (Number(p.amount) || 0) > 0);",
-      "gap": "Payments are a typed total or dated payments (WP-F8, used by Form 2210). No Form 1040-ES worksheet or vouchers for next year.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "L['12c'] = requiredPayment(L['11c']);",
+      "gap": "The worksheet for next year is figured when the filer asks for it: expected amounts, or this year's where nothing is entered; the self-employment worksheet for each spouse; 90%, 66 2/3%, 100% and 110% rules; payments and due dates; Pub. 505 Worksheet 2-12 for a changed estimate. For 2027 the form is not published: the 2026 lines are used with the 2027 amounts of Rev. Proc. 2026-35 and Pub. 15 (2027). Not modeled: the annualized income installment method for next year, fiscal years, Form 2555 and Form 8615 tax in the estimate (a note says so), Forms 1040-ES(NR) and 1040-SS, and printed vouchers (WP-O2).",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+        "finding": "Form 1040-ES for 2025 and 2026: Estimated Tax Worksheet lines 1-15, the $1,000 test, exceptions for household employment taxes and taxes due with the return, line 12b instructions, due dates. Pub. 505 (2026) examples of $42,581 / $71,253 and $1,800 / $4,100 are test cases."
+      },
+      "engineFile": "src/form1040es.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form1040es_pub505_higher_income_example"
     },
     {
       "id": "FED.f1040sr.form",

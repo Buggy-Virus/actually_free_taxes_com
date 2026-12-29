@@ -23,6 +23,7 @@ import { computeForm5329 } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts } from './form8936.js';
 import { computeForm2210, hasForm2210Facts } from './form2210.js';
+import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_2027 } from './form1040es.js';
 import { computeForm8814 } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts } from './schedule-h.js';
 import { computeScheduleR, hasScheduleRFacts } from './schedule-r.js';
@@ -442,6 +443,17 @@ export const TAX_CONSTANTS = {
     }
 };
 export const SUPPORTED_TAX_YEARS = [2024, 2025, 2026];
+/** The rates and deductions Form 1040-ES needs for the year after the return. */
+function estimatedTaxYearFigures(returnYear) {
+    if (returnYear === 2026)
+        return ESTIMATED_TAX_FIGURES_2027;
+    const nextYearRules = TAX_CONSTANTS[(returnYear + 1)];
+    return {
+        brackets: nextYearRules.brackets, capitalGainBrackets: nextYearRules.ltcgBrackets,
+        standardDeduction: nextYearRules.standardDeduction, additionalStandardDeduction: nextYearRules.additionalStdDeduction,
+        dependentStandardDeduction: nextYearRules.dependentStandardDeduction, socialSecurityWageBase: nextYearRules.ssWageLimit,
+    };
+}
 export const NYC_LOCAL_BRACKETS = {
     single: [
         { rate: 0.03078, min: 0, max: 12000 },
@@ -4633,6 +4645,51 @@ function computeReturn(state, opts) {
             ? `Line 36 is limited to the overpayment on line 34 (${formatCurrencyExact(overpaymentLine34)}).`
             : 'Line 36: there is no overpayment on line 34 to apply to next year\'s estimated tax.');
     }
+    // Form 1040-ES for next year (WP-F8), from what the filer expects and this return. Nothing on this return depends on it.
+    const nextYearEstimatedTaxFacts = state.dependents?.nextYearEstimatedTaxFacts;
+    const creditLinesThatEnded = year >= 2025 ? ['5a', '5b', '6f', '6m', ...(year >= 2026 ? ['6j'] : [])] : [];
+    const creditsThatEnded = r2(creditLinesThatEnded.reduce((t, k) => t + (schedule3[k] || 0), 0));
+    const taxesDueOnlyWithTheReturn = ['13', '17b', '17k', '17m', '17n'];
+    const estimatedOtherTaxes = r2(['8', '10', '11', '12', '14', '15', '16', '18', '19'].reduce((t, k) => t + (scheduleTwo[k] || 0), 0)
+        - ['17b', '17k', '17m', '17n'].reduce((t, k) => t + (scheduleTwo[k] || 0), 0));
+    const form1040Es = hasNextYearEstimatedTaxFacts(nextYearEstimatedTaxFacts) ? computeForm1040Es({
+        returnYear: year,
+        facts: nextYearEstimatedTaxFacts || {},
+        figures: estimatedTaxYearFigures(year),
+        taxOnTaxableIncome: t => computeLine16Tax({ ...t, useTaxRateSchedules: true }).tax,
+        thisYear: {
+            filingStatus: state.filingStatus || effectiveStatus,
+            adjustedGrossIncome: agi,
+            itemizes: chosenMethod === 'itemized',
+            itemizedDeductions: totalItemized,
+            charitableDeductionWithoutItemizing: nonItemizerCharityDeduction,
+            ageOrBlindnessBoxes: age65OrBlindCount,
+            claimedAsDependent: claimableFiler,
+            earnedIncome: dependentEarnedIncome,
+            standardDeductionIsZero: spouseItemizesSeparately || dualStatusNoStandardDeduction,
+            qualifiedBusinessIncomeDeduction: qbiDeduction,
+            scheduleOneADeductions: scheduleOneATotal,
+            qualifiedDividends: qualifiedDividendsTotal,
+            scheduleDLine15, scheduleDLine16, scheduleDLine18: collectiblesGain, scheduleDLine19: unrecaptured1250Gain,
+            alternativeMinimumTax: scheduleTwo['2'],
+            childInterestAndDividendTaxForm8814: form8814?.tax || 0,
+            creditsAllowedAgainNextYear: r2(totalNonRefundableCredits - creditsThatEnded),
+            creditsThatEnded,
+            selfEmploymentTax: scheduleTwo['4'],
+            householdEmploymentTax: scheduleTwo['9'],
+            otherTaxesWithoutHousehold: estimatedOtherTaxes,
+            refundableCredits: r2(totalRefundableCredits - schedule3['10']),
+            incomeTaxWithheld: withholdingLines.line25d,
+            // Line 24 less Schedule 2 lines 5 and 6, the line 8 taxes on excess contributions and accumulations, the Exception 2
+            // taxes, and the refundable credits of lines 27a to 30 and Schedule 3 lines 9 and 12.
+            taxForPriorYearRule: r2(Math.max(0, totalTaxLiability - scheduleTwo['7'] - scheduleTwo['8']
+                + r2(form5329.reduce((t, f) => t + f.scheduleTwoLine5For2026, 0))
+                - taxesDueOnlyWithTheReturn.reduce((t, k) => t + (scheduleTwo[k] || 0), 0)
+                - (totalRefundableCredits - schedule3['10'] - schedule3['14']))),
+            overpaymentAppliedToNextYear: overpaymentLine36,
+            usesSpecialTaxMethod: !!form8615 || usesScheduleJ || foreignEarnedExclusion > 0,
+        },
+    }) : undefined;
     // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
     // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
     // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
@@ -4756,6 +4813,7 @@ function computeReturn(state, opts) {
         form5695,
         form8936,
         form2210,
+        form1040Es,
         form8615,
         scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
         form8814,

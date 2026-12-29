@@ -1880,6 +1880,44 @@ export interface CleanVehicle {
 }
 
 /** Figures from last year's return that this year's forms need (WP-F8). */
+/** Form 1040-ES (WP-F8): what the filer expects for next year. An amount left empty is taken from this year's return. */
+export interface NextYearEstimatedTaxFacts {
+  /** Figure the worksheet even when nothing else is entered. */
+  figureNextYearEstimatedTax?: boolean;
+  /** Missing means this year's filing status. */
+  expectedFilingStatus?: FilingStatus | '';
+  expectedAdjustedGrossIncome?: number;
+  expectedItemizedDeductions?: number;
+  expectedCharitableGiftsWithoutItemizing?: number;
+  /** Boxes for being 65 or older or blind at the end of next year (0-4). */
+  expectedAgeOrBlindnessBoxes?: number;
+  expectedQualifiedBusinessIncomeDeduction?: number;
+  expectedScheduleOneADeductions?: number;
+  expectedQualifiedDividends?: number;
+  expectedNetCapitalGain?: number;
+  expectedAlternativeMinimumTax?: number;
+  /** Form 8814, Form 4972 and education credit recapture (part of line 6). */
+  expectedOtherLine16Taxes?: number;
+  expectedNonrefundableCredits?: number;
+  expectedSelfEmploymentProfit?: number;
+  expectedConservationReservePayments?: number;
+  expectedWagesOfSelfEmployedPerson?: number;
+  expectedSpouseSelfEmploymentProfit?: number;
+  expectedSpouseWages?: number;
+  expectedOtherTaxes?: number;
+  expectedHouseholdEmploymentTax?: number;
+  expectedRefundableCredits?: number;
+  expectedIncomeTaxWithheld?: number;
+  /** At least two-thirds of gross income this year or next from farming or fishing. */
+  isFarmerOrFisher?: boolean;
+  /** Line 12b when the filer changes between a joint and another return. */
+  thisYearsTaxForLine12b?: number;
+  thisYearHasNoFullYearReturn?: boolean;
+  /** Pub. 505 Worksheet 2-12: the next payment to make, when it is not the April one. */
+  nextPaymentDueMonth?: '' | 'june' | 'september' | 'january';
+  estimatedPaymentsAlreadyMade?: number;
+}
+
 export interface PriorYearReturnFacts {
   /** Last year's Form 1040 line 11 (Form 8936 line 3a). */
   adjustedGrossIncome?: number;
@@ -2382,6 +2420,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 1040-ES facts for next year (WP-F8). */
+  nextYearEstimatedTaxFacts?: NextYearEstimatedTaxFacts;
   /** Form 8814 children (WP-F8). */
   form8814Children?: Form8814Child[];
   /** Form 8615 facts, on a child's return (WP-F8). */
@@ -3412,6 +3452,8 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** Form 1040-ES for next year when its facts are entered (WP-F8). It changes nothing on this return. */
+  form1040Es?: import('./form1040es.js').Form1040EsResult;
   /** Schedule H when household employees are entered (WP-F8). */
   scheduleH?: import('./schedule-h.js').ScheduleHResult;
   scheduleR?: import('./schedule-r.js').ScheduleRResult;

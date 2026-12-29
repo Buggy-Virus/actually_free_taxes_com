@@ -435,6 +435,17 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
   },
 
+  {
+    key: 'cred-next-year-estimated-tax',
+    section: 'credits',
+    title: 'Estimated Tax for Next Year',
+    officialTitle: 'Form 1040-ES • Estimated Tax Worksheet',
+    shortExplanation: 'What to pay next year in estimated tax, and when, if withholding will not cover it. This changes nothing on this year\'s return.',
+    ratingKey: 'credits-estimated-payments',
+    size: 'lg',
+    inputIds: []
+  },
+
   // ===================== ITEMIZED DEDUCTIONS =====================
   {
     key: 'itemized-medical',
