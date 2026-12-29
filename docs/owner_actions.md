@@ -174,8 +174,11 @@ Related items:
 | # | What to do | Why a session cannot | What it unblocks |
 | --- | --- | --- | --- |
 | D1 | Look at the app yourself on your own phone and in your usual browser, and say what you would change in the layout. Every input this row used to list was checked on 2026-12-27 in a headless Chromium with made-up data (merged, 23d9e4a): each panel was filled in by clicks and key presses, reloaded, viewed at phone width and removed. Not checked: Firefox and Safari, a real phone, a screen reader, and the menus for drafts, export and import, and templates. How to run the check: docs/browser_check.md. Questions for you: whether a first visit should show an empty return instead of the sample one (Acme, $75,000), and whether the W-2 picture, which shows the 2026 form for every year, should follow the tax year. | Taste, and devices a session does not have. Opening the app needs no approval: a session can run a headless browser from the shell. | Confidence that the app also reads well to a person, on other browsers and on a phone. |
-| D2 | Say when to push. All work since the audit is in local commits on `master` only. | Sessions never push unless asked. | A backup on GitHub and the published site. |
+| D3 | Open the network setting of the cloud environment this repository's cloud sessions use (in the Claude app or at claude.ai/code: the environment's settings, "Network access"). Choose "Full", or keep "Limited" and list irs.gov and each state's tax site. Added 2026-12-29. | Only the owner can change a cloud environment. A new one starts at "Limited", which allows package registries and GitHub and no government site. | Reading tax sources in a cloud session. Until then every official page fails there with "host not allowed", and the rules that need one stay open. |
+| D4 | Before a cloud coordinator takes over a plan group that a coordinator on your computer is running, stop the one on your computer, and have it commit anything a cloud session needs that sits outside the repository. On 2026-12-29 that is the table of gap texts that `PLAN.md` group 1 points to, in the notes folder beside the repository. Added 2026-12-29. | Two coordinators on one group would both edit the plan, and a cloud session can't read a folder outside the repository. A session doesn't stop another session's coordinator unasked. | Running a plan group from the cloud (`docs/cloud_sessions.md`). |
 
 ## Done
 
-Nothing yet.
+| # | What was asked | How it ended |
+| --- | --- | --- |
+| D2 | Say when to push. | Decided 2026-12-29: every session pushes `master` once `npm test` passes on the merged result, and unfinished states may go live while nobody uses the site (`CLAUDE.md`, "Git settings"). |

@@ -34,7 +34,10 @@ result other groups read stops moving. Group 2 rests on it. Highest number used:
 
 Coordination (2026-12-29): a coordinator session runs this group with `/work-plan-group 1`, one new
 session per item. Item sessions commit on their own branch; the coordinator merges into the local
-`master` and runs `npm test`. Nothing is pushed. Two lanes run side by side, one item of each at a
+`master`, runs `npm test` and pushes `master` when it passes (the git rules of 2026-12-29 in
+`CLAUDE.md`). Once 1.6 is merged, this coordinator copies the gap-text table into `docs/`, rewrites
+this note for a cloud coordinator, pushes `master` and moves to the cloud (owner, 2026-12-29); it
+starts no other item on the owner's computer before that. Two lanes run side by side, one item of each at a
 time: the federal lane (every item in it changes `src/tax-engine.ts`) and the state lane (state
 modules, and no federal code). The state lane waits while 1.12 or 1.13 runs, because those change
 what a dozen state modules read. Items 1.10 to 1.19 came out of 1.1, ten where the owner was told to
@@ -46,7 +49,10 @@ or names the 2026 document it waits for. To list an item's entries, search `cove
 [docs/coverage_open_gaps.md](docs/coverage_open_gaps.md). 1.1 found about 30 entries whose gap text
 looks older than the code, eleven of them marked `not_modeled` although a typed amount is accepted
 (`passthrough` by the registry's rules): a session checks each of its entries against the code
-before building, and corrects the entry.
+before building, and corrects the entry. The table of them is outside the repository, at
+`C:\Users\olive\Documents\Code\actually_free_taxes_com_notes\plan_1_1\gap_texts_older_than_the_code.md`;
+each item's brief quotes the rows for its entries. Sessions save their pictures in the same notes
+folder, one subfolder per item.
 
 - [x] **1.1. Sort the open federal entries.** (2026-12-29, from the old plan; done 2026-12-29, merge
   d99c2cf) Every one of the 144 open situational federal entries names the plan item that closes it,
@@ -58,7 +64,8 @@ before building, and corrects the entry.
 
 ### Federal lane, in this order
 
-- [ ] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; 12 entries) Schedule 1 line 1
+- [~] **1.6. Leftover Form 1040 and Schedule 1 lines.** (2026-12-18; 12 entries; started 2026-12-29,
+  session `federal-lines-1-6`, branch `claude/plan-1-6-form-1040-leftover-lines-52204c`) Schedule 1 line 1
   (last year's refund when there was alternative minimum tax, unused credits or the 0% gain rate);
   line 16 (older drafts not limited, defined benefit plans typed, one worksheet per plan); Form 1040
   line 5b (the General Rule of Pub. 939); employer contributions over $2,500 to a Trump account (W-2
@@ -140,7 +147,8 @@ before building, and corrects the entry.
 
 ### State lane, in this order
 
-- [ ] **1.2. Excess business loss on state returns.** (2026-12-25) Federal Schedule 1 line 8p moves the
+- [ ] **1.2. Excess business loss on state returns.** (2026-12-25; held on 2026-12-29 for the
+  cloud coordinator, which starts it first) Federal Schedule 1 line 8p moves the
   income of every state that starts from federal AGI, and no module applies the state's own limit.
   California (FTB 3461) and Kentucky (Form 461-K) have one; check every other state. Arkansas,
   Mississippi, New Jersey and Pennsylvania don't limit the loss at all.
