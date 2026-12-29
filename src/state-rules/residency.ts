@@ -16,6 +16,7 @@ import { businessNetProfits, typedFarmNetProfits } from './business-profit.js';
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState } from '../types.js';
 import type { FederalResult } from './types.js';
 import { federalAdjustedGrossIncomeOnForm, num, r2 } from './common.js';
+import { leavesOutExcessBusinessLoss } from './excess-business-loss.js';
 
 /** A residency period with its dates clamped to the tax year and its length in days. */
 export interface ResolvedPeriod extends ResidencyPeriod {
@@ -529,6 +530,8 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
   const notes = plan.notes.slice();
   const dayShare = plan.yearDays ? residentDays / plan.yearDays : 0;
   const lineSplit = (key: string, fed: number): PartYearLine => {
+    // A state without a limit on business losses has no part of the federal adjustment, whoever it is assigned to.
+    if (key === 's1-8p' && fed && leavesOutExcessBusinessLoss(code)) return { federal: r2(fed), resident: 0, sourced: 0, state: 0, basis: 'items' };
     const on = items.filter(i => i.line === key);
     const total = on.reduce((s, i) => s + i.amount, 0);
     // Rental properties in several states that net to nothing still leave income in one state and a loss in another.

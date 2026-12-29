@@ -212,6 +212,22 @@
       "engineFile": "src/state-rules/ar.ts"
     },
     {
+      "id": "AR.business_income.excess_business_loss",
+      "category": "business_income",
+      "title": "Limit on business losses: none on the Arkansas return",
+      "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
+      "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "status": "partial",
+      "engineFile": "src/state-rules/excess-business-loss.ts",
+      "engineAnchor": "AR, MS, NJ and PA start from their own income lines",
+      "gap": "The module starts from the state's own income lines and does not read federal Schedule 1 line 8p, so business losses count in full. No Arkansas source that says so in words was found.",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "AR1000F instructions 2024 and 2025: business, rental and farm amounts go on lines of their own, and nothing names a limit on business losses or Form 461."
+      }
+    },
+    {
       "id": "AR.credit_other_states",
       "category": "credit_other_states",
       "title": "Other State Tax Credit (AR1000TC line 2): lesser of the other states' tax and the Arkansas tax on that income (Steps 1-3)",

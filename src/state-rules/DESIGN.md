@@ -25,6 +25,9 @@ any federal figure.
   prorate the deductions, or tax only the state's share. Each module names the one its form uses.
 - **Order:** nonresident returns first, then the home state's return, which reads them for its credit
   for tax paid elsewhere, then the few states that give that credit in the other direction.
+- **Business losses over the yearly limit** (federal Schedule 1 line 8p): a state follows the federal
+  amount unless `excess-business-loss.ts` lists it as having no limit or one the app can't figure. A
+  limit figured by the state itself is in its module. (agent's reading, 2026-12-29)
 - **Reciprocity** (two states agreeing not to tax each other's commuters) covers wages only.
 
 ## Promises

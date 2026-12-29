@@ -1,5 +1,6 @@
 import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { r2, stateWithholding } from './common.js';
+import { excessBusinessLossNote } from './excess-business-loss.js';
 const money = (n) => {
     const v = Math.round(n * 100) / 100;
     const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
@@ -144,7 +145,7 @@ export function finalizeModuleReturn(module, ctx, comp) {
         localTaxWithheld: local.withheld,
         netOutcome: Math.abs(net),
         isRefund: net >= 0,
-        notes: comp.notes,
+        notes: excessBusinessLossNote(ctx) ? comp.notes.concat(excessBusinessLossNote(ctx)) : comp.notes,
         isFlat: undefined,
         stateExemptionAmount: comp.exemptions,
         engine: 'module',

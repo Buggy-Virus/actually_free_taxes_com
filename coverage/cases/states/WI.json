@@ -3950,7 +3950,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
-      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in WI; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the WI period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The WI part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Form 1NPR line 15: the federal amount is in column A only.",
+      "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in WI; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the WI period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The WI part leaves out the net operating loss deduction: total 60,000 + 1,000 - 40,000 = 21,000. \"The excess business loss limitation does not apply for Wisconsin\" (Schedule I instructions 2025 item 6, read 2026-12-29), so line 8p comes out: column A = 76,000 - 15,000 = 61,000. Form 1NPR line 15: the federal amount is in column A only.",
       "covers": [
         "WI.part_year"
       ],
@@ -4037,8 +4037,8 @@
         ]
       },
       "expect": {
-        "stateReturnsCalc.WI.lines.16A": 76000,
-        "stateReturnsCalc.WI.lines.16B": 36000
+        "stateReturnsCalc.WI.lines.16A": 61000,
+        "stateReturnsCalc.WI.lines.16B": 21000
       }
     },
     {
@@ -5357,6 +5357,231 @@
       },
       "expect": {
         "stateReturnsCalc.WI.lines.M-add": 0
+      }
+    },
+    {
+      "id": "WI.2024.excess_business_loss_taken_out",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleI-Inst.pdf",
+      "sourceNote": "\"The excess business loss limitation does not apply for Wisconsin.\" Wages 600,000, business loss 500,000: the federal return adds back 195,000 (Schedule 1 line 8p). Line 2 = -195,000; line 3 = 600,000 - 500,000 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.I-excess-business-loss": -195000,
+        "stateReturnsCalc.WI.lines.2": -195000,
+        "stateReturnsCalc.WI.lines.3": 100000
+      }
+    },
+    {
+      "id": "WI.2025.excess_business_loss_taken_out",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "\"The excess business loss limitation does not apply for Wisconsin.\" Wages 600,000, business loss 500,000: the federal return adds back 187,000 (Schedule 1 line 8p). Line 2 = -187,000; line 3 = 600,000 - 500,000 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.I-excess-business-loss": -187000,
+        "stateReturnsCalc.WI.lines.2": -187000,
+        "stateReturnsCalc.WI.lines.3": 100000
+      }
+    },
+    {
+      "id": "WI.2026.excess_business_loss_taken_out",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleI-Inst.pdf",
+      "sourceNote": "\"The excess business loss limitation does not apply for Wisconsin.\" Wages 600,000, business loss 500,000: the federal return adds back 244,000 (Schedule 1 line 8p). Line 2 = -244,000; line 3 = 600,000 - 500,000 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.I-excess-business-loss": -244000,
+        "stateReturnsCalc.WI.lines.2": -244000,
+        "stateReturnsCalc.WI.lines.3": 100000
+      }
+    },
+    {
+      "id": "WI.2025.excess_business_loss_in_typed_schedule_i_amount",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "As the case excess_business_loss_taken_out, with -187,000 typed as the Schedule I net adjustment and the answer that it holds the loss: it is not subtracted twice. Line 3 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "scheduleI": -187000,
+                "excessBusinessLossInTypedAmount": "yes"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2": -187000,
+        "stateReturnsCalc.WI.lines.3": 100000
+      }
+    },
+    {
+      "id": "WI.2025.nonresident_excess_business_loss",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
+      "sourceNote": "Florida resident, wages 600,000 for work in Florida, a loss of 500,000 from a Wisconsin partnership. Federal line 9 = 600,000 - 500,000 + 187,000; Schedule I takes the 187,000 out: Form 1NPR line 16 column A = 100,000, column B = -500,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.excess_business_loss",
+        "WI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "WI"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16A": 100000,
+        "stateReturnsCalc.WI.lines.16B": -500000
       }
     }
   ]

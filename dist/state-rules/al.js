@@ -4,6 +4,7 @@ import { employeeBusinessExpensesByPerson } from './employee-business-expenses.j
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { w2Box12Entries } from '../income-docs.js';
+import { federalExcessBusinessLoss } from './excess-business-loss.js';
 import { formRatio, monthsOfResidence } from './residency.js';
 const ALDOR = 'https://www.revenue.alabama.gov';
 const BRACKETS = { first: 500, second: 3000, jointFactor: 2 };
@@ -276,11 +277,11 @@ function computeAl(ctx, rules) {
     // Line 7: other income (federal Schedule 1 line 9: gambling, prizes, ...; not unemployment or state refunds) and
     // the items typed (nonqualified 529 and ABLE withdrawals plus 10%, catastrophe savings withdrawals, ...).
     // "Net operating losses are not allowed as a deduction on line 8 (Other Income). Net operating losses can only be claimed
-    // on Form NOL-85A" (Form 40NR booklet; on Form 40, line 17 takes the tax from Form NOL-85A). The excess business loss
-    // adjustment has its own Alabama part on a part-year return.
+    // on Form NOL-85A" (Form 40NR booklet; on Form 40, line 17 takes the tax from Form NOL-85A).
     const federalLoss = num(s1['8a']);
-    const excessBusinessLoss = num(s1['8p']);
-    L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss) * R.line('s1-8b', 's1-8z') + excessBusinessLoss * R.line('s1-8p') + panelSum(ctx, 'al-other-income'));
+    // Alabama is not tied to IRC 461(l), so the federal excess business loss adjustment (line 8p) is not other income.
+    const excessBusinessLoss = federalExcessBusinessLoss(ctx);
+    L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss) * R.line('s1-8b', 's1-8z') + panelSum(ctx, 'al-other-income'));
     L['P1-8'] = ['1', '2', '3', '4', '5', '6', '7'].reduce((s, k) => s + L[`P1-${k}`], 0);
     L['7'] = L['P1-8'];
     L['8'] = L['5b'] + L['6'] + L['7'];
@@ -646,7 +647,7 @@ export function computeAlNonresident(ctx, rules) {
     const typedOther = panelRows(ctx, 'al-other-income').reduce((s, r) => s + num(r.amount), 0);
     const typedOtherPos = panelRows(ctx, 'al-other-income').reduce((s, r) => s + Math.max(0, num(r.amount)), 0);
     L['P1-8B'] = FL['P1-7'];
-    L['P1-8C'] = dollars((num(s1['9']) - num(s1['8a']) - num(s1['8p'])) * S.line('s1-8b', 's1-8z') + num(s1['8p']) * S.line('s1-8p') + typedOtherPos);
+    L['P1-8C'] = dollars((num(s1['9']) - num(s1['8a']) - num(s1['8p'])) * S.line('s1-8b', 's1-8z') + typedOtherPos);
     if (typedOther !== typedOtherPos)
         notes.push('A negative amount typed as Alabama other income (foreign income exclusion) is taken only in Column B.');
     ['B', 'C'].forEach(c => {

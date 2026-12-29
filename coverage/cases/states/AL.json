@@ -1907,7 +1907,7 @@
    "year": 2025,
    "kind": "hand_calculation",
    "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
-   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in AL; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AL period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The AL part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Form 40NR booklet: net operating losses are not allowed as a deduction on Other Income.",
+   "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in AL; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AL period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The AL part leaves out the net operating loss deduction: other income 0, total 60,000 + 1,000 - 40,000 = 21,000. Alabama is not tied to IRC 461(l) (Department of Revenue summary of P.L. 119-21, read 2026-12-29), so line 8p is not other income. Form 40NR booklet: net operating losses are not allowed as a deduction on Other Income.",
    "covers": [
     "AL.part_year"
    ],
@@ -1994,8 +1994,8 @@
     ]
    },
    "expect": {
-    "stateReturnsCalc.AL.lines.P1-7": 15000,
-    "stateReturnsCalc.AL.lines.10": 36000
+    "stateReturnsCalc.AL.lines.P1-7": 0,
+    "stateReturnsCalc.AL.lines.10": 21000
    }
   },
   {
@@ -3748,6 +3748,129 @@
       },
       "expect": {
         "stateReturnsCalc.AL.lines.A-27": 1500
+      }
+    },
+    {
+      "id": "AL.2024.excess_business_loss_not_income",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+      "sourceNote": "IRC 461(l)(1): \"Tied to Federal: No\". Wages 600,000, business loss 500,000: the 195,000 added back on federal Schedule 1 line 8p is not other income, so total income is 600,000 - 500,000 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "AL.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P1-7": 0,
+        "stateReturnsCalc.AL.lines.10": 100000
+      }
+    },
+    {
+      "id": "AL.2025.excess_business_loss_not_income",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+      "sourceNote": "IRC 461(l)(1): \"Tied to Federal: No\". Wages 600,000, business loss 500,000: the 187,000 added back on federal Schedule 1 line 8p is not other income, so total income is 600,000 - 500,000 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "AL.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P1-7": 0,
+        "stateReturnsCalc.AL.lines.10": 100000
+      }
+    },
+    {
+      "id": "AL.2026.excess_business_loss_not_income",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+      "sourceNote": "IRC 461(l)(1): \"Tied to Federal: No\". Wages 600,000, business loss 500,000: the 244,000 added back on federal Schedule 1 line 8p is not other income, so total income is 600,000 - 500,000 = 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "AL.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.P1-7": 0,
+        "stateReturnsCalc.AL.lines.10": 100000
       }
     }
   ]

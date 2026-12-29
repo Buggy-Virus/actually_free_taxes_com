@@ -3,6 +3,7 @@ import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherSta
 import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
+import { businessCapitalGainOnForm4797, federalExcessBusinessLoss, federalExcessBusinessLossIsTyped, netBusinessIncomeForLossLimit } from './excess-business-loss.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
 const FTB = 'https://www.ftb.ca.gov/forms';
@@ -194,6 +195,84 @@ function caLumpSumTax(ctx) {
         return capitalGain * 0.055 + averaged * form.shareOfDistribution;
     }, 'receivedAsResident');
 }
+/** Form FTB 3461 line 15: the limit, doubled on a joint return; and whether line 1 counts wages (2024; "Reserved" from 2025). */
+const FTB_3461_RULES_BY_YEAR = {
+    // Form and instructions 2024 and 2025. 2026: FTB Tax News, November 2026 (R&TC 17560.5 doesn't follow P.L. 119-21).
+    2024: { businessLossThreshold: 305000, countsWagesAsBusinessIncome: true },
+    2025: { businessLossThreshold: 313000, countsWagesAsBusinessIncome: false },
+    2026: { businessLossThreshold: 320000, countsWagesAsBusinessIncome: false },
+};
+/** Lines 2, 4, 5 and 6 of form FTB 3461, as allocation lines. */
+const FTB_3461_BUSINESS_LINES = ['s1-3', 's1-4', 's1-5', 's1-6'];
+/**
+ * Form FTB 3461, California Limitation on Business Losses. Form 540 uses Schedule CA columns A - B + C; Form 540NR uses
+ * column E, the California income ("reported on Schedule CA (540NR), Part II, ... column E").
+ */
+export function caBusinessLossLimit(stateReturnContext) {
+    const limitRulesOfYear = FTB_3461_RULES_BY_YEAR[stateReturnContext.year];
+    const typedLimitFacts = panelRows(stateReturnContext, 'ca-business-loss-limit')[0] || {};
+    const californiaPartOfIncome = stateReturnContext.residency === 'part_year' ? stateReturnContext.partYear : stateReturnContext.residency === 'nonresident' ? stateReturnContext.nonresident : undefined;
+    const californiaShareOf = (incomeLineKey) => {
+        const splitOfLine = californiaPartOfIncome?.lines[incomeLineKey];
+        return splitOfLine && splitOfLine.federal ? splitOfLine.state / splitOfLine.federal : num(californiaPartOfIncome?.dayShare);
+    };
+    const formLineAmounts = {};
+    const employerHealthSavings = (stateReturnContext.input.w2s || []).reduce((sumSoFar, wageStatementOfJob) => sumSoFar + w2Box12Entries(wageStatementOfJob).filter(boxTwelveEntry => boxTwelveEntry.code === 'W').reduce((sumOfEntries, boxTwelveEntry) => sumOfEntries + boxTwelveEntry.amount, 0), 0);
+    const californiaWagesOfYear = (num(stateReturnContext.federal.incomeLines?.['1z']) + employerHealthSavings) * (californiaPartOfIncome ? californiaShareOf('1z') : 1);
+    formLineAmounts['1'] = limitRulesOfYear.countsWagesAsBusinessIncome ? dollars(californiaWagesOfYear) : 0;
+    let netBusinessIncome = netBusinessIncomeForLossLimit(stateReturnContext);
+    if (californiaPartOfIncome) {
+        // Column E: each business line's California part; the business capital gain by the capital gain's share; what Form 461 took
+        // out or added (rent that is not a business, other business income) by the share of the rental and K-1 line.
+        const scheduleOneLines = stateReturnContext.federal.schedule1Lines || {};
+        const businessCapitalGain = businessCapitalGainOnForm4797(stateReturnContext);
+        const otherBusinessAmounts = netBusinessIncome - businessCapitalGain - ['3', '4', '5', '6'].reduce((sumSoFar, scheduleOneLine) => sumSoFar + num(scheduleOneLines[scheduleOneLine]), 0);
+        netBusinessIncome = FTB_3461_BUSINESS_LINES.reduce((sumSoFar, incomeLineKey) => sumSoFar + num(californiaPartOfIncome.lines[incomeLineKey]?.state), 0)
+            + businessCapitalGain * californiaShareOf('7') + otherBusinessAmounts * californiaShareOf('s1-5');
+    }
+    // Lines 2 to 13: everything but wages, less what is not from a trade or business, with the filer's California difference.
+    formLineAmounts['2-13'] = dollars(netBusinessIncome) + dollars(num(typedLimitFacts.californiaBusinessIncomeDifference));
+    formLineAmounts['14a'] = formLineAmounts['1'] + formLineAmounts['2-13'];
+    const carryoverFromPriorYears = dollars(pos(typedLimitFacts.priorYearExcessBusinessLossCarryover));
+    formLineAmounts['14b'] = -carryoverFromPriorYears || 0;
+    formLineAmounts['14c'] = formLineAmounts['14a'] + formLineAmounts['14b'];
+    formLineAmounts['15'] = limitRulesOfYear.businessLossThreshold * (caFilingStatus(stateReturnContext.input.filingStatus).joint ? 2 : 1);
+    const asDollarText = (wholeDollarAmount) => `$${wholeDollarAmount.toLocaleString('en-US')}`;
+    const limitNotesForReturn = [];
+    let excessBusinessLossAdjustment = 0;
+    let priorCarryoverDeducted = 0;
+    let carriedToNextYear = carryoverFromPriorYears;
+    const currentYearLoss = Math.max(0, -formLineAmounts['14a']);
+    if (currentYearLoss > formLineAmounts['15']) {
+        formLineAmounts['16'] = formLineAmounts['14c'] + formLineAmounts['15'];
+        carriedToNextYear = -formLineAmounts['16'];
+        if (carryoverFromPriorYears) {
+            // A blank answer means that all of the carryover was once added to income, which is how it arose.
+            const typedPriorIncome = typedLimitFacts.excessBusinessLossIncludedInPriorYearsIncome;
+            const includedInPriorYears = typedPriorIncome === undefined || typedPriorIncome === null || typedPriorIncome === '' ? carryoverFromPriorYears : dollars(pos(typedPriorIncome));
+            formLineAmounts['17'] = Math.max(0, carriedToNextYear - includedInPriorYears);
+            excessBusinessLossAdjustment = formLineAmounts['17'];
+            limitNotesForReturn.push(`Form FTB 3461 line 17 = line 16 less the amounts added to income in earlier years = ${asDollarText(carriedToNextYear)} - ${asDollarText(includedInPriorYears)} = ${asDollarText(excessBusinessLossAdjustment)} (Schedule CA line 8p, column C).`);
+        }
+        else {
+            excessBusinessLossAdjustment = carriedToNextYear;
+            limitNotesForReturn.push(`Form FTB 3461 line 16 = business loss less the limit = ${asDollarText(currentYearLoss)} - ${asDollarText(formLineAmounts['15'])} = ${asDollarText(excessBusinessLossAdjustment)} (Schedule CA line 8p, column C).`);
+        }
+    }
+    else if (carryoverFromPriorYears) {
+        // "enter the line 14b amount (up to the business income amount)"; with a loss under the limit, the limit less that loss.
+        const roomForCarryover = formLineAmounts['14a'] >= 0 ? formLineAmounts['14a'] : formLineAmounts['15'] - currentYearLoss;
+        priorCarryoverDeducted = Math.min(carryoverFromPriorYears, roomForCarryover);
+        carriedToNextYear = carryoverFromPriorYears - priorCarryoverDeducted;
+        const roomInWords = formLineAmounts['14a'] >= 0 ? 'business income' : 'the limit less the business loss';
+        limitNotesForReturn.push(`Form FTB 3461: the loss carried from earlier years is deducted on Schedule CA line 8z, column B: the lesser of the carryover and this year's ${roomInWords} = the lesser of ${asDollarText(carryoverFromPriorYears)} and ${asDollarText(roomForCarryover)} = ${asDollarText(priorCarryoverDeducted)}.`);
+    }
+    if (carriedToNextYear)
+        limitNotesForReturn.push(`California carries ${asDollarText(carriedToNextYear)} of excess business loss to next year on form FTB 3461 line 14b, not as a net operating loss (form FTB 3805V).`);
+    if (formLineAmounts['1'] && formLineAmounts['2-13'] < -formLineAmounts['15'])
+        limitNotesForReturn.push('Form FTB 3461 line 1 (2024): wages count as business income, which makes the loss over the limit smaller. This is how the app reads the 2024 form.');
+    return { lines: formLineAmounts, excessBusinessLossAdjustment, priorCarryoverDeducted, carriedToNextYear, notes: limitNotesForReturn };
+}
 function computeCa(ctx, rules) {
     const year = ctx.year;
     const fedStatus = ctx.input.filingStatus;
@@ -306,6 +385,21 @@ function computeCa(ctx, rules) {
         notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more. Do not enter a California loss, except a disaster loss, as a subtraction.');
     else if (federalLossDeduction && !typedCaliforniaLoss && !lossCarryovers['9b1'])
         notes.push('California does not take the federal net operating loss deduction. If you have a California loss carryover from form FTB 3805V, enter it under "Other California adjustments" (Schedule CA line 9b2), unless it is already in the other subtractions there.');
+    // Section B line 8p: the federal excess business loss in column B, California's own (form FTB 3461) in column C; the loss
+    // carried from earlier years in column B of line 8z.
+    const businessLossLimit = caBusinessLossLimit(ctx);
+    const californiaLimitApplies = [businessLossLimit.excessBusinessLossAdjustment, businessLossLimit.priorCarryoverDeducted, businessLossLimit.carriedToNextYear, federalExcessBusinessLoss(ctx)].some(limitAmount => limitAmount !== 0);
+    if (federalExcessBusinessLossIsTyped(ctx)) {
+        notes.push('Your federal excess business loss is an amount you typed, so California\'s is taken to be the same and form FTB 3461 is not figured. Remove the typed amount to figure both.');
+    }
+    else if (californiaLimitApplies) {
+        add(B, 's1-8p', federalExcessBusinessLoss(ctx));
+        add(Cc, 's1-8p', businessLossLimit.excessBusinessLossAdjustment);
+        add(B, 's1-8z', businessLossLimit.priorCarryoverDeducted);
+        Object.entries(businessLossLimit.lines).forEach(([k, v]) => { lines[`3461-${k}`] = v; });
+        lines['3461-carried-to-next-year'] = businessLossLimit.carriedToNextYear;
+        notes.push(...businessLossLimit.notes);
+    }
     // Section B line 8b: California lottery winnings are not taxed.
     add(B, 's1-8b', pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLottery')));
     // Section B line 2a and Section C line 19a, column C: alimony under an agreement executed (or changed to follow the
@@ -634,7 +728,7 @@ function computeCaPartYear(ctx, rules) {
     const lines = {};
     // Lines 6-19, Schedule CA (lines CA-*) and the worksheets are the full-year figures.
     Object.entries(F).forEach(([k, v]) => {
-        if (/^(CA-|3506-|code-)/.test(k) || (/^\d+$/.test(k) && Number(k) >= 6 && Number(k) <= 19))
+        if (/^(CA-|3506-|3461-|code-)/.test(k) || (/^\d+$/.test(k) && Number(k) >= 6 && Number(k) <= 19))
             lines[k] = v;
     });
     const notes = full.notes.filter(n => !/^You owe federal AMT|^California AGI is not over/.test(n));
@@ -656,7 +750,13 @@ function computeCaPartYear(ctx, rules) {
         mappedC += c;
         const d = num(py.lines[k]?.federal) - b + c;
         colD += d;
-        colE += d * share(k);
+        // Form FTB 3461 of a Form 540NR is figured from column E, so its results are California income in full.
+        if (k === 's1-8p' && (b || c))
+            colE += c;
+        else if (k === 's1-8z' && b)
+            colE += (d + b) * share(k) - b;
+        else
+            colE += d * share(k);
     });
     // Lines 9b1 and 9b2, the California loss carryovers: column D is column B as a negative number; column E is the part
     // form FTB 3805V figures from California income, which is typed.
@@ -966,6 +1066,17 @@ const PANELS = [
             { key: 'californiaLossDeductionColumnE', label: 'Part-year or nonresident: the part of lines 9b1 and 9b2 allowed against California income (column E)', kind: 'money' },
             { key: 'otherTaxes', label: 'Line 63: other taxes and credit recapture (FTB 3805P, NQDC, recapture)', kind: 'money' },
             { key: 'noFullYearCoverage', label: 'Someone in the household did not have health coverage all year', kind: 'check' },
+        ],
+    },
+    {
+        key: 'ca-business-loss-limit', section: 'adjustments', title: 'California limit on business losses',
+        officialTitle: 'Form FTB 3461; Schedule CA line 8p',
+        shortExplanation: 'California limits business losses with its own form, figured from your federal return. Enter a loss carried from earlier years, and any business income California counts differently. Part-year residents and nonresidents: enter the California (column E) amounts.',
+        ratingKey: 'adj-ira', size: 'lg',
+        fields: [
+            { key: 'priorYearExcessBusinessLossCarryover', label: 'Line 14b: excess business loss carried from last year (line 16 of last year\'s form FTB 3461)', kind: 'money' },
+            { key: 'excessBusinessLossIncludedInPriorYearsIncome', label: 'Line 17: how much of it was added to your California income in earlier years (blank: all of it)', kind: 'money' },
+            { key: 'californiaBusinessIncomeDifference', label: 'California business income less federal, for example a depreciation difference (minus when California\'s is lower). It only sets this limit: enter it in the other Schedule CA additions or subtractions too', kind: 'signed' },
         ],
     },
     {

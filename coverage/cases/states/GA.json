@@ -4578,6 +4578,133 @@
       "expect": {
         "stateReturnsCalc.GA.lines.S3-8B": 100000
       }
+    },
+    {
+      "id": "GA.2025.excess_business_loss_with_georgia_depreciation",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Business loss 500,000, no wages; federal bonus depreciation 60,000 added back on Schedule 1 line 3. Georgia business loss = 440,000; over the 313,000 limit by 127,000. The federal line 8p is 187,000, so 60,000 is subtracted on line 12. Georgia AGI = -440,000 + 127,000 = -313,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "GA",
+            "section": "other-income",
+            "itemKey": "ga-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "3",
+                "amount": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-12-excess-business-loss": 60000,
+        "stateReturnsCalc.GA.lines.8": -313000,
+        "stateReturnsCalc.GA.lines.10": -313000
+      }
+    },
+    {
+      "id": "GA.2025.excess_business_loss_over_limit_only_in_georgia",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Business loss 310,000, under the federal limit of 313,000; Georgia depreciation 20,000 more than federal (Schedule 1 line 11). Georgia business loss = 330,000, 17,000 over the limit, added on line 5. Georgia AGI = -330,000 + 17,000 = -313,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 310000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "GA",
+            "section": "adjustments",
+            "itemKey": "ga-depreciation",
+            "amount": 20000
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-5-excess-business-loss": 17000,
+        "stateReturnsCalc.GA.lines.10": -313000
+      }
+    },
+    {
+      "id": "GA.2025.excess_business_loss_with_wages",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "The limit \"in the same manner as was required before the CARES Act\", read as counting wages as business income (docs/owner_actions.md B89). Wages 100,000, business loss 500,000: 400,000 - 313,000 = 87,000 for Georgia, 187,000 federal: 100,000 is subtracted. Georgia AGI = 100,000 - 500,000 + 87,000 = -313,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-12-excess-business-loss": 100000,
+        "stateReturnsCalc.GA.lines.10": -313000
+      }
     }
   ]
 }

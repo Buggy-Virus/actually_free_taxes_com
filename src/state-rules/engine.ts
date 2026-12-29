@@ -10,6 +10,7 @@
 import type { CalcBlockDefinition, CalcLineItem, CalcVariableBreakdown, FilingStatus, StateReturnCalculation } from '../types.js';
 import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { r2, stateWithholding } from './common.js';
+import { excessBusinessLossNote } from './excess-business-loss.js';
 import type { StateComputation, StateContext, StateModule, StateYearRulesBase } from './types.js';
 
 const money = (n: number): string => {
@@ -160,7 +161,7 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
     localTaxWithheld: local.withheld,
     netOutcome: Math.abs(net),
     isRefund: net >= 0,
-    notes: comp.notes,
+    notes: excessBusinessLossNote(ctx) ? comp.notes.concat(excessBusinessLossNote(ctx)!) : comp.notes,
     isFlat: undefined,
     stateExemptionAmount: comp.exemptions,
     engine: 'module',

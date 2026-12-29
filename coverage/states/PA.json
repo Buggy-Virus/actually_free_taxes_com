@@ -231,6 +231,21 @@
       "testAnchor": "PA.2025.business_pa_depreciation"
     },
     {
+      "id": "PA.business_income.excess_business_loss",
+      "category": "business_income",
+      "title": "Limit on business losses: none, income is by class",
+      "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/excess-business-loss.ts",
+      "engineAnchor": "AR, MS, NJ and PA start from their own income lines",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "PA-40 instructions 2024 and 2025: income is by Pennsylvania's own classes, not from federal adjusted gross income, and no limit on business losses is named; a loss counts only within its class."
+      }
+    },
+    {
       "id": "PA.credit_other_states",
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states (Schedule G-L)",

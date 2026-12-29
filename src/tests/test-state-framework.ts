@@ -353,4 +353,24 @@ const zzPa = withTestState(() => calculateTaxes(makeState({
 assert.ok((zzPa.find(r => r.state === 'ZZ')!.notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
 console.log('✓ New Jersey figures Schedule NJ-COJ; a resident state without its own credit schedule says the credit is the generic formula');
 
+// (k) The federal excess business loss adjustment (Schedule 1 line 8p): a state that differs from the federal limit says so
+// on its return, a state that follows it says nothing, and a state without a limit has no part of it, even when assigned.
+const returnWithBusinessLoss = (taxYearOfReturn: 2024 | 2025 | 2026, homeStateCode: string, otherReturnInputs: object = {}) => calculateTaxes(makeState({
+  year: taxYearOfReturn, residentState: homeStateCode, w2s: [{ box1: 600000, states: [{ state: homeStateCode, stateWages: 600000 }] }],
+  otherIncome: { ...makeState({}).otherIncome, scheduleCBusinesses: [{ id: 1, name: 'Shop', expenses: { supplies: 500000 } }] }, ...otherReturnInputs,
+}));
+const businessLossNotesOf = (taxYearOfReturn: 2024 | 2025 | 2026, homeStateCode: string) => (returnWithBusinessLoss(taxYearOfReturn, homeStateCode).stateReturnsCalc.find(r => r.state === homeStateCode)!.notes || []).filter(n => /business loss/.test(n));
+for (const [stateWithOwnForm, ownFormName] of [['KY', '461-K'], ['MI', 'MI-461']]) assert.strictEqual(businessLossNotesOf(2025, stateWithOwnForm).filter(n => n.includes(ownFormName)).length, 1, `${stateWithOwnForm}: one note naming its own form`);
+assert.strictEqual(businessLossNotesOf(2026, 'SC').length, 1, 'South Carolina 2026 is not figured, and says so');
+assert.strictEqual(businessLossNotesOf(2025, 'SC').length, 0);
+assert.strictEqual(businessLossNotesOf(2025, 'NY').length, 0, 'a state that follows the federal limit has no note');
+const moverWithLoss = { residencyPeriods: [{ id: 1, state: 'NY', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'AL', from: '2025-07-01', to: '2025-12-31' }], incomeAssignments: [{ id: 1, item: 'excessBusinessLoss', periodId: 2 }] };
+const moverLossReturn = returnWithBusinessLoss(2025, 'AL', moverWithLoss);
+const moverLossInput = makeState({ year: 2025, residentState: 'AL', ...moverWithLoss });
+const moverLossPlan = residencyPlan(moverLossInput, 'AL');
+const partOfAdjustment = (homeStateCode: string) => partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025).lines['s1-8p'];
+assert.strictEqual(partOfAdjustment('AL').federal, 187000);
+assert.strictEqual(partOfAdjustment('AL').state, 0, 'Alabama has no limit, so no part of the adjustment');
+console.log('✓ The federal excess business loss: states without a limit leave it out, and states whose own limit is not figured say so');
+
 console.log('\nState framework checks passed.');

@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
-| States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
+| States + DC | 3540 | 22 | 183 | 405 | 2930 | 325 | 46 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4836 | 22 | 466 | 452 | 3896 | 560 | 20 |
+| All | 4858 | 22 | 466 | 452 | 3918 | 593 | 51 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1254 | 6 | 141 | 196 | 911 |
-| 2025 | 2607 | 8 | 263 | 208 | 2128 |
-| 2026 | 975 | 8 | 62 | 48 | 857 |
+| 2024 | 1257 | 6 | 141 | 196 | 914 |
+| 2025 | 2622 | 8 | 263 | 208 | 2143 |
+| 2026 | 979 | 8 | 62 | 48 | 861 |
 
 ## By jurisdiction
 
@@ -28,56 +28,56 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
-| Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
+| Alabama (AL) | 78 | 0 | 0 | 12 | 66 | 2 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
+| Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 9 | 1 |
 | Arkansas (AR) | 117 | 0 | 6 | 18 | 93 | 2 | 0 |
-| California (CA) | 122 | 0 | 3 | 24 | 95 | 5 | 1 |
-| Colorado (CO) | 78 | 0 | 0 | 10 | 68 | 6 | 0 |
-| Connecticut (CT) | 104 | 0 | 19 | 20 | 65 | 9 | 0 |
-| Delaware (DE) | 73 | 0 | 7 | 4 | 62 | 9 | 0 |
-| District of Columbia (DC) | 60 | 0 | 2 | 10 | 48 | 5 | 0 |
+| California (CA) | 130 | 0 | 3 | 24 | 103 | 5 | 1 |
+| Colorado (CO) | 78 | 0 | 0 | 10 | 68 | 7 | 1 |
+| Connecticut (CT) | 104 | 0 | 19 | 20 | 65 | 10 | 1 |
+| Delaware (DE) | 73 | 0 | 7 | 4 | 62 | 10 | 1 |
+| District of Columbia (DC) | 60 | 0 | 2 | 10 | 48 | 6 | 1 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 82 | 0 | 2 | 0 | 80 | 5 | 0 |
-| Hawaii (HI) | 120 | 0 | 5 | 8 | 107 | 5 | 0 |
-| Idaho (ID) | 61 | 0 | 0 | 0 | 61 | 6 | 0 |
-| Illinois (IL) | 99 | 19 | 0 | 0 | 80 | 5 | 0 |
-| Indiana (IN) | 93 | 0 | 20 | 8 | 65 | 4 | 0 |
-| Iowa (IA) | 63 | 0 | 5 | 1 | 57 | 7 | 0 |
-| Kansas (KS) | 61 | 0 | 2 | 18 | 41 | 11 | 0 |
+| Georgia (GA) | 85 | 0 | 2 | 0 | 83 | 5 | 0 |
+| Hawaii (HI) | 120 | 0 | 5 | 8 | 107 | 6 | 1 |
+| Idaho (ID) | 61 | 0 | 0 | 0 | 61 | 7 | 1 |
+| Illinois (IL) | 99 | 19 | 0 | 0 | 80 | 6 | 1 |
+| Indiana (IN) | 96 | 0 | 20 | 8 | 68 | 4 | 0 |
+| Iowa (IA) | 63 | 0 | 5 | 1 | 57 | 8 | 1 |
+| Kansas (KS) | 61 | 0 | 2 | 18 | 41 | 12 | 1 |
 | Kentucky (KY) | 85 | 0 | 3 | 20 | 62 | 6 | 1 |
-| Louisiana (LA) | 49 | 0 | 0 | 8 | 41 | 4 | 0 |
-| Maine (ME) | 69 | 0 | 1 | 14 | 54 | 7 | 0 |
-| Maryland (MD) | 100 | 0 | 3 | 12 | 85 | 4 | 0 |
+| Louisiana (LA) | 49 | 0 | 0 | 8 | 41 | 5 | 1 |
+| Maine (ME) | 69 | 0 | 1 | 14 | 54 | 8 | 1 |
+| Maryland (MD) | 100 | 0 | 3 | 12 | 85 | 5 | 1 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 56 | 0 | 4 | 2 | 50 | 9 | 1 |
-| Minnesota (MN) | 92 | 0 | 0 | 10 | 82 | 3 | 1 |
+| Minnesota (MN) | 92 | 0 | 0 | 10 | 82 | 4 | 2 |
 | Mississippi (MS) | 99 | 0 | 3 | 0 | 96 | 7 | 0 |
-| Missouri (MO) | 73 | 0 | 6 | 3 | 64 | 7 | 0 |
-| Montana (MT) | 77 | 0 | 3 | 0 | 74 | 2 | 0 |
-| Nebraska (NE) | 48 | 0 | 0 | 0 | 48 | 10 | 0 |
+| Missouri (MO) | 73 | 0 | 6 | 3 | 64 | 8 | 1 |
+| Montana (MT) | 77 | 0 | 3 | 0 | 74 | 3 | 1 |
+| Nebraska (NE) | 48 | 0 | 0 | 0 | 48 | 11 | 1 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 145 | 0 | 3 | 10 | 132 | 16 | 0 |
-| New Mexico (NM) | 62 | 0 | 9 | 3 | 50 | 9 | 0 |
-| New York (NY) | 118 | 0 | 2 | 18 | 98 | 10 | 1 |
-| North Carolina (NC) | 85 | 0 | 0 | 16 | 69 | 8 | 0 |
-| North Dakota (ND) | 88 | 0 | 0 | 15 | 73 | 9 | 0 |
-| Ohio (OH) | 78 | 0 | 11 | 0 | 67 | 2 | 0 |
-| Oklahoma (OK) | 65 | 0 | 3 | 12 | 50 | 6 | 0 |
-| Oregon (OR) | 85 | 0 | 7 | 9 | 69 | 4 | 1 |
-| Pennsylvania (PA) | 168 | 0 | 5 | 20 | 143 | 5 | 0 |
-| Rhode Island (RI) | 57 | 1 | 2 | 13 | 41 | 7 | 0 |
+| New Jersey (NJ) | 145 | 0 | 3 | 10 | 132 | 17 | 1 |
+| New Mexico (NM) | 62 | 0 | 9 | 3 | 50 | 10 | 1 |
+| New York (NY) | 118 | 0 | 2 | 18 | 98 | 11 | 2 |
+| North Carolina (NC) | 85 | 0 | 0 | 16 | 69 | 9 | 1 |
+| North Dakota (ND) | 88 | 0 | 0 | 15 | 73 | 10 | 1 |
+| Ohio (OH) | 78 | 0 | 11 | 0 | 67 | 3 | 1 |
+| Oklahoma (OK) | 65 | 0 | 3 | 12 | 50 | 7 | 1 |
+| Oregon (OR) | 85 | 0 | 7 | 9 | 69 | 5 | 2 |
+| Pennsylvania (PA) | 168 | 0 | 5 | 20 | 143 | 6 | 1 |
+| Rhode Island (RI) | 57 | 1 | 2 | 13 | 41 | 8 | 1 |
 | South Carolina (SC) | 92 | 2 | 18 | 23 | 49 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Utah (UT) | 70 | 0 | 0 | 0 | 70 | 8 | 0 |
-| Vermont (VT) | 98 | 0 | 2 | 16 | 80 | 7 | 0 |
-| Virginia (VA) | 104 | 0 | 8 | 6 | 90 | 13 | 0 |
+| Utah (UT) | 70 | 0 | 0 | 0 | 70 | 9 | 1 |
+| Vermont (VT) | 98 | 0 | 2 | 16 | 80 | 8 | 1 |
+| Virginia (VA) | 104 | 0 | 8 | 6 | 90 | 14 | 1 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 92 | 0 | 8 | 18 | 66 | 6 | 0 |
-| Wisconsin (WI) | 108 | 0 | 5 | 21 | 82 | 11 | 0 |
+| West Virginia (WV) | 92 | 0 | 8 | 18 | 66 | 7 | 1 |
+| Wisconsin (WI) | 113 | 0 | 5 | 21 | 87 | 12 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 3 | 0 | 0 | 0 | 3 | 0 | 0 |
 
-## 1. Implemented entries with no case (20)
+## 1. Implemented entries with no case (51)
 
 `--strict-cases` fails on this list.
 
@@ -124,22 +124,53 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `FED.f3903.military_moving` | Form 3903 moving expenses (Armed Forces PCS only) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
+| `AZ.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `CA.reciprocity` | No reciprocal agreements; reverse-credit arrangement with AZ, OR, VA, GU |
+| `CO.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `CT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `DE.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `DC.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `FL.filing_status_requirements` | Florida has no individual income tax return for wages |
+| `HI.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `ID.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `IL.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `IA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `KS.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `KY.local_income_taxes` | City and county occupational license taxes |
+| `LA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `ME.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `MD.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `MA.additions_subtractions.commuter` | MA commuter deduction (transit pass and tolls over $150, max $750) |
 | `MI.reciprocity` | Reciprocity with IL, IN, KY, MN, OH, WI |
+| `MN.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `MN.other_lines` | Nongame wildlife check-off, refund applied to next year, use tax |
+| `MO.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `MT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `NE.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `NV.filing_status_requirements` | Nevada has no individual income tax return for wages |
 | `NH.filing_status_requirements` | New Hampshire has no individual income tax return for wages |
+| `NJ.business_income.excess_business_loss` | Limit on business losses: none, income is by class |
+| `NM.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `NY.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `NY.property_rent_credits.nyc_school_tax` | NYC school tax credit (fixed amount and rate reduction) |
+| `NC.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `ND.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `OH.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `OK.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `OR.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `OR.reciprocity` | Reciprocal agreements |
+| `PA.business_income.excess_business_loss` | Limit on business losses: none, income is by class |
+| `RI.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `SD.filing_status_requirements` | South Dakota has no individual income tax return for wages |
 | `TN.filing_status_requirements` | Tennessee has no individual income tax return for wages |
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
+| `UT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `VT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `VA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
+| `WV.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (380)
+## 2. Implemented entries whose only cases are hand calculations (382)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -329,6 +360,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.input_docs.1099_sa_5498_sa` | Forms 1099-SA and 5498-SA (HSA/MSA distributions and contributions) | `FED.2025.form8889_part2_taxable_distribution_20_percent`, `FED.2024.form8889_part2_after_age_65_no_additional_tax`, `FED.2026.form8889_part2_spouse_excess_withdrawn` |
 | `FED.input_docs.1095_a` | Form 1095-A health insurance marketplace statement | `FED.2024.form8962_annual_repayment_limited`, `FED.2025.form8962_alaska_family_of_four_part_year`, `FED.2026.form8962_annual_net_credit` |
 | `AL.retirement_income` | Exempt Social Security, defined benefit pensions, government and military retirement; $6,000 age-65 exclusion | `AL.2024.single_69_ira_exempt_pension_ss`, `AL.2025.mfj_spouse_65_retirement_exclusion`, `AL.2024.lump_sum_form_4972_ten_year_option`, `AL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option`, `AL.2026.lump_sum_form_4972_shared_distribution`, `AL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_as_resident`, `AL.2025.lump_sum_form_4972_capital_gain_and_ten_year_option_received_after_moving_out` |
+| `AL.business_income.excess_business_loss` | Limit on business losses: none in Alabama | `AL.2024.excess_business_loss_not_income`, `AL.2025.excess_business_loss_not_income`, `AL.2026.excess_business_loss_not_income` |
 | `AK.payroll_contributions` | Alaska employee unemployment insurance contribution | `AK.2025.ui_two_employers_refund_application`, `AK.2024.ui_single_employer_over_maximum`, `AK.2026.ui_two_employers_under_maximum`, `AK.2026.ui_excess_under_five_dollars` |
 | `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest`, `AZ.2025.net_operating_loss_from_nonresident_year_added_back`, `AZ.2025.net_operating_loss_stays_in_federal_income`, `AZ.2025.business_loss_makes_federal_income_negative`, `AZ.2024.canceled_debt_left_out_as_federally`, `AZ.2025.canceled_debt_left_out_as_federally`, `AZ.2026.canceled_debt_left_out_as_federally` |
 | `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
@@ -514,6 +546,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WV.reciprocity` | Reciprocity with Kentucky, Maryland, Ohio, Pennsylvania and Virginia (WV/IT-104R) | `WV.2025.nonresident_pa_reciprocity_rent`, `WV.2024.resident_pa_rent_schedule_e` |
 | `WI.retirement_income.social_security` | Social Security benefits fully exempt | `WI.2024.social_security_subtracted`, `WI.2025.social_security_subtracted`, `WI.2026.social_security_subtracted` |
 | `WI.retirement_income.age67_subtraction` | New 2025 retirement income subtraction for age 67+ (up to $24,000 per person) | `WI.2024.retirement_5000_low_income_65`, `WI.2025.retirement_5000_low_income_65`, `WI.2026.retirement_5000_low_income_65`, `WI.2025.age67_retirement_subtraction`, `WI.2026.age67_retirement_subtraction` |
+| `WI.business_income.excess_business_loss` | Limit on business losses: none in Wisconsin (Schedule I) | `WI.2024.excess_business_loss_taken_out`, `WI.2025.excess_business_loss_taken_out`, `WI.2026.excess_business_loss_taken_out`, `WI.2025.excess_business_loss_in_typed_schedule_i_amount`, `WI.2025.nonresident_excess_business_loss` |
 | `WI.reciprocity` | Reciprocity with Illinois, Indiana, Kentucky and Michigan (Form W-220) | `WI.2025.nonresident_il_reciprocity_rent` |
 | `WI.eitc` | Wisconsin earned income credit (4% / 11% / 34% of federal EITC for 1 / 2 / 3+ children, refundable) | `WI.2024.eitc_two_children`, `WI.2025.eitc_two_children`, `WI.2026.eitc_two_children` |
 | `WI.other_credits.working_families` | Working families tax credit (low-income nonrefundable credit) | `WI.2024.mfj_two_earners_married_couple_credit`, `WI.2025.mfj_two_earners_married_couple_credit`, `WI.2026.mfj_two_earners_married_couple_credit` |
@@ -526,7 +559,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `PA.philadelphia_wage.rates` | Philadelphia Wage / Earnings Tax on compensation: residents on all compensation, nonresidents on compensation for work in Philadelphia, at the rates of each half year (the rate changes each July 1) | `PA.2025.philadelphia_wage_tax_credit`, `PA.2025.philadelphia_resident_earnings_tax`, `PA.2026.philadelphia_resident_2026_rates`, `PA.2024.philadelphia_nonresident_refund_outside_days`, `PA.2025.philadelphia_part_year_resident` |
 | `PA.philadelphia_wage.income_based_rate` | Income-based Wage, Earnings and Net Profits Tax rate of 1.5% for people approved for PA tax forgiveness (PA-40 Schedule SP) | `PA.2025.philadelphia_income_based_rate` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (18)
+## 3. Year-sensitive entries with no case for a year they mark implemented (19)
 
 `--strict-cases` fails on this list.
 
@@ -537,6 +570,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025, 2026 | 2024 |
 | `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025, 2026 | 2024 |
 | `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025, 2026 | 2024 |
+| `SC.business_income.excess_business_loss` | Limit on business losses: follows the federal limit of 2024 and 2025; 2026 not figured | 2024, 2025 | 2024, 2025 |
 | `IA.surtaxes.ems` | Emergency medical services income surtax (1 percent) in Appanoose, Pocahontas, Shelby and Winnebago counties (2024) and also Cass and Sac (2025), included in the Form 41-027 rate | 2024, 2025 | 2024 |
 | `KY.occupational.rates` | Occupational license tax on wages of the work-location city, county and school board, withheld by the employer; the withholding is final for employees | 2024, 2025, 2026 | 2026 |
 | `MD.county.applies_to_all_residents` | Local tax is owed by every Maryland resident with Maryland taxable income, whether or not the W-2 shows local wages or withholding | 2024, 2025 | 2024 |
