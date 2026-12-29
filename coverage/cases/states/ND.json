@@ -4380,6 +4380,126 @@
       "expect": {
         "stateReturnsCalc.ND.lines.SA-1": 0
       }
+    },
+    {
+      "id": "ND.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "2025 booklet: North Dakota perpetually conforms to the Code; no modification for section 461(l). Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000; federal taxable income = 295,000 - standard deduction 14,600 = 280,400. ND-1 line 1b is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "ND.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 280400
+      }
+    },
+    {
+      "id": "ND.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "2025 booklet: North Dakota perpetually conforms to the Code; no modification for section 461(l). Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000; federal taxable income = 287,000 - standard deduction 15,750 = 271,250. ND-1 line 1b is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "ND.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 271250
+      }
+    },
+    {
+      "id": "ND.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "2025 booklet: North Dakota perpetually conforms to the Code; no modification for section 461(l). Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000; federal taxable income = 344,000 - standard deduction 16,100 = 327,900. ND-1 line 1b is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "ND.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 327900
+      }
     }
   ]
 }

@@ -3942,6 +3942,126 @@
         "stateReturnsCalc.CO.stateTaxableIncome": 43900,
         "stateReturnsCalc.CO.stateTaxBeforeCredit": 1929
       }
+    },
+    {
+      "id": "CO.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "C.R.S. 39-22-103(5.3): the Internal Revenue Code as it is amended from time to time. The only addition for section 461(l) in 39-22-104 is for the CARES Act years before 2021. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000; federal taxable income = 295,000 - standard deduction 14,600 = 280,400. DR 0104 line 1 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 280400
+      }
+    },
+    {
+      "id": "CO.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "C.R.S. 39-22-103(5.3): the Internal Revenue Code as it is amended from time to time. The only addition for section 461(l) in 39-22-104 is for the CARES Act years before 2021. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000; federal taxable income = 287,000 - standard deduction 15,750 = 271,250. DR 0104 line 1 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 271250
+      }
+    },
+    {
+      "id": "CO.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "C.R.S. 39-22-103(5.3): the Internal Revenue Code as it is amended from time to time. The only addition for section 461(l) in 39-22-104 is for the CARES Act years before 2021. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000; federal taxable income = 344,000 - standard deduction 16,100 = 327,900. DR 0104 line 1 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 327900
+      }
     }
   ]
 }

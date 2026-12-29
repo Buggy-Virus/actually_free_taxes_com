@@ -228,10 +228,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/INDEX.htm",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "const agi = r2(federalAdjustedGrossIncomeOnForm(fed));",
       "testFile": "coverage/cases/states/RI.json",
-      "testAnchor": "RI.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "RI.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/INDEX.htm",

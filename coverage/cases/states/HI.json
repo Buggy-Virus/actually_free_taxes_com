@@ -6211,6 +6211,126 @@
       "expect": {
         "stateReturnsCalc.HI.lines.N152": 0
       }
+    },
+    {
+      "id": "HI.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "HI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
+      "sourceNote": "2024 and 2025: HRS 235-2.4(cc) keeps section 461 as it was on December 31, 2019, with the limit; Hawaii has no form of its own and its instructions list the federal Form 461 as usable. 2026: Act 35 of 2026 follows the Code as of December 31, 2025 and its bill (HB2329 CD1) strikes paragraph (cc). Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. Form N-11 line 7 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "HI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.7": 295000
+      }
+    },
+    {
+      "id": "HI.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
+      "sourceNote": "2024 and 2025: HRS 235-2.4(cc) keeps section 461 as it was on December 31, 2019, with the limit; Hawaii has no form of its own and its instructions list the federal Form 461 as usable. 2026: Act 35 of 2026 follows the Code as of December 31, 2025 and its bill (HB2329 CD1) strikes paragraph (cc). Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. Form N-11 line 7 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "HI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.7": 287000
+      }
+    },
+    {
+      "id": "HI.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "HI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
+      "sourceNote": "2024 and 2025: HRS 235-2.4(cc) keeps section 461 as it was on December 31, 2019, with the limit; Hawaii has no form of its own and its instructions list the federal Form 461 as usable. 2026: Act 35 of 2026 follows the Code as of December 31, 2025 and its bill (HB2329 CD1) strikes paragraph (cc). Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. Form N-11 line 7 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "HI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.7": 344000
+      }
     }
   ]
 }

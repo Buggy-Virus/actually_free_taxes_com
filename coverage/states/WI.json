@@ -240,7 +240,7 @@
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleI-Inst.pdf",
       "status": "implemented",
       "engineFile": "src/state-rules/wi.ts",
-      "engineAnchor": "F['I-excess-business-loss']",
+      "engineAnchor": "F['I-excess-business-loss'] = takesOutExcessBusinessLoss",
       "testFile": "coverage/cases/states/WI.json",
       "testAnchor": "WI.2025.excess_business_loss_taken_out",
       "verified": {

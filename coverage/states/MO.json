@@ -290,10 +290,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://revisor.mo.gov/main/OneSection.aspx?section=143.091",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/mo.ts",
+      "engineAnchor": "const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));",
       "testFile": "coverage/cases/states/MO.json",
-      "testAnchor": "MO.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "MO.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://revisor.mo.gov/main/OneSection.aspx?section=143.091",

@@ -1024,6 +1024,15 @@ export const AL: StateModule<AlYearRules> = {
   // No reciprocal agreements: ALDOR "NOTICE Alabama Income Tax Withholding Guidance for Nonresident Employees" (posted
   // 2026-08-25) names only the 30-day safe harbor of Act 2025-334 and the federal carrier rules as exceptions to taxing
   // wages for work in Alabama; Form 40NR line 5 Column C takes all wages earned in Alabama.
+  treatmentOfFederalLossAmounts: {
+    // The Department's summary of P.L. 119-21 says that IRC 461(l) is not "Tied to Federal" (2026 on). For 2024 and 2025 the
+    // reading is of Code of Alabama 40-18-15(a): it names the federal rules that take a loss away, and 461(l) is not there.
+    excessBusinessLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: taxYearOfReturn => 'Alabama has not adopted the federal limit on business losses (IRC 461(l)), so the excess business loss added back on your federal return is not Alabama income.'
+        + (taxYearOfReturn < 2026 ? ` For ${taxYearOfReturn} this is this app's reading of section 40-18-15 of the Code of Alabama: the Department has said it only for 2026 and later.` : ''),
+    },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

@@ -213,11 +213,17 @@
       "title": "Limit on business losses: follows the federal limit in 2024, 2025 and 2026",
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
-      "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/hi.ts",
+      "engineAnchor": "lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "testFile": "coverage/cases/states/HI.json",
-      "testAnchor": "HI.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "HI.2025.excess_business_loss_follows_federal_limit",
+      "gap": "2024 and 2025: the law keeps section 461 as of December 31, 2019. That the dollar limit of the year is then the federal one is a reading (docs/owner_actions.md B89); no Hawaii source gives an amount.",
       "verified": {
         "date": "2026-12-29",
         "source": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",

@@ -1149,6 +1149,10 @@ export const WI = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: bracketTax(taxable, rules.brackets[st.schedule]), deduction };
     },
+    treatmentOfFederalLossAmounts: {
+        // "The excess business loss limitation does not apply for Wisconsin" (Schedule I instructions); figureWi adds the note.
+        excessBusinessLoss: { kind: 'left_out' },
+    },
     reciprocalWith: WI_RECIPROCAL,
     panels: PANELS,
 };

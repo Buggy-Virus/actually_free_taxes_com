@@ -3133,6 +3133,126 @@
       "expect": {
         "stateReturnsCalc.DC.lines.A-2": 0
       }
+    },
+    {
+      "id": "DC.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "DC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "sourceNote": "D.C. Code 47-1801.04 follows the Code as amended, and 47-1803.02 has no exception for section 461(l). Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. D-40 line 4 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "DC.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.4": 295000
+      }
+    },
+    {
+      "id": "DC.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "sourceNote": "D.C. Code 47-1801.04 follows the Code as amended, and 47-1803.02 has no exception for section 461(l). Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. D-40 line 4 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "DC.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.4": 287000
+      }
+    },
+    {
+      "id": "DC.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "DC",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "sourceNote": "D.C. Code 47-1801.04 follows the Code as amended, and 47-1803.02 has no exception for section 461(l). Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. D-40 line 4 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "DC.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.4": 344000
+      }
     }
   ]
 }

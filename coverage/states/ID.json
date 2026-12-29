@@ -244,10 +244,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3004/",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/id.ts",
+      "engineAnchor": "lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "testFile": "coverage/cases/states/ID.json",
-      "testAnchor": "ID.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "ID.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3004/",

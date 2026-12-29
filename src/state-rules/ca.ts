@@ -37,7 +37,7 @@ import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherSta
 import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
-import { businessCapitalGainOnForm4797, federalExcessBusinessLoss, federalExcessBusinessLossIsTyped, netBusinessIncomeForLossLimit } from './excess-business-loss.js';
+import { federalExcessBusinessLoss, federalExcessBusinessLossIsTyped, netBusinessIncomeForLossLimit } from './excess-business-loss.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
 
@@ -292,14 +292,18 @@ const FTB_3461_RULES_BY_YEAR: Record<TaxYear, { businessLossThreshold: number; c
 /** Lines 2, 4, 5 and 6 of form FTB 3461, as allocation lines. */
 const FTB_3461_BUSINESS_LINES = ['s1-3', 's1-4', 's1-5', 's1-6'];
 
+/** The business capital gain on Form 461 line 3: a Form 4797 gain, up to the capital gain net income from all sources. */
+const businessCapitalGainOnForm4797 = (stateReturnContext: StateContext): number =>
+  Math.min(Math.max(0, num(stateReturnContext.federal.form4797?.longTermCapitalGain)), Math.max(0, num(stateReturnContext.federal.scheduleD?.lines?.['16'])));
+
 export interface CaliforniaBusinessLossLimit {
-  lines: Record<string, number>;
+  formLineAmounts: Record<string, number>;
   /** Schedule CA line 8p, column C. */
   excessBusinessLossAdjustment: number;
   /** Schedule CA line 8z, column B. */
   priorCarryoverDeducted: number;
   carriedToNextYear: number;
-  notes: string[];
+  limitNotesForReturn: string[];
 }
 
 /**
@@ -365,7 +369,14 @@ export function caBusinessLossLimit(stateReturnContext: StateContext): Californi
   }
   if (carriedToNextYear) limitNotesForReturn.push(`California carries ${asDollarText(carriedToNextYear)} of excess business loss to next year on form FTB 3461 line 14b, not as a net operating loss (form FTB 3805V).`);
   if (formLineAmounts['1'] && formLineAmounts['2-13'] < -formLineAmounts['15']) limitNotesForReturn.push('Form FTB 3461 line 1 (2024): wages count as business income, which makes the loss over the limit smaller. This is how the app reads the 2024 form.');
-  return { lines: formLineAmounts, excessBusinessLossAdjustment, priorCarryoverDeducted, carriedToNextYear, notes: limitNotesForReturn };
+  return { formLineAmounts, excessBusinessLossAdjustment, priorCarryoverDeducted, carriedToNextYear, limitNotesForReturn };
+}
+
+/** The excess business loss in California income: form FTB 3461's, or the federal amount where the filer typed that one. */
+function caExcessBusinessLossInIncome(stateReturnContext: StateContext): number {
+  if (!federalExcessBusinessLossIsTyped(stateReturnContext)) return caBusinessLossLimit(stateReturnContext).excessBusinessLossAdjustment;
+  const californiaIncomeSplit = stateReturnContext.partYear || stateReturnContext.nonresident;
+  return californiaIncomeSplit ? num(californiaIncomeSplit.lines['s1-8p']?.state) : federalExcessBusinessLoss(stateReturnContext);
 }
 
 function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
@@ -481,9 +492,9 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
     add(B, 's1-8p', federalExcessBusinessLoss(ctx));
     add(Cc, 's1-8p', businessLossLimit.excessBusinessLossAdjustment);
     add(B, 's1-8z', businessLossLimit.priorCarryoverDeducted);
-    Object.entries(businessLossLimit.lines).forEach(([k, v]) => { lines[`3461-${k}`] = v; });
+    Object.entries(businessLossLimit.formLineAmounts).forEach(([formLine, amountOnLine]) => { lines[`3461-${formLine}`] = amountOnLine; });
     lines['3461-carried-to-next-year'] = businessLossLimit.carriedToNextYear;
-    notes.push(...businessLossLimit.notes);
+    notes.push(...businessLossLimit.limitNotesForReturn);
   }
   // Section B line 8b: California lottery winnings are not taxed.
   add(B, 's1-8b', pos(panelSum(ctx, 'ca-other-adjustments', 'californiaLottery')));
@@ -1140,12 +1151,12 @@ const PANELS: StatePanelDef[] = [
   {
     key: 'ca-business-loss-limit', section: 'adjustments', title: 'California limit on business losses',
     officialTitle: 'Form FTB 3461; Schedule CA line 8p',
-    shortExplanation: 'California limits business losses with its own form, figured from your federal return. Enter a loss carried from earlier years, and any business income California counts differently. Part-year residents and nonresidents: enter the California (column E) amounts.',
+    shortExplanation: 'California limits business losses with its own form, figured from your federal return. Enter a loss carried from earlier years, and any business income California counts differently, for example a depreciation difference. That difference only sets this limit: enter it in the other Schedule CA additions or subtractions too. Part-year residents and nonresidents: enter the California (column E) amounts.',
     ratingKey: 'adj-ira', size: 'lg',
     fields: [
       { key: 'priorYearExcessBusinessLossCarryover', label: 'Line 14b: excess business loss carried from last year (line 16 of last year\'s form FTB 3461)', kind: 'money' },
       { key: 'excessBusinessLossIncludedInPriorYearsIncome', label: 'Line 17: how much of it was added to your California income in earlier years (blank: all of it)', kind: 'money' },
-      { key: 'californiaBusinessIncomeDifference', label: 'California business income less federal, for example a depreciation difference (minus when California\'s is lower). It only sets this limit: enter it in the other Schedule CA additions or subtractions too', kind: 'signed' },
+      { key: 'californiaBusinessIncomeDifference', label: 'California business income less federal (minus when lower)', kind: 'signed' },
     ],
   },
   {
@@ -1293,6 +1304,9 @@ export const CA: StateModule<CaYearRules> = {
     return { taxable, tax: caScheduleTax(taxable, rules.schedules[st.schedule]), deduction };
   },
   // California has no reciprocal agreements (Schedule S credits instead).
+  treatmentOfFederalLossAmounts: {
+    excessBusinessLoss: { kind: 'own_amount', amountInStateIncome: caExcessBusinessLossInIncome },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

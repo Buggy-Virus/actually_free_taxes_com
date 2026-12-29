@@ -6528,6 +6528,59 @@
         "stateReturnsCalc.CA.lines.CANR-27D": 487000,
         "stateReturnsCalc.CA.lines.CANR-27E": -313000
       }
+    },
+    {
+      "id": "CA.2026.schedule_s_with_california_excess_business_loss",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
+      "sourceNote": "Wages 700,000 earned in New York and 400,000 at home, a loss of 500,000 from a New York partnership. Schedule S Part I, column (b), \"the amount of income from that item taxed by California\", to line 3: 700,000 - 500,000 + 180,000 = 380,000. The 180,000 is California's excess business loss (500,000 - 320,000), not the federal 244,000. Line 4, California adjusted gross income = 1,100,000 - 500,000 + 180,000 = 780,000; line 5 = 0.4872. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.excess_business_loss",
+        "CA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 700000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 700000
+              }
+            ]
+          },
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 400000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "NY"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.S-NY-3": 380000,
+        "stateReturnsCalc.CA.lines.S-NY-4": 780000,
+        "stateReturnsCalc.CA.lines.S-NY-5-x10000": 4872,
+        "stateReturnsCalc.CA.lines.S-NY-8": 380000
+      }
     }
   ]
 }

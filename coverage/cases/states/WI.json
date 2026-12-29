@@ -5583,6 +5583,62 @@
         "stateReturnsCalc.WI.lines.16A": 100000,
         "stateReturnsCalc.WI.lines.16B": -500000
       }
+    },
+    {
+      "id": "WI.2025.credit_other_state_without_excess_business_loss",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOS-Inst.pdf",
+      "sourceNote": "Wages 700,000 earned in New York and 400,000 at home, a loss of 500,000 from a New York partnership. Schedule OS lines 19 and 30, \"the amount of income taxable to both Wisconsin and the other state\": 700,000 - 500,000 = 200,000, without the 187,000 of federal line 8p that Schedule I takes out. Line 31 = 1,100,000 - 500,000 = 600,000; line 32 = 0.3333. Wisconsin tax on 600,000 - 700 = 599,300: 513.80 + 4.4% x 35,800 + 5.3% x 272,810 + 7.65% x 276,010 = 37,663; line 34 = 0.3333 x 37,663 = 12,553, less than line 23. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.excess_business_loss",
+        "WI.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 700000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 700000
+              }
+            ]
+          },
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 400000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "NY"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.OS-NY-19": 200000,
+        "stateReturnsCalc.WI.lines.OS-NY-30": 200000,
+        "stateReturnsCalc.WI.lines.OS-NY-31": 600000,
+        "stateReturnsCalc.WI.lines.OS-NY-32-x10000": 3333,
+        "stateReturnsCalc.WI.lines.OS-NY-33": 37663,
+        "stateReturnsCalc.WI.lines.OS-NY-34": 12553,
+        "stateReturnsCalc.WI.lines.OS-NY-38": 12553
+      }
     }
   ]
 }

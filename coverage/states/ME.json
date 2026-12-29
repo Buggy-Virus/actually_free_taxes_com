@@ -247,8 +247,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://legislature.maine.gov/statutes/36/title36sec111.html",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "lines['14'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://legislature.maine.gov/statutes/36/title36sec111.html",

@@ -16,7 +16,6 @@ import { businessNetProfits, typedFarmNetProfits } from './business-profit.js';
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState } from '../types.js';
 import type { FederalResult } from './types.js';
 import { federalAdjustedGrossIncomeOnForm, num, r2 } from './common.js';
-import { leavesOutExcessBusinessLoss } from './excess-business-loss.js';
 
 /** A residency period with its dates clamped to the tax year and its length in days. */
 export interface ResolvedPeriod extends ResidencyPeriod {
@@ -530,8 +529,6 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
   const notes = plan.notes.slice();
   const dayShare = plan.yearDays ? residentDays / plan.yearDays : 0;
   const lineSplit = (key: string, fed: number): PartYearLine => {
-    // A state without a limit on business losses has no part of the federal adjustment, whoever it is assigned to.
-    if (key === 's1-8p' && fed && leavesOutExcessBusinessLoss(code)) return { federal: r2(fed), resident: 0, sourced: 0, state: 0, basis: 'items' };
     const on = items.filter(i => i.line === key);
     const total = on.reduce((s, i) => s + i.amount, 0);
     // Rental properties in several states that net to nothing still leave income in one state and a loss in another.
@@ -658,6 +655,19 @@ export function incomeSourcedWhileResident(items: AllocatedItem[], federal: Fede
   out['9'] = r2(ALLOCATION_LINES.reduce((s, l) => s + out[l.key], 0));
   out['11'] = r2(out['9'] - out['adj']);
   return out;
+}
+
+/**
+ * Of the excess business loss adjustment on the return of `stateOfResidence`, the share sourced to `stateOfSource` while a
+ * resident.
+ * It follows the adjustment's own split, or the business losses where the federal return has no adjustment.
+ */
+export function shareOfExcessBusinessLossTaxedByBoth(incomeItemsOfYear: AllocatedItem[], stateOfResidence: string, stateOfSource: string): number {
+  const itemsOfFederalAdjustment = incomeItemsOfYear.filter(incomeItem => incomeItem.ref === EXCESS_BUSINESS_LOSS_ITEM);
+  const partsOfAdjustment = (itemsOfFederalAdjustment.length ? itemsOfFederalAdjustment : incomeItemsOfYear.filter(incomeItem => BUSINESS_LOSS_LINES.includes(incomeItem.line) && incomeItem.amount < 0)).flatMap(incomeItem => incomeItem.parts);
+  const sumOfParts = (countsPartOfItem: (allocatedPart: AllocationPart) => boolean) => partsOfAdjustment.filter(countsPartOfItem).reduce((sumSoFar, allocatedPart) => sumSoFar + allocatedPart.amount, 0);
+  const partOnHomeReturn = sumOfParts(allocatedPart => allocatedPart.periodState === stateOfResidence || allocatedPart.sourceState === stateOfResidence);
+  return partOnHomeReturn ? sumOfParts(allocatedPart => allocatedPart.periodState === stateOfResidence && allocatedPart.sourceState === stateOfSource) / partOnHomeReturn : 0;
 }
 
 /**

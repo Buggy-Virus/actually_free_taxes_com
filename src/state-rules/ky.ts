@@ -845,6 +845,12 @@ export const KY: StateModule<KyYearRules> = {
     return { taxable, tax: taxable * rules.rate, deduction };
   },
   // Schedule ITC instructions, Reciprocal States: Illinois, Indiana, Michigan, Ohio, Virginia, West Virginia, Wisconsin.
+  treatmentOfFederalLossAmounts: {
+    excessBusinessLoss: {
+      kind: 'own_rule_not_figured', fromTaxYear: 2024,
+      sentenceOnReturn: 'Kentucky figures its own limit on business losses on Form 461-K, which this app does not fill in: your federal excess business loss is kept. If Kentucky depreciation differs from yours on the federal return, figure Form 461-K and enter the difference on Schedule M.',
+    },
+  },
   reciprocalWith: ['IL', 'IN', 'MI', 'OH', 'VA', 'WI', 'WV'],
   panels: PANELS,
 };

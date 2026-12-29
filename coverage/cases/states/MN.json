@@ -4765,6 +4765,126 @@
       "expect": {
         "stateReturnsCalc.MN.lines.M1LS-11": 0
       }
+    },
+    {
+      "id": "MN.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.01",
+      "sourceNote": "Minn. Stat. 290.01 subd. 31: the Code through May 1, 2026. The adjustments of 290.0131 for section 461(l) are for 2018 to 2020 only. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. Form M1 line 1 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "MN.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 295000
+      }
+    },
+    {
+      "id": "MN.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.01",
+      "sourceNote": "Minn. Stat. 290.01 subd. 31: the Code through May 1, 2026. The adjustments of 290.0131 for section 461(l) are for 2018 to 2020 only. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. Form M1 line 1 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "MN.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 287000
+      }
+    },
+    {
+      "id": "MN.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.01",
+      "sourceNote": "Minn. Stat. 290.01 subd. 31: the Code through May 1, 2026. The adjustments of 290.0131 for section 461(l) are for 2018 to 2020 only. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. Form M1 line 1 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "MN.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 344000
+      }
     }
   ]
 }

@@ -248,9 +248,9 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57913",
       "status": "partial",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "STATES_WITH_UNFIGURED_BUSINESS_LOSS_LIMIT",
-      "gap": "Kentucky figures the limit again on Form 461-K for its own depreciation. revenue.ky.gov answered HTTP 403 on 2026-12-29, so the form was not read: the federal amount is kept, with a note in the state result that the screen does not show yet (docs/owner_actions.md A9).",
+      "engineFile": "src/state-rules/ky.ts",
+      "engineAnchor": "kind: 'own_rule_not_figured', fromTaxYear: 2024,",
+      "gap": "Kentucky figures the limit again on Form 461-K for its own depreciation. revenue.ky.gov answered HTTP 403 on 2026-12-29, so the form was not read: the federal amount is kept, with a note that is on a resident return only, not on the nonresident approximation, and that the screen does not show yet (docs/owner_actions.md A9).",
       "verified": {
         "date": "2026-12-29",
         "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57913",

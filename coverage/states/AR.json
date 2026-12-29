@@ -218,8 +218,8 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "AR, MS, NJ and PA start from their own income lines",
+      "engineFile": "src/state-rules/ar.ts",
+      "engineAnchor": "split('13', num(s1['3']), seShare);",
       "gap": "The module starts from the state's own income lines and does not read federal Schedule 1 line 8p, so business losses count in full. No Arkansas source that says so in words was found.",
       "verified": {
         "date": "2026-12-29",

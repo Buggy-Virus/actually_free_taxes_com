@@ -242,18 +242,20 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://www.scstatehouse.gov/code/t12c006.php",
       "status": "partial",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "STATES_WITH_UNFIGURED_BUSINESS_LOSS_LIMIT",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "engineAnchor": "kind: 'own_rule_not_figured', fromTaxYear: 2026,",
+      "testFile": "coverage/cases/states/SC.json",
+      "testAnchor": "SC.2025.excess_business_loss_follows_federal_limit",
       "gap": "2026: South Carolina has not adopted P.L. 119-21, which lowered the federal limit to $256,000. No official source gives the amount under the older law, so the federal amount is kept, with a note in the state result that the screen does not show yet.",
       "verified": {
         "date": "2026-12-29",
         "source": "https://www.scstatehouse.gov/code/t12c006.php",
         "finding": "S.C. Code 12-6-40: the Code through December 31, 2024, and the 2026 SC1040 instructions still say so. 12-6-50 leaves out the CARES Act change (2018 to 2020)."
-      },
-      "byYear": {
-        "2024": "implemented",
-        "2025": "implemented",
-        "2026": "partial"
       }
     },
     {

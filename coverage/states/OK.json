@@ -237,10 +237,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "lines['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "testFile": "coverage/cases/states/OK.json",
-      "testAnchor": "OK.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "OK.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf",

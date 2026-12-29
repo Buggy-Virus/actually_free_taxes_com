@@ -245,8 +245,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/dc.ts",
+      "engineAnchor": "lines['4'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
+      "testFile": "coverage/cases/states/DC.json",
+      "testAnchor": "DC.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",

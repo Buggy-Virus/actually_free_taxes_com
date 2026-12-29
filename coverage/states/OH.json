@@ -235,10 +235,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://codes.ohio.gov/ohio-revised-code/section-5701.11",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "L['1'] = dollars(agi);",
       "testFile": "coverage/cases/states/OH.json",
-      "testAnchor": "OH.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "OH.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://codes.ohio.gov/ohio-revised-code/section-5701.11",

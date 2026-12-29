@@ -8,6 +8,7 @@ import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_T
 import { STATE_MODULES } from '../state-rules/index.js';
 import { azForm309 } from '../state-rules/az.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
+import { incomeSplitWithStateLossRule } from '../state-rules/excess-business-loss.js';
 import { collectStateDocuments, legacyOtherStateCredit } from '../state-rules/common.js';
 import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
@@ -368,7 +369,8 @@ const moverWithLoss = { residencyPeriods: [{ id: 1, state: 'NY', from: '2025-01-
 const moverLossReturn = returnWithBusinessLoss(2025, 'AL', moverWithLoss);
 const moverLossInput = makeState({ year: 2025, residentState: 'AL', ...moverWithLoss });
 const moverLossPlan = residencyPlan(moverLossInput, 'AL');
-const partOfAdjustment = (homeStateCode: string) => partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025).lines['s1-8p'];
+const moverLossContext = { code: 'AL', year: 2025, residency: 'part_year', federal: moverLossReturn, treatmentOfFederalLossAmounts: STATE_MODULES.AL.treatmentOfFederalLossAmounts } as unknown as StateContext;
+const partOfAdjustment = (homeStateCode: string) => incomeSplitWithStateLossRule(partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025), moverLossContext).lines['s1-8p'];
 assert.strictEqual(partOfAdjustment('AL').federal, 187000);
 assert.strictEqual(partOfAdjustment('AL').state, 0, 'Alabama has no limit, so no part of the adjustment');
 console.log('✓ The federal excess business loss: states without a limit leave it out, and states whose own limit is not figured say so');

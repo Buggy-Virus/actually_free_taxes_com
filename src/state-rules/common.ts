@@ -5,7 +5,8 @@ import type { BracketDef, PersonRole, RetirementDistribution, TaxAppState, TaxCa
 import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
 import { adjustedGrossIncomeWithoutFloor, federalAdjustedGrossIncomeOnForm } from '../form172.js';
 import type { StateComputation, StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
-import { incomeSourcedWhileResident } from './residency.js';
+import { statePartOfExcessBusinessLoss } from './excess-business-loss.js';
+import { ALLOCATION_LINES, incomeSourcedWhileResident, shareOfExcessBusinessLossTaxedByBoth } from './residency.js';
 
 /** Round to cents. */
 export const r2 = (n: number): number => Math.round(n * 100) / 100;
@@ -342,7 +343,13 @@ export function creditableReturns(ctx: StateContext): StateReturnCalculation[] {
  */
 export function sourcedWhileResident(ctx: StateContext, other: StateReturnCalculation): Record<string, number> {
   if (!ctx.allocation) return { '11': otherStateBase(other).income };
-  return incomeSourcedWhileResident(ctx.allocation.items, ctx.federal, ctx.code, other.state);
+  const federalAmountsTaxedByBoth = incomeSourcedWhileResident(ctx.allocation.items, ctx.federal, ctx.code, other.state);
+  const excessBusinessLossOfState = statePartOfExcessBusinessLoss(federalAmountsTaxedByBoth['s1-8p'], ctx, shareOfExcessBusinessLossTaxedByBoth(ctx.allocation.items, ctx.code, other.state));
+  if (excessBusinessLossOfState === federalAmountsTaxedByBoth['s1-8p']) return federalAmountsTaxedByBoth;
+  const amountsTaxedByBoth: Record<string, number> = { ...federalAmountsTaxedByBoth, 's1-8p': excessBusinessLossOfState };
+  amountsTaxedByBoth['9'] = r2(ALLOCATION_LINES.reduce((sumSoFar, incomeLineOfSplit) => sumSoFar + amountsTaxedByBoth[incomeLineOfSplit.key], 0));
+  amountsTaxedByBoth['11'] = r2(amountsTaxedByBoth['9'] - amountsTaxedByBoth['adj']);
+  return amountsTaxedByBoth;
 }
 
 /**

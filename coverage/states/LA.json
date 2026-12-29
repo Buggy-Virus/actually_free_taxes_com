@@ -209,10 +209,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://www.legis.la.gov/legis/Law.aspx?d=101760",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/la.ts",
+      "engineAnchor": "E['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));",
       "testFile": "coverage/cases/states/LA.json",
-      "testAnchor": "LA.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "LA.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://www.legis.la.gov/legis/Law.aspx?d=101760",

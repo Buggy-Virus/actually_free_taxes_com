@@ -266,10 +266,10 @@
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://www.oregonlegislature.gov/bills_laws/ors/ors316.html",
       "status": "implemented",
-      "engineFile": "src/state-rules/excess-business-loss.ts",
-      "engineAnchor": "export function excessBusinessLossNote",
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "lines['7'] = dollars(agiRaw);",
       "testFile": "coverage/cases/states/OR.json",
-      "testAnchor": "OR.2025.part_year_net_operating_loss_and_excess_business_loss",
+      "testAnchor": "OR.2025.excess_business_loss_follows_federal_limit",
       "verified": {
         "date": "2026-12-29",
         "source": "https://www.oregonlegislature.gov/bills_laws/ors/ors316.html",

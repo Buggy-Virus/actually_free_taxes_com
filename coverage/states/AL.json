@@ -226,15 +226,21 @@
       "title": "Limit on business losses: none in Alabama",
       "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
       "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
       "engineFile": "src/state-rules/al.ts",
-      "engineAnchor": "excess business loss adjustment (line 8p) is not other income",
+      "engineAnchor": "L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss)",
       "testFile": "coverage/cases/states/AL.json",
       "testAnchor": "AL.2025.excess_business_loss_not_income",
+      "gap": "2024 and 2025 are a reading, and the return says so (docs/owner_actions.md B89). The Department's statement that Alabama is not tied to section 461(l) is in its summary of P.L. 119-21, whose change starts with tax years after December 31, 2025. No Alabama source that names section 461(l) for 2024 or 2025 was found; the reading rests on Code of Alabama 40-18-15(a).",
       "verified": {
         "date": "2026-12-29",
         "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
-        "finding": "The Department's summary of P.L. 119-21, section 461(l)(1): \"Tied to Federal: No\". Read as no limit in 2024, 2025 and 2026 (docs/owner_actions.md B89)."
+        "finding": "2026: the Department's summary of P.L. 119-21, I.R.C. 461(l)(1), \"Effective Date: Tax Years Beginning After December 31, 2025\", \"Tied to Federal: No\". 2024 and 2025: Code of Alabama 40-18-15(a), as printed in a 2025 bill that amends it (https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB389-int.pdf): \"No deduction shall be allowed for any losses, expenses, or interest deferred or disallowed pursuant to 26 U.S.C. 267 or for any cost required to be capitalized in accordance with 26 U.S.C. 263A; otherwise, there shall be allowed as deductions\" the ordinary and necessary expenses of a business (1) and losses incurred in a trade or business (4). Section 461(l) is not named."
       }
     },
     {

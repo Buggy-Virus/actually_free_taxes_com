@@ -4705,6 +4705,219 @@
         "stateReturnsCalc.GA.lines.S1-12-excess-business-loss": 100000,
         "stateReturnsCalc.GA.lines.10": -313000
       }
+    },
+    {
+      "id": "GA.2025.credit_other_state_with_georgia_excess_business_loss",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Wages 700,000 earned in New York and 400,000 at home, a loss of 500,000 from a New York partnership. Counting wages (docs/owner_actions.md B89) there is no Georgia business loss over the limit, so the federal 187,000 is subtracted. Worksheet for Other State(s) Tax Credit: line 1 = 700,000 - 500,000 = 200,000; line 2 = 787,000 - 187,000 = 600,000; line 3 = 0.3333; line 6 = 12,000; line 7 = 4,000; line 8 = 196,000; line 9 = 196,000 x 5.19% = 10,172, less than the New York tax. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.excess_business_loss",
+        "GA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 700000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 700000
+              }
+            ]
+          },
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 400000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -500000,
+              "state": "NY"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-12-excess-business-loss": 187000,
+        "stateReturnsCalc.GA.lines.OSW-1": 200000,
+        "stateReturnsCalc.GA.lines.OSW-2": 600000,
+        "stateReturnsCalc.GA.lines.OSW-3-x10000": 3333,
+        "stateReturnsCalc.GA.lines.OSW-6": 12000,
+        "stateReturnsCalc.GA.lines.OSW-7": 4000,
+        "stateReturnsCalc.GA.lines.OSW-8": 196000,
+        "stateReturnsCalc.GA.lines.OSW-9": 10172,
+        "stateReturnsCalc.GA.lines.OSW-11": 10172
+      }
+    },
+    {
+      "id": "GA.2025.part_year_excess_business_loss",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Moved from Florida to Georgia on 2025-07-01. Wages 400,000 before and 400,000 after; a partnership loss of 200,000 before and one of 300,000 after. The limit is figured on all income (docs/owner_actions.md B89): 500,000 - 800,000 of wages leaves no Georgia loss over 313,000, so the federal 187,000 is subtracted, 300/500 of it in Column C (112,200). Column A: 800,000 - 500,000 = 300,000. Column C: 400,000 - 300,000 = 100,000. Line 9 = 0.3333. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.excess_business_loss",
+        "GA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "FL",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "GA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 400000
+              }
+            ]
+          },
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 400000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -300000,
+              "state": "GA"
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership 2",
+              "amount": -200000,
+              "state": "FL"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-12-excess-business-loss": 187000,
+        "stateReturnsCalc.GA.lines.S1-C-excess-business-loss": -112200,
+        "stateReturnsCalc.GA.lines.S3-8A": 300000,
+        "stateReturnsCalc.GA.lines.S3-8C": 100000,
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 3333
+      }
+    },
+    {
+      "id": "GA.2025.nonresident_excess_business_loss",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Florida resident: wages 100,000 and interest 200,000 in Florida, a gain of 300,000 on Georgia land, partnership losses of 300,000 in Georgia and 200,000 in Florida. The limit is figured on all income (docs/owner_actions.md B89): 500,000 - 100,000 of wages - 313,000 = 87,000; the federal amount is 187,000, so 100,000 is subtracted, 300/500 of it in Column C (60,000). Column A: 100,000 + 200,000 + 300,000 - 500,000 + 87,000 = 187,000. Column C: 300,000 - 300,000 + 87,000 x 300/500 = 52,200. Line 9 = 0.2791. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.excess_business_loss",
+        "GA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership 1",
+              "amount": -300000,
+              "state": "GA"
+            },
+            {
+              "id": 2,
+              "type": "Schedule K-1",
+              "payer": "Partnership 2",
+              "amount": -200000,
+              "state": "FL"
+            },
+            {
+              "id": 3,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 200000
+            }
+          ],
+          "capitalGains": {
+            "longTerm": 300000
+          }
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "capital",
+            "state": "GA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-12-excess-business-loss": 100000,
+        "stateReturnsCalc.GA.lines.S1-C-excess-business-loss": -60000,
+        "stateReturnsCalc.GA.lines.S3-8A": 187000,
+        "stateReturnsCalc.GA.lines.S3-8C": 52200,
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 2791
+      }
     }
   ]
 }

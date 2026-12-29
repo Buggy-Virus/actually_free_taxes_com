@@ -155,6 +155,28 @@ export interface StateContext {
   panels: StatePanelItem[];
   /** Returns already figured for the other states (nonresident returns, for a resident credit). */
   otherStateReturns: StateReturnCalculation[];
+  /** The module's `treatmentOfFederalLossAmounts`, set by the engine for the shared income splits. */
+  treatmentOfFederalLossAmounts?: StateTreatmentOfFederalLossAmounts;
+}
+
+/**
+ * What a state does with an amount the federal return adds or deducts under a federal rule on losses. A state whose
+ * module names no treatment follows the federal amount.
+ * - 'left_out': the amount is no part of the state's income.
+ * - 'own_amount': the state figures its own. `amountInStateIncome` is the amount in the income of this return (the state's
+ *   column of a part-year or nonresident form); the module itself puts the difference from the federal amount on its form.
+ * - 'own_rule_not_figured': from a tax year on, the state's rule differs and the app can't figure it. The federal amount
+ *   stays, and the return says so.
+ */
+export type StateTreatmentOfFederalLossAmount =
+  | { kind: 'left_out'; sentenceOnReturn?: (taxYearOfReturn: TaxYear) => string }
+  | { kind: 'own_amount'; amountInStateIncome: (stateReturnContext: StateContext) => number }
+  | { kind: 'own_rule_not_figured'; fromTaxYear: TaxYear; sentenceOnReturn: string };
+
+/** The federal loss amounts a state can treat in its own way. */
+export interface StateTreatmentOfFederalLossAmounts {
+  /** The excess business loss adjustment (IRC 461(l), Schedule 1 line 8p). */
+  excessBusinessLoss?: StateTreatmentOfFederalLossAmount;
 }
 
 /** A line of the state form, for display and for test cases. */
@@ -307,6 +329,8 @@ export interface StateModule<R extends StateYearRulesBase = StateYearRulesBase> 
    * as a tax the resident credit for other states can look at (`hasIncomeTax` on the return stays true).
    */
   noWageTax?: string;
+  /** Optional: the federal loss amounts this state doesn't take over as they stand. */
+  treatmentOfFederalLossAmounts?: StateTreatmentOfFederalLossAmounts;
   /** Input panels, in the order they are offered. */
   panels: StatePanelDef[];
 }

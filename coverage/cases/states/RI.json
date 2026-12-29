@@ -3221,6 +3221,126 @@
         "stateReturnsCalc.RI.stateTaxableIncome": 43550,
         "stateReturnsCalc.RI.stateTaxBeforeCredit": 1634
       }
+    },
+    {
+      "id": "RI.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "RI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/INDEX.htm",
+      "sourceNote": "R.I. Gen. Laws 44-30-12 starts from federal adjusted gross income; the schedules of P.L. 119-21 items that Rhode Island leaves out (2025 and 2026) do not name section 461(l). Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. RI-1040 line 1 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "RI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 295000
+      }
+    },
+    {
+      "id": "RI.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "RI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/INDEX.htm",
+      "sourceNote": "R.I. Gen. Laws 44-30-12 starts from federal adjusted gross income; the schedules of P.L. 119-21 items that Rhode Island leaves out (2025 and 2026) do not name section 461(l). Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. RI-1040 line 1 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "RI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 287000
+      }
+    },
+    {
+      "id": "RI.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "RI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/INDEX.htm",
+      "sourceNote": "R.I. Gen. Laws 44-30-12 starts from federal adjusted gross income; the schedules of P.L. 119-21 items that Rhode Island leaves out (2025 and 2026) do not name section 461(l). Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. RI-1040 line 1 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "RI.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 344000
+      }
     }
   ]
 }
