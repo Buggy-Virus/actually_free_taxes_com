@@ -46834,7 +46834,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
-      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29), one for each return: a joint filer and spouse each filed separately and itemized 20,000 for 2023 (standard deduction 13,850). Refunds of 1,000 and 700 are each under the 6,150 difference: 1,700 is included.",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29), one for each return: a joint filer and spouse each filed separately and itemized 20,000 for 2023 (no standard deduction, because the other spouse itemized). Refunds of 1,000 and 700 are each under the 20,000 difference: 1,700 is included.",
       "covers": [
         "FED.sch1.1"
       ],
@@ -47031,6 +47031,155 @@
       "expect": {
         "scheduleH.lines.23": 170.1,
         "scheduleH.lines.24": 249.9
+      }
+    },
+    {
+      "id": "FED.2025.refund_when_both_spouses_itemized_separately",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 line 7 (read 2026-12-29): both spouses filed separately and itemized for 2024, so neither had a standard deduction. The spouse itemized 15,000 and got 1,000 back: all of it is included (with 14,600 it would be 400).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 15000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000,
+        "recoveries.earlierYears.1.lines.7": 0
+      }
+    },
+    {
+      "id": "FED.2025.last_year_return_in_list_and_panel_counts_once",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29), one worksheet for each return: the same 2024 return (single, itemized 20,000, standard deduction 14,600) with a 300 property tax refund is in the last-year panel and in the list. 300 is included once, on line 8z.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9300,
+            "saltDeducted": 9300,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "propertyTaxRefundsReceived": 300
+          },
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9300,
+              "saltDeducted": 9300,
+              "totalItemized": 20000,
+              "filingStatus": "single",
+              "taxableIncome": 60000,
+              "propertyTaxRefundsReceived": 300
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000,
+        "recoveries.scheduleLine8z": 300
+      }
+    },
+    {
+      "id": "FED.2025.spouse_return_row_not_used_when_not_filing_jointly",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Itemized Deduction Recoveries (read 2026-12-29): each person reports the recovery of their own deductions. On a separate 2025 return, a row for the spouse's 2023 return with 400 of other refunds adds nothing.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_separate",
+        "otherIncome": {
+          "sources": [],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2023,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000,
+              "otherRecoveriesReceived": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 0,
+        "recoveries.scheduleLine8z": 0
       }
     }
   ]

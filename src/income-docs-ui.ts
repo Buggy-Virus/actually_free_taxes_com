@@ -582,6 +582,7 @@ const EARLIER_YEAR_FIELD_LABELS: Record<string, string> = {
   itemized: 'I itemized deductions that year',
   filingStatus: 'Filing status that year',
   age65OrBlindBoxes: 'Boxes checked that year for age 65 or older and blind',
+  spouseItemizedSeparately: 'Filed separately, and the other spouse itemized',
   taxableIncome: 'Taxable income on that year\'s Form 1040 (minus if it was a loss)',
   qualifiedDividendsThatYear: 'Qualified dividends on that year\'s Form 1040',
   stateIncomeTaxPaidForThatYear: 'Only for last year: state income tax paid for it, if part was paid this year',

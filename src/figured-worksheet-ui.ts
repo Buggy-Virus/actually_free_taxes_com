@@ -51,6 +51,11 @@ const describeWorksheetLine = (keyOfLine: string, nameOfLine: string, formulaOfL
 
 /** Pub. 525 Worksheet 2, and the refigured tax of that year. */
 export const RECOVERY_WORKSHEET_LINES: WorksheetLineShown[] = [
+  describeWorksheetLine('refundOnForms1099G', 'State and local income tax refund on Forms 1099-G'),
+  describeWorksheetLine('stateTaxPaidForThatYear', 'State income tax paid for that year'),
+  describeWorksheetLine('stateTaxPaidAfterThatYear', 'Part of that tax paid this year'),
+  describeWorksheetLine('refundOfTaxPaidThisYear', 'Refund of tax paid this year', 'the smaller of {refundOnForms1099G} × {stateTaxPaidAfterThatYear} ÷ {stateTaxPaidForThatYear} and {refundOnForms1099G}'),
+  describeWorksheetLine('refundOfTaxPaidThatYear', 'Refund that counts for that year', '{refundOnForms1099G} − {refundOfTaxPaidThisYear}'),
   describeWorksheetLine('1a', 'State and local income tax refunds, after the limit on state and local taxes'),
   describeWorksheetLine('1b', 'Property tax refunds, after the same limit'),
   describeWorksheetLine('2', 'Other recoveries'),

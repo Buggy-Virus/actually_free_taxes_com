@@ -235,18 +235,29 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
     const totalOfRefunds = (refundsToAdd) => roundToWholeCents(refundsToAdd.reduce((refundSoFar, refundOnForm1099G) => refundSoFar + refundOnForm1099G.refundAmountOfYear, 0));
     // "Recovery for 2 or more years": the refund is divided between the years in which the tax was paid. The part for a
     // payment made this year lowers this year's deduction (Example 28).
-    const refundWithoutTaxPaidThisYear = (refundOfLastYear, deductionsOfLastYear) => {
+    const recoveryOfLastYearsReturn = (refundOfLastYear, otherRecoveriesOfYear, deductionsOfLastYear) => {
         const paidForLastYear = amountNotBelowZero(deductionsOfLastYear.stateIncomeTaxPaidForThatYear);
-        if (paidForLastYear <= 0)
-            return refundOfLastYear;
-        const refundOfTaxPaidThisYear = roundToWholeCents(refundOfLastYear * Math.min(1, amountNotBelowZero(deductionsOfLastYear.stateIncomeTaxPaidAfterThatYear) / paidForLastYear));
+        if (paidForLastYear <= 0 || refundOfLastYear <= 0)
+            return recoveryOfOneYear(returnYear - 1, refundOfLastYear, otherRecoveriesOfYear, deductionsOfLastYear, recoveryFactsEntered);
+        const paidAfterLastYear = amountNotBelowZero(deductionsOfLastYear.stateIncomeTaxPaidAfterThatYear);
+        const refundOfTaxPaidThisYear = roundToWholeCents(Math.min(refundOfLastYear * paidAfterLastYear / paidForLastYear, refundOfLastYear));
+        const refundOfTaxPaidThatYear = roundToWholeCents(refundOfLastYear - refundOfTaxPaidThisYear);
         recoveriesOfAllYears.refundOfTaxPaidThisYear = roundToWholeCents(recoveriesOfAllYears.refundOfTaxPaidThisYear + refundOfTaxPaidThisYear);
-        return roundToWholeCents(refundOfLastYear - refundOfTaxPaidThisYear);
+        const recoveryOfThatReturn = recoveryOfOneYear(returnYear - 1, refundOfTaxPaidThatYear, otherRecoveriesOfYear, deductionsOfLastYear, recoveryFactsEntered);
+        recoveryOfThatReturn.lines = { refundOnForms1099G: refundOfLastYear, stateTaxPaidForThatYear: paidForLastYear, stateTaxPaidAfterThatYear: paidAfterLastYear, refundOfTaxPaidThisYear, refundOfTaxPaidThatYear, ...recoveryOfThatReturn.lines };
+        if (refundOfTaxPaidThisYear > 0)
+            recoveryOfThatReturn.recoveryNotesOfYear.push(`${dollarsAndCents(refundOfTaxPaidThisYear)} of the ${dollarsAndCents(refundOfLastYear)} refund is for tax paid this year: it lowers this year's state tax deduction (Schedule A line 5a) and isn't income.`);
+        return recoveryOfThatReturn;
     };
     // Refunds that no row has taken yet. A row for one spouse's separate return takes that spouse's refunds.
     let refundsWithoutRow = recoveryFactsEntered.stateIncomeTaxRefunds;
     const returnsAlreadyFigured = [];
-    (recoveryFactsEntered.earlierYearRecoveries || []).forEach(earlierYear => {
+    const returnRowsEntered = recoveryFactsEntered.earlierYearRecoveries || [];
+    // Someone who files separately has no standard deduction when the other spouse itemizes: the other row says so.
+    const didOtherSpouseItemize = (rowOfThisReturn) => Boolean(rowOfThisReturn.separateReturnFiledBy) && rowOfThisReturn.filingStatus === 'married_separate'
+        && returnRowsEntered.some(otherReturnRow => Number(otherReturnRow.refundedTaxYear) === Number(rowOfThisReturn.refundedTaxYear) && otherReturnRow.separateReturnFiledBy
+            && otherReturnRow.separateReturnFiledBy !== rowOfThisReturn.separateReturnFiledBy && otherReturnRow.filingStatus === 'married_separate' && otherReturnRow.itemized);
+    returnRowsEntered.forEach(earlierYear => {
         const refundedTaxYear = Number(earlierYear.refundedTaxYear) || 0;
         const separateReturnFiledBy = earlierYear.separateReturnFiledBy || undefined;
         // One row for each return, so that no refund is counted twice.
@@ -254,7 +265,7 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
         const reasonRowIsNotUsed = refundedTaxYear <= 0 ? 'A row for an earlier year has no tax year'
             : refundedTaxYear >= returnYear ? `The row for ${refundedTaxYear} is not for an earlier year`
                 : refundedTaxYear === returnYear - 1 && !separateReturnFiledBy ? `The row for ${refundedTaxYear} is for last year: enter it with last year's Schedule A figures, or say whose separate return it was`
-                    : separateReturnFiledBy === 'spouse' && !recoveryFactsEntered.isJointReturn ? `The row for ${refundedTaxYear} is your spouse's return, and this return isn't a joint one: your spouse reports those refunds`
+                    : separateReturnFiledBy === 'spouse' && !recoveryFactsEntered.isJointReturn ? `The row for ${refundedTaxYear} is your spouse's return, and this return isn't a joint one: your spouse reports those refunds, so take your spouse's Forms 1099-G off this return`
                         : isReturnRepeated ? `There is a second row for ${refundedTaxYear}: enter each return in one row, and if you and your spouse filed separately that year, say in both rows whose return it was` : '';
         if (reasonRowIsNotUsed) {
             recoveriesOfAllYears.notes.push(`Refunds of earlier years: ${reasonRowIsNotUsed}. It is not used.`);
@@ -271,27 +282,38 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
         if (separateReturnFiledBy && earlierYear.filingStatus === 'married_joint') {
             recoveriesOfAllYears.notes.push(`Refunds for ${nameOfReturn}: the filing status entered for it is a joint return, which has a higher standard deduction. Choose the status on that person's own return.`);
         }
-        const recoveryOfThatYear = recoveryOfOneYear(refundedTaxYear, refundedTaxYear === returnYear - 1 ? refundWithoutTaxPaidThisYear(incomeTaxRefund, earlierYear) : incomeTaxRefund, amountNotBelowZero(earlierYear.otherRecoveriesReceived), earlierYear, recoveryFactsEntered);
+        const otherRecoveriesOfYear = amountNotBelowZero(earlierYear.otherRecoveriesReceived);
+        const deductionsOfThatReturn = didOtherSpouseItemize(earlierYear) ? { ...earlierYear, spouseItemizedSeparately: true } : earlierYear;
+        const recoveryOfThatYear = refundedTaxYear === returnYear - 1 ? recoveryOfLastYearsReturn(incomeTaxRefund, otherRecoveriesOfYear, deductionsOfThatReturn)
+            : recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, otherRecoveriesOfYear, deductionsOfThatReturn, recoveryFactsEntered);
         recoveriesOfAllYears.earlierYears.push({ refundedTaxYear, nameOfReturn, lines: recoveryOfThatYear.lines });
         addRecoveryOfYear(refundedTaxYear, nameOfReturn, recoveryOfThatYear);
     });
-    const refundsBeforeLastYear = refundsWithoutRow.filter(refundOnForm1099G => yearOfRefund(refundOnForm1099G) < returnYear - 1);
-    Array.from(new Set(refundsBeforeLastYear.map(yearOfRefund))).forEach(refundedTaxYear => {
-        const refundAmountOfYear = totalOfRefunds(refundsBeforeLastYear.filter(refundOnForm1099G => yearOfRefund(refundOnForm1099G) === refundedTaxYear));
+    // Once a row holds a separate return for last year, last year is read from the rows only, so that nothing counts twice.
+    const isLastYearInRows = returnsAlreadyFigured.some(returnFiguredBefore => returnFiguredBefore.refundedTaxYear === returnYear - 1);
+    const refundsNotTaxedYet = refundsWithoutRow.filter(refundOnForm1099G => isLastYearInRows || yearOfRefund(refundOnForm1099G) < returnYear - 1);
+    Array.from(new Set(refundsNotTaxedYet.map(yearOfRefund))).forEach(refundedTaxYear => {
+        const refundAmountOfYear = totalOfRefunds(refundsNotTaxedYet.filter(refundOnForm1099G => yearOfRefund(refundOnForm1099G) === refundedTaxYear));
         const returnFiguredThatYear = returnsAlreadyFigured.find(returnFiguredBefore => returnFiguredBefore.refundedTaxYear === refundedTaxYear);
         const personWithoutRow = !returnFiguredThatYear ? '' : returnFiguredThatYear.separateReturnFiledBy === 'spouse' ? ' on your own Forms 1099-G' : ' on your spouse\'s Forms 1099-G';
         if (refundAmountOfYear > 0)
             recoveriesOfAllYears.notes.push(`Schedule 1 line 1: a ${dollarsAndCents(refundAmountOfYear)} state or local refund for ${refundedTaxYear}${personWithoutRow} is not taxed until you enter that ${returnFiguredThatYear ? 'return' : 'year'}'s Schedule A figures (Refunds of Last Year's Deductions). If you didn't itemize for ${refundedTaxYear}, none of it is taxable.`);
     });
-    let refundForLastYear = totalOfRefunds(refundsWithoutRow.filter(refundOnForm1099G => yearOfRefund(refundOnForm1099G) === returnYear - 1));
+    if (isLastYearInRows) {
+        if (lastYearDeductions)
+            recoveriesOfAllYears.notes.push(`Refunds for ${returnYear - 1}: a separate return for ${returnYear - 1} is entered in the list of returns, so "Last year's Schedule A" is not used. Enter each return for ${returnYear - 1} in the list.`);
+        if (recoveryFactsEntered.otherRecoveriesOfLastYear > 0)
+            recoveriesOfAllYears.notes.push(`Refunds for ${returnYear - 1}: ${dollarsAndCents(recoveryFactsEntered.otherRecoveriesOfLastYear)} of other refunds (Form 1098 box 4 and "Other recoveries") is not taxed yet. Enter it under "Other deductions of that year refunded this year" in the row of the person who deducted it.`);
+        return recoveriesOfAllYears;
+    }
+    const refundForLastYear = totalOfRefunds(refundsWithoutRow.filter(refundOnForm1099G => yearOfRefund(refundOnForm1099G) === returnYear - 1));
     if (refundForLastYear <= 0 && recoveryFactsEntered.otherRecoveriesOfLastYear <= 0 && amountNotBelowZero(lastYearDeductions?.propertyTaxRefundsReceived) <= 0)
         return recoveriesOfAllYears;
     if (!lastYearDeductions) {
         recoveriesOfAllYears.notes.push('Last year\'s Schedule A figures are not entered: refunds are treated as not taxable, as for a filer who did not itemize. Enter them if you itemized last year.');
         return recoveriesOfAllYears;
     }
-    refundForLastYear = refundWithoutTaxPaidThisYear(refundForLastYear, lastYearDeductions);
-    const recoveryOfLastYear = recoveryOfOneYear(returnYear - 1, refundForLastYear, recoveryFactsEntered.otherRecoveriesOfLastYear, lastYearDeductions, recoveryFactsEntered);
+    const recoveryOfLastYear = recoveryOfLastYearsReturn(refundForLastYear, recoveryFactsEntered.otherRecoveriesOfLastYear, lastYearDeductions);
     recoveriesOfAllYears.lines = recoveryOfLastYear.lines;
     addRecoveryOfYear(returnYear - 1, String(returnYear - 1), recoveryOfLastYear);
     return recoveriesOfAllYears;

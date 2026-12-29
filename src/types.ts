@@ -1531,7 +1531,7 @@ export interface PriorYearDeductions {
   recoveryThatSavedNoTaxFiguredByFiler?: number;
 }
 
-/** A recovery this year of itemized deductions taken in a year before last year. The income tax refund is on a Form 1099-G. */
+/** A return of a year before last year whose deductions were refunded this year, or one spouse's own return for last year. */
 export interface EarlierYearDeductionRecovery extends PriorYearDeductions {
   id: number;
   refundedTaxYear: number;

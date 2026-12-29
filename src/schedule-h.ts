@@ -181,7 +181,7 @@ export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts
       lineSeventeenRows.forEach(({ state, lineSeventeenColumns, isContributionAssumedPaid, isContributionCountedAsZero, isAssumedFullCredit, hasNoRate }) => {
         const lineSeventeenOfState = `Schedule H line 17${state ? `, ${state}` : ''}:`;
         if (isContributionAssumedPaid) notes.push(`${lineSeventeenOfState} the contributions paid are not entered; they are taken as paid on time at the state's rate (${dollarsAndCents(lineSeventeenColumns.h)}). Enter what you paid.`);
-        if (isContributionCountedAsZero) notes.push(`${lineSeventeenOfState} you answered that not all contributions were paid on time, and what was paid by the due date is not entered, so it is counted as 0. Enter that amount, and the state experience rate if your state gave you one.`);
+        if (isContributionCountedAsZero) notes.push(`${lineSeventeenOfState} you answered that not all contributions were paid on time, and what was paid by the due date is not entered, so it is counted as 0. Enter that amount${lineSeventeenColumns.d === undefined ? ', and the state experience rate if your state gave you one' : ''}.`);
         if (isAssumedFullCredit) notes.push(`${lineSeventeenOfState} neither the state experience rate nor the contributions paid are entered; the credit is figured as if they give the full 5.4%. Enter them: without them the form gives no credit.`);
         if (hasNoRate) notes.push(`${lineSeventeenOfState} with no state experience rate the credit is only the contributions paid. If your state gave you a rate, enter it (0 for a 0% rate).`);
       });

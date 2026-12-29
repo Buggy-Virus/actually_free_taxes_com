@@ -5063,7 +5063,7 @@ class TaxApp {
       const prior = this.state.otherIncome.priorYearDeductions;
       inputsHtml = `${renderDocList('prioryear', 'Last year\'s Schedule A', (prior ? [prior] : []) as unknown as Record<string, unknown>[], [...PRIOR_YEAR_FIELDS, ...LAST_YEAR_STATE_TAX_PAYMENT_FIELDS], prior ? '' : '+ Enter last year\'s figures')}
         ${numBox('input-other-recoveries', 'Other recoveries of last year\'s itemized deductions (e.g. medical reimbursements)')}
-        ${renderDocList('earlieryearrecovery', 'Refunds for years before last year, and for last year if you and your spouse filed separately then', (this.state.otherIncome.earlierYearDeductionRecoveries || []) as unknown as Record<string, unknown>[], EARLIER_YEAR_RECOVERY_FIELDS, '+ Add a return')}
+        ${renderDocList('earlieryearrecovery', 'Refunds for years before last year, and for last year if you and your spouse each filed your own return', (this.state.otherIncome.earlierYearDeductionRecoveries || []) as unknown as Record<string, unknown>[], EARLIER_YEAR_RECOVERY_FIELDS, '+ Add a return')}
         ${(this.figureReturn().recoveries?.notes || []).map(note => `<div class="w2-extra-hint">${escapeHtml(note)}</div>`).join('')}
         ${renderFiguredWorksheet(`Refunds for ${this.state.year - 1}, worked out (Pub. 525 Worksheet 2)`, RECOVERY_WORKSHEET_LINES, this.figureReturn().recoveries?.lines)}
         ${(this.figureReturn().recoveries?.earlierYears || []).map(earlierYear => renderFiguredWorksheet(`Refunds for ${earlierYear.nameOfReturn}, worked out (Pub. 525 Worksheet 2)`, RECOVERY_WORKSHEET_LINES, earlierYear.lines)).join('')}`;
