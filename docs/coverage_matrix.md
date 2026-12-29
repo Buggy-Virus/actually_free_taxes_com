@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 245 | 129 | 4 | 58 | 7 | 63 | 953 |
+| Federal | 443 | 0 | 246 | 129 | 4 | 57 | 7 | 62 | 970 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 546 | 779 | 73 | 132 | 196 | 307 | 4666 |
+| All | 1726 | 0 | 547 | 779 | 73 | 131 | 196 | 306 | 4683 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 42 | 145 | 0 of 43 | 0 of 43 | 6 of 27 | 1222 |
-| 2025 | 42 | 145 | 0 of 43 | 0 of 43 | 6 of 27 | 2521 |
-| 2026 | 44 | 146 | 0 of 43 | 0 of 43 | 1 of 27 | 923 |
+| 2024 | 42 | 144 | 0 of 43 | 0 of 43 | 6 of 27 | 1224 |
+| 2025 | 42 | 144 | 0 of 43 | 0 of 43 | 6 of 27 | 2534 |
+| 2026 | 44 | 145 | 0 of 43 | 0 of 43 | 1 of 27 | 925 |
 
 ## Federal forms
 
@@ -96,7 +96,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 6252 (Installment Sale Income) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8824 (Like-Kind Exchanges) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 7206 (Self-Employed Health Insurance Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 13 |
-| Form 8379 (Injured Spouse Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8379 (Injured Spouse Allocation) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 17 |
 | Form 1310 (Refund Due a Deceased Taxpayer) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 9465 (Installment Agreement Request) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 6781 (Gains and Losses From Section 1256 Contracts and Straddles) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |

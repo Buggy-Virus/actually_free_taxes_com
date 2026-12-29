@@ -417,6 +417,16 @@ export const PANEL_CATALOG = [
         inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
     },
     {
+        key: 'cred-injured-spouse',
+        section: 'credits',
+        title: 'Refund Taken for a Spouse\'s Debt',
+        officialTitle: 'Form 8379 • Injured Spouse Allocation',
+        shortExplanation: 'On a joint return: ask for your part of a refund the IRS uses, or will use, for a past-due debt that only your spouse owes.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'cred-amended-return',
         section: 'credits',
         title: 'Amend a Return You Already Filed',

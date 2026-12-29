@@ -1918,6 +1918,22 @@ export interface NextYearEstimatedTaxFacts {
   estimatedPaymentsAlreadyMade?: number;
 }
 
+/** Form 8379 (WP-F8). */
+export interface InjuredSpouseFacts {
+  injuredSpouse?: PersonRole | '';
+  /** Line 3. */
+  debtIsOwedOnlyByOtherSpouse?: '' | 'yes' | 'no';
+  /** Line 4. */
+  injuredSpouseLegallyOwesDebt?: '' | 'yes' | 'no';
+  /** Lines 6 and 7. Missing means as the allocation shows. */
+  injuredSpouseMadePayments?: '' | 'yes' | 'no';
+  injuredSpouseHadEarnedIncome?: '' | 'yes' | 'no';
+  /** Line 11. */
+  refundIsIssuedInBothNames?: boolean;
+  /** Part III column (b) by line. Missing means what the return shows for that spouse. */
+  allocatedToInjuredSpouse?: Partial<Record<'13a' | '13b' | '14' | '15' | '16' | '17' | '18' | '19' | '20', number>>;
+}
+
 /** Form 1040-X column A (WP-F8): the original return, or that return as the IRS or an earlier Form 1040-X changed it. */
 export interface OriginalReturnAmounts {
   adjustedGrossIncome?: number; // line 1
@@ -2462,6 +2478,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 8379 facts (WP-F8). */
+  injuredSpouseFacts?: InjuredSpouseFacts;
   /** Form 1040-X facts (WP-F8). */
   amendedReturnFacts?: AmendedReturnFacts;
   /** Form 4868 facts (WP-F8). */
@@ -3500,6 +3518,8 @@ export interface TaxCalculationSummary {
   form2210?: import('./form2210.js').Form2210Result;
   /** This return's amounts as Form 1040-X lists them (WP-F8), so that a saved original return can fill column A. */
   returnAmountsForForm1040X?: import('./form1040x.js').ReturnAmountsForForm1040X;
+  /** Form 8379 when its facts are entered (WP-F8). */
+  form8379?: import('./form8379.js').Form8379Result;
   /** Form 1040-X when its facts are entered (WP-F8). */
   form1040X?: import('./form1040x.js').Form1040XResult;
   /** Form 4868 when its facts are entered (WP-F8). */

@@ -1161,6 +1161,27 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
 
+/** Form 8379 (WP-F8). */
+export const INJURED_SPOUSE_FIELDS: DocListField[] = [
+  { key: 'injuredSpouse', label: 'Line 10: the injured spouse (who does not owe the debt)', kind: 'select', options: [['', 'You (first on the return)'], ['spouse', 'Your spouse (second on the return)']] },
+  { key: 'debtIsOwedOnlyByOtherSpouse', label: 'Line 3: is the past-due debt owed only by the other spouse (federal or state tax, unemployment compensation, child or spousal support, student loan)?', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'injuredSpouseLegallyOwesDebt', label: 'Line 4: is the injured spouse legally obligated to pay it?', kind: 'select', options: [['', 'Not answered'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'injuredSpouseMadePayments', label: 'Line 6: did the injured spouse make payments, such as withholding or estimated tax?', kind: 'select', options: [['', 'As lines 19 and 20 show'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'injuredSpouseHadEarnedIncome', label: 'Line 7: did the injured spouse have earned income?', kind: 'select', options: [['', 'As line 13a shows'], ['yes', 'Yes'], ['no', 'No']] },
+  { key: 'refundIsIssuedInBothNames', label: 'Line 11: issue the refund in both names (otherwise in separate names)', kind: 'check' },
+];
+export const INJURED_SPOUSE_ALLOCATION_FIELDS: DocListField[] = [
+  { key: '13a', label: 'Line 13a: income on Forms W-2 (empty: from the Forms W-2)', kind: 'money' },
+  { key: '13b', label: 'Line 13b: all other income', kind: 'signed' },
+  { key: '14', label: 'Line 14: adjustments to income', kind: 'money' },
+  { key: '15', label: 'Line 15: standard or itemized deductions (empty: half of the basic standard deduction and your own age and blindness amounts)', kind: 'money' },
+  { key: '16', label: 'Line 16: nonrefundable credits (child credits go to the spouse who would claim the child)', kind: 'money' },
+  { key: '17', label: 'Line 17: refundable credits, without the earned income credit', kind: 'money' },
+  { key: '18', label: 'Line 18: other taxes (self-employment tax goes to the spouse who earned the income)', kind: 'money' },
+  { key: '19', label: 'Line 19: federal income tax withheld (empty: from the Forms W-2)', kind: 'money' },
+  { key: '20', label: 'Line 20: estimated tax and extension payments', kind: 'money' },
+];
+
 /** Form 1040-X (WP-F8): column A. */
 export const ORIGINAL_RETURN_FIELDS: DocListField[] = [
   { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income (Form 1040 line 11)', kind: 'signed' },

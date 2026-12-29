@@ -61,3 +61,18 @@ export function renderForm1040XResult(result) {
     ])}
     ${renderFormNotes(result.notes)}`;
 }
+const FORM_8379_LINE_LABELS = {
+    '13a': 'Income on Forms W-2', '13b': 'All other income', 14: 'Adjustments to income', 15: 'Standard or itemized deductions', 16: 'Nonrefundable credits',
+    17: 'Refundable credits (no earned income credit)', 18: 'Other taxes', 19: 'Federal income tax withheld', 20: 'Payments',
+};
+export function renderForm8379Result(result) {
+    if (!result)
+        return '';
+    const outcome = result.outcome === 'file_form' ? 'You can file Form 8379.'
+        : result.outcome === 'questions_not_answered' ? 'Answer lines 3 and 4.' : 'Form 8379 is not for this return.';
+    const cell = (n) => (n === undefined ? 'Enter' : inParenthesesWhenNegative(n));
+    return `<div class="doc-result-note"><strong>${outcome}</strong></div>
+    <div class="w2-extra-section"><div class="w2-extra-title">Form 8379 Part III</div>
+    <div class="filing-form-lines"><table><thead><tr><th>Line</th><th></th><th class="filing-form-amount">(a) Joint return</th><th class="filing-form-amount">(b) Injured spouse</th><th class="filing-form-amount">(c) Other spouse</th></tr></thead><tbody>${result.rows.map(r => `<tr><td>${r.line}</td><td>${escapeHtml(FORM_8379_LINE_LABELS[r.line])}</td><td class="filing-form-amount">${cell(r.onJointReturn)}</td><td class="filing-form-amount">${cell(r.injuredSpouse)}</td><td class="filing-form-amount">${cell(r.otherSpouse)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${renderFormNotes(result.notes)}`;
+}

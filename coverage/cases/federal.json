@@ -40193,6 +40193,727 @@
         "form1040X.rows.13.corrected": 4328,
         "form1040X.rows.14.corrected": 1700
       }
+    },
+    {
+      "id": "FED.2024.form8379_two_forms_w2",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): wages and withholding go to the spouse who earned them, and each spouse has half of the basic standard deduction (29200). 60,000 with 7,000 withheld and 40,000 with 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.onJointReturn": 100000,
+        "form8379.rows.0.injuredSpouse": 40000,
+        "form8379.rows.0.otherSpouse": 60000,
+        "form8379.rows.1.injuredSpouse": 0,
+        "form8379.rows.3.onJointReturn": 29200,
+        "form8379.rows.3.injuredSpouse": 14600,
+        "form8379.rows.3.otherSpouse": 14600,
+        "form8379.rows.7.injuredSpouse": 5000,
+        "form8379.rows.7.otherSpouse": 7000,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2025.form8379_two_forms_w2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): wages and withholding go to the spouse who earned them, and each spouse has half of the basic standard deduction (31500). 60,000 with 7,000 withheld and 40,000 with 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.onJointReturn": 100000,
+        "form8379.rows.0.injuredSpouse": 40000,
+        "form8379.rows.0.otherSpouse": 60000,
+        "form8379.rows.1.injuredSpouse": 0,
+        "form8379.rows.3.onJointReturn": 31500,
+        "form8379.rows.3.injuredSpouse": 15750,
+        "form8379.rows.3.otherSpouse": 15750,
+        "form8379.rows.7.injuredSpouse": 5000,
+        "form8379.rows.7.otherSpouse": 7000,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2026.form8379_two_forms_w2",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): wages and withholding go to the spouse who earned them, and each spouse has half of the basic standard deduction (32200). 60,000 with 7,000 withheld and 40,000 with 5,000 withheld. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.onJointReturn": 100000,
+        "form8379.rows.0.injuredSpouse": 40000,
+        "form8379.rows.0.otherSpouse": 60000,
+        "form8379.rows.1.injuredSpouse": 0,
+        "form8379.rows.3.onJointReturn": 32200,
+        "form8379.rows.3.injuredSpouse": 16100,
+        "form8379.rows.3.otherSpouse": 16100,
+        "form8379.rows.7.injuredSpouse": 5000,
+        "form8379.rows.7.otherSpouse": 7000,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2024.form8379_age_box_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 15 worksheet: the additional amount for age (1550) goes to the spouse aged 65. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1974-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.3.onJointReturn": 30750,
+        "form8379.rows.3.injuredSpouse": 16150,
+        "form8379.rows.3.otherSpouse": 14600
+      }
+    },
+    {
+      "id": "FED.2025.form8379_age_box_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 15 worksheet: the additional amount for age (1600) goes to the spouse aged 65. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "taxpayer": {
+          "dateOfBirth": "1959-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.3.onJointReturn": 33100,
+        "form8379.rows.3.injuredSpouse": 17350,
+        "form8379.rows.3.otherSpouse": 15750
+      }
+    },
+    {
+      "id": "FED.2026.form8379_age_box_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 15 worksheet: the additional amount for age (1650) goes to the spouse aged 65. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "taxpayer": {
+          "dateOfBirth": "1960-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1976-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.3.onJointReturn": 33850,
+        "form8379.rows.3.injuredSpouse": 17750,
+        "form8379.rows.3.otherSpouse": 16100
+      }
+    },
+    {
+      "id": "FED.2025.form8379_community_property_state",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 5: a resident of Texas skips lines 6 to 9 and completes the form; the IRS applies state law (Rev. Rul. 2004-74). The injured spouse here had no income and made no payment. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.communityPropertyStates.0": "TX",
+        "form8379.rows.7.injuredSpouse": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8379_no_income_payments_or_credits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): lines 6 to 9: the same couple in Illinois. No payment, no earned income and no refundable credit: do not file. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "no_income_payments_or_credits"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_earned_income_without_withholding",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): lines 7 and 8: wages of 9,000 without withholding, and an earned income credit on the joint return: file. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 5000,
+            "box2": 100,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 9000,
+            "box2": 0,
+            "owner": "spouse"
+          }
+        ],
+        "taxpayer": {
+          "dateOfBirth": "1985-01-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1985-01-05"
+        },
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "file_form",
+        "form8379.rows.0.injuredSpouse": 9000,
+        "form8379.rows.5.onJointReturn": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8379_earned_income_without_those_credits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): lines 7 to 9: the same wages, but 95,000 in all and no credit: do not file. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 86000,
+            "box2": 8000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 9000,
+            "box2": 0,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "injuredSpouse": "spouse"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "no_income_payments_or_credits"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_debt_of_both_spouses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 3 No: stop, not an injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "debt_is_not_only_the_other_spouses"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_injured_spouse_owes_the_debt",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 4 Yes: stop, not an injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "yes"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "injured_spouse_owes_the_debt"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_separate_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 2 No: stop, not an injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.outcome": "not_a_joint_return"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_estimated_tax_must_be_divided",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 20: joint estimated tax payments are divided as both agree, so the app asks. Interest of 800 (line 13b) is typed as 400. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "estimatedTaxPayments": 2000,
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "allocatedToInjuredSpouse": {
+              "13b": 400
+            }
+          }
+        },
+        "otherIncome": {
+          "interest": 800
+        }
+      },
+      "expect": {
+        "form8379.rows.1.onJointReturn": 800,
+        "form8379.rows.1.otherSpouse": 400,
+        "form8379.rows.8.onJointReturn": 2000,
+        "form8379.linesNotAllocated": "20"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_estimated_tax_divided",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): the same with 1,500 of the payments for the injured spouse. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "estimatedTaxPayments": 2000,
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no",
+            "allocatedToInjuredSpouse": {
+              "20": 1500,
+              "13b": 400
+            }
+          }
+        },
+        "otherIncome": {
+          "interest": 800
+        }
+      },
+      "expect": {
+        "form8379.rows.8.injuredSpouse": 1500,
+        "form8379.rows.8.otherSpouse": 500,
+        "form8379.linesNotAllocated": ""
+      }
+    },
+    {
+      "id": "FED.2025.form8379_self_employment_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 18: self-employment tax goes to the spouse who earned the income: 20,000 x 92.35% x 15.3% = 2,825.91. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 9000,
+            "owner": "taxpayer"
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "spouse",
+              "otherReceipts": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.0.injuredSpouse": 60000,
+        "form8379.rows.1.onJointReturn": 20000,
+        "form8379.rows.6.onJointReturn": 2825.91,
+        "form8379.rows.6.injuredSpouse": 0,
+        "form8379.rows.6.otherSpouse": 2825.91,
+        "form8379.linesNotAllocated": "13b, 14"
+      }
+    },
+    {
+      "id": "FED.2025.form8379_child_tax_credit_must_be_assigned",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+      "sourceNote": "Form 8379 and instructions (Rev. December 2026): line 16: child credits go to the spouse who would claim the child, which only the couple knows. One child: 2,200. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f8379.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 40000,
+            "box2": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ],
+          "injuredSpouseFacts": {
+            "debtIsOwedOnlyByOtherSpouse": "yes",
+            "injuredSpouseLegallyOwesDebt": "no"
+          }
+        }
+      },
+      "expect": {
+        "form8379.rows.4.onJointReturn": 2200,
+        "form8379.linesNotAllocated": "16"
+      }
     }
   ]
 }

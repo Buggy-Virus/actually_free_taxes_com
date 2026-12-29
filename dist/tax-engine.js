@@ -23,6 +23,7 @@ import { computeForm5329 } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts } from './form8936.js';
 import { computeForm2210, hasForm2210Facts } from './form2210.js';
+import { computeForm8379, hasInjuredSpouseFacts } from './form8379.js';
 import { computeForm1040X, hasAmendedReturnFacts } from './form1040x.js';
 import { computeForm4868, hasExtensionRequestFacts } from './form4868.js';
 import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_2027 } from './form1040es.js';
@@ -4720,6 +4721,47 @@ function computeReturn(state, opts) {
     const amendedReturnFacts = state.dependents?.amendedReturnFacts;
     const form1040X = hasAmendedReturnFacts(amendedReturnFacts)
         ? computeForm1040X({ year, facts: amendedReturnFacts || {}, corrected: returnAmountsForForm1040X }) : undefined;
+    // Form 8379 (WP-F8): the items of the joint return, and those the return itself shows for one spouse.
+    const injuredSpouseFacts = state.dependents?.injuredSpouseFacts;
+    let form8379;
+    if (hasInjuredSpouseFacts(injuredSpouseFacts)) {
+        const lineOneA = w2Summary.line1a - scheduleOneItems.movedFromW2Box1 + excessReimbursementLine1a;
+        const onJointReturn = {
+            '13a': r2(lineOneA), '13b': r2(agi + totalAdjustments - lineOneA), '14': totalAdjustments, '15': chosenDeduction,
+            '16': totalNonRefundableCredits, '17': returnAmountsForForm1040X.otherRefundableCredits,
+            '18': r2(scheduleTwo['1z'] + scheduleTwoPartTwoTotal), '19': returnAmountsForForm1040X.taxWithheld,
+            '20': r2(estimatedTaxPayments + schedule3['10']),
+        };
+        const ofW2s = (person, box) => r2(w2List.filter(w => (w.owner === 'spouse' ? 'spouse' : 'taxpayer') === person)
+            .reduce((t, w) => t + (Number(w[box]) || 0), 0));
+        const knownBySpouse = {};
+        // Only when the Forms W-2 make up the whole line; otherwise the couple divides it.
+        const wagesOf = { taxpayer: ofW2s('taxpayer', 'box1'), spouse: ofW2s('spouse', 'box1') };
+        if (Math.abs(wagesOf.taxpayer + wagesOf.spouse - onJointReturn['13a']) < 0.01)
+            knownBySpouse['13a'] = wagesOf;
+        const withheldOf = { taxpayer: ofW2s('taxpayer', 'box2'), spouse: ofW2s('spouse', 'box2') };
+        if (Math.abs(withheldOf.taxpayer + withheldOf.spouse - onJointReturn['19']) < 0.01)
+            knownBySpouse['19'] = withheldOf;
+        // Line 15: half of the basic standard deduction, and each spouse's own boxes for age and blindness.
+        if (chosenMethod === 'standard' && netQualifiedDisasterLoss === 0 && (age65OrBlindCount === 0 || tpInfo.dateOfBirth)) {
+            knownBySpouse['15'] = {
+                taxpayer: r2(basicStandardDeduction / 2 + (age65OrBlindCount ? boxesFor(tpInfo) * perBoxAddStdDed : 0)),
+                spouse: r2(basicStandardDeduction / 2 + (age65OrBlindCount ? boxesFor(spInfo) * perBoxAddStdDed : 0)),
+            };
+        }
+        // Line 18: self-employment tax belongs to the spouse who earned the income.
+        const selfEmploymentTaxOf = { taxpayer: r2(scheduleSEBy.taxpayer?.tax || 0), spouse: r2(scheduleSEBy.spouse?.tax || 0) };
+        if (onJointReturn['18'] > 0 && Math.abs(selfEmploymentTaxOf.taxpayer + selfEmploymentTaxOf.spouse - onJointReturn['18']) < 0.01)
+            knownBySpouse['18'] = selfEmploymentTaxOf;
+        const periodStates = (state.residencyPeriods || []).map(p => p.state);
+        form8379 = computeForm8379({
+            facts: injuredSpouseFacts || {}, isJointReturn, onJointReturn, knownBySpouse,
+            statesOfResidence: periodStates.length ? periodStates : [state.residentState || ''],
+            claimsEarnedIncomeOrAdditionalChildCredit: eitc > 0 || additionalChildTaxCredit > 0,
+            hasRefundableCredits: r2(onJointReturn['17'] - additionalChildTaxCredit) > 0,
+            overpayment: overpaymentLine34,
+        });
+    }
     // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
     // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
     // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
@@ -4847,6 +4889,7 @@ function computeReturn(state, opts) {
         form4868,
         returnAmountsForForm1040X,
         form1040X,
+        form8379,
         form8615,
         scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
         form8814,

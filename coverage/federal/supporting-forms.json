@@ -1768,9 +1768,17 @@
       "form": "f8379",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8379",
-      "status": "not_modeled",
-      "gap": "Not available.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Part I (lines 2 to 9) and Part III (lines 13a to 20). Wages, withholding on Forms W-2, the standard deduction and self-employment tax are divided from the return; the couple types the rest. The IRS figures the refund, so the app shows none. Not modeled: the mailing address for the refund (line 12), and the amount a community property state lets the IRS take (a note names the revenue ruling).",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8379.pdf",
+        "finding": "Form 8379 and instructions (Rev. December 2026): stop rules of lines 2, 3, 4 and 9; community property states of line 5 skip lines 6 to 9; half of the basic standard deduction each and the additional amounts to the spouse with the box; earned income credit left out of line 17; self-employment tax to the spouse who earned the income."
+      },
+      "engineFile": "src/form8379.ts",
+      "engineAnchor": "// Lines 6 to 9.",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8379_two_forms_w2"
     },
     {
       "id": "FED.f1310.form",

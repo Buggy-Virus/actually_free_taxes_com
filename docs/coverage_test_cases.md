@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 953 | 0 | 232 | 42 | 679 | 245 | 5 |
+| Federal | 970 | 0 | 232 | 42 | 696 | 246 | 5 |
 | States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4666 | 22 | 434 | 452 | 3758 | 546 | 20 |
+| All | 4683 | 22 | 434 | 452 | 3775 | 547 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1222 | 6 | 134 | 196 | 886 |
-| 2025 | 2521 | 8 | 243 | 208 | 2062 |
-| 2026 | 923 | 8 | 57 | 48 | 810 |
+| 2024 | 1224 | 6 | 134 | 196 | 888 |
+| 2025 | 2534 | 8 | 243 | 208 | 2075 |
+| 2026 | 925 | 8 | 57 | 48 | 812 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 953 | 0 | 232 | 42 | 679 | 245 | 5 |
+| Federal | 970 | 0 | 232 | 42 | 696 | 246 | 5 |
 | Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (376)
+## 2. Implemented entries whose only cases are hand calculations (377)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -321,6 +321,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f4868.form` | Form 4868 automatic extension of time to file | `FED.2024.form4868_from_the_return`, `FED.2025.form4868_from_the_return`, `FED.2026.form4868_from_the_return`, `FED.2024.form4868_out_of_the_country`, `FED.2025.form4868_nothing_due`, `FED.2025.form4868_typed_estimates_under_90_percent`, `FED.2025.form4868_exactly_90_percent` |
 | `FED.f4137.unreported_tips` | Form 4137 social security and Medicare tax on unreported tip income | `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form4137_employer_rows_line5_government_tips`, `FED.2025.form4137_employer_rows_line5_government_tips`, `FED.2026.form4137_employer_rows_line5_government_tips` |
 | `FED.f8919.form` | Form 8919 uncollected SS/Medicare tax on wages (misclassified workers) | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se`, `FED.2025.form8919_line8_rrta_compensation` |
+| `FED.f8379.form` | Form 8379 injured spouse allocation | `FED.2024.form8379_two_forms_w2`, `FED.2025.form8379_two_forms_w2`, `FED.2026.form8379_two_forms_w2`, `FED.2024.form8379_age_box_of_one_spouse`, `FED.2025.form8379_age_box_of_one_spouse`, `FED.2026.form8379_age_box_of_one_spouse`, `FED.2025.form8379_community_property_state`, `FED.2025.form8379_no_income_payments_or_credits`, `FED.2025.form8379_earned_income_without_withholding`, `FED.2025.form8379_earned_income_without_those_credits`, `FED.2025.form8379_debt_of_both_spouses`, `FED.2025.form8379_injured_spouse_owes_the_debt`, `FED.2025.form8379_separate_return`, `FED.2025.form8379_estimated_tax_must_be_divided`, `FED.2025.form8379_estimated_tax_divided`, `FED.2025.form8379_self_employment_tax`, `FED.2025.form8379_child_tax_credit_must_be_assigned` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
 | `FED.input_docs.1099_sa_5498_sa` | Forms 1099-SA and 5498-SA (HSA/MSA distributions and contributions) | `FED.2025.form8889_part2_taxable_distribution_20_percent`, `FED.2024.form8889_part2_after_age_65_no_additional_tax`, `FED.2026.form8889_part2_spouse_excess_withdrawn` |
 | `FED.input_docs.1095_a` | Form 1095-A health insurance marketplace statement | `FED.2024.form8962_annual_repayment_limited`, `FED.2025.form8962_alaska_family_of_four_part_year`, `FED.2026.form8962_annual_net_credit` |
