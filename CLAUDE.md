@@ -12,16 +12,35 @@ TypeScript in `src/`, compiled to plain ES modules in `dist/`. No bundler and no
 - **Any tax rule or test case:** `coverage/README.md`.
 - **A state module:** `docs/state_module_guide.md`. **A local tax:** `docs/local_module_guide.md`.
 - **An old id such as `WP-F8`:** `docs/implementation_plan.md`.
+- **In a cloud session:** `docs/cloud_sessions.md`, before the first edit.
+
+## The owner's rules
+
+`.claude/` holds copies of my rule files and skills from `~/.claude` on my computer, so that a session
+with only this repository has them. Wherever a doc names `~/.claude/<path>` and that file doesn't
+exist, read `.claude/<path>` here instead. Never edit the copies: `.claude/README.md` says how they
+are brought up to date.
+
+A session where `~/.claude/CLAUDE_GIT.md` doesn't exist is a cloud session.
 
 ## Git settings
 
-Git hygiene: merge-back=after-edit, push=off
+Git hygiene: merge-back=after-edit, push=after-merge
 
-- **Never push unless I ask.** Pushing `master` publishes the website (owner, 2026-12-29). New
-  worktrees may therefore start behind: merge the local `master` in first.
-- Merge finished branches of your own sessions into the local `master` without asking. `npm test` must
-  pass after each merge. Stop and ask if a conflict is in logic rather than in a list, or if the
-  branch isn't from your sessions (such as `feature/efile-api`).
+GitHub's `master` is the one shared line of work for every session, on my computer or in the cloud
+(owner, 2026-12-29). Pushing it publishes the website. Unfinished states going live is accepted: "No
+one is using it and we are actively developing it" (owner, 2026-12-29).
+
+- **Take work from `origin/master`.** Before starting a task, and again before merging: `git fetch
+  origin`, then merge `origin/master` into your branch. On my computer, bring the local `master` up to
+  it as well. This replaces the git module's "don't fetch or pull from a remote".
+- **Deliver work to `origin/master`.** Merge your own sessions' finished branches without asking, run
+  `npm test` on the merged result, and push `master` only when it passes. A cloud session has no
+  local `master` of mine to merge into: `docs/cloud_sessions.md` gives its commands.
+- **A rejected push** means another session pushed first. Fetch, merge `origin/master`, run `npm test`
+  again and push again. Never force-push. This replaces the git module's "tell the user".
+- Stop and ask if a conflict is in logic rather than in a list, or if the branch isn't from your
+  sessions (such as `feature/efile-api`).
 - Commit the changed `dist/` files with their source.
 - The three generated reports (`docs/coverage_matrix.md`, `docs/coverage_open_gaps.md`,
   `docs/coverage_test_cases.md`) always conflict between branches: take either side, then run
@@ -59,13 +78,13 @@ Before merging a change to how something works, run the `design-reviewer` agent 
 - **`docs/owner_actions.md`** lists everything only I can do (a blocked download, a registration, a
   decision). Add a row in the same turn you find one, and move it to "Done" when it's finished.
 - At most three sub-sessions at once. Check plan usage before starting one.
-- When a plan item finishes: merge, report, and start the next one without asking. Items marked
-  (owner), pushing and the usage limits are the exceptions.
+- When a plan item finishes: merge, push, report, and start the next one without asking. Items marked
+  (owner) and the usage limits are the exceptions.
 
 ## Notes
 
-- Local Node is version 14 and the deploy workflow uses 20. Tests and scripts can't use anything newer
-  than 14.
+- Node is version 14 on my computer, 20 in the deploy workflow and 22 in a cloud session. Tests and
+  scripts can't use anything newer than 14.
 - Imports need the `.js` extension.
 - After compiling on Windows, `git status` can list many `dist/` files whose only change is line endings.
   `git add dist` clears them, and stages only real changes.
