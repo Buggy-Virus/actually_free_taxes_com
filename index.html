@@ -637,14 +637,14 @@
       <div class="calc-card filing-cta-card" id="section-filing-options">
         <div class="filing-cta-content">
           <p class="filing-cta-desc">
-            Review your filing options, print your Form 1040 summary and IRS mailing slip, or export your return data as JSON.
+            See how to file your return yourself, print a worksheet of your Form 1040 amounts, or export your return data as JSON. This site does not file your return.
           </p>
           <div class="filing-cta-actions">
             <button type="button" class="btn btn-primary" id="btn-open-filing-modal">
-              Filing &amp; Download Guide
+              Filing Guide
             </button>
-            <button type="button" class="btn btn-outline" id="btn-quick-print-1040">
-              Print Form 1040 &amp; Address Slip
+            <button type="button" class="btn btn-outline" id="btn-quick-print-worksheet">
+              Print Form 1040 Worksheet
             </button>
             <button type="button" class="btn btn-outline" id="btn-quick-export-json">
               Download Data Packet (.json)
@@ -674,7 +674,7 @@
     <div class="filing-modal-dialog">
       <div class="filing-modal-header">
         <h2 class="filing-header-title" id="filing-modal-title">
-          <span>📋</span> Filing &amp; Download Walkthrough
+          <span>📋</span> Filing Guide
         </h2>
         <button type="button" class="filing-modal-close-btn" id="btn-close-filing-modal" aria-label="Close filing guide">✕</button>
       </div>
@@ -706,89 +706,68 @@
       <!-- Tabs Navigation -->
       <div class="filing-tab-nav" role="tablist">
         <button type="button" class="filing-tab-btn active" data-filing-tab="tab-print">
-          🖨️ 1. Print &amp; Mail (100% Free)
-        </button>
-        <button type="button" class="filing-tab-btn" data-filing-tab="tab-directfile">
-          🏛️ 2. IRS Direct File (100% Free)
+          🖨️ 1. File on Paper
         </button>
         <button type="button" class="filing-tab-btn" data-filing-tab="tab-fillable">
-          📑 3. Free File Fillable Forms (100% Free)
+          📑 2. Free File Fillable Forms
         </button>
         <button type="button" class="filing-tab-btn" data-filing-tab="tab-efile">
-          ℹ️ 4. Electronic Filing (Not Offered)
+          ℹ️ 3. Electronic Filing (Not Offered)
         </button>
       </div>
 
       <!-- Tab Content Area -->
       <div class="filing-tab-content-area">
 
-        <!-- Tab 1: Print & Mail -->
+        <!-- Tab 1: File on Paper -->
         <div class="filing-tab-panel active" id="tab-print">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-            <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">Option 1: 5-Minute Paper Filing by Mail</h3>
-            <span class="storage-privacy-badge">100% Free Forever • Zero Catch</span>
-          </div>
+          <h3 style="margin: 0 0 0.75rem; font-size: 1.15rem; color: #0f172a;">Option 1: File on Paper by Mail</h3>
           <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
-            Print your completed Form 1040 along with the auto-generated IRS mailing address below. You can cut out the address slip and tape it directly to any standard #10 envelope.
+            This site prints a <strong>worksheet, not a tax return</strong>. Copy its amounts onto the official IRS form, then sign and mail that form. Do not mail the worksheet.
           </p>
 
-          <!-- Cutout Envelope Address Card -->
-          <div class="envelope-cutout">
-            <span class="cutout-scissors-label">✂️ Cut out &amp; affix to envelope</span>
-            <div class="envelope-grid">
-              <div class="envelope-from">
-                <strong>From:</strong><br>
-                <span id="envelope-sender-name">[Your Legal Name]</span><br>
-                <span id="envelope-sender-address">[Your Street Address]</span><br>
-                <span id="envelope-sender-city">[City, State ZIP]</span>
-              </div>
-              <div class="envelope-stamp-box">
-                <span>AFFIX<br>USPS<br>STAMP</span>
-              </div>
-              <div class="envelope-to-address">
-                <div style="font-size: 0.72rem; color: #64748b; text-transform: uppercase; margin-bottom: 0.25rem;">
-                  Official IRS Processing Center (Auto-Selected for <span id="envelope-dest-state">CA</span> • <span id="envelope-dest-type">Refund</span>):
-                </div>
-                <div id="envelope-official-address">
-                  Department of the Treasury<br>
-                  Internal Revenue Service<br>
-                  Ogden, UT 84201-0002
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step-by-Step Instructions -->
           <div class="filing-step-list">
             <div class="filing-step-item">
               <span class="filing-step-num">1</span>
               <div>
-                <strong>Print Your Documents:</strong> Click the button below to generate a print-ready IRS Form 1040 and address slip.
+                <strong>Print the worksheet:</strong> it lists each amount under its line number on Form 1040 for your tax year.
               </div>
             </div>
             <div class="filing-step-item">
               <span class="filing-step-num">2</span>
               <div>
-                <strong>Attach W-2(s):</strong> Staple <em>Copy B</em> of each Form W-2 to the front left margin of Page 1.
+                <strong>Fill in the official form:</strong> get Form 1040 for your tax year, its instructions, and any schedules you need from <a href="https://www.irs.gov/forms-instructions" target="_blank" rel="noopener" style="color: #2563eb; font-weight: 700;">irs.gov</a> (<a href="https://www.irs.gov/prior-year-forms-and-instructions" target="_blank" rel="noopener" style="color: #2563eb; font-weight: 700;">earlier years</a>). Check each amount against the instructions as you copy it.
               </div>
             </div>
             <div class="filing-step-item">
               <span class="filing-step-num">3</span>
               <div>
-                <strong>Sign in Ink:</strong> Sign and date Page 2, Line 38. If Married Filing Jointly, both spouses must sign.
+                <strong>Attach what the return needs:</strong> your schedules and forms, a copy of each Form W-2, and any Form W-2G or 1099-R that shows tax withheld.
               </div>
             </div>
             <div class="filing-step-item">
               <span class="filing-step-num">4</span>
-              <div id="filing-step-payment-text">
-                <strong>Affix Postage &amp; Mail:</strong> Attach a First-Class stamp and drop in any USPS mailbox. If you owe tax, you can pay online for free via <a href="https://www.irs.gov/payments" target="_blank" rel="noopener" style="color: #2563eb; font-weight: 700;">IRS Direct Pay</a> instead of mailing a check.
+              <div>
+                <strong>Sign and date page 2:</strong> on a joint return, both spouses must sign.
+              </div>
+            </div>
+            <div class="filing-step-item">
+              <span class="filing-step-num">5</span>
+              <div>
+                <strong>Mail it to the IRS:</strong> use the address below. If you owe tax, you can pay online at <a href="https://www.irs.gov/payments" target="_blank" rel="noopener" style="color: #2563eb; font-weight: 700;">irs.gov/payments</a> instead of mailing a check.
               </div>
             </div>
           </div>
 
+          <h4 style="margin: 0 0 0.5rem; font-size: 0.95rem; color: #0f172a;">Where to mail Form 1040</h4>
+          <div class="irs-mailing-addresses" id="irs-mailing-addresses"></div>
+          <p style="font-size: 0.82rem; color: #475569; margin: 0.5rem 0 0;">
+            For people who live in a U.S. state or D.C. The IRS can change these addresses, and uses others if you live abroad or in a U.S. territory, or file Form 1040-X. <a href="https://www.irs.gov/filing/where-to-file-addresses-for-taxpayers-and-tax-professionals-filing-form-1040" target="_blank" rel="noopener" style="color: #2563eb; font-weight: 700;">Check the address on irs.gov</a> before you mail.
+          </p>
+
           <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
-            <button type="button" class="btn btn-primary" id="btn-print-official-packet">
-              🖨️ Print Form 1040 &amp; Address Slip
+            <button type="button" class="btn btn-primary" id="btn-print-form-1040-worksheet">
+              🖨️ Print Form 1040 Worksheet
             </button>
             <button type="button" class="btn btn-outline" id="btn-download-packet-json">
               💾 Download Data Packet (.json)
@@ -796,77 +775,14 @@
           </div>
         </div>
 
-        <!-- Tab 2: IRS Direct File -->
-        <div class="filing-tab-panel" id="tab-directfile">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-            <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">Option 2: IRS Direct File (The Government's Own Portal)</h3>
-            <span class="storage-privacy-badge">Official IRS System • $0 Fee</span>
-          </div>
-          <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
-            <strong>IRS Direct File</strong> allows taxpayers in participating states to e-file directly with the IRS for free without private tax software. Use your pre-calculated cheat-sheet below to answer their questionnaire in minutes:
-          </p>
-
-          <div id="direct-file-state-banner" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.85rem 1rem; color: #1e40af; font-size: 0.85rem; margin-bottom: 1rem;">
-            <!-- Updated dynamically based on state -->
-          </div>
-
-          <table class="cheat-sheet-table">
-            <thead>
-              <tr>
-                <th>IRS Direct File Question</th>
-                <th>Source in ActuallyFreeTaxes</th>
-                <th style="text-align: right;">Your Verified Number</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Total W-2 Wages (Box 1)</td>
-                <td>Line 1z Mirror</td>
-                <td class="td-val" id="cs-df-wages">$0</td>
-              </tr>
-              <tr>
-                <td>Federal Income Tax Withheld (Box 2)</td>
-                <td>Line 25d Mirror</td>
-                <td class="td-val" id="cs-df-withheld">$0</td>
-              </tr>
-              <tr>
-                <td>Adjusted Gross Income (AGI)</td>
-                <td>Line 11 Mirror</td>
-                <td class="td-val" id="cs-df-agi">$0</td>
-              </tr>
-              <tr>
-                <td>Deduction Method</td>
-                <td>Line 12 Mirror</td>
-                <td class="td-val" id="cs-df-deduction">$0</td>
-              </tr>
-              <tr>
-                <td>Child Tax Credit Allowed</td>
-                <td>Line 19 Mirror</td>
-                <td class="td-val" id="cs-df-credits">$0</td>
-              </tr>
-              <tr>
-                <td>Expected Federal Result</td>
-                <td>Line 34 / 37 Mirror</td>
-                <td class="td-val" id="cs-df-verdict" style="color: #16a34a;">$0</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div style="margin-top: 1.5rem;">
-            <a href="https://directfile.irs.gov/" target="_blank" rel="noopener" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;">
-              <span>🚀 Open IRS Direct File Portal</span> <span>↗</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Tab 3: Free File Fillable Forms -->
+        <!-- Tab 2: Free File Fillable Forms -->
         <div class="filing-tab-panel" id="tab-fillable">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-            <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">Option 3: IRS Free File Fillable Forms (All 50 States)</h3>
-            <span class="storage-privacy-badge">Available to All Incomes • Zero Caps</span>
+            <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">Option 2: IRS Free File Fillable Forms</h3>
+            <span class="storage-privacy-badge">Any Income • Federal Return Only</span>
           </div>
           <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
-            The IRS provides <strong>Free File Fillable Forms</strong> for every taxpayer regardless of income. Most people find it confusing because it is a blank tax form. <strong>Because our 1040 Mirror already computed every line</strong>, you can simply type your pre-calculated line numbers:
+            <strong>Free File Fillable Forms</strong> is the IRS's free way to fill in and e-file a federal return yourself, at any income. It takes only the tax year now being filed, not earlier years or amended returns, and it is closed between filing seasons. The IRS page says when it is open. You can type in these amounts:
           </p>
 
           <table class="cheat-sheet-table">
@@ -877,73 +793,17 @@
                 <th style="text-align: right;">Value to Enter</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>Line 1z</strong></td>
-                <td>W-2 Wages</td>
-                <td class="td-val" id="cs-ff-1z">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 9</strong></td>
-                <td>Total Income</td>
-                <td class="td-val" id="cs-ff-9">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 10</strong></td>
-                <td>Schedule 1 Adjustments</td>
-                <td class="td-val" id="cs-ff-10">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 11</strong></td>
-                <td>Adjusted Gross Income (AGI)</td>
-                <td class="td-val" id="cs-ff-11" style="color: #10b981;">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 12</strong></td>
-                <td>Standard or Itemized Deduction</td>
-                <td class="td-val" id="cs-ff-12">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 15</strong></td>
-                <td>Taxable Income</td>
-                <td class="td-val" id="cs-ff-15" style="color: #10b981;">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 16</strong></td>
-                <td>Tax (From Rate Schedules)</td>
-                <td class="td-val" id="cs-ff-16">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 19</strong></td>
-                <td>Child &amp; Dependent Credits</td>
-                <td class="td-val" id="cs-ff-19">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 24</strong></td>
-                <td>Total Federal Tax</td>
-                <td class="td-val" id="cs-ff-24" style="color: #f97316;">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 25d</strong></td>
-                <td>Federal Tax Withheld</td>
-                <td class="td-val" id="cs-ff-25d" style="color: #0284c7;">$0</td>
-              </tr>
-              <tr>
-                <td><strong>Line 34 / 37</strong></td>
-                <td>Refund or Balance Owed</td>
-                <td class="td-val" id="cs-ff-final" style="color: #16a34a; font-size: 1rem;">$0</td>
-              </tr>
-            </tbody>
+            <tbody id="form-1040-worksheet-rows"></tbody>
           </table>
 
           <div style="margin-top: 1.5rem;">
-            <a href="https://www.freefilefillableforms.com/" target="_blank" rel="noopener" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;">
-              <span>📑 Launch Free File Fillable Forms</span> <span>↗</span>
+            <a href="https://www.irs.gov/e-file-do-your-taxes-for-free" target="_blank" rel="noopener" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;">
+              <span>📑 Open IRS Free File on irs.gov</span> <span>↗</span>
             </a>
           </div>
         </div>
 
-        <!-- Tab 4: Electronic filing is not offered -->
+        <!-- Tab 3: Electronic filing is not offered -->
         <div class="filing-tab-panel" id="tab-efile">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
             <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">This App Does Not File Electronically</h3>
@@ -954,8 +814,8 @@
               <strong>ActuallyFreeTaxes.com cannot e-file your return.</strong> Nothing you enter here is sent to the IRS or to any state or city tax agency. Your return is not filed until you file it yourself by one of the routes below.
             </p>
             <ul style="font-size: 0.86rem; color: #475569; margin: 0; padding-left: 1.25rem; line-height: 1.65;">
-              <li><strong>Print and mail:</strong> see Option 1. Check every figure against the official IRS form and instructions before you sign.</li>
-              <li><strong>File electronically yourself:</strong> re-enter your figures in IRS Free File Fillable Forms (Option 3), an IRS Free File partner, other e-file software, or your state's own online filing service if it has one.</li>
+              <li><strong>File on paper:</strong> see Option 1. Check every figure against the official IRS form and instructions before you sign.</li>
+              <li><strong>File electronically yourself:</strong> re-enter your figures in IRS Free File Fillable Forms (Option 2), an IRS Free File partner, other e-file software, or your state's own online filing service if it has one.</li>
             </ul>
             <p style="font-size: 0.82rem; color: #64748b; margin: 0;">
               The calculations on this site are not yet complete for every filer, state or locality. Treat them as an estimate to check, not as a finished return.
@@ -1186,7 +1046,7 @@
             </li>
             <li>
               <strong>All Logic Executed Client-Side</strong>
-              <span class="info-tip-badge" tabindex="0" data-tooltip="Every federal and 50-state tax calculation, bracket lookup, credit phaseout, and printable Form 1040 summary runs locally in JavaScript inside your own web browser.">ⓘ</span>
+              <span class="info-tip-badge" tabindex="0" data-tooltip="Every federal and 50-state tax calculation, bracket lookup, credit phaseout, and printable Form 1040 worksheet runs locally in JavaScript inside your own web browser.">ⓘ</span>
             </li>
           </ul>
           <p style="margin: 0; font-size: 0.9rem; color: #334155;">
@@ -1197,7 +1057,7 @@
         <div class="about-section-block" id="about-filing-section">
           <h4>Filing</h4>
           <p style="margin: 0 0 0.5rem 0;">
-            We provide step-by-step instructions and auto-filled line sheets so you can file as easily as possible for free via <strong>Print &amp; Mail</strong>, <strong>IRS Direct File</strong>, or <strong>IRS Free File Fillable Forms</strong>.
+            We work out your Form 1040 amounts line by line. You copy them onto the official IRS form to file by <strong>mail</strong>, or into <strong>IRS Free File Fillable Forms</strong>.
           </p>
           <p style="margin: 0; font-size: 0.86rem; color: #475569;">
             <strong>No electronic filing:</strong> ActuallyFreeTaxes.com is not an IRS authorized e-file provider and does not transmit returns to the IRS or any state. Filing is always a step you take yourself.
@@ -1354,7 +1214,7 @@
             <li><strong>Section 2 (Other Income, Adjustments &amp; Credits):</strong> Click <strong>+ Add Income Source</strong> for <code>1099-NEC</code>, <code>1099-DIV</code>, <code>1099-INT</code>, <code>1099-R</code>, <code>SSA-1099</code>, <code>Schedule K-1</code>, or <code>W-2G</code>. Optional <code>$0</code> cards start collapsed and expand automatically when populated.</li>
             <li><strong>Section 3 (Schedule A Itemized Deductions):</strong> Enter medical, property tax, mortgage interest, or charity; the engine automatically picks whichever is higher between Standard and Itemized (unless overridden).</li>
             <li><strong>Sections 4–6 (Calculations &amp; Final Summary):</strong> Review every Form 1040 line, bracket breakdown, and auto-generated resident/nonresident state returns. Hover any card to trace its Dependency Arrows.</li>
-            <li><strong>Drafts &amp; Section 7 (Filing):</strong> Use the Drafts bar to save, switch, or copy drafts, and open Section 7 to print your 1040 packet, or copy values into IRS Free File Fillable Forms. The site does not file electronically.</li>
+            <li><strong>Drafts &amp; Section 7 (Filing):</strong> Use the Drafts bar to save, switch, or copy drafts, and open Section 7 to print a worksheet of your Form 1040 amounts, or copy them into IRS Free File Fillable Forms. The site does not file electronically.</li>
           </ol>
         </div>
 

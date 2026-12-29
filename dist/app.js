@@ -2,7 +2,7 @@
  * Actually Free Taxes - Main Application Controller (TypeScript)
  */
 import { isCorrectiveDistribution } from './corrective-distributions.js';
-import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
+import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, filingStatusLabel, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
 import { codeOf, datalistId, displayOf, ensureDatalist, SELECT_LIMIT } from './locality-input.js';
 import { buildLocalCalcBlocks } from './local-rules/engine.js';
@@ -26,6 +26,8 @@ import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
 import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
+import { irsMailingAddressesFor } from './irs-mailing-addresses.js';
+import { form1040WorksheetPageHtml, form1040WorksheetRows, form1040WorksheetTableRowsHtml } from './form1040-worksheet.js';
 import { PAYMENT_PLAN_FIELDS, REFUND_DEPOSIT_ACCOUNT_FIELDS, REFUND_PAPER_CHECK_FIELDS, INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
@@ -226,87 +228,6 @@ function getDefaultTaxAppState() {
         deductionMethod: 'auto',
         showAllArrows: true
     };
-}
-function getOfficialIrsMailingAddress(stateCode, isRefund) {
-    const austinStates = ['FL', 'GA', 'MS', 'NC', 'SC'];
-    const kansasCityStates = ['AL', 'AR', 'CT', 'DE', 'DC', 'IL', 'IN', 'IA', 'KY', 'LA', 'ME', 'MD', 'MA', 'MN', 'MO', 'NH', 'NJ', 'NY', 'RI', 'TN', 'VT', 'VA', 'WV'];
-    if (isRefund) {
-        if (austinStates.includes(stateCode)) {
-            return {
-                centerName: "Austin Submission Processing Center",
-                addressLines: [
-                    "Department of the Treasury",
-                    "Internal Revenue Service",
-                    "Austin, TX 73301-0002"
-                ],
-                destState: stateCode,
-                destType: "Refund Return"
-            };
-        }
-        else if (kansasCityStates.includes(stateCode)) {
-            return {
-                centerName: "Kansas City Submission Processing Center",
-                addressLines: [
-                    "Department of the Treasury",
-                    "Internal Revenue Service",
-                    "Kansas City, MO 64999-0002"
-                ],
-                destState: stateCode,
-                destType: "Refund Return"
-            };
-        }
-        else {
-            return {
-                centerName: "Ogden Submission Processing Center",
-                addressLines: [
-                    "Department of the Treasury",
-                    "Internal Revenue Service",
-                    "Ogden, UT 84201-0002"
-                ],
-                destState: stateCode,
-                destType: "Refund Return"
-            };
-        }
-    }
-    else {
-        // Payment enclosed
-        if (austinStates.includes(stateCode)) {
-            return {
-                centerName: "Charlotte Payment Lockbox",
-                addressLines: [
-                    "Internal Revenue Service",
-                    "P.O. Box 1214",
-                    "Charlotte, NC 28201-1214"
-                ],
-                destState: stateCode,
-                destType: "Payment Enclosed"
-            };
-        }
-        else if (kansasCityStates.includes(stateCode)) {
-            return {
-                centerName: "Louisville Payment Lockbox",
-                addressLines: [
-                    "Internal Revenue Service",
-                    "P.O. Box 931000",
-                    "Louisville, KY 40293-1000"
-                ],
-                destState: stateCode,
-                destType: "Payment Enclosed"
-            };
-        }
-        else {
-            return {
-                centerName: "Cincinnati Payment Lockbox",
-                addressLines: [
-                    "Internal Revenue Service",
-                    "P.O. Box 802501",
-                    "Cincinnati, OH 45280-2501"
-                ],
-                destState: stateCode,
-                destType: "Payment Enclosed"
-            };
-        }
-    }
 }
 /** The Schedule J row of one base year, added when it is not there yet. */
 function scheduleJBaseYearRow(state, baseYear) {
@@ -1846,9 +1767,9 @@ class TaxApp {
         if (btnOpenFiling) {
             btnOpenFiling.addEventListener('click', () => this.openFilingModal('tab-print'));
         }
-        const btnQuickPrint = document.getElementById('btn-quick-print-1040');
+        const btnQuickPrint = document.getElementById('btn-quick-print-worksheet');
         if (btnQuickPrint) {
-            btnQuickPrint.addEventListener('click', () => this.printOfficialPacket());
+            btnQuickPrint.addEventListener('click', () => this.printForm1040Worksheet());
         }
         const btnQuickExport = document.getElementById('btn-quick-export-json');
         if (btnQuickExport) {
@@ -1860,9 +1781,9 @@ class TaxApp {
                 btn.addEventListener('click', () => this.closeFilingModal());
             }
         });
-        const btnPrintPacket = document.getElementById('btn-print-official-packet');
+        const btnPrintPacket = document.getElementById('btn-print-form-1040-worksheet');
         if (btnPrintPacket) {
-            btnPrintPacket.addEventListener('click', () => this.printOfficialPacket());
+            btnPrintPacket.addEventListener('click', () => this.printForm1040Worksheet());
         }
         const btnDownloadPacketJson = document.getElementById('btn-download-packet-json');
         if (btnDownloadPacketJson) {
@@ -1910,7 +1831,6 @@ class TaxApp {
        -------------------------------------------------------------------------- */
     openFilingModal(initialTab = 'tab-print') {
         const taxData = calculateTaxes(this.state);
-        const addr = getOfficialIrsMailingAddress(this.state.residentState || 'CA', taxData.finalResultCalc.isRefund);
         // Update snapshots
         const snapWages = document.getElementById('fmodal-snap-wages');
         const snapTaxable = document.getElementById('fmodal-snap-taxable');
@@ -1921,7 +1841,7 @@ class TaxApp {
         if (snapTaxable)
             snapTaxable.textContent = formatCurrency(taxData.taxableIncomeCalc.result);
         if (snapState)
-            snapState.textContent = this.state.residentState || 'CA';
+            snapState.textContent = this.state.residentState || 'Not chosen';
         if (snapVerdict) {
             if (taxData.finalResultCalc.isRefund) {
                 snapVerdict.className = 'snapshot-value is-refund';
@@ -1932,75 +1852,17 @@ class TaxApp {
                 snapVerdict.textContent = `OWED: ${formatCurrencyExact(taxData.finalResultCalc.result)}`;
             }
         }
-        // Update Tab 1: Print & Mail
-        const destStateEl = document.getElementById('envelope-dest-state');
-        const destTypeEl = document.getElementById('envelope-dest-type');
-        const addrEl = document.getElementById('envelope-official-address');
-        if (destStateEl)
-            destStateEl.textContent = addr.destState;
-        if (destTypeEl)
-            destTypeEl.textContent = addr.destType;
-        if (addrEl)
-            addrEl.innerHTML = addr.addressLines.join('<br>');
-        // Update Tab 2: Direct File
-        const dfWages = document.getElementById('cs-df-wages');
-        const dfWithheld = document.getElementById('cs-df-withheld');
-        const dfAgi = document.getElementById('cs-df-agi');
-        const dfDeduction = document.getElementById('cs-df-deduction');
-        const dfCredits = document.getElementById('cs-df-credits');
-        const dfVerdict = document.getElementById('cs-df-verdict');
-        const dfBanner = document.getElementById('direct-file-state-banner');
-        if (dfWages)
-            dfWages.textContent = formatCurrency(taxData.w2WagesCalc.result);
-        if (dfWithheld)
-            dfWithheld.textContent = formatCurrencyExact(taxData.withholdingCalc.result);
-        if (dfAgi)
-            dfAgi.textContent = formatCurrency(taxData.agiCalc.result);
-        if (dfDeduction)
-            dfDeduction.textContent = formatCurrency(taxData.deductionCalc.result);
-        if (dfCredits)
-            dfCredits.textContent = formatCurrency(taxData.creditsCalc.result);
-        if (dfVerdict) {
-            dfVerdict.textContent = taxData.finalResultCalc.isRefund
-                ? `Refund: ${formatCurrencyExact(taxData.finalResultCalc.result)}`
-                : `Owed: ${formatCurrencyExact(taxData.finalResultCalc.result)}`;
-            dfVerdict.style.color = taxData.finalResultCalc.isRefund ? '#16a34a' : '#dc2626';
+        const mailingAddressesElement = document.getElementById('irs-mailing-addresses');
+        if (mailingAddressesElement) {
+            const irsAddressesForState = irsMailingAddressesFor(this.state.residentState);
+            mailingAddressesElement.innerHTML = irsAddressesForState
+                ? `<div><strong>No payment in the envelope</strong><br>${irsAddressesForState.linesWithoutPaymentEnclosed.join('<br>')}</div>
+           <div><strong>Check or money order in the envelope</strong><br>${irsAddressesForState.linesWithPaymentEnclosed.join('<br>')}</div>`
+                : '<div>Choose your home state to see the addresses, or look them up on the IRS page below.</div>';
         }
-        const directFileStates = ['AZ', 'CA', 'FL', 'MA', 'NV', 'NH', 'NY', 'NC', 'PA', 'SD', 'TN', 'TX', 'WA', 'WI', 'WY'];
-        const isDfState = directFileStates.includes(this.state.residentState || 'CA');
-        if (dfBanner) {
-            if (isDfState) {
-                dfBanner.innerHTML = `✅ <strong>IRS Direct File is available in your home state (${this.state.residentState || 'CA'})!</strong> You can file both your federal return and state transition through this free government tool.`;
-                dfBanner.style.background = "#ecfdf5";
-                dfBanner.style.borderColor = "#a7f3d0";
-                dfBanner.style.color = "#065f46";
-            }
-            else {
-                dfBanner.innerHTML = `ℹ️ <strong>IRS Direct File rollout notice:</strong> Your state (${this.state.residentState || 'CA'}) may not be on the initial Direct File pilot roster, but you can always use <strong>Option 1 (Print & Mail)</strong> or <strong>Option 3 (Free File Fillable Forms)</strong> for 100% free filing.`;
-                dfBanner.style.background = "#eff6ff";
-                dfBanner.style.borderColor = "#bfdbfe";
-                dfBanner.style.color = "#1e40af";
-            }
-        }
-        // Update Tab 3: Free File Fillable Forms
-        const setT3 = (id, val) => {
-            const el = document.getElementById(id);
-            if (el)
-                el.textContent = val;
-        };
-        setT3('cs-ff-1z', formatCurrency(taxData.w2WagesCalc.result));
-        setT3('cs-ff-9', formatCurrency(taxData.grossIncomeCalc.result));
-        setT3('cs-ff-10', formatCurrency(taxData.adjustmentsCalc.result));
-        setT3('cs-ff-11', formatCurrency(taxData.agiCalc.result));
-        setT3('cs-ff-12', formatCurrency(taxData.deductionCalc.result));
-        setT3('cs-ff-15', formatCurrency(taxData.taxableIncomeCalc.result));
-        setT3('cs-ff-16', formatCurrencyExact(taxData.taxBeforeCreditsCalc.result));
-        setT3('cs-ff-19', formatCurrency(taxData.creditsCalc.result));
-        setT3('cs-ff-24', formatCurrencyExact(taxData.totalTaxCalc.result));
-        setT3('cs-ff-25d', formatCurrencyExact(taxData.withholdingCalc.result));
-        setT3('cs-ff-final', taxData.finalResultCalc.isRefund
-            ? `Line 34 (Refund): ${formatCurrencyExact(taxData.finalResultCalc.result)}`
-            : `Line 37 (Owed): ${formatCurrencyExact(taxData.finalResultCalc.result)}`);
+        const worksheetRowsElement = document.getElementById('form-1040-worksheet-rows');
+        if (worksheetRowsElement)
+            worksheetRowsElement.innerHTML = form1040WorksheetTableRowsHtml(form1040WorksheetRows(this.state.year, taxData));
         this.switchFilingTab(initialTab);
         const overlay = document.getElementById('filing-modal-overlay');
         if (overlay)
@@ -2029,113 +1891,20 @@ class TaxApp {
             }
         });
     }
-    printOfficialPacket() {
-        const taxData = calculateTaxes(this.state);
-        const addr = getOfficialIrsMailingAddress(this.state.residentState || 'CA', taxData.finalResultCalc.isRefund);
-        const w = window.open('', '_blank');
-        if (!w) {
-            alert("Please allow popups to open the printable Form 1040 packet.");
+    printForm1040Worksheet() {
+        const printableWorksheetWindow = window.open('', '_blank');
+        if (!printableWorksheetWindow) {
+            alert('Please allow popups to open the printable worksheet.');
             return;
         }
-        const html = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>IRS Form 1040 & Mailing Slip — ActuallyFreeTaxes</title>
-        <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 2.5rem; color: #0f172a; max-width: 820px; margin: 0 auto; line-height: 1.5; }
-          .header { border-bottom: 3px solid #0f172a; padding-bottom: 0.75rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; }
-          .title { font-size: 1.5rem; font-weight: 800; margin: 0; }
-          .subtitle { font-size: 0.9rem; color: #64748b; }
-          .envelope-slip { border: 2px dashed #475569; padding: 1.5rem; border-radius: 8px; margin: 2rem 0; page-break-after: always; position: relative; }
-          .envelope-label { position: absolute; top: -12px; left: 16px; background: #fff; padding: 0 8px; font-weight: 800; font-size: 0.75rem; color: #475569; }
-          .envelope-grid { display: flex; justify-content: space-between; margin-bottom: 1.5rem; font-size: 0.85rem; }
-          .stamp-box { border: 1px dotted #94a3b8; width: 60px; height: 70px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; text-align: center; }
-          .dest-address { font-family: monospace; font-size: 1.1rem; font-weight: 700; background: #f8fafc; padding: 1rem 1.5rem; border-radius: 6px; border: 1px solid #e2e8f0; }
-          table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
-          th { background: #f1f5f9; padding: 0.6rem; text-align: left; border-bottom: 2px solid #cbd5e1; }
-          td { padding: 0.6rem; border-bottom: 1px solid #e2e8f0; }
-          .td-num { font-weight: 700; font-family: monospace; text-align: right; }
-          .highlight { background: #f0fdf4; font-weight: 800; }
-          @media print {
-            button { display: none !important; }
-            body { padding: 0; }
-          }
-        </style>
-      </head>
-      <body>
-        <div style="text-align: right; margin-bottom: 1rem;">
-          <button onclick="window.print()" style="padding: 0.5rem 1rem; font-weight: 700; background: #10b981; color: #fff; border: none; border-radius: 6px; cursor: pointer;">🖨️ Print Now</button>
-        </div>
-        <div class="header">
-          <div>
-            <h1 class="title">Form 1040 U.S. Individual Income Tax Return Summary</h1>
-            <div class="subtitle">Tax Year ${this.state.year} • Generated by ActuallyFreeTaxes.com</div>
-          </div>
-          <div style="text-align: right; font-size: 0.85rem;">
-            <strong>Filing Status:</strong> ${this.state.filingStatus.toUpperCase()}<br>
-            <strong>State:</strong> ${this.state.residentState || 'CA'}
-          </div>
-        </div>
-
-        <h3>1. Filing Instructions &amp; Paper Checklist</h3>
-        <ol style="font-size: 0.9rem; color: #334155; line-height: 1.6;">
-          <li>Print this page and the cut-out mailing slip below.</li>
-          <li>Staple <strong>Copy B</strong> of your Form(s) W-2 to the front left margin.</li>
-          <li>Sign and date Page 2, Line 38 in ink before mailing (both spouses if Married Filing Jointly).</li>
-          <li>Cut out the address slip below, tape it to a standard #10 envelope, affix postage, and drop into any USPS mailbox.</li>
-        </ol>
-
-        <div class="envelope-slip">
-          <div class="envelope-label">✂️ CUT OUT AND AFFIX TO ENVELOPE</div>
-          <div class="envelope-grid">
-            <div>
-              <strong>From:</strong><br>
-              [Your Name]<br>
-              [Your Street Address]<br>
-              [City, State ZIP]
-            </div>
-            <div class="stamp-box">AFFIX<br>USPS<br>STAMP</div>
-          </div>
-          <div style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; margin-bottom: 0.25rem;">
-            Send to: ${addr.centerName} (${addr.destType})
-          </div>
-          <div class="dest-address">
-            ${addr.addressLines.join('<br>')}
-          </div>
-        </div>
-
-        <h3>2. Official Form 1040 Line-by-Line Breakdown</h3>
-        <table>
-          <thead>
-            <tr><th>Line</th><th>IRS Form 1040 Description</th><th style="text-align: right;">Calculated Amount</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Line 1z</td><td>Total amount from Form(s) W-2, Box 1</td><td class="td-num">${formatCurrency(taxData.w2WagesCalc.result)}</td></tr>
-            <tr><td>Line 9</td><td>Total Income</td><td class="td-num">${formatCurrency(taxData.grossIncomeCalc.result)}</td></tr>
-            <tr><td>Line 10</td><td>Adjustments to Income from Schedule 1</td><td class="td-num">${formatCurrency(taxData.adjustmentsCalc.result)}</td></tr>
-            <tr><td>Line 11</td><td><strong>Adjusted Gross Income (AGI)</strong></td><td class="td-num">${formatCurrency(taxData.agiCalc.result)}</td></tr>
-            <tr><td>Line 12</td><td>Standard or Itemized Deduction</td><td class="td-num">${formatCurrency(taxData.deductionCalc.result)}</td></tr>
-            <tr><td>Line 15</td><td><strong>Taxable Income</strong></td><td class="td-num">${formatCurrency(taxData.taxableIncomeCalc.result)}</td></tr>
-            <tr><td>Line 16</td><td>Tax (Tax Table, Tax Computation Worksheet or capital gain worksheet)</td><td class="td-num">${formatCurrencyExact(taxData.taxBeforeCreditsCalc.result)}</td></tr>
-            <tr><td>Line 19</td><td>Child Tax Credit / Dependent Credits</td><td class="td-num">${formatCurrency(taxData.creditsCalc.result)}</td></tr>
-            <tr><td>Line 24</td><td><strong>Total Tax Liability</strong></td><td class="td-num">${formatCurrencyExact(taxData.totalTaxCalc.result)}</td></tr>
-            <tr><td>Line 25d</td><td>Federal Income Tax Withheld</td><td class="td-num">${formatCurrencyExact(taxData.withholdingCalc.result)}</td></tr>
-            <tr class="highlight">
-              <td>${taxData.finalResultCalc.isRefund ? 'Line 34' : 'Line 37'}</td>
-              <td><strong>${taxData.finalResultCalc.isRefund ? 'AMOUNT OVERPAID (YOUR REFUND)' : 'AMOUNT YOU OWE TO THE IRS'}</strong></td>
-              <td class="td-num" style="font-size: 1.1rem; color: ${taxData.finalResultCalc.isRefund ? '#16a34a' : '#dc2626'};">${formatCurrencyExact(taxData.finalResultCalc.result)}</td>
-            </tr>
-            ${taxData.overpaymentLines && taxData.overpaymentLines.line36 > 0 ? `<tr><td>Line 35a</td><td>Refunded to you</td><td class="td-num">${formatCurrencyExact(taxData.overpaymentLines.line35a)}</td></tr>
-            <tr><td>Line 36</td><td>Applied to next year's estimated tax</td><td class="td-num">${formatCurrencyExact(taxData.overpaymentLines.line36)}</td></tr>` : ''}
-          </tbody>
-        </table>
-      </body>
-      </html>
-    `;
-        w.document.open();
-        w.document.write(html);
-        w.document.close();
+        printableWorksheetWindow.document.open();
+        printableWorksheetWindow.document.write(form1040WorksheetPageHtml({
+            worksheetTaxYear: this.state.year,
+            filingStatusLabel: filingStatusLabel(this.state.filingStatus),
+            homeStateCode: this.state.residentState || '',
+            form1040LineRows: form1040WorksheetRows(this.state.year, calculateTaxes(this.state)),
+        }));
+        printableWorksheetWindow.document.close();
     }
     openGuidanceModal(fieldKey) {
         const modalEl = document.getElementById('guidance-modal-overlay');

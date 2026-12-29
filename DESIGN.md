@@ -89,8 +89,6 @@ not here. This doc holds decisions about the app.
 
 | Today | In the design | Plan item |
 |-------|---------------|-----------|
-| The filing screen's print button makes a short summary with mailing steps, as if it were Form 1040 | Principle 4 | PLAN 3.1 |
-| The filing screen recommends IRS Direct File, which was discontinued before the 2026 filing season (`docs/state_filing_reference.md`) | Principle 4 | PLAN 3.1 |
 | Nothing warns that a printed return touches a rule that is only partly handled | Principles 3 and 4 | PLAN 3.4 |
 | Massachusetts uses one rate table for every tax year | Principles 3 and 7 | PLAN 4.1 |
 | More than half of the registry's entries are open, and 20 finished entries have no test case | Principle 8 | PLAN groups 1 to 7; PLAN 2.3 and 4.6 |

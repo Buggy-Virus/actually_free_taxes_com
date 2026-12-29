@@ -91,7 +91,7 @@ that a printed return can be trusted. Group 3 rests on it. Highest number used: 
 Purpose: a filer can print an official, complete federal return and mail it. Group 7 reuses how it is
 done. Highest number used: 3.4.
 
-- [ ] **3.1. Stop the filing screen promising what it can't do.** (2026-12-29, found while writing the
+- [x] **3.1. Stop the filing screen promising what it can't do.** (2026-12-29, done 2026-12-29; found while writing the
   design; needs nothing else first) The print button makes a ten-line summary with steps for signing
   and mailing it as Form 1040, and some of its labels are wrong. The screen also recommends IRS Direct
   File, which was discontinued. Done when: the printout says it is a worksheet and not a return, and
