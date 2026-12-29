@@ -1918,6 +1918,32 @@ export interface NextYearEstimatedTaxFacts {
   estimatedPaymentsAlreadyMade?: number;
 }
 
+/** Form 9465 (WP-F8). The two bank numbers are left out of exports: see refund-deposit.ts. */
+export interface PaymentPlanFacts {
+  /** Line 5. Missing means the amount owed on this return. */
+  amountOwedOnReturnsAndNotices?: number;
+  /** Line 6. */
+  otherBalancesDue?: number;
+  /** Line 8. */
+  amountPaidWithRequest?: number;
+  /** Line 10. */
+  monthlyPayment?: number;
+  /** Line 11, 1 to 28. */
+  dayOfMonthForPayment?: number;
+  /** Lines 12a and 12b. */
+  routingNumber?: string;
+  accountNumber?: string;
+  /** Line 12c. */
+  cannotPayByDirectDebit?: boolean;
+  /** Adjusted gross income at or below 250% of the federal poverty guidelines (Form 13844). */
+  isLowIncomeTaxpayer?: boolean;
+  canPayInFullWithin180Days?: boolean;
+  isInBankruptcyOrOfferInCompromise?: boolean;
+  /** For the guaranteed plan: the part of line 9 that is not tax, and the rule for the past 5 years. */
+  penaltiesAndInterestInBalance?: number;
+  meetsFiveYearRuleOfGuaranteedPlan?: boolean;
+}
+
 /** One bank account for the refund (WP-F8). The two numbers are left out of exports: see refund-deposit.ts. */
 export interface RefundDepositAccount {
   id: number;
@@ -2496,6 +2522,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 9465 facts (WP-F8). */
+  paymentPlanFacts?: PaymentPlanFacts;
   /** Refund direct deposit and Form 8888 (WP-F8). */
   refundDepositFacts?: RefundDepositFacts;
   /** Form 8379 facts (WP-F8). */
@@ -3538,6 +3566,8 @@ export interface TaxCalculationSummary {
   form2210?: import('./form2210.js').Form2210Result;
   /** This return's amounts as Form 1040-X lists them (WP-F8), so that a saved original return can fill column A. */
   returnAmountsForForm1040X?: import('./form1040x.js').ReturnAmountsForForm1040X;
+  /** Form 9465 when its facts are entered (WP-F8). Bank numbers are masked. */
+  form9465?: import('./form9465.js').Form9465Result;
   /** Form 1040 lines 35b to 35d or Form 8888, when an account is entered (WP-F8). Bank numbers are masked. */
   refundDeposit?: import('./refund-deposit.js').RefundDepositResult;
   /** Form 8379 when its facts are entered (WP-F8). */

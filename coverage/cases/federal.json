@@ -41878,6 +41878,560 @@
         "refundDeposit.rows.0.problems.0": "enter the account number",
         "refundDeposit.isComplete": false
       }
+    },
+    {
+      "id": "FED.2024.form9465_amount_owed_on_the_return",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 5 is the amount owed on the return: tax of 5219 less 3,000 withheld. 500 is paid now. No payment is offered, so line 9 is divided by 72 months. $50,000 or less: apply online ($69 instead of $178). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountPaidWithRequest": 500
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 2219,
+        "form9465.lines.7": 2219,
+        "form9465.lines.8": 500,
+        "form9465.lines.9": 1719,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 23.88,
+        "form9465.setupFeeOnline": 69,
+        "form9465.setupFeeWithForm": 178,
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2025.form9465_amount_owed_on_the_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 5 is the amount owed on the return: tax of 5075 less 3,000 withheld. 500 is paid now. No payment is offered, so line 9 is divided by 72 months. $50,000 or less: apply online ($69 instead of $178). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountPaidWithRequest": 500
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 2075,
+        "form9465.lines.7": 2075,
+        "form9465.lines.8": 500,
+        "form9465.lines.9": 1575,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 21.88,
+        "form9465.setupFeeOnline": 69,
+        "form9465.setupFeeWithForm": 178,
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_amount_owed_on_the_return",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 5 is the amount owed on the return: tax of 5023 less 3,000 withheld. 500 is paid now. No payment is offered, so line 9 is divided by 72 months. $50,000 or less: apply online ($69 instead of $178). (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountPaidWithRequest": 500
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 2023,
+        "form9465.lines.7": 2023,
+        "form9465.lines.8": 500,
+        "form9465.lines.9": 1523,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 21.16,
+        "form9465.setupFeeOnline": 69,
+        "form9465.setupFeeWithForm": 178,
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_balance_of_exactly_50000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 9 of exactly 50,000 (43,200 and 6,800 of other balances) can still go online; 50,000 / 72 = 694.45 rounded up. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 43200,
+            "otherBalancesDue": 6800
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.7": 50000,
+        "form9465.lines.9": 50000,
+        "form9465.way": "apply_online",
+        "form9465.paymentTheIrsWouldSet": 694.45
+      }
+    },
+    {
+      "id": "FED.2026.form9465_balance_over_50000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "One dollar more: the form, with the fees of the form. Direct debit costs 107. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 50001,
+            "routingNumber": "120139013",
+            "accountNumber": "20202086",
+            "monthlyPayment": 800,
+            "dayOfMonthForPayment": 15
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.10": 800,
+        "form9465.way": "file_form9465",
+        "form9465.setupFeeWithForm": 107,
+        "form9465.setupFeeOnline": 29,
+        "form9465.maskedAccountNumber": "****2086",
+        "form9465.dayOfMonth": 15
+      }
+    },
+    {
+      "id": "FED.2026.form9465_payment_now_opens_the_online_application",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "60,000 owed and 10,000 paid with the request leaves 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 60000,
+            "amountPaidWithRequest": 10000
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.9": 50000,
+        "form9465.way": "apply_online"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_can_pay_within_180_days",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/payments/online-payment-agreement-application",
+      "sourceNote": "Who should not use this form: a filer who can pay in full within 180 days. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 20000,
+            "canPayInFullWithin180Days": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.9": 20000,
+        "form9465.way": "pay_within_180_days"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_bankruptcy",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "In bankruptcy: do not file, call the IRS. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 20000,
+            "isInBankruptcyOrOfferInCompromise": true,
+            "canPayInFullWithin180Days": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.way": "call_the_irs"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_refund_and_nothing_owed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "A return with a refund of 977 owes nothing; line 5 is 0. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "monthlyPayment": 100
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 0,
+        "form9465.lines.9": 0,
+        "form9465.way": "nothing_owed"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_guaranteed_plan",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Tax of 10,000 without 400 of penalties and interest, paid within 3 years: 10,400 / 36 = 288.89 a month, and the 5-year rule met. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 10400,
+            "penaltiesAndInterestInBalance": 400,
+            "monthlyPayment": 288.89,
+            "meetsFiveYearRuleOfGuaranteedPlan": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.9": 10400,
+        "form9465.way": "apply_online",
+        "form9465.mayQualifyForGuaranteedPlan": true
+      }
+    },
+    {
+      "id": "FED.2026.form9465_guaranteed_plan_payment_too_small",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "One cent less a month does not pay 10,400 in 36 months. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 10400,
+            "penaltiesAndInterestInBalance": 400,
+            "monthlyPayment": 288.88,
+            "meetsFiveYearRuleOfGuaranteedPlan": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_guaranteed_plan_tax_too_large",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Tax of 10,001: over 10,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 10001,
+            "monthlyPayment": 400,
+            "meetsFiveYearRuleOfGuaranteedPlan": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.mayQualifyForGuaranteedPlan": false
+      }
+    },
+    {
+      "id": "FED.2026.form9465_low_income_direct_debit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Low-income taxpayer with direct debit: the fee is waived. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "isLowIncomeTaxpayer": true,
+            "routingNumber": "120139013",
+            "accountNumber": "20202086"
+          }
+        }
+      },
+      "expect": {
+        "form9465.setupFeeOnline": 0,
+        "form9465.setupFeeWithForm": 0,
+        "form9465.paymentTheIrsWouldSet": 50
+      }
+    },
+    {
+      "id": "FED.2026.form9465_low_income_without_direct_debit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Low-income taxpayer without direct debit: 43 either way, paid back with line 12c. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "isLowIncomeTaxpayer": true,
+            "cannotPayByDirectDebit": true
+          }
+        }
+      },
+      "expect": {
+        "form9465.setupFeeOnline": 43,
+        "form9465.setupFeeWithForm": 43
+      }
+    },
+    {
+      "id": "FED.2026.form9465_day_after_the_28th",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 11: no day later than the 28th. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "dayOfMonthForPayment": 29
+          }
+        }
+      },
+      "expect": {
+        "form9465.problems.0": "line 11: choose a day from 1 to 28"
+      }
+    },
+    {
+      "id": "FED.2026.form9465_routing_number_wrong",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "Line 12a: a routing number that fails its check digit. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          }
+        ],
+        "dependents": {
+          "paymentPlanFacts": {
+            "amountOwedOnReturnsAndNotices": 3600,
+            "routingNumber": "250250025",
+            "accountNumber": "20202086"
+          }
+        }
+      },
+      "expect": {
+        "form9465.problems.0": "line 12a: the routing number fails its check digit, so one of its digits is wrong"
+      }
+    },
+    {
+      "id": "FED.2025.form9465_amended_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+      "sourceNote": "On an amended return line 5 is line 20 of Form 1040-X: corrected tax 5,075 less 4,000 withheld and 75 paid with the original return = 1,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f9465.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "amountPaidWithOriginalReturn": 75,
+            "originalReturn": {
+              "adjustedGrossIncome": 52000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 4075,
+              "taxWithheld": 4000
+            }
+          },
+          "paymentPlanFacts": {
+            "monthlyPayment": 100
+          }
+        }
+      },
+      "expect": {
+        "form9465.lines.5": 1000,
+        "form9465.lines.9": 1000,
+        "form9465.lines.10": 100
+      }
     }
   ]
 }

@@ -1163,6 +1163,23 @@ export const FORM_2210_FACT_FIELDS: DocListField[] = [
   { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
 
+/** Form 9465 (WP-F8). */
+export const PAYMENT_PLAN_FIELDS: DocListField[] = [
+  { key: 'canPayInFullWithin180Days', label: 'I can pay all I owe within 180 days', kind: 'check' },
+  { key: 'isInBankruptcyOrOfferInCompromise', label: 'I am in bankruptcy, or the IRS is reviewing or has accepted my offer in compromise', kind: 'check' },
+  { key: 'amountOwedOnReturnsAndNotices', label: 'Line 5: amount owed on your returns or notices (empty: the amount owed on this return)', kind: 'money' },
+  { key: 'otherBalancesDue', label: 'Line 6: other balances you owe the IRS, with those in a payment plan', kind: 'money' },
+  { key: 'amountPaidWithRequest', label: 'Line 8: amount you pay now', kind: 'money' },
+  { key: 'monthlyPayment', label: 'Line 10: amount you can pay each month', kind: 'money' },
+  { key: 'dayOfMonthForPayment', label: 'Line 11: day of the month for the payment (1 to 28)', kind: 'number' },
+  { key: 'routingNumber', label: 'Line 12a: routing number, for direct debit from checking', kind: 'text', isBankNumber: true },
+  { key: 'accountNumber', label: 'Line 12b: account number', kind: 'text', isBankNumber: true },
+  { key: 'isLowIncomeTaxpayer', label: 'Adjusted gross income at or below 250% of the federal poverty guidelines (see Form 13844)', kind: 'check' },
+  { key: 'cannotPayByDirectDebit', label: 'Line 12c: low income, and I cannot pay by direct debit', kind: 'check' },
+  { key: 'penaltiesAndInterestInBalance', label: 'Penalties and interest included in the balance', kind: 'money' },
+  { key: 'meetsFiveYearRuleOfGuaranteedPlan', label: 'In the past 5 years: all income tax returns filed and tax paid on time, and no payment plan (both spouses)', kind: 'check' },
+];
+
 /** Form 1040 lines 35b to 35d and Form 8888 (WP-F8). */
 export const REFUND_DEPOSIT_ACCOUNT_FIELDS: DocListField[] = [
   { key: 'amount', label: 'Amount for this account (empty: the rest of the refund)', kind: 'money' },

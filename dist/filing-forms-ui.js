@@ -87,3 +87,24 @@ export function renderRefundDepositResult(result) {
     <div class="filing-form-lines"><table><thead><tr><th>Line</th><th>Routing number</th><th>Type</th><th>Account number</th><th class="filing-form-amount">Amount</th></tr></thead><tbody>${result.rows.map(r => `<tr><td>${r.line === '35' ? '35b-35d' : r.line}</td><td>${escapeHtml(r.maskedRoutingNumber)}</td><td>${escapeHtml(r.accountType)}</td><td>${escapeHtml(r.maskedAccountNumber)}</td><td class="filing-form-amount">${dollarsAndCents(r.amount)}</td></tr>`).join('')}${totals}</tbody></table></div></div>
     ${renderFormNotes(result.notes)}`;
 }
+export function renderForm9465Result(result) {
+    if (!result)
+        return '';
+    const headings = {
+        nothing_owed: 'Nothing is owed.', call_the_irs: 'Do not file Form 9465: call the IRS.', pay_within_180_days: 'Do not file Form 9465: ask for a short-term plan.',
+        apply_online: 'You can apply online instead of filing Form 9465.', file_form9465: 'File Form 9465.',
+    };
+    const amounts = [['5', 'Amount owed on returns and notices'], ['6', 'Other balances due'], ['7', 'Total'], ['8', 'Paid now'], ['9', 'Amount owed'], ['10', 'Monthly payment you offer']];
+    const rows = amounts.filter(([line]) => result.lines[line] !== undefined)
+        .map(([line, label]) => [line, label, dollarsAndCents(result.lines[line])]);
+    rows.push(['', 'Line 9 divided by 72 months', dollarsAndCents(result.paymentTheIrsWouldSet)]);
+    if (result.dayOfMonth !== undefined)
+        rows.push(['11', 'Day of the month', String(result.dayOfMonth)]);
+    if (result.maskedRoutingNumber)
+        rows.push(['12a', 'Routing number', result.maskedRoutingNumber]);
+    if (result.maskedAccountNumber)
+        rows.push(['12b', 'Account number', result.maskedAccountNumber]);
+    return `<div class="doc-result-note"><strong>${headings[result.way]}</strong></div>
+    <div class="w2-extra-section"><div class="w2-extra-title">Form 9465</div><div class="filing-form-lines"><table><tbody>${rows.map(([line, label, text]) => `<tr><td>${line}</td><td>${label}</td><td class="filing-form-amount">${escapeHtml(text)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${renderFormNotes(result.notes)}`;
+}

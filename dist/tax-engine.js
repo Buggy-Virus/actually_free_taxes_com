@@ -23,6 +23,7 @@ import { computeForm5329 } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts } from './form8936.js';
 import { computeForm2210, hasForm2210Facts } from './form2210.js';
+import { computeForm9465, hasPaymentPlanFacts } from './form9465.js';
 import { computeRefundDeposit, hasRefundDepositFacts } from './refund-deposit.js';
 import { computeForm8379, hasInjuredSpouseFacts } from './form8379.js';
 import { computeForm1040X, hasAmendedReturnFacts } from './form1040x.js';
@@ -4769,6 +4770,11 @@ function computeReturn(state, opts) {
         year, facts: refundDepositFacts || {}, refund: form1040X ? form1040X.lines['22'] || 0 : overpaymentLines.line35a,
         isAmendedReturn: !!form1040X, filesForm8379: form8379?.outcome === 'file_form', isJointReturn,
     }) : undefined;
+    // Form 9465 (WP-F8): line 5 is line 37, or line 20 of Form 1040-X.
+    const paymentPlanFacts = state.dependents?.paymentPlanFacts;
+    const form9465 = hasPaymentPlanFacts(paymentPlanFacts) ? computeForm9465({
+        facts: paymentPlanFacts || {}, amountOwedOnReturn: form1040X ? form1040X.lines['20'] || 0 : isRefund ? 0 : finalAmount,
+    }) : undefined;
     // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
     // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
     // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
@@ -4898,6 +4904,7 @@ function computeReturn(state, opts) {
         form1040X,
         form8379,
         refundDeposit,
+        form9465,
         form8615,
         scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
         form8814,

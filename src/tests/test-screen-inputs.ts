@@ -41,8 +41,10 @@ const STATES = 'AL AZ AR CA CO CT DE DC GA HI ID IL IN IA KS KY LA ME MD MA MI M
   const account = { id: 1, amount: 100, routingNumber: '120139013', accountType: 'checking' as const, accountNumber: '55-A12340987' };
   const state = makeState({ year: 2026, w2s: [{ box1: 60000, box2: 6000 }] as unknown as W2Data[] });
   state.dependents.refundDepositFacts = { accounts: [account, { ...account, id: 2, amount: undefined, routingNumber: '12013901' }] };
+  state.dependents.paymentPlanFacts = { routingNumber: account.routingNumber, accountNumber: account.accountNumber, otherBalancesDue: 5000 };
   const result = calculateTaxes(state);
   assert.strictEqual(result.refundDeposit?.rows.length, 2);
+  assert.strictEqual(result.form9465?.maskedAccountNumber, '****0987');
   for (const text of [JSON.stringify(copyWithoutBankNumbers(state)), JSON.stringify(result)]) {
     for (const number of [account.routingNumber, '12013901', account.accountNumber]) assert.ok(!text.includes(number), 'a whole bank number left the draft');
   }

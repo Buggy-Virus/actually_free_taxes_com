@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 247 | 130 | 4 | 55 | 7 | 60 | 993 |
+| Federal | 443 | 0 | 248 | 130 | 4 | 54 | 7 | 59 | 1010 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 548 | 780 | 73 | 129 | 196 | 304 | 4706 |
+| All | 1726 | 0 | 549 | 780 | 73 | 128 | 196 | 303 | 4723 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 42 | 143 | 0 of 43 | 0 of 43 | 6 of 27 | 1227 |
-| 2025 | 42 | 143 | 0 of 43 | 0 of 43 | 6 of 27 | 2546 |
-| 2026 | 44 | 144 | 0 of 43 | 0 of 43 | 1 of 27 | 933 |
+| 2024 | 42 | 142 | 0 of 43 | 0 of 43 | 6 of 27 | 1228 |
+| 2025 | 42 | 142 | 0 of 43 | 0 of 43 | 6 of 27 | 2548 |
+| 2026 | 44 | 143 | 0 of 43 | 0 of 43 | 1 of 27 | 947 |
 
 ## Federal forms
 
@@ -98,7 +98,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 7206 (Self-Employed Health Insurance Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 13 |
 | Form 8379 (Injured Spouse Allocation) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 17 |
 | Form 1310 (Refund Due a Deceased Taxpayer) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Form 9465 (Installment Agreement Request) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 9465 (Installment Agreement Request) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 17 |
 | Form 6781 (Gains and Losses From Section 1256 Contracts and Straddles) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 4972 (Tax on Lump-Sum Distributions) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 4 |
 | Form 8332 (Release/Revocation of Release of Claim to Exemption for Child by Custodial Parent) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |

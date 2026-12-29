@@ -92,6 +92,7 @@ export function computeForm1040X(input) {
     if (year === 2026 && corrected.charityInDeduction > 0) {
         notes.push('Form 1040-X line 2: the form has no line for the charitable deduction of filers who do not itemize (2026 Form 1040 line 12f), so the app adds it to line 2.');
     }
+    notes.push('Form 1040-X: when the federal return changes, you may have to change your state return too. This app does not figure amended state returns.');
     notes.push('Form 1040-X: what you pay or get back is on lines 20 to 22, not in the summary of the return, which leaves out what you paid with the original return and the refund you already had. Interest is not included. Generally file within 3 years of the original return or 2 years of paying the tax. This app does not send the form. If your state return changes too, amend it separately.');
     return { rows, lines: L, taxMethod: corrected.taxMethod, changedLines, explanationMissing, notes };
 }

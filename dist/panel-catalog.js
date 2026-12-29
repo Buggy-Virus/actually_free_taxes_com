@@ -417,6 +417,16 @@ export const PANEL_CATALOG = [
         inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
     },
     {
+        key: 'cred-payment-plan',
+        section: 'credits',
+        title: 'Paying in Monthly Installments',
+        officialTitle: 'Form 9465 • Payment Plan Request (Installment Agreement)',
+        shortExplanation: 'When you cannot pay all you owe: the monthly payment, the fees, and whether to apply online instead.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'cred-refund-deposit',
         section: 'credits',
         title: 'Direct Deposit of Your Refund',

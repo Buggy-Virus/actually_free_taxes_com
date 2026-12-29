@@ -1798,9 +1798,17 @@
       "form": "f9465",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-9465",
-      "status": "not_modeled",
-      "gap": "Not available; balance due is shown without payment options.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 5 to 12c, line 9 over 72 months, who should apply online, call, or ask for 180 days, the setup fees and the guaranteed plan. Not modeled: interest and penalties to come, the low-income test (the filer answers it, Form 13844), Forms 433-F and 2159, and the mailing addresses.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i9465.pdf",
+        "finding": "Form 9465 and instructions (Rev. December 2026): line 10 without an amount is line 9 divided by 72 months; online application up to $50,000 (long term) and $100,000 (180 days); guaranteed plan for tax of $10,000 or less paid within 3 years; fees from July 5, 2026: $29/$107 direct debit, $69/$178 other, $43 low income."
+      },
+      "engineFile": "src/form9465.ts",
+      "engineAnchor": "const paymentTheIrsWouldSet = roundedUpToTheCent(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.form9465_balance_of_exactly_50000"
     },
     {
       "id": "FED.input_docs.w2_boxes_1_6",
