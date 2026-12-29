@@ -186,8 +186,8 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'repaymentTaxDecrease', label: 'Negative box 5 only: decrease in earlier years\' tax without the repaid benefits (IRC 1341)', kind: 'money', title: 'Pub. 915 method 2 step 2c: refigure each earlier year\'s taxable benefits as if its benefits were reduced by the part repaid, refigure that year\'s tax, and enter the total decrease.' },
   ],
   '1099-G': [
-    { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized last year; enter last year\'s Schedule A figures in the Prior-Year Deductions panel.' },
-    { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund', kind: 'number' },
+    { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized that year; enter that year\'s Schedule A figures in the Refunds of Last Year\'s Deductions panel. If the state return was joint and you aren\'t filing jointly with that person now, enter only your share.' },
+    { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund (blank means last year)', kind: 'number' },
   ],
   '1099-NEC': [
     { field: 'businessId', label: 'Schedule C business', kind: 'select', title: 'Link the form to a business to deduct that business\'s expenses (and allow a loss).' },
@@ -534,6 +534,30 @@ export const PRIOR_YEAR_FIELDS: DocListField[] = [
   { key: 'age65OrBlindBoxes', label: 'Line 12d boxes checked (65+ / blind)', kind: 'number' },
   { key: 'spouseItemizedSeparately', label: 'Filed separately and my spouse itemized', kind: 'check' },
   { key: 'taxableIncome', label: 'Line 15: taxable income (minus if it was a loss)', kind: 'signed' },
+  { key: 'standardDeductionOverride', label: 'Standard deduction, only if yours was a different amount (leave blank otherwise)', kind: 'money', title: 'For example, someone else could claim you as a dependent that year.' },
+  { key: 'salesTaxCouldHaveDeducted', label: 'Sales taxes you could have deducted instead of income taxes', kind: 'money' },
+  { key: 'propertyTaxRefundsReceived', label: 'Real estate or personal property tax of that year refunded this year', kind: 'money' },
+  { key: 'itemizedDeductionsRefundedBefore', label: 'Deductions of that year already refunded before this year', kind: 'money' },
+  { key: 'qualifiedDividendsThatYear', label: 'Line 3a: qualified dividends', kind: 'money', title: 'With gains or qualified dividends that year, its tax is figured again to see whether the refunded deduction lowered it.' },
+  { key: 'netCapitalGainThatYear', label: 'Schedule D: smaller of lines 15 and 16', kind: 'money', title: 'Zero if either is a loss. Without a Schedule D, the capital gain distributions on Form 1040.' },
+  { key: 'gainAt28PercentThatYear', label: 'Schedule D line 18: 28% rate gain', kind: 'money' },
+  { key: 'unrecaptured1250GainThatYear', label: 'Schedule D line 19: unrecaptured section 1250 gain', kind: 'money' },
+  { key: 'alternativeMinimumTaxThatYear', label: 'Form 6251 line 11: alternative minimum tax', kind: 'money' },
+  { key: 'minimumTaxableIncomeThatYear', label: 'Form 6251 line 4 (only if you paid the alternative minimum tax)', kind: 'money' },
+  { key: 'unusedCreditsThatYear', label: 'Credits you couldn\'t use because your tax was too low', kind: 'money', title: 'Leave out what was refunded to you or carried to another year.' },
+];
+
+/** Asked for last year only: a January payment for last year is part of both years' deductions. */
+export const LAST_YEAR_STATE_TAX_PAYMENT_FIELDS: DocListField[] = [
+  { key: 'stateIncomeTaxPaidForThatYear', label: 'State income tax paid for last year (only if part was paid this year)', kind: 'money' },
+  { key: 'stateIncomeTaxPaidAfterThatYear', label: 'Part of it paid this year, such as a January estimate', kind: 'money', title: 'The refund is divided by when the tax was paid; the part for this year lowers this year\'s deduction.' },
+];
+
+/** A year before last year. */
+export const EARLIER_YEAR_RECOVERY_FIELDS: DocListField[] = [
+  { key: 'taxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
+  ...PRIOR_YEAR_FIELDS,
+  { key: 'otherRecoveriesReceived', label: 'Other deductions of that year refunded this year', kind: 'money' },
 ];
 
 /** Form 1098 fields (one row per statement). */

@@ -1482,16 +1482,16 @@
       "form": "sch1",
       "line": "1",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "export function itemizedRecoveries(year: TaxYear, refund: number, otherRecoveries: number, p: PriorYearDeductions | undefined): RecoveryResult {",
-      "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheet 2 on last year's Schedule A figures (entered once): none taxable without itemizing or with the sales tax election; the refund limited to the income taxes deducted and reduced by the part the SALT cap kept from reducing tax; limited to the itemized deductions above last year's standard deduction (table for each year, with the line 12d boxes and the MFS spouse-itemized rule); reduced by a negative prior-year taxable income; split with other recoveries between line 1 and line 8z. Open (WP-F7): the Pub. 525 refiguring when last year's tax had the AMT, unused credits or the 0% capital gain rate; refunds for a year other than last year; the excess over the sales tax that could have been deducted is entered by the user as line 5a.",
+      "engineAnchor": "export function itemizedDeductionRecoveries(recoveryFactsEntered: ItemizedDeductionRecoveriesInput): RecoveryResult {",
+      "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheets 2a and 2, once for each year in box 3: nothing without itemizing or with the sales tax election; limited to the income taxes deducted, to their excess over the sales taxes that could have been deducted, by the SALT cap, by earlier refunds, by that year's standard deduction and by a negative taxable income; divided between lines 1 and 8z. With gains, AMT or unused credits, that year's tax is refigured with its own rates (2021 on) and only the part that raised it is included. The part of a refund for tax paid this year lowers Schedule A line 5a. For a year before 2021 the standard deduction is typed and the tax isn't refigured; a note says so.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 1 line 1 and the State and Local Income Tax Refund Worksheet (prior-year standard deductions $13,850/$27,700/$20,800 with $1,500/$1,850, $14,600/$29,200/$21,900 with $1,550/$1,950, $15,750/$31,500/$23,625 with $1,600/$2,000) and its nine exceptions; Pub. 525 for 2024, 2025 and 2026 draft, Itemized Deduction Recoveries, Worksheet 2 and Examples 30-33."
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 1 line 1 and the State and Local Income Tax Refund Worksheet (prior-year standard deductions $13,850/$27,700/$20,800 with $1,500/$1,850, $14,600/$29,200/$21,900 with $1,550/$1,950, $15,750/$31,500/$23,625 with $1,600/$2,000) and its nine exceptions; Pub. 525 for 2024, 2025 and 2026 draft, Itemized Deduction Recoveries, Worksheet 2 and Examples 30-33. Read 2026-12-29: Pub. 525 (2024, 2025), State tax refund, Recovery for 2 or more years, Capital gains, Unused tax credits (Example 35), Subject to AMT, Worksheets 2a and 2; Form 6251 and instructions 2021-2023 (exemptions, 28% amounts); Form 1040 instructions 2021 and 2022 (standard deductions)."
       },
-      "engineFile": "src/income-docs.ts",
+      "engineFile": "src/itemized-deduction-recoveries.ts",
       "testAnchor": "FED.2025.pub525_example30_all_recoveries_taxable",
       "testFile": "coverage/cases/federal.json"
     },

@@ -902,14 +902,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "implemented",
-      "engineAnchor": "const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);",
+      "engineAnchor": "form6251LineAmounts['5'] = roundToWholeCents(Math.max(0, fullExemptionAmount - Math.max(0, (taxableMinimumIncome - phaseoutStartAmount) * minimumTaxRules.phaseoutRate)));",
       "testAnchor": "FED.2025.i6251_line4_mfs_addition",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-dft/i6251--dft.pdf",
         "finding": "Exemption Worksheet (2024, 2025, 2026 draft): $85,700 / $133,300 / $66,650 less 25% over $609,350 / $1,218,700; $88,100 / $137,000 / $68,500 less 25% over $626,350 / $1,252,700; $90,100 / $140,200 / $70,100 less 50% over $500,000 / $1,000,000 (zero at $680,200 / $1,280,400 / $640,200). Line 4 MFS addition and its example in each year's instructions."
       },
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "engineFile": "src/form6251.ts"
     },
     {
       "id": "FED.f6251.tentative_minimum_tax",
@@ -919,7 +920,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "P['40'] = Math.min(P['38'], P['39']);",
+      "engineAnchor": "partThreeLines['40'] = Math.min(partThreeLines['38'], partThreeLines['39']);",
       "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII); line 10 is Form 1040 line 16 plus Schedule 2 line 1z less Schedule 3 line 1; line 8 is the foreign tax credit when it was claimed without Form 1116, the AMT Form 1116 credit when Form 1116 is figured (FED.f1116.ftc_carryover_amt), or the typed credit as before. Open: Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
       "planItemsClosingGap": [
         "PLAN 1.10",
@@ -931,7 +932,8 @@
         "finding": "Form 6251 Part II and Part III for 2024 ($232,600 / $4,652; 0% $94,050 / $47,025 / $63,000; 15% $583,750 / $518,900 / $291,850 / $551,350), 2025 ($239,100 / $4,782; $96,700 / $48,350 / $64,750; $600,050 / $533,400 / $300,000 / $566,700) and 2026 draft ($244,500 / $4,890; $98,900 / $49,450 / $66,200; $613,700 / $545,500 / $306,850 / $579,600); line 8 instructions (no-1116 election: AMTFTC = Schedule 3 line 1); line 10."
       },
       "testAnchor": "FED.2025.amt_part_iii_qualified_dividends_pab_interest",
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "engineFile": "src/form6251.ts"
     },
     {
       "id": "FED.f6251.preferences",
@@ -2291,8 +2293,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-g",
       "status": "partial",
-      "engineAnchor": "stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);",
-      "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet to line 1, box 3 is recorded, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
+      "engineAnchor": "stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0) });",
+      "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet of the year in box 3 to line 1, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
       "planItemsClosingGap": [
         "PLAN 1.13"
       ],

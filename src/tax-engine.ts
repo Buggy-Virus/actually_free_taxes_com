@@ -89,6 +89,8 @@ import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_
 import { computeForm8814, Form8814Result } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
 import { computeScheduleR, hasScheduleRFacts, ScheduleRResult, ScheduleRPerson } from './schedule-r.js';
+import { figureForm6251Lines4To7 } from './form6251.js';
+import { itemizedDeductionRecoveries, minimumTaxRulesOfEarlierYear } from './itemized-deduction-recoveries.js';
 import { ScheduleJResult, ScheduleJTaxAmounts, baseYearRateBands, computeScheduleJ, hasScheduleJFacts, missingScheduleJBaseYears } from './schedule-j.js';
 import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
@@ -114,7 +116,7 @@ import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
-import { form1099KBusinessPart, w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalGainsFromOtherFormsByTerm, capitalLossCarryover } from './income-docs.js';
+import { form1099KBusinessPart, w2Box12Entries, form1098Totals, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalGainsFromOtherFormsByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1719,7 +1721,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 1099-MISC box 15: income under a nonqualified deferred compensation plan that fails section 409A.
   let miscNonqualifiedDeferredCompensation = 0;
   // Form 1099-G box 2, and recoveries of other itemized deductions (Form 1098 box 4 refunds of interest are added later).
-  let stateRefundsReceived = 0;
+  const stateRefundsReceived: { refundedTaxYear?: number; refundAmountOfYear: number }[] = [];
   // Form 1098 box 4: refunds of mortgage interest deducted in an earlier year.
   const form1098 = form1098Totals(state.itemizedDeductions?.form1098s);
   const otherRecoveryAmounts = form1098.refunds;
@@ -1862,14 +1864,34 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     } else {
       if (s.type === '1099-G') {
         unemployment1099G += amt;
-        stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);
+        stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0) });
       } else otherSourcesIncome += amt;
       nonSsaExtraSourcesTotal += amt;
     }
   });
   // Schedule 1 line 1 and the line 8z part of other recoveries: the State and Local Income Tax Refund Worksheet and Pub.
-  // 525 Worksheet 2 on last year's Schedule A figures (src/income-docs.ts).
-  const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
+  // 525 Worksheet 2, once for each year that was refunded (src/itemized-deduction-recoveries.ts).
+  const recoveries = itemizedDeductionRecoveries({
+    returnYear: year as TaxYear,
+    stateIncomeTaxRefunds: stateRefundsReceived,
+    otherRecoveriesOfLastYear: Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts,
+    lastYearDeductions: state.otherIncome?.priorYearDeductions,
+    earlierYearRecoveries: state.otherIncome?.earlierYearDeductionRecoveries,
+    figureTaxOfYear: (taxYearRefunded, filingStatusThen, incomeOfThatYear, useTaxRateSchedules) => {
+      const coreFilingStatusThen = normalizeFilingStatus(filingStatusThen);
+      const taxRulesOfYear = TAX_CONSTANTS[taxYearRefunded as TaxYear];
+      const taxRatesOfYear = baseYearRateBands(taxYearRefunded, coreFilingStatusThen as 'single') || (taxRulesOfYear && { brackets: taxRulesOfYear.brackets[coreFilingStatusThen], ltcgBrackets: taxRulesOfYear.ltcgBrackets[coreFilingStatusThen] });
+      const minimumTaxRules = taxRulesOfYear?.amt || minimumTaxRulesOfEarlierYear(taxYearRefunded);
+      if (!taxRatesOfYear || !minimumTaxRules) return undefined;
+      const regularTaxOfYear = computeLine16Tax({
+        taxableIncome: incomeOfThatYear.taxableIncome, qualifiedDividends: incomeOfThatYear.qualifiedDividends,
+        scheduleDLine15: incomeOfThatYear.netCapitalGain, scheduleDLine16: incomeOfThatYear.netCapitalGain,
+        scheduleDLine18: incomeOfThatYear.rate28Gain, scheduleDLine19: incomeOfThatYear.unrecaptured1250Gain, ...taxRatesOfYear, useTaxRateSchedules,
+      });
+      return { regularTax: regularTaxOfYear, minimumTaxRules, minimumTaxStatus: coreFilingStatusThen, zeroRateTop: taxRatesOfYear.ltcgBrackets[0].max, fifteenRateTop: taxRatesOfYear.ltcgBrackets[1].max };
+    },
+  });
+  scheduleOneNotes.push(...recoveries.notes);
   nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
   if (form8814) {
     total1099Dividends += form8814.qualifiedDividends;
@@ -3098,8 +3120,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Box 14 state payroll contributions that are state income tax (CA SDI, NJ UI/WF/SWF, DI and FLI, ...) are added once;
   // one already in box 19 is not added again, and a box 19 amount that is a contribution but not state income tax comes
   // out (WP-P1).
-  const incomeTaxesForLine5a = r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0)
-    + payrollContributions.scheduleALine5aAddition - payrollContributions.scheduleALine5aRemoval);
+  // A refund of last year's tax paid this year comes out of this year's deduction (Pub. 525 Example 28).
+  const incomeTaxesForLine5a = Math.max(0, r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0)
+    + payrollContributions.scheduleALine5aAddition - payrollContributions.scheduleALine5aRemoval - recoveries.refundOfTaxPaidThisYear));
   const scheduleALine5a = salesTaxElected ? Math.max(0, Number(itm?.generalSalesTax) || 0) : incomeTaxesForLine5a;
   // Form 8829 lines 10 and 11 (WP-F8): the business part of mortgage interest and real estate taxes is deducted on
   // Schedule C and left off Schedule A (Instructions for Form 8829, lines 10 and 11).
@@ -3927,7 +3950,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const increasedStandardDeduction = chosenMethod !== 'itemized' && netQualifiedDisasterLoss > 0 && standardDeductionBase > 0;
   form6251['2a'] = chosenMethod === 'itemized' ? allowableSalt : increasedStandardDeduction ? 0 : standardDeductionBase;
   form6251['3'] = increasedStandardDeduction ? standardDeductionBeforeDisasterLoss : 0;
-  form6251['2b'] = -recoveries.scheduleLine1;
+  form6251['2b'] = r2(-recoveries.scheduleLine1 - recoveries.propertyTaxesOnLine8z) || 0;
   form6251['2g'] = r2(privateActivityBondInterest);
   // Line 2h: 7% of a 50%, 60% or 75% section 1202 exclusion (Schedule D instructions, "Alternative Minimum Tax").
   form6251['2h'] = r2(0.07 * scheduleD.partlyExcludedSmallBusinessStockGain);
@@ -3942,72 +3965,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form6251['2f'] = r2(-Math.min(alternativeTaxLosses, Math.max(0, withoutAlternativeTaxLoss) * 0.9)) || 0;
     amtLine4 = r2(withoutAlternativeTaxLoss + form6251['2f']);
   }
-  const amtExemptionBase = rules.amt.exemption[effectiveStatus];
-  const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
-  // Line 4, married filing separately: above the point where the exemption is gone, add 25% (50% from 2026) of the
-  // excess, up to the exemption ($900,350 and $68,500 for 2025; $875,950 and $66,650 for 2024; $640,200 and $70,100 for
-  // 2026).
-  if (effectiveStatus === 'married_separate') {
-    const zeroPoint = amtPhaseoutThreshold + amtExemptionBase / rules.amt.phaseoutRate;
-    if (amtLine4 > zeroPoint) amtLine4 = r2(amtLine4 + Math.min(amtExemptionBase, (amtLine4 - zeroPoint) * rules.amt.phaseoutRate));
-  }
-  form6251['4'] = amtLine4;
-  const amti = amtLine4;
-  // Line 5, Exemption Worksheet: the exemption less 25% (50% from 2026) of line 4 over the phase-out start.
-  const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);
-  const amtExemption = r2(Math.max(0, amtExemptionBase - amtExemptionReduction));
-  form6251['5'] = amtExemption;
-  form6251['6'] = r2(Math.max(0, amti - amtExemption));
-  const amt28Breakpoint = effectiveStatus === 'married_separate' ? rules.amt.rate28BreakpointMfs : rules.amt.rate28Breakpoint;
-  // Line 7: 26% up to the breakpoint, otherwise 28% less 2% of the breakpoint ($4,782 / $2,391 for 2025; $4,652 for
-  // 2024; $4,890 for 2026, as printed).
-  const amtRateTax = (x: number) => r2(x <= amt28Breakpoint ? x * 0.26 : x * 0.28 - amt28Breakpoint * 0.02);
-  // Part III when the regular tax used the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax
-  // Worksheet (qualified dividends, capital gain distributions, or a gain on Schedule D lines 15 and 16). Lines 13-15,
-  // 20 and 27 are those worksheets' lines as figured for the regular tax (no AMT basis differences are entered).
-  let form6251PartIII: Record<string, number> | undefined;
-  if (form6251['6'] > 0 && (line16.method === 'qdcg_worksheet' || line16.method === 'schedule_d_worksheet')) {
-    const W16 = line16.lines;
-    const sdtw = line16.method === 'schedule_d_worksheet';
-    const P: Record<string, number> = {};
-    P['12'] = form6251['6'];
-    P['13'] = sdtw ? W16[13] : W16[4];
-    P['14'] = sdtw ? unrecaptured1250Gain : 0;
-    P['15'] = sdtw ? Math.min(r2(P['13'] + P['14']), W16[10]) : P['13'];
-    P['16'] = Math.min(P['12'], P['15']);
-    P['17'] = r2(P['12'] - P['16']);
-    P['18'] = amtRateTax(P['17']);
-    P['19'] = ltcgBrackets[0].max;
-    P['20'] = sdtw ? W16[14] : W16[5];
-    P['21'] = r2(Math.max(0, P['19'] - P['20']));
-    P['22'] = Math.min(P['12'], P['13']);
-    P['23'] = Math.min(P['21'], P['22']);
-    P['24'] = r2(P['22'] - P['23']);
-    P['25'] = ltcgBrackets[1].max;
-    P['26'] = P['21'];
-    P['27'] = sdtw ? W16[21] : W16[5];
-    P['28'] = r2(P['26'] + P['27']);
-    P['29'] = r2(Math.max(0, P['25'] - P['28']));
-    P['30'] = Math.min(P['24'], P['29']);
-    P['31'] = r2(P['30'] * 0.15);
-    P['32'] = r2(P['23'] + P['30']);
-    P['34'] = 0;
-    P['37'] = 0;
-    if (P['32'] !== P['12']) {
-      P['33'] = r2(P['22'] - P['32']);
-      P['34'] = r2(P['33'] * 0.20);
-      if (P['14'] > 0) {
-        P['35'] = r2(P['17'] + P['32'] + P['33']);
-        P['36'] = r2(P['12'] - P['35']);
-        P['37'] = r2(P['36'] * 0.25);
-      }
-    }
-    P['38'] = r2(P['18'] + P['31'] + P['34'] + P['37']);
-    P['39'] = amtRateTax(P['12']);
-    P['40'] = Math.min(P['38'], P['39']);
-    form6251PartIII = P;
-  }
-  form6251['7'] = form6251['6'] > 0 ? (form6251PartIII ? form6251PartIII['40'] : amtRateTax(form6251['6'])) : 0;
+  const minimumTaxFigure = figureForm6251Lines4To7({
+    combinedLines1To3: amtLine4, filingStatus: effectiveStatus, minimumTaxRules: rules.amt, regularTax: line16,
+    unrecaptured1250Gain, zeroRateTop: ltcgBrackets[0].max, fifteenRateTop: ltcgBrackets[1].max,
+  });
+  ['4', '5', '6', '7'].forEach(lineNumber => { form6251[lineNumber] = minimumTaxFigure.lines[lineNumber]; });
+  const amti = form6251['4'];
+  const amtExemption = form6251['5'];
+  const form6251PartIII = minimumTaxFigure.partIII;
+  const amt28Breakpoint = minimumTaxFigure.rate28Breakpoint;
   // Line 10: Form 1040 line 16 less Schedule 3 line 1. Line 8: the AMT foreign tax credit, the same as Schedule 3 line 1
   // when that was claimed without Form 1116 (taken the same with a typed Form 1116 credit), used only when line 10 is
   // less than line 7.

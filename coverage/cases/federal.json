@@ -44815,6 +44815,635 @@
       "expect": {
         "schedule1Adjustments.seRetirement.deduction": 9293.52
       }
+    },
+    {
+      "id": "FED.2024.pub525_example35_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Unused tax credits, Example 35 (read 2026-12-29): head of household, taxable income $5,260, tax $528, child care credit $1,200, unused $672; recovered $1,000, refigured tax $628: \"don't include any of the recovery in your income\". Itemized deductions $2,000 over the standard deduction (added here).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "otherItemizedRecoveries": 1000,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 0,
+            "saltPaid": 0,
+            "saltDeducted": 0,
+            "totalItemized": 22800,
+            "filingStatus": "head_of_household",
+            "taxableIncome": 5260,
+            "unusedCreditsThatYear": 672
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.11": 1000,
+        "recoveries.lines.taxIncreaseWithRecovery": 0,
+        "recoveries.scheduleLine8z": 0,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example35_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Unused tax credits, Example 35 (read 2026-12-29): head of household, taxable income $5,260, tax $528, child care credit $1,200, unused $672; recovered $1,000, refigured tax $628: \"don't include any of the recovery in your income\". Itemized deductions $2,000 over the standard deduction (added here).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "otherItemizedRecoveries": 1000,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 0,
+            "saltPaid": 0,
+            "saltDeducted": 0,
+            "totalItemized": 23900,
+            "filingStatus": "head_of_household",
+            "taxableIncome": 5260,
+            "unusedCreditsThatYear": 672
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.11": 1000,
+        "recoveries.lines.taxIncreaseWithRecovery": 0,
+        "recoveries.scheduleLine8z": 0,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example26_sales_tax_could_have_been_deducted",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), State tax refund, Example 26 (read 2026-12-29): $10,000 state income tax or $9,000 sales tax; $2,500 refund; at most $1,000 included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 2500
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 10000,
+            "saltPaid": 10000,
+            "saltDeducted": 10000,
+            "totalItemized": 25000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "salesTaxCouldHaveDeducted": 9000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example28_january_estimated_payment",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Recovery for 2 or more years, Example 28 (read 2026-12-29): $4,000 paid for 2024, $1,000 of it in January 2025; $400 refund: $300 on line 1, and $100 off the 2025 deduction (the $1,000 paid in January becomes $900).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 400
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 3000,
+            "saltPaid": 3000,
+            "saltDeducted": 3000,
+            "totalItemized": 25000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "stateIncomeTaxPaidForThatYear": 4000,
+            "stateIncomeTaxPaidAfterThatYear": 1000
+          }
+        },
+        "itemizedDeductions": {
+          "stateLocalIncomeTaxPaid": 1000,
+          "homeMortgageInterest": 30000
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 300,
+        "itemizedCalc.scheduleALines.5a": 900
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_zero_gain_rate_not_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Capital gains (read 2026-12-29): single, 2024 taxable income 45,000, all gains and qualified dividends (60,000 before deductions). With 1,500 more, 46,500 is still under the 0% limit of 47,025 (2024 Form 1040 instructions), so the tax doesn't change and none is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1500
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 6000,
+            "saltPaid": 6000,
+            "saltDeducted": 6000,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 45000,
+            "netCapitalGainThatYear": 40000,
+            "qualifiedDividendsThatYear": 20000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.11": 1500,
+        "schedule1Lines.1": 0
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_zero_gain_rate_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "As FED.2025.state_refund_zero_gain_rate_not_taxed with 3,000: 48,000 is 975 over 47,025, taxed at 15%. The first 2,025 changed nothing; 975 is included (read 2026-12-29).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 6000,
+            "saltPaid": 6000,
+            "saltDeducted": 6000,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 45000,
+            "netCapitalGainThatYear": 40000,
+            "qualifiedDividendsThatYear": 20000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 975
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_after_amt_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT (read 2026-12-29): single, 2023 taxable income 200,000 (32% rate from 182,100 to 231,250 in 2023), AMT 1,000. State taxes aren't deductible for the AMT, so 5,000 more income raises regular tax by 1,600 and total tax by 600. The first 1,000 / 32% = 3,125 changed nothing; 1,875 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 5000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.taxIncreaseWithRecovery": 600,
+        "schedule1Lines.1": 1875
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_after_amt_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT (read 2026-12-29): single, 2024 taxable income 200,000 (32% rate from 191,950 to 243,725 in 2024), AMT 1,000. State taxes aren't deductible for the AMT, so 5,000 more income raises regular tax by 1,600 and total tax by 600. The first 1,000 / 32% = 3,125 changed nothing; 1,875 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 5000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.taxIncreaseWithRecovery": 600,
+        "schedule1Lines.1": 1875
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_after_amt_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT (read 2026-12-29): single, 2025 taxable income 200,000 (32% rate from 197,300 to 250,525 in 2025), AMT 1,000. State taxes aren't deductible for the AMT, so 5,000 more income raises regular tax by 1,600 and total tax by 600. The first 1,000 / 32% = 3,125 changed nothing; 1,875 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 5000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.taxIncreaseWithRecovery": 600,
+        "schedule1Lines.1": 1875
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_after_amt_not_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Subject to AMT (read 2026-12-29): as FED.2025.state_refund_after_amt_partly_taxed with 3,000: regular tax rises 960, less than the AMT of 1,000: total tax is the same, none included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 0
+      }
+    },
+    {
+      "id": "FED.2025.recoveries_after_amt_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Subject to AMT and Unused tax credits (read 2026-12-29): single, 2024 taxable income 200,000, AMT 1,000, Form 6251 line 4 300,000 (line 6 214,300 at 26%), unused credit 100. State refund 3,000 and mortgage interest 2,000. State taxes first: regular tax +960, under the AMT. Each dollar of interest then adds 26 cents of minimum tax; the credit takes the first 100 / 0.26 = 385 (whole dollars). Included 5,000 - 3,385 = 1,615: 3/5 = 969 on line 1, 646 on line 8z.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000
+            }
+          ],
+          "otherItemizedRecoveries": 2000,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000,
+            "minimumTaxableIncomeThatYear": 300000,
+            "unusedCreditsThatYear": 100
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 969,
+        "recoveries.scheduleLine8z": 646
+      }
+    },
+    {
+      "id": "FED.2025.state_and_property_tax_refunds_over_salt_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheets 2a and 2 (read 2026-12-29): refunds 1,200 and 800; line 5d 11,000, line 5e 10,000: line 5 = 1,000, line 1a = 600, line 1b = 400 (line 8z). Form 6251 (2025) line 2b takes both off.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1200
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 7000,
+            "saltPaid": 11000,
+            "saltDeducted": 10000,
+            "totalItemized": 25000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "propertyTaxRefundsReceived": 800
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.1a": 600,
+        "recoveries.lines.1b": 400,
+        "schedule1Lines.1": 600,
+        "schedule1Lines.8z": 400,
+        "otherTaxesCalc.form6251.2b": -1000
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_after_an_earlier_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Worksheet 2 line 5 (read 2026-12-29): 2025 itemized deductions 17,000, 1,000 refunded before, standard deduction 15,750: 250 is the most that can be included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 900
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 5000,
+            "saltDeducted": 5000,
+            "totalItemized": 17000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "itemizedDeductionsRefundedBefore": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.8": 250,
+        "schedule1Lines.1": 250
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_for_an_earlier_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29): \"complete a separate worksheet for each year\". Form 1099-G box 3 is 2022: joint, itemized 27,000, 2022 standard deduction 25,900 (2022 Form 1040 instructions): 1,100 of the 2,000 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 2000,
+              "refundTaxYear": 2022
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 27000,
+              "filingStatus": "married_joint",
+              "taxableIncome": 90000,
+              "taxYear": 2022
+            }
+          ]
+        }
+      },
+      "expect": {
+        "recoveries.earlierYears.0.lines.8": 1100,
+        "schedule1Lines.1": 1100
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2021_after_amt",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Subject to AMT, with the 2021 rates (32% from 164,925 to 209,425 single, 2021 Form 1040 instructions) (read 2026-12-29): taxable income 180,000, AMT 800, refund 4,000: 800 / 32% = 2,500 changed nothing; 1,500 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 4000,
+              "refundTaxYear": 2021
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "taxableIncome": 180000,
+              "taxYear": 2021,
+              "alternativeMinimumTaxThatYear": 800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1500
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_for_a_year_not_entered",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Itemized Deduction Recoveries (read 2026-12-29): the worksheet uses \"your tax return for the year the expense was deducted\". Box 3 is 2023 and only 2025 figures are entered: they are not used for it.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 2000,
+              "refundTaxYear": 2023
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 60000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 0
+      }
     }
   ]
 }

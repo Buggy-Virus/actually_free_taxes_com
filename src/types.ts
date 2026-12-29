@@ -1490,6 +1490,32 @@ export interface PriorYearDeductions {
   /** Use instead of the table when last year's standard deduction was different (for example a dependent's). */
   standardDeductionOverride?: number;
   taxableIncome: number; // last year's line 15; negative if it would have been a loss
+  /** General sales taxes that could have been deducted instead of the income taxes. */
+  salesTaxCouldHaveDeducted?: number;
+  /** Refunds this year of that year's real estate and personal property taxes (Pub. 525 Worksheet 2 line 1b). */
+  propertyTaxRefundsReceived?: number;
+  /** Itemized deductions of that year already refunded in an earlier year (Worksheet 2 line 5). */
+  itemizedDeductionsRefundedBefore?: number;
+  /** State income tax paid for that year, and the part of it paid after the year ended (Pub. 525 Example 28). */
+  stateIncomeTaxPaidForThatYear?: number;
+  stateIncomeTaxPaidAfterThatYear?: number;
+  /** For refiguring that year's tax: Form 1040 line 3a, the smaller of Schedule D lines 15 and 16, and lines 18 and 19. */
+  qualifiedDividendsThatYear?: number;
+  netCapitalGainThatYear?: number;
+  gainAt28PercentThatYear?: number;
+  unrecaptured1250GainThatYear?: number;
+  /** Form 6251 lines 11 and 4. */
+  alternativeMinimumTaxThatYear?: number;
+  minimumTaxableIncomeThatYear?: number;
+  /** Nonrefundable credits that couldn't be used, were not refunded and were not carried to another year. */
+  unusedCreditsThatYear?: number;
+}
+
+/** A recovery this year of itemized deductions taken in a year before last year. The income tax refund is on a Form 1099-G. */
+export interface EarlierYearDeductionRecovery extends PriorYearDeductions {
+  id: number;
+  taxYear: number;
+  otherRecoveriesReceived?: number;
 }
 
 /** Schedule C Part II expense lines (2025 numbering; 2026 adds vehicle loan interest as line 16b). */
@@ -1690,6 +1716,8 @@ export interface OtherIncome {
   priorYearDeductions?: PriorYearDeductions;
   /** Other recoveries this year of last year's itemized deductions (medical reimbursements and the like), each no more than what was deducted. */
   otherItemizedRecoveries?: number;
+  /** The same for deductions taken in the years before last year, one row a year. */
+  earlierYearDeductionRecoveries?: EarlierYearDeductionRecovery[];
   /** Lump-sum social security payments for earlier years (Pub. 915 lump-sum election). */
   socialSecurityLumpSums?: SocialSecurityLumpSumYear[];
   capitalGains?: CapitalGainsInput;
@@ -3391,6 +3419,12 @@ export interface RecoveryResult {
   /** Schedule 1 line 1 and the part that goes on line 8z. */
   scheduleLine1: number;
   scheduleLine8z: number;
+  /** The part of line 8z that is real estate and personal property taxes (Form 6251 line 2b). */
+  propertyTaxesOnLine8z: number;
+  /** The part of last year's refund that is for tax paid this year: taken off this year's Schedule A line 5a. */
+  refundOfTaxPaidThisYear: number;
+  /** The worksheets of the years before last year. */
+  earlierYears: { taxYear: number; lines: Record<string, number> }[];
   notes: string[];
 }
 

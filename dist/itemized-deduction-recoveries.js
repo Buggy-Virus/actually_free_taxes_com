@@ -1,0 +1,226 @@
+/**
+ * Refunds and other recoveries this year of itemized deductions taken in an earlier year: Schedule 1 line 1 (state and
+ * local income tax refunds) and line 8z (the others).
+ *
+ * Sources, read 2026-11-29 and 2026-12-29: Form 1040 instructions (2024, 2025, 2026 draft), Schedule 1 line 1 and the
+ * State and Local Income Tax Refund Worksheet; Pub. 525 (2024, 2025, 2026 draft), Recoveries, Itemized Deduction
+ * Recoveries, Worksheets 2 and 2a, with Examples 26 to 35.
+ *
+ * - "If you recovered amounts from more than 1 year ... complete a separate worksheet for each year." Form 1099-G box 3
+ *   says which year a refund is for.
+ * - Capital gains, unused tax credits, AMT: "you'll have to refigure your tax for the earlier year". "If inclusion of the
+ *   recovery doesn't change your total tax, you don't include the recovery in income. However, if your total tax increases
+ *   by any amount, you must include the recovery in your income up to the amount of the deduction that reduced your tax".
+ *   The first dollars added back that leave that year's tax as it was are the part that did not reduce it (agent's
+ *   reading, 2026-12-29), and state and local taxes are added back first, because the AMT never allowed them (agent's
+ *   reading, 2026-12-29).
+ */
+import { dollarsAndCents } from './amount-text.js';
+import { figureForm6251Lines4To7 } from './form6251.js';
+const roundToWholeCents = (unroundedDollarAmount) => Math.round(unroundedDollarAmount * 100) / 100;
+const amountNotBelowZero = (typedDollarAmount) => Math.max(0, Number(typedDollarAmount) || 0);
+/**
+ * The standard deduction of each year that can have been refunded, with the amount for each box (age 65 or older, blind).
+ * 2023 to 2025 are printed in the State and Local Income Tax Refund Worksheet of the following year's instructions; 2021
+ * and 2022 are in the Form 1040 instructions of those years, line 12a and the Standard Deduction Chart.
+ */
+export const STANDARD_DEDUCTION_BY_YEAR_DEDUCTED = {
+    2021: { single: 12550, joint: 25100, hoh: 18800, boxMarried: 1350, boxUnmarried: 1700 },
+    2022: { single: 12950, joint: 25900, hoh: 19400, boxMarried: 1400, boxUnmarried: 1750 },
+    2023: { single: 13850, joint: 27700, hoh: 20800, boxMarried: 1500, boxUnmarried: 1850 },
+    2024: { single: 14600, joint: 29200, hoh: 21900, boxMarried: 1550, boxUnmarried: 1950 },
+    2025: { single: 15750, joint: 31500, hoh: 23625, boxMarried: 1600, boxUnmarried: 2000 },
+};
+/** Form 6251 (2021, 2022 and 2023) lines 5, 7 and 18: the years before the app's own tax years. */
+const MINIMUM_TAX_RULES_BEFORE_2024 = {
+    2021: {
+        exemption: { single: 73600, married_joint: 114600, married_separate: 57300, head_of_household: 73600 },
+        phaseoutStart: { single: 523600, married_joint: 1047200, married_separate: 523600, head_of_household: 523600 },
+        phaseoutRate: 0.25, rate28Breakpoint: 199900, rate28BreakpointMfs: 99950,
+    },
+    2022: {
+        exemption: { single: 75900, married_joint: 118100, married_separate: 59050, head_of_household: 75900 },
+        phaseoutStart: { single: 539900, married_joint: 1079800, married_separate: 539900, head_of_household: 539900 },
+        phaseoutRate: 0.25, rate28Breakpoint: 206100, rate28BreakpointMfs: 103050,
+    },
+    2023: {
+        exemption: { single: 81300, married_joint: 126500, married_separate: 63250, head_of_household: 81300 },
+        phaseoutStart: { single: 578150, married_joint: 1156300, married_separate: 578150, head_of_household: 578150 },
+        phaseoutRate: 0.25, rate28Breakpoint: 220700, rate28BreakpointMfs: 110350,
+    },
+};
+export const minimumTaxRulesOfEarlierYear = (refundedTaxYear) => MINIMUM_TAX_RULES_BEFORE_2024[refundedTaxYear];
+/** Undefined when that year's amounts aren't in the table and none was typed. */
+function standardDeductionOfYear(refundedTaxYear, deductionsOfThatYear) {
+    if (deductionsOfThatYear.standardDeductionOverride !== undefined && deductionsOfThatYear.standardDeductionOverride !== null && String(deductionsOfThatYear.standardDeductionOverride) !== '')
+        return amountNotBelowZero(deductionsOfThatYear.standardDeductionOverride);
+    const filingStatusThatYear = deductionsOfThatYear.filingStatus;
+    if (filingStatusThatYear === 'married_separate' && deductionsOfThatYear.spouseItemizedSeparately)
+        return 0;
+    const amountsOfYear = STANDARD_DEDUCTION_BY_YEAR_DEDUCTED[refundedTaxYear];
+    if (!amountsOfYear)
+        return undefined;
+    const amountWithoutBoxes = filingStatusThatYear === 'married_joint' || filingStatusThatYear === 'qualifying_surviving_spouse' ? amountsOfYear.joint : filingStatusThatYear === 'head_of_household' ? amountsOfYear.hoh : amountsOfYear.single;
+    const wasUnmarriedThatYear = filingStatusThatYear === 'single' || filingStatusThatYear === 'head_of_household';
+    return amountWithoutBoxes + Math.min(4, amountNotBelowZero(deductionsOfThatYear.age65OrBlindBoxes)) * (wasUnmarriedThatYear ? amountsOfYear.boxUnmarried : amountsOfYear.boxMarried);
+}
+/** Pub. 525 Worksheets 2a and 2 for one refunded year, then that year's tax refigured when Pub. 525 requires it. */
+function recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, otherRecoveriesOfYear, deductionsOfThatYear, figureTaxOfYear) {
+    const worksheetTwoLines = {};
+    const recoveryNotesOfYear = [];
+    const nothingIncludedInIncome = { lines: worksheetTwoLines, stateIncomeTaxes: 0, propertyTaxesIncluded: 0, otherDeductions: 0, recoveryNotesOfYear };
+    if (!deductionsOfThatYear.itemized)
+        return nothingIncludedInIncome;
+    // Worksheet 2a. Line 1 is limited to the income taxes deducted (State and Local Income Tax Refund Worksheet line 1).
+    const refundOfDeductedTaxes = deductionsOfThatYear.deductedSalesTax ? 0 : Math.min(roundToWholeCents(incomeTaxRefund), amountNotBelowZero(deductionsOfThatYear.incomeTaxesDeducted));
+    const refundOfPropertyTaxes = roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.propertyTaxRefundsReceived));
+    const bothTaxRefunds = roundToWholeCents(refundOfDeductedTaxes + refundOfPropertyTaxes);
+    const taxesOverTheLimit = Math.max(0, roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.saltPaid) - amountNotBelowZero(deductionsOfThatYear.saltDeducted)));
+    const taxRefundsThatCount = Math.max(0, roundToWholeCents((amountNotBelowZero(deductionsOfThatYear.saltPaid) > 0 ? Math.min(bothTaxRefunds, amountNotBelowZero(deductionsOfThatYear.saltPaid)) : bothTaxRefunds) - taxesOverTheLimit));
+    // Worksheet 2.
+    worksheetTwoLines['1a'] = bothTaxRefunds > 0 ? roundToWholeCents(taxRefundsThatCount * refundOfDeductedTaxes / bothTaxRefunds) : 0;
+    worksheetTwoLines['1b'] = roundToWholeCents(taxRefundsThatCount - worksheetTwoLines['1a']);
+    // Footnote 1: not "more than the excess of your state and local income tax deduction over your state and local general
+    // sales taxes you could have deducted".
+    if (amountNotBelowZero(deductionsOfThatYear.salesTaxCouldHaveDeducted) > 0)
+        worksheetTwoLines['1a'] = Math.min(worksheetTwoLines['1a'], Math.max(0, roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.incomeTaxesDeducted) - amountNotBelowZero(deductionsOfThatYear.salesTaxCouldHaveDeducted))));
+    worksheetTwoLines['2'] = roundToWholeCents(otherRecoveriesOfYear);
+    worksheetTwoLines['3'] = roundToWholeCents(worksheetTwoLines['1a'] + worksheetTwoLines['1b'] + worksheetTwoLines['2']);
+    if (worksheetTwoLines['3'] <= 0)
+        return nothingIncludedInIncome;
+    worksheetTwoLines['4'] = roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.totalItemized));
+    worksheetTwoLines['5'] = roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.itemizedDeductionsRefundedBefore));
+    worksheetTwoLines['6'] = roundToWholeCents(worksheetTwoLines['4'] - worksheetTwoLines['5']);
+    const standardDeductionThen = standardDeductionOfYear(refundedTaxYear, deductionsOfThatYear);
+    if (standardDeductionThen === undefined) {
+        recoveryNotesOfYear.push(`Schedule 1 line 1: the standard deduction for ${refundedTaxYear} isn't in the app. Enter it from that year's return; until then the refund for ${refundedTaxYear} is included in full.`);
+    }
+    worksheetTwoLines['7'] = standardDeductionThen ?? 0;
+    worksheetTwoLines['8'] = roundToWholeCents(worksheetTwoLines['6'] - worksheetTwoLines['7']);
+    if (worksheetTwoLines['8'] <= 0)
+        return nothingIncludedInIncome;
+    worksheetTwoLines['9'] = Math.min(worksheetTwoLines['3'], worksheetTwoLines['8']);
+    worksheetTwoLines['10'] = roundToWholeCents(Number(deductionsOfThatYear.taxableIncome) || 0);
+    worksheetTwoLines['11'] = worksheetTwoLines['10'] >= 0 ? worksheetTwoLines['9'] : Math.max(0, roundToWholeCents(worksheetTwoLines['9'] + worksheetTwoLines['10']));
+    const includedRecoveryAmount = roundToWholeCents(worksheetTwoLines['11'] - recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductionsOfThatYear, figureTaxOfYear, recoveryNotesOfYear));
+    if (includedRecoveryAmount !== worksheetTwoLines['11'])
+        worksheetTwoLines['includedAfterRefiguring'] = includedRecoveryAmount;
+    // "If line 11 is less than line 3", the included part is divided by the shares of lines 1a, 1b and 2.
+    const stateIncomeTaxes = roundToWholeCents(includedRecoveryAmount * worksheetTwoLines['1a'] / worksheetTwoLines['3']);
+    const propertyTaxesIncluded = roundToWholeCents(includedRecoveryAmount * worksheetTwoLines['1b'] / worksheetTwoLines['3']);
+    return { lines: worksheetTwoLines, stateIncomeTaxes, propertyTaxesIncluded, otherDeductions: roundToWholeCents(includedRecoveryAmount - stateIncomeTaxes - propertyTaxesIncluded), recoveryNotesOfYear };
+}
+/** The part of Worksheet 2 line 11 that, added back to that year's income, leaves its total tax after credits the same. */
+function recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductionsOfThatYear, figureTaxOfYear, recoveryNotesOfYear) {
+    const recoveryToTest = worksheetTwoLines['11'];
+    const minimumTaxPaid = amountNotBelowZero(deductionsOfThatYear.alternativeMinimumTaxThatYear);
+    const creditsNotUsed = amountNotBelowZero(deductionsOfThatYear.unusedCreditsThatYear);
+    const incomeAtGainRates = amountNotBelowZero(deductionsOfThatYear.qualifiedDividendsThatYear) + amountNotBelowZero(deductionsOfThatYear.netCapitalGainThatYear);
+    if (recoveryToTest <= 0 || (minimumTaxPaid <= 0 && creditsNotUsed <= 0 && incomeAtGainRates <= 0))
+        return 0;
+    const taxOfYearWithAmountAdded = (recoveryAmountAdded, useTaxRateSchedules) => figureTaxOfYear(refundedTaxYear, deductionsOfThatYear.filingStatus, {
+        taxableIncome: Math.max(0, worksheetTwoLines['10']) + recoveryAmountAdded,
+        qualifiedDividends: amountNotBelowZero(deductionsOfThatYear.qualifiedDividendsThatYear), netCapitalGain: amountNotBelowZero(deductionsOfThatYear.netCapitalGainThatYear),
+        rate28Gain: amountNotBelowZero(deductionsOfThatYear.gainAt28PercentThatYear), unrecaptured1250Gain: amountNotBelowZero(deductionsOfThatYear.unrecaptured1250GainThatYear),
+    }, useTaxRateSchedules);
+    if (!taxOfYearWithAmountAdded(0, true)) {
+        recoveryNotesOfYear.push(`Schedule 1 line 1: the app doesn't have the ${refundedTaxYear} tax rates, so the tax of ${refundedTaxYear} isn't refigured and the refund for that year is included without that relief (Pub. 525).`);
+        return 0;
+    }
+    const minimumIncomeThen = amountNotBelowZero(deductionsOfThatYear.minimumTaxableIncomeThatYear);
+    const taxesInRecovery = recoveryToTest * (worksheetTwoLines['1a'] + worksheetTwoLines['1b']) / worksheetTwoLines['3'];
+    if (minimumTaxPaid > 0 && minimumIncomeThen <= 0 && (taxesInRecovery < recoveryToTest || incomeAtGainRates > 0)) {
+        recoveryNotesOfYear.push(`Schedule 1 line 1: enter line 4 of the ${refundedTaxYear} Form 6251 as well. Without it, a recovery other than state and local taxes is included in full.`);
+    }
+    // State and local taxes were never deducted for the AMT, so only the other recoveries are added to Form 6251 line 4.
+    const minimumTaxIncrease = (recoveryAmountAdded) => {
+        const addedToMinimumIncome = Math.max(0, recoveryAmountAdded - taxesInRecovery);
+        if (minimumIncomeThen <= 0)
+            return addedToMinimumIncome > 0 ? creditsNotUsed + addedToMinimumIncome : 0;
+        const tentativeMinimumTax = (regularIncomeAdded, minimumIncomeAdded) => {
+            const taxOfYear = taxOfYearWithAmountAdded(regularIncomeAdded, true);
+            return figureForm6251Lines4To7({
+                combinedLines1To3: line4BeforeSeparateReturnAddition(minimumIncomeThen, taxOfYear) + minimumIncomeAdded, filingStatus: taxOfYear.minimumTaxStatus,
+                minimumTaxRules: taxOfYear.minimumTaxRules, regularTax: taxOfYear.regularTax, unrecaptured1250Gain: amountNotBelowZero(deductionsOfThatYear.unrecaptured1250GainThatYear),
+                zeroRateTop: taxOfYear.zeroRateTop, fifteenRateTop: taxOfYear.fifteenRateTop,
+            }).lines['7'];
+        };
+        return tentativeMinimumTax(recoveryAmountAdded, addedToMinimumIncome) - tentativeMinimumTax(0, 0);
+    };
+    const totalTaxIncrease = (recoveryAmountAdded, useTaxRateSchedules) => {
+        const regularTaxIncrease = taxOfYearWithAmountAdded(recoveryAmountAdded, useTaxRateSchedules).regularTax.tax - taxOfYearWithAmountAdded(0, useTaxRateSchedules).regularTax.tax;
+        const increaseBeforeCredits = minimumTaxPaid > 0 ? Math.max(regularTaxIncrease, minimumTaxPaid + minimumTaxIncrease(recoveryAmountAdded)) - minimumTaxPaid : regularTaxIncrease;
+        return roundToWholeCents(increaseBeforeCredits - creditsNotUsed);
+    };
+    worksheetTwoLines['taxIncreaseWithRecovery'] = Math.max(0, totalTaxIncrease(recoveryToTest, false));
+    if (worksheetTwoLines['taxIncreaseWithRecovery'] <= 0)
+        return recoveryToTest;
+    // The tax never falls as income is added, so halve the range until the first dollar that raises it is found. The Tax
+    // Rate Schedules are used because the Tax Table moves in steps of $50 of income.
+    let amountChangingNothing = 0;
+    let amountRaisingTax = recoveryToTest;
+    if (totalTaxIncrease(recoveryToTest, true) <= 0)
+        return recoveryToTest;
+    while (amountRaisingTax - amountChangingNothing > 0.1) {
+        const amountHalfwayBetween = (amountChangingNothing + amountRaisingTax) / 2;
+        if (totalTaxIncrease(amountHalfwayBetween, true) <= 0)
+            amountChangingNothing = amountHalfwayBetween;
+        else
+            amountRaisingTax = amountHalfwayBetween;
+    }
+    return Math.min(recoveryToTest, Math.round(amountChangingNothing));
+}
+/** Form 6251 line 4 without the amount that married filing separately adds above the point where the exemption is gone. */
+function line4BeforeSeparateReturnAddition(form6251Line4Amount, taxOfYear) {
+    if (taxOfYear.minimumTaxStatus !== 'married_separate')
+        return form6251Line4Amount;
+    const { exemption, phaseoutStart, phaseoutRate } = taxOfYear.minimumTaxRules;
+    const exemptionGonePoint = phaseoutStart.married_separate + exemption.married_separate / phaseoutRate;
+    if (form6251Line4Amount <= exemptionGonePoint)
+        return form6251Line4Amount;
+    return roundToWholeCents(form6251Line4Amount - Math.min(exemption.married_separate, (form6251Line4Amount - exemptionGonePoint) * phaseoutRate / (1 + phaseoutRate)));
+}
+export function itemizedDeductionRecoveries(recoveryFactsEntered) {
+    const { returnYear, lastYearDeductions, figureTaxOfYear } = recoveryFactsEntered;
+    const recoveriesOfAllYears = { lines: {}, scheduleLine1: 0, scheduleLine8z: 0, propertyTaxesOnLine8z: 0, refundOfTaxPaidThisYear: 0, earlierYears: [], notes: [] };
+    const addRecoveryOfYear = (recoveryOfThatYear) => {
+        recoveriesOfAllYears.scheduleLine1 = roundToWholeCents(recoveriesOfAllYears.scheduleLine1 + recoveryOfThatYear.stateIncomeTaxes);
+        recoveriesOfAllYears.scheduleLine8z = roundToWholeCents(recoveriesOfAllYears.scheduleLine8z + recoveryOfThatYear.propertyTaxesIncluded + recoveryOfThatYear.otherDeductions);
+        recoveriesOfAllYears.propertyTaxesOnLine8z = roundToWholeCents(recoveriesOfAllYears.propertyTaxesOnLine8z + recoveryOfThatYear.propertyTaxesIncluded);
+        recoveriesOfAllYears.notes.push(...recoveryOfThatYear.recoveryNotesOfYear);
+    };
+    // Box 3 before last year: that year's own worksheet.
+    const isForEarlierYear = (refundOnForm1099G) => refundOnForm1099G.refundedTaxYear !== undefined && refundOnForm1099G.refundedTaxYear < returnYear - 1;
+    const refundsByEarlierYear = new Map();
+    recoveryFactsEntered.stateIncomeTaxRefunds.filter(isForEarlierYear).forEach(refundOnForm1099G => refundsByEarlierYear.set(refundOnForm1099G.refundedTaxYear, roundToWholeCents((refundsByEarlierYear.get(refundOnForm1099G.refundedTaxYear) || 0) + refundOnForm1099G.refundAmountOfYear)));
+    (recoveryFactsEntered.earlierYearRecoveries || []).forEach(earlierYear => {
+        const refundedTaxYear = Number(earlierYear.taxYear) || 0;
+        const incomeTaxRefund = refundsByEarlierYear.get(refundedTaxYear) || 0;
+        refundsByEarlierYear.delete(refundedTaxYear);
+        const recoveryOfThatYear = recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, amountNotBelowZero(earlierYear.otherRecoveriesReceived), earlierYear, figureTaxOfYear);
+        recoveriesOfAllYears.earlierYears.push({ taxYear: refundedTaxYear, lines: recoveryOfThatYear.lines });
+        addRecoveryOfYear(recoveryOfThatYear);
+    });
+    refundsByEarlierYear.forEach((refundAmountOfYear, refundedTaxYear) => {
+        if (refundAmountOfYear > 0)
+            recoveriesOfAllYears.notes.push(`Schedule 1 line 1: a ${dollarsAndCents(refundAmountOfYear)} state or local refund for ${refundedTaxYear} is not taxed until you enter that year's Schedule A figures (Refunds of Last Year's Deductions). If you didn't itemize for ${refundedTaxYear}, none of it is taxable.`);
+    });
+    let refundForLastYear = roundToWholeCents(recoveryFactsEntered.stateIncomeTaxRefunds.filter(refundOnForm1099G => !isForEarlierYear(refundOnForm1099G)).reduce((refundSoFar, refundOnForm1099G) => refundSoFar + refundOnForm1099G.refundAmountOfYear, 0));
+    if (refundForLastYear <= 0 && recoveryFactsEntered.otherRecoveriesOfLastYear <= 0 && amountNotBelowZero(lastYearDeductions?.propertyTaxRefundsReceived) <= 0)
+        return recoveriesOfAllYears;
+    if (!lastYearDeductions) {
+        recoveriesOfAllYears.notes.push('Last year\'s Schedule A figures are not entered: refunds are treated as not taxable, as for a filer who did not itemize. Enter them if you itemized last year.');
+        return recoveriesOfAllYears;
+    }
+    // "Recovery for 2 or more years": the refund is divided between the years in which the tax was paid. The part for a
+    // payment made this year lowers this year's deduction (Example 28).
+    const paidForLastYear = amountNotBelowZero(lastYearDeductions.stateIncomeTaxPaidForThatYear);
+    if (paidForLastYear > 0) {
+        recoveriesOfAllYears.refundOfTaxPaidThisYear = roundToWholeCents(refundForLastYear * Math.min(1, amountNotBelowZero(lastYearDeductions.stateIncomeTaxPaidAfterThatYear) / paidForLastYear));
+        refundForLastYear = roundToWholeCents(refundForLastYear - recoveriesOfAllYears.refundOfTaxPaidThisYear);
+    }
+    const recoveryOfLastYear = recoveryOfOneYear(returnYear - 1, refundForLastYear, recoveryFactsEntered.otherRecoveriesOfLastYear, lastYearDeductions, figureTaxOfYear);
+    recoveriesOfAllYears.lines = recoveryOfLastYear.lines;
+    addRecoveryOfYear(recoveryOfLastYear);
+    return recoveriesOfAllYears;
+}
