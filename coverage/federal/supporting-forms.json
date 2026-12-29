@@ -271,16 +271,15 @@
       "title": "Netting of short-term and long-term gain; net capital gain for preferential rates (lines 7, 15, 16)",
       "form": "schD",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "L['16'] = r2(L['7'] + L['15']);",
-      "testAnchor": "FED.2025.b_boxes_carryovers_and_wash_sale",
+      "testAnchor": "FED.2025.schedule_d_gains_from_other_forms",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Lines 1a-16 are figured from the Form 8949 rows, the short-term (line 6) and long-term (line 14) carryovers and 1099-DIV box 2a (line 13); lines 18 and 19 come from the 28% Rate Gain Worksheet and the Unrecaptured Section 1250 Gain Worksheet (lines 1-9 from Form 4797, 11-18); line 21 limits a loss to $3,000 ($1,500 MFS). The older single carryover is read as short-term. Open: except for the Form 4684 and Form 4797 gains, lines 4 and 11 (Forms 6252, 6781, 8824) and lines 5 and 12 (K-1 gains) have no inputs (WP-F8, WP-F9); the Capital Loss Carryover Worksheet for the next year is not produced (WP-O2).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
-        "finding": "Schedule D (2024, 2025, 2026 draft) Parts I-III; Instructions for Schedule D (2024, 2025; the 2026 draft still carries the 2025 text): lines 6 and 14, 28% Rate Gain Worksheet lines 1-7, Unrecaptured Section 1250 Gain Worksheet lines 1-18, line 21."
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+        "finding": "Schedule D (2024, 2025, 2026) lines 1a-16 and 21; Instructions for Schedule D (2024, 2025; the 2026 draft carries the 2025 text): lines 4, 5, 11 and 12 take the results of Forms 2439, 6252, 6781 and 8824 and Schedules K-1 from typed rows (the app does not figure Forms 6252, 6781 and 8824); section 1202 exclusions on Form 8949 with code Q; 28% Rate Gain Worksheet lines 1-7 with line 2 by the excluded percentage; Unrecaptured Section 1250 Gain Worksheet lines 1-18, line 10 for a partnership interest; 7% of a 50%, 60% or 75% exclusion for the AMT."
       },
       "engineFile": "src/income-docs.ts"
     },
@@ -592,16 +591,16 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "partial",
-      "engineAnchor": "const netSelfEmployment = Math.round((netScheduleCProfit + k1SeEarnings - halfSelfEmploymentTaxDeduction) * 100) / 100;",
-      "gap": "Step 5 and Worksheet B are implemented for the inputs the app has: Form 1040 line 1z (W-2 box 1, Form 4137 tips, Form 2441 line 26), net self-employment profit or loss from every Schedule C and from Schedule K-1 box 14 code A less the Schedule 1 line 15 deduction (Worksheet B lines 1a-1e and 2a-2c), statutory employee wages (Part 3), and the nontaxable combat pay election (W-2 box 12 code Q, chosen per spouse for the larger credit). Open: Medicaid waiver payments (Schedule 1 line 8s, W-2 box 12 code II) have no election input (WP-F7); clergy and church employee income and the Schedule SE optional methods have no inputs (WP-F8).",
+      "status": "implemented",
+      "engineAnchor": "const earnedFromSelfEmployment = isJointReturn ? [earnedFromSelfEmploymentBy.taxpayer, earnedFromSelfEmploymentBy.spouse] : [earnedFromSelfEmploymentBy.taxpayer];",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 5 lines 1-5 (line 1z less excluded Medicaid waiver payments, plus elected combat pay) and Worksheet B Parts 1-4 (Schedule SE line 3 less line 13; net profit when not required to file Schedule SE; statutory employees); IRC 32(c)(2)."
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-prior/p596--2024.pdf",
+        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 5 and Worksheet B Parts 1-4, and Pub. 596 (2024) chapters 1 and 4: wages, combat pay and Medicaid waiver elections; Schedule SE lines 3, 4b and 5a less line 13 in place of the wages they repeat (ministers and church employees, src/earned-income-from-self-employment.ts); housing allowance counted unless Form 4361 is approved; amounts exempt from self-employment tax left out; statutory employees."
       },
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.eic_self_employed_worksheet_b"
+      "testAnchor": "FED.2025.eic_minister_with_housing_allowance",
+      "engineFile": "src/tax-engine.ts"
     },
     {
       "id": "FED.schEIC.disqualifiers",
@@ -1463,15 +1462,16 @@
       "form": "f8853",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
-      "status": "partial",
-      "gap": "Section A Part I (the Archer MSA deduction, Schedule 1 line 23), Part II (distributions, line 8 to Schedule 1 line 8e and the 20% tax on line 9b to Schedule 2 line 17e) and Section B (Medicare Advantage MSA, line 12 and the 50% tax on line 13b to Schedule 2 line 17f) are built in src/form8853.ts. Open: Section C (long-term care per diem payments, Form 1099-LTC, line 26) has no computation and stays a typed Schedule 1 line 8e item.",
+      "status": "implemented",
       "verified": {
-        "date": "2026-12-10",
+        "date": "2026-12-28",
         "source": "https://www.irs.gov/pub/irs-prior/i8853--2025.pdf",
-        "finding": "Form 8853 Part I built for 2024-2026 (cases FED.2024.form8853_archer_msa_self_only and others)."
+        "finding": "Form 8853 (2024, 2025, 2026): Section A Part I and II, Section B, and Section C with $410, $420 and $430 a day on line 21, one section for each insured and long-term care period, and the limitation shared between payees (instructions, Multiple Payees, Examples 1 and 2). The 2026 instructions are not published: the 2025 rules are carried."
       },
       "engineAnchor": "export function computeArcherMsaDeduction(input: {",
-      "engineFile": "src/form8853.ts"
+      "engineFile": "src/form8853.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8853_section_c_irs_example_2_insured"
     },
     {
       "id": "FED.f8801.form",

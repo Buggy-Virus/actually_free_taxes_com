@@ -31,6 +31,7 @@ import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, St
 import { alimonyReceivedAmounts } from './alimony-amounts.js';
 import type { PartYearInfo } from './residency.js';
 import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
@@ -361,7 +362,10 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   const capByOwner: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
   (input.otherIncome?.capitalSales || []).forEach(x => { capByOwner[ownerOf(x)] += num(x.proceeds) - num(x.costBasis) + num(x.adjustmentAmount); });
   sources.filter(s => s.type === '1099-DIV').forEach(s => { capByOwner[ownerOf(s)] += pos(s.capitalGainDistributions); });
-  people.forEach(p => { capByOwner[p] += form4797Amounts(input, fed, { owner: p }).capital; });
+  people.forEach(p => {
+    const otherForms = capitalGainsFromOtherFormsByTerm(input.otherIncome?.capitalGainsFromOtherForms, joint ? p : undefined);
+    capByOwner[p] += form4797Amounts(input, fed, { owner: p }).capital + (joint || p === 'taxpayer' ? otherForms.short + otherForms.long : 0);
+  });
   const line7 = num(fedLines['7']);
   const capTotal = capByOwner.taxpayer + capByOwner.spouse;
   people.forEach(p => {

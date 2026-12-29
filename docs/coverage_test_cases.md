@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
-| States + DC | 3220 | 22 | 183 | 405 | 2610 | 292 | 15 |
+| Federal | 912 | 0 | 227 | 42 | 643 | 242 | 5 |
+| States + DC | 3223 | 22 | 183 | 405 | 2613 | 292 | 15 |
 | Local | 208 | 0 | 19 | 5 | 184 | 9 | 0 |
-| All | 4297 | 22 | 426 | 452 | 3397 | 539 | 20 |
+| All | 4326 | 22 | 429 | 452 | 3423 | 543 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1138 | 6 | 131 | 196 | 805 |
-| 2025 | 2317 | 8 | 238 | 208 | 1863 |
-| 2026 | 842 | 8 | 57 | 48 | 729 |
+| 2024 | 1145 | 6 | 131 | 196 | 812 |
+| 2025 | 2333 | 8 | 241 | 208 | 1876 |
+| 2026 | 848 | 8 | 57 | 48 | 735 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 886 | 0 | 224 | 42 | 620 | 238 | 5 |
+| Federal | 912 | 0 | 227 | 42 | 643 | 242 | 5 |
 | Alabama (AL) | 59 | 0 | 0 | 12 | 47 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 57 | 0 | 6 | 3 | 48 | 8 | 0 |
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 45 | 0 | 0 | 0 | 45 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 130 | 0 | 3 | 10 | 117 | 16 | 0 |
+| New Jersey (NJ) | 132 | 0 | 3 | 10 | 119 | 16 | 0 |
 | New Mexico (NM) | 56 | 0 | 9 | 3 | 44 | 9 | 0 |
 | New York (NY) | 108 | 0 | 2 | 18 | 88 | 10 | 1 |
 | North Carolina (NC) | 78 | 0 | 0 | 16 | 62 | 8 | 0 |
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 75 | 0 | 11 | 0 | 64 | 2 | 0 |
 | Oklahoma (OK) | 57 | 0 | 3 | 12 | 42 | 6 | 0 |
 | Oregon (OR) | 75 | 0 | 7 | 9 | 59 | 4 | 1 |
-| Pennsylvania (PA) | 163 | 0 | 5 | 20 | 138 | 5 | 0 |
+| Pennsylvania (PA) | 164 | 0 | 5 | 20 | 139 | 5 | 0 |
 | Rhode Island (RI) | 54 | 1 | 2 | 13 | 38 | 7 | 0 |
 | South Carolina (SC) | 84 | 2 | 18 | 23 | 41 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (373)
+## 2. Implemented entries whose only cases are hand calculations (375)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -177,6 +177,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.25c` | Form 1040 line 25c: Federal income tax withheld from other forms | `FED.2024.line_25c_other_forms_withholding`, `FED.2025.line_25c_other_forms_withholding`, `FED.2026.line_25c_other_forms_withholding` |
 | `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding`, `FED.2024.line_25c_other_forms_withholding`, `FED.2025.line_25c_other_forms_withholding`, `FED.2026.line_25c_other_forms_withholding` |
 | `FED.f1040.26` | Form 1040 line 26: Estimated tax payments and amount applied from prior-year return | `FED.2024.form2210_example3_payments_applied_to_earliest_installment` |
+| `FED.f1040.27b` | Form 1040 line 27b: Clergy filing Schedule SE checkbox | `FED.2024.eic_minister_with_housing_allowance`, `FED.2025.eic_minister_with_housing_allowance`, `FED.2026.eic_minister_with_housing_allowance`, `FED.2025.eic_minister_part_of_pay_not_on_w2`, `FED.2025.eic_minister_form_4361_allowance_not_earned`, `FED.2026.eic_minister_form_4361_fees_not_earned`, `FED.2024.eic_notary_fees_not_earned`, `FED.2024.eic_form_4029_profit_not_earned`, `FED.2025.eic_nonfarm_optional_method`, `FED.2026.eic_church_employee`, `FED.2024.eic_both_spouses_ministers`, `FED.2025.form2441_earned_income_of_minister` |
 | `FED.f1040.27c` | Form 1040 line 27c: Do not want to claim the EIC checkbox | `FED.2025.decline_eic_line_27c`, `FED.2026.decline_eic_line_27c` |
 | `FED.f1040.29` | Form 1040 line 29: American opportunity credit from Form 8863, line 8 | `FED.2025.single_aotc_one_student` |
 | `FED.f1040.30` | Form 1040 line 30: Refundable adoption credit from Form 8839, line 13 | `FED.2024.form8839_credit_phaseout_special_needs`, `FED.2025.form8839_credit_two_children_phaseout`, `FED.2026.form8839_benefits_over_limit_and_credit` |
@@ -311,6 +312,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
 | `FED.sch8812.credit_limit` | Credit Limit Worksheet A: CTC/ODC limited to tax after other nonrefundable credits | `FED.2025.credit_limit_worksheet_a_child_care`, `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2026.form5695_on_credit_limit_worksheet_b`, `FED.2025.form5695_part1_on_worksheet_b_part2_on_worksheet_a` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
+| `FED.schEIC.earned_income` | Earned income definition (Worksheet B for SE filers) | `FED.2025.eic_self_employed_worksheet_b`, `FED.2025.eic_combat_pay_election`, `FED.2025.k1_box14a_self_employment`, `FED.2024.eic_minister_with_housing_allowance`, `FED.2025.eic_minister_with_housing_allowance`, `FED.2026.eic_minister_with_housing_allowance`, `FED.2025.eic_minister_part_of_pay_not_on_w2`, `FED.2025.eic_minister_form_4361_allowance_not_earned`, `FED.2026.eic_minister_form_4361_fees_not_earned`, `FED.2024.eic_notary_fees_not_earned`, `FED.2024.eic_form_4029_profit_not_earned`, `FED.2025.eic_nonfarm_optional_method`, `FED.2026.eic_church_employee`, `FED.2024.eic_both_spouses_ministers`, `FED.2025.form2441_earned_income_of_minister` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |
 | `FED.f2441.mfs` | Married filing separately: credit only if treated as unmarried (lived apart last 6 months) | `FED.2025.form2441_mfs_treated_unmarried`, `FED.2024.form2441_mfs_not_apart_no_credit` |
 | `FED.f8959.tax` | Additional Medicare Tax: 0.9% of Medicare wages, tips and SE income over the threshold | `FED.2025.qss_additional_medicare_threshold`, `FED.2025.form8959_line2_form4137_tips`, `FED.2026.form8959_line2_form4137_tips`, `FED.2024.form8959_line3_form8919_wages`, `FED.2025.form8959_line3_form8919_wages`, `FED.2026.form8959_line3_form8919_wages` |
@@ -422,7 +424,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories`, `NJ.2024.alimony_paid_later_agreement`, `NJ.2025.alimony_paid_later_agreement`, `NJ.2026.alimony_paid_later_agreement`, `NJ.2025.alimony_paid_entered_on_both_panels`, `NJ.2025.alimony_paid_agreement_changed_to_exclude`, `NJ.2025.alimony_paid_larger_than_income` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
 | `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | `NJ.2025.pension_exclusion_and_worksheet_d`, `NJ.2025.pension_exclusion_full_military_exempt`, `NJ.2026.pension_exclusion_half_of_line_27` |
-| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj`, `NJ.2024.section_1045_rollover_gain_put_off`, `NJ.2025.section_1045_rollover_gain_put_off`, `NJ.2026.section_1045_rollover_gain_put_off`, `NJ.2024.typed_total_with_small_business_stock_gain_entered`, `NJ.2024.small_business_stock_gain_from_form_172`, `NJ.2025.typed_total_with_small_business_stock_gain_entered`, `NJ.2025.small_business_stock_gain_from_form_172`, `NJ.2026.typed_total_with_small_business_stock_gain_exempt`, `NJ.2025.small_business_stock_gain_answer_of_none`, `NJ.2025.form_172_gain_also_on_code_q_sale`, `NJ.2025.form_172_gain_with_typed_line_19`, `NJ.2025.part_year_typed_small_business_stock_gain` |
+| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted`, `NJ.2025.form_4797_sales_of_business_property`, `NJ.2025.form_4684_business_casualties`, `NJ.2026.small_business_stock_gain_excluded`, `NJ.2026.small_business_stock_gain_half_excluded`, `NJ.2024.small_business_stock_gain_fully_excluded_federally`, `NJ.2025.small_business_stock_gain_half_excluded_federally`, `NJ.2025.small_business_stock_code_with_nothing_excluded`, `NJ.2025.small_business_stock_gain_against_other_losses`, `NJ.2025.part_year_small_business_stock_sold_while_resident`, `NJ.2025.part_year_small_business_stock_sold_after_moving_away`, `NJ.2025.nonresident_small_business_stock_in_column_a_only`, `NJ.2024.nonresident_small_business_stock_gain`, `NJ.2026.nonresident_small_business_stock_gain_exempt`, `NJ.2025.resident_ny_wages_and_small_business_stock_coj`, `NJ.2024.section_1045_rollover_gain_put_off`, `NJ.2025.section_1045_rollover_gain_put_off`, `NJ.2026.section_1045_rollover_gain_put_off`, `NJ.2024.typed_total_with_small_business_stock_gain_entered`, `NJ.2024.small_business_stock_gain_from_form_172`, `NJ.2025.typed_total_with_small_business_stock_gain_entered`, `NJ.2025.small_business_stock_gain_from_form_172`, `NJ.2026.typed_total_with_small_business_stock_gain_exempt`, `NJ.2025.small_business_stock_gain_answer_of_none`, `NJ.2025.form_172_gain_also_on_code_q_sale`, `NJ.2025.form_172_gain_with_typed_line_19`, `NJ.2025.part_year_typed_small_business_stock_gain`, `NJ.2025.gains_from_other_forms`, `NJ.2026.gains_from_other_forms` |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
 | `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
 | `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |

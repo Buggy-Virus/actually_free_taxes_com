@@ -1,3 +1,4 @@
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
@@ -524,6 +525,7 @@ function arSpouseCapital(ctx, term) {
             t += pos(s.capitalGainDistributions); });
     if (term === 'long')
         t += form4797Amounts(ctx.input, ctx.federal, { owner: 'spouse' }).capital;
+    t += capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, 'spouse')[term];
     return t;
 }
 function arMoreThanAYear(acquired, sold) {

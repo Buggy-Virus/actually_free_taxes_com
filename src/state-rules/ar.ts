@@ -39,6 +39,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts, type AlimonyAmounts } from './alimony-amounts.js';
@@ -607,6 +608,7 @@ function arSpouseCapital(ctx: StateContext, term: 'long' | 'short'): number {
   });
   if (term === 'long') (ctx.input.otherIncome?.sources || []).forEach(s => { if (s.owner === 'spouse' && s.type === '1099-DIV') t += pos(s.capitalGainDistributions); });
   if (term === 'long') t += form4797Amounts(ctx.input, ctx.federal, { owner: 'spouse' }).capital;
+  t += capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, 'spouse')[term];
   return t;
 }
 

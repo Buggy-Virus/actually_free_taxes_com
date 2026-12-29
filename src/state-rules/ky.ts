@@ -30,6 +30,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 
@@ -340,6 +341,8 @@ export function kyEstimateSpouseAgi(ctx: StateContext): number {
   (ctx.input.otherIncome?.capitalSales || []).forEach(sale => {
     if (isSpouse(sale)) t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
   });
+  const spouseGainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, 'spouse');
+  t += spouseGainsFromOtherForms.short + spouseGainsFromOtherForms.long;
   const spouseForm4797 = form4797Amounts(ctx.input, fed, { owner: 'spouse' });
   t += spouseForm4797.ordinary + spouseForm4797.capital;
   const typed = typedAmountsOfEachSpouse(ctx);

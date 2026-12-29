@@ -601,9 +601,9 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
   {
     key: 'adj-archer-msa',
     section: 'adjustments',
-    title: 'Archer MSA Contributions',
-    officialTitle: 'Form 8853 Part I • Schedule 1 Line 23',
-    shortExplanation: 'Your own contributions to an Archer medical savings account, limited by the high deductible health plan and your compensation.',
+    title: 'Archer MSAs and Long-Term Care Payments',
+    officialTitle: 'Form 8853 • Schedule 1 Lines 8e and 23',
+    shortExplanation: 'Your own contributions to an Archer medical savings account and what you took out, and payments from a long-term care insurance contract (Form 1099-LTC), which are taxed only above a daily limit.',
     ratingKey: 'adj-educator',
     size: 'sm',
     inputIds: []

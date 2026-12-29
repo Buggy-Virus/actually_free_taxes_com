@@ -116,6 +116,12 @@ export interface SelfEmploymentTaxFacts {
    * not on a Schedule C: W-2 pay, the rental value or allowance for a home and meals and lodging furnished, less the
    * allowable unreimbursed business expenses (Schedule SE instructions, Ministers). Goes on line 2. */
   ministerialEarnings?: number;
+  /** The part of `ministerialEarnings` that is also in W-2 box 1 (Form 1040 line 1z), before expenses: taken off the wages
+   * for the earned income credit, because Schedule SE line 2 holds it. */
+  ministerialPayInWages?: number;
+  /** The part of `ministerialEarnings` that is a rental value or nontaxable housing allowance, or meals and lodging:
+   * earned income for the earned income credit, but not for the additional child tax credit. */
+  ministerialHousingAndMealsNotTaxed?: number;
   /** Form 4361 approved: those ministerial earnings are exempt (Schedule 2 line 4 box 1 with no other such income). */
   form4361Approved?: boolean;
   /** Form 4029 approved (member of a recognized religious sect): no self-employment tax; Schedule 2 line 4 box 2. */
@@ -476,6 +482,25 @@ export type IncomeSourceType =
   | 'Other';
 
 /** Form 8853 Part I for one account holder (WP-F7). */
+/** Form 8853 Section C: payments for one insured person in one long-term care (LTC) period. */
+export interface LongTermCarePaymentsRow {
+  id: number;
+  insuredName?: string;
+  /** You, or your spouse on a joint return, are the insured person. */
+  youAreTheInsured?: boolean;
+  /** Lines 16 and 26: the only payments were accelerated death benefits because the insured was terminally ill. */
+  onlyPaidBecauseTerminallyIll?: boolean;
+  perDiemPayments?: number; // line 17: Form 1099-LTC box 1 with "Per diem" checked in box 3
+  paymentsFromContractsNotQualified?: number; // the part of line 17 that is not on line 18
+  acceleratedDeathBenefitsForChronicIllness?: number; // line 19
+  daysInPeriod?: number; // line 21
+  costsOfCare?: number; // line 22
+  reimbursements?: number; // line 24
+  /** Line 15: what others received for the same insured and period, apart from the insured. */
+  paymentsToOtherPeople?: number;
+  paymentsToTheInsured?: number;
+}
+
 /** One account holder's Archer MSA or Medicare Advantage MSA distributions for the year (Form 8853 Part II, WP-F7). */
 export interface MsaDistributionRow {
   id: number;
@@ -732,7 +757,29 @@ export interface CapitalAssetSale {
   adjustmentAmount?: number; // other column (g) adjustment, negative to reduce the gain
   collectibles?: boolean; // box 3: collectibles (28% rate gain when long-term)
   federalTaxWithheld?: number; // box 4
+  /** Code Q (section 1202): the part of the gain on small business stock that is excluded; empty is read as 100. */
+  smallBusinessStockExclusionPercent?: SmallBusinessStockExclusionPercent;
   owner?: PersonRole;
+}
+
+export type SmallBusinessStockExclusionPercent = '' | '50' | '60' | '75' | '100';
+
+/** A gain or loss that reaches Schedule D from another form or a Schedule K-1, not from Form 8949 (lines 4, 5, 11 and 12). WP-F8. */
+export interface CapitalGainFromAnotherForm {
+  id: number;
+  /** Form 2439 (line 11), Forms 6252, 6781 and 8824 (lines 4 and 11), Schedules K-1 (lines 5 and 12). */
+  reportedOnForm: '' | 'form2439' | 'form6252' | 'form6781' | 'form8824' | 'k1PartnershipOrSCorporation' | 'k1EstateOrTrust';
+  payer?: string;
+  owner?: PersonRole;
+  shortTermGain?: number;
+  longTermGain?: number;
+  /** The part of the long-term gain or loss from collectibles: 28% Rate Gain Worksheet line 3 or 4. */
+  collectiblesGain?: number;
+  /** The part that is unrecaptured section 1250 gain: that worksheet's line 5 (partnership or S corporation), 11 (estate, trust, Form 2439) or 12. */
+  unrecaptured1250Gain?: number;
+  /** Part of the long-term gain excluded under section 1202: Form 8949 code Q. */
+  smallBusinessStockExclusion?: number;
+  smallBusinessStockExclusionPercent?: SmallBusinessStockExclusionPercent;
 }
 
 /**
@@ -1589,6 +1636,10 @@ export interface OtherIncome {
   sources?: IncomeSource[];
   /** Form 1099-B / 1099-DA sales, one per row of Form 8949 (WP-F4). */
   capitalSales?: CapitalAssetSale[];
+  /** Schedule D lines 4, 5, 11 and 12: gains from Forms 2439, 6252, 6781 and 8824 and Schedules K-1 (WP-F8). */
+  capitalGainsFromOtherForms?: CapitalGainFromAnotherForm[];
+  /** Unrecaptured Section 1250 Gain Worksheet line 10: gain on selling a partnership interest that comes from its real estate. */
+  partnershipInterestUnrecaptured1250Gain?: number;
   /** Schedule C businesses (WP-F4). 1099-NEC and 1099-K forms link to one by businessId. */
   scheduleCBusinesses?: ScheduleCBusiness[];
   /** Last year's Schedule A figures, for refunds and other recoveries this year (Pub. 525). */
@@ -2170,6 +2221,8 @@ export interface Adjustments {
   archerMsaAccounts?: ArcherMsaAccount[];
   /** Form 8853 Part II and Section B: Archer MSA and Medicare Advantage MSA distributions (WP-F7). */
   msaDistributions?: MsaDistributionRow[];
+  /** Form 8853 Section C, Form 1099-LTC: one row for each insured person and long-term care period (WP-F8). */
+  longTermCarePayments?: LongTermCarePaymentsRow[];
   /** Form 8889 Part II: HSA distributions (Forms 1099-SA), one row per form (WP-F8). */
   hsaDistributions?: HsaDistributionRow[];
   /** Form 8606 facts, one row per spouse who files the form (WP-F8). Line 1 comes from the IRA deduction worksheet. */
@@ -3153,6 +3206,8 @@ export interface ScheduleDResult {
   /** Schedule D lines by number: '1a' .. '21', plus 'legacyShortTerm' / 'legacyLongTerm' for totals entered as one figure. */
   lines: Record<string, number>;
   rateGain28: Record<string, number>;
+  /** Section 1202 exclusions of 50%, 60% and 75%: Form 6251 line 2h is 7% of them. */
+  partlyExcludedSmallBusinessStockGain: number;
   unrecaptured1250: Record<string, number>;
   /** Capital Loss Carryover Worksheet run on this year's return: line 8 (short-term) and line 13 (long-term) to next year. */
   carryoverToNextYear?: Record<string, number>;
@@ -3329,6 +3384,8 @@ export interface TaxCalculationSummary {
   form8853PartI?: import('./form8853.js').ArcherMsaPartI[];
   /** Form 8853 Part II lines 6a-9b and Section B lines 10-13b (WP-F7). */
   form8853PartII?: Record<string, number>;
+  /** Form 8853 Section C, one for each insured person and long-term care period; line 26 is on Schedule 1 line 8e. */
+  form8853SectionC?: { sections: { insuredName: string; lines: Record<string, number> }[]; taxable: number; notes: string[] };
   /** Form 3903 lines 1-5 and the reimbursement over the expenses (Form 1040 line 1h), when the form is filled in. */
   form3903?: Record<string, number>;
   /** Form 1040 line 1h: each person's excess elective deferral from W-2 box 12. */

@@ -6731,6 +6731,40 @@
         "stateReturnsCalc.PA.lines.6": 12000,
         "stateReturnsCalc.PA.lines.12": 368
       }
+    },
+    {
+      "id": "PA.2025.gains_from_other_forms_by_spouse",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "PA-40 line 5 (booklet, 2025): net gain or loss from the sale, exchange or disposition of property, with no short-term and long-term difference. Taxpayer: Form 6252 gain 6,000. Spouse: Form 8824 gain 1,500. Line 5 = 7,500.",
+      "covers": [
+        "PA.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "PA",
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form6252",
+              "longTermGain": 6000
+            },
+            {
+              "id": 2,
+              "reportedOnForm": "form8824",
+              "longTermGain": 1500,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.5": 7500
+      }
     }
   ]
 }

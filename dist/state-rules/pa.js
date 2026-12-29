@@ -1,5 +1,5 @@
 import { form4797Amounts, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
-import { w2Box12Entries } from '../income-docs.js';
+import { capitalGainsFromOtherFormsByTerm, w2Box12Entries } from '../income-docs.js';
 import { studentLoanInterestFromSavedStatePanelNote, studentLoanInterestPaidBySpouse } from './adjustments-of-each-spouse.js';
 import { alimonyNotOnFederalReturnOrTyped, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { rentBeforeLossLimitOfState } from './residency.js';
@@ -484,6 +484,14 @@ function computePa(ctx, rules) {
         }
         c[ownerOf(sale)].gains += gain;
     });
+    people.forEach(p => {
+        if (!joint && p === 'spouse')
+            return;
+        const gainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, joint ? p : undefined);
+        c[p].gains += gainsFromOtherForms.short + gainsFromOtherForms.long;
+    });
+    if ((ctx.input.otherIncome?.capitalGainsFromOtherForms || []).length)
+        notes.push('Gains from Forms 2439, 6252, 6781 and 8824 and federal Schedules K-1 are on PA Schedule D with the federal amount. Pennsylvania limits the installment method and does not follow like-kind exchanges before 2023, and a PA Schedule RK-1 or NRK-1 gives its own amounts: enter a difference under "PA income by class".');
     const cg = ctx.input.otherIncome?.capitalGains;
     if (cg)
         c.taxpayer.gains += num(cg.shortTerm) + num(cg.longTerm);

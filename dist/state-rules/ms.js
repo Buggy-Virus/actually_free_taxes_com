@@ -1,3 +1,4 @@
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, selfEmployedHealthInsuranceDeductionBy, sourceStateOf, sourcedWhileResident, typedOtherIncomeOfPerson } from './common.js';
 import { otherFederalItemizedDeductions, sumOfOtherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
@@ -135,7 +136,8 @@ function gatherFacts(ctx, rules) {
             spouseCap += num(s.proceeds) - num(s.costBasis) + num(s.adjustmentAmount); });
         sources.forEach(s => { if (s.owner === 'spouse' && s.type === '1099-DIV')
             spouseCap += pos(s.capitalGainDistributions); });
-        spouseCap += form4797Amounts(input, fed, { owner: 'spouse' }).capital;
+        const spouseGainsFromOtherForms = capitalGainsFromOtherFormsByTerm(input.otherIncome?.capitalGainsFromOtherForms, 'spouse');
+        spouseCap += form4797Amounts(input, fed, { owner: 'spouse' }).capital + spouseGainsFromOtherForms.short + spouseGainsFromOtherForms.long;
         spouseCap = fedCap >= 0 ? Math.max(0, Math.min(spouseCap, fedCap)) : Math.min(0, Math.max(spouseCap, fedCap));
     }
     L['40'].spouse += spouseCap;

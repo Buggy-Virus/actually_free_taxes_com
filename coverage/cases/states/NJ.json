@@ -6514,6 +6514,98 @@
         "stateReturnsCalc.NJ.lines.20B": 12000,
         "stateReturnsCalc.NJ.lines.20A": 8000
       }
+    },
+    {
+      "id": "NJ.2025.gains_from_other_forms",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "New Jersey line 19, Schedule NJ-DOP (net gains from the disposition of property). Form 6252 gain 20,000, 10,000 of it left out federally under section 1202; Form 6781 loss 2,000. The excluded gain is taxed for 2025: 20,000 - 2,000 = 18,000. (P.L. 2025, c. 67.)",
+      "covers": [
+        "NJ.capital_gains"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form6252",
+              "longTermGain": 20000,
+              "smallBusinessStockExclusion": 10000,
+              "smallBusinessStockExclusionPercent": "50"
+            },
+            {
+              "id": 2,
+              "reportedOnForm": "form6781",
+              "shortTermGain": -2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.19": 18000
+      }
+    },
+    {
+      "id": "NJ.2026.gains_from_other_forms",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "New Jersey line 19, Schedule NJ-DOP (net gains from the disposition of property). Form 6252 gain 20,000, 10,000 of it left out federally under section 1202; Form 6781 loss 2,000. The excluded gain is exempt from 2026: 10,000 - 2,000 = 8,000. (P.L. 2025, c. 67.)",
+      "covers": [
+        "NJ.capital_gains"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGainsFromOtherForms": [
+            {
+              "id": 1,
+              "reportedOnForm": "form6252",
+              "longTermGain": 20000,
+              "smallBusinessStockExclusion": 10000,
+              "smallBusinessStockExclusionPercent": "50"
+            },
+            {
+              "id": 2,
+              "reportedOnForm": "form6781",
+              "shortTermGain": -2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.19": 8000
+      }
     }
   ]
 }

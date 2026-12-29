@@ -19,7 +19,7 @@ import { enteredEmployeeBusinessExpenses } from './form2106.js';
 import { hasScheduleJFacts, scheduleJBaseYearSources } from './schedule-j.js';
 import { hasSavingsBondFacts } from './form8815.js';
 import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
-import { EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4551,6 +4551,8 @@ class TaxApp {
         });
         // Lists added by WP-F4: open their panels when they hold anything.
         ensure('capital-gains', (this.state.otherIncome?.capitalSales || []).length > 0
+            || (this.state.otherIncome?.capitalGainsFromOtherForms || []).length > 0
+            || (Number(this.state.otherIncome?.partnershipInterestUnrecaptured1250Gain) || 0) !== 0
             || (Number(this.state.otherIncome?.capitalGains?.shortTermCarryover) || 0) !== 0
             || (Number(this.state.otherIncome?.capitalGains?.longTermCarryover) || 0) !== 0);
         ensure('schedule-c-expenses', (this.state.otherIncome?.scheduleCBusinesses || []).length > 0);
@@ -4560,7 +4562,7 @@ class TaxApp {
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0 || (this.state.adjustments?.form8606Facts || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0 || (this.state.adjustments?.hsaDistributions || []).length > 0);
-        ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0);
+        ensure('adj-archer-msa', (this.state.adjustments?.archerMsaAccounts || []).length > 0 || (this.state.adjustments?.msaDistributions || []).length > 0 || (this.state.adjustments?.longTermCarePayments || []).length > 0);
         ensure('adj-employee-business-expenses', enteredEmployeeBusinessExpenses(this.state.adjustments?.employeeBusinessExpenseForms).length > 0);
         ensure('adj-military-moving', (Number(this.state.adjustments?.militaryMoving) || 0) > 0 || !!this.state.adjustments?.movingExpenseForm);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0
@@ -4876,6 +4878,7 @@ class TaxApp {
                 case 'input-cap-collectibles': return Number(this.state.otherIncome?.capitalGains?.collectiblesGain) || 0;
                 case 'input-cap-1250': return Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0;
                 case 'input-other-recoveries': return Number(this.state.otherIncome?.otherItemizedRecoveries) || 0;
+                case 'input-cap-partnership-interest-1250': return Number(this.state.otherIncome?.partnershipInterestUnrecaptured1250Gain) || 0;
                 case 'input-cap-st-carryover': return Number(this.state.otherIncome?.capitalGains?.shortTermCarryover) || 0;
                 case 'input-cap-lt-carryover': return Number(this.state.otherIncome?.capitalGains?.longTermCarryover) || 0;
                 case 'input-sched-e-rents': return Number(this.state.otherIncome?.scheduleERental?.grossRents) || 0;
@@ -4973,8 +4976,10 @@ class TaxApp {
         ${numBox('input-cap-1250', '25% Sec. 1250 Gain')}
         ${numBox('input-cap-st-carryover', 'Short-Term Loss Carryover (line 6)')}
         ${numBox('input-cap-lt-carryover', 'Long-Term Loss Carryover (line 14)')}
+        ${numBox('input-cap-partnership-interest-1250', 'Partnership interest sold: gain from its real estate depreciation (section 1250)')}
       </div>
       ${renderDocList('sales', 'Sales from Form 1099-B / 1099-DA (Form 8949)', (this.state.otherIncome.capitalSales || []), SALE_FIELDS, '+ Add sale')}
+      ${renderDocList('gainfromotherform', 'Gains from other forms and Schedules K-1 (Schedule D lines 4, 5, 11 and 12)', (this.state.otherIncome.capitalGainsFromOtherForms || []), CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, '+ Add gain')}
       <div class="w2-extra-hint">Use the totals above only for sales you do not enter one by one; both are added.</div>`;
         }
         else if (entry.key === 'schedule-c-expenses') {
@@ -5348,6 +5353,8 @@ class TaxApp {
             const parts = r.form8853PartI || [];
             inputsHtml = `${renderDocList('archermsa', 'Archer MSAs (Form 8853 Part I)', (this.state.adjustments.archerMsaAccounts || []), ARCHER_MSA_FIELDS, '+ Add account')}
         ${renderDocList('msadistribution', 'Distributions (Form 8853 Part II and Section B)', (this.state.adjustments.msaDistributions || []), MSA_DISTRIBUTION_FIELDS, '+ Add distributions')}
+        ${renderDocList('longtermcarepayment', 'Long-term care payments, Form 1099-LTC (Form 8853 Section C)', (this.state.adjustments.longTermCarePayments || []), LONG_TERM_CARE_PAYMENT_FIELDS, '+ Add insured person or period')}
+        ${(r.form8853SectionC?.sections || []).map(section => `<div class="w2-extra-hint">${escapeHtml(section.insuredName)}: line 20 ${formatCurrency(section.lines['20'] || 0)}, line 25 (limit) ${formatCurrency(section.lines['25'] || 0)}, line 26 (taxable, Schedule 1 line 8e) ${formatCurrency(section.lines['26'])}.</div>`).join('')}
         ${r.form8853PartII ? `<div class="w2-extra-hint">Taxable (Schedule 1 line 8e): line 8 ${formatCurrency(r.form8853PartII['8'])}, line 12 ${formatCurrency(r.form8853PartII['12'])}; additional tax: line 9b ${formatCurrency(r.form8853PartII['9b'])} (Schedule 2 line 17e), line 13b ${formatCurrency(r.form8853PartII['13b'])} (line 17f).</div>` : ''}
         <div class="w2-extra-hint">Schedule 1 line 23: ${formatCurrency(r.schedule1AdjustmentLines?.['23'] || 0)}.${parts.map(p => ` ${p.owner === 'spouse' ? 'Spouse' : 'You'}: line 3 ${formatCurrency(p.lines['3'] || 0)}, line 4 ${formatCurrency(p.lines['4'] || 0)}, line 5 ${formatCurrency(p.lines['5'] || 0)}.`).join('')}${parts.flatMap(p => p.notes).map(n => ' ' + escapeHtml(n)).join('')}</div>`;
         }
@@ -5621,6 +5628,8 @@ class TaxApp {
         }, () => this.recalculateAndRender(), () => this.renderFederalPanelSections(), () => { this.state.otherIncome.priorYearDeductions = undefined; });
         bindDocList('lumpsum', () => { var _a; return ((_a = this.state.otherIncome).socialSecurityLumpSums ?? (_a.socialSecurityLumpSums = [])); }, id => ({ id, year: this.state.year - 1, lumpSumAmount: 0, earlierYearBenefits: 0, earlierYearAgi: 0, earlierYearExclusions: 0, earlierYearTaxExemptInterest: 0, earlierYearTaxableBenefits: 0, earlierYearStatus: 'other' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('sales', () => { var _a; return ((_a = this.state.otherIncome).capitalSales ?? (_a.capitalSales = [])); }, id => ({ id, description: '', proceeds: 0, costBasis: 0, reportedOn: '1099-B', basisReported: true }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('gainfromotherform', () => { var _a; return ((_a = this.state.otherIncome).capitalGainsFromOtherForms ?? (_a.capitalGainsFromOtherForms = [])); }, id => ({ id, reportedOnForm: '' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindNum('input-cap-partnership-interest-1250', v => this.state.otherIncome.partnershipInterestUnrecaptured1250Gain = v);
         bindNum('input-sched-e-rents', v => getSchedE().grossRents = v);
         bindNum('input-sched-e-expenses', v => getSchedE().expenses = v);
         bindNum('input-sched-e-depreciation', v => getSchedE().depreciation = v);
@@ -5721,6 +5730,7 @@ class TaxApp {
             return people.map(p => (p.medicaidWaiverPayments ?? (p.medicaidWaiverPayments = {})));
         }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('otheradjustment', () => { var _a; return ((_a = this.state.adjustments).otherAdjustmentItems ?? (_a.otherAdjustmentItems = [])); }, id => ({ id, line: '24b', amount: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('longtermcarepayment', () => { var _a; return ((_a = this.state.adjustments).longTermCarePayments ?? (_a.longTermCarePayments = [])); }, id => ({ id }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('msadistribution', () => { var _a; return ((_a = this.state.adjustments).msaDistributions ?? (_a.msaDistributions = [])); }, id => ({ id, owner: 'taxpayer', accountType: 'archer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('archermsa', () => { var _a; return ((_a = this.state.adjustments).archerMsaAccounts ?? (_a.archerMsaAccounts = [])); }, id => ({ id, owner: 'taxpayer', coverage: 'self_only', eligibleMonths: 12 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('tipemployer', () => { var _a; return ((_a = this.state.otherIncome).tipEmployers ?? (_a.tipEmployers = [])); }, id => ({ id, owner: 'taxpayer' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5930,6 +5940,8 @@ class TaxApp {
             case 'capital-gains':
                 this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 };
                 this.state.otherIncome.capitalSales = [];
+                this.state.otherIncome.capitalGainsFromOtherForms = [];
+                delete this.state.otherIncome.partnershipInterestUnrecaptured1250Gain;
                 break;
             case 'schedule-f-farms':
                 this.state.otherIncome.scheduleFFarms = undefined;
@@ -6120,6 +6132,7 @@ class TaxApp {
             case 'adj-archer-msa':
                 this.state.adjustments.archerMsaAccounts = [];
                 this.state.adjustments.msaDistributions = undefined;
+                this.state.adjustments.longTermCarePayments = undefined;
                 break;
             case 'adj-employee-business-expenses':
                 delete this.state.adjustments.employeeBusinessExpenseForms;

@@ -1,3 +1,4 @@
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { dayOfYear, monthsOfResidence, rentBeforeLossLimitOfState } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines } from './schedule-one-other-income.js';
@@ -307,6 +308,11 @@ function computeNj(ctx, rules, py) {
     // not recognized federally is not one here (N.J.S.A. 54A:5-1(c); docs/owner_actions.md B66).
     let gains = cgDist;
     (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
+    // Gains from Forms 2439, 6252, 6781 and 8824 and Schedules K-1, less what section 1202 leaves out (added back below).
+    const gainsFromOtherForms = capitalGainsFromOtherFormsByTerm(input.otherIncome?.capitalGainsFromOtherForms);
+    gains += gainsFromOtherForms.short + gainsFromOtherForms.long;
+    if (gainsFromOtherForms.short || gainsFromOtherForms.long)
+        notes.push('Gains from Forms 2439, 6252, 6781 and 8824 and Schedules K-1 are on line 19 with the federal amount. New Jersey reports your share of a partnership\'s or S corporation\'s income on its own Schedule NJK-1 (lines 21 and 22), where gains and losses are not separate: if you have one, move the amount with New Jersey income by line.');
     const cg = input.otherIncome?.capitalGains;
     if (cg)
         gains += num(cg.shortTerm) + num(cg.longTerm);
@@ -317,7 +323,8 @@ function computeNj(ctx, rules, py) {
     // New Jersey period, because a gain left out in full is not on federal line 7, which the residency split divides.
     let smallBusinessStockGain = 0;
     if (!rules.smallBusinessStockGainExcludedFederallyIsExempt) {
-        const salesWithGainLeftOut = njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales);
+        const salesWithGainLeftOut = [...njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales),
+            ...(gainsFromOtherForms.exclusion > 0 ? [{ gain: gainsFromOtherForms.exclusion, dateSold: undefined, hasOtherCodes: false }] : [])];
         salesWithGainLeftOut.forEach(sale => { smallBusinessStockGain += sale.gain * (py ? njShareOfSaleWhileResident(sale.dateSold, year, py.info, resShare('7')) : 1); });
         if (salesWithGainLeftOut.length) {
             notes.push(`New Jersey taxes the gain on small business stock that your federal return leaves out (Form 8949 code Q, section 1202): $${dollars(smallBusinessStockGain).toLocaleString('en-US')} is added on line 19. New Jersey exempts this gain only from tax year 2026 (P.L. 2025, c. 67).${py ? ' A sale counts when you lived in New Jersey on the date sold.' : ''}`);
@@ -330,7 +337,7 @@ function computeNj(ctx, rules, py) {
     // The same gain when no Form 8949 row shows it: the panel answer for typed capital gain totals, otherwise what Form 172 says
     // was left out federally above the code Q rows. Neither is used in 2026, when the gain is exempt.
     if (!rules.smallBusinessStockGainExcludedFederallyIsExempt) {
-        const gainOnCodeQSales = njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales).reduce((total, sale) => total + sale.gain, 0);
+        const gainOnCodeQSales = njSmallBusinessStockGainLeftOutFederally(input.otherIncome?.capitalSales).reduce((total, sale) => total + sale.gain, gainsFromOtherForms.exclusion);
         const gainOnForm172 = Math.max(0, pos(input.otherIncome?.form172Facts?.section1202Exclusion) - gainOnCodeQSales);
         const answered = isAnswered(facts.smallBusinessStockGainLeftOutOfTypedTotals);
         const typedOnLine19 = typedLine('19') !== 0;

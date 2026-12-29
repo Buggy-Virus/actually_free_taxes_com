@@ -149,6 +149,8 @@ export interface EicResult {
   earnedIncome: number;
   /** Combat pay elected into earned income (Form 1040 line 1i). */
   combatPayElected: number;
+  /** Form 1040 line 27b (2024: "Clergy" next to line 27): Schedule SE line 2 holds pay that is also on line 1z. */
+  ministerFilingScheduleSE?: boolean;
   investmentIncome: number;
   /** Worksheet A lines 1, 2, 3, 5, 6 (Worksheet B lines 6, 7, 8, 10, 11). */
   lines: { earnedIncome: number; creditOnEarnedIncome: number; agi: number; creditOnAgi: number | null; credit: number };

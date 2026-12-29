@@ -410,6 +410,7 @@ export function bindDocList(list, getRows, makeRow, onChange, rerender, onRemove
     });
 }
 /** Form 8949 sale fields (one row per 1099-B / 1099-DA sale). */
+const SMALL_BUSINESS_STOCK_EXCLUSION_PERCENT_OPTIONS = [['', '100% (or none excluded)'], ['50', '50%'], ['60', '60%'], ['75', '75%'], ['100', '100%']];
 export const SALE_FIELDS = [
     { key: 'description', label: '1a Description', kind: 'text' },
     { key: 'dateAcquired', label: '1b Date acquired', kind: 'date', title: 'Leave empty for "Various".' },
@@ -425,7 +426,19 @@ export const SALE_FIELDS = [
     { key: 'collectibles', label: 'Collectibles (box 3)', kind: 'check' },
     { key: 'adjustmentCode', label: 'Other adjustment code (f)', kind: 'text' },
     { key: 'adjustmentAmount', label: 'Other adjustment (g), minus to lower gain', kind: 'signed' },
+    { key: 'smallBusinessStockExclusionPercent', label: 'Code Q: part of the gain excluded (section 1202)', kind: 'select', options: SMALL_BUSINESS_STOCK_EXCLUSION_PERCENT_OPTIONS },
     { key: 'federalTaxWithheld', label: 'Box 4 Federal tax withheld', kind: 'money' },
+];
+/** Schedule D lines 4, 5, 11 and 12: gains that come from another form, not from Form 8949 (WP-F8). */
+export const CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS = [
+    { key: 'reportedOnForm', label: 'Where the gain comes from', kind: 'select', options: [['', 'Choose'], ['form2439', 'Form 2439 (undistributed fund gains)'], ['form6252', 'Form 6252 (installment sale)'], ['form6781', 'Form 6781 (section 1256 contracts and straddles)'], ['form8824', 'Form 8824 (like-kind exchange)'], ['k1PartnershipOrSCorporation', 'Schedule K-1 of a partnership or S corporation'], ['k1EstateOrTrust', 'Schedule K-1 of an estate or trust']], title: 'Enter the result of the form: this app does not figure Forms 6252, 6781 and 8824. Do not enter ordinary income, or gain that goes on Form 4797.' },
+    { key: 'payer', label: 'Name of the fund, partnership or property', kind: 'text' },
+    { key: 'shortTermGain', label: 'Short-term gain, minus for a loss (line 4 or 5)', kind: 'signed' },
+    { key: 'longTermGain', label: 'Long-term gain, minus for a loss (line 11 or 12; Form 2439 box 1a)', kind: 'signed' },
+    { key: 'collectiblesGain', label: 'Part of it from collectibles, 28% rate (Form 2439 box 1d)', kind: 'signed' },
+    { key: 'unrecaptured1250Gain', label: 'Part of it that is unrecaptured section 1250 gain (Form 2439 box 1b)', kind: 'money' },
+    { key: 'smallBusinessStockExclusion', label: 'Small business stock gain you exclude (section 1202)', kind: 'money', title: 'It is taken off here: enter the long-term gain above in full.' },
+    { key: 'smallBusinessStockExclusionPercent', label: 'Part of that stock\'s gain that is excluded', kind: 'select', options: SMALL_BUSINESS_STOCK_EXCLUSION_PERCENT_OPTIONS },
 ];
 /** Pub. 915 lump-sum election: one row per earlier year paid in this year's benefits. */
 export const LUMP_SUM_FIELDS = [
@@ -1319,6 +1332,8 @@ export const SCHEDULE_TWO_OTHER_TAX_FIELDS = [
 /** One person's Schedule SE facts beyond the businesses and K-1s (WP-F7). */
 export const SELF_EMPLOYMENT_TAX_FACT_FIELDS = [
     { key: 'ministerialEarnings', label: 'Line 2: pay as a minister not on a Schedule C (W-2 pay, home or housing allowance, meals and lodging, less unreimbursed expenses)', kind: 'money', title: 'Members of religious orders without a vow of poverty and Christian Science practitioners too. Not retirement benefits or a housing allowance after retirement.' },
+    { key: 'ministerialPayInWages', label: 'How much of that pay is also in W-2 box 1', kind: 'money', title: 'For the earned income credit: this pay is counted once, from Schedule SE. Left empty, all of your W-2 wages up to that pay are taken to be in it.' },
+    { key: 'ministerialHousingAndMealsNotTaxed', label: 'How much of that pay is a nontaxable housing allowance, the rental value of a home, or meals and lodging', kind: 'money', title: 'It counts for the earned income credit, but not for the additional child tax credit.' },
     { key: 'form4361Approved', label: 'Form 4361 approved (ministerial earnings exempt)', kind: 'check' },
     { key: 'form4029Approved', label: 'Form 4029 approved (religious sect member: no self-employment tax)', kind: 'check' },
     { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
@@ -1399,6 +1414,20 @@ export const ARCHER_MSA_FIELDS = [
     { key: 'eligibleMonths', label: 'Months covered on the first day and not enrolled in Medicare', kind: 'number' },
     { key: 'employerContributions', label: 'Line 1: employer contributions (blank: W-2 box 12 code R)', kind: 'money' },
     { key: 'compensation', label: 'Line 4: compensation from the employer with the plan, or earned income from your business (blank: all wages and self-employment earnings)', kind: 'money' },
+];
+/** Form 8853 Section C, Form 1099-LTC: one row for each insured person and long-term care period (WP-F8). */
+export const LONG_TERM_CARE_PAYMENT_FIELDS = [
+    { key: 'insuredName', label: 'Line 14a: insured person', kind: 'text' },
+    { key: 'youAreTheInsured', label: 'You (or your spouse on a joint return) are the insured', kind: 'check' },
+    { key: 'onlyPaidBecauseTerminallyIll', label: 'Line 16: the only payments were accelerated death benefits because the insured was terminally ill (not taxed)', kind: 'check' },
+    { key: 'perDiemPayments', label: 'Line 17: payments by the day or period (Form 1099-LTC box 1, "Per diem" checked in box 3)', kind: 'money', title: 'Leave out payments made on a reimbursement basis.' },
+    { key: 'paymentsFromContractsNotQualified', label: 'Part of line 17 from contracts that are not qualified long-term care contracts', kind: 'money' },
+    { key: 'acceleratedDeathBenefitsForChronicIllness', label: 'Line 19: accelerated death benefits paid by the day or period because of chronic illness', kind: 'money' },
+    { key: 'daysInPeriod', label: 'Line 21: days in the long-term care period', kind: 'number', title: 'One row for each period with the same payment rate, or for each period of the contract.' },
+    { key: 'costsOfCare', label: 'Line 22: cost of the insured\'s long-term care in the period', kind: 'money' },
+    { key: 'reimbursements', label: 'Line 24: reimbursements for that care', kind: 'money', title: 'Generally leave out contracts issued before August 1, 1996.' },
+    { key: 'paymentsToTheInsured', label: 'Line 15: paid by the day to the insured, when that is not you', kind: 'money' },
+    { key: 'paymentsToOtherPeople', label: 'Line 15: paid by the day to other people for this insured', kind: 'money' },
 ];
 /** Form 8853 Part II and Section B: one account holder's MSA distributions (WP-F7). */
 export const MSA_DISTRIBUTION_FIELDS = [

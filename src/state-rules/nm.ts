@@ -34,6 +34,7 @@
 import { businessNetProfits } from './business-profit.js';
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
@@ -431,8 +432,9 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   RC['6'] = dollars(pos(s1['7']) + pos(rc.workersComp));
   RC['7'] = dollars(pos(rc.publicAssistance));
   RC['8'] = dollars(businessNetProfits(ctx).reduce((s, b) => s + Math.max(0, b.netProfit), 0) + Math.max(0, num(s1['5'])) + Math.max(0, num(s1['6'])));
-  // Gains typed as totals have no sales on Form 8949.
-  RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
+  // Gains typed as totals and gains from other forms (Schedule D lines 4, 5, 11 and 12) have no sales on Form 8949.
+  const gainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms);
+  RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + pos(gainsFromOtherForms.short) + pos(gainsFromOtherForms.long) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
   RC['10'] = dollars(pos(rc.gifts));
   RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(rc.otherIncome));
   const mgiSum = ['4', '5', '6', '7', '8', '9', '10', '11'].reduce((s, l) => s + RC[l], 0) + (mfs ? dollars(pos(rc.spouseIncome)) : 0);

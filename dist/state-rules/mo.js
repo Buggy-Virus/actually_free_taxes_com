@@ -1,3 +1,4 @@
+import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { form4797Amounts, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, netTaxOf, lumpSumFigure } from './common.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 const DOR = 'https://dor.mo.gov/forms';
@@ -145,11 +146,16 @@ function computeMo(ctx, rules) {
     if (combined) {
         const sales = ctx.input.otherIncome?.capitalSales || [];
         const typedBySpouse = typedAmountsOfEachSpouse(ctx);
+        const gainsFromOtherForms = (who) => {
+            const net = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms, who);
+            return net.short + net.long;
+        };
         const raw = (who) => Math.max(0, pos(fed.personIncome?.[who]?.wages) + num(fed.personIncome?.[who]?.selfEmploymentProfit)
             + sources.filter(s => ownerOf(s.owner) === who && ['1099-INT', '1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other', 'Schedule K-1'].includes(s.type)).reduce((t, s) => t + num(s.amount), 0)
             + dists.filter(d => ownerOf(d.owner) === who).reduce((t, d) => t + pos(d.taxable), 0)
             + taxableSs * ssShare(who)
             + sales.filter(s => ownerOf(s.owner) === who).reduce((t, s) => t + num(s.proceeds) - num(s.costBasis), 0)
+            + gainsFromOtherForms(who)
             + form4797Amounts(ctx.input, fed, { owner: who }).ordinary + form4797Amounts(ctx.input, fed, { owner: who }).capital
             + typedBySpouse.income[who] - typedBySpouse.adjustments[who]);
         const rY = raw('taxpayer');
