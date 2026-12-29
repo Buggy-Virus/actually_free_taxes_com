@@ -358,7 +358,7 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
             employerMax: r2(employerContributionMaximum), pretaxSalaryReduction: r2(pretaxSalaryReduction), maximumDeduction: maximumPlanDeduction,
         };
         if (retirementPlanRow.simpleEmployerKind === 'nonelective')
-            deductionWorksheetSteps.compensationCounted = Math.min(compensationForSimple, L.compensation);
+            deductionWorksheetSteps.compensationCountedForPlan = Math.min(compensationForSimple, L.compensation);
         if (pos(retirementPlanRow.rothContributions) > 0)
             deductionWorksheetSteps.rothContributionsMade = pos(retirementPlanRow.rothContributions);
         if (additionalNonelectiveCounted > 0) {
@@ -408,7 +408,7 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
             deductionWorksheetSteps.definedBenefitDeduction = definedBenefitTaken;
         deductionWorksheetSteps['3'] = Math.max(0, deductionWorksheetSteps['1'] - deductionWorksheetSteps['2'] - Math.round(definedBenefitTaken));
         deductionWorksheetSteps.planRatePercent = planRateUsed;
-        deductionWorksheetSteps.compensationLimit = L.compensation;
+        deductionWorksheetSteps.compensationLimitOfYear = L.compensation;
         deductionWorksheetSteps['4'] = selfEmployedRate(planRateUsed);
         deductionWorksheetSteps['5'] = Math.round(deductionWorksheetSteps['3'] * deductionWorksheetSteps['4']);
         deductionWorksheetSteps['6'] = Math.round(L.compensation * planRateUsed / 100);
@@ -429,7 +429,7 @@ export function computeSelfEmployedRetirementPlans(year, retirementPlanRows, own
             deductionWorksheetSteps['9'] = Math.min(deferralsMadeTogether, Math.max(0, L.electiveDeferral - deferralLimitUsed));
             if (isSarsepGroup)
                 deductionWorksheetSteps['9'] = Math.min(deductionWorksheetSteps['9'], businessEmployerLimit);
-            deductionWorksheetSteps.deferralsMade = deferralsMadeTogether;
+            deductionWorksheetSteps.electiveDeferralsMade = deferralsMadeTogether;
             deductionWorksheetSteps.deferralLimitLeft = r2(Math.min(Math.max(0, L.electiveDeferral - deferralLimitUsed), isSarsepGroup ? businessEmployerLimit : Infinity));
             deductionWorksheetSteps['10'] = Math.max(0, deductionWorksheetSteps['8'] - deductionWorksheetSteps['9']);
             deductionWorksheetSteps['11'] = deductionWorksheetSteps['3'] - deductionWorksheetSteps['9'];

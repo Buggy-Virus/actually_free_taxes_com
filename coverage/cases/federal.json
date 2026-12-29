@@ -46724,7 +46724,7 @@
         }
       },
       "expect": {
-        "form8839.nonrefundableBeforeLimit": 7000,
+        "form8839.nonrefundableBeforeLimit": 7000, "form8839.partII.16": 7000,
         "form8839.refundableCredit": 5000
       }
     },
@@ -46825,6 +46825,108 @@
       },
       "expect": {
         "recoveries.scheduleLine8z": 1700
+      }
+    },
+    {
+      "id": "FED.2025.refunds_of_two_separate_returns_for_2023",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29), one for each return: a joint filer and spouse each filed separately and itemized 20,000 for 2023 (standard deduction 13,850). Refunds of 1,000 and 700 are each under the 6,150 difference: 1,700 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2023
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 700,
+              "refundTaxYear": 2023,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2023,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2023,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1700,
+        "recoveries.earlierYears.0.lines.3": 1000,
+        "recoveries.earlierYears.1.lines.3": 700
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_contributions_all_paid_late",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), line 17 and Worksheet 1 (read 2026-12-29): FUTA wages 7,000, state rate 0.027, nothing paid by the due date, 189 paid late. Column (g) 378 - 189 = 189, (h) 0, line 19 189; line 22 378; late credit 189 x 0.90 = 170.10; line 23 359.10; FUTA 420 - 359.10 = 60.90.",
+      "covers": [
+        "FED.schH.household_employment"
+      ],
+      "rounding": "cent",
+      "input": {
+        "dependents": {
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "N",
+              "relationship": "unrelated",
+              "cashWages": 9000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "TX",
+            "stateExperienceRate": 0.027,
+            "allContributionsPaidByDueDate": false,
+            "contributionsPaidAfterDueDate": 189
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.23": 359.1,
+        "scheduleH.lines.24": 60.9
       }
     }
   ]

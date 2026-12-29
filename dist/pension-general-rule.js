@@ -80,8 +80,6 @@ export function figureGeneralRule(retirementForm1099R, grossDistributionReceived
         if (['fixed_period', 'life_or_period'].includes(annuityContractKind))
             generalRuleAmounts.yearsOfPayments = amountNotBelowZero(retirementForm1099R.annuityPeriodYears);
         const returnOfOtherAnnuities = amountNotBelowZero(retirementForm1099R.otherAnnuitiesExpectedReturn);
-        if (returnOfOtherAnnuities > 0)
-            generalRuleAmounts.otherAnnuitiesExpectedReturn = returnOfOtherAnnuities;
         const paymentIsVariable = Boolean(retirementForm1099R.annuityPaymentIsVariable);
         if (firstRegularPayment <= 0 && (!paymentIsVariable || returnOfOtherAnnuities > 0))
             factsStillMissing.push('the first regular payment');
@@ -93,12 +91,18 @@ export function figureGeneralRule(retirementForm1099R, grossDistributionReceived
         if (factsStillMissing.length === 0 && expectedReturnOfContract > 0) {
             generalRuleAmounts.investmentInContract = roundToWholeCents(Math.max(0, netCostOfContract - refundFeatureValue));
             if (paymentIsVariable) {
+                const survivorPaymentShare = amountOfSurvivorPayment / amountOfOnePayment;
+                const shareToSixPlaces = Math.round(survivorPaymentShare * 1e6) / 1e6;
                 if (contractHasTwoLives)
-                    generalRuleAmounts.survivorPaymentShare = amountOfSurvivorPayment / amountOfOnePayment;
+                    generalRuleAmounts.survivorPaymentShare = shareToSixPlaces;
+                if (paidToSurvivorNow)
+                    generalRuleAmounts.shareOfSurvivorPaidNow = shareToSixPlaces;
+                generalRuleAmounts.otherAnnuitiesExpectedPayments = Math.round(returnOfOtherAnnuities / amountOfOnePayment * 1000) / 1000;
                 generalRuleAmounts.expectedPayments = Math.round(expectedReturnOfContract / amountOfOnePayment * 1000) / 1000;
-                taxFreePerPayment = roundToWholeCents(generalRuleAmounts.investmentInContract / generalRuleAmounts.expectedPayments) * (paidToSurvivorNow ? amountOfSurvivorPayment / amountOfOnePayment : 1);
+                taxFreePerPayment = roundToWholeCents(roundToWholeCents(generalRuleAmounts.investmentInContract / generalRuleAmounts.expectedPayments) * (paidToSurvivorNow ? survivorPaymentShare : 1));
             }
             else {
+                generalRuleAmounts.otherAnnuitiesExpectedReturn = returnOfOtherAnnuities;
                 generalRuleAmounts.expectedReturnOfContract = roundToWholeCents(expectedReturnOfContract);
                 const exclusionPercentageAsRatio = Math.min(1, Math.round(generalRuleAmounts.investmentInContract / expectedReturnOfContract * 1000) / 1000);
                 generalRuleAmounts.exclusionPercentage = Math.round(exclusionPercentageAsRatio * 1000) / 10;

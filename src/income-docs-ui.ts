@@ -589,6 +589,7 @@ const EARLIER_YEAR_FIELD_LABELS: Record<string, string> = {
 /** A year before last year. */
 export const EARLIER_YEAR_RECOVERY_FIELDS: DocListField[] = [
   { key: 'refundedTaxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
+  { key: 'separateReturnFiledBy', label: 'Whose return that year', kind: 'select', options: [['', 'The only one, or a joint return'], ['taxpayer', 'My separate return (my spouse filed another)'], ['spouse', 'My spouse\'s separate return']] },
   ...PRIOR_YEAR_FIELDS.map(priorYearField => ({ ...priorYearField, label: EARLIER_YEAR_FIELD_LABELS[priorYearField.key] || priorYearField.label })),
   { key: 'otherRecoveriesReceived', label: 'Other deductions of that year refunded this year', kind: 'money' },
   { key: 'recoveryThatSavedNoTaxFiguredByFiler', label: 'Years before 2018 with gains, AMT or unused credits: part of the refund that leaves that year\'s tax the same when added back', kind: 'money' },

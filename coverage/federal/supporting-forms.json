@@ -2293,7 +2293,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-g",
       "status": "partial",
-      "engineAnchor": "stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0) });",
+      "engineAnchor": "stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0), refundReceivedBy: ownerOf(s) });",
       "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet of the year in box 3 to line 1, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
       "planItemsClosingGap": [
         "PLAN 1.13"

@@ -6,6 +6,9 @@
 import { dollarsAndCents } from './amount-text.js';
 const escapeTextForHtml = (textToEscape) => textToEscape.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const isFormLineNumber = (keyOfLine) => /^\d/.test(keyOfLine);
+/** The first of a line's formulas whose lines were all figured. */
+export const formulaUsedForLine = (formulaOfLine, figuredLineAmounts) => [].concat(formulaOfLine || [])
+    .find(possibleFormula => (possibleFormula.match(/\{\w+\}/g) || []).every(lineReference => figuredLineAmounts[lineReference.slice(1, -1)] !== undefined));
 /** The working as a section that opens on a click. Lines the worksheet didn't reach are left out. */
 export function renderFiguredWorksheet(titleOfWorksheet, linesOfWorksheet, figuredLineAmounts) {
     if (!figuredLineAmounts)
@@ -16,15 +19,15 @@ export function renderFiguredWorksheet(titleOfWorksheet, linesOfWorksheet, figur
         const unitOfLine = lineByKey.get(keyOfLine)?.unitOfLine;
         return unitOfLine === 'percent' ? `${figuredLineAmount}%` : unitOfLine === 'number' ? String(figuredLineAmount) : dollarsAndCents(figuredLineAmount);
     };
-    // "Column b: wages the state taxed" is referred to as "column b". "Table V multiple" keeps its capital V.
+    // "Column b: wages the state taxed" is referred to as "column b". "FUTA wages in CA" keeps its capitals.
     const lineReferenceText = (keyOfLine) => {
         if (isFormLineNumber(keyOfLine))
             return `line ${keyOfLine}`;
         const shortNameOfLine = (lineByKey.get(keyOfLine)?.nameOfLine || keyOfLine).split(':')[0];
-        return shortNameOfLine.charAt(0).toLowerCase() + shortNameOfLine.slice(1);
+        return /^[A-Z]{2}/.test(shortNameOfLine) ? shortNameOfLine : shortNameOfLine.charAt(0).toLowerCase() + shortNameOfLine.slice(1);
     };
     const renderedWorksheetLines = linesOfWorksheet.filter(({ keyOfLine }) => figuredLineAmounts[keyOfLine] !== undefined).map(({ keyOfLine, nameOfLine, formulaOfLine }) => {
-        const formulaThatApplies = [].concat(formulaOfLine || []).find(possibleFormula => (possibleFormula.match(/\{\w+\}/g) || []).every(lineReference => figuredLineAmounts[lineReference.slice(1, -1)] !== undefined));
+        const formulaThatApplies = formulaUsedForLine(formulaOfLine, figuredLineAmounts);
         const generalFormulaText = formulaThatApplies ? ` = ${formulaThatApplies.replace(/\{(\w+)\}/g, (_, referencedLineKey) => lineReferenceText(referencedLineKey))}` : '';
         const formulaWithAmounts = formulaThatApplies ? `${formulaThatApplies.replace(/\{(\w+)\}/g, (_, referencedLineKey) => amountAsText(referencedLineKey))} = ` : '';
         return `<li>${escapeTextForHtml(`${isFormLineNumber(keyOfLine) ? `${keyOfLine}. ` : ''}${nameOfLine}${generalFormulaText}`)}<br>${escapeTextForHtml(formulaWithAmounts)}<strong>${escapeTextForHtml(amountAsText(keyOfLine))}</strong></li>`;
@@ -32,8 +35,6 @@ export function renderFiguredWorksheet(titleOfWorksheet, linesOfWorksheet, figur
     return renderedWorksheetLines.length === 0 ? '' : `<details class="sub-advanced-details figured-worksheet"><summary>${escapeTextForHtml(titleOfWorksheet)}</summary><ul class="figured-worksheet-lines">${renderedWorksheetLines.join('')}</ul></details>`;
 }
 const describeWorksheetLine = (keyOfLine, nameOfLine, formulaOfLine, unitOfLine) => ({ keyOfLine, nameOfLine, formulaOfLine, unitOfLine });
-/** The formulas with the children's annuities added first, so that they are used whenever there are any. */
-const withAndWithoutOtherAnnuities = (formulasWithoutOtherAnnuities, otherAnnuitiesTerm) => [...formulasWithoutOtherAnnuities.map(possibleFormula => `${possibleFormula} + ${otherAnnuitiesTerm}`), ...formulasWithoutOtherAnnuities];
 /** Pub. 525 Worksheet 2, and the refigured tax of that year. */
 export const RECOVERY_WORKSHEET_LINES = [
     describeWorksheetLine('1a', 'State and local income tax refunds, after the limit on state and local taxes'),
@@ -49,8 +50,9 @@ export const RECOVERY_WORKSHEET_LINES = [
     describeWorksheetLine('10', 'Taxable income of that year'),
     describeWorksheetLine('taxableIncomeBelowZero', 'How far taxable income was below zero'),
     describeWorksheetLine('11', 'Recovery to include', ['{9} − {taxableIncomeBelowZero}, not below zero', '{9}']),
+    describeWorksheetLine('recoveryThatCanBeTested', 'Part of line 11 whose tax can be figured again'),
     describeWorksheetLine('taxOfThatYear', 'Tax of that year: regular tax and alternative minimum tax'),
-    describeWorksheetLine('taxWithRecoveryAdded', 'The same tax with line 11 added back to income'),
+    describeWorksheetLine('taxWithRecoveryAdded', 'The same tax with that part added back to income'),
     describeWorksheetLine('creditsNotUsedThatYear', 'Credits not used that year'),
     describeWorksheetLine('taxIncreaseWithRecovery', 'Extra tax after those credits', '{taxWithRecoveryAdded} − {taxOfThatYear} − {creditsNotUsedThatYear}, not below zero'),
     describeWorksheetLine('recoveryThatSavedNoTax', 'Most that can be added back before the tax after credits rises'),
@@ -63,7 +65,7 @@ export const GENERAL_RULE_LINES = [
     describeWorksheetLine('yearsOfGuaranteedPayments', 'Years of guaranteed payments', undefined, 'number'),
     describeWorksheetLine('refundFeaturePercentage', 'Table VII percentage', undefined, 'percent'),
     describeWorksheetLine('refundFeatureValue', 'Value of the refund feature', '{refundFeaturePercentage} × the smaller of {totalGuaranteedAmount} and {netCostOfContract}, in whole dollars'),
-    describeWorksheetLine('investmentInContract', 'Investment in the contract', ['{netCostOfContract} − {refundFeatureValue}', '{netCostOfContract}']),
+    describeWorksheetLine('investmentInContract', 'Investment in the contract', ['{netCostOfContract} − {refundFeatureValue}, not below zero', '{netCostOfContract}']),
     describeWorksheetLine('firstRegularPayment', 'First regular payment'),
     describeWorksheetLine('paymentAfterFirstDeath', 'Payment after the first death'),
     describeWorksheetLine('survivorPaymentShare', 'Payment after the first death as a share of the first payment', undefined, 'number'),
@@ -73,21 +75,23 @@ export const GENERAL_RULE_LINES = [
     describeWorksheetLine('lastSurvivorMultiple', 'Table VI multiple', undefined, 'number'),
     describeWorksheetLine('bothAliveMultiple', 'Table VIA multiple', undefined, 'number'),
     describeWorksheetLine('otherAnnuitiesExpectedReturn', 'Expected return of the children\'s annuities'),
-    describeWorksheetLine('expectedReturnOfContract', 'Expected return', withAndWithoutOtherAnnuities([
-        '{paymentsPerYear} × ({paymentAfterFirstDeath} × {lastSurvivorMultiple} + ({firstRegularPayment} − {paymentAfterFirstDeath}) × {bothAliveMultiple})',
-        '{paymentsPerYear} × ({firstRegularPayment} × {multiple} + {paymentAfterFirstDeath} × ({lastSurvivorMultiple} − {multiple}))',
-        '{paymentsPerYear} × {firstRegularPayment} × {multiple}',
-        '{paymentsPerYear} × {firstRegularPayment} × {yearsOfPayments}',
-    ], '{otherAnnuitiesExpectedReturn}')),
-    describeWorksheetLine('expectedPayments', 'Expected number of payments', withAndWithoutOtherAnnuities([
-        '{paymentsPerYear} × ({survivorPaymentShare} × {lastSurvivorMultiple} + (1 − {survivorPaymentShare}) × {bothAliveMultiple})',
-        '{paymentsPerYear} × ({multiple} + {survivorPaymentShare} × ({lastSurvivorMultiple} − {multiple}))',
-        '{paymentsPerYear} × {multiple}',
-        '{paymentsPerYear} × {yearsOfPayments}',
-    ], '{otherAnnuitiesExpectedReturn} ÷ {firstRegularPayment}'), 'number'),
+    describeWorksheetLine('expectedReturnOfContract', 'Expected return', [
+        '{paymentsPerYear} × ({paymentAfterFirstDeath} × {lastSurvivorMultiple} + ({firstRegularPayment} − {paymentAfterFirstDeath}) × {bothAliveMultiple}) + {otherAnnuitiesExpectedReturn}',
+        '{paymentsPerYear} × ({firstRegularPayment} × {multiple} + {paymentAfterFirstDeath} × ({lastSurvivorMultiple} − {multiple})) + {otherAnnuitiesExpectedReturn}',
+        '{paymentsPerYear} × {firstRegularPayment} × {multiple} + {otherAnnuitiesExpectedReturn}',
+        '{paymentsPerYear} × {firstRegularPayment} × {yearsOfPayments} + {otherAnnuitiesExpectedReturn}',
+    ]),
+    describeWorksheetLine('otherAnnuitiesExpectedPayments', 'Expected return of the children\'s annuities as a number of first payments', undefined, 'number'),
+    describeWorksheetLine('expectedPayments', 'Expected number of payments', [
+        '{paymentsPerYear} × ({survivorPaymentShare} × {lastSurvivorMultiple} + (1 − {survivorPaymentShare}) × {bothAliveMultiple}) + {otherAnnuitiesExpectedPayments}',
+        '{paymentsPerYear} × ({multiple} + {survivorPaymentShare} × ({lastSurvivorMultiple} − {multiple})) + {otherAnnuitiesExpectedPayments}',
+        '{paymentsPerYear} × {multiple} + {otherAnnuitiesExpectedPayments}',
+        '{paymentsPerYear} × {yearsOfPayments} + {otherAnnuitiesExpectedPayments}',
+    ], 'number'),
     describeWorksheetLine('exclusionPercentage', 'Exclusion percentage', '{investmentInContract} ÷ {expectedReturnOfContract}, at most 100%', 'percent'),
+    describeWorksheetLine('shareOfSurvivorPaidNow', 'Share of the payment that the survivor now receives', undefined, 'number'),
     describeWorksheetLine('paymentPercentageAppliesTo', 'Payment the percentage applies to: the first one, or the survivor\'s first one'),
-    describeWorksheetLine('taxFreePerPayment', 'Tax-free part of each payment', ['{exclusionPercentage} × {paymentPercentageAppliesTo}', '{investmentInContract} ÷ {expectedPayments}, for a survivor times their share']),
+    describeWorksheetLine('taxFreePerPayment', 'Tax-free part of each payment', ['{exclusionPercentage} × {paymentPercentageAppliesTo}', '{investmentInContract} ÷ {expectedPayments} × {shareOfSurvivorPaidNow}', '{investmentInContract} ÷ {expectedPayments}']),
     describeWorksheetLine('paymentsReceivedThisYear', 'Payments received this year', undefined, 'number'),
     describeWorksheetLine('amountReceivedThisYear', 'Amount received this year'),
     describeWorksheetLine('costNotYetRecovered', 'Cost not yet recovered'),
@@ -131,20 +135,20 @@ export const RETIREMENT_PLAN_LINES = [
     describeWorksheetLine('planRatePercent', 'Plan contribution rate', undefined, 'percent'),
     describeWorksheetLine('4', 'Your rate from the Rate Table or Rate Worksheet', '{planRatePercent} ÷ (100% + {planRatePercent})', 'number'),
     describeWorksheetLine('5', 'Contribution at that rate', '{3} × {4}'),
-    describeWorksheetLine('compensationLimit', 'Compensation limit of the year'),
-    describeWorksheetLine('6', 'Contribution at the compensation limit', '{compensationLimit} × {planRatePercent}'),
+    describeWorksheetLine('compensationLimitOfYear', 'Compensation limit of the year'),
+    describeWorksheetLine('6', 'Contribution at the compensation limit', '{compensationLimitOfYear} × {planRatePercent}'),
     describeWorksheetLine('employerLimitLeft', 'Deduction limit of the business (25% of compensation), less what another plan used'),
     describeWorksheetLine('7', 'Most the employer part can be', 'the smallest of {5}, {6} and {employerLimitLeft}'),
     describeWorksheetLine('contributionLimitOfYear', 'Limit for all contributions of the year'),
     describeWorksheetLine('contributionLimitUsedBefore', 'Used by your other plans'),
     describeWorksheetLine('8', 'Limit for all contributions left', '{contributionLimitOfYear} − {contributionLimitUsedBefore}, not below zero'),
-    describeWorksheetLine('deferralsMade', 'Elective deferrals made'),
+    describeWorksheetLine('electiveDeferralsMade', 'Elective deferrals made'),
     describeWorksheetLine('deferralLimitLeft', 'Limit on elective deferrals that is left'),
-    describeWorksheetLine('9', 'Elective deferrals within the limit', 'the smaller of {deferralsMade} and {deferralLimitLeft}'),
+    describeWorksheetLine('9', 'Elective deferrals within the limit', 'the smaller of {electiveDeferralsMade} and {deferralLimitLeft}'),
     describeWorksheetLine('10', 'Limit left after them', '{8} − {9}, not below zero'),
     describeWorksheetLine('11', 'Net earnings after them', '{3} − {9}'),
     describeWorksheetLine('12', 'Half of that', '{11} ÷ 2'),
-    describeWorksheetLine('employerLimitAfterDeferrals', 'SARSEP: 25% of compensation less the elective deferrals'),
+    describeWorksheetLine('employerLimitAfterDeferrals', '25% of compensation less the elective deferrals (SARSEP)'),
     describeWorksheetLine('13', 'Employer contribution allowed', ['the smallest of {7}, {10}, {12} and {employerLimitAfterDeferrals}, not below zero', 'the smallest of {7}, {10} and {12}, not below zero', 'the smaller of {7} and {8}']),
     describeWorksheetLine('14', 'Net earnings left', '{3} − {13}'),
     describeWorksheetLine('15', 'Elective deferrals allowed', 'the smallest of {9}, {14} and {8}, not below zero'),
@@ -159,8 +163,8 @@ export const RETIREMENT_PLAN_LINES = [
     describeWorksheetLine('21', 'Most you can deduct', ['{19} − {20}, not below zero', '{13}']),
     describeWorksheetLine('catchUp', 'Catch-up contributions allowed', 'the smallest of {catchUpMade}, {catchUpLimitLeft} and {compensation} − {salaryReduction}'),
     describeWorksheetLine('employerRatePercent', 'Employer rate', undefined, 'percent'),
-    describeWorksheetLine('compensationCounted', 'Net earnings counted, at most the compensation limit'),
-    describeWorksheetLine('employerMax', 'Most the employer can match or contribute', ['{employerRatePercent} × {compensationCounted}', 'the smaller of {salaryReduction} + {catchUp} and {employerRatePercent} × {compensation}']),
+    describeWorksheetLine('compensationCountedForPlan', 'Net earnings counted, at most the compensation limit'),
+    describeWorksheetLine('employerMax', 'Most the employer can match or contribute', ['{employerRatePercent} × {compensationCountedForPlan}', 'the smaller of {salaryReduction} + {catchUp} and {employerRatePercent} × {compensation}']),
     describeWorksheetLine('additionalNonelectiveMade', 'Additional nonelective contribution made'),
     describeWorksheetLine('additionalNonelectiveLimit', 'Limit on it'),
     describeWorksheetLine('additionalNonelective', 'Additional nonelective contribution allowed', 'the smaller of {additionalNonelectiveMade} and {additionalNonelectiveLimit}'),

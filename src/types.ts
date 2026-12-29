@@ -174,14 +174,13 @@ export interface ExcessDeferralSummary {
   catchUpLimit: number;
   excess: number;
   excessInBox1: number;
-  figuredLine1h: number;
   line1h: number;
   /** The typed excess deferral, or the figured one: `line1h` without the Trump account contributions. */
   excessDeferralOnLine1h: number;
   section457Deferrals: number;
   section457LimitThisYear: number;
   section457Over: number;
-  /** The part of `section457Over` that is not in box 1 yet; it is in `figuredLine1h`. */
+  /** The part of `section457Over` that is not in box 1 yet; it is in the figured excess. */
   section457OnLine1h: number;
   /** W-2 box 12 code TA (2026 on): the employers' Trump account contributions, and the part over the yearly exclusion. */
   trumpAccountContributions: number;
@@ -1536,6 +1535,8 @@ export interface PriorYearDeductions {
 export interface EarlierYearDeductionRecovery extends PriorYearDeductions {
   id: number;
   refundedTaxYear: number;
+  /** Set when each spouse filed a separate return that year: whose return this row is. */
+  separateReturnFiledBy?: PersonRole;
   otherRecoveriesReceived?: number;
 }
 

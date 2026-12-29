@@ -171,12 +171,13 @@ export function computeForm8839(input) {
     if (children.length > 3)
         notes.push('Form 8839: more than three children; attach a statement or another Form 8839 with the same lines.');
     const sum = (k) => roundToWholeCents(out.reduce((t, c) => t + (c.partII[k] || 0), 0));
+    const { wholeCreditTyped, refundableCreditTyped } = input.creditTypedAsOneAmount || { wholeCreditTyped: 0, refundableCreditTyped: 0 };
     const II = { '7': roundToWholeCents(input.creditMagi), '8': p.over, '9': p.fraction };
     let refundableCredit = 0;
     let beforeLimit;
     if (year >= 2025) {
-        II['11c'] = sum('11b');
-        II['12'] = sum('11a');
+        II['11c'] = roundToWholeCents(sum('11b') + refundableCreditTyped);
+        II['12'] = roundToWholeCents(sum('11a') + wholeCreditTyped);
         II['13'] = II['11c'];
         II['14'] = roundToWholeCents(Math.max(0, II['12'] - II['13']));
         II['15'] = carryforwardFromEarlierYears;
@@ -185,7 +186,7 @@ export function computeForm8839(input) {
         beforeLimit = II['16'];
     }
     else {
-        II['12'] = sum('11a');
+        II['12'] = roundToWholeCents(sum('11a') + wholeCreditTyped);
         II['13'] = carryforwardFromEarlierYears;
         II['14'] = roundToWholeCents(II['12'] + II['13']);
         beforeLimit = II['14'];

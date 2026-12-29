@@ -72,8 +72,8 @@ export interface ExcessDeferralPerson {
   typedExcess: number | null;
 }
 
-/** excessInBox1 is the part of the excess already in W-2 box 1 (designated Roth and code H); line1h is the typed
- * item when there is one, otherwise figuredLine1h. */
+/** excessInBox1 is the part of the excess already in W-2 box 1 (designated Roth and code H); excessDeferralOnLine1h is the typed
+ * item when there is one, otherwise the figured excess; line1h adds the Trump account contributions over the limit. */
 export type ExcessDeferralResult = ExcessDeferralSummary;
 
 export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPerson[]): { results: ExcessDeferralResult[]; notes: string[] } {
@@ -112,7 +112,6 @@ export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPer
     const trumpAccountContributions = sum(['TA']);
     const trumpAccountLimit = TRUMP_ACCOUNT_EMPLOYER_CONTRIBUTION_LIMIT[year];
     const trumpAccountExcess = trumpAccountLimit === null ? 0 : r2(Math.max(0, trumpAccountContributions - trumpAccountLimit));
-    const figuredLine1h = r2(excess - excessInBox1 + section457OnLine1h + trumpAccountExcess);
     // A typed excess is one of deferrals. What employers put into Trump accounts isn't a deferral, so it is always added.
     const figuredExcessDeferral = r2(excess - excessInBox1 + section457OnLine1h);
     const excessDeferralOnLine1h = p.typedExcess !== null ? r2(p.typedExcess) : figuredExcessDeferral;
@@ -135,7 +134,7 @@ export function excessElectiveDeferrals(year: TaxYear, people: ExcessDeferralPer
     }
     return {
       who: p.who, pretaxDeferrals, deferralsInBox1, totalDeferrals, onlySimplePlans, limit, catchUpLimit, excess, excessInBox1,
-      figuredLine1h, line1h, excessDeferralOnLine1h, section457Deferrals, section457LimitThisYear, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
+      line1h, excessDeferralOnLine1h, section457Deferrals, section457LimitThisYear, section457Over, section457OnLine1h, trumpAccountContributions, trumpAccountExcess,
     };
   });
   return { results, notes };

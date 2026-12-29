@@ -1,14 +1,31 @@
 /**
  * Every formula a filled-in worksheet shows with the filer's numbers gives the amount shown beside it (DESIGN.md,
- * principle 1). Each worksheet of every federal case is rendered, and each line's formula is worked out from its text.
+ * principle 1). Each worksheet of every federal case is rendered, and each line's formula is worked out from its text. The
+ * returns below reach the formulas that no case does; every formula must be reached.
  */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { adoptionCarryforwardWorksheetLines, creditReductionWorksheetLines, GENERAL_RULE_LINES, LATE_CONTRIBUTION_WORKSHEET_LINES, lumpSumWorksheetLines, PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, RECOVERY_WORKSHEET_LINES, renderFiguredWorksheet, RETIREMENT_PLAN_LINES, SCHEDULE_H_LINE_17_COLUMNS, SIMPLIFIED_METHOD_LINES } from '../figured-worksheet-ui.js';
+import { adoptionCarryforwardWorksheetLines, creditReductionWorksheetLines, formulaUsedForLine, GENERAL_RULE_LINES, LATE_CONTRIBUTION_WORKSHEET_LINES, lumpSumWorksheetLines, PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, RECOVERY_WORKSHEET_LINES, renderFiguredWorksheet, RETIREMENT_PLAN_LINES, SCHEDULE_H_LINE_17_COLUMNS, SIMPLIFIED_METHOD_LINES } from '../figured-worksheet-ui.js';
 import { loadAllRateTables } from '../rate-tables.js';
 import { calculateTaxes } from '../tax-engine.js';
 import { makeState } from './helpers.js';
+const returnWithVariableAnnuity = (otherAnnuityFacts) => ({ otherIncome: { sources: [{ id: 1, type: '1099-R', payer: 'Insurer', amount: 0, grossDistribution: 9000, taxableNotDetermined: true, distributionCode: '7', annuityStartDate: '2025-01-01', costInPlan: 90000, ageAtAnnuityStart: 65, ageOfSecondAnnuitant: 62, annuityPaymentIsVariable: true, firstRegularAnnuityPayment: 900, annuityPaymentAfterFirstDeath: 600, annuityPaymentsReceivedThisYear: 10, ...otherAnnuityFacts }] } });
+const lumpSumOf2023 = (earlierYearStatus) => ({ otherIncome: { sources: [{ id: 1, type: 'SSA-1099', payer: 'SSA', amount: 20000 }, { id: 2, type: '1099-INT', payer: 'Bank', amount: 40000 }], socialSecurityLumpSums: [{ id: 1, year: 2023, lumpSumAmount: 5000, earlierYearBenefits: 12000, earlierYearAgi: 38000, earlierYearExclusions: 0, earlierYearTaxExemptInterest: 0, earlierYearTaxableBenefits: 0, earlierYearStatus }] } });
+const businessWithPlans = (seRetirementPlans) => ({ taxpayer: { dateOfBirth: '1970-01-01' }, otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 150000 }] }, adjustments: { seRetirementPlans } });
+const RETURNS_REACHING_OTHER_FORMULAS = [
+    { id: 'variable annuity on two lives', year: 2025, input: returnWithVariableAnnuity({ annuityContractKind: 'joint_and_survivor' }) },
+    { id: 'variable annuity now paid to the survivor', year: 2025, input: returnWithVariableAnnuity({ annuityContractKind: 'joint_and_survivor', annuityPaidToSurvivorNow: true, otherAnnuitiesExpectedReturn: 9000 }) },
+    { id: 'variable annuity that changes at the first death', year: 2025, input: returnWithVariableAnnuity({ annuityContractKind: 'changes_at_first_death' }) },
+    { id: 'variable annuity for fixed years', year: 2025, input: returnWithVariableAnnuity({ annuityContractKind: 'fixed_period', annuityPeriodYears: 15 }) },
+    { id: 'tax-free amount known, started before 1987', year: 2025, input: returnWithVariableAnnuity({ annuityContractKind: 'exclusion_known', taxFreeAmountPerPayment: 50, annuityStartDate: '1985-01-01' }) },
+    { id: 'Simplified Method, started before 1987', year: 2025, input: { otherIncome: { sources: [{ id: 1, type: '1099-R', payer: 'Plan', amount: 0, grossDistribution: 14400, taxableNotDetermined: true, distributionCode: '7', costInPlan: 31000, annuityStartDate: '1986-07-01', ageAtAnnuityStart: 55, monthsPaid: 12 }] } } },
+    { id: 'lump sum with 85% of benefits taxable', year: 2025, input: lumpSumOf2023('other') },
+    { id: 'lump sum of a year married filing separately', year: 2025, input: lumpSumOf2023('mfs_lived_together') },
+    { id: 'SIMPLE IRA with Roth contributions', year: 2025, input: businessWithPlans([{ id: 1, planType: 'simple_ira', electiveDeferrals: 9000, rothContributions: 2000, employerContribution: 3000, simpleEmployerKind: 'match' }]) },
+    { id: 'two defined benefit plans', year: 2025, input: businessWithPlans([{ id: 1, planType: 'defined_benefit', definedBenefitDeduction: 60000 }, { id: 2, planType: 'defined_benefit', definedBenefitDeduction: 90000 }]) },
+    { id: 'household employee, state figures not entered', year: 2026, input: { dependents: { householdEmployees: [{ id: 1, name: 'N', relationship: 'unrelated', cashWages: 9000 }], scheduleHFacts: { allFutaWagesTaxableForState: false } } } },
+];
 function worksheetsOfReturn(figuredCaseReturn, taxReturnYear) {
     const { recoveries, form8839, socialSecurity, retirementDistributions } = figuredCaseReturn;
     const householdEmploymentTaxes = figuredCaseReturn.scheduleH;
@@ -18,8 +35,8 @@ function worksheetsOfReturn(figuredCaseReturn, taxReturnYear) {
         ...(recoveries?.earlierYears || []).map(earlierYear => worksheetToCheck(`refunds of ${earlierYear.refundedTaxYear}`, RECOVERY_WORKSHEET_LINES, earlierYear.lines)),
         ...(retirementDistributions || []).map(distribution => worksheetToCheck('General Rule', GENERAL_RULE_LINES, distribution.generalRuleAmounts)),
         ...(retirementDistributions || []).map(distribution => worksheetToCheck('Simplified Method', SIMPLIFIED_METHOD_LINES, distribution.simplifiedMethod)),
-        // Pub. 560 is figured in whole dollars.
-        ...(figuredCaseReturn.schedule1Adjustments?.seRetirement?.plans || []).map(figuredPlan => worksheetToCheck(`plan ${figuredPlan.planType}`, RETIREMENT_PLAN_LINES, figuredPlan.steps, 1)),
+        // The numbered steps of Pub. 560 are figured in whole dollars.
+        ...(figuredCaseReturn.schedule1Adjustments?.seRetirement?.plans || []).map(figuredPlan => worksheetToCheck(`plan ${figuredPlan.planType}`, RETIREMENT_PLAN_LINES, figuredPlan.steps, ['simple_ira', 'defined_benefit'].includes(figuredPlan.planType) ? 0.02 : 1)),
         ...(householdEmploymentTaxes?.lineSeventeenRows || []).map(contributionRow => worksheetToCheck('Schedule H line 17', SCHEDULE_H_LINE_17_COLUMNS, contributionRow.lineSeventeenColumns)),
         worksheetToCheck('Schedule H Worksheet 1', LATE_CONTRIBUTION_WORKSHEET_LINES, householdEmploymentTaxes?.worksheet1),
         worksheetToCheck('Schedule H Worksheet 2', creditReductionWorksheetLines(householdEmploymentTaxes?.worksheet2), householdEmploymentTaxes?.worksheet2),
@@ -54,18 +71,23 @@ function checkFormulasShown() {
     const allFederalCases = JSON.parse(fs.readFileSync(path.join(folderWithCases, 'coverage', 'cases', 'federal.json'), 'utf8')).cases;
     const formulasNotMatching = [];
     const formulasCheckedByWorksheet = new Map();
-    allFederalCases.forEach(federalCase => {
+    const usesOfEachFormula = new Map();
+    [...allFederalCases, ...RETURNS_REACHING_OTHER_FORMULAS].forEach(federalCase => {
         const figuredCaseReturn = calculateTaxes(makeState({ ...federalCase.input, year: federalCase.year }));
         worksheetsOfReturn(figuredCaseReturn, federalCase.year).forEach(({ nameOfWorksheet, linesOfWorksheet, figuredLineAmounts, largestAllowedDifference }) => {
+            linesOfWorksheet.forEach(({ keyOfLine, formulaOfLine }) => {
+                const formulaUsedHere = figuredLineAmounts?.[keyOfLine] === undefined ? undefined : formulaUsedForLine(formulaOfLine, figuredLineAmounts);
+                [].concat(formulaOfLine || []).forEach(possibleFormula => {
+                    const formulaWithLine = `${nameOfWorksheet.replace(/ (?:sep|solo_401k|profit_sharing|sarsep|simple_ira|defined_benefit|last year|\d{4})$/, '')}, ${keyOfLine}: ${possibleFormula}`;
+                    usesOfEachFormula.set(formulaWithLine, (usesOfEachFormula.get(formulaWithLine) || 0) + (possibleFormula === formulaUsedHere ? 1 : 0));
+                });
+            });
             const renderedWorksheetLines = renderFiguredWorksheet(nameOfWorksheet, linesOfWorksheet, figuredLineAmounts).match(/<li>.*?<\/li>/g) || [];
             renderedWorksheetLines.forEach(renderedLine => {
                 const [, formulaAsShown, amountShown] = /<br>(.*) = <strong>(.*)<\/strong>/.exec(renderedLine) || [];
                 if (formulaAsShown === undefined)
                     return;
                 const formulaAsPlainText = plainTextOf(formulaAsShown);
-                // A survivor's share of a variable annuity is said in words.
-                if (formulaAsPlainText.includes('for a survivor'))
-                    return;
                 const amountAsShown = plainTextOf(amountShown);
                 const differenceAllowedHere = amountAsShown.includes('%') ? 0.0006 : amountAsShown.includes('$') ? largestAllowedDifference : 0.002;
                 const differenceFromAmount = Math.abs(valueOfShownFormula(formulaAsPlainText) - valueOfShownFormula(amountAsShown));
@@ -77,6 +99,12 @@ function checkFormulasShown() {
     });
     if (formulasNotMatching.length > 0) {
         console.error(`${formulasNotMatching.length} formula(s) shown don't give the amount beside them:\n  ${formulasNotMatching.slice(0, 40).join('\n  ')}`);
+        process.exit(1);
+    }
+    // A formula that no return reaches is not checked.
+    const formulasWithoutCase = Array.from(usesOfEachFormula).filter(([, usesOfFormula]) => usesOfFormula === 0).map(([formulaWithLine]) => formulaWithLine);
+    if (formulasWithoutCase.length > 0) {
+        console.error(`${formulasWithoutCase.length} formula(s) are not reached by any return here:\n  ${formulasWithoutCase.join('\n  ')}`);
         process.exit(1);
     }
     console.log(`✓ Formulas shown in worksheets give the amounts beside them: ${Array.from(formulasCheckedByWorksheet, ([nameOfWorksheet, formulaCount]) => `${nameOfWorksheet} ${formulaCount}`).join(', ')}.`);

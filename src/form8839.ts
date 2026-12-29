@@ -206,6 +206,8 @@ export function computeForm8839(input: {
   benefitsMagi: number;
   /** Line 15 (2024: line 13): the credit carried forward from earlier years, by the year it arose. */
   carryforwardsIntoYear: Record<string, number>;
+  /** This year's credit entered as one amount, when no child is entered (older drafts). */
+  creditTypedAsOneAmount?: { wholeCreditTyped: number; refundableCreditTyped: number };
   separateReturnRule?: SeparateReturnRule;
 }): Form8839Result {
   const { year, children, params } = input;
@@ -240,12 +242,13 @@ export function computeForm8839(input: {
   });
   if (children.length > 3) notes.push('Form 8839: more than three children; attach a statement or another Form 8839 with the same lines.');
   const sum = (k: string) => roundToWholeCents(out.reduce((t, c) => t + (c.partII[k] || 0), 0));
+  const { wholeCreditTyped, refundableCreditTyped } = input.creditTypedAsOneAmount || { wholeCreditTyped: 0, refundableCreditTyped: 0 };
   const II: Record<string, number> = { '7': roundToWholeCents(input.creditMagi), '8': p.over, '9': p.fraction };
   let refundableCredit = 0;
   let beforeLimit: number;
   if (year >= 2025) {
-    II['11c'] = sum('11b');
-    II['12'] = sum('11a');
+    II['11c'] = roundToWholeCents(sum('11b') + refundableCreditTyped);
+    II['12'] = roundToWholeCents(sum('11a') + wholeCreditTyped);
     II['13'] = II['11c'];
     II['14'] = roundToWholeCents(Math.max(0, II['12'] - II['13']));
     II['15'] = carryforwardFromEarlierYears;
@@ -253,7 +256,7 @@ export function computeForm8839(input: {
     refundableCredit = II['13'];
     beforeLimit = II['16'];
   } else {
-    II['12'] = sum('11a');
+    II['12'] = roundToWholeCents(sum('11a') + wholeCreditTyped);
     II['13'] = carryforwardFromEarlierYears;
     II['14'] = roundToWholeCents(II['12'] + II['13']);
     beforeLimit = II['14'];

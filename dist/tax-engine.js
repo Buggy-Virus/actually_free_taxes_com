@@ -1647,7 +1647,7 @@ function computeReturn(state, opts) {
         else {
             if (s.type === '1099-G') {
                 unemployment1099G += amt;
-                stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0) });
+                stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0), refundReceivedBy: ownerOf(s) });
             }
             else
                 otherSourcesIncome += amt;
@@ -4114,6 +4114,10 @@ function computeReturn(state, opts) {
     // exclusions; Part III line 25 is AGI with every employer benefit included, plus student loan interest (Schedule 1
     // line 21 is not among the adjustments the MAGI worksheet subtracts) and the Form 2555 exclusions.
     let form8839;
+    // Without adopted children entered: the typed credit, capped once per return, with the 2025+ refundable part
+    // (IRC §23(a)(4)) taken first.
+    const wholeCreditTyped = adoptionChildren.length ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+    const creditTypedAsOneAmount = { wholeCreditTyped, refundableCreditTyped: r2(Math.min(wholeCreditTyped, rules.adoptionCreditRefundableMax)) };
     const adoptionCarryforwardNotes = [];
     const adoptionCarryforwardsIntoYear = adoptionCarryforwardsByYear(year, state.dependents?.adoptionCreditCarryforwardRows, Math.max(0, Number(state.dependents?.adoptionCreditCarryforward) || 0), adoptionCarryforwardNotes);
     if (adoptionChildren.length || Object.keys(adoptionCarryforwardsIntoYear).length || adoptionCarryforwardNotes.length) {
@@ -4121,7 +4125,7 @@ function computeReturn(state, opts) {
             year, children: adoptionChildren, params: form8839Params,
             creditMagi: r2(agi + foreignEarnedExclusion + territoryIncomeExcluded),
             benefitsMagi: r2(agi - line1fAdoptionBenefits + (adoptionPartIII ? adoptionPartIII.benefitsReceivedThisYear : 0) + studentLoanInterest + foreignEarnedExclusion + territoryIncomeExcluded),
-            carryforwardsIntoYear: adoptionCarryforwardsIntoYear, separateReturnRule: adoptionSeparateReturnRule,
+            carryforwardsIntoYear: adoptionCarryforwardsIntoYear, creditTypedAsOneAmount, separateReturnRule: adoptionSeparateReturnRule,
         });
         form8839.notes.push(...adoptionCarryforwardNotes);
         // Line 31 as figured for line 1f (Part III uses the line 25 amount passed in; see calculateTaxes).
@@ -4132,18 +4136,8 @@ function computeReturn(state, opts) {
             form8839.priorYearBenefitsWorksheet = adoptionPartIII.priorYearBenefitsWorksheet;
         }
     }
-    // Without adopted children entered: the typed credit, capped once per return, with the 2025+ refundable part
-    // (IRC §23(a)(4)) taken first.
-    const adoptionCreditTotal = adoptionChildren.length ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
-    const adoptionCreditRefundable = adoptionChildren.length && form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
-    // The single amount of this year's credit is added to the carryforward from earlier years (no child entered).
-    const typedNonrefundableAdoptionCredit = adoptionChildren.length ? 0 : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
-    const adoptionCreditRaw = r2((form8839 ? form8839.nonrefundableBeforeLimit : 0) + typedNonrefundableAdoptionCredit);
-    if (form8839) {
-        // The whole credit, with the typed amount, so that every screen shows what the return uses.
-        form8839.nonrefundableBeforeLimit = adoptionCreditRaw;
-        form8839.refundableCredit = adoptionCreditRefundable;
-    }
+    const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : creditTypedAsOneAmount.refundableCreditTyped;
+    const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : r2(creditTypedAsOneAmount.wholeCreditTyped - creditTypedAsOneAmount.refundableCreditTyped);
     const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;
     // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
     // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).
@@ -4217,7 +4211,7 @@ function computeReturn(state, opts) {
         const [limitLine, creditLine] = year >= 2025 ? ['17', '18'] : ['15', '16'];
         form8839.partII[limitLine] = r2(Math.min(adoptionCreditRaw, adoptionCreditLimit));
         form8839.partII[creditLine] = schedule3['6c'];
-        const adoptionCarryforwardWorksheet = figureAdoptionCarryforwardWorksheet(year, adoptionCarryforwardsIntoYear, r2((form8839.partII[year >= 2025 ? '14' : '12'] || 0) + typedNonrefundableAdoptionCredit), schedule3['6c']);
+        const adoptionCarryforwardWorksheet = figureAdoptionCarryforwardWorksheet(year, adoptionCarryforwardsIntoYear, form8839.partII[year >= 2025 ? '14' : '12'] || 0, schedule3['6c']);
         form8839.carryforwardWorksheet = adoptionCarryforwardWorksheet.carryforwardWorksheetLines;
         form8839.carryforwardToNextYearByYear = adoptionCarryforwardWorksheet.carryforwardToNextYearByYear;
         form8839.partII.carryforwardToNextYear = adoptionCarryforwardWorksheet.carryforwardWorksheetLines['23'];
