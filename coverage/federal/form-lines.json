@@ -1479,7 +1479,7 @@
       "form": "sch1",
       "line": "1",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "implemented",
+      "status": "partial",
       "tier": "core",
       "engineAnchor": "export function itemizedDeductionRecoveries(recoveryFactsEntered: ItemizedDeductionRecoveriesInput): RecoveryResult {",
       "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheets 2a and 2, once for each year in box 3: nothing without itemizing or with the sales tax election; limited to the income taxes deducted, to their excess over the sales taxes that could have been deducted, by the SALT cap, by earlier refunds, by that year's standard deduction and by a negative taxable income; divided between lines 1 and 8z. With gains, AMT or unused credits, that year's tax is refigured with its own rates (2021 on) and only the part that raised it is included. The part of a refund for tax paid this year lowers Schedule A line 5a. For a year before 2021 the standard deduction is typed and the tax isn't refigured; a note says so.",
@@ -1490,7 +1490,10 @@
       },
       "engineFile": "src/itemized-deduction-recoveries.ts",
       "testAnchor": "FED.2025.pub525_example30_all_recoveries_taxable",
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "planItemsClosingGap": [
+        "PLAN 1.6"
+      ]
     },
     {
       "id": "FED.sch1.2a",
