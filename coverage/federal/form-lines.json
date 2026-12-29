@@ -491,7 +491,7 @@
         "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
         "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers: 'You can exclude from income the smaller of the amount of the premiums paid or $3,000', from an eligible governmental plan of the employer retired from, only amounts otherwise included in income; reduce the taxable amount and check line 5c box 2. Read 2026-12-18. Pub. 939 (Rev. December 2025) read 2026-12-29: Computation Under the General Rule, Expected Return, Refund feature, Exclusion Limits and Tables V to VIII, compared cell by cell with 26 CFR 1.72-9; 26 CFR 1.72-5(b)(4) and (5)."
       },
-      "testAnchor": "FED.2025.line_5b_retired_public_safety_officer_premiums",
+      "testAnchor": "FED.2024.pub939_single_life_full_year",
       "testFile": "coverage/cases/federal.json"
     },
     {

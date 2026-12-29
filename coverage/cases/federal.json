@@ -47181,6 +47181,71 @@
         "schedule1Lines.1": 0,
         "recoveries.scheduleLine8z": 0
       }
+    },
+    {
+      "id": "FED.2025.refund_when_spouse_itemized_as_head_of_household",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Persons not eligible for the standard deduction (read 2026-12-29): married filing separately, and the spouse itemizes on their return (here as head of household). The taxpayer itemized 15,000 and got 1,000 back: line 7 of Pub. 525 Worksheet 2 is 0 and all of it is included. The head of household keeps the 21,900 standard deduction.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 100,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 15000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 25000,
+              "filingStatus": "head_of_household",
+              "taxableIncome": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1100,
+        "recoveries.earlierYears.0.lines.7": 0,
+        "recoveries.earlierYears.1.lines.7": 21900
+      }
     }
   ]
 }

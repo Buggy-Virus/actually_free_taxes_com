@@ -246,17 +246,18 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
         const recoveryOfThatReturn = recoveryOfOneYear(returnYear - 1, refundOfTaxPaidThatYear, otherRecoveriesOfYear, deductionsOfLastYear, recoveryFactsEntered);
         recoveryOfThatReturn.lines = { refundOnForms1099G: refundOfLastYear, stateTaxPaidForThatYear: paidForLastYear, stateTaxPaidAfterThatYear: paidAfterLastYear, refundOfTaxPaidThisYear, refundOfTaxPaidThatYear, ...recoveryOfThatReturn.lines };
         if (refundOfTaxPaidThisYear > 0)
-            recoveryOfThatReturn.recoveryNotesOfYear.push(`${dollarsAndCents(refundOfTaxPaidThisYear)} of the ${dollarsAndCents(refundOfLastYear)} refund is for tax paid this year: it lowers this year's state tax deduction (Schedule A line 5a) and isn't income.`);
+            recoveryOfThatReturn.recoveryNotesOfYear.push(`${dollarsAndCents(refundOfTaxPaidThisYear)} of the ${dollarsAndCents(refundOfLastYear)} refund is for tax paid this year: it isn't income, and it comes out of the state income tax you can deduct this year (Schedule A line 5a), if you deduct it.`);
         return recoveryOfThatReturn;
     };
     // Refunds that no row has taken yet. A row for one spouse's separate return takes that spouse's refunds.
     let refundsWithoutRow = recoveryFactsEntered.stateIncomeTaxRefunds;
     const returnsAlreadyFigured = [];
     const returnRowsEntered = recoveryFactsEntered.earlierYearRecoveries || [];
-    // Someone who files separately has no standard deduction when the other spouse itemizes: the other row says so.
+    // Pub. 501, no standard deduction: "Your filing status is married filing separately, and your spouse itemizes deductions
+    // on their return". The spouse may have filed as head of household. The other row says whether they itemized.
     const didOtherSpouseItemize = (rowOfThisReturn) => Boolean(rowOfThisReturn.separateReturnFiledBy) && rowOfThisReturn.filingStatus === 'married_separate'
         && returnRowsEntered.some(otherReturnRow => Number(otherReturnRow.refundedTaxYear) === Number(rowOfThisReturn.refundedTaxYear) && otherReturnRow.separateReturnFiledBy
-            && otherReturnRow.separateReturnFiledBy !== rowOfThisReturn.separateReturnFiledBy && otherReturnRow.filingStatus === 'married_separate' && otherReturnRow.itemized);
+            && otherReturnRow.separateReturnFiledBy !== rowOfThisReturn.separateReturnFiledBy && ['married_separate', 'head_of_household'].includes(String(otherReturnRow.filingStatus)) && otherReturnRow.itemized);
     returnRowsEntered.forEach(earlierYear => {
         const refundedTaxYear = Number(earlierYear.refundedTaxYear) || 0;
         const separateReturnFiledBy = earlierYear.separateReturnFiledBy || undefined;
@@ -265,10 +266,10 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
         const reasonRowIsNotUsed = refundedTaxYear <= 0 ? 'A row for an earlier year has no tax year'
             : refundedTaxYear >= returnYear ? `The row for ${refundedTaxYear} is not for an earlier year`
                 : refundedTaxYear === returnYear - 1 && !separateReturnFiledBy ? `The row for ${refundedTaxYear} is for last year: enter it with last year's Schedule A figures, or say whose separate return it was`
-                    : separateReturnFiledBy === 'spouse' && !recoveryFactsEntered.isJointReturn ? `The row for ${refundedTaxYear} is your spouse's return, and this return isn't a joint one: your spouse reports those refunds, so take your spouse's Forms 1099-G off this return`
+                    : separateReturnFiledBy === 'spouse' && !recoveryFactsEntered.isJointReturn ? `The row for ${refundedTaxYear} is your spouse's return, and this return isn't a joint one: your spouse reports those refunds, so take your spouse's Forms 1099-G off this return. Its refunds are not counted here`
                         : isReturnRepeated ? `There is a second row for ${refundedTaxYear}: enter each return in one row, and if you and your spouse filed separately that year, say in both rows whose return it was` : '';
         if (reasonRowIsNotUsed) {
-            recoveriesOfAllYears.notes.push(`Refunds of earlier years: ${reasonRowIsNotUsed}. It is not used.`);
+            recoveriesOfAllYears.notes.push(`Refunds of earlier years: ${reasonRowIsNotUsed}.${separateReturnFiledBy === 'spouse' && !recoveryFactsEntered.isJointReturn ? '' : ' It is not used.'}`);
             return;
         }
         returnsAlreadyFigured.push({ refundedTaxYear, separateReturnFiledBy });
@@ -302,8 +303,10 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
     if (isLastYearInRows) {
         if (lastYearDeductions)
             recoveriesOfAllYears.notes.push(`Refunds for ${returnYear - 1}: a separate return for ${returnYear - 1} is entered in the list of returns, so "Last year's Schedule A" is not used. Enter each return for ${returnYear - 1} in the list.`);
-        if (recoveryFactsEntered.otherRecoveriesOfLastYear > 0)
-            recoveriesOfAllYears.notes.push(`Refunds for ${returnYear - 1}: ${dollarsAndCents(recoveryFactsEntered.otherRecoveriesOfLastYear)} of other refunds (Form 1098 box 4 and "Other recoveries") is not taxed yet. Enter it under "Other deductions of that year refunded this year" in the row of the person who deducted it.`);
+        const otherRecoveriesInRows = totalOfRefunds(returnRowsEntered.filter(rowOfLastYear => Number(rowOfLastYear.refundedTaxYear) === returnYear - 1 && rowOfLastYear.separateReturnFiledBy).map(rowOfLastYear => ({ refundAmountOfYear: amountNotBelowZero(rowOfLastYear.otherRecoveriesReceived) })));
+        const otherRecoveriesWithoutRow = roundToWholeCents(recoveryFactsEntered.otherRecoveriesOfLastYear - otherRecoveriesInRows);
+        if (otherRecoveriesWithoutRow > 0)
+            recoveriesOfAllYears.notes.push(`Refunds for ${returnYear - 1}: ${dollarsAndCents(otherRecoveriesWithoutRow)} of other refunds (Form 1098 box 4 and "Other recoveries") is in no row, so it is not taxed yet. Enter it under "Other deductions of that year refunded this year" in the row of the person who deducted it. If that person didn't itemize, none of it is taxable.`);
         return recoveriesOfAllYears;
     }
     const refundForLastYear = totalOfRefunds(refundsWithoutRow.filter(refundOnForm1099G => yearOfRefund(refundOnForm1099G) === returnYear - 1));

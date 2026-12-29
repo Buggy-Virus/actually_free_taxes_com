@@ -1291,10 +1291,11 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
 }
 // Refunds of deductions of earlier years: when a refund isn't taxed or a row isn't used, a note says so and what to do.
 {
-    const notesOfRefunds = (filingStatusThisYear, rowsOfEarlierReturns, refundsOnForms1099G) => {
+    const notesOfRefunds = (filingStatusThisYear, rowsOfEarlierReturns, refundsOnForms1099G, otherItemizedRecoveries = 0) => {
         const returnWithRefunds = makeState({ year: 2025, filingStatus: filingStatusThisYear });
         returnWithRefunds.otherIncome.sources = refundsOnForms1099G.map((refundOnForm1099G, i) => ({ id: i + 1, type: '1099-G', payer: 'State', amount: 0, ...refundOnForm1099G }));
         returnWithRefunds.otherIncome.earlierYearDeductionRecoveries = rowsOfEarlierReturns.map((rowOfReturn, i) => ({ id: i + 1, itemized: true, incomeTaxesDeducted: 9000, saltPaid: 9000, saltDeducted: 9000, totalItemized: 20000, filingStatus: 'single', taxableIncome: 60000, ...rowOfReturn }));
+        returnWithRefunds.otherIncome.otherItemizedRecoveries = otherItemizedRecoveries;
         return calculateTaxes(returnWithRefunds).recoveries.notes.join(' | ');
     };
     const ownReturnOf2024 = { refundedTaxYear: 2024, separateReturnFiledBy: 'taxpayer' };
@@ -1302,6 +1303,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     assert.ok(notesOfRefunds('married_joint', [ownReturnOf2024], []).includes('no refund was found'));
     assert.ok(notesOfRefunds('married_joint', [{ ...ownReturnOf2024, filingStatus: 'married_joint' }], [{ stateRefund: 500 }]).includes('Choose the status'));
     assert.ok(notesOfRefunds('married_joint', [ownReturnOf2024], [{ stateRefund: 500 }, { stateRefund: 700, owner: 'spouse' }]).includes("$700.00 state or local refund for 2024 on your spouse's Forms 1099-G is not taxed until"));
+    assert.ok(notesOfRefunds('married_joint', [ownReturnOf2024], [], 400).includes('$400.00 of other refunds'));
+    assert.ok(!notesOfRefunds('married_joint', [{ ...ownReturnOf2024, otherRecoveriesReceived: 400 }], [], 400).includes('of other refunds'), 'the note goes away once the row holds the amount');
     // The Schedule A instructions limited itemized deductions before 2010 and from 2013 to 2017.
     [[2009, true], [2010, false], [2012, false], [2013, true], [2017, true], [2018, false]].forEach(([refundedTaxYear, isLimitNoteShown]) => {
         const notesOfThatYear = notesOfRefunds('single', [{ refundedTaxYear, standardDeductionOverride: 6000 }], [{ stateRefund: 500, refundTaxYear: refundedTaxYear }]);
