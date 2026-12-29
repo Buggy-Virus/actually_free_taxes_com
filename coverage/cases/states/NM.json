@@ -2812,6 +2812,61 @@
         "stateReturnsCalc.NM.lines.RC-9": 3000,
         "stateReturnsCalc.NM.lines.RC-12": 15000
       }
+    },
+    {
+      "id": "NM.2024.rebate_income_counts_canceled_debt",
+      "jurisdiction": "NM",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+      "sourceNote": "PIT-RC line 11 list: \"Income from discharge of indebtedness not involving bankruptcy\". 4,000 left out for insolvency and 3,000 taxable count, 2,000 in bankruptcy does not. (Read 2026-12-28.)",
+      "covers": [
+        "NM.other_credits"
+      ],
+      "input": {
+        "residentState": "NM",
+        "w2s": [
+          {
+            "box1": 9000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 9000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 4000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 4000
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 3000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 0
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 2000,
+              "kind": "personal",
+              "isInBankruptcy": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.RC-11": 7000
+      }
     }
   ]
 }

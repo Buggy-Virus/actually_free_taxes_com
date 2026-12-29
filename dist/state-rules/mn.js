@@ -1,4 +1,5 @@
 import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { ageAtEndOfYear } from '../household.js';
 const MNDOR = 'https://www.revenue.state.mn.us/sites/default/files';
@@ -292,6 +293,10 @@ function computeMn(ctx, rules) {
     M['25'] = dollars(marked('military'));
     M1M_TYPED.forEach(([l]) => { if (!ADD_LINES.includes(l))
         M[l] = (M[l] || 0) + typedLine(l); });
+    // Line 28: from 2026 a student loan discharge that would have qualified under section 9675 of P.L. 117-2 is subtracted
+    // (Minn. Stat. 290.0132 subd. 24). That section covered private lenders too, but not a loan canceled for work for the lender.
+    if (year >= 2026 && !M['28'])
+        M['28'] = dollars(studentLoanDebtTaxedFederally(ctx));
     const subtractionLines = Object.keys(M).filter(k => Number(k) >= 11 && k !== rules.m1mTotal);
     M[rules.m1mTotal] = subtractionLines.reduce((s, k) => s + M[k], 0);
     L['7'] = M[rules.m1mTotal];

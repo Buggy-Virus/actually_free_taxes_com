@@ -5143,6 +5143,124 @@
         "stateReturnsCalc.NY.lines.17": 40000,
         "stateReturnsCalc.NY.lines.NYS-18": 12000
       }
+    },
+    {
+      "id": "NY.2026.student_loan_subtractions",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/forms/current-forms/it/it225i.htm",
+      "sourceNote": "IT-225 S-144: \"any student loan discharged or forgiven by the Secretary of Education allowed under any federally authorized program ... to the extent it was included in federal adjusted gross income\". 20,000 income-driven is subtracted; 5,000 canceled by a private lender is not. (Read 2026-12-28.)",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "studentLoanReason": "privateLender"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.31": 20000,
+        "stateReturnsCalc.NY.lines.33": 65000,
+        "agiCalc.result": 85000,
+        "stateReturnsCalc.NY.lines.S-144": 20000
+      }
+    },
+    {
+      "id": "NY.2026.student_loan_part_year",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/forms/current-forms/it/it225i.htm",
+      "sourceNote": "IT-203, New York State column: the subtraction follows the canceled debt in it, 181/365 of 20,000 = 9,918. (Read 2026-12-28.)",
+      "covers": [
+        "NY.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.NYS-29": 9918
+      }
     }
   ]
 }

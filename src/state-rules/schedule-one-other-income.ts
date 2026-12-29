@@ -51,7 +51,7 @@ export interface ScheduleOneOtherIncomeAmount {
 const PEOPLE: PersonRole[] = ['taxpayer', 'spouse'];
 const isOtherIncomeItem = (item: AllocatedItem) => /^schedule1Line:8[c-v]$/.test(item.ref) && item.ref !== 'schedule1Line:8d';
 
-function sharesOfItem(ctx: StateContext, stateCode: string, scheduleOneLine: string): { state: number; resident: number } {
+export function shareOfScheduleOneItem(ctx: StateContext, stateCode: string, scheduleOneLine: string): { state: number; resident: number } {
   const split = ctx.residency === 'part_year' ? ctx.partYear : ctx.residency === 'nonresident' ? ctx.nonresident : undefined;
   if (!split) return { state: 1, resident: 1 };
   const item = split.items.find(i => i.ref === `schedule1Line:${scheduleOneLine}`);
@@ -96,7 +96,7 @@ export function scheduleOneOtherIncomeAmounts(ctx: StateContext, stateCode: stri
       if (kind === '8e medical savings account') amount = medicalSavingsIncome[owner];
       if (kind === '8f' && form8889.length) amount = form8889.filter(f => f.owner === owner).reduce((t, f) => t + f.income, 0);
       if (!amount) return;
-      const share = sharesOfItem(ctx, stateCode, line);
+      const share = shareOfScheduleOneItem(ctx, stateCode, line);
       amounts.push({ owner, kind, amount, stateAmount: amount * share.state, residentAmount: amount * share.resident });
     });
   });

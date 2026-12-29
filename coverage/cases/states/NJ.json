@@ -6606,6 +6606,180 @@
       "expect": {
         "stateReturnsCalc.NJ.lines.19": 8000
       }
+    },
+    {
+      "id": "NJ.2024.canceled_business_debt",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/ppploan.shtml",
+      "sourceNote": "\"cancellation of debt (COD) or forgiveness of debt income is not subject to tax.\" Business receipts 40,000 and 10,000 of canceled business debt: federal profit 50,000, New Jersey line 18 40,000. A personal debt of 5,000 is not on any line. (Read 2026-12-28.)",
+      "covers": [
+        "NJ.business_income.categories"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "business:1"
+            },
+            {
+              "id": 2,
+              "creditor": "Card",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.18": 40000,
+        "stateReturnsCalc.NJ.lines.27": 100000,
+        "schedule1Lines.3": 50000
+      }
+    },
+    {
+      "id": "NJ.2025.canceled_business_debt",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/ppploan.shtml",
+      "sourceNote": "\"cancellation of debt (COD) or forgiveness of debt income is not subject to tax.\" Business receipts 40,000 and 10,000 of canceled business debt: federal profit 50,000, New Jersey line 18 40,000. A personal debt of 5,000 is not on any line. (Read 2026-12-28.)",
+      "covers": [
+        "NJ.business_income.categories"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "business:1"
+            },
+            {
+              "id": 2,
+              "creditor": "Card",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.18": 40000,
+        "stateReturnsCalc.NJ.lines.27": 100000,
+        "schedule1Lines.3": 50000
+      }
+    },
+    {
+      "id": "NJ.2026.canceled_business_debt",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/ppploan.shtml",
+      "sourceNote": "\"cancellation of debt (COD) or forgiveness of debt income is not subject to tax.\" Business receipts 40,000 and 10,000 of canceled business debt: federal profit 50,000, New Jersey line 18 40,000. A personal debt of 5,000 is not on any line. (Read 2026-12-28.)",
+      "covers": [
+        "NJ.business_income.categories"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 40000,
+              "expenses": {}
+            }
+          ],
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Bank",
+              "amountCanceled": 10000,
+              "kind": "business",
+              "usedIn": "business:1"
+            },
+            {
+              "id": 2,
+              "creditor": "Card",
+              "amountCanceled": 5000,
+              "kind": "personal"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.18": 40000,
+        "stateReturnsCalc.NJ.lines.27": 100000,
+        "schedule1Lines.3": 50000
+      }
     }
   ]
 }

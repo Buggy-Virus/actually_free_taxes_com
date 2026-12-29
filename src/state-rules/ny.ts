@@ -32,6 +32,7 @@ import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, St
 import type { PartYearInfo } from './residency.js';
 import { alimonyNotOnFederalReturn, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { canceledDebtInTypedAmountField, shareOfCanceledDebtIncome, studentLoanDebtTaxedFederally } from './canceled-debt.js';
 
 const PDF = 'https://www.tax.ny.gov/pdf';
 
@@ -297,7 +298,15 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   L['29'] = dollars(l29);
   // Line 30: NY 529 contributions (up to $5,000, $10,000 joint) and the 529 distributions included in federal AGI.
   L['30'] = dollars(Math.min(joint ? 10000 : 5000, pos(panelSum(ctx, 'ny-modifications', 'ny529Contributions')) + pos(panelSum(ctx, 'ny-529-deduction'))) + pos(panelSum(ctx, 'ny-modifications', 'ny529Earnings')));
-  L['31'] = dollars(typedSubtractions) + L['S-136'];
+  // Form IT-225 subtractions S-134, S-142 and S-144: student loans canceled for death or disability, by New York State, or
+  // under a federal program, "to the extent it was included in federal adjusted gross income" (from 2026 most are).
+  const studentLoansSubtracted = dollars(studentLoanDebtTaxedFederally(ctx, reason => reason !== 'privateLender'));
+  const subtractsStudentLoans = addsFederalAmountBesideTyped(typedSubtractions, (panelRows(ctx, 'ny-modifications')[0] || {}).canceledDebtInTypedAmount);
+  L['S-144'] = subtractsStudentLoans ? studentLoansSubtracted : 0;
+  if (studentLoansSubtracted) notes.push(subtractsStudentLoans
+    ? 'Form IT-225: New York leaves out student loans canceled for death or disability (S-134), by a New York State program (S-142) or under a federal program (S-144) that your federal return taxes. A program of another state does not count.'
+    : 'Form IT-225: your canceled student loan (S-134, S-142 or S-144) is taken to be in the other subtractions you typed. If it is not, answer the question there.');
+  L['31'] = dollars(typedSubtractions) + L['S-136'] + L['S-144'];
   L['32'] = L['25'] + L['26'] + L['27'] + L['28'] + L['29'] + L['30'] + L['31'];
   L['33'] = L['24'] - L['32'];
 
@@ -520,7 +529,7 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   // S-136: line 17 of the New York State column over line 17 of the Federal column, times the alimony; no more than the
   // alimony, and zero when negative.
   L['NYS-S-136'] = dollars(F['S-136'] * alimonyShareOfNewYork());
-  L['29'] = F['30'] + F['31']; L['NYS-29'] = dollars((L['29'] - F['S-136']) * py.dayShare) + L['NYS-S-136'];
+  L['29'] = F['30'] + F['31']; L['NYS-29'] = dollars((L['29'] - F['S-136'] - F['S-144']) * py.dayShare) + L['NYS-S-136'] + dollars(F['S-144'] * shareOfCanceledDebtIncome(ctx, 'NY'));
   L['30'] = F['32'];
   L['NYS-30'] = L['NYS-24'] + L['NYS-25'] + L['NYS-26'] + L['NYS-27'] + L['NYS-28'] + L['NYS-29'];
   L['31'] = F['33'];
@@ -767,6 +776,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'federalNolInOtherAdditions', label: 'If your federal net operating loss deduction is larger than your taxable income: is the rest (A-215) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it back'], ['yes', 'Yes']] },
       { key: 'alimonyReceivedInOtherAdditions', label: 'If you received alimony under an agreement from 2019 or later: is it (A-119) in those other additions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add it'], ['yes', 'Yes']] },
       { key: 'otherSubtractions', label: 'Line 31: other subtractions (Form IT-225 line 18)', kind: 'money' },
+      canceledDebtInTypedAmountField('those other subtractions'),
       { key: 'alimonyPaidInOtherSubtractions', label: 'If you paid alimony under an agreement from 2019 or later: is it (S-136) in those other subtractions?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: subtract it'], ['yes', 'Yes']] },
     ],
   },

@@ -40,6 +40,7 @@ import type { OtherStateCreditResult, StateComputation, StateContext, StateCredi
 import type { BracketDef } from '../types.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { canceledDebtInActivities } from './canceled-debt.js';
 import { dayOfYear, monthsOfResidence, rentBeforeLossLimitOfState, type NonresidentInfo, type PartYearInfo } from './residency.js';
 import { allocationLinesWithoutOtherIncomeItems, federalOtherIncomeInTypedAmountField, otherIncomeOnStateLines, type OtherIncomeOnStateLines, type StateLineOfOtherIncome } from './schedule-one-other-income.js';
 import { isAnswered } from './adjustments-of-each-spouse.js';
@@ -398,7 +399,11 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   // Gains and losses from property of the business or farm go on NJ-BUS-1 too, not on Schedule NJ-DOP (line 19).
   const businessPropertyGain = form4797Amounts(input, fed, { activity: 'businessOrFarm' }).wholeGain;
   if (fed.form4797) notes.push('Form 4797 sales: gains on business and farm property are in line 18 and the others in line 19, before the federal passive loss limit. If special depreciation or section 179 was deducted, the New Jersey gain differs (Worksheet GIT-DEP): enter the difference as New Jersey income by line.');
-  lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
+  // "Cancellation of debt" is not New Jersey income, so what Form 982 leaves on Schedules C, E and F comes out (B75).
+  const canceledBusinessDebt = canceledDebtInActivities(ctx, ['scheduleC', 'scheduleF']);
+  const canceledRentalDebt = canceledDebtInActivities(ctx, ['scheduleE']);
+  if (canceledBusinessDebt + canceledRentalDebt > 0) notes.push(`New Jersey does not tax canceled debt: $${dollars(canceledBusinessDebt + canceledRentalDebt).toLocaleString('en-US')} that is in your federal business, farm or rental income is left out.`);
+  lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6']) - canceledBusinessDebt + businessPropertyGain) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
   // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains. The federal
   // column (g) amount is used, so small business stock gain left out there (code Q) is left out here too: right from 2026,
   // and added back below for 2024 and 2025. Gain put off by a section 1045 rollover (code R) stays left out in every year:
@@ -474,7 +479,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): Stat
   lines['22'] = Math.max(0, dollars(typedLine('22') * daysShare));
   // Line 23: rents and royalties, before the federal passive loss limit.
   const se = fed.scheduleECalc;
-  lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) * itemShare('rental') + typedLine('23') * daysShare + otherIncomeOnLine('23')));
+  lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) - canceledRentalDebt : 0) * itemShare('rental') + typedLine('23') * daysShare + otherIncomeOnLine('23')));
   const typedOtherIncome = typedOtherIncomeOfPerson(ctx);
   // Line 24: gambling winnings less losses, on a Form W-2G or not (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
   const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) + pos(typedOtherIncome.taxpayer['8b']) + pos(typedOtherIncome.spouse['8b']) - pos(facts.njLotteryUnder10k);

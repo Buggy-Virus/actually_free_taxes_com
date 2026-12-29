@@ -2922,6 +2922,186 @@
         "stateReturnsCalc.IA.lines.2": -64750,
         "stateReturnsCalc.IA.lines.4": 5250
       }
+    },
+    {
+      "id": "IA.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legis.iowa.gov/docs/code/422.3.pdf",
+      "sourceNote": "No difference from the federal exclusions: Iowa Code 422.3(5)(b): the Code as amended. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; IA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "IA.starting_point"
+      ],
+      "input": {
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.IA.stateTaxableIncome": 45400,
+        "stateReturnsCalc.IA.stateTaxBeforeCredit": 2288.48
+      }
+    },
+    {
+      "id": "IA.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legis.iowa.gov/docs/code/422.3.pdf",
+      "sourceNote": "No difference from the federal exclusions: Iowa Code 422.3(5)(b): the Code as amended. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; IA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "IA.starting_point"
+      ],
+      "input": {
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.IA.stateTaxableIncome": 44250,
+        "stateReturnsCalc.IA.stateTaxBeforeCredit": 1681.5
+      }
+    },
+    {
+      "id": "IA.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.legis.iowa.gov/docs/code/422.3.pdf",
+      "sourceNote": "No difference from the federal exclusions: Iowa Code 422.3(5)(b): the Code as amended. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; IA taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "IA.starting_point"
+      ],
+      "input": {
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.IA.stateTaxableIncome": 43900,
+        "stateReturnsCalc.IA.stateTaxBeforeCredit": 1668.2
+      }
     }
   ]
 }

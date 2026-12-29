@@ -1,4 +1,5 @@
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { addsFederalAmountBesideTyped, federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, canceledDebtInTypedAmountField, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { formRatio } from './residency.js';
 const FORMS = 'https://forms.in.gov/Download.aspx?id=';
 const RENTER = { other: 3000, mfs: 1500 }; // Schedule 2 line 1 (2024, 2025)
@@ -168,7 +169,7 @@ const TYPED_LINES = [
     ['S1-2', 'Schedule 1 line 2: net operating loss deduction on federal Schedule 1 line 8a'],
     ['S1-4', 'Schedule 1 line 4: bonus depreciation add-back (may be negative)'],
     ['S1-5', 'Schedule 1 line 5: section 179 expense over the $25,000 ceiling'],
-    ['S1-6', 'Schedule 1 line 6: other add-back (codes 113-157, e.g. 148 employer student loan payments, 150 student loan discharge)'],
+    ['S1-6', 'Schedule 1 line 6: other add-back (codes 113-157, e.g. 148 employer student loan payments, 150 student loan discharge through 2025)'],
     ['S2-9', 'Schedule 2 line 9: Indiana net operating loss deduction (Schedule IT-40NOL)'],
     ['S2-11', 'Schedule 2 line 11: other deduction (codes 601-649 not asked elsewhere, e.g. 603 enterprise zone, 605 human services, 630 repayment)'],
 ];
@@ -318,7 +319,16 @@ function computeIn(ctx, rules, py) {
     S1['3'] = dollars(Math.max(0, exemptInterest - pos(ded.exemptInterestNotAddedBack)) * share('2b', '3b'));
     S1['4'] = typedLine('S1-4', true);
     S1['5'] = typedLine('S1-5');
-    S1['6'] = typedLine('S1-6', true);
+    // Line 6, code 150 (2024 and 2025; ended for 2026 by SEA 243 of 2026): student loans left out federally, except the
+    // programs the instructions name, death and disability, and insolvency.
+    const studentLoansLeftOut = year <= 2025 ? ofBothPeople(studentLoanDebtLeftOutFederally(ctx, STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN)) * shareOfDebtNotOnFederalReturn(ctx) : 0;
+    const typedLine6 = typedLine('S1-6', true);
+    const addsStudentLoans = addsFederalAmountBesideTyped(typedLine6, (typed.find(r => String(r.line) === 'S1-6' && r.canceledDebtInTypedAmount) || {}).canceledDebtInTypedAmount);
+    if (studentLoansLeftOut > 0)
+        notes.push(addsStudentLoans
+            ? `Schedule 1 line 6, code 150: Indiana adds back $${dollars(studentLoansLeftOut).toLocaleString('en-US')} of canceled student loans that your federal return leaves out.`
+            : 'Schedule 1 line 6, code 150: your canceled student loan is taken to be in the add-back you typed. If it is not, answer the question there.');
+    S1['6'] = typedLine6 + (addsStudentLoans ? dollars(studentLoansLeftOut) : 0);
     S1['7'] = S1['1'] + S1['2'] + S1['3'] + S1['4'] + S1['5'] + S1['6'];
     lines['2'] = S1['7'];
     lines['3'] = lines['1'] + lines['2'];
@@ -639,6 +649,7 @@ const PANELS = [
             { key: 'line', label: 'Line', kind: 'select', options: TYPED_LINES },
             { key: 'code', label: '3-digit code (lines 6 and 11)', kind: 'text' },
             { key: 'amount', label: 'Amount', kind: 'signed' },
+            canceledDebtInTypedAmountField('this add-back (line 6, code 150)'),
         ],
     },
     {

@@ -4341,6 +4341,208 @@
         "stateReturnsCalc.MD.lines.13D-5a": 100000,
         "stateReturnsCalc.MD.lines.13D-5b": 20000
       }
+    },
+    {
+      "id": "MD.2026.student_loans_and_main_home_debt",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "Tax-General 10-207(aa): \"the amount of student loan indebtedness discharged\" (code nn); (ee): main home debt \"without regard to the date limitation in 108(a)(1)(E)\", up to $100,000 for an individual (code qq). Loan 20,000; main home 130,000 taxed federally because the exclusion ended with 2025: 100,000. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 130000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13": 120000,
+        "agiCalc.result": 210000,
+        "stateReturnsCalc.MD.lines.SU-nn": 20000,
+        "stateReturnsCalc.MD.lines.SU-qq": 100000
+      }
+    },
+    {
+      "id": "MD.2026.main_home_debt_joint_limit",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "10-207(ee)(3): $200,000 for a joint return. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 250000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-qq": 200000
+      }
+    },
+    {
+      "id": "MD.2025.main_home_debt_left_out_federally",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "2025: the federal exclusion covers it, so nothing is in federal AGI to subtract. (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.MD.lines.SU-qq": 0
+      }
+    },
+    {
+      "id": "MD.2026.student_loan_part_year",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-207",
+      "sourceNote": "10-207(aa), Form 502 part-year: the part of the canceled debt that is in Maryland income comes off (181/365 of 20,000 = 9,918). (Read 2026-12-28.)",
+      "covers": [
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MD",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-nn": 9918
+      }
     }
   ]
 }

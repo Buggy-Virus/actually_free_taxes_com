@@ -3596,6 +3596,336 @@
         "stateReturnsCalc.NC.lines.14": 47250,
         "stateReturnsCalc.NC.lines.15": 2008
       }
+    },
+    {
+      "id": "NC.2024.schedule_s_10_main_home_debt",
+      "jurisdiction": "NC",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c)(1): \"For taxable years 2014 through 2025, the taxpayer must add the amount excluded ... for the discharge of qualified principal residence indebtedness\", Schedule S line 10. 30,000 excluded on Form 982: line 10 30,000; federal AGI 60,000. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.NC.lines.S-10": 30000,
+        "stateReturnsCalc.NC.lines.S-16": 30000
+      }
+    },
+    {
+      "id": "NC.2025.schedule_s_10_main_home_debt",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c)(1): \"For taxable years 2014 through 2025, the taxpayer must add the amount excluded ... for the discharge of qualified principal residence indebtedness\", Schedule S line 10. 30,000 excluded on Form 982: line 10 30,000; federal AGI 60,000. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.NC.lines.S-10": 30000,
+        "stateReturnsCalc.NC.lines.S-16": 30000
+      }
+    },
+    {
+      "id": "NC.2026.schedule_s_10_none_in_2026",
+      "jurisdiction": "NC",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c)(1): \"For taxable years 2014 through 2025, the taxpayer must add the amount excluded ... for the discharge of qualified principal residence indebtedness\". 2026: nothing is added, also for debt under an arrangement in writing before 2026. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "wasAgreedInWritingBefore2026": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.NC.lines.S-10": 0
+      }
+    },
+    {
+      "id": "NC.2025.schedule_s_10_insolvent_in_part",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c)(1): \"For taxable years 2014 through 2025, the taxpayer must add the amount excluded ... for the discharge of qualified principal residence indebtedness\"; if insolvent, \"limited to the amount ... that exceeds the amount ... that would have been excluded under section 108(a)(1)(B)\". Insolvent by 12,000: 30,000 - 12,000 = 18,000. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-10": 18000
+      }
+    },
+    {
+      "id": "NC.2024.schedule_s_13_student_loans",
+      "jurisdiction": "NC",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c), 2021 through 2025: add what section 108(f)(5) excludes over \"the exclusion that would have been allowed under the Internal Revenue Code as enacted as of May 1, 2020\". Income-driven repayment 20,000 is added; Public Service Loan Forgiveness 15,000 and a disability discharge 9,000 are not. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "amountNotIncome": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 15000,
+              "amountNotIncome": 15000,
+              "kind": "personal",
+              "studentLoanReason": "workRequirement"
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.NC.lines.S-13": 20000
+      }
+    },
+    {
+      "id": "NC.2025.schedule_s_typed_amount_wins",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c)(1): \"For taxable years 2014 through 2025, the taxpayer must add the amount excluded ... for the discharge of qualified principal residence indebtedness\". An amount typed on Schedule S line 10 is used instead of the figure from Form 982. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-schedule-s",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "10",
+                "amount": 25000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-10": 25000
+      }
+    },
+    {
+      "id": "NC.2025.schedule_pn_main_home_debt_nonresident",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "G.S. 105-153.5(c)(1): \"For taxable years 2014 through 2025, the taxpayer must add the amount excluded ... for the discharge of qualified principal residence indebtedness\". Schedule PN: in Column A, and not in Column B for a nonresident. (Read 2026-12-28.)",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-10": 30000,
+        "stateReturnsCalc.NC.lines.13-x10000": 6667
+      }
     }
   ]
 }

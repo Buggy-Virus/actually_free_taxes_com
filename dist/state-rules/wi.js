@@ -1,4 +1,5 @@
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { addsFederalAmountBesideTyped, federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, canceledDebtInTypedAmountField, mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const WIDOR = 'https://www.revenue.wi.gov';
@@ -205,9 +206,22 @@ function figureWi(ctx, rules, claimRetirement67) {
     const opts = panelRows(ctx, 'wi-options')[0] || {};
     const ageOf = (who) => ageAtEndOfYear((who === 'spouse' ? input.spouse : input.taxpayer)?.dateOfBirth, year);
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
-    // ---- Lines 1-3: federal AGI and the Schedule I adjustment (typed: Wisconsin's Internal Revenue Code differences).
+    // ---- Lines 1-3: federal AGI and the Schedule I adjustment (canceled debt, and typed: Wisconsin's other Internal Revenue Code differences).
     F['1'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
-    F['2'] = dollars(num(opts.scheduleI));
+    // Schedule I lines 1a and 1g: Wisconsin has not adopted the main home exclusion for these years, nor the federal rules
+    // for student loans canceled after 2020 (from 2026 not even for death or disability). Loans canceled for a work requirement,
+    // and debt also covered by insolvency or bankruptcy, stay out. A typed net amount may hold them.
+    const taxedStudentLoanReasons = year >= 2026 ? [...STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, 'deathOrDisability'] : STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN;
+    const homeDebtForScheduleI = ofBothPeople(mainHomeDebtLeftOutOnlyAsSuch(ctx));
+    const studentLoansForScheduleI = ofBothPeople(studentLoanDebtLeftOutFederally(ctx, taxedStudentLoanReasons));
+    const addsCanceledDebt = addsFederalAmountBesideTyped(num(opts.scheduleI), opts.canceledDebtInTypedAmount);
+    if (homeDebtForScheduleI + studentLoansForScheduleI > 0)
+        notes.push(addsCanceledDebt
+            ? `Schedule I: Wisconsin taxes $${dollars(homeDebtForScheduleI + studentLoansForScheduleI).toLocaleString('en-US')} of canceled debt that your federal return leaves out (line 1a main home debt, line 1g student loans). If you received Social Security, the taxable part changes too: figure it again with this income and enter the difference in the Schedule I amount.`
+            : 'Schedule I: canceled debt that Wisconsin taxes (lines 1a and 1g) is taken to be in the net adjustment you typed. If it is not, answer the question there.');
+    F['I-1a'] = addsCanceledDebt ? dollars(homeDebtForScheduleI) : 0;
+    F['I-1g'] = addsCanceledDebt ? dollars(studentLoansForScheduleI) : 0;
+    F['2'] = dollars(num(opts.scheduleI)) + F['I-1a'] + F['I-1g'];
     F['3'] = F['1'] + F['2'];
     // ---- Schedule SB (subtractions), lines figured from federal amounts.
     const interestFacts = panelRows(ctx, 'wi-interest-facts')[0] || {};
@@ -961,6 +975,7 @@ const PANELS = [
         ratingKey: 'adj-ira', size: 'lg',
         fields: [
             { key: 'scheduleI', label: 'Line 2: Schedule I line 3 net adjustment (negative to subtract)', kind: 'signed' },
+            canceledDebtInTypedAmountField('that Schedule I amount'),
             { key: 'retirement67', label: 'Retirement income subtraction for age 67+ (2025 on)', kind: 'select', options: [['auto', 'Claim it only if it gives the better result'], ['yes', 'Claim it'], ['no', 'Do not claim it']] },
             { key: 'spouseAgi', label: 'Married filing separately: your spouse\'s federal AGI', kind: 'money' },
         ],

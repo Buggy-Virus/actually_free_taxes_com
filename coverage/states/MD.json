@@ -67,7 +67,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/md.ts",
       "engineAnchor": "SU['hh'] = Math.max(0, regularCount * ex(lines['1'] - SU['ab']) - regularCount * ex(lines['1']));",
-      "gap": "Figured: line 2 (non-Maryland bond interest less the Maryland part), line 8 (state refunds), line 9 (child care, Form 2441 line 6 up to $3,000 / $6,000), 502SU ab (U.S. obligations), hh (exemption adjustment, Worksheet 13C), u, v, xa, xb, xd. Typed amounts with no logic: lines 3-5 (pickup, lump sum, other additions codes) and the other 502SU codes; no carryforward of excess ABLE contributions.",
+      "gap": "Figured: line 2 (non-Maryland bond interest less the Maryland part), line 8 (state refunds), line 9 (child care, Form 2441 line 6 up to $3,000 / $6,000), 502SU ab (U.S. obligations), hh (exemption adjustment, Worksheet 13C), u, v, xa, xb, xd. Typed amounts with no logic: lines 3-5 (pickup, lump sum, other additions codes) and the other 502SU codes; no carryforward of excess ABLE contributions. 502SU codes nn (canceled student loans) and qq (main home debt taxed federally from 2026) are figured.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",

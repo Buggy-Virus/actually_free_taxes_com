@@ -4203,6 +4203,186 @@
         "stateReturnsCalc.WV.lines.M-senior-cB": 6000,
         "stateReturnsCalc.WV.lines.4": 85000
       }
+    },
+    {
+      "id": "WV.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "WV",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://code.wvlegislature.gov/11-21-9/",
+      "sourceNote": "No difference from the federal exclusions: W. Va. Code 11-21-9(a): a Code date after the main home extension; 11-21-12(b) names no addition. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; WV taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "WV.starting_point"
+      ],
+      "input": {
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WV.stateTaxableIncome": 58000,
+        "stateReturnsCalc.WV.stateTaxBeforeCredit": 2090
+      }
+    },
+    {
+      "id": "WV.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://code.wvlegislature.gov/11-21-9/",
+      "sourceNote": "No difference from the federal exclusions: W. Va. Code 11-21-9(a): a Code date after the main home extension; 11-21-12(b) names no addition. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; WV taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "WV.starting_point"
+      ],
+      "input": {
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WV.stateTaxableIncome": 58000,
+        "stateReturnsCalc.WV.stateTaxBeforeCredit": 1966
+      }
+    },
+    {
+      "id": "WV.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "WV",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://code.wvlegislature.gov/11-21-9/",
+      "sourceNote": "No difference from the federal exclusions: W. Va. Code 11-21-9(a): a Code date after the main home extension; 11-21-12(b) names no addition. Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; WV taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "WV.starting_point"
+      ],
+      "input": {
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.WV.stateTaxableIncome": 58000,
+        "stateReturnsCalc.WV.stateTaxBeforeCredit": 1867
+      }
     }
   ]
 }

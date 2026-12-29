@@ -1014,6 +1014,12 @@ export interface LumpSumDistributionRow {
   estateTaxOnLumpSum?: number;
 }
 
+/**
+ * Why a student loan was canceled. workRequirement: Public Service Loan Forgiveness, teacher or health service programs;
+ * educationDepartment: income-driven repayment and any other federal program.
+ */
+export type StudentLoanCancellationReason = 'deathOrDisability' | 'workRequirement' | 'closedSchoolOrMisled' | 'educationDepartment' | 'stateProgram' | 'privateLender';
+
 /** One canceled debt (Form 1099-C), for Form 982 (WP-F8). With any row, taxable debt goes to its own line. */
 export interface CanceledDebtRow {
   id: number;
@@ -1026,6 +1032,8 @@ export interface CanceledDebtRow {
   /** The part that is not income to begin with: a gift, an exempt student loan discharge, interest that would have been
    * deductible, or a price reduction by the seller. */
   amountNotIncome?: number;
+  /** Blank when it is not a student loan. Some states have rules of their own for it. */
+  studentLoanReason?: StudentLoanCancellationReason | '';
   /** Box 6 code A, or granted by the court in a title 11 case. */
   isInBankruptcy?: boolean;
   /** business: also farm and rental debt, with usedIn. */

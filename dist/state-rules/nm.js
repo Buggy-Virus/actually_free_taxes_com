@@ -34,6 +34,7 @@
 import { businessNetProfits } from './business-profit.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { canceledDebtLeftOutExceptInBankruptcy, ofBothPeople } from './canceled-debt.js';
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
 const PACKET_2025 = `${REPO}/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf`;
@@ -377,7 +378,9 @@ function computeNm(ctx, rules) {
     const gainsFromOtherForms = capitalGainsFromOtherFormsByTerm(ctx.input.otherIncome?.capitalGainsFromOtherForms);
     RC['9'] = dollars(pos(fed.scheduleD?.lines['legacyShortTerm']) + pos(fed.scheduleD?.lines['legacyLongTerm']) + (fed.scheduleD?.form8949 || []).reduce((s, r) => s + Math.max(0, num(r.gain)), 0) + pos(gainsFromOtherForms.short) + pos(gainsFromOtherForms.long) + sum(s => (s.type === '1099-DIV' ? pos(s.capitalGainDistributions) : 0)));
     RC['10'] = dollars(pos(rc.gifts));
-    RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(rc.otherIncome));
+    // "Income from discharge of indebtedness not involving bankruptcy" counts (PIT-RC line 11 list), so what Form 982 leaves
+    // out for insolvency, a main home, a farm or real property business debt does too.
+    RC['11'] = dollars(pos(incomeLines['2a']) + pos(incomeLines['2b']) + pos(incomeLines['3a']) + pos(s1['8b']) + pos(s1['2a']) + pos(s1['8c']) + ofBothPeople(canceledDebtLeftOutExceptInBankruptcy(ctx)) + pos(rc.otherIncome));
     const mgiSum = ['4', '5', '6', '7', '8', '9', '10', '11'].reduce((s, l) => s + RC[l], 0) + (mfs ? dollars(pos(rc.spouseIncome)) : 0);
     // "Total must equal or exceed Federal Adjusted Gross Income".
     RC['12'] = Math.max(mgiSum, agi);

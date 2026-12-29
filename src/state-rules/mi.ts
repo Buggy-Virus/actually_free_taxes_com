@@ -447,7 +447,8 @@ function computeMi(ctx: StateContext, rules: MiYearRules): StateComputation {
     H['17'] = Math.max(0, dollars(num(s1['5'])));
     H['18'] = dollars(pos(inc['4b']) + pos(inc['5b']));
     H['19'] = dollars(num(inc['7']));
-    H['20'] = dollars(pos(s1['2a']) + Math.max(0, pos(s1['8b']) - 300) + num(s1['8z']));
+    // Household income is federal AGI plus what it leaves out (MCL 206.510(1)), so taxable canceled debt counts.
+    H['20'] = dollars(pos(s1['2a']) + Math.max(0, pos(s1['8b']) - 300) + pos(s1['8c']) + num(s1['8z']));
     H['21'] = Math.max(0, dollars(pos(inc['6a']) - pos(hp.medicarePremiums)));
     H['22'] = dollars(pos(hp.childSupport));
     H['23'] = dollars(pos(s1['7']));

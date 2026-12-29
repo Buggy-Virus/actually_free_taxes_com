@@ -3184,6 +3184,186 @@
         "stateReturnsCalc.UT.lines.9": 21000,
         "stateReturnsCalc.UT.lines.10": 945
       }
+    },
+    {
+      "id": "UT.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S103_2025050720250507.html",
+      "sourceNote": "No difference from the federal exclusions: sec. 59-10-103 names no adjustment for canceled debt (federal conformity date not read). Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; UT taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "UT.starting_point"
+      ],
+      "input": {
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.UT.stateTaxableIncome": 60000,
+        "stateReturnsCalc.UT.stateTaxBeforeCredit": 2405
+      }
+    },
+    {
+      "id": "UT.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S103_2025050720250507.html",
+      "sourceNote": "No difference from the federal exclusions: sec. 59-10-103 names no adjustment for canceled debt (federal conformity date not read). Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; UT taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "UT.starting_point"
+      ],
+      "input": {
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.UT.stateTaxableIncome": 60000,
+        "stateReturnsCalc.UT.stateTaxBeforeCredit": 2298
+      }
+    },
+    {
+      "id": "UT.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S103_2025050720250507.html",
+      "sourceNote": "No difference from the federal exclusions: sec. 59-10-103 names no adjustment for canceled debt (federal conformity date not read). Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; UT taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "UT.starting_point"
+      ],
+      "input": {
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.UT.stateTaxableIncome": 60000,
+        "stateReturnsCalc.UT.stateTaxBeforeCredit": 2241
+      }
     }
   ]
 }

@@ -4354,6 +4354,48 @@
         "stateReturnsCalc.MN.lines.3": 21000,
         "stateReturnsCalc.MN.lines.9": 6050
       }
+    },
+    {
+      "id": "MN.2026.student_loan_subtraction",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revisor.mn.gov/statutes/cite/290.0132",
+      "sourceNote": "290.0132 subd. 24: a discharge after December 31, 2025 that \"otherwise qualifies for the exclusion under\" section 9675 of P.L. 117-2 is a qualified student loan discharge. 20,000 taxed on federal line 8c is subtracted on Schedule M1M line 28. (Read 2026-12-28.)",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 20000,
+              "kind": "personal",
+              "studentLoanReason": "educationDepartment"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 80000,
+        "stateReturnsCalc.MN.lines.M1M-28": 20000
+      }
     }
   ]
 }

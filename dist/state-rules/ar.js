@@ -1,5 +1,6 @@
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
@@ -261,6 +262,21 @@ const OI_SUB = ['12', '13', '14', '15', '16', '17', '18'];
  * other numbers for "Other"). Ark. Code 26-51-404(a)(1)(E) taxes "income derived from any source whatever". The federal
  * exclusions behind lines 8c and 8r are Arkansas law: sections 108 (26-51-404(b)(10)) and 117 (26-51-404(a)(4)).
  */
+const AR_TAXED_STUDENT_LOAN_REASONS = ['closedSchoolOrMisled', 'educationDepartment', 'stateProgram', 'privateLender'];
+/**
+ * Canceled debt left out federally that is Arkansas income (AR-OI line 8). Sections 108 and 1017 are adopted "as in effect
+ * on January 1, 2019" (Act 870 of 2019, Ark. Code 26-51-404(b)(10)), before the main home exclusion was extended past 2017;
+ * student loans canceled "from other programs would be included" (instructions, item 15). An amount typed on AR-OI line 8
+ * is used alone until the filer says it does not hold the federal amounts.
+ */
+function arCanceledDebtLeftOutFederally(ctx) {
+    const typed = panelRows(ctx, 'ar-other-income').filter(r => String(r.line) === '8' && pos(r.amount) > 0);
+    if (typed.length && !typed.some(r => r.federalOtherIncomeInTypedAmount === 'no'))
+        return { taxpayer: 0, spouse: 0 };
+    const home = mainHomeDebtLeftOutOnlyAsSuch(ctx);
+    const loans = studentLoanDebtLeftOutFederally(ctx, AR_TAXED_STUDENT_LOAN_REASONS);
+    return { taxpayer: home.taxpayer + loans.taxpayer, spouse: home.spouse + loans.spouse };
+}
 const AR_NOT_RECEIVED_INCOME = 'Arkansas taxes income "in the taxable year in which received" (Ark. Code 26-51-404(a)(2)), and an inclusion under section 951 or 951A is not a payment you received. If Arkansas taxes it in your case, enter it as an AR-OI addition.';
 const AR_OI_LINE_OF_OTHER_INCOME = {
     '8c': { line: '8' }, '8e medical savings account': { line: '2' }, '8e typed': { line: '3' }, '8f': { line: '2' },
@@ -374,6 +390,12 @@ function gatherFacts(ctx, rules) {
     const otherIncome = arOtherIncomeOnOi(ctx);
     otherIncome.counted.forEach(a => { L['22'][a.owner] += a.amount; });
     notes.push(...otherIncome.notes);
+    const debtTaxedByArkansasOnly = arCanceledDebtLeftOutFederally(ctx);
+    WHO.forEach(who => { L['22'][who] += debtTaxedByArkansasOnly[who]; });
+    if (ofBothPeople(mainHomeDebtLeftOutOnlyAsSuch(ctx)) > 0)
+        notes.push('Arkansas taxes canceled main home debt that federal law leaves out (AR-OI line 8): it follows section 108 as in effect on January 1, 2019, which covers only debt canceled before 2018 or under an arrangement in writing before 2018. If yours was agreed in writing before 2018, enter it as a subtraction on AR-OI.');
+    if (ofBothPeople(studentLoanDebtLeftOutFederally(ctx, AR_TAXED_STUDENT_LOAN_REASONS)) > 0)
+        notes.push('Arkansas taxes canceled student loans that federal law leaves out, except Public Service Loan Forgiveness and total and permanent disability (AR-OI line 8).');
     panelRows(ctx, 'ar-other-income').forEach(r => {
         const line = String(r.line || '');
         const amt = pos(r.amount);
@@ -1071,10 +1093,12 @@ function computeArPartYear(ctx, rules) {
     cMap.forEach(([line, keys]) => { L[`C-${line}`] = dollars(ab(line) * share(...keys)); });
     // Line 22: each Schedule 1 amount of its own item follows that item; the rest follows lines 8b, 8d and 8z.
     const otherIncome = arOtherIncomeOnOi(ctx).counted;
-    if (otherIncome.length) {
+    const debtTaxedByArkansasOnly = ofBothPeople(arCanceledDebtLeftOutFederally(ctx));
+    if (otherIncome.length || debtTaxedByArkansasOnly) {
         const rest = allocationLinesWithoutOtherIncomeItems(ctx, 'AR', ['s1-8b', 's1-8z']);
         const restShare = rest.federal ? Math.min(1, Math.max(0, rest.state / rest.federal)) : py.dayShare;
-        L['C-22'] = dollars((ab('22') - otherIncome.reduce((t, a) => t + a.amount, 0)) * restShare + otherIncome.reduce((t, a) => t + a.stateAmount, 0));
+        L['C-22'] = dollars((ab('22') - otherIncome.reduce((t, a) => t + a.amount, 0) - debtTaxedByArkansasOnly) * restShare + otherIncome.reduce((t, a) => t + a.stateAmount, 0)
+            + debtTaxedByArkansasOnly * shareOfDebtNotOnFederalReturn(ctx));
     }
     L['C-23'] = cMap.reduce((t, [line]) => t + L[`C-${line}`], 0);
     // The Texarkana exemption (AR1000ADJ line 1) is income earned in Texarkana, Arkansas (or while a resident there), all

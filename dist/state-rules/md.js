@@ -1,4 +1,5 @@
-import { creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, creditableReturns, dollars, federalAdjustedGrossIncomeOnForm, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
+import { canceledDebtInTypedAmountField, mainHomeDebtTaxedBecauseOfDate, studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
@@ -355,7 +356,20 @@ function computeMd(ctx, rules) {
     if (SU['ab'] > 0 && lines['1'] > thresholdHh) {
         SU['hh'] = Math.max(0, regularCount * ex(lines['1'] - SU['ab']) - regularCount * ex(lines['1']));
     }
-    SU['total'] = SU['ab'] + SU['u'] + SU['v'] + SU['xa'] + SU['xb'] + SU['xd'] + SU['hh'] + SU['other'];
+    // Codes nn and qq: canceled student loans, and canceled main home debt "without regard to the date limitation", up to
+    // $100,000 ($200,000), when they are in federal AGI (Tax-General 10-207(aa) and (ee)). A typed amount may hold them.
+    const typedSubtractionRows = typed.filter(r => String(r.line) === 'SU');
+    const subtractsCanceledDebt = addsFederalAmountBesideTyped(SU['other'], (typedSubtractionRows.find(r => r.canceledDebtInTypedAmount) || {}).canceledDebtInTypedAmount);
+    const mainHomeDebtLimit = mfj || ['head_of_household', 'qualifying_surviving_spouse'].includes(ctx.input.filingStatus) ? 200000 : 100000;
+    const canceledStudentLoans = studentLoanDebtTaxedFederally(ctx) * resShare('s1-8z');
+    const canceledMainHomeDebt = Math.min(mainHomeDebtLimit, mainHomeDebtTaxedBecauseOfDate(ctx)) * resShare('s1-8z');
+    SU['nn'] = subtractsCanceledDebt ? dollars(canceledStudentLoans) : 0;
+    SU['qq'] = subtractsCanceledDebt ? dollars(canceledMainHomeDebt) : 0;
+    if (canceledStudentLoans + canceledMainHomeDebt > 0)
+        notes.push(subtractsCanceledDebt
+            ? 'Form 502SU: Maryland leaves out canceled student loans (code nn; attach the notice) and canceled debt on the home you own and live in (code qq) that your federal return taxes.'
+            : 'Form 502SU: your canceled student loan or main home debt (codes nn and qq) is taken to be in the subtraction you typed. If it is not, answer the question there.');
+    SU['total'] = SU['nn'] + SU['qq'] + SU['ab'] + SU['u'] + SU['v'] + SU['xa'] + SU['xb'] + SU['xd'] + SU['hh'] + SU['other'];
     lines['13'] = SU['total'];
     // Line 14: two-income subtraction (Worksheet 13D): the smaller spouse's income (wages, self-employment, their own
     // 1099s, retirement and amounts typed on the federal return less their subtractions), up to $1,200.
@@ -930,6 +944,7 @@ const PANELS = [
             { key: 'line', label: 'Line', kind: 'select', options: TYPED_LINES },
             { key: 'code', label: 'Code letter', kind: 'text' },
             { key: 'amount', label: 'Amount', kind: 'money' },
+            canceledDebtInTypedAmountField('this subtraction (Form 502SU codes nn and qq)'),
         ],
     },
     {

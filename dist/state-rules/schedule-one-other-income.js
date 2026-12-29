@@ -30,7 +30,7 @@ export const SCHEDULE_ONE_OTHER_INCOME_LABELS = {
 };
 const PEOPLE = ['taxpayer', 'spouse'];
 const isOtherIncomeItem = (item) => /^schedule1Line:8[c-v]$/.test(item.ref) && item.ref !== 'schedule1Line:8d';
-function sharesOfItem(ctx, stateCode, scheduleOneLine) {
+export function shareOfScheduleOneItem(ctx, stateCode, scheduleOneLine) {
     const split = ctx.residency === 'part_year' ? ctx.partYear : ctx.residency === 'nonresident' ? ctx.nonresident : undefined;
     if (!split)
         return { state: 1, resident: 1 };
@@ -80,7 +80,7 @@ export function scheduleOneOtherIncomeAmounts(ctx, stateCode) {
                 amount = form8889.filter(f => f.owner === owner).reduce((t, f) => t + f.income, 0);
             if (!amount)
                 return;
-            const share = sharesOfItem(ctx, stateCode, line);
+            const share = shareOfScheduleOneItem(ctx, stateCode, line);
             amounts.push({ owner, kind, amount, stateAmount: amount * share.state, residentAmount: amount * share.resident });
         });
     });

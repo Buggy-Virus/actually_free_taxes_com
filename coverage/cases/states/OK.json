@@ -2793,6 +2793,186 @@
         "stateReturnsCalc.OK.lines.S-15": 0,
         "stateReturnsCalc.OK.lines.25": 0
       }
+    },
+    {
+      "id": "OK.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "OK",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf",
+      "sourceNote": "No difference from the federal exclusions: 68 O.S. 2353: the Code \"as the same may be amended or adopted from time to time\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; OK taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "OK.starting_point"
+      ],
+      "input": {
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.OK.stateTaxableIncome": 52650,
+        "stateReturnsCalc.OK.stateTaxBeforeCredit": 2314
+      }
+    },
+    {
+      "id": "OK.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "OK",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf",
+      "sourceNote": "No difference from the federal exclusions: 68 O.S. 2353: the Code \"as the same may be amended or adopted from time to time\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; OK taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "OK.starting_point"
+      ],
+      "input": {
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.OK.stateTaxableIncome": 52650,
+        "stateReturnsCalc.OK.stateTaxBeforeCredit": 2314
+      }
+    },
+    {
+      "id": "OK.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "OK",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf",
+      "sourceNote": "No difference from the federal exclusions: 68 O.S. 2353: the Code \"as the same may be amended or adopted from time to time\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; OK taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "OK.starting_point"
+      ],
+      "input": {
+        "residentState": "OK",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.OK.stateTaxableIncome": 52650,
+        "stateReturnsCalc.OK.stateTaxBeforeCredit": 2156
+      }
     }
   ]
 }

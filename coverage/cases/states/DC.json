@@ -2568,6 +2568,186 @@
         "stateReturnsCalc.DC.lines.D30-net": 12000,
         "stateReturnsCalc.DC.lines.D30-taxable": 3400
       }
+    },
+    {
+      "id": "DC.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "DC",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "sourceNote": "No difference from the federal exclusions: D.C. Code 47-1801.04(28): federal provisions \"apply on the same dates\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; DC taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "DC.starting_point"
+      ],
+      "input": {
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.DC.stateTaxableIncome": 45400,
+        "stateReturnsCalc.DC.stateTaxBeforeCredit": 2553
+      }
+    },
+    {
+      "id": "DC.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "sourceNote": "No difference from the federal exclusions: D.C. Code 47-1801.04(28): federal provisions \"apply on the same dates\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; DC taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "DC.starting_point"
+      ],
+      "input": {
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.DC.stateTaxableIncome": 45000,
+        "stateReturnsCalc.DC.stateTaxBeforeCredit": 2527
+      }
+    },
+    {
+      "id": "DC.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "DC",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "sourceNote": "No difference from the federal exclusions: D.C. Code 47-1801.04(28): federal provisions \"apply on the same dates\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; DC taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "DC.starting_point"
+      ],
+      "input": {
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.DC.stateTaxableIncome": 45000,
+        "stateReturnsCalc.DC.stateTaxBeforeCredit": 2527
+      }
     }
   ]
 }

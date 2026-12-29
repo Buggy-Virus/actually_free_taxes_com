@@ -3665,6 +3665,186 @@
         "stateReturnsCalc.DE.lines.1": 58333,
         "stateReturnsCalc.DE.lines.A-1": 11667
       }
+    },
+    {
+      "id": "DE.2024.canceled_debt_left_out_as_federally",
+      "jurisdiction": "DE",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc01/index.html",
+      "sourceNote": "No difference from the federal exclusions: 30 Del. C. 1101: the Code \"as the same may have been or shall become effective\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; DE taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "DE.starting_point"
+      ],
+      "input": {
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.DE.stateTaxableIncome": 56750,
+        "stateReturnsCalc.DE.stateTaxBeforeCredit": 2765
+      }
+    },
+    {
+      "id": "DE.2025.canceled_debt_left_out_as_federally",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc01/index.html",
+      "sourceNote": "No difference from the federal exclusions: 30 Del. C. 1101: the Code \"as the same may have been or shall become effective\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; DE taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "DE.starting_point"
+      ],
+      "input": {
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.DE.stateTaxableIncome": 56750,
+        "stateReturnsCalc.DE.stateTaxBeforeCredit": 2765
+      }
+    },
+    {
+      "id": "DE.2026.canceled_debt_left_out_as_federally",
+      "jurisdiction": "DE",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc01/index.html",
+      "sourceNote": "No difference from the federal exclusions: 30 Del. C. 1101: the Code \"as the same may have been or shall become effective\". Main home debt 30,000, a card debt of 5,000 canceled while insolvent, and a student loan of 9,000 canceled for disability are left out federally; DE taxes the same income as on the wages of 60,000 alone. (Read 2026-12-28.)",
+      "covers": [
+        "DE.starting_point"
+      ],
+      "input": {
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTax": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "canceledDebts": [
+            {
+              "id": 1,
+              "creditor": "Lender",
+              "amountCanceled": 30000,
+              "kind": "mainHome",
+              "loanBalanceBefore": 300000,
+              "insolvencyBeforeCancellation": 8000,
+              "wasAgreedInWritingBefore2026": true
+            },
+            {
+              "id": 2,
+              "creditor": "Lender",
+              "amountCanceled": 5000,
+              "kind": "personal",
+              "insolvencyBeforeCancellation": 5000
+            },
+            {
+              "id": 3,
+              "creditor": "Lender",
+              "amountCanceled": 9000,
+              "amountNotIncome": 9000,
+              "kind": "personal",
+              "studentLoanReason": "deathOrDisability"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 60000,
+        "stateReturnsCalc.DE.stateTaxableIncome": 56750,
+        "stateReturnsCalc.DE.stateTaxBeforeCredit": 2765
+      }
     }
   ]
 }
