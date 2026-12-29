@@ -34,7 +34,10 @@ result other groups read stops moving. Group 2 rests on it. Highest number used:
 
 Coordination (2026-12-29): a coordinator session runs this group with `/work-plan-group 1`, one new
 session per item. Item sessions commit on their own branch; the coordinator merges into the local
-`master` and runs `npm test`. Nothing is pushed. Two lanes run side by side, one item of each at a
+`master`, runs `npm test` and pushes `master` when it passes (the git rules of 2026-12-29 in
+`CLAUDE.md`). Once 1.6 is merged, this coordinator copies the gap-text table into `docs/`, rewrites
+this note for a cloud coordinator, pushes `master` and moves to the cloud (owner, 2026-12-29); it
+starts no other item on the owner's computer before that. Two lanes run side by side, one item of each at a
 time: the federal lane (every item in it changes `src/tax-engine.ts`) and the state lane (state
 modules, and no federal code). The state lane waits while 1.12 or 1.13 runs, because those change
 what a dozen state modules read. Items 1.10 to 1.19 came out of 1.1, ten where the owner was told to
@@ -144,8 +147,8 @@ folder, one subfolder per item.
 
 ### State lane, in this order
 
-- [ ] **1.2. Excess business loss on state returns.** (2026-12-25; held on 2026-12-29 until the
-  5-hour usage window resets at 17:00 UTC, then started by the coordinator) Federal Schedule 1 line 8p moves the
+- [ ] **1.2. Excess business loss on state returns.** (2026-12-25; held on 2026-12-29 for the
+  cloud coordinator, which starts it first) Federal Schedule 1 line 8p moves the
   income of every state that starts from federal AGI, and no module applies the state's own limit.
   California (FTB 3461) and Kentucky (Form 461-K) have one; check every other state. Arkansas,
   Mississippi, New Jersey and Pennsylvania don't limit the loss at all.
