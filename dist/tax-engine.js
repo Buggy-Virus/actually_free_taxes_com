@@ -33,7 +33,7 @@ import { computeForm8814 } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts } from './schedule-h.js';
 import { computeScheduleR, hasScheduleRFacts } from './schedule-r.js';
 import { figureForm6251Lines4To7 } from './form6251.js';
-import { itemizedDeductionRecoveries, minimumTaxRulesOfEarlierYear } from './itemized-deduction-recoveries.js';
+import { itemizedDeductionRecoveries, minimumTaxRulesOfEarlierYear, standardDeductionOfYearBefore2024 } from './itemized-deduction-recoveries.js';
 import { baseYearRateBands, computeScheduleJ, hasScheduleJFacts, missingScheduleJBaseYears } from './schedule-j.js';
 import { computeForm8615, hasForm8615ParentFacts, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116 } from './form1116.js';
@@ -1002,6 +1002,9 @@ function lowerAmountsCarriedToNextYear(result, form982) {
  * the Forms 1099-R, before anything else is figured, so the federal and state forms all read the same amounts. */
 export function calculateTaxes(enteredTaxState) {
     const careExpenseTotals = careExpensesThatCount(enteredTaxState);
+    return { ...figureWithLumpSums(enteredTaxState, careExpenseTotals), careExpenseTotals };
+}
+function figureWithLumpSums(enteredTaxState, careExpenseTotals) {
     const state = careExpenseTotals.fromThirteenthBirthday > 0
         ? { ...enteredTaxState, dependents: { ...enteredTaxState.dependents, childCareExpenses: careExpenseTotals.countedCareExpenses } } : enteredTaxState;
     const rows = enteredLumpSums(state.otherIncome?.lumpSumDistributions);
@@ -1659,6 +1662,13 @@ function computeReturn(state, opts) {
         otherRecoveriesOfLastYear: Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts,
         lastYearDeductions: state.otherIncome?.priorYearDeductions,
         earlierYearRecoveries: state.otherIncome?.earlierYearDeductionRecoveries,
+        standardDeductionAmountsOf: refundedTaxYear => {
+            const taxRulesOfYear = TAX_CONSTANTS[refundedTaxYear];
+            if (!taxRulesOfYear)
+                return standardDeductionOfYearBefore2024(refundedTaxYear);
+            const { standardDeduction, additionalStdDeduction } = taxRulesOfYear;
+            return { single: standardDeduction.single, joint: standardDeduction.married_joint, hoh: standardDeduction.head_of_household, boxMarried: additionalStdDeduction.married, boxUnmarried: additionalStdDeduction.unmarried };
+        },
         figureTaxOfYear: (taxYearRefunded, filingStatusThen, incomeOfThatYear, useTaxRateSchedules) => {
             const coreFilingStatusThen = normalizeFilingStatus(filingStatusThen);
             const taxRulesOfYear = TAX_CONSTANTS[taxYearRefunded];

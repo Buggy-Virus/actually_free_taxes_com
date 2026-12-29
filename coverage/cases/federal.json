@@ -43769,23 +43769,23 @@
           "adoptionCreditCarryforwardRows": [
             {
               "id": 1,
-              "creditYear": 2021,
-              "carryforwardAmount": 400
+              "yearCreditArose": 2021,
+              "creditAmountCarriedForward": 400
             },
             {
               "id": 2,
-              "creditYear": 2022,
-              "carryforwardAmount": 500
+              "yearCreditArose": 2022,
+              "creditAmountCarriedForward": 500
             },
             {
               "id": 3,
-              "creditYear": 2024,
-              "carryforwardAmount": 600
+              "yearCreditArose": 2024,
+              "creditAmountCarriedForward": 600
             },
             {
               "id": 4,
-              "creditYear": 2025,
-              "carryforwardAmount": 2280
+              "yearCreditArose": 2025,
+              "creditAmountCarriedForward": 2280
             }
           ],
           "adoptionChildren": [
@@ -43834,18 +43834,18 @@
           "adoptionCreditCarryforwardRows": [
             {
               "id": 1,
-              "creditYear": 2018,
-              "carryforwardAmount": 999
+              "yearCreditArose": 2018,
+              "creditAmountCarriedForward": 999
             },
             {
               "id": 2,
-              "creditYear": 2019,
-              "carryforwardAmount": 1500
+              "yearCreditArose": 2019,
+              "creditAmountCarriedForward": 1500
             },
             {
               "id": 3,
-              "creditYear": 2020,
-              "carryforwardAmount": 200
+              "yearCreditArose": 2020,
+              "creditAmountCarriedForward": 200
             }
           ]
         }
@@ -44200,8 +44200,8 @@
           "adoptionCreditCarryforwardRows": [
             {
               "id": 1,
-              "creditYear": 2024,
-              "carryforwardAmount": 700
+              "yearCreditArose": 2024,
+              "creditAmountCarriedForward": 700
             }
           ],
           "adoptionChildren": [
@@ -45355,7 +45355,7 @@
               "totalItemized": 27000,
               "filingStatus": "married_joint",
               "taxableIncome": 90000,
-              "taxYear": 2022
+              "refundedTaxYear": 2022
             }
           ]
         }
@@ -45398,7 +45398,7 @@
               "totalItemized": 30000,
               "filingStatus": "single",
               "taxableIncome": 180000,
-              "taxYear": 2021,
+              "refundedTaxYear": 2021,
               "alternativeMinimumTaxThatYear": 800
             }
           ]
@@ -45479,9 +45479,9 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.multiple": 20,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 24000,
-        "retirementDistributions.0.generalRule.exclusionPercentage": 45,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 20,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 45,
         "retirementDistributions.0.taxable": 660
       }
     },
@@ -45518,9 +45518,9 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.multiple": 20,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 24000,
-        "retirementDistributions.0.generalRule.exclusionPercentage": 45,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 20,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 45,
         "retirementDistributions.0.taxable": 660
       }
     },
@@ -45557,9 +45557,9 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.multiple": 20,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 24000,
-        "retirementDistributions.0.generalRule.exclusionPercentage": 45,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 20,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 45,
         "retirementDistributions.0.taxable": 660
       }
     },
@@ -45596,8 +45596,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.exclusionPercentage": 63.1,
-        "retirementDistributions.0.generalRule.taxFreeThisYear": 236.63,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 63.1,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 236.63,
         "retirementDistributions.0.taxable": 138.37
       }
     },
@@ -45635,8 +45635,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.exclusionPercentage": 22.5,
-        "retirementDistributions.0.generalRule.taxFreeThisYear": 396.9,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 22.5,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 396.9,
         "retirementDistributions.0.taxable": 1595.1
       }
     },
@@ -45673,7 +45673,7 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.taxFreeThisYear": 363.83,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 363.83,
         "retirementDistributions.0.taxable": 1253.17
       }
     },
@@ -45712,10 +45712,10 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.lastSurvivorMultiple": 22,
-        "retirementDistributions.0.generalRule.multiple": 16,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 121200,
-        "retirementDistributions.0.generalRule.exclusionPercentage": 51.7,
+        "retirementDistributions.0.generalRuleAmounts.lastSurvivorMultiple": 22,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 16,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 121200,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 51.7,
         "retirementDistributions.0.taxable": 2898
       }
     },
@@ -45794,7 +45794,7 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 132000,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 132000,
         "retirementDistributions.0.taxable": 3000
       }
     },
@@ -45832,10 +45832,10 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.yearsOfGuaranteedPayments": 18,
-        "retirementDistributions.0.generalRule.refundFeaturePercentage": 15,
-        "retirementDistributions.0.generalRule.refundFeatureValue": 3158,
-        "retirementDistributions.0.generalRule.investmentInContract": 17895,
+        "retirementDistributions.0.generalRuleAmounts.yearsOfGuaranteedPayments": 18,
+        "retirementDistributions.0.generalRuleAmounts.refundFeaturePercentage": 15,
+        "retirementDistributions.0.generalRuleAmounts.refundFeatureValue": 3158,
+        "retirementDistributions.0.generalRuleAmounts.investmentInContract": 17895,
         "retirementDistributions.0.taxable": 304.8
       }
     },
@@ -45873,8 +45873,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.refundFeatureValue": 2856,
-        "retirementDistributions.0.generalRule.investmentInContract": 18197
+        "retirementDistributions.0.generalRuleAmounts.refundFeatureValue": 2856,
+        "retirementDistributions.0.generalRuleAmounts.investmentInContract": 18197
       }
     },
     {
@@ -45912,8 +45912,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.multiple": 19.3,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 115800,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 19.3,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 115800,
         "retirementDistributions.0.taxable": 3000
       }
     },
@@ -45951,8 +45951,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.multiple": 4.9,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 11760,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 4.9,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 11760,
         "retirementDistributions.0.taxable": 480
       }
     },
@@ -45990,8 +45990,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 169680,
-        "retirementDistributions.0.generalRule.exclusionPercentage": 18,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 169680,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 18,
         "retirementDistributions.0.taxable": 3936
       }
     },
@@ -46030,7 +46030,7 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.taxFreePerPayment": 600,
+        "retirementDistributions.0.generalRuleAmounts.taxFreePerPayment": 600,
         "retirementDistributions.0.taxable": 320
       }
     },
@@ -46068,8 +46068,8 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.taxFreeThisYear": 500,
-        "retirementDistributions.0.generalRule.costLeftForNextYear": 0,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 500,
+        "retirementDistributions.0.generalRuleAmounts.costLeftForNextYear": 0,
         "retirementDistributions.0.taxable": 9499.96
       }
     },
@@ -46107,7 +46107,7 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.taxFreeThisYear": 720,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 720,
         "retirementDistributions.0.taxable": 5280
       }
     },
@@ -46146,10 +46146,10 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.lastSurvivorMultiple": 22,
-        "retirementDistributions.0.generalRule.bothAliveMultiple": 12.4,
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 23520,
-        "retirementDistributions.0.generalRule.exclusionPercentage": 76.1,
+        "retirementDistributions.0.generalRuleAmounts.lastSurvivorMultiple": 22,
+        "retirementDistributions.0.generalRuleAmounts.bothAliveMultiple": 12.4,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 23520,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 76.1,
         "retirementDistributions.0.taxable": 286.8
       }
     },
@@ -46186,7 +46186,7 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.expectedReturnOfContract": 30000,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 30000,
         "retirementDistributions.0.taxable": 600
       }
     },
@@ -46265,7 +46265,7 @@
         }
       },
       "expect": {
-        "retirementDistributions.0.generalRule.taxFreePerPayment": 57.08,
+        "retirementDistributions.0.generalRuleAmounts.taxFreePerPayment": 57.08,
         "retirementDistributions.0.taxable": 17.92
       }
     },
@@ -46365,6 +46365,260 @@
       "expect": {
         "schedule1Adjustments.seRetirement.plans.0.deduction": 0,
         "schedule1Adjustments.seRetirement.deduction": 0
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_for_2018_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2018.pdf",
+      "sourceNote": "Pub. 525, Unused tax credits, with the 2018 Tax Rate Schedules (Form 1040 instructions 2018, Schedule X: 12% up to 38,700, then 22%; read 2026-12-29). Taxable income 38,200, unused credit 100, refund 1,000: 500 at 12% = 60, then 40 / 22% = 182, so 682 changed nothing and 318 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2018,
+              "taxableIncome": 38200,
+              "unusedCreditsThatYear": 100
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2018
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 318
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2019_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2019.pdf",
+      "sourceNote": "Pub. 525, Unused tax credits, with the 2019 Tax Rate Schedules (Form 1040 instructions 2019, Schedule X: 12% up to 39,475, then 22%; read 2026-12-29). Taxable income 38,975, unused credit 100, refund 1,000: 500 at 12% = 60, then 40 / 22% = 182, so 682 changed nothing and 318 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2019,
+              "taxableIncome": 38975,
+              "unusedCreditsThatYear": 100
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2019
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 318
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_for_2020_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf",
+      "sourceNote": "Pub. 525, Unused tax credits, with the 2020 Tax Rate Schedules (Form 1040 instructions 2020, Schedule X: 12% up to 40,125, then 22%; read 2026-12-29). Taxable income 39,625, unused credit 100, refund 1,000: 500 at 12% = 60, then 40 / 22% = 182, so 682 changed nothing and 318 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2020,
+              "taxableIncome": 39625,
+              "unusedCreditsThatYear": 100
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2020
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 318
+      }
+    },
+    {
+      "id": "FED.2025.mortgage_interest_refund_for_2020_after_amt",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f6251--2020.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT, with Form 6251 (2020) (read 2026-12-29): single, taxable income 400,000, line 4 600,000, exemption 72,900 - 25% x (600,000 - 518,400) = 52,500, so each dollar added raises line 6 by 1.25 and the 28% tax by 35 cents. AMT 34,547, unused credit 100: 100 / 0.35 = 286 of the 1,000 changed nothing; 714 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2020,
+              "taxableIncome": 400000,
+              "alternativeMinimumTaxThatYear": 34547,
+              "minimumTaxableIncomeThatYear": 600000,
+              "unusedCreditsThatYear": 100,
+              "otherRecoveriesReceived": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "recoveries.scheduleLine8z": 714
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2017_part_figured_by_filer",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Unused tax credits (read 2026-12-29): the 2017 tax is refigured by the filer, who enters that 400 of the 1,000 refund leaves it the same. 600 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2017,
+              "taxableIncome": 50000,
+              "unusedCreditsThatYear": 100,
+              "standardDeductionOverride": 6350,
+              "recoveryThatSavedNoTaxFiguredByFiler": 400
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2017
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 600
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2017_not_refigured",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Unused tax credits (read 2026-12-29): until the filer has refigured the 2017 tax, the whole refund is included and a note asks for it.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2017,
+              "taxableIncome": 50000,
+              "unusedCreditsThatYear": 100,
+              "standardDeductionOverride": 6350
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2017
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000
       }
     }
   ]

@@ -16,23 +16,39 @@
  *   reading, 2026-12-29).
  */
 import { dollarsAndCents } from './amount-text.js';
+import { amountNotBelowZero, isAmountEntered, roundToWholeCents } from './entered-amounts.js';
 import { figureForm6251Lines4To7 } from './form6251.js';
-const roundToWholeCents = (unroundedDollarAmount) => Math.round(unroundedDollarAmount * 100) / 100;
-const amountNotBelowZero = (typedDollarAmount) => Math.max(0, Number(typedDollarAmount) || 0);
 /**
- * The standard deduction of each year that can have been refunded, with the amount for each box (age 65 or older, blind).
- * 2023 to 2025 are printed in the State and Local Income Tax Refund Worksheet of the following year's instructions; 2021
- * and 2022 are in the Form 1040 instructions of those years, line 12a and the Standard Deduction Chart.
+ * The standard deduction of the years before the app's own tax years, with the amount for each box (age 65 or older, blind).
+ * 2023 is printed in the State and Local Income Tax Refund Worksheet of the 2024 instructions; 2018 to 2022 are in the Form
+ * 1040 instructions of those years, the standard deduction line and the Standard Deduction Chart.
  */
-export const STANDARD_DEDUCTION_BY_YEAR_DEDUCTED = {
+const STANDARD_DEDUCTION_BEFORE_2024 = {
+    2018: { single: 12000, joint: 24000, hoh: 18000, boxMarried: 1300, boxUnmarried: 1600 },
+    2019: { single: 12200, joint: 24400, hoh: 18350, boxMarried: 1300, boxUnmarried: 1650 },
+    2020: { single: 12400, joint: 24800, hoh: 18650, boxMarried: 1300, boxUnmarried: 1650 },
     2021: { single: 12550, joint: 25100, hoh: 18800, boxMarried: 1350, boxUnmarried: 1700 },
     2022: { single: 12950, joint: 25900, hoh: 19400, boxMarried: 1400, boxUnmarried: 1750 },
     2023: { single: 13850, joint: 27700, hoh: 20800, boxMarried: 1500, boxUnmarried: 1850 },
-    2024: { single: 14600, joint: 29200, hoh: 21900, boxMarried: 1550, boxUnmarried: 1950 },
-    2025: { single: 15750, joint: 31500, hoh: 23625, boxMarried: 1600, boxUnmarried: 2000 },
 };
-/** Form 6251 (2021, 2022 and 2023) lines 5, 7 and 18: the years before the app's own tax years. */
+export const standardDeductionOfYearBefore2024 = (refundedTaxYear) => STANDARD_DEDUCTION_BEFORE_2024[refundedTaxYear];
+/** Form 6251 (2018 to 2023) lines 5, 7 and 18: the years before the app's own tax years. */
 const MINIMUM_TAX_RULES_BEFORE_2024 = {
+    2018: {
+        exemption: { single: 70300, married_joint: 109400, married_separate: 54700, head_of_household: 70300 },
+        phaseoutStart: { single: 500000, married_joint: 1000000, married_separate: 500000, head_of_household: 500000 },
+        phaseoutRate: 0.25, rate28Breakpoint: 191100, rate28BreakpointMfs: 95550,
+    },
+    2019: {
+        exemption: { single: 71700, married_joint: 111700, married_separate: 55850, head_of_household: 71700 },
+        phaseoutStart: { single: 510300, married_joint: 1020600, married_separate: 510300, head_of_household: 510300 },
+        phaseoutRate: 0.25, rate28Breakpoint: 194800, rate28BreakpointMfs: 97400,
+    },
+    2020: {
+        exemption: { single: 72900, married_joint: 113400, married_separate: 56700, head_of_household: 72900 },
+        phaseoutStart: { single: 518400, married_joint: 1036800, married_separate: 518400, head_of_household: 518400 },
+        phaseoutRate: 0.25, rate28Breakpoint: 197900, rate28BreakpointMfs: 98950,
+    },
     2021: {
         exemption: { single: 73600, married_joint: 114600, married_separate: 57300, head_of_household: 73600 },
         phaseoutStart: { single: 523600, married_joint: 1047200, married_separate: 523600, head_of_household: 523600 },
@@ -51,13 +67,12 @@ const MINIMUM_TAX_RULES_BEFORE_2024 = {
 };
 export const minimumTaxRulesOfEarlierYear = (refundedTaxYear) => MINIMUM_TAX_RULES_BEFORE_2024[refundedTaxYear];
 /** Undefined when that year's amounts aren't in the table and none was typed. */
-function standardDeductionOfYear(refundedTaxYear, deductionsOfThatYear) {
-    if (deductionsOfThatYear.standardDeductionOverride !== undefined && deductionsOfThatYear.standardDeductionOverride !== null && String(deductionsOfThatYear.standardDeductionOverride) !== '')
+function standardDeductionOfYear(amountsOfYear, deductionsOfThatYear) {
+    if (isAmountEntered(deductionsOfThatYear.standardDeductionOverride))
         return amountNotBelowZero(deductionsOfThatYear.standardDeductionOverride);
     const filingStatusThatYear = deductionsOfThatYear.filingStatus;
     if (filingStatusThatYear === 'married_separate' && deductionsOfThatYear.spouseItemizedSeparately)
         return 0;
-    const amountsOfYear = STANDARD_DEDUCTION_BY_YEAR_DEDUCTED[refundedTaxYear];
     if (!amountsOfYear)
         return undefined;
     const amountWithoutBoxes = filingStatusThatYear === 'married_joint' || filingStatusThatYear === 'qualifying_surviving_spouse' ? amountsOfYear.joint : filingStatusThatYear === 'head_of_household' ? amountsOfYear.hoh : amountsOfYear.single;
@@ -65,7 +80,7 @@ function standardDeductionOfYear(refundedTaxYear, deductionsOfThatYear) {
     return amountWithoutBoxes + Math.min(4, amountNotBelowZero(deductionsOfThatYear.age65OrBlindBoxes)) * (wasUnmarriedThatYear ? amountsOfYear.boxUnmarried : amountsOfYear.boxMarried);
 }
 /** Pub. 525 Worksheets 2a and 2 for one refunded year, then that year's tax refigured when Pub. 525 requires it. */
-function recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, otherRecoveriesOfYear, deductionsOfThatYear, figureTaxOfYear) {
+function recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, otherRecoveriesOfYear, deductionsOfThatYear, recoveryFactsEntered) {
     const worksheetTwoLines = {};
     const recoveryNotesOfYear = [];
     const nothingIncludedInIncome = { lines: worksheetTwoLines, stateIncomeTaxes: 0, propertyTaxesIncluded: 0, otherDeductions: 0, recoveryNotesOfYear };
@@ -91,7 +106,7 @@ function recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, otherRecoveriesOfYe
     worksheetTwoLines['4'] = roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.totalItemized));
     worksheetTwoLines['5'] = roundToWholeCents(amountNotBelowZero(deductionsOfThatYear.itemizedDeductionsRefundedBefore));
     worksheetTwoLines['6'] = roundToWholeCents(worksheetTwoLines['4'] - worksheetTwoLines['5']);
-    const standardDeductionThen = standardDeductionOfYear(refundedTaxYear, deductionsOfThatYear);
+    const standardDeductionThen = standardDeductionOfYear(recoveryFactsEntered.standardDeductionAmountsOf(refundedTaxYear), deductionsOfThatYear);
     if (standardDeductionThen === undefined) {
         recoveryNotesOfYear.push(`Schedule 1 line 1: the standard deduction for ${refundedTaxYear} isn't in the app. Enter it from that year's return; until then the refund for ${refundedTaxYear} is included in full.`);
     }
@@ -102,7 +117,7 @@ function recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, otherRecoveriesOfYe
     worksheetTwoLines['9'] = Math.min(worksheetTwoLines['3'], worksheetTwoLines['8']);
     worksheetTwoLines['10'] = roundToWholeCents(Number(deductionsOfThatYear.taxableIncome) || 0);
     worksheetTwoLines['11'] = worksheetTwoLines['10'] >= 0 ? worksheetTwoLines['9'] : Math.max(0, roundToWholeCents(worksheetTwoLines['9'] + worksheetTwoLines['10']));
-    const includedRecoveryAmount = roundToWholeCents(worksheetTwoLines['11'] - recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductionsOfThatYear, figureTaxOfYear, recoveryNotesOfYear));
+    const includedRecoveryAmount = roundToWholeCents(worksheetTwoLines['11'] - recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductionsOfThatYear, recoveryFactsEntered.figureTaxOfYear, recoveryNotesOfYear));
     if (includedRecoveryAmount !== worksheetTwoLines['11'])
         worksheetTwoLines['includedAfterRefiguring'] = includedRecoveryAmount;
     // "If line 11 is less than line 3", the included part is divided by the shares of lines 1a, 1b and 2.
@@ -124,7 +139,10 @@ function recoveryThatChangedNoTax(refundedTaxYear, worksheetTwoLines, deductions
         rate28Gain: amountNotBelowZero(deductionsOfThatYear.gainAt28PercentThatYear), unrecaptured1250Gain: amountNotBelowZero(deductionsOfThatYear.unrecaptured1250GainThatYear),
     }, useTaxRateSchedules);
     if (!taxOfYearWithAmountAdded(0, true)) {
-        recoveryNotesOfYear.push(`Schedule 1 line 1: the app doesn't have the ${refundedTaxYear} tax rates, so the tax of ${refundedTaxYear} isn't refigured and the refund for that year is included without that relief (Pub. 525).`);
+        // Before 2018 the rates and exemptions followed other rules, so the filer refigures that year's tax (Pub. 525).
+        if (isAmountEntered(deductionsOfThatYear.recoveryThatSavedNoTaxFiguredByFiler))
+            return Math.min(recoveryToTest, amountNotBelowZero(deductionsOfThatYear.recoveryThatSavedNoTaxFiguredByFiler));
+        recoveryNotesOfYear.push(`Schedule 1 line 1: the app doesn't have the ${refundedTaxYear} tax rates. Figure your ${refundedTaxYear} tax again with the refund added back to income, and enter the part of the refund that leaves that tax the same. Until then all of ${dollarsAndCents(recoveryToTest)} is included (Pub. 525).`);
         return 0;
     }
     const minimumIncomeThen = amountNotBelowZero(deductionsOfThatYear.minimumTaxableIncomeThatYear);
@@ -181,7 +199,7 @@ function line4BeforeSeparateReturnAddition(form6251Line4Amount, taxOfYear) {
     return roundToWholeCents(form6251Line4Amount - Math.min(exemption.married_separate, (form6251Line4Amount - exemptionGonePoint) * phaseoutRate / (1 + phaseoutRate)));
 }
 export function itemizedDeductionRecoveries(recoveryFactsEntered) {
-    const { returnYear, lastYearDeductions, figureTaxOfYear } = recoveryFactsEntered;
+    const { returnYear, lastYearDeductions } = recoveryFactsEntered;
     const recoveriesOfAllYears = { lines: {}, scheduleLine1: 0, scheduleLine8z: 0, propertyTaxesOnLine8z: 0, refundOfTaxPaidThisYear: 0, earlierYears: [], notes: [] };
     const addRecoveryOfYear = (refundedTaxYear, recoveryOfThatYear) => {
         const worksheetTwoLines = recoveryOfThatYear.lines;
@@ -200,11 +218,11 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
     const refundsByEarlierYear = new Map();
     recoveryFactsEntered.stateIncomeTaxRefunds.filter(isForEarlierYear).forEach(refundOnForm1099G => refundsByEarlierYear.set(refundOnForm1099G.refundedTaxYear, roundToWholeCents((refundsByEarlierYear.get(refundOnForm1099G.refundedTaxYear) || 0) + refundOnForm1099G.refundAmountOfYear)));
     (recoveryFactsEntered.earlierYearRecoveries || []).forEach(earlierYear => {
-        const refundedTaxYear = Number(earlierYear.taxYear) || 0;
+        const refundedTaxYear = Number(earlierYear.refundedTaxYear) || 0;
         const incomeTaxRefund = refundsByEarlierYear.get(refundedTaxYear) || 0;
         refundsByEarlierYear.delete(refundedTaxYear);
-        const recoveryOfThatYear = recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, amountNotBelowZero(earlierYear.otherRecoveriesReceived), earlierYear, figureTaxOfYear);
-        recoveriesOfAllYears.earlierYears.push({ taxYear: refundedTaxYear, lines: recoveryOfThatYear.lines });
+        const recoveryOfThatYear = recoveryOfOneYear(refundedTaxYear, incomeTaxRefund, amountNotBelowZero(earlierYear.otherRecoveriesReceived), earlierYear, recoveryFactsEntered);
+        recoveriesOfAllYears.earlierYears.push({ refundedTaxYear, lines: recoveryOfThatYear.lines });
         addRecoveryOfYear(refundedTaxYear, recoveryOfThatYear);
     });
     refundsByEarlierYear.forEach((refundAmountOfYear, refundedTaxYear) => {
@@ -225,7 +243,7 @@ export function itemizedDeductionRecoveries(recoveryFactsEntered) {
         recoveriesOfAllYears.refundOfTaxPaidThisYear = roundToWholeCents(refundForLastYear * Math.min(1, amountNotBelowZero(lastYearDeductions.stateIncomeTaxPaidAfterThatYear) / paidForLastYear));
         refundForLastYear = roundToWholeCents(refundForLastYear - recoveriesOfAllYears.refundOfTaxPaidThisYear);
     }
-    const recoveryOfLastYear = recoveryOfOneYear(returnYear - 1, refundForLastYear, recoveryFactsEntered.otherRecoveriesOfLastYear, lastYearDeductions, figureTaxOfYear);
+    const recoveryOfLastYear = recoveryOfOneYear(returnYear - 1, refundForLastYear, recoveryFactsEntered.otherRecoveriesOfLastYear, lastYearDeductions, recoveryFactsEntered);
     recoveriesOfAllYears.lines = recoveryOfLastYear.lines;
     addRecoveryOfYear(returnYear - 1, recoveryOfLastYear);
     return recoveriesOfAllYears;

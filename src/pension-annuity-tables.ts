@@ -11,7 +11,7 @@
  * Rows are ages 5 to 115. Tables VI and VIA list the other person's ages from 5 up to the row's age; Tables VII and VIII list
  * durations of 1 to 40 years.
  */
-import type { RateTable } from './local-rules/tables.js';
+import type { RateTable } from './rate-tables.js';
 import type { AnnuityMultipleTables } from './pension-general-rule.js';
 
 const numbersOfRow = (spacedNumbersOfRow: string): number[] => spacedNumbersOfRow.split(' ').map(Number);

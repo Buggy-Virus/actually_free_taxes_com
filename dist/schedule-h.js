@@ -30,6 +30,7 @@
  * Part IV (filing Schedule H without Form 1040) and fiscal years do not apply here: the app prepares calendar-year returns.
  */
 import { dollarsAndCents } from './amount-text.js';
+import { isAmountEntered } from './entered-amounts.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const amount = (v) => Math.max(0, Number(v) || 0);
 /** A yes/no answer saved as a boolean or as the select's 'true' / 'false'; undefined when not answered. */
@@ -44,7 +45,6 @@ const ADDITIONAL_MEDICARE_THRESHOLD = 200000;
 export function hasScheduleHFacts(rows) {
     return !!rows && rows.length > 0;
 }
-const isAmountEntered = (enteredFieldValue) => enteredFieldValue !== undefined && enteredFieldValue !== null && String(enteredFieldValue) !== '';
 /** Line 17 columns (e) to (h). Without a rate there is no column (g); with neither a rate nor contributions the full 5.4% is
  * assumed, so that a return without the state's figures is not charged the whole 6%. */
 function figureLineSeventeenRow(stateContributionRow, wagesWhenLeftEmpty) {

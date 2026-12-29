@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { calculateTaxes } from '../tax-engine.js';
-import { loadAllLocalTables } from '../local-rules/tables.js';
+import { loadAllRateTables } from '../rate-tables.js';
 import { makeState, StateOverrides } from './helpers.js';
 
 interface TestCase {
@@ -81,7 +81,7 @@ function roundAs(x: number, rounding: 'dollar' | 'cent'): number {
 const ROOT = findRoot();
 const files = caseFiles(path.join(ROOT, 'coverage', 'cases'));
 // WP-L1: local rate tables load on demand in the app; the cases need them all before figuring.
-loadAllLocalTables().then(runCases).catch(e => { console.error(e); process.exit(1); });
+loadAllRateTables().then(runCases).catch(e => { console.error(e); process.exit(1); });
 
 function runCases(): void {
   const failures: string[] = [];

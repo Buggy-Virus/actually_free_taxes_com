@@ -419,7 +419,7 @@ export function retirementFromForm(s, year, owner, qcdRoom, publicSafetyOfficerR
         const cost = pos(s.costInPlan);
         if (out.line === 'pension' && usesGeneralRule(s)) {
             const generalRuleResult = figureGeneralRule(s, gross);
-            out.generalRule = generalRuleResult.generalRuleAmounts;
+            out.generalRuleAmounts = generalRuleResult.generalRuleAmounts;
             taxable = generalRuleResult.taxablePensionAmount ?? gross;
             notes.push(...generalRuleResult.notes);
         }

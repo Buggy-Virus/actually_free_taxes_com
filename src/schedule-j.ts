@@ -23,8 +23,30 @@ type BracketStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_
 /** Where the 12%, 22%, 24%, 32%, 35% and 37% brackets start, and where the 15% and 20% capital gain rates start. */
 interface BaseYearRates { bracketStarts: number[]; gainRateStarts: [number, number] }
 
-/** Tax Rate Schedules and capital gain amounts of the base years before the app's own tax years. */
-export const BASE_YEAR_TAX_RATES: Record<2021 | 2022 | 2023, Record<BracketStatus, BaseYearRates>> = {
+/**
+ * Tax Rate Schedules and capital gain amounts of the base years before the app's own tax years. 2018 to 2020 are for refunds
+ * of those years only (src/itemized-deduction-recoveries.ts); read 2026-12-29 in the Form 1040 and Schedule D instructions
+ * of each year (irs-prior/i1040gi, i1040sd).
+ */
+export const BASE_YEAR_TAX_RATES: Record<2018 | 2019 | 2020 | 2021 | 2022 | 2023, Record<BracketStatus, BaseYearRates>> = {
+  2018: {
+    single: { bracketStarts: [9525, 38700, 82500, 157500, 200000, 500000], gainRateStarts: [38600, 425800] },
+    married_joint: { bracketStarts: [19050, 77400, 165000, 315000, 400000, 600000], gainRateStarts: [77200, 479000] },
+    married_separate: { bracketStarts: [9525, 38700, 82500, 157500, 200000, 300000], gainRateStarts: [38600, 239500] },
+    head_of_household: { bracketStarts: [13600, 51800, 82500, 157500, 200000, 500000], gainRateStarts: [51700, 452400] },
+  },
+  2019: {
+    single: { bracketStarts: [9700, 39475, 84200, 160725, 204100, 510300], gainRateStarts: [39375, 434550] },
+    married_joint: { bracketStarts: [19400, 78950, 168400, 321450, 408200, 612350], gainRateStarts: [78750, 488850] },
+    married_separate: { bracketStarts: [9700, 39475, 84200, 160725, 204100, 306175], gainRateStarts: [39375, 244425] },
+    head_of_household: { bracketStarts: [13850, 52850, 84200, 160700, 204100, 510300], gainRateStarts: [52750, 461700] },
+  },
+  2020: {
+    single: { bracketStarts: [9875, 40125, 85525, 163300, 207350, 518400], gainRateStarts: [40000, 441450] },
+    married_joint: { bracketStarts: [19750, 80250, 171050, 326600, 414700, 622050], gainRateStarts: [80000, 496600] },
+    married_separate: { bracketStarts: [9875, 40125, 85525, 163300, 207350, 311025], gainRateStarts: [40000, 248300] },
+    head_of_household: { bracketStarts: [14100, 53700, 85500, 163300, 207350, 518400], gainRateStarts: [53600, 469050] },
+  },
   2021: {
     single: { bracketStarts: [9950, 40525, 86375, 164925, 209425, 523600], gainRateStarts: [40400, 445850] },
     married_joint: { bracketStarts: [19900, 81050, 172750, 329850, 418850, 628300], gainRateStarts: [80800, 501600] },

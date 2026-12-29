@@ -16,7 +16,7 @@ import { cpus } from 'os';
 import { fileURLToPath } from 'url';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { calculateTaxes } from '../tax-engine.js';
-import { loadAllLocalTables } from '../local-rules/tables.js';
+import { loadAllRateTables } from '../rate-tables.js';
 import { makeState } from './helpers.js';
 const line = (record, key) => Number(record?.[key]) || 0;
 const adjustmentLine = (figured, key) => line(figured.schedule1AdjustmentLines, key);
@@ -35,7 +35,7 @@ const marketplaceStatement = (monthlyPremium, monthlySecondLowestSilver, monthly
 const PAIRS = [
     {
         name: 'adoption credit carryforward: single amount / by the year of the credit',
-        newerForm: year => ({ dependents: { adoptionCreditCarryforwardRows: [{ id: 1, creditYear: year - 1, carryforwardAmount: 1500 }] } }),
+        newerForm: year => ({ dependents: { adoptionCreditCarryforwardRows: [{ id: 1, yearCreditArose: year - 1, creditAmountCarriedForward: 1500 }] } }),
         olderForm: () => ({ dependents: { adoptionCreditCarryforward: 1500 } }),
     },
     {
@@ -205,6 +205,11 @@ const PAIRS = [
         name: 'household employment taxes: single amount / Schedule H',
         newerForm: () => ({ dependents: { householdEmployees: [{ id: 1, name: 'N', relationship: 'unrelated', cashWages: 9000 }] } }),
         olderForm: figured => ({ dependents: { householdEmploymentTax: line(figured.otherTaxesCalc.scheduleTwo, '9') } }),
+    },
+    {
+        name: 'Schedule H line 17: the single state in the answers / a row for each state',
+        newerForm: () => ({ dependents: { householdEmployees: [{ id: 1, name: 'N', relationship: 'unrelated', cashWages: 9000 }], scheduleHFacts: { allFutaWagesTaxableForState: false }, householdUnemploymentContributionRows: [{ id: 1, state: 'TX', stateTaxableWages: 7000, stateExperienceRate: 0.027, contributionsPaidByDueDate: 189 }] } }),
+        olderForm: () => ({ dependents: { householdEmployees: [{ id: 1, name: 'N', relationship: 'unrelated', cashWages: 9000 }], scheduleHFacts: { allFutaWagesTaxableForState: false, unemploymentState: 'TX', stateTaxableWages: 7000, stateExperienceRate: 0.027, stateContributionsPaid: 189 } } }),
     },
     {
         name: 'estimated tax payments: single amount / payments with dates',
@@ -470,5 +475,5 @@ async function run() {
     console.log(`✓ Inputs entered in two forms: ${pairs.length} pairs, ${compared} returns figured both ways give the same state and local returns.`);
     console.log(`  Not compared: ${PAIRS_NOT_COMPARED.map(p => p.name).join('; ')}.`);
 }
-const work = isMainThread ? run() : loadAllLocalTables().then(() => { parentPort.postMessage(comparePairs(workerData)); });
+const work = isMainThread ? run() : loadAllRateTables().then(() => { parentPort.postMessage(comparePairs(workerData)); });
 work.catch(e => { console.error(e); process.exit(1); });

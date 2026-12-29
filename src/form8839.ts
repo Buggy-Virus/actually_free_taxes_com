@@ -32,6 +32,7 @@
  *   still allowed.
  */
 import { AdoptionChild, AdoptionCreditCarryforwardRow, TaxYear } from './types.js';
+import { isAmountEntered } from './entered-amounts.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pos = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -84,8 +85,6 @@ const finalBy = (c: AdoptionChild, year: number) => (Number(c.adoptionFinalYear)
 const finalThisYear = (c: AdoptionChild, year: number) => Number(c.adoptionFinalYear) === year;
 const usesPriorYearBenefitsWorksheet = (adoptedChildRow: AdoptionChild, taxReturnYear: number) => !!adoptedChildRow.foreignChild && finalThisYear(adoptedChildRow, taxReturnYear) && pos(adoptedChildRow.employerBenefitsInEarlierYears) > 0;
 
-const isAmountEntered = (enteredFieldValue: unknown) => enteredFieldValue !== undefined && enteredFieldValue !== null && String(enteredFieldValue) !== '';
-
 /** The return is a married separate one and the filer doesn't meet the living-apart conditions other than the child's own. */
 export type SeparateReturnRule = 'not_separate' | 'treated_as_unmarried' | 'not_allowed';
 const isRuledOutBySeparateReturn = (adoptedChildRow: AdoptionChild, separateReturnRule: SeparateReturnRule) =>
@@ -110,7 +109,7 @@ function expensesCountedOnLineFive(adoptedChildRow: AdoptionChild, taxReturnYear
 /** The credit carried in, by the year it arose. A single amount without a year is taken as last year's. */
 export function adoptionCarryforwardsByYear(taxReturnYear: number, enteredCarryforwardList: AdoptionCreditCarryforwardRow[] | undefined, carryforwardWithoutYear: number, adoptionReturnNotes: string[]): Record<string, number> {
   const carryforwardsIntoYear: Record<string, number> = {};
-  const enteredCarryforwardRows = (enteredCarryforwardList || []).filter(carryforwardRow => pos(carryforwardRow.carryforwardAmount) > 0);
+  const enteredCarryforwardRows = (enteredCarryforwardList || []).filter(carryforwardRow => pos(carryforwardRow.creditAmountCarriedForward) > 0);
   if (enteredCarryforwardRows.length === 0) {
     if (carryforwardWithoutYear > 0) {
       carryforwardsIntoYear[taxReturnYear - 1] = carryforwardWithoutYear;
@@ -120,8 +119,8 @@ export function adoptionCarryforwardsByYear(taxReturnYear: number, enteredCarryf
   }
   if (carryforwardWithoutYear > 0) adoptionReturnNotes.push('Form 8839: the carryforwards entered by year are used, not the single amount.');
   enteredCarryforwardRows.forEach(carryforwardRow => {
-    const yearCreditArose = Number(carryforwardRow.creditYear) || 0;
-    if (yearCreditArose >= taxReturnYear - 5 && yearCreditArose <= taxReturnYear - 1) carryforwardsIntoYear[yearCreditArose] = r2((carryforwardsIntoYear[yearCreditArose] || 0) + pos(carryforwardRow.carryforwardAmount));
+    const yearCreditArose = Number(carryforwardRow.yearCreditArose) || 0;
+    if (yearCreditArose >= taxReturnYear - 5 && yearCreditArose <= taxReturnYear - 1) carryforwardsIntoYear[yearCreditArose] = r2((carryforwardsIntoYear[yearCreditArose] || 0) + pos(carryforwardRow.creditAmountCarriedForward));
     else adoptionReturnNotes.push(`Form 8839: a carryforward ${yearCreditArose ? `from ${yearCreditArose}` : 'without a year'} is not counted; only credits from ${taxReturnYear - 5} to ${taxReturnYear - 1} can be used in ${taxReturnYear}.`);
   });
   return carryforwardsIntoYear;

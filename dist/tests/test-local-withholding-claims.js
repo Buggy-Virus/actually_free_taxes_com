@@ -9,7 +9,7 @@
  */
 import assert from 'assert';
 import { calculateTaxes } from '../tax-engine.js';
-import { loadAllLocalTables } from '../local-rules/tables.js';
+import { loadAllRateTables } from '../rate-tables.js';
 import { makeState } from './helpers.js';
 /** One W-2 with several state lines of `state`, one per box 19 amount (box 16 on the first only). */
 function w2With(state, wages, lines, owner) {
@@ -39,7 +39,7 @@ function checkClaims(label, overrides, state, expected) {
     return res;
 }
 async function main() {
-    await loadAllLocalTables();
+    await loadAllRateTables();
     // ---- Pennsylvania: Act 32 EIT, Philadelphia Wage Tax, local services tax.
     checkClaims('PA, Bethel Park resident working in Philadelphia', {
         year: 2025, residentState: 'PA', residentLocality: '730201',

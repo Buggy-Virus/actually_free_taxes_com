@@ -9,7 +9,7 @@
  */
 import assert from 'assert';
 import { calculateTaxes } from '../tax-engine.js';
-import { loadAllLocalTables } from '../local-rules/tables.js';
+import { loadAllRateTables } from '../rate-tables.js';
 import type { LocalReturnCalculation, StatePanelItem, TaxCalculationSummary } from '../types.js';
 import { makeState, StateOverrides } from './helpers.js';
 
@@ -48,7 +48,7 @@ function checkClaims(label: string, overrides: StateOverrides, state: string, ex
 }
 
 async function main(): Promise<void> {
-  await loadAllLocalTables();
+  await loadAllRateTables();
 
   // ---- Pennsylvania: Act 32 EIT, Philadelphia Wage Tax, local services tax.
   checkClaims('PA, Bethel Park resident working in Philadelphia', {

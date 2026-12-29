@@ -589,8 +589,8 @@ export interface UncollectedTaxWageFirm {
 export interface AdoptionCreditCarryforwardRow {
   id: number;
   /** The year the credit arose. */
-  creditYear?: number;
-  carryforwardAmount?: number;
+  yearCreditArose?: number;
+  creditAmountCarriedForward?: number;
 }
 
 export interface AdoptionChild {
@@ -1526,12 +1526,14 @@ export interface PriorYearDeductions {
   minimumTaxableIncomeThatYear?: number;
   /** Nonrefundable credits that couldn't be used, were not refunded and were not carried to another year. */
   unusedCreditsThatYear?: number;
+  /** Years before 2018 only: the part of the recovery that, added back, leaves that year's tax the same. */
+  recoveryThatSavedNoTaxFiguredByFiler?: number;
 }
 
 /** A recovery this year of itemized deductions taken in a year before last year. The income tax refund is on a Form 1099-G. */
 export interface EarlierYearDeductionRecovery extends PriorYearDeductions {
   id: number;
-  taxYear: number;
+  refundedTaxYear: number;
   otherRecoveriesReceived?: number;
 }
 
@@ -3441,7 +3443,7 @@ export interface RecoveryResult {
   /** The part of last year's refund that is for tax paid this year: taken off this year's Schedule A line 5a. */
   refundOfTaxPaidThisYear: number;
   /** The worksheets of the years before last year. */
-  earlierYears: { taxYear: number; lines: Record<string, number> }[];
+  earlierYears: { refundedTaxYear: number; lines: Record<string, number> }[];
   notes: string[];
 }
 
@@ -3518,7 +3520,7 @@ export interface RetirementDistribution {
   /** Simplified Method Worksheet lines 1-11 when it was used. */
   simplifiedMethod?: Record<string, number>;
   /** General Rule (Pub. 939) amounts by name when it was used. */
-  generalRule?: Record<string, number>;
+  generalRuleAmounts?: Record<string, number>;
   /** Schedule 2 line 8: 10% of the taxable amount for code 1. */
   additionalTax: number;
   notes: string[];
@@ -3768,6 +3770,8 @@ export interface TaxCalculationSummary {
   scheduleC?: ScheduleCResult[];
   /** State and local income tax refunds and other itemized deduction recoveries. */
   recoveries?: RecoveryResult;
+  /** Child care expenses that count for Form 2441, and those from a child's 13th birthday on. */
+  careExpenseTotals?: { countedCareExpenses: number; fromThirteenthBirthday: number };
   /** Social Security Benefits Worksheet and the lump-sum election. */
   socialSecurity?: SocialSecurityResult;
   /** Schedule 1 Part II adjustments figured with their limits (WP-F5). */

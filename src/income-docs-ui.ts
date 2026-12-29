@@ -579,9 +579,10 @@ export const LAST_YEAR_STATE_TAX_PAYMENT_FIELDS: DocListField[] = [
 
 /** A year before last year. */
 export const EARLIER_YEAR_RECOVERY_FIELDS: DocListField[] = [
-  { key: 'taxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
+  { key: 'refundedTaxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
   ...PRIOR_YEAR_FIELDS,
   { key: 'otherRecoveriesReceived', label: 'Other deductions of that year refunded this year', kind: 'money' },
+  { key: 'recoveryThatSavedNoTaxFiguredByFiler', label: 'Years before 2018 with gains, AMT or unused credits: part of the refund that leaves that year\'s tax the same when added back', kind: 'money' },
 ];
 
 /** Form 1098 fields (one row per statement). */
@@ -1751,8 +1752,8 @@ export const TIP_EMPLOYER_FIELDS: DocListField[] = [
 ];
 /** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
 export const ADOPTION_CARRYFORWARD_FIELDS: DocListField[] = [
-  { key: 'creditYear', label: 'Year of the credit', kind: 'number' },
-  { key: 'carryforwardAmount', label: 'Amount carried into this year (last year\'s carryforward worksheet, lines 12 to 20)', kind: 'money', title: 'If the IRS raised your 2025 refundable credit, figure the 2025 worksheet again with that increase added to line 8.' },
+  { key: 'yearCreditArose', label: 'Year of the credit', kind: 'number' },
+  { key: 'creditAmountCarriedForward', label: 'Amount carried into this year (last year\'s carryforward worksheet, lines 12 to 20)', kind: 'money', title: 'If the IRS raised your 2025 refundable credit, figure the 2025 worksheet again with that increase added to line 8.' },
 ];
 export const ADOPTION_CHILD_FIELDS: DocListField[] = [
   { key: 'name', label: 'Child\'s name', kind: 'text' },

@@ -14,10 +14,11 @@
  *   percentage or the tax-free amount: it doesn't change from year to year.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { getLocalTable, registerTableNeededByReturn } from './local-rules/tables.js';
+import { amountNotBelowZero, isAmountEntered, roundToWholeCents } from './entered-amounts.js';
+import { getRateTable, registerRateTable } from './rate-tables.js';
 const ANNUITY_TABLE_ID = 'federal_annuity_multiples';
 const contractKindOf = (retirementForm1099R) => String(retirementForm1099R.annuityContractKind || '');
-registerTableNeededByReturn(ANNUITY_TABLE_ID, () => import('./pension-annuity-tables.js').then(tableModule => tableModule.TABLE), returnInputs => (returnInputs.otherIncome?.sources || []).some(incomeSource => incomeSource.type === '1099-R' && !['', 'exclusion_known'].includes(contractKindOf(incomeSource))));
+registerRateTable(ANNUITY_TABLE_ID, () => import('./pension-annuity-tables.js').then(tableModule => tableModule.TABLE), returnInputs => (returnInputs.otherIncome?.sources || []).some(incomeSource => incomeSource.type === '1099-R' && !['', 'exclusion_known'].includes(contractKindOf(incomeSource))));
 const YOUNGEST_TABLE_AGE = 5;
 const OLDEST_TABLE_AGE = 115;
 const LONGEST_TABLE_TERM = 40;
@@ -30,20 +31,16 @@ const ANNUITY_MULTIPLE_ADJUSTMENTS = {
     2: [0.2, 0.2, 0.1, 0, 0, -0.1, -0.2],
     4: [0.1, 0.1, 0, -0.1],
 };
-const amountNotBelowZero = (typedDollarAmount) => Math.max(0, Number(typedDollarAmount) || 0);
-/** Whole cents. The small addition keeps an exact half cent, such as 363.825, from being rounded down as 363.82499. */
-const roundToCents = (unroundedDollarAmount) => Math.round(unroundedDollarAmount * 100 + 1e-6) / 100;
-const isLeftBlank = (typedDollarAmount) => typedDollarAmount === undefined || typedDollarAmount === null || String(typedDollarAmount) === '';
 /** True when the filer chose the General Rule on this Form 1099-R. */
 export const usesGeneralRule = (retirementForm1099R) => contractKindOf(retirementForm1099R) !== '';
 export function figureGeneralRule(retirementForm1099R, grossDistributionReceived) {
-    const generalRuleAmounts = {};
+    const generalRuleAmounts = { netCostOfContract: amountNotBelowZero(retirementForm1099R.costInPlan) };
     const factsStillMissing = [];
     const annuityContractKind = contractKindOf(retirementForm1099R);
     const netCostOfContract = amountNotBelowZero(retirementForm1099R.costInPlan);
     const firstRegularPayment = amountNotBelowZero(retirementForm1099R.firstRegularAnnuityPayment);
     const paymentsReceivedThisYear = amountNotBelowZero(retirementForm1099R.annuityPaymentsReceivedThisYear);
-    const survivorPaymentTyped = !isLeftBlank(retirementForm1099R.annuityPaymentAfterFirstDeath);
+    const survivorPaymentTyped = isAmountEntered(retirementForm1099R.annuityPaymentAfterFirstDeath);
     // Left blank, a joint and survivor annuity pays the survivor the same; one that changes at the first death stops.
     const paymentAfterFirstDeath = survivorPaymentTyped ? amountNotBelowZero(retirementForm1099R.annuityPaymentAfterFirstDeath) : annuityContractKind === 'changes_at_first_death' ? 0 : firstRegularPayment;
     // The limit of net cost is for annuities that started after 1986.
@@ -52,6 +49,8 @@ export function figureGeneralRule(retirementForm1099R, grossDistributionReceived
         factsStillMissing.push('your net cost');
     if (paymentsReceivedThisYear <= 0)
         factsStillMissing.push('the number of payments received this year');
+    generalRuleAmounts.firstRegularPayment = firstRegularPayment;
+    generalRuleAmounts.paymentsReceivedThisYear = paymentsReceivedThisYear;
     let taxFreePerPayment = 0;
     if (annuityContractKind === 'exclusion_known') {
         taxFreePerPayment = amountNotBelowZero(retirementForm1099R.taxFreeAmountPerPayment);
@@ -63,6 +62,12 @@ export function figureGeneralRule(retirementForm1099R, grossDistributionReceived
         }
     }
     else {
+        generalRuleAmounts.paymentsPerYear = Number(retirementForm1099R.annuityPaymentsPerYear) || 12;
+        if (['joint_and_survivor', 'changes_at_first_death'].includes(annuityContractKind))
+            generalRuleAmounts.paymentAfterFirstDeath = paymentAfterFirstDeath;
+        if (['fixed_period', 'life_or_period'].includes(annuityContractKind))
+            generalRuleAmounts.yearsOfPayments = amountNotBelowZero(retirementForm1099R.annuityPeriodYears);
+        generalRuleAmounts.otherAnnuitiesExpectedReturn = amountNotBelowZero(retirementForm1099R.otherAnnuitiesExpectedReturn);
         const paymentIsVariable = Boolean(retirementForm1099R.annuityPaymentIsVariable);
         if (firstRegularPayment <= 0 && !paymentIsVariable)
             factsStillMissing.push('the first regular payment');
@@ -72,14 +77,14 @@ export function figureGeneralRule(retirementForm1099R, grossDistributionReceived
         const expectedReturnOfContract = figureExpectedReturn(retirementForm1099R, annuityContractKind, amountOfOnePayment, amountOfSurvivorPayment, generalRuleAmounts, factsStillMissing);
         const refundFeatureValue = factsStillMissing.length > 0 ? 0 : figureRefundFeature(retirementForm1099R, annuityContractKind, netCostOfContract, amountOfOnePayment, amountOfSurvivorPayment, generalRuleAmounts, factsStillMissing);
         if (factsStillMissing.length === 0 && expectedReturnOfContract > 0) {
-            generalRuleAmounts.investmentInContract = roundToCents(Math.max(0, netCostOfContract - refundFeatureValue));
+            generalRuleAmounts.investmentInContract = roundToWholeCents(Math.max(0, netCostOfContract - refundFeatureValue));
             const paidToSurvivorNow = Boolean(retirementForm1099R.annuityPaidToSurvivorNow);
             if (paymentIsVariable) {
                 generalRuleAmounts.expectedPayments = Math.round(expectedReturnOfContract / amountOfOnePayment * 1000) / 1000;
-                taxFreePerPayment = roundToCents(generalRuleAmounts.investmentInContract / generalRuleAmounts.expectedPayments) * (paidToSurvivorNow ? amountOfSurvivorPayment / amountOfOnePayment : 1);
+                taxFreePerPayment = roundToWholeCents(generalRuleAmounts.investmentInContract / generalRuleAmounts.expectedPayments) * (paidToSurvivorNow ? amountOfSurvivorPayment / amountOfOnePayment : 1);
             }
             else {
-                generalRuleAmounts.expectedReturnOfContract = roundToCents(expectedReturnOfContract);
+                generalRuleAmounts.expectedReturnOfContract = roundToWholeCents(expectedReturnOfContract);
                 const exclusionPercentageAsRatio = Math.min(1, Math.round(generalRuleAmounts.investmentInContract / expectedReturnOfContract * 1000) / 1000);
                 generalRuleAmounts.exclusionPercentage = Math.round(exclusionPercentageAsRatio * 1000) / 10;
                 // "Each annuitant applies the same exclusion percentage to their initial payment called for in the contract."
@@ -87,22 +92,25 @@ export function figureGeneralRule(retirementForm1099R, grossDistributionReceived
             }
         }
     }
+    if (factsStillMissing.length === 0 && annuityContractKind !== 'exclusion_known' && annuityContractKind !== 'fixed_period' && !getRateTable(ANNUITY_TABLE_ID)) {
+        return { generalRuleAmounts, notes: ['General Rule (Pub. 939): the actuarial tables are still loading. Until then none of this pension or annuity is treated as tax free.'] };
+    }
     if (factsStillMissing.length > 0) {
         return { generalRuleAmounts, notes: [`General Rule (Pub. 939): enter ${factsStillMissing.join('; ')}. Until then none of this pension or annuity is treated as tax free.`] };
     }
-    generalRuleAmounts.taxFreePerPayment = roundToCents(taxFreePerPayment);
-    generalRuleAmounts.taxFreeThisYear = Math.min(grossDistributionReceived, roundToCents(taxFreePerPayment * paymentsReceivedThisYear));
+    generalRuleAmounts.taxFreePerPayment = roundToWholeCents(taxFreePerPayment);
+    generalRuleAmounts.taxFreeThisYear = Math.min(grossDistributionReceived, roundToWholeCents(taxFreePerPayment * paymentsReceivedThisYear));
     if (!annuityStartedBefore1987) {
-        const costNotYetRecovered = roundToCents(Math.max(0, netCostOfContract - amountNotBelowZero(retirementForm1099R.previouslyRecovered)));
+        const costNotYetRecovered = generalRuleAmounts.costNotYetRecovered = roundToWholeCents(Math.max(0, netCostOfContract - amountNotBelowZero(retirementForm1099R.previouslyRecovered)));
         generalRuleAmounts.taxFreeThisYear = Math.min(generalRuleAmounts.taxFreeThisYear, costNotYetRecovered);
-        generalRuleAmounts.costLeftForNextYear = roundToCents(costNotYetRecovered - generalRuleAmounts.taxFreeThisYear);
+        generalRuleAmounts.costLeftForNextYear = roundToWholeCents(costNotYetRecovered - generalRuleAmounts.taxFreeThisYear);
     }
-    const taxablePensionAmount = roundToCents(grossDistributionReceived - generalRuleAmounts.taxFreeThisYear);
-    return { taxablePensionAmount, generalRuleAmounts, notes: [`General Rule (Pub. 939): ${generalRuleAmounts.expectedReturnOfContract !== undefined ? `${dollarsAndCents(generalRuleAmounts.investmentInContract)} invested ÷ ${dollarsAndCents(generalRuleAmounts.expectedReturnOfContract)} expected return = ${generalRuleAmounts.exclusionPercentage}%. ` : ''}${generalRuleAmounts.exclusionPercentage !== undefined ? `${generalRuleAmounts.exclusionPercentage}% of the first regular payment, ` : ''}${dollarsAndCents(generalRuleAmounts.taxFreePerPayment)} of each payment, is tax free: ${dollarsAndCents(generalRuleAmounts.taxFreeThisYear)} this year and ${dollarsAndCents(taxablePensionAmount)} taxable. Keep the same percentage in later years.`] };
+    const taxablePensionAmount = roundToWholeCents(grossDistributionReceived - generalRuleAmounts.taxFreeThisYear);
+    return { taxablePensionAmount, generalRuleAmounts, notes: [`General Rule (Pub. 939): ${generalRuleAmounts.exclusionPercentage !== undefined ? `${generalRuleAmounts.exclusionPercentage}% of the first regular payment, ` : ''}${dollarsAndCents(generalRuleAmounts.taxFreePerPayment)} of each payment, is tax free: ${dollarsAndCents(generalRuleAmounts.taxFreeThisYear)} this year and ${dollarsAndCents(taxablePensionAmount)} taxable. Keep the same percentage in later years.`] };
 }
 /** Pub. 939, Expected Return: what the contract is expected to pay in all. */
 function figureExpectedReturn(retirementForm1099R, annuityContractKind, amountOfOnePayment, amountOfSurvivorPayment, generalRuleAmounts, factsStillMissing) {
-    const annuityMultipleTables = getLocalTable(ANNUITY_TABLE_ID)?.data;
+    const annuityMultipleTables = getRateTable(ANNUITY_TABLE_ID)?.data;
     const paymentsPerYear = Number(retirementForm1099R.annuityPaymentsPerYear) || 12;
     const yearsOfContract = amountNotBelowZero(retirementForm1099R.annuityPeriodYears);
     // Children's temporary annuities under the same contract (Pub. 939, Different payments to survivor, Example 2).
@@ -115,8 +123,6 @@ function figureExpectedReturn(retirementForm1099R, annuityContractKind, amountOf
     const ageAtStart = Math.round(amountNotBelowZero(retirementForm1099R.ageAtAnnuityStart));
     if (ageAtStart < YOUNGEST_TABLE_AGE || ageAtStart > OLDEST_TABLE_AGE)
         factsStillMissing.push('the age (5 to 115) at the birthday nearest the annuity starting date');
-    if (!annuityMultipleTables)
-        factsStillMissing.push('nothing yet, the annuity tables are still loading');
     if (annuityContractKind === 'life_or_period') {
         const nearestWholeTerm = Math.round(yearsOfContract);
         if (nearestWholeTerm < 1 || nearestWholeTerm > LONGEST_TABLE_TERM)
@@ -128,7 +134,7 @@ function figureExpectedReturn(retirementForm1099R, annuityContractKind, amountOf
     }
     const monthsToFirstPayment = Math.round(amountNotBelowZero(retirementForm1099R.monthsToFirstAnnuityPayment));
     const adjustmentsForFrequency = ANNUITY_MULTIPLE_ADJUSTMENTS[paymentsPerYear];
-    if (adjustmentsForFrequency && (isLeftBlank(retirementForm1099R.monthsToFirstAnnuityPayment) || monthsToFirstPayment >= adjustmentsForFrequency.length)) {
+    if (adjustmentsForFrequency && (!isAmountEntered(retirementForm1099R.monthsToFirstAnnuityPayment) || monthsToFirstPayment >= adjustmentsForFrequency.length)) {
         factsStillMissing.push(`the whole months from the annuity starting date to the first payment (0 to ${adjustmentsForFrequency.length - 1})`);
     }
     const adjustmentToTableMultiple = adjustmentsForFrequency?.[monthsToFirstPayment] || 0;
@@ -159,7 +165,7 @@ function figureExpectedReturn(retirementForm1099R, annuityContractKind, amountOf
 }
 /** Pub. 939, Refund feature: what the promise to pay back the cost is worth, taken off the net cost. */
 function figureRefundFeature(retirementForm1099R, annuityContractKind, netCostOfContract, amountOfOnePayment, amountOfSurvivorPayment, generalRuleAmounts, factsStillMissing) {
-    if (!isLeftBlank(retirementForm1099R.annuityRefundFeatureValue)) {
+    if (isAmountEntered(retirementForm1099R.annuityRefundFeatureValue)) {
         generalRuleAmounts.refundFeatureValue = amountNotBelowZero(retirementForm1099R.annuityRefundFeatureValue);
         return generalRuleAmounts.refundFeatureValue;
     }
@@ -186,7 +192,7 @@ function figureRefundFeature(retirementForm1099R, annuityContractKind, netCostOf
         factsStillMissing.push('the value of the refund feature (Table VII ends at 40 years of guaranteed payments)');
         return 0;
     }
-    const annuityMultipleTables = getLocalTable(ANNUITY_TABLE_ID)?.data;
+    const annuityMultipleTables = getRateTable(ANNUITY_TABLE_ID)?.data;
     generalRuleAmounts.refundFeaturePercentage = annuityMultipleTables.refundFeaturePercentages[ageAtStart - YOUNGEST_TABLE_AGE][wholeYearsGuaranteed - 1];
     // The percentage applies to the guaranteed amount or the net cost, whichever is less; "rounded to the nearest dollar".
     generalRuleAmounts.refundFeatureValue = Math.round(generalRuleAmounts.refundFeaturePercentage / 100 * Math.min(totalGuaranteedAmount, netCostOfContract));

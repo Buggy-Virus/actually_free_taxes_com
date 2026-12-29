@@ -1479,21 +1479,18 @@
       "form": "sch1",
       "line": "1",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "export function itemizedDeductionRecoveries(recoveryFactsEntered: ItemizedDeductionRecoveriesInput): RecoveryResult {",
-      "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheets 2a and 2, once for each year in box 3: nothing without itemizing or with the sales tax election; limited to the income taxes deducted, to their excess over the sales taxes that could have been deducted, by the SALT cap, by earlier refunds, by that year's standard deduction and by a negative taxable income; divided between lines 1 and 8z. With gains, AMT or unused credits, that year's tax is refigured with its own rates (2021 on) and only the part that raised it is included. The part of a refund for tax paid this year lowers Schedule A line 5a. For a year before 2021 the standard deduction is typed and the tax isn't refigured; a note says so.",
+      "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheets 2a and 2, once for each year in box 3: nothing without itemizing or with the sales tax election; limited to the income taxes deducted, to their excess over the sales taxes that could have been deducted, by the SALT cap, by earlier refunds, by that year's standard deduction and by a negative taxable income; divided between lines 1 and 8z. With gains, AMT or unused credits, that year's tax is refigured with its own rates (2018 on) and only the part that raised it is included. The part of a refund for tax paid this year lowers Schedule A line 5a. For a year before 2018 the filer enters the standard deduction and the part of the refund that leaves that year's tax the same; until then the whole refund is included and a note asks for it.",
       "verified": {
         "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 1 line 1 and the State and Local Income Tax Refund Worksheet (prior-year standard deductions $13,850/$27,700/$20,800 with $1,500/$1,850, $14,600/$29,200/$21,900 with $1,550/$1,950, $15,750/$31,500/$23,625 with $1,600/$2,000) and its nine exceptions; Pub. 525 for 2024, 2025 and 2026 draft, Itemized Deduction Recoveries, Worksheet 2 and Examples 30-33. Read 2026-12-29: Pub. 525 (2024, 2025), State tax refund, Recovery for 2 or more years, Capital gains, Unused tax credits (Example 35), Subject to AMT, Worksheets 2a and 2; Form 6251 and instructions 2021-2023 (exemptions, 28% amounts); Form 1040 instructions 2021 and 2022 (standard deductions)."
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 1 line 1 and the State and Local Income Tax Refund Worksheet (prior-year standard deductions $13,850/$27,700/$20,800 with $1,500/$1,850, $14,600/$29,200/$21,900 with $1,550/$1,950, $15,750/$31,500/$23,625 with $1,600/$2,000) and its nine exceptions; Pub. 525 for 2024, 2025 and 2026 draft, Itemized Deduction Recoveries, Worksheet 2 and Examples 30-33. Read 2026-12-29: Pub. 525 (2024, 2025), State tax refund, Recovery for 2 or more years, Capital gains, Unused tax credits (Example 35), Subject to AMT, Worksheets 2a and 2; Form 6251 and instructions 2021-2023 (exemptions, 28% amounts); Form 1040 instructions 2021 and 2022 (standard deductions). Also read 2026-12-29: Form 1040 and Schedule D instructions and Form 6251 for 2018, 2019 and 2020 (Tax Rate Schedules, 15% and 20% gain amounts, exemptions, 28% amounts, standard deductions)."
       },
       "engineFile": "src/itemized-deduction-recoveries.ts",
       "testAnchor": "FED.2025.pub525_example30_all_recoveries_taxable",
-      "testFile": "coverage/cases/federal.json",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ]
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1.2a",

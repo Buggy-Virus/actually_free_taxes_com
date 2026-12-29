@@ -1,0 +1,212 @@
+/**
+ * The working of a worksheet the app fills in, line by line: the general formula and the same formula with the filer's
+ * numbers. A formula names other lines in braces, "{3} − {4}", so both forms come from one text. The amounts themselves are
+ * figured by the rule that owns the worksheet; nothing is figured here.
+ */
+import { dollarsAndCents } from './amount-text.js';
+const escapeTextForHtml = (textToEscape) => textToEscape.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const isFormLineNumber = (keyOfLine) => /^\d/.test(keyOfLine);
+/** The working as a section that opens on a click. Lines the worksheet didn't reach are left out. */
+export function renderFiguredWorksheet(titleOfWorksheet, linesOfWorksheet, figuredLineAmounts) {
+    if (!figuredLineAmounts)
+        return '';
+    const lineByKey = new Map(linesOfWorksheet.map(oneWorksheetLine => [oneWorksheetLine.keyOfLine, oneWorksheetLine]));
+    const amountAsText = (keyOfLine) => {
+        const figuredLineAmount = figuredLineAmounts[keyOfLine] ?? 0;
+        const unitOfLine = lineByKey.get(keyOfLine)?.unitOfLine;
+        return unitOfLine === 'percent' ? `${figuredLineAmount}%` : unitOfLine === 'number' ? String(figuredLineAmount) : dollarsAndCents(figuredLineAmount);
+    };
+    const lineReferenceText = (keyOfLine) => (isFormLineNumber(keyOfLine) ? `line ${keyOfLine}` : (lineByKey.get(keyOfLine)?.nameOfLine || keyOfLine).toLowerCase());
+    const renderedWorksheetLines = linesOfWorksheet.filter(({ keyOfLine }) => figuredLineAmounts[keyOfLine] !== undefined).map(({ keyOfLine, nameOfLine, formulaOfLine }) => {
+        const generalFormulaText = formulaOfLine ? ` = ${formulaOfLine.replace(/\{(\w+)\}/g, (_, referencedLineKey) => lineReferenceText(referencedLineKey))}` : '';
+        const formulaWithAmounts = formulaOfLine ? `${formulaOfLine.replace(/\{(\w+)\}/g, (_, referencedLineKey) => amountAsText(referencedLineKey))} = ` : '';
+        return `<li>${escapeTextForHtml(`${isFormLineNumber(keyOfLine) ? `${keyOfLine}. ` : ''}${nameOfLine}${generalFormulaText}`)}<br>${escapeTextForHtml(formulaWithAmounts)}<strong>${escapeTextForHtml(amountAsText(keyOfLine))}</strong></li>`;
+    });
+    return renderedWorksheetLines.length === 0 ? '' : `<details class="sub-advanced-details figured-worksheet"><summary>${escapeTextForHtml(titleOfWorksheet)}</summary><ul class="figured-worksheet-lines">${renderedWorksheetLines.join('')}</ul></details>`;
+}
+const describeWorksheetLine = (keyOfLine, nameOfLine, formulaOfLine, unitOfLine) => ({ keyOfLine, nameOfLine, formulaOfLine, unitOfLine });
+/** Pub. 525 Worksheet 2, and the refigured tax of that year. */
+export const RECOVERY_WORKSHEET_LINES = [
+    describeWorksheetLine('1a', 'State and local income tax refunds, after the limit on state and local taxes'),
+    describeWorksheetLine('1b', 'Property tax refunds, after the same limit'),
+    describeWorksheetLine('2', 'Other recoveries'),
+    describeWorksheetLine('3', 'All recoveries', '{1a} + {1b} + {2}'),
+    describeWorksheetLine('4', 'Itemized deductions of that year'),
+    describeWorksheetLine('5', 'Deductions refunded before'),
+    describeWorksheetLine('6', 'Deductions left', '{4} − {5}'),
+    describeWorksheetLine('7', 'Standard deduction of that year'),
+    describeWorksheetLine('8', 'Deductions over the standard deduction', '{6} − {7}'),
+    describeWorksheetLine('9', 'Recovery that lowered income', 'smaller of {3} and {8}'),
+    describeWorksheetLine('10', 'Taxable income of that year'),
+    describeWorksheetLine('11', 'Recovery to include: line 9, less a taxable income below zero'),
+    describeWorksheetLine('taxIncreaseWithRecovery', 'Extra tax that year with the recovery added back, after the credits not used'),
+    describeWorksheetLine('includedAfterRefiguring', 'Part of line 11 that had lowered that year\'s tax'),
+];
+/** Pub. 939, General Rule. The expected return's formula depends on the kind of annuity. */
+export function generalRuleWorksheetLines(annuityContractKind) {
+    const yearlyPaymentsTerm = '{firstRegularPayment} × {paymentsPerYear}';
+    const otherAnnuitiesTerm = ' + {otherAnnuitiesExpectedReturn}';
+    const expectedReturnFormula = annuityContractKind === 'fixed_period' ? `${yearlyPaymentsTerm} × {yearsOfPayments}`
+        : annuityContractKind === 'joint_and_survivor' ? `${yearlyPaymentsTerm} × {multiple} + {paymentAfterFirstDeath} × {paymentsPerYear} × ({lastSurvivorMultiple} − {multiple})`
+            : annuityContractKind === 'changes_at_first_death' ? `{paymentsPerYear} × ({paymentAfterFirstDeath} × {lastSurvivorMultiple} + ({firstRegularPayment} − {paymentAfterFirstDeath}) × {bothAliveMultiple})`
+                : `${yearlyPaymentsTerm} × {multiple}`;
+    return [
+        describeWorksheetLine('netCostOfContract', 'Net cost'),
+        describeWorksheetLine('yearsOfGuaranteedPayments', 'Years of guaranteed payments', undefined, 'number'),
+        describeWorksheetLine('refundFeaturePercentage', 'Table VII percentage', undefined, 'percent'),
+        describeWorksheetLine('refundFeatureValue', 'Value of the refund feature'),
+        describeWorksheetLine('investmentInContract', 'Investment in the contract', '{netCostOfContract} − {refundFeatureValue}'),
+        describeWorksheetLine('firstRegularPayment', 'First regular payment'),
+        describeWorksheetLine('paymentAfterFirstDeath', 'Payment after the first death'),
+        describeWorksheetLine('paymentsPerYear', 'Payments a year', undefined, 'number'),
+        describeWorksheetLine('yearsOfPayments', 'Years of payments', undefined, 'number'),
+        describeWorksheetLine('multiple', annuityContractKind === 'life_or_period' ? 'Table VIII multiple' : 'Table V multiple for the payment dates', undefined, 'number'),
+        describeWorksheetLine('lastSurvivorMultiple', 'Table VI multiple for the payment dates', undefined, 'number'),
+        describeWorksheetLine('bothAliveMultiple', 'Table VIA multiple for the payment dates', undefined, 'number'),
+        describeWorksheetLine('otherAnnuitiesExpectedReturn', 'Expected return of the children\'s annuities'),
+        describeWorksheetLine('expectedReturnOfContract', 'Expected return', `${expectedReturnFormula}${otherAnnuitiesTerm}`),
+        describeWorksheetLine('expectedPayments', 'Expected number of payments', undefined, 'number'),
+        describeWorksheetLine('exclusionPercentage', 'Exclusion percentage', annuityContractKind === 'exclusion_known' ? undefined : '{investmentInContract} ÷ {expectedReturnOfContract}', 'percent'),
+        describeWorksheetLine('taxFreePerPayment', 'Tax-free part of each payment'),
+        describeWorksheetLine('paymentsReceivedThisYear', 'Payments received this year', undefined, 'number'),
+        describeWorksheetLine('costNotYetRecovered', 'Cost not yet recovered'),
+        describeWorksheetLine('taxFreeThisYear', 'Tax free this year', '{taxFreePerPayment} × {paymentsReceivedThisYear}, at most the cost not yet recovered'),
+        describeWorksheetLine('costLeftForNextYear', 'Cost left for next year', '{costNotYetRecovered} − {taxFreeThisYear}'),
+    ];
+}
+/** Simplified Method Worksheet, Form 1040 lines 5a and 5b. */
+export const SIMPLIFIED_METHOD_LINES = [
+    describeWorksheetLine('1', 'Pension or annuity payments this year'),
+    describeWorksheetLine('2', 'Your cost in the plan'),
+    describeWorksheetLine('3', 'Number of payments from Table 1 or 2', undefined, 'number'),
+    describeWorksheetLine('4', 'Tax-free part of each payment', '{2} ÷ {3}'),
+    describeWorksheetLine('5', 'Tax-free part for the months paid', '{4} × the months paid'),
+    describeWorksheetLine('6', 'Recovered tax free in earlier years'),
+    describeWorksheetLine('7', 'Cost not yet recovered', '{2} − {6}'),
+    describeWorksheetLine('8', 'Tax free this year: line 5, or line 7 when it is smaller'),
+    describeWorksheetLine('9', 'Taxable amount', '{1} − {8}'),
+    describeWorksheetLine('10', 'Recovered so far', '{6} + {8}'),
+    describeWorksheetLine('11', 'Cost left for next year', '{2} − {10}'),
+];
+/** Pub. 560 Deduction Worksheet for Self-Employed, and the figures of a SIMPLE IRA and a defined benefit plan. */
+export const RETIREMENT_PLAN_LINES = [
+    describeWorksheetLine('compensation', 'Net earnings (profit × 0.9235)'),
+    describeWorksheetLine('salaryReduction', 'Salary reduction contributions within the limits'),
+    describeWorksheetLine('catchUp', 'Catch-up contributions within the limits'),
+    describeWorksheetLine('employerMax', 'Most the employer can match or contribute'),
+    describeWorksheetLine('additionalNonelective', 'Additional nonelective contribution within its limit'),
+    describeWorksheetLine('actuarial', 'Deduction figured by the actuary'),
+    describeWorksheetLine('earnedIncome', 'Net earnings it is limited to'),
+    describeWorksheetLine('1', 'Net profit of the business'),
+    describeWorksheetLine('2', 'Deduction for half of self-employment tax'),
+    describeWorksheetLine('definedBenefitDeduction', 'Defined benefit deduction'),
+    describeWorksheetLine('3', 'Net earnings', '{1} − {2} − {definedBenefitDeduction}'),
+    describeWorksheetLine('4', 'Your rate from the Rate Table or Rate Worksheet', undefined, 'number'),
+    describeWorksheetLine('5', 'Contribution at that rate', '{3} × {4}'),
+    describeWorksheetLine('6', 'Compensation limit × the plan rate'),
+    describeWorksheetLine('7', 'Most the employer part can be: the smaller of lines 5 and 6, within 25% of compensation'),
+    describeWorksheetLine('8', 'Limit for all contributions left'),
+    describeWorksheetLine('9', 'Elective deferrals within the limit'),
+    describeWorksheetLine('10', 'Limit left after them', '{8} − {9}'),
+    describeWorksheetLine('11', 'Net earnings after them', '{3} − {9}'),
+    describeWorksheetLine('12', 'Half of that', '{11} ÷ 2'),
+    describeWorksheetLine('13', 'Employer contribution allowed: the smallest limit above'),
+    describeWorksheetLine('14', 'Net earnings left', '{3} − {13}'),
+    describeWorksheetLine('15', 'Elective deferrals allowed', 'smallest of {9}, {14} and {8}'),
+    describeWorksheetLine('16', 'Net earnings left for catch-up', '{14} − {15}'),
+    describeWorksheetLine('17', 'Catch-up contributions within the limit'),
+    describeWorksheetLine('18', 'Catch-up contributions allowed'),
+    describeWorksheetLine('19', 'All contributions allowed', '{13} + {15} + {18}'),
+    describeWorksheetLine('20', 'Designated Roth contributions in them'),
+    describeWorksheetLine('21', 'Most you can deduct'),
+];
+/** Schedule H line 17, columns (b) and (d) to (h), for one state or rate period. */
+export const SCHEDULE_H_LINE_17_COLUMNS = [
+    describeWorksheetLine('b', 'Column b: wages the state taxed'),
+    describeWorksheetLine('d', 'Column d: state experience rate', undefined, 'number'),
+    describeWorksheetLine('e', 'Column e: credit at 5.4%', '{b} × 0.054'),
+    describeWorksheetLine('f', 'Column f: credit at the state rate', '{b} × {d}'),
+    describeWorksheetLine('g', 'Column g: credit for the lower rate'),
+    describeWorksheetLine('h', 'Column h: contributions paid to the state'),
+];
+/** Schedule H Worksheet 1, Credit for Late Contributions. */
+export const LATE_CONTRIBUTION_WORKSHEET_LINES = [
+    describeWorksheetLine('1', 'Schedule H line 22'),
+    describeWorksheetLine('2', 'Schedule H line 19'),
+    describeWorksheetLine('3', 'Credit still possible', '{1} − {2}'),
+    describeWorksheetLine('4', 'Contributions paid after the due date'),
+    describeWorksheetLine('5', 'Late contributions that count', 'smaller of {3} and {4}'),
+    describeWorksheetLine('6', '90% of them', '{5} × 0.90'),
+    describeWorksheetLine('7', 'Credit', '{2} + {6}'),
+    describeWorksheetLine('8', 'Schedule H line 23', 'smaller of {1} and {7}'),
+];
+/** Schedule H Worksheet 2, credit reduction states. */
+export const CREDIT_REDUCTION_WORKSHEET_LINES = [
+    describeWorksheetLine('1', 'Credit before the reduction'),
+    describeWorksheetLine('2', 'Schedule H line 20: FUTA wages'),
+    describeWorksheetLine('3', 'FUTA wages in each credit reduction state × its rate, added up'),
+    describeWorksheetLine('4', 'Credit reduction'),
+    describeWorksheetLine('5', 'Schedule H line 23', '{1} − {4}'),
+];
+/** Form 8839, Adoption Credit Carryforward Worksheet. The lines are named by the year each credit arose. */
+export function adoptionCarryforwardWorksheetLines(taxReturnYear) {
+    const carryforwardLinesShown = [describeWorksheetLine('1', `${taxReturnYear} credit`)];
+    for (let k = 0; k < 5; k++)
+        carryforwardLinesShown.push(describeWorksheetLine(String(2 + k), `Carried in from ${taxReturnYear - 5 + k}`));
+    carryforwardLinesShown.push(describeWorksheetLine('7', 'All credits', '{1} + {2} + {3} + {4} + {5} + {6}'), describeWorksheetLine('8', 'Credit used this year'), describeWorksheetLine('9', 'Not used', '{7} − {8}'));
+    for (let k = 0; k < 5; k++) {
+        carryforwardLinesShown.push(describeWorksheetLine(String(10 + 2 * k), `Left from ${taxReturnYear - 5 + k}`, `{${2 + k}} − {${k === 0 ? 8 : 9 + 2 * k}}, not below zero`));
+        if (k < 4)
+            carryforwardLinesShown.push(describeWorksheetLine(String(11 + 2 * k), 'Credit used still to place', `{${k === 0 ? 8 : 9 + 2 * k}} − {${2 + k}}, not below zero`));
+    }
+    carryforwardLinesShown.push(describeWorksheetLine('19', 'Left from earlier years', '{10} + {12} + {14} + {16} + {18}'), describeWorksheetLine('20', `Left from ${taxReturnYear}`, '{9} − {19}'), describeWorksheetLine('21', 'All that is left', '{19} + {20}'), describeWorksheetLine('22', `Lost: ${taxReturnYear - 5} was its last year`), describeWorksheetLine('23', `Carried to ${taxReturnYear + 1}`, '{21} − {22}'));
+    return carryforwardLinesShown;
+}
+/** Form 8839, Exclusion of Prior Year Benefits Worksheet. */
+export const PRIOR_YEAR_BENEFITS_WORKSHEET_LINES = [
+    describeWorksheetLine('1', 'Employer benefits of all years for children adopted this year'),
+    describeWorksheetLine('3', 'Limit on them'),
+    describeWorksheetLine('4', 'Benefits not excluded (Form 8839 line 23 less line 30)'),
+    describeWorksheetLine('5', 'Benefits of earlier years, taxed then'),
+    describeWorksheetLine('6', 'Taxable benefits this year', '{4} − {5}, not below zero'),
+    describeWorksheetLine('7', 'Excluded benefits (Form 8839 line 30)'),
+    describeWorksheetLine('8', 'Benefits received this year'),
+    describeWorksheetLine('9', 'Benefits of earlier years excluded now', '{7} − {8}, not below zero'),
+];
+/** Pub. 915 Worksheet 2 (a year after 1993) or Worksheet 3 (before 1994), for one earlier year. */
+export function lumpSumWorksheetLines(isYearBefore1994) {
+    const linesOneToEight = [
+        describeWorksheetLine('1', 'Benefits of that year with the lump sum'),
+        describeWorksheetLine('2', 'Half of them', '{1} ÷ 2'),
+        describeWorksheetLine('3', 'Adjusted gross income of that year'),
+        describeWorksheetLine('4', 'Exclusions and adjustments of that year'),
+        describeWorksheetLine('5', 'Tax-exempt interest of that year'),
+        describeWorksheetLine('6', 'Income with half of the benefits', '{2} + {3} + {4} + {5}'),
+        describeWorksheetLine('7', 'Taxable benefits reported that year'),
+        describeWorksheetLine('8', 'Income to compare', '{6} − {7}'),
+    ];
+    return isYearBefore1994 ? [
+        ...linesOneToEight,
+        describeWorksheetLine('9', 'Base amount for the filing status'),
+        describeWorksheetLine('10', 'Over the base amount', '{8} − {9}'),
+        describeWorksheetLine('11', 'Half of that', '{10} ÷ 2'),
+        describeWorksheetLine('12', 'Taxable benefits figured again', 'smaller of {2} and {11}'),
+        describeWorksheetLine('13', 'Taxable benefits reported that year'),
+        describeWorksheetLine('14', 'Additional taxable benefits', '{12} − {13}, not below zero'),
+    ] : [
+        ...linesOneToEight,
+        describeWorksheetLine('9', 'Base amount for the filing status'),
+        describeWorksheetLine('10', 'Over the base amount', '{8} − {9}'),
+        describeWorksheetLine('11', 'Second amount for the filing status'),
+        describeWorksheetLine('12', 'Over both amounts', '{10} − {11}, not below zero'),
+        describeWorksheetLine('13', 'Between the two amounts', 'smaller of {10} and {11}'),
+        describeWorksheetLine('14', 'Half of that', '{13} ÷ 2'),
+        describeWorksheetLine('15', 'Taxed at up to 50%', 'smaller of {2} and {14}'),
+        describeWorksheetLine('16', 'Taxed at 85%', '{12} × 0.85'),
+        describeWorksheetLine('17', 'Taxable by income'),
+        describeWorksheetLine('18', 'Most that can be taxable', '{1} × 0.85'),
+        describeWorksheetLine('19', 'Taxable benefits figured again'),
+        describeWorksheetLine('20', 'Taxable benefits reported that year'),
+        describeWorksheetLine('21', 'Additional taxable benefits', '{19} − {20}, not below zero'),
+    ];
+}

@@ -23,7 +23,8 @@ local tax is filed on the state's form.
 - **A tax not worked out yet** still accounts for its withholding: it shows the withheld amount as
   both tax and payment, and says so.
 - **Where the law makes withholding final**, that is the rule itself, not a placeholder.
-- **Large rate tables** are kept apart from the modules and loaded when needed.
+- **Large rate tables** are kept apart from the modules and loaded when their state is in play, by the
+  same loader as the federal ones (`src/rate-tables.ts`).
 
 ## Promises
 
