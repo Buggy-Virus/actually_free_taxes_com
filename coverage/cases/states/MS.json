@@ -4857,6 +4857,45 @@
         "stateReturnsCalc.MS.lines.49": 10000,
         "stateReturnsCalc.MS.lines.MS-49": 4959
       }
+    },
+    {
+      "id": "MS.2025.employee_expenses_not_deducted",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/news/Tax%20Cut%20and%20Jobs%20Act%20Notice.pdf",
+      "sourceNote": "Notice 80-19-001: unreimbursed employee business expenses \"are suspended for tax years 2018 through 2025\"; Form 80-105 has no line for them among the adjustments. Federal AGI 47,000, Mississippi 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.66": 50000,
+        "agiCalc.result": 47000
+      }
     }
   ]
 }

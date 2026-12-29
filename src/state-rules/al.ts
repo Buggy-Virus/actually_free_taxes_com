@@ -47,8 +47,9 @@
  */
 import type { FilingStatus, PersonRole, TaxYear, W2Data } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
+import { addsFederalAmountBesideTyped, retirementDistributionsWithCorrective, creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { lumpSumForms, lumpSumLeftOutOfFederalIncome, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
+import { employeeBusinessExpensesByPerson } from './employee-business-expenses.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithStateFloor } from './other-federal-itemized-deductions.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { w2Box12Entries } from '../income-docs.js';
@@ -458,7 +459,11 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   // Line 19: "the amount of loss as shown on line 15 or line 16 (Section A) of Form 4684" less 10% of Alabama AGI. The
   // lines are not for income-producing property, and line 25 is a closed list that names impairment-related work expenses.
   A['19c'] = mo(personalCasualtyLossWithStateFloor(ctx, agi));
-  A['22'] = mo(pos(aFacts.miscTwoPercent));
+  // Line 20: "enter the net deductible amount from Federal Form 2106" for any job expenses not reimbursed.
+  const employeeExpenses = employeeBusinessExpensesByPerson(ctx);
+  A['20'] = addsFederalAmountBesideTyped(pos(aFacts.miscTwoPercent), aFacts.form2106InTypedAmount)
+    ? mo(employeeExpenses.taxpayer.allExpenses + (joint ? employeeExpenses.spouse.allExpenses : 0)) : 0;
+  A['22'] = A['20'] + mo(pos(aFacts.miscTwoPercent));
   A['23'] = Math.max(0, dollars(agi * rules.miscFloor));
   A['24'] = Math.max(0, A['22'] - A['23']);
   // Gambling losses "to the extent of gambling winnings": the federal 90% limit of 2026 is "Tied to Federal: No" (ADOR
@@ -785,7 +790,9 @@ export function computeAlNonresident(ctx: StateContext, rules: AlYearRules): Sta
   A['22-x10000'] = L['10-x10000'];
   A['23'] = pro(A['21']);
   A['24c'] = FL['A-19c']; // casualty and theft loss as the federal Schedule A allows it (own reading: not prorated)
-  A['27'] = FL['A-22'];
+  // Line 25: Form 2106 "adjusted to include only job expenses related to your Alabama source income", by the wages.
+  A['25'] = dollars(FL['A-20'] * S.line('1z'));
+  A['27'] = FL['A-22'] - FL['A-20'] + A['25'];
   A['28'] = Math.max(0, dollars(L['12C'] * rules.miscFloor));
   A['29'] = Math.max(0, A['27'] - A['28']);
   A['30'] = A['23'] + A['24c'] + A['29'];
@@ -949,6 +956,7 @@ const PANELS: StatePanelDef[] = [
       { key: 'railroadTier1', label: 'Line 7: railroad retirement tax (tier 1) paid', kind: 'money' },
       { key: 'otherTaxes', label: 'Line 8: other deductible taxes (S.U.I. paid to another state, gift tax, GST tax)', kind: 'money' },
       { key: 'miscTwoPercent', label: 'Lines 20-21: unreimbursed employee expenses and other expenses subject to the 2% limit', kind: 'money' },
+      { key: 'form2106InTypedAmount', label: 'If you filled in Form 2106: are those expenses already in the lines 20-21 amount?', kind: 'select', options: [['', 'Not answered'], ['no', 'No: add them from my federal return'], ['yes', 'Yes: do not count them again']] },
       { key: 'longTermCare', label: 'Line 26: qualified long-term care insurance premiums', kind: 'money' },
     ],
   },

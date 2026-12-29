@@ -5643,6 +5643,245 @@
       "expect": {
         "stateReturnsCalc.AR.lines.31": 123
       }
+    },
+    {
+      "id": "AR.2024.employee_expenses_reservist_and_official",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. Spouse: 1,500 lodging at the federal rate + 400 = 1,900 on line 15; 500 + 600 and the official's 3,000 = 4,100 on AR3. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-15": 1900,
+        "stateReturnsCalc.AR.lines.AR3-20": 4100
+      }
+    },
+    {
+      "id": "AR.2025.employee_expenses_reservist_and_official",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. Spouse: 1,500 lodging at the federal rate + 400 = 1,900 on line 15; 500 + 600 and the official's 3,000 = 4,100 on AR3. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-15": 1900,
+        "stateReturnsCalc.AR.lines.AR3-20": 4100
+      }
+    },
+    {
+      "id": "AR.2026.employee_expenses_reservist_and_official",
+      "jurisdiction": "AR",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. Spouse: 1,500 lodging at the federal rate + 400 = 1,900 on line 15; 500 + 600 and the official's 3,000 = 4,100 on AR3. (Read 2026-12-28.)",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-15": 1900,
+        "stateReturnsCalc.AR.lines.AR3-20": 4100
+      }
+    },
+    {
+      "id": "AR.2025.employee_expenses_official",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. A fee-basis official has no special rule: all on AR3 line 20, less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-20": 3000,
+        "stateReturnsCalc.AR.lines.AR3-25": 2000
+      }
+    },
+    {
+      "id": "AR.2025.employee_expenses_typed_line_20",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "AR2106 instructions, line 10: a reservist's travel more than 100 miles from home goes on AR1000ADJ line 15 \"whether or not you itemize\", at most the federal per diem and mileage rates; \"any part of the line 10 total that is not deducted according to the special rules\" goes on AR3 line 20. An amount typed on AR3 line 20 is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "AR.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "itemized",
+            "itemKey": "ar-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "employeeBusinessExpenses": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-20": 2500
+      }
     }
   ]
 }

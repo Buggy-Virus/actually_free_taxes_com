@@ -42,6 +42,7 @@ import type { FederalResult, OtherStateCreditHome, OtherStateCreditResult, State
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
+import { employeeBusinessExpensesByPerson } from './employee-business-expenses.js';
 import { Form4972ForParticipant } from '../form4972.js';
 import { mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { gamblingLossesWithoutNinetyPercentLimit, federalLossesBesideTypedAmount, federalLossesInTypedAmountField, otherFederalItemizedDeductions } from './other-federal-itemized-deductions.js';
@@ -627,6 +628,8 @@ function gatherFacts(ctx: StateContext, rules: ArYearRules): ArFacts {
     // Line 2: $5,000 per taxpayer for the Arkansas plan, $3,000 for another state's plan, $7,500 for a rollover.
     const t = Math.min(caps.tuitionAr, tuition.ar[who]) + Math.min(caps.tuitionOther, tuition.other[who]) + Math.min(caps.tuitionRollover, tuition.rollover[who]);
     adj['2'][who] += t;
+    // Line 15: a reservist's travel more than 100 miles from home, "whether or not you itemize" (AR2106 instructions, line 10).
+    if (!adj['15'][who]) adj['15'][who] = employeeBusinessExpensesByPerson(ctx)[who].reservistTravel;
     if (tuition.ar[who] > caps.tuitionAr) adjNotes.push(`AR1000ADJ line 2: $${dollars(tuition.ar[who] - caps.tuitionAr)} of tuition savings contributions over $${caps.tuitionAr} may be carried forward to the next 4 years.`);
   });
   const studentLoanPaid: ByWho = { taxpayer: pos(adjIn.studentLoan), spouse: 0 };
@@ -839,7 +842,10 @@ function figureAr(ctx: StateContext, rules: ArYearRules, facts: ArFacts, code: A
   A['17'] = A['13'] + A['14'] + A['15'] + A['16'];
   A['18'] = dollars(pos(ded.casualtyLoss));
   A['19'] = dollars(pos(ded.tuitionDeduction));
-  A['20'] = dollars(pos(ded.employeeBusinessExpenses));
+  // Line 20: "Any part of the line 10 total that is not deducted according to the special rules" (AR2106 instructions).
+  const employeeExpenses = employeeBusinessExpensesByPerson(ctx);
+  A['20'] = dollars(pos(ded.employeeBusinessExpenses)
+    || WHO.reduce((sum, who) => sum + employeeExpenses[who].allExpenses - employeeExpenses[who].reservistTravel, 0));
   A['21'] = dollars(pos(ded.otherMiscellaneous2pct));
   A['22'] = A['20'] + A['21'];
   A['23'] = agi;

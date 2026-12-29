@@ -3382,6 +3382,373 @@
       "expect": {
         "stateReturnsCalc.AL.lines.RS-P-9": 0
       }
+    },
+    {
+      "id": "AL.2024.employee_expenses_form_2106",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 3,000 less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 50000,
+        "stateReturnsCalc.AL.lines.A-20": 3000,
+        "stateReturnsCalc.AL.lines.A-22": 3000,
+        "stateReturnsCalc.AL.lines.A-23": 1000,
+        "stateReturnsCalc.AL.lines.A-24": 2000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_form_2106",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 3,000 less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 50000,
+        "stateReturnsCalc.AL.lines.A-20": 3000,
+        "stateReturnsCalc.AL.lines.A-22": 3000,
+        "stateReturnsCalc.AL.lines.A-23": 1000,
+        "stateReturnsCalc.AL.lines.A-24": 2000
+      }
+    },
+    {
+      "id": "AL.2026.employee_expenses_form_2106",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 3,000 less 2% of 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 50000,
+        "stateReturnsCalc.AL.lines.A-20": 3000,
+        "stateReturnsCalc.AL.lines.A-22": 3000,
+        "stateReturnsCalc.AL.lines.A-23": 1000,
+        "stateReturnsCalc.AL.lines.A-24": 2000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_reservist_and_official",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. Any employee: line 10 of both spouses, 2,000 + 400 + 600 + 3,000 = 6,000, also what the federal rate for lodging cuts. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "filingStatus": "married_joint",
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "reservist",
+              "owner": "spouse",
+              "lodging": 2000,
+              "federalLodgingRateForTheTravel": 1500,
+              "otherTravel": 400,
+              "otherExpenses": 600
+            },
+            {
+              "id": 2,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-20": 6000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_impairment_related",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Impairment-related work expenses are on Schedule A line 25, not under the 2% limit. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "impairmentRelated",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-20": 0,
+        "stateReturnsCalc.AL.lines.A-25": 3000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_typed_amount",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. 1,000 of union dues typed and answered \"No\": both. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "itemized",
+            "itemKey": "al-itemized",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "miscTwoPercent": 1000,
+                "form2106InTypedAmount": "no"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-22": 4000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_typed_amount_not_answered",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40 Schedule A line 20: \"enter the net deductible amount from Federal Form 2106\", under the 2% limit of line 23. The same without an answer: the typed amount is used alone. (Read 2026-12-28.)",
+      "covers": [
+        "AL.additions_subtractions.other"
+      ],
+      "input": {
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AL",
+            "section": "itemized",
+            "itemKey": "al-itemized",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "miscTwoPercent": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-22": 1000
+      }
+    },
+    {
+      "id": "AL.2025.employee_expenses_nonresident",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Form 40NR Schedule A line 25: Form 2106 \"must be adjusted to include only job expenses related to your Alabama source income\". 30,000 of 60,000 wages are from Alabama: half of 3,000 (our reading of the share). (Read 2026-12-28.)",
+      "covers": [
+        "AL.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.A-27": 1500
+      }
     }
   ]
 }

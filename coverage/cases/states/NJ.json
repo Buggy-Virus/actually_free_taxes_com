@@ -7207,6 +7207,123 @@
       "expect": {
         "stateReturnsCalc.NJ.lines.20a": 0
       }
+    },
+    {
+      "id": "NJ.2024.employee_expenses_not_deducted",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "\"Employee business expenses are not deductible for New Jersey tax purposes.\" Federal AGI 47,000; New Jersey gross income 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.29": 50000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "NJ.2025.employee_expenses_not_deducted",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "\"Employee business expenses are not deductible for New Jersey tax purposes.\" Federal AGI 47,000; New Jersey gross income 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.29": 50000,
+        "agiCalc.result": 47000
+      }
+    },
+    {
+      "id": "NJ.2026.employee_expenses_not_deducted",
+      "jurisdiction": "NJ",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "\"Employee business expenses are not deductible for New Jersey tax purposes.\" Federal AGI 47,000; New Jersey gross income 50,000. (Read 2026-12-28.)",
+      "covers": [
+        "NJ.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.29": 50000,
+        "agiCalc.result": 47000
+      }
     }
   ]
 }

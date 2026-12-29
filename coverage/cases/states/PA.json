@@ -6945,6 +6945,45 @@
         "stateReturnsCalc.PA.stateTaxableIncome": 60000,
         "stateReturnsCalc.PA.stateTaxBeforeCredit": 1842
       }
+    },
+    {
+      "id": "PA.2025.employee_expenses_need_schedule_ue",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet p. 14: \"PA law does not follow federal law for allowable employee business expenses.\" They are entered on Schedule UE; the federal deduction does not carry over. (Read 2026-12-28.)",
+      "covers": [
+        "PA.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "employeeBusinessExpenseForms": [
+            {
+              "id": 1,
+              "category": "feeBasisOfficial",
+              "otherExpenses": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 47000,
+        "stateReturnsCalc.PA.lines.1c": 50000
+      }
     }
   ]
 }
