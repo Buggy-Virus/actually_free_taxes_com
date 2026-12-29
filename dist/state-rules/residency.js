@@ -566,9 +566,9 @@ export function incomeSourcedWhileResident(items, federal, home, other) {
 export function shareOfExcessBusinessLossTaxedByBoth(incomeItemsOfYear, stateOfResidence, stateOfSource) {
     const itemsOfFederalAdjustment = incomeItemsOfYear.filter(incomeItem => incomeItem.ref === EXCESS_BUSINESS_LOSS_ITEM);
     const partsOfAdjustment = (itemsOfFederalAdjustment.length ? itemsOfFederalAdjustment : incomeItemsOfYear.filter(incomeItem => BUSINESS_LOSS_LINES.includes(incomeItem.line) && incomeItem.amount < 0)).flatMap(incomeItem => incomeItem.parts);
-    const sumOfParts = (countsPartOfItem) => partsOfAdjustment.filter(countsPartOfItem).reduce((sumSoFar, allocatedPart) => sumSoFar + allocatedPart.amount, 0);
-    const partOnHomeReturn = sumOfParts(allocatedPart => allocatedPart.periodState === stateOfResidence || allocatedPart.sourceState === stateOfResidence);
-    return partOnHomeReturn ? sumOfParts(allocatedPart => allocatedPart.periodState === stateOfResidence && allocatedPart.sourceState === stateOfSource) / partOnHomeReturn : 0;
+    const sumOfParts = (countsPartOfItem) => partsOfAdjustment.filter(countsPartOfItem).reduce((sumSoFar, partOfIncomeItem) => sumSoFar + partOfIncomeItem.amount, 0);
+    const partOnHomeReturn = sumOfParts(partOfIncomeItem => partOfIncomeItem.periodState === stateOfResidence || partOfIncomeItem.sourceState === stateOfResidence);
+    return partOnHomeReturn ? sumOfParts(partOfIncomeItem => partOfIncomeItem.periodState === stateOfResidence && partOfIncomeItem.sourceState === stateOfSource) / partOnHomeReturn : 0;
 }
 /**
  * Months of residence in `periods` (day numbers within `year`, as in ResolvedPeriod), counted by the form's rule. Days in
