@@ -174,8 +174,8 @@ class ReturnTyper:
         self.browser.run('new Promise(done => setTimeout(done, 500))')  # panels show their results a moment after the last key
         return self.browser.run('''async (year, expected, cents) => {
             const { calculateTaxes } = await import('/dist/tax-engine.js');
-            const tables = await import('/dist/local-rules/tables.js');
-            await tables.loadAllLocalTables();
+            const tables = await import('/dist/rate-tables.js');
+            await tables.loadAllRateTables();
             const summary = calculateTaxes(screenCheck.draft());
             const round = x => Math.sign(x) * Math.round(Math.abs(x) * (cents ? 100 : 1) + 1e-9) / (cents ? 100 : 1);
             const read = path => path.split('.').reduce((at, part) => at === null || at === undefined ? undefined
