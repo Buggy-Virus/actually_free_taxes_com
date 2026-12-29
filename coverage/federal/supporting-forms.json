@@ -1549,9 +1549,17 @@
       "form": "f1040x",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1040x",
-      "status": "not_modeled",
-      "gap": "No amended-return workflow or original-vs-corrected columns.",
-      "verified": null
+      "status": "implemented",
+      "gap": "Lines 1 to 23 with the original amounts typed or copied from a saved draft of the same year, the corrected return from the draft, payments with and after the original return less penalty and interest, the overpayment on the original return, and the explanation. The filer files the form; the app does not send it. Not modeled: carryback claims (a note on lines 1 and 7 is not made), Part I dependents beyond the list on the return, amended nonresident returns, interest, the time limit for refunds, and the state amended returns.",
+      "verified": {
+        "date": "2026-12-28",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+        "finding": "Form 1040-X and instructions (Rev. December 2025): columns A to C, lines 1-23; examples for line 1 ($21,000 + $500), line 5 (loss of $1,000 in column A) and line 16 ($1,500 less a $100 penalty) are test cases; line 19 may be negative; line 23 is limited to line 21; part of an overpayment already applied to next year cannot be taken back."
+      },
+      "engineFile": "src/form1040x.ts",
+      "engineAnchor": "L['17'] = cents(C['12'] + C['13'] + C['14'] + C['15'] + L['16']);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2024.form1040x_loss_in_column_a_example"
     },
     {
       "id": "FED.f1040es.estimated_payments",

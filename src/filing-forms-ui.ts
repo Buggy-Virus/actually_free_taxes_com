@@ -6,6 +6,7 @@ import { escapeHtml } from './income-docs-ui.js';
 import { dateInWords, dollarsAndCents } from './amount-text.js';
 import type { Form1040EsResult } from './form1040es.js';
 import type { Form4868Result } from './form4868.js';
+import type { Form1040XResult } from './form1040x.js';
 
 /** One row of a form shown on screen: line, what the line is, and its amount or text. */
 export type FormLineRow = [line: string, label: string, value: number | string | undefined];
@@ -13,8 +14,8 @@ export type FormLineRow = [line: string, label: string, value: number | string |
 export function renderFormLines(title: string, rows: FormLineRow[]): string {
   const shown = rows.filter(([, , value]) => value !== undefined);
   return `<div class="w2-extra-section"><div class="w2-extra-title">${escapeHtml(title)}</div>
-    <table class="cheat-sheet-table"><tbody>${shown.map(([line, label, value]) =>
-      `<tr><td>${escapeHtml(line)}</td><td>${escapeHtml(label)}</td><td class="td-num">${escapeHtml(typeof value === 'number' ? dollarsAndCents(value) : value)}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="filing-form-lines"><table><tbody>${shown.map(([line, label, value]) =>
+      `<tr><td>${escapeHtml(line)}</td><td>${escapeHtml(label)}</td><td class="filing-form-amount">${escapeHtml(typeof value === 'number' ? dollarsAndCents(value) : value)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 export const renderFormNotes = (notes: string[]): string => notes.map(n => `<div class="w2-extra-hint">${escapeHtml(n)}</div>`).join('');
@@ -48,5 +49,27 @@ export function renderForm4868Result(result: Form4868Result | undefined): string
     ['4', 'Total tax you expect', L['4']], ['5', 'Payments you expect', L['5']], ['6', 'Balance due', L['6']], ['7', 'Amount you are paying', L['7']],
     ['', 'File the request by', dateInWords(result.requestBy)], ['', 'File the return by', dateInWords(result.returnDueWithExtension)],
   ])}
+    ${renderFormNotes(result.notes)}`;
+}
+
+const FORM_1040X_LINE_LABELS: Record<string, string> = {
+  1: 'Adjusted gross income', 2: 'Itemized or standard deduction', 3: 'Line 1 less line 2', '4a': 'Qualified business income deduction',
+  '4b': 'Schedule 1-A deductions', 5: 'Taxable income', 6: 'Tax', 7: 'Nonrefundable credits', 8: 'Line 6 less line 7', 10: 'Other taxes', 11: 'Total tax',
+  12: 'Tax withheld', 13: 'Estimated tax payments', 14: 'Earned income credit', 15: 'Other refundable credits',
+};
+/** Decreases and losses in parentheses, as on the form. */
+const inParenthesesWhenNegative = (n: number | undefined): string => (n === undefined ? '' : n < 0 ? `(${dollarsAndCents(-n)})` : dollarsAndCents(n));
+
+export function renderForm1040XResult(result: Form1040XResult | undefined): string {
+  if (!result) return '';
+  const L = result.lines;
+  return `<div class="w2-extra-section"><div class="w2-extra-title">Form 1040-X</div>
+    <div class="filing-form-lines"><table><thead><tr><th>Line</th><th></th><th class="filing-form-amount">A. Original</th><th class="filing-form-amount">B. Change</th><th class="filing-form-amount">C. Correct</th></tr></thead><tbody>${result.rows.map(r =>
+      `<tr><td>${r.line}</td><td>${escapeHtml(FORM_1040X_LINE_LABELS[r.line] + (r.line === '6' ? ` (${result.taxMethod})` : ''))}</td><td class="filing-form-amount">${inParenthesesWhenNegative(r.original)}</td><td class="filing-form-amount">${inParenthesesWhenNegative(r.change)}</td><td class="filing-form-amount">${inParenthesesWhenNegative(r.corrected)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${renderFormLines('Refund or amount you owe', [
+      ['16', 'Tax paid with an extension, with the original return and later', L['16']], ['17', 'Total payments', L['17']],
+      ['18', 'Overpayment on the original return', L['18']], ['19', 'Available to pay the tax', inParenthesesWhenNegative(L['19'])],
+      ['20', 'Amount you owe', L['20']], ['21', 'Overpaid on this return', L['21']], ['22', 'Refund', L['22']], ['23', 'Applied to next year\'s estimated tax', L['23']],
+    ])}
     ${renderFormNotes(result.notes)}`;
 }

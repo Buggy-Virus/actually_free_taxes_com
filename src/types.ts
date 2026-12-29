@@ -1918,6 +1918,36 @@ export interface NextYearEstimatedTaxFacts {
   estimatedPaymentsAlreadyMade?: number;
 }
 
+/** Form 1040-X column A (WP-F8): the original return, or that return as the IRS or an earlier Form 1040-X changed it. */
+export interface OriginalReturnAmounts {
+  adjustedGrossIncome?: number; // line 1
+  deduction?: number; // line 2
+  qualifiedBusinessIncomeDeduction?: number; // line 4a
+  scheduleOneADeductions?: number; // line 4b
+  taxIncludingScheduleTwoPartOne?: number; // line 6: Form 1040 line 18
+  nonrefundableCredits?: number; // line 7: Form 1040 line 21
+  otherTaxes?: number; // line 10: Form 1040 line 23
+  taxWithheld?: number; // line 12: Form 1040 line 25d and Schedule 3 line 11
+  estimatedTaxPayments?: number; // line 13
+  earnedIncomeCredit?: number; // line 14
+  otherRefundableCredits?: number; // line 15
+  overpaymentOnReturn?: number; // line 18: Form 1040 line 34
+}
+
+/** Form 1040-X facts (WP-F8). The rest of the draft is the corrected return. */
+export interface AmendedReturnFacts {
+  isAmendedReturn?: boolean;
+  originalReturn?: OriginalReturnAmounts;
+  /** Line 16, with any penalty and interest that was in the payment. */
+  amountPaidWithOriginalReturn?: number;
+  amountPaidAfterOriginalReturn?: number;
+  penaltyAndInterestInThosePayments?: number;
+  /** Line 23. */
+  overpaymentToApplyToNextYear?: number;
+  /** Part II. */
+  explanationOfChanges?: string;
+}
+
 /** Form 4868 (WP-F8). The payment made with it is scheduleThreeOtherCredits.extensionPayment. */
 export interface ExtensionRequestFacts {
   /** Show the form even when nothing else is entered. */
@@ -2432,6 +2462,8 @@ export interface Dependents {
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
   /** Form 2210 facts (WP-F8). */
   form2210Facts?: Form2210Facts;
+  /** Form 1040-X facts (WP-F8). */
+  amendedReturnFacts?: AmendedReturnFacts;
   /** Form 4868 facts (WP-F8). */
   extensionRequestFacts?: ExtensionRequestFacts;
   /** Form 1040-ES facts for next year (WP-F8). */
@@ -3466,6 +3498,10 @@ export interface TaxCalculationSummary {
   form8936?: import('./form8936.js').Form8936Result;
   /** Form 2210 when its facts are entered (WP-F8). */
   form2210?: import('./form2210.js').Form2210Result;
+  /** This return's amounts as Form 1040-X lists them (WP-F8), so that a saved original return can fill column A. */
+  returnAmountsForForm1040X?: import('./form1040x.js').ReturnAmountsForForm1040X;
+  /** Form 1040-X when its facts are entered (WP-F8). */
+  form1040X?: import('./form1040x.js').Form1040XResult;
   /** Form 4868 when its facts are entered (WP-F8). */
   form4868?: import('./form4868.js').Form4868Result;
   /** Form 1040-ES for next year when its facts are entered (WP-F8). It changes nothing on this return. */

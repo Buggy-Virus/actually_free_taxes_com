@@ -417,6 +417,16 @@ export const PANEL_CATALOG = [
         inputIds: ['input-estimated-payments', 'input-other-forms-withholding', 'input-overpayment-applied']
     },
     {
+        key: 'cred-amended-return',
+        section: 'credits',
+        title: 'Amend a Return You Already Filed',
+        officialTitle: 'Form 1040-X • Lines 1-23 and Part II',
+        shortExplanation: 'Compare the return you filed with the corrected return entered here, and see what you still owe or get back.',
+        ratingKey: 'credits-estimated-payments',
+        size: 'lg',
+        inputIds: []
+    },
+    {
         key: 'cred-extension-request',
         section: 'credits',
         title: 'More Time to File',

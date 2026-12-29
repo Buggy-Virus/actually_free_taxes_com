@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 244 | 129 | 4 | 59 | 7 | 64 | 942 |
+| Federal | 443 | 0 | 245 | 129 | 4 | 58 | 7 | 63 | 953 |
 | States + DC | 1214 | 0 | 292 | 598 | 65 | 70 | 189 | 239 | 3518 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1726 | 0 | 545 | 779 | 73 | 133 | 196 | 308 | 4655 |
+| All | 1726 | 0 | 546 | 779 | 73 | 132 | 196 | 307 | 4666 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 42 | 146 | 0 of 43 | 0 of 43 | 6 of 27 | 1218 |
-| 2025 | 42 | 146 | 0 of 43 | 0 of 43 | 6 of 27 | 2515 |
-| 2026 | 44 | 147 | 0 of 43 | 0 of 43 | 1 of 27 | 922 |
+| 2024 | 42 | 145 | 0 of 43 | 0 of 43 | 6 of 27 | 1222 |
+| 2025 | 42 | 145 | 0 of 43 | 0 of 43 | 6 of 27 | 2521 |
+| 2026 | 44 | 146 | 0 of 43 | 0 of 43 | 1 of 27 | 923 |
 
 ## Federal forms
 
@@ -81,7 +81,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8396 (Mortgage Interest Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 2210 (Underpayment of Estimated Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 9 |
 | Form 4868 (Extension of Time to File) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
-| Form 1040-X (Amended Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 1040-X (Amended Return) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 11 |
 | Form 1040-ES (Estimated Tax) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 22 |
 | Form 1040-SR (Return for Seniors) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 1040-NR (Nonresident Alien Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |

@@ -80,6 +80,7 @@ import { computeForm5329, Form5329Result } from './form5329.js';
 import { computeForm5695, finishForm5695Part1, finishForm5695Part2, hasForm5695Facts, Form5695Result } from './form5695.js';
 import { computeForm8936, finishForm8936PartIII, finishForm8936PartIV, hasForm8936Facts, Form8936Result } from './form8936.js';
 import { computeForm2210, hasForm2210Facts, Form2210Result } from './form2210.js';
+import { computeForm1040X, hasAmendedReturnFacts, ReturnAmountsForForm1040X } from './form1040x.js';
 import { computeForm4868, hasExtensionRequestFacts } from './form4868.js';
 import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_2027, EstimatedTaxYearFigures } from './form1040es.js';
 import { computeForm8814, Form8814Result } from './form8814.js';
@@ -4890,6 +4891,28 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     year, facts: extensionRequestFacts || {}, totalTax: totalTaxLiability,
     paymentsWithoutExtensionPayment: r2(totalWithheld - schedule3['10']), extensionPayment: schedule3['10'],
   }) : undefined;
+  // Form 1040-X (WP-F8): this return in the lines of the form, and the form when the return is an amended one.
+  const returnAmountsForForm1040X: ReturnAmountsForForm1040X = {
+    adjustedGrossIncome: agi,
+    deduction: r2(chosenDeduction + nonItemizerCharityDeduction),
+    charityInDeduction: nonItemizerCharityDeduction,
+    qualifiedBusinessIncomeDeduction: qbiDeduction,
+    scheduleOneADeductions: scheduleOneATotal,
+    taxIncludingScheduleTwoPartOne: form1040Line18,
+    nonrefundableCredits: totalNonRefundableCredits,
+    otherTaxes: scheduleTwoPartTwoTotal,
+    taxWithheld: r2(withholdingLines.line25d + excessSSTaxCredit),
+    estimatedTaxPayments,
+    earnedIncomeCredit: eitc,
+    otherRefundableCredits: r2(totalRefundableCredits - eitc - schedule3['10']),
+    overpaymentOnReturn: overpaymentLine34,
+    extensionPayment: schedule3['10'],
+    taxMethod: form8615 ? 'F8615' : usesScheduleJ ? 'Sch J' : foreignEarnedExclusion > 0 ? 'FEITW'
+      : { tax_table: 'Table', tax_computation_worksheet: 'TCW', qdcg_worksheet: 'QDCGTW', schedule_d_worksheet: 'Sch D' }[line16.method],
+  };
+  const amendedReturnFacts = state.dependents?.amendedReturnFacts;
+  const form1040X = hasAmendedReturnFacts(amendedReturnFacts)
+    ? computeForm1040X({ year, facts: amendedReturnFacts || {}, corrected: returnAmountsForForm1040X }) : undefined;
   // The digital assets question. "Check the 'Yes' box ... if at any time during [year], you (a) received (as a reward,
   // award, or payment for property or services); or (b) sold, exchanged, or otherwise disposed of a digital asset (or
   // any financial interest in any digital asset)." A sale reported on Form 1099-DA or marked as a digital asset, or an
@@ -5018,6 +5041,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form2210,
     form1040Es,
     form4868,
+    returnAmountsForForm1040X,
+    form1040X,
     form8615,
     scheduleJ: scheduleJ ? { ...scheduleJ, used: usesScheduleJ, taxWithoutAveraging } : undefined,
     form8814,

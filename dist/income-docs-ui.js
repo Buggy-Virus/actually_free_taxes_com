@@ -1106,6 +1106,29 @@ export const FORM_2210_FACT_FIELDS = [
     { key: 'waiverOfEntirePenaltyRequested', label: 'Box A: ask the IRS to waive the whole penalty (casualty, disaster, or retired after 62 or disabled)', kind: 'check' },
     { key: 'waiverAmountRequested', label: 'Box B: part of the penalty to ask the IRS to waive', kind: 'money' },
 ];
+/** Form 1040-X (WP-F8): column A. */
+export const ORIGINAL_RETURN_FIELDS = [
+    { key: 'adjustedGrossIncome', label: 'Line 1: adjusted gross income (Form 1040 line 11)', kind: 'signed' },
+    { key: 'deduction', label: 'Line 2: itemized or standard deduction (Form 1040 line 12e; 2026: with line 12f)', kind: 'money' },
+    { key: 'qualifiedBusinessIncomeDeduction', label: 'Line 4a: qualified business income deduction', kind: 'money' },
+    { key: 'scheduleOneADeductions', label: 'Line 4b: Schedule 1-A deductions (from 2025)', kind: 'money' },
+    { key: 'taxIncludingScheduleTwoPartOne', label: 'Line 6: tax (Form 1040 line 18)', kind: 'money' },
+    { key: 'nonrefundableCredits', label: 'Line 7: nonrefundable credits (Form 1040 line 21)', kind: 'money' },
+    { key: 'otherTaxes', label: 'Line 10: other taxes (Form 1040 line 23)', kind: 'money' },
+    { key: 'taxWithheld', label: 'Line 12: tax withheld (Form 1040 line 25d, and Schedule 3 line 11)', kind: 'money' },
+    { key: 'estimatedTaxPayments', label: 'Line 13: estimated tax payments (Form 1040 line 26)', kind: 'money' },
+    { key: 'earnedIncomeCredit', label: 'Line 14: earned income credit (Form 1040 line 27)', kind: 'money' },
+    { key: 'otherRefundableCredits', label: 'Line 15: other refundable credits (Form 1040 lines 28 to 30, Schedule 3 lines 9 and 12 to 14)', kind: 'money' },
+    { key: 'overpaymentOnReturn', label: 'Line 18: overpayment on that return (Form 1040 line 34), refunded or applied', kind: 'money' },
+];
+export const AMENDED_RETURN_FACT_FIELDS = [
+    { key: 'isAmendedReturn', label: 'This is an amended return: the rest of this draft holds the corrected amounts', kind: 'check' },
+    { key: 'amountPaidWithOriginalReturn', label: 'Line 16: amount you paid with the original return (not card fees; amounts paid with Form 4868 are added from that panel)', kind: 'money' },
+    { key: 'amountPaidAfterOriginalReturn', label: 'Line 16: tax you paid for this year after that return', kind: 'money' },
+    { key: 'penaltyAndInterestInThosePayments', label: 'Penalty and interest included in those two amounts', kind: 'money' },
+    { key: 'overpaymentToApplyToNextYear', label: 'Line 23: part of the new overpayment to apply to next year\'s estimated tax', kind: 'money' },
+    { key: 'explanationOfChanges', label: 'Part II: why you are amending (for example, "Received another Form W-2 after I filed")', kind: 'text' },
+];
 /** Form 4868 (WP-F8). */
 export const EXTENSION_REQUEST_FIELDS = [
     { key: 'figureExtensionRequest', label: 'Figure Form 4868 from this return', kind: 'check' },

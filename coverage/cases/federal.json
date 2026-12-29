@@ -39740,6 +39740,459 @@
         "form2210.lines.5": 12109.5,
         "form2210.lines.9": 12109.5
       }
+    },
+    {
+      "id": "FED.2024.form1040x_another_w2_after_a_refund",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "A second Form W-2 (5,000 of wages, 300 withheld) after a return with 60,000 of wages and 6,000 withheld that gave a refund. Tax on the return 5219 (table), corrected 6147. Line 17 is 6,300, line 18 the refund 781 already received; the extra tax of 928 less 300 withheld is 628 to pay. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          },
+          {
+            "box1": 5000,
+            "box2": 300
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "explanationOfChanges": "Received another Form W-2",
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 14600,
+              "taxIncludingScheduleTwoPartOne": 5219,
+              "taxWithheld": 6000,
+              "overpaymentOnReturn": 781
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 6300,
+        "form1040X.lines.18": 781,
+        "form1040X.lines.19": 5519,
+        "form1040X.lines.20": 628,
+        "form1040X.lines.21": 0,
+        "form1040X.rows.0.original": 60000,
+        "form1040X.rows.0.change": 5000,
+        "form1040X.rows.0.corrected": 65000,
+        "form1040X.rows.6.change": 928,
+        "form1040X.rows.10.corrected": 6147,
+        "form1040X.rows.11.change": 300,
+        "form1040X.taxMethod": "Table"
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_another_w2_after_a_refund",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "A second Form W-2 (5,000 of wages, 300 withheld) after a return with 60,000 of wages and 6,000 withheld that gave a refund. Tax on the return 5075 (table), corrected 5755. Line 17 is 6,300, line 18 the refund 925 already received; the extra tax of 680 less 300 withheld is 380 to pay. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          },
+          {
+            "box1": 5000,
+            "box2": 300
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "explanationOfChanges": "Received another Form W-2",
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 5075,
+              "taxWithheld": 6000,
+              "overpaymentOnReturn": 925
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 6300,
+        "form1040X.lines.18": 925,
+        "form1040X.lines.19": 5375,
+        "form1040X.lines.20": 380,
+        "form1040X.lines.21": 0,
+        "form1040X.rows.0.original": 60000,
+        "form1040X.rows.0.change": 5000,
+        "form1040X.rows.0.corrected": 65000,
+        "form1040X.rows.6.change": 680,
+        "form1040X.rows.10.corrected": 5755,
+        "form1040X.rows.11.change": 300,
+        "form1040X.taxMethod": "Table"
+      }
+    },
+    {
+      "id": "FED.2026.form1040x_another_w2_after_a_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "A second Form W-2 (5,000 of wages, 300 withheld) after a return with 60,000 of wages and 6,000 withheld that gave a refund. Tax on the return 5023 (table), corrected 5623. Line 17 is 6,300, line 18 the refund 977 already received; the extra tax of 600 less 300 withheld is 300 to pay. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 6000
+          },
+          {
+            "box1": 5000,
+            "box2": 300
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "explanationOfChanges": "Received another Form W-2",
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 16100,
+              "taxIncludingScheduleTwoPartOne": 5023,
+              "taxWithheld": 6000,
+              "overpaymentOnReturn": 977
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 6300,
+        "form1040X.lines.18": 977,
+        "form1040X.lines.19": 5323,
+        "form1040X.lines.20": 300,
+        "form1040X.lines.21": 0,
+        "form1040X.rows.0.original": 60000,
+        "form1040X.rows.0.change": 5000,
+        "form1040X.rows.0.corrected": 65000,
+        "form1040X.rows.6.change": 600,
+        "form1040X.rows.10.corrected": 5623,
+        "form1040X.rows.11.change": 300,
+        "form1040X.taxMethod": "Table"
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_tax_paid_with_the_original_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "The original return owed 1,075 (5,075 less 4,000 withheld), paid with it. A foreign tax credit of 300 forgotten then gives 300 back, not a second bill for the 1,075. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "foreignTaxCredit": 300,
+          "amendedReturnFacts": {
+            "isAmendedReturn": true,
+            "amountPaidWithOriginalReturn": 1075,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 5075,
+              "taxWithheld": 4000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.16": 1075,
+        "form1040X.lines.17": 5075,
+        "form1040X.lines.18": 0,
+        "form1040X.lines.20": 0,
+        "form1040X.lines.21": 300,
+        "form1040X.lines.22": 300,
+        "form1040X.rows.7.change": 300
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_penalty_in_the_payment_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Instructions, line 16 example: a check for 1,500 with the original return for 1,400 of tax and a 100 estimated tax penalty; line 16 is 1,400. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 3819
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "amountPaidWithOriginalReturn": 1500,
+            "penaltyAndInterestInThosePayments": 100,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.16": 1400
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_line1_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Instructions, column C example: 21,000 of adjusted gross income reported in 2024, another Form W-2 for 500: 21,000, 500 and 21,500. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 21000,
+            "box2": 0
+          },
+          {
+            "box1": 500,
+            "box2": 0
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 21000,
+              "deduction": 14600
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.rows.0.original": 21000,
+        "form1040X.rows.0.change": 500,
+        "form1040X.rows.0.corrected": 21500
+      }
+    },
+    {
+      "id": "FED.2024.form1040x_loss_in_column_a_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "rounding": "cent",
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Instructions, line 5 example: 0 of taxable income on the original return but really a loss of 1,000, then 2,000 more income: (1,000), 2,000 and 1,000. Here 13,600 of wages less 14,600. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 13600,
+            "box2": 0
+          },
+          {
+            "box1": 2000,
+            "box2": 0
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 13600,
+              "deduction": 14600
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.rows.5.original": -1000,
+        "form1040X.rows.5.change": 2000,
+        "form1040X.rows.5.corrected": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_larger_overpayment_applied_to_next_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "60,000 of wages, 7,000 withheld; the return showed 925 over (1,000 of tax too much: 6,075). Corrected tax 5,075: 1,925 over in all, 1,000 new. 1,500 asked for next year is limited to 1,000. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 7000
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "overpaymentToApplyToNextYear": 1500,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 6075,
+              "taxWithheld": 7000,
+              "overpaymentOnReturn": 925
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.17": 7000,
+        "form1040X.lines.18": 925,
+        "form1040X.lines.19": 6075,
+        "form1040X.lines.21": 1000,
+        "form1040X.lines.22": 0,
+        "form1040X.lines.23": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_line19_negative",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Line 19 under zero: \"treat the amount on line 19 as positive and add it to the amount on line 11\". 3,649 refunded (3,000 withheld and an earned income credit of 649) when only 1,000 was withheld; no tax on 10,000 of wages: 2,000 to pay back. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 10000,
+            "box2": 1000
+          }
+        ],
+        "dependents": {
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 10000,
+              "deduction": 15750,
+              "taxWithheld": 3000,
+              "earnedIncomeCredit": 649,
+              "overpaymentOnReturn": 3649
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.19": -2000,
+        "form1040X.lines.20": 2000,
+        "form1040X.lines.21": 0
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_extension_and_later_payments",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Line 16 adds the 500 paid with Form 4868, 575 with the return and 200 later: 1,275. Payments 5,275 against 5,075 of tax: 200 back. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "box2": 4000
+          }
+        ],
+        "dependents": {
+          "scheduleThreeOtherCredits": {
+            "extensionPayment": 500
+          },
+          "amendedReturnFacts": {
+            "amountPaidWithOriginalReturn": 575,
+            "amountPaidAfterOriginalReturn": 200,
+            "originalReturn": {
+              "adjustedGrossIncome": 60000,
+              "deduction": 15750,
+              "taxIncludingScheduleTwoPartOne": 5075,
+              "taxWithheld": 4000
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.16": 1275,
+        "form1040X.lines.17": 5275,
+        "form1040X.lines.21": 200
+      }
+    },
+    {
+      "id": "FED.2025.form1040x_joint_with_children_and_earned_income_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040x.pdf",
+      "sourceNote": "Married, 30,000 of wages; a child forgotten on the original return. The corrected column takes the earned income credit and the refundable child tax credit as Form 1040 lines 27a and 28 have them; the whole of both is new. (Read 2026-12-28.)",
+      "covers": [
+        "FED.f1040x.form"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "box2": 0
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "amendedReturnFacts": {
+            "originalReturn": {
+              "adjustedGrossIncome": 30000,
+              "deduction": 31500
+            }
+          }
+        }
+      },
+      "expect": {
+        "form1040X.lines.21": 6028,
+        "form1040X.rows.13.original": 0,
+        "form1040X.rows.13.corrected": 4328,
+        "form1040X.rows.14.corrected": 1700
+      }
     }
   ]
 }
