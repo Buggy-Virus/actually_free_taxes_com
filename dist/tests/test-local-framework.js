@@ -19,7 +19,8 @@ import { localModules, localitiesOf, registerLocalModule, schoolDistrictsOf, unr
 import { passthroughModule } from '../local-rules/passthrough.js';
 import { buildLocalCalcBlocks } from '../local-rules/engine.js';
 import { resolveLocality } from '../local-rules/residence.js';
-import { forgetLocalTable, getLocalTable, loadAllLocalTables, loadLocalTables, provideLocalTable, registerLocalTable } from '../local-rules/tables.js';
+import { forgetLocalTable, getLocalTable, loadLocalTables, provideLocalTable, registerLocalTable } from '../local-rules/tables.js';
+import { loadAllRateTables } from '../rate-tables.js';
 import { getStateCatalogEntry, getStateCatalogForSection } from '../state-panel-catalog.js';
 import { makeState } from './helpers.js';
 function findRoot() {
@@ -34,7 +35,7 @@ function findRoot() {
     }
 }
 async function main() {
-    await loadAllLocalTables();
+    await loadAllRateTables();
     // 1. Every registered module: a regime of the universe, an id without dots, years only from SUPPORTED_TAX_YEARS,
     // panel keys unique (with the state modules' too) and prefixed with the state code.
     const universe = JSON.parse(fs.readFileSync(path.join(findRoot(), 'coverage', 'local', 'universe.json'), 'utf8').replace(/^﻿/, ''));

@@ -140,6 +140,9 @@ export interface SelfEmploymentTaxFacts {
   nonfarmOptionalMethodYearsUsedBefore?: number;
   /** Gross nonfarm income from partnerships (Schedule K-1 (Form 1065) box 14 code C); Schedule C line 7 is added. */
   partnershipGrossNonfarmIncome?: number;
+  /** Net profit or loss from self-employment that the Form 1041 of the person's Chapter 11 bankruptcy estate reports. It is
+   * not income on this return, but the person owes the self-employment tax on it (Schedule SE line 3). */
+  chapterElevenBankruptcyNetProfit?: number;
 }
 
 /** Why a business's net profit is not net earnings from self-employment (Schedule SE and Schedule 2 line 4 box 1 or 3). */
@@ -155,6 +158,9 @@ export interface ElectiveDeferralFacts {
   /** The part of the excess deferral the person identified to the plan as designated Roth contributions and received
    * back as a corrective distribution (Treas. Reg. 1.402(g)-1(a)). It is in W-2 box 1 already. */
   rothExcessDistributed?: number;
+  /** The limit the person's section 457(b) plan allows in the last 3 years before its normal retirement age, when it is
+   * more than the usual limit plus catch-up contributions (Pub. 525, Increased limit). At most twice the usual limit. */
+  section457IncreasedPlanLimit?: number;
 }
 
 /** Form 1040 line 1h: one person's excess elective deferral figured from W-2 box 12 (WP-F7). */
@@ -168,10 +174,17 @@ export interface ExcessDeferralSummary {
   catchUpLimit: number;
   excess: number;
   excessInBox1: number;
-  figuredLine1h: number;
   line1h: number;
+  /** The typed excess deferral, or the figured one: `line1h` without the Trump account contributions. */
+  excessDeferralOnLine1h: number;
   section457Deferrals: number;
+  section457LimitThisYear: number;
   section457Over: number;
+  /** The part of `section457Over` that is not in box 1 yet; it is in the figured excess. */
+  section457OnLine1h: number;
+  /** W-2 box 12 code TA (2026 on): the employers' Trump account contributions, and the part over the yearly exclusion. */
+  trumpAccountContributions: number;
+  trumpAccountExcess: number;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -282,8 +295,15 @@ export interface DependentPerson {
    * lived with you more than half the part of the kidnapping year before the kidnapping (in the year of the child's
    * return, more than half the part after it), with no determination of death in an earlier year. */
   presumedKidnappedChild?: boolean;
+  /** A child presumed by law enforcement to have been kidnapped by someone outside your family or the child's, who met the
+   * tests to be your qualifying relative for the part of the kidnapping year before the kidnapping (in the year of the
+   * child's return, for the part after it), with no determination of death in an earlier year (IRC 152(f)(6)(C)). */
+  kidnappedQualifyingRelative?: boolean;
   /** Physically or mentally unable to care for themselves (Form 2441). */
   incapableOfSelfCare?: boolean;
+  /** Form 2441: the part of `Dependents.childCareExpenses` paid for this child's care from the 13th birthday on. It does not
+   * count unless the child can't care for themselves. */
+  careExpensesFromThirteenthBirthday?: number;
   idType?: IdType; // default 'ssn'
   /** 'us' = U.S. citizen, U.S. national or U.S. resident alien. Default 'us'. */
   citizenship?: 'us' | 'canada_mexico_resident' | 'other';
@@ -567,6 +587,13 @@ export interface UncollectedTaxWageFirm {
 }
 
 /** Form 8839 Part I, one eligible child (under 18, or unable to care for themselves). WP-F7. */
+export interface AdoptionCreditCarryforwardRow {
+  id: number;
+  /** The year the credit arose. */
+  yearCreditArose?: number;
+  creditAmountCarriedForward?: number;
+}
+
 export interface AdoptionChild {
   id: number;
   name?: string;
@@ -584,12 +611,22 @@ export interface AdoptionChild {
   limitShare?: number;
   /** Line 3: the amounts on lines 3 and 6 of the last Form 8839 filed for this child. */
   priorYearCreditAmounts?: number;
-  /** Line 5: qualified adoption expenses for this year's credit (paid in the years the instructions say). */
+  /** Line 5 as one amount, already chosen by year. Used only when none of the three amounts by year paid is entered. */
   qualifiedExpenses?: number;
+  /** Qualified adoption expenses by when they were paid, less what an employer or a program paid back. Line 5 takes the
+   * years that count from whether and when the adoption became final. */
+  expensesPaidThisYear?: number;
+  expensesPaidLastYear?: number;
+  expensesPaidInEarlierYears?: number;
   /** Line 20: the amounts on lines 20 and 24 of the last Form 8839 filed for this child. */
   priorYearBenefits?: number;
   /** Line 22: employer-provided adoption benefits received this year for this child (W-2 box 12 code T). */
   employerBenefits?: number;
+  /** Benefits received in earlier years for a foreign child, taxed then because the adoption was not final (the Exclusion of
+   * Prior Year Benefits Worksheet, for the year the adoption becomes final). */
+  employerBenefitsInEarlierYears?: number;
+  /** Married filing separately: the child lived in the filer's home more than half the year. */
+  livedInYourHomeOverHalfYear?: boolean;
   /** Line 24: the employer has a written qualified adoption assistance program (the special needs rule). */
   employerHasQualifiedProgram?: boolean;
 }
@@ -669,6 +706,23 @@ export interface IncomeSource {
   combinedAgesAtAnnuityStart?: number; // when the annuity is for your life and your beneficiary's (start after 1997)
   monthsPaid?: number; // months this year's payments were for
   previouslyRecovered?: number; // amount recovered tax free in earlier years (line 10 of last year's worksheet)
+  // General Rule (Pub. 939), with costInPlan, annuityStartDate, ageAtAnnuityStart and previouslyRecovered above.
+  /** What the contract pays. Empty: the General Rule isn't used. 'exclusion_known': the percentage or amount is already fixed. */
+  annuityContractKind?: '' | 'single_life' | 'joint_and_survivor' | 'changes_at_first_death' | 'fixed_period' | 'life_or_period' | 'exclusion_known';
+  ageOfSecondAnnuitant?: number; // at the birthday nearest the annuity starting date
+  firstRegularAnnuityPayment?: number; // before any later increase
+  annuityPaymentsPerYear?: number | string; // 12 (default), 4, 2 or 1
+  monthsToFirstAnnuityPayment?: number; // whole months from the starting date, when payments aren't monthly
+  annuityPaymentAfterFirstDeath?: number; // each payment to the survivor
+  annuityPaidToSurvivorNow?: boolean;
+  annuityPeriodYears?: number; // a fixed period, or the longest time a life annuity can last
+  annuityPaymentsReceivedThisYear?: number;
+  annuityGuaranteedAmount?: number; // the total the contract promises to pay back
+  annuityRefundFeatureValue?: number; // typed when the IRS figured it
+  annuityPaymentIsVariable?: boolean;
+  otherAnnuitiesExpectedReturn?: number; // children's annuities under the same contract
+  exclusionPercentageFiguredBefore?: number; // percent, such as 45.0
+  taxFreeAmountPerPayment?: number;
   // Form 1099-NEC / 1099-K. WP-F4.
   businessId?: number | string; // the Schedule C business this form's income belongs to
   /**
@@ -788,7 +842,7 @@ export interface CapitalGainFromAnotherForm {
  */
 export interface SocialSecurityLumpSumYear {
   id: number;
-  year: number; // the earlier year (after 1993)
+  year: number; // the earlier year (after 1983: benefits for earlier years are not taxed and not on the form)
   lumpSumAmount: number; // part of this year's box 5 that is for that year
   earlierYearBenefits: number; // box 5 of all that year's SSA-1099 / RRB-1099 forms
   earlierYearAgi: number;
@@ -1454,6 +1508,36 @@ export interface PriorYearDeductions {
   /** Use instead of the table when last year's standard deduction was different (for example a dependent's). */
   standardDeductionOverride?: number;
   taxableIncome: number; // last year's line 15; negative if it would have been a loss
+  /** General sales taxes that could have been deducted instead of the income taxes. */
+  salesTaxCouldHaveDeducted?: number;
+  /** Refunds this year of that year's real estate and personal property taxes (Pub. 525 Worksheet 2 line 1b). */
+  propertyTaxRefundsReceived?: number;
+  /** Itemized deductions of that year already refunded in an earlier year (Worksheet 2 line 5). */
+  itemizedDeductionsRefundedBefore?: number;
+  /** State income tax paid for that year, and the part of it paid after the year ended (Pub. 525 Example 28). */
+  stateIncomeTaxPaidForThatYear?: number;
+  stateIncomeTaxPaidAfterThatYear?: number;
+  /** For refiguring that year's tax: Form 1040 line 3a, the smaller of Schedule D lines 15 and 16, and lines 18 and 19. */
+  qualifiedDividendsThatYear?: number;
+  netCapitalGainThatYear?: number;
+  gainAt28PercentThatYear?: number;
+  unrecaptured1250GainThatYear?: number;
+  /** Form 6251 lines 11 and 4. */
+  alternativeMinimumTaxThatYear?: number;
+  minimumTaxableIncomeThatYear?: number;
+  /** Nonrefundable credits that couldn't be used, were not refunded and were not carried to another year. */
+  unusedCreditsThatYear?: number;
+  /** Years before 2018 only: the part of the recovery that, added back, leaves that year's tax the same. */
+  recoveryThatSavedNoTaxFiguredByFiler?: number;
+}
+
+/** A return of a year before last year whose deductions were refunded this year, or one spouse's own return for last year. */
+export interface EarlierYearDeductionRecovery extends PriorYearDeductions {
+  id: number;
+  refundedTaxYear: number;
+  /** Set when each spouse filed a separate return that year: whose return this row is. */
+  separateReturnFiledBy?: PersonRole;
+  otherRecoveriesReceived?: number;
 }
 
 /** Schedule C Part II expense lines (2025 numbering; 2026 adds vehicle loan interest as line 16b). */
@@ -1654,6 +1738,8 @@ export interface OtherIncome {
   priorYearDeductions?: PriorYearDeductions;
   /** Other recoveries this year of last year's itemized deductions (medical reimbursements and the like), each no more than what was deducted. */
   otherItemizedRecoveries?: number;
+  /** The same for deductions taken in the years before last year, one row a year. */
+  earlierYearDeductionRecoveries?: EarlierYearDeductionRecovery[];
   /** Lump-sum social security payments for earlier years (Pub. 915 lump-sum election). */
   socialSecurityLumpSums?: SocialSecurityLumpSumYear[];
   capitalGains?: CapitalGainsInput;
@@ -2132,9 +2218,36 @@ export interface HouseholdEmployee {
   parentExceptionApplies?: boolean;
   /** An employee under 18 who is not a student and whose principal occupation is household work. */
   householdWorkIsPrincipalOccupation?: boolean;
-  /** Cash wages paid in the year (not noncash items; less excludable transportation reimbursements). */
+  /** Cash wages paid in the year (not noncash items, and not the commuting costs paid back below). */
   cashWages?: number;
   federalIncomeTaxWithheld?: number;
+  /** The value of food, lodging, clothing, transit passes and other noncash wages that are taxable to the employee: in box 1 of
+   * the Form W-2 only, not subject to the taxes on Schedule H. */
+  taxableNoncashWages?: number;
+  /** Cash that paid the employee back for parking near work, and the number of months it was for. What is over the monthly
+   * limit counts as cash wages. */
+  parkingCostsPaidBack?: number;
+  monthsOfParkingCostsPaidBack?: number;
+  /** The same for transit passes and commuter highway vehicles together. */
+  transitCostsPaidBack?: number;
+  monthsOfTransitCostsPaidBack?: number;
+  /** State disability plan payments treated as wages, from the state's notice (lines 1, 3 and 5), and the employee's social
+   * security and Medicare taxes the state withheld from them (subtracted on line 8). */
+  stateDisabilityPlanPayments?: number;
+  taxesWithheldByStateDisabilityPlan?: number;
+}
+
+/** Schedule H line 17: one state's unemployment contributions, or one of the periods with a different experience rate. */
+export interface HouseholdUnemploymentContributionRow {
+  id: number;
+  state?: string; // (a), two letters
+  stateTaxableWages?: number; // (b)
+  rateStartDate?: string; // (c)
+  rateEndDate?: string; // (c)
+  stateExperienceRate?: number; // (d) as a decimal; empty when the state gave no rate
+  contributionsPaidByDueDate?: number; // (h)
+  /** Worksheet 2: the part of the FUTA wages (line 20) that was subject to this state's unemployment tax. */
+  futaWagesInState?: number;
 }
 
 /**
@@ -2289,9 +2402,12 @@ export interface SeRetirementPlan {
   owner?: PersonRole; // whose self-employment (default taxpayer); spouse rows count on a joint return only
   /**
    * 'sep' (SEP-IRA), 'profit_sharing' (profit-sharing or money purchase plan), 'solo_401k' (401(k) with employer
-   * contributions), 'simple_ira', or 'defined_benefit' (the deduction figured by the plan's actuary).
+   * contributions), 'simple_ira', 'sarsep' (a SEP from before 1997 with salary reduction), or 'defined_benefit' (the
+   * deduction figured by the plan's actuary).
    */
-  planType: 'sep' | 'profit_sharing' | 'solo_401k' | 'simple_ira' | 'defined_benefit';
+  planType: 'sep' | 'profit_sharing' | 'solo_401k' | 'simple_ira' | 'sarsep' | 'defined_benefit';
+  /** The business that has the plan: 'business:1', 'farm:1' or 'k1:1'. Empty: all of the owner's self-employment. */
+  businessKeyOfPlan?: string;
   /** SEP, profit-sharing and 401(k): the plan's contribution rate for employer contributions, in percent (e.g. 25). */
   contributionRatePercent?: number;
   /** Employer (nonelective or matching) contributions made for yourself. */
@@ -2306,6 +2422,10 @@ export interface SeRetirementPlan {
   simpleEmployerKind?: 'match' | 'nonelective';
   /** SIMPLE IRA plan with the higher SECURE 2.0 section 117 limits. */
   simpleHigherLimit?: boolean;
+  /** SIMPLE IRA: the employer elected the higher limits and so contributes a 4% match or 3% nonelective. */
+  simpleHigherEmployerContributions?: boolean;
+  /** SIMPLE IRA: additional nonelective contributions (up to 10% of compensation or the year's dollar limit). */
+  simpleAdditionalNonelectiveContribution?: number;
   /** Defined benefit plan: the deductible contribution figured by the plan's actuary. */
   definedBenefitDeduction?: number;
 }
@@ -2464,7 +2584,8 @@ export interface Dependents {
   childrenCount: number; // Legacy count of CTC children, used only when list is absent
   otherDependentsCount?: number; // Legacy count of ODC dependents, used only when list is absent
   age65OrBlindCount?: number; // Number of Age 65+ or Blind boxes checked on Form 1040 (0 to 4)
-  childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
+  /** Form 2441 care expenses. Care from a child's 13th birthday on, entered with the child, is taken off first (careExpensesThatCount). */
+  childCareExpenses?: number;
   /** Form 2441 line 9b: last year's qualified care expenses paid this year (Worksheet A). WP-F6b. */
   priorYearCareExpenses?: PriorYearCareExpenses;
   /** Form 2441 Part III facts beyond W-2 box 10: lines 13, 14 and 22 and the plan's own maximum (line 21). WP-F7. */
@@ -2501,6 +2622,8 @@ export interface Dependents {
   adoptionChildren?: AdoptionChild[];
   /** Form 8839 line 15 (2024: line 13): the adoption credit carried forward from earlier years. */
   adoptionCreditCarryforward?: number;
+  /** The same by the year the credit arose, from last year's carryforward worksheet. Any row replaces the single amount. */
+  adoptionCreditCarryforwardRows?: AdoptionCreditCarryforwardRow[];
   /**
    * Form 8962 net premium tax credit (Schedule 3 line 9) typed as one amount. Used only when no Form 1095-A is entered
    * (`marketplaceStatements`); a return saved before WP-F8 keeps it.
@@ -2517,6 +2640,8 @@ export interface Dependents {
   /** Schedule H employees and answers (WP-F8). */
   householdEmployees?: HouseholdEmployee[];
   scheduleHFacts?: ScheduleHFacts;
+  /** Schedule H line 17 by state and rate period. Any row replaces the one state in `scheduleHFacts`. */
+  householdUnemploymentContributionRows?: HouseholdUnemploymentContributionRow[];
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
   /** Each estimated tax payment with its date (WP-F8). When any is entered, their total replaces `estimatedTaxPayments`. */
   estimatedTaxPaymentRows?: EstimatedTaxPaymentRow[];
@@ -3316,6 +3441,12 @@ export interface RecoveryResult {
   /** Schedule 1 line 1 and the part that goes on line 8z. */
   scheduleLine1: number;
   scheduleLine8z: number;
+  /** The part of line 8z that is real estate and personal property taxes (Form 6251 line 2b). */
+  propertyTaxesOnLine8z: number;
+  /** The part of last year's refund that is for tax paid this year: taken off this year's Schedule A line 5a. */
+  refundOfTaxPaidThisYear: number;
+  /** The worksheets of the years before last year, and of one spouse's separate return for last year. */
+  earlierYears: { refundedTaxYear: number; nameOfReturn: string; lines: Record<string, number> }[];
   notes: string[];
 }
 
@@ -3338,6 +3469,8 @@ export interface SocialSecurityResult {
   worksheet1: Record<string, number>;
   /** Worksheet 2 for each earlier year, keyed by year. */
   worksheet2: Record<string, Record<string, number>>;
+  /** Pub. 915 Worksheet 3, for lump sums for years before 1994. */
+  worksheet3: Record<string, Record<string, number>>;
   worksheet4?: Record<string, number>;
   /** Form 1040 line 6c: the lump-sum election gives the smaller taxable amount and is used. */
   lumpSumElection: boolean;
@@ -3389,6 +3522,8 @@ export interface RetirementDistribution {
   publicSafetyOfficerExclusion?: number;
   /** Simplified Method Worksheet lines 1-11 when it was used. */
   simplifiedMethod?: Record<string, number>;
+  /** General Rule (Pub. 939) amounts by name when it was used. */
+  generalRuleAmounts?: Record<string, number>;
   /** Schedule 2 line 8: 10% of the taxable amount for code 1. */
   additionalTax: number;
   notes: string[];
@@ -3638,6 +3773,8 @@ export interface TaxCalculationSummary {
   scheduleC?: ScheduleCResult[];
   /** State and local income tax refunds and other itemized deduction recoveries. */
   recoveries?: RecoveryResult;
+  /** Child care expenses that count for Form 2441, and those from a child's 13th birthday on. */
+  careExpenseTotals?: { countedCareExpenses: number; fromThirteenthBirthday: number };
   /** Social Security Benefits Worksheet and the lump-sum election. */
   socialSecurity?: SocialSecurityResult;
   /** Schedule 1 Part II adjustments figured with their limits (WP-F5). */

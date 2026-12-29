@@ -60,7 +60,7 @@ import {
   extractSourceIds,
   BracketSliceNode
 } from './formula-graph.js';
-import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
+import { determineDependents, checkFilingStatus, ageAtEndOfYear, careExpensesThatCount, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
 import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo, rentalPropertyAmounts } from './state-rules/residency.js';
@@ -70,7 +70,7 @@ import type { FederalResult, StateContext } from './state-rules/types.js';
 import { runLocalReturns } from './local-rules/engine.js';
 import { localModulesFor } from './local-rules/index.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
+import { IRA_LIMITS, computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSelfEmployedRetirementPlans, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult, reached65 } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
 import { computeArcherMsaDeduction, ArcherMsaPartI, computeForm8853PartII, computeForm8853SectionC } from './form8853.js';
 import { earnedIncomeFromSelfEmployment, EarnedIncomeFromSelfEmployment } from './earned-income-from-self-employment.js';
@@ -89,13 +89,15 @@ import { computeForm1040Es, hasNextYearEstimatedTaxFacts, ESTIMATED_TAX_FIGURES_
 import { computeForm8814, Form8814Result } from './form8814.js';
 import { computeScheduleH, hasScheduleHFacts, ScheduleHResult } from './schedule-h.js';
 import { computeScheduleR, hasScheduleRFacts, ScheduleRResult, ScheduleRPerson } from './schedule-r.js';
+import { figureForm6251Lines4To7 } from './form6251.js';
+import { itemizedDeductionRecoveries, minimumTaxRulesOfEarlierYear, standardDeductionOfYearBefore2024 } from './itemized-deduction-recoveries.js';
 import { ScheduleJResult, ScheduleJTaxAmounts, baseYearRateBands, computeScheduleJ, hasScheduleJFacts, missingScheduleJBaseYears } from './schedule-j.js';
 import { computeForm8615, hasForm8615ParentFacts, Form8615Result, FORM_8615_THRESHOLDS } from './form8615.js';
 import { computeForm1116, computeAmtForm1116, Form1116Result, AmtForm1116Result, ForeignIncomeItem, ForeignIncomeCategory, Form1116CategoryFacts } from './form1116.js';
 import { computeForm8606, Form8606Result, Form8606DistributionRow } from './form8606.js';
 import { computeForm8962, Form8962Result } from './form8962.js';
 import { computeForm8889PartsIIAndIII, Form8889PartsIIAndIII } from './form8889.js';
-import { computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
+import { adoptionCarryforwardsByYear, figureAdoptionCarryforwardWorksheet, type SeparateReturnRule, computeForm8839, form8839PartIII, Form8839Params, Form8839Result, FORM_8839_PHASEOUT_START } from './form8839.js';
 import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { figureCorrectiveDistributions, isCorrectiveDistribution } from './corrective-distributions.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
@@ -114,7 +116,7 @@ import { applyForm4684AgiFloor, computeForm4684 } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
-import { form1099KBusinessPart, w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalGainsFromOtherFormsByTerm, capitalLossCarryover } from './income-docs.js';
+import { form1099KBusinessPart, w2Box12Entries, form1098Totals, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, PUBLIC_SAFETY_OFFICER_EXCLUSION_LIMIT, computeScheduleD, salesNetByTerm, capitalGainsFromOtherFormsByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1233,8 +1235,16 @@ function lowerAmountsCarriedToNextYear(result: TaxCalculationSummary, form982: F
   (result.scheduleOneNotes ??= []).push(...notes);
 }
 
-/** The return. Lump-sum distributions taxed on Form 4972 leave the Forms 1099-R before anything else is figured. */
-export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
+/** The return. Care from a child's 13th birthday on leaves the care expenses, and lump-sum distributions taxed on Form 4972 leave
+ * the Forms 1099-R, before anything else is figured, so the federal and state forms all read the same amounts. */
+export function calculateTaxes(enteredTaxState: TaxAppState): TaxCalculationSummary {
+  const careExpenseTotals = careExpensesThatCount(enteredTaxState);
+  return { ...figureWithLumpSums(enteredTaxState, careExpenseTotals), careExpenseTotals };
+}
+
+function figureWithLumpSums(enteredTaxState: TaxAppState, careExpenseTotals: ReturnType<typeof careExpensesThatCount>): TaxCalculationSummary {
+  const state = careExpenseTotals.fromThirteenthBirthday > 0
+    ? { ...enteredTaxState, dependents: { ...enteredTaxState.dependents, childCareExpenses: careExpenseTotals.countedCareExpenses } } : enteredTaxState;
   const rows = enteredLumpSums(state.otherIncome?.lumpSumDistributions);
   if (rows.length === 0) return figureWithCanceledDebts(state, {});
   const { form4972, sources } = figureLumpSumDistributions({
@@ -1427,7 +1437,7 @@ function figureReturnOnce(state: TaxAppState, startingOptions: ComputeOptions): 
   // The first figuring excludes the benefits in full; when its line 25 amount is over the phase-out start, the return
   // is figured again with that amount (it does not change between the two: what moves to line 1f leaves line 30).
   const f8839 = result.form8839;
-  if (f8839 && f8839.partIII['23'] > 0 && f8839.partIII['25'] > FORM_8839_PHASEOUT_START[state.year as TaxYear]) {
+  if (f8839 && f8839.partIII['30'] > 0 && f8839.partIII['25'] > FORM_8839_PHASEOUT_START[state.year as TaxYear]) {
     opts = { ...opts, adoptionBenefitsMagi: f8839.partIII['25'] };
     result = computeReturn(state, opts);
   }
@@ -1715,7 +1725,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 1099-MISC box 15: income under a nonqualified deferred compensation plan that fails section 409A.
   let miscNonqualifiedDeferredCompensation = 0;
   // Form 1099-G box 2, and recoveries of other itemized deductions (Form 1098 box 4 refunds of interest are added later).
-  let stateRefundsReceived = 0;
+  const stateRefundsReceived: { refundedTaxYear?: number; refundAmountOfYear: number; refundReceivedBy: PersonRole }[] = [];
   // Form 1098 box 4: refunds of mortgage interest deducted in an earlier year.
   const form1098 = form1098Totals(state.itemizedDeductions?.form1098s);
   const otherRecoveryAmounts = form1098.refunds;
@@ -1858,14 +1868,41 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     } else {
       if (s.type === '1099-G') {
         unemployment1099G += amt;
-        stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);
+        stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0), refundReceivedBy: ownerOf(s) });
       } else otherSourcesIncome += amt;
       nonSsaExtraSourcesTotal += amt;
     }
   });
   // Schedule 1 line 1 and the line 8z part of other recoveries: the State and Local Income Tax Refund Worksheet and Pub.
-  // 525 Worksheet 2 on last year's Schedule A figures (src/income-docs.ts).
-  const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
+  // 525 Worksheet 2, once for each year that was refunded (src/itemized-deduction-recoveries.ts).
+  const recoveries = itemizedDeductionRecoveries({
+    returnYear: year as TaxYear,
+    isJointReturn,
+    stateIncomeTaxRefunds: stateRefundsReceived,
+    otherRecoveriesOfLastYear: Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts,
+    lastYearDeductions: state.otherIncome?.priorYearDeductions,
+    earlierYearRecoveries: state.otherIncome?.earlierYearDeductionRecoveries,
+    standardDeductionAmountsOf: refundedTaxYear => {
+      const taxRulesOfYear = TAX_CONSTANTS[refundedTaxYear as TaxYear];
+      if (!taxRulesOfYear) return standardDeductionOfYearBefore2024(refundedTaxYear);
+      const { standardDeduction, additionalStdDeduction } = taxRulesOfYear;
+      return { single: standardDeduction.single, joint: standardDeduction.married_joint, hoh: standardDeduction.head_of_household, boxMarried: additionalStdDeduction.married, boxUnmarried: additionalStdDeduction.unmarried };
+    },
+    figureTaxOfYear: (taxYearRefunded, filingStatusThen, incomeOfThatYear, useTaxRateSchedules) => {
+      const coreFilingStatusThen = normalizeFilingStatus(filingStatusThen);
+      const taxRulesOfYear = TAX_CONSTANTS[taxYearRefunded as TaxYear];
+      const taxRatesOfYear = baseYearRateBands(taxYearRefunded, coreFilingStatusThen as 'single') || (taxRulesOfYear && { brackets: taxRulesOfYear.brackets[coreFilingStatusThen], ltcgBrackets: taxRulesOfYear.ltcgBrackets[coreFilingStatusThen] });
+      const minimumTaxRules = taxRulesOfYear?.amt || minimumTaxRulesOfEarlierYear(taxYearRefunded);
+      if (!taxRatesOfYear || !minimumTaxRules) return undefined;
+      const regularTaxOfYear = computeLine16Tax({
+        taxableIncome: incomeOfThatYear.taxableIncome, qualifiedDividends: incomeOfThatYear.qualifiedDividends,
+        scheduleDLine15: incomeOfThatYear.netCapitalGain, scheduleDLine16: incomeOfThatYear.netCapitalGain,
+        scheduleDLine18: incomeOfThatYear.rate28Gain, scheduleDLine19: incomeOfThatYear.unrecaptured1250Gain, ...taxRatesOfYear, useTaxRateSchedules,
+      });
+      return { regularTax: regularTaxOfYear, minimumTaxRules, minimumTaxStatus: coreFilingStatusThen, zeroRateTop: taxRatesOfYear.ltcgBrackets[0].max, fifteenRateTop: taxRatesOfYear.ltcgBrackets[1].max };
+    },
+  });
+  scheduleOneNotes.push(...recoveries.notes);
   nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
   if (form8814) {
     total1099Dividends += form8814.qualifiedDividends;
@@ -1918,8 +1955,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   form8889PartsIIAndIII.forEach(f => scheduleOneNotes.push(...f.notes));
   const line8fReplacement = form8889PartsIIAndIII.length > 0 ? r2(hsaFormIncome - typedLine8f) : 0;
   const wageLines = wageLineTotals(state.otherIncome?.wageLineItems, isJointReturn);
-  // Form 1040 line 1h: each person's excess elective deferral from W-2 box 12 (src/excess-elective-deferrals.ts). A
-  // typed line 1h item of that kind replaces the figured amount for its person (it is already in wageLines).
+  // Form 1040 line 1h: each person's excess elective deferral and excess Trump account contributions of the employer, from
+  // W-2 box 12 (src/excess-elective-deferrals.ts). A typed line 1h item of the first kind, already in wageLines, replaces
+  // the figured excess deferral of its person.
   const excessDeferrals = excessElectiveDeferrals(year, (isJointReturn ? ['taxpayer', 'spouse'] as PersonRole[] : ['taxpayer'] as PersonRole[]).map(who => {
     const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
     return {
@@ -1931,15 +1969,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     };
   }));
   excessDeferrals.results.forEach(r => {
-    if (wageLines.typedExcessDeferralsBy[r.who] !== null) return;
-    wageLines.line1h = r2(wageLines.line1h + r.figuredLine1h);
-    wageLines.by[r.who] = r2(wageLines.by[r.who] + r.figuredLine1h);
+    const notInWageLinesYet = r.line1h - (wageLines.typedExcessDeferralsBy[r.who] ?? 0);
+    wageLines.line1h = r2(wageLines.line1h + notInWageLinesYet);
+    wageLines.by[r.who] = r2(wageLines.by[r.who] + notInWageLinesYet);
   });
   scheduleOneNotes.push(...excessDeferrals.notes);
   // Form 1099-R codes 8 and P from an employer plan (src/corrective-distributions.ts): line 1h, less the excess that is
   // there already; a loss on one is a negative amount on Schedule 1 line 8z.
   const excessDeferralOnLine1h: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
-  excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = r.line1h; });
+  excessDeferrals.results.forEach(r => { excessDeferralOnLine1h[r.who] = r.excessDeferralOnLine1h; });
   const corrective = figureCorrectiveDistributions({ sources: correctiveDistributionSources, excessDeferralOnLine1h });
   corrective.distributions.forEach(d => {
     wageLines.line1h = r2(wageLines.line1h + d.line1h);
@@ -1959,11 +1997,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const adoptionChildren = adoptionChildrenTyped.length === 1 && !(Number(adoptionChildrenTyped[0].employerBenefits) > 0)
     ? [{ ...adoptionChildrenTyped[0], employerBenefits: w2Summary.adoptionBenefits }] : adoptionChildrenTyped;
   const form8839Params: Form8839Params = { maxPerChild: rules.adoptionCreditMax, refundableMaxPerChild: rules.adoptionCreditRefundableMax, phaseoutStart: FORM_8839_PHASEOUT_START[year] };
+  const adoptionSeparateReturnRule: SeparateReturnRule = effectiveStatus !== 'married_separate' ? 'not_separate'
+    : (state.household?.livedApartFromSpouseLast6Months && paidOverHalfHomeCost(state.household) ? 'treated_as_unmarried' : 'not_allowed');
   const adoptionPartIII = adoptionChildren && adoptionChildren.length
-    ? form8839PartIII(adoptionChildren, year, form8839Params, opts.adoptionBenefitsMagi ?? 0) : null;
-  const line1fAdoptionBenefits = adoptionPartIII ? adoptionPartIII.partIII['31'] : r2(w2Summary.adoptionBenefits);
-  if (adoptionPartIII && Math.abs(adoptionPartIII.partIII['23'] - w2Summary.adoptionBenefits) >= 0.01) {
-    scheduleOneNotes.push(`Form 8839 line 23 (${formatCurrencyExact(adoptionPartIII.partIII['23'])}) is not the W-2 box 12 code T total (${formatCurrencyExact(w2Summary.adoptionBenefits)}); check the benefits entered for each adopted child.`);
+    ? form8839PartIII(adoptionChildren, year, form8839Params, opts.adoptionBenefitsMagi ?? 0, adoptionSeparateReturnRule) : null;
+  const line1fAdoptionBenefits = adoptionPartIII ? adoptionPartIII.taxableBenefitsOnLine1f : r2(w2Summary.adoptionBenefits);
+  if (adoptionPartIII && Math.abs(adoptionPartIII.benefitsReceivedThisYear - w2Summary.adoptionBenefits) >= 0.01) {
+    scheduleOneNotes.push(`Form 8839: this year's benefits on line 22 (${formatCurrencyExact(adoptionPartIII.benefitsReceivedThisYear)}) are not the W-2 box 12 code T total (${formatCurrencyExact(w2Summary.adoptionBenefits)}); check the benefits entered for each adopted child.`);
   }
   if (!adoptionPartIII && w2Summary.adoptionBenefits > 0) {
     scheduleOneNotes.push('Form 1040 line 1f: W-2 box 12 code T adoption benefits are taxable until the adopted child is entered on Form 8839 (Credits, adoption).');
@@ -2170,7 +2210,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     if (ownsFarm && typedFacts.useFarmOptionalMethod && (Number(typedFacts.grossFarmIncome) || 0) > 0) {
       scheduleOneNotes.push(`Schedule SE Part II: the gross farm income typed (${formatCurrency(Number(typedFacts.grossFarmIncome))}) is ignored; Schedule F line 9 is ${formatCurrency(grossFarmIncomeBy[who])}.`);
     }
-    const hasFacts = (Number(facts.churchEmployeeIncome) || 0) > 0 || (Number(facts.ministerialEarnings) || 0) > 0 || !!facts.useFarmOptionalMethod || !!facts.useNonfarmOptionalMethod;
+    const hasFacts = (Number(facts.churchEmployeeIncome) || 0) > 0 || (Number(facts.ministerialEarnings) || 0) > 0 || (Number(facts.chapterElevenBankruptcyNetProfit) || 0) !== 0 || !!facts.useFarmOptionalMethod || !!facts.useNonfarmOptionalMethod;
     if (r2(seProfitBy[who]) === 0 && !hasFacts) return;
     const se = computeScheduleSEPerson({
       year,
@@ -2315,24 +2355,56 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const educatorExpenses = educatorExpensesBy
     ? r2(educatorExpensesBy.taxpayer + educatorExpensesBy.spouse)
     : Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
-  // Schedule 1 line 16 (src/adjustments.ts): each self-employed plan with Pub. 560's limits, from the owner's net
-  // profit and line 15 deduction. A return saved before the plan rows holds one typed amount, kept as the taxpayer's.
+  // Each source of a person's self-employment income, for the plans (line 16) and the health insurance (line 17) that belong
+  // to one business. What no form is linked to is one more source.
+  const selfEmploymentSourcesOf = (planOwnerRole: PersonRole) => {
+    const farms = scheduleF.filter(f => f.owner === planOwnerRole).map(f => ({ key: `farm:${f.id}`, netProfit: f.netProfit, gross: Math.max(0, f.lines['9']) }));
+    const nonfarm = [
+      ...scheduleC.filter(c => c.owner === planOwnerRole && !c.statutoryEmployee).map(c => ({ key: `business:${c.id}`, netProfit: c.netProfit })),
+      ...extraSources.filter(s => s.type === 'Schedule K-1' && ownerOf(s) === planOwnerRole && (Number(s.partnershipSeEarnings) || 0) !== 0).map(s => ({ key: `k1:${s.id}`, netProfit: Number(s.partnershipSeEarnings) || 0 })),
+    ];
+    const linkedNetProfit = [...farms, ...nonfarm].reduce((profitSoFar, selfEmploymentIncomeSource) => profitSoFar + selfEmploymentIncomeSource.netProfit, 0);
+    nonfarm.push({ key: `unlinked:${planOwnerRole}`, netProfit: r2(seProfitBy[planOwnerRole] - linkedNetProfit) });
+    return { farms, nonfarm };
+  };
+  // Schedule 1 line 16 (src/adjustments.ts): all of a person's self-employed plans with Pub. 560's limits, from the net profit
+  // and line 15 deduction of the business that has the plan (line 15 is shared by net profit).
   const sePlanRows = state.adjustments?.seRetirementPlans;
-  const seRetirementPlans: SeRetirementResult[] = (sePlanRows || []).filter(p => isJointReturn || ownerOf(p) === 'taxpayer').map(p => {
-    const who = ownerOf(p);
-    const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
-    const w2Deferrals = w2List.filter(w => ownerOf(w) === who).reduce((t, w) =>
+  const seRetirementPlans: SeRetirementResult[] = [];
+  const seRetirementBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  (isJointReturn ? ['taxpayer', 'spouse'] as PersonRole[] : ['taxpayer'] as PersonRole[]).forEach(planOwnerRole => {
+    const { farms, nonfarm } = selfEmploymentSourcesOf(planOwnerRole);
+    const sourcesWithProfit = [...farms, ...nonfarm].filter(selfEmploymentIncomeSource => selfEmploymentIncomeSource.netProfit > 0);
+    const profitOfAllSources = sourcesWithProfit.reduce((profitSoFar, selfEmploymentIncomeSource) => profitSoFar + selfEmploymentIncomeSource.netProfit, 0);
+    const ownPlanRows = (sePlanRows || []).filter(planRow => {
+      const ownerOfBusiness = (['taxpayer', 'spouse'] as PersonRole[]).find(person => planRow.businessKeyOfPlan && [...selfEmploymentSourcesOf(person).farms, ...selfEmploymentSourcesOf(person).nonfarm].some(selfEmploymentIncomeSource => selfEmploymentIncomeSource.key === planRow.businessKeyOfPlan));
+      return (ownerOfBusiness || ownerOf(planRow)) === planOwnerRole;
+    });
+    if (!ownPlanRows.length) return;
+    const w2Deferrals = w2List.filter(w => ownerOf(w) === planOwnerRole).reduce((t, w) =>
       t + w2Box12Entries(w).filter(e => ['D', 'E', 'F', 'S', 'AA', 'BB'].includes(e.code)).reduce((a, e) => a + e.amount, 0), 0);
-    return computeSeRetirementPlan(year, p, who, {
-      netProfit: seProfitBy[who],
-      halfSeTax: seTaxBy[who] / 2,
-      age: ageAtEndOfYear(info.dateOfBirth, year),
+    const plansOfPerson = computeSelfEmployedRetirementPlans(year as TaxYear, ownPlanRows, planOwnerRole, {
+      incomeSources: [...farms, ...nonfarm].map(selfEmploymentIncomeSource => ({ key: selfEmploymentIncomeSource.key, netProfit: selfEmploymentIncomeSource.netProfit, selfEmploymentTaxDeduction: selfEmploymentIncomeSource.netProfit > 0 ? seTaxBy[planOwnerRole] / 2 * selfEmploymentIncomeSource.netProfit / profitOfAllSources : 0 })),
+      netProfit: seProfitBy[planOwnerRole],
+      selfEmploymentTaxDeduction: seTaxBy[planOwnerRole] / 2,
+      age: ageAtEndOfYear(((planOwnerRole === 'spouse' ? state.spouse : state.taxpayer) || {}).dateOfBirth, year),
       w2ElectiveDeferrals: w2Deferrals,
     });
+    seRetirementPlans.push(...plansOfPerson.results);
+    scheduleOneNotes.push(...plansOfPerson.notes);
+    plansOfPerson.results.forEach(planResult => { seRetirementBy[planOwnerRole] += planResult.deduction; });
   });
-  const seRetirementBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
-  if (sePlanRows) seRetirementPlans.forEach(p => { seRetirementBy[p.owner] += p.deduction; });
-  else seRetirementBy.taxpayer = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+  if (!sePlanRows) {
+    // A return saved before the plan rows holds one amount, with no plan type to give a limit. No plan allows more than the net
+    // earnings from self-employment (Pub. 560 chapter 4, Self-employed individual), so that is its limit.
+    const typedPlanDeduction = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+    const netEarningsOf = (planOwnerRole: PersonRole) => Math.max(0, r2(seProfitBy[planOwnerRole] - seTaxBy[planOwnerRole] / 2));
+    seRetirementBy.taxpayer = Math.min(typedPlanDeduction, netEarningsOf('taxpayer'));
+    if (isJointReturn) seRetirementBy.spouse = r2(Math.min(typedPlanDeduction - seRetirementBy.taxpayer, netEarningsOf('spouse')));
+    const typedPlanDeductionNotAllowed = r2(typedPlanDeduction - seRetirementBy.taxpayer - seRetirementBy.spouse);
+    if (typedPlanDeductionNotAllowed > 0) scheduleOneNotes.push(`Schedule 1 line 16: ${formatCurrencyExact(typedPlanDeductionNotAllowed)} of the plan deduction typed is more than the net earnings from self-employment and is not deducted.`);
+    else if (typedPlanDeduction > 0) scheduleOneNotes.push('Schedule 1 line 16: the plan deduction is one typed amount, limited only by the net earnings from self-employment. Add the plan to apply its own limits.');
+  }
   const seRetirement = Math.round((seRetirementBy.taxpayer + seRetirementBy.spouse) * 100) / 100;
   // Schedule 1 line 17, Self-Employed Health Insurance Deduction Worksheet (2024, 2025 and 2026 instructions): line 1
   // the premiums paid for coverage established under the business, not counting months eligible for an employer's
@@ -2350,13 +2422,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   if (selfEmployedHealthPlans.length > 0) {
     const sources: SelfEmploymentSource[] = [];
     (['taxpayer', 'spouse'] as PersonRole[]).filter(who => isJointReturn || who === 'taxpayer').forEach(who => {
-      const farms = scheduleF.filter(f => f.owner === who).map(f => ({ key: `farm:${f.id}`, netProfit: f.netProfit, gross: Math.max(0, f.lines['9']) }));
-      const nonfarm = [
-        ...scheduleC.filter(c => c.owner === who && !c.statutoryEmployee).map(c => ({ key: `business:${c.id}`, netProfit: c.netProfit })),
-        ...extraSources.filter(s => s.type === 'Schedule K-1' && ownerOf(s) === who && (Number(s.partnershipSeEarnings) || 0) !== 0).map(s => ({ key: `k1:${s.id}`, netProfit: Number(s.partnershipSeEarnings) || 0 })),
-      ];
-      const linked = [...farms, ...nonfarm].reduce((t, s) => t + s.netProfit, 0);
-      nonfarm.push({ key: `unlinked:${who}`, netProfit: r2(seProfitBy[who] - linked) });
+      const { farms, nonfarm } = selfEmploymentSourcesOf(who);
       // "If you used either optional method ... enter the amount attributable to that business from Schedule SE, line 4b."
       const optionalFarm = scheduleSEBy[who]?.lines['15'] || 0;
       const optionalNonfarm = scheduleSEBy[who]?.lines['17'] || 0;
@@ -2732,7 +2798,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   nonSsaExtraSourcesTotal = r2(nonSsaExtraSourcesTotal + excessBusinessLossOnReturn - typedExcessBusinessLoss);
   if (form461) scheduleOneNotes.push(...form461.notes);
 
-  // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1, 2 and 4 for the exclusions and
+  // Form 8839 line 30: employer-provided adoption benefits left out of income, which other worksheets add back.
+  const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
+  // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1 to 4 for the exclusions and
   // the lump-sum election; src/income-docs.ts). Line 3 is every other income line; line 6 is all the Schedule 1
   // adjustments except student loan interest (line 21). The 1040 worksheet's line 8 base is $25,000 for a separate filer
   // who lived apart from the spouse all year, and 85% of line 7 for one who did not.
@@ -2740,7 +2808,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     ? 'joint'
     : (effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');
   const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
-  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: r2(foreignEarnedExclusion + savingsBondExclusion), base: ssBase };
+  // Pub. 915 Worksheet 1 line 5: income left out on Forms 8839, 2555 and 4563 and as a resident of Puerto Rico; line 3 takes
+  // the savings bond interest before the Form 8815 exclusion.
+  const territoryIncomeExcluded = Math.max(0, Number(state.otherIncome?.puertoRicoExcludedIncome) || 0) + Math.max(0, Number(state.otherIncome?.americanSamoaExclusionForm4563) || 0);
+  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: r2(foreignEarnedExclusion + savingsBondExclusion + adoptionBenefitsExcluded + territoryIncomeExcluded), base: ssBase };
 
   // Schedule 1 line 24c: "first figure your adjusted gross income, including the amount of your medals and prize money.
   // If your adjusted gross income is not more than $1,000,000 ($500,000 if married filing separately), these amounts are
@@ -2765,7 +2836,6 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // IRA deduction among the adjustments.
   const ssForIraMagi = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIra, lumpSums: [] }).taxable : 0;
   // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839 (line 30).
-  const adoptionBenefitsExcluded = adoptionPartIII ? adoptionPartIII.partIII['30'] : 0;
   const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + adoptionBenefitsExcluded + savingsBondExclusion) * 100) / 100;
   const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
   const iraDeduction = iraCalc.deduction;
@@ -3061,8 +3131,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Box 14 state payroll contributions that are state income tax (CA SDI, NJ UI/WF/SWF, DI and FLI, ...) are added once;
   // one already in box 19 is not added again, and a box 19 amount that is a contribution but not state income tax comes
   // out (WP-P1).
-  const incomeTaxesForLine5a = r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0)
-    + payrollContributions.scheduleALine5aAddition - payrollContributions.scheduleALine5aRemoval);
+  // A refund of last year's tax paid this year comes out of this year's deduction (Pub. 525 Example 28).
+  const incomeTaxesForLine5a = Math.max(0, r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0)
+    + payrollContributions.scheduleALine5aAddition - payrollContributions.scheduleALine5aRemoval - recoveries.refundOfTaxPaidThisYear));
   const scheduleALine5a = salesTaxElected ? Math.max(0, Number(itm?.generalSalesTax) || 0) : incomeTaxesForLine5a;
   // Form 8829 lines 10 and 11 (WP-F8): the business part of mortgage interest and real estate taxes is deducted on
   // Schedule C and left off Schedule A (Instructions for Form 8829, lines 10 and 11).
@@ -3890,7 +3961,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const increasedStandardDeduction = chosenMethod !== 'itemized' && netQualifiedDisasterLoss > 0 && standardDeductionBase > 0;
   form6251['2a'] = chosenMethod === 'itemized' ? allowableSalt : increasedStandardDeduction ? 0 : standardDeductionBase;
   form6251['3'] = increasedStandardDeduction ? standardDeductionBeforeDisasterLoss : 0;
-  form6251['2b'] = -recoveries.scheduleLine1;
+  form6251['2b'] = r2(-recoveries.scheduleLine1 - recoveries.propertyTaxesOnLine8z) || 0;
   form6251['2g'] = r2(privateActivityBondInterest);
   // Line 2h: 7% of a 50%, 60% or 75% section 1202 exclusion (Schedule D instructions, "Alternative Minimum Tax").
   form6251['2h'] = r2(0.07 * scheduleD.partlyExcludedSmallBusinessStockGain);
@@ -3905,72 +3976,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form6251['2f'] = r2(-Math.min(alternativeTaxLosses, Math.max(0, withoutAlternativeTaxLoss) * 0.9)) || 0;
     amtLine4 = r2(withoutAlternativeTaxLoss + form6251['2f']);
   }
-  const amtExemptionBase = rules.amt.exemption[effectiveStatus];
-  const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
-  // Line 4, married filing separately: above the point where the exemption is gone, add 25% (50% from 2026) of the
-  // excess, up to the exemption ($900,350 and $68,500 for 2025; $875,950 and $66,650 for 2024; $640,200 and $70,100 for
-  // 2026).
-  if (effectiveStatus === 'married_separate') {
-    const zeroPoint = amtPhaseoutThreshold + amtExemptionBase / rules.amt.phaseoutRate;
-    if (amtLine4 > zeroPoint) amtLine4 = r2(amtLine4 + Math.min(amtExemptionBase, (amtLine4 - zeroPoint) * rules.amt.phaseoutRate));
-  }
-  form6251['4'] = amtLine4;
-  const amti = amtLine4;
-  // Line 5, Exemption Worksheet: the exemption less 25% (50% from 2026) of line 4 over the phase-out start.
-  const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);
-  const amtExemption = r2(Math.max(0, amtExemptionBase - amtExemptionReduction));
-  form6251['5'] = amtExemption;
-  form6251['6'] = r2(Math.max(0, amti - amtExemption));
-  const amt28Breakpoint = effectiveStatus === 'married_separate' ? rules.amt.rate28BreakpointMfs : rules.amt.rate28Breakpoint;
-  // Line 7: 26% up to the breakpoint, otherwise 28% less 2% of the breakpoint ($4,782 / $2,391 for 2025; $4,652 for
-  // 2024; $4,890 for 2026, as printed).
-  const amtRateTax = (x: number) => r2(x <= amt28Breakpoint ? x * 0.26 : x * 0.28 - amt28Breakpoint * 0.02);
-  // Part III when the regular tax used the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax
-  // Worksheet (qualified dividends, capital gain distributions, or a gain on Schedule D lines 15 and 16). Lines 13-15,
-  // 20 and 27 are those worksheets' lines as figured for the regular tax (no AMT basis differences are entered).
-  let form6251PartIII: Record<string, number> | undefined;
-  if (form6251['6'] > 0 && (line16.method === 'qdcg_worksheet' || line16.method === 'schedule_d_worksheet')) {
-    const W16 = line16.lines;
-    const sdtw = line16.method === 'schedule_d_worksheet';
-    const P: Record<string, number> = {};
-    P['12'] = form6251['6'];
-    P['13'] = sdtw ? W16[13] : W16[4];
-    P['14'] = sdtw ? unrecaptured1250Gain : 0;
-    P['15'] = sdtw ? Math.min(r2(P['13'] + P['14']), W16[10]) : P['13'];
-    P['16'] = Math.min(P['12'], P['15']);
-    P['17'] = r2(P['12'] - P['16']);
-    P['18'] = amtRateTax(P['17']);
-    P['19'] = ltcgBrackets[0].max;
-    P['20'] = sdtw ? W16[14] : W16[5];
-    P['21'] = r2(Math.max(0, P['19'] - P['20']));
-    P['22'] = Math.min(P['12'], P['13']);
-    P['23'] = Math.min(P['21'], P['22']);
-    P['24'] = r2(P['22'] - P['23']);
-    P['25'] = ltcgBrackets[1].max;
-    P['26'] = P['21'];
-    P['27'] = sdtw ? W16[21] : W16[5];
-    P['28'] = r2(P['26'] + P['27']);
-    P['29'] = r2(Math.max(0, P['25'] - P['28']));
-    P['30'] = Math.min(P['24'], P['29']);
-    P['31'] = r2(P['30'] * 0.15);
-    P['32'] = r2(P['23'] + P['30']);
-    P['34'] = 0;
-    P['37'] = 0;
-    if (P['32'] !== P['12']) {
-      P['33'] = r2(P['22'] - P['32']);
-      P['34'] = r2(P['33'] * 0.20);
-      if (P['14'] > 0) {
-        P['35'] = r2(P['17'] + P['32'] + P['33']);
-        P['36'] = r2(P['12'] - P['35']);
-        P['37'] = r2(P['36'] * 0.25);
-      }
-    }
-    P['38'] = r2(P['18'] + P['31'] + P['34'] + P['37']);
-    P['39'] = amtRateTax(P['12']);
-    P['40'] = Math.min(P['38'], P['39']);
-    form6251PartIII = P;
-  }
-  form6251['7'] = form6251['6'] > 0 ? (form6251PartIII ? form6251PartIII['40'] : amtRateTax(form6251['6'])) : 0;
+  const minimumTaxFigure = figureForm6251Lines4To7({
+    combinedLines1To3: amtLine4, filingStatus: effectiveStatus, minimumTaxRules: rules.amt, regularTax: line16,
+    unrecaptured1250Gain, zeroRateTop: ltcgBrackets[0].max, fifteenRateTop: ltcgBrackets[1].max,
+  });
+  ['4', '5', '6', '7'].forEach(lineNumber => { form6251[lineNumber] = minimumTaxFigure.lines[lineNumber]; });
+  const amti = form6251['4'];
+  const amtExemption = form6251['5'];
+  const form6251PartIII = minimumTaxFigure.partIII;
+  const amt28Breakpoint = minimumTaxFigure.rate28Breakpoint;
   // Line 10: Form 1040 line 16 less Schedule 3 line 1. Line 8: the AMT foreign tax credit, the same as Schedule 3 line 1
   // when that was claimed without Form 1116 (taken the same with a typed Form 1116 credit), used only when line 10 is
   // less than line 7.
@@ -4291,25 +4305,30 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // exclusions; Part III line 25 is AGI with every employer benefit included, plus student loan interest (Schedule 1
   // line 21 is not among the adjustments the MAGI worksheet subtracts) and the Form 2555 exclusions.
   let form8839: Form8839Result | undefined;
-  if (adoptionChildren.length) {
+  // Without adopted children entered: the typed credit, capped once per return, with the 2025+ refundable part
+  // (IRC §23(a)(4)) taken first.
+  const wholeCreditTyped = adoptionChildren.length ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+  const creditTypedAsOneAmount = { wholeCreditTyped, refundableCreditTyped: r2(Math.min(wholeCreditTyped, rules.adoptionCreditRefundableMax)) };
+  const adoptionCarryforwardNotes: string[] = [];
+  const adoptionCarryforwardsIntoYear = adoptionCarryforwardsByYear(year, state.dependents?.adoptionCreditCarryforwardRows, Math.max(0, Number(state.dependents?.adoptionCreditCarryforward) || 0), adoptionCarryforwardNotes);
+  if (adoptionChildren.length || Object.keys(adoptionCarryforwardsIntoYear).length || adoptionCarryforwardNotes.length) {
     form8839 = computeForm8839({
       year, children: adoptionChildren, params: form8839Params,
-      creditMagi: r2(agi + foreignEarnedExclusion),
-      benefitsMagi: r2(agi - line1fAdoptionBenefits + (adoptionPartIII ? adoptionPartIII.partIII['23'] : 0) + studentLoanInterest + foreignEarnedExclusion),
-      carryforward: Math.max(0, Number(state.dependents?.adoptionCreditCarryforward) || 0),
+      creditMagi: r2(agi + foreignEarnedExclusion + territoryIncomeExcluded),
+      benefitsMagi: r2(agi - line1fAdoptionBenefits + (adoptionPartIII ? adoptionPartIII.benefitsReceivedThisYear : 0) + studentLoanInterest + foreignEarnedExclusion + territoryIncomeExcluded),
+      carryforwardsIntoYear: adoptionCarryforwardsIntoYear, creditTypedAsOneAmount, separateReturnRule: adoptionSeparateReturnRule,
     });
+    form8839.notes.push(...adoptionCarryforwardNotes);
     // Line 31 as figured for line 1f (Part III uses the line 25 amount passed in; see calculateTaxes).
     if (adoptionPartIII) {
       form8839.partIII = { ...adoptionPartIII.partIII, '25': form8839.partIII['25'] };
       form8839.children.forEach((c, i) => { c.partIII = adoptionPartIII.lines[i]; });
-      form8839.taxableBenefits = adoptionPartIII.partIII['31'];
+      form8839.taxableBenefits = adoptionPartIII.taxableBenefitsOnLine1f;
+      form8839.priorYearBenefitsWorksheet = adoptionPartIII.priorYearBenefitsWorksheet;
     }
   }
-  // Without adopted children entered: the typed credit, capped once per return, with the 2025+ refundable part
-  // (IRC §23(a)(4)) taken first.
-  const adoptionCreditTotal = form8839 ? 0 : Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
-  const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
-  const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
+  const adoptionCreditRefundable = form8839 ? form8839.refundableCredit : creditTypedAsOneAmount.refundableCreditTyped;
+  const adoptionCreditRaw = form8839 ? form8839.nonrefundableBeforeLimit : r2(creditTypedAsOneAmount.wholeCreditTyped - creditTypedAsOneAmount.refundableCreditTyped);
   const premiumTaxCreditRaw = form8962 ? form8962.netPremiumTaxCredit : typedNetPremiumTaxCredit;
 
 
@@ -4376,11 +4395,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   schedule3['6c'] = takeCredit(adoptionCreditRaw);
   if (form8839) {
     // Credit Limit Worksheet line 5 and the credit (2025+: lines 17 and 18; 2024: lines 15 and 16), and the unused part
-    // carried forward (up to five years; the year-by-year carryforward worksheet is not kept).
+    // carried forward by the carryforward worksheet (five years, oldest first).
     const [limitLine, creditLine] = year >= 2025 ? ['17', '18'] : ['15', '16'];
     form8839.partII[limitLine] = r2(Math.min(adoptionCreditRaw, adoptionCreditLimit));
     form8839.partII[creditLine] = schedule3['6c'];
-    form8839.partII.carryforwardToNextYear = r2(adoptionCreditRaw - schedule3['6c']);
+    const adoptionCarryforwardWorksheet = figureAdoptionCarryforwardWorksheet(year, adoptionCarryforwardsIntoYear,
+      form8839.partII[year >= 2025 ? '14' : '12'] || 0, schedule3['6c']);
+    form8839.carryforwardWorksheet = adoptionCarryforwardWorksheet.carryforwardWorksheetLines;
+    form8839.carryforwardToNextYearByYear = adoptionCarryforwardWorksheet.carryforwardToNextYearByYear;
+    form8839.partII.carryforwardToNextYear = adoptionCarryforwardWorksheet.carryforwardWorksheetLines['23'];
+    if (adoptionCarryforwardWorksheet.carryforwardWorksheetLines['10'] > 0) form8839.notes.push(`Form 8839: ${formatCurrencyExact(adoptionCarryforwardWorksheet.carryforwardWorksheetLines['10'])} of the ${year - 5} credit was not used within 5 years and is lost.`);
   }
   // Lines 6g (Form 8396) and 6h (Form 8859), typed results of their forms, are on Credit Limit Worksheet B too.
   const scheduleThreeInput: ScheduleThreeOtherCreditsInput = state.dependents?.scheduleThreeOtherCredits || {};
@@ -4578,7 +4602,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const scheduleHNotes: string[] = [];
   let scheduleH: ScheduleHResult | undefined;
   if (hasScheduleHFacts(state.dependents?.householdEmployees)) {
-    scheduleH = computeScheduleH(year as TaxYear, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {});
+    scheduleH = computeScheduleH(year as TaxYear, state.dependents?.householdEmployees || [], state.dependents?.scheduleHFacts || {}, state.dependents?.householdUnemploymentContributionRows);
     scheduleHNotes.push(...scheduleH.notes);
     if (householdEmploymentTaxTyped > 0) scheduleHNotes.push(`Schedule 2 line 9: the typed household employment taxes (${formatCurrencyExact(householdEmploymentTaxTyped)}) are ignored; Schedule H line 26 from the employees entered is ${formatCurrencyExact(scheduleH.total)}.`);
   } else if (householdEmploymentTaxTyped > 0) {

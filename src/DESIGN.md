@@ -31,6 +31,9 @@ Not responsible for what a particular state or place does: that is in the parts 
 - Where a form can be figured from facts, the screen asks for the facts, not for the result. A typed
   amount from an older draft is still used while the newer facts are empty.
 - Rate tables too large for the page are loaded only when a return needs them.
+- A worksheet the app fills in is shown line by line: the general formula, then the same formula with
+  the filer's numbers. The rule that owns the worksheet figures it; the view only words it
+  (`figured-worksheet-ui.ts`). Enforced by: `test-figured-worksheets`.
 
 ## Promises
 

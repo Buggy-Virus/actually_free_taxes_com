@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1010 | 0 | 236 | 42 | 732 | 248 | 5 |
+| Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
 | States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4723 | 22 | 438 | 452 | 3811 | 549 | 20 |
+| All | 4836 | 22 | 466 | 452 | 3896 | 560 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1228 | 6 | 135 | 196 | 891 |
-| 2025 | 2548 | 8 | 245 | 208 | 2087 |
-| 2026 | 947 | 8 | 58 | 48 | 833 |
+| 2024 | 1254 | 6 | 141 | 196 | 911 |
+| 2025 | 2607 | 8 | 263 | 208 | 2128 |
+| 2026 | 975 | 8 | 62 | 48 | 857 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 1010 | 0 | 236 | 42 | 732 | 248 | 5 |
+| Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
 | Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
@@ -139,12 +139,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (378)
+## 2. Implemented entries whose only cases are hand calculations (380)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
 | Entry | Rule | Cases |
 | --- | --- | --- |
+| `FED.f1040.filing_status` | Form 1040 line filing_status: Filing status (Single, MFJ, MFS, HOH, QSS) | `FED.2026.qss_230k_one_child_ctc_phaseout`, `FED.2025.hoh_without_qualifying_person`, `FED.2025.qss_eligibility_spouse_died_2023`, `FED.2025.pub501_msa_not_hoh_qualifying_person`, `FED.2025.pub501_home_cost_worksheet_over_half`, `FED.2025.pub501_hoh_nonresident_alien_spouse`, `FED.2025.pub501_mfj_nonresident_spouse_no_election`, `FED.2025.pub501_qss_not_entitled_to_joint_return`, `FED.2024.hoh_kidnapped_child_residency`, `FED.2025.qss_kidnapped_child`, `FED.2026.hoh_kidnapped_child_treatment_ends_after_age_18_year`, `FED.2026.hoh_kidnapped_child_still_missing` |
 | `FED.f1040.nra_spouse_election` | Form 1040 line nra_spouse_election: Election to treat a nonresident or dual-status alien spouse as a U.S. resident | `FED.2024.nonresident_spouse_election_joint_eic`, `FED.2024.nonresident_spouse_no_election_joint`, `FED.2025.nonresident_spouse_election_joint_eic`, `FED.2025.nonresident_spouse_no_election_joint`, `FED.2026.nonresident_spouse_election_joint_eic`, `FED.2026.nonresident_spouse_no_election_joint` |
 | `FED.f1040.digital_assets` | Form 1040 line digital_assets: Digital assets question (received, sold, exchanged or disposed of a digital asset) | `FED.2024.digital_assets_answered_no_with_sale`, `FED.2025.digital_assets_answered_yes_line_8v`, `FED.2026.digital_assets_unanswered_with_1099_da` |
 | `FED.f1040.mfs_hoh_lived_apart` | Form 1040 line mfs_hoh_lived_apart: Check if MFS or HOH and lived apart from spouse for the last 6 months / legally separated | `FED.2024.mfs_lived_apart_last_6_months_eic`, `FED.2025.mfs_lived_apart_last_6_months_eic`, `FED.2026.mfs_lived_apart_last_6_months_eic` |
@@ -153,8 +154,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.1b` | Form 1040 line 1b: Household employee wages not reported on Form(s) W-2 | `FED.2024.lines_1b_1h_household_and_strike`, `FED.2025.lines_1b_1h_household_and_strike`, `FED.2026.lines_1b_1h_household_and_strike` |
 | `FED.f1040.1c` | Form 1040 line 1c: Tip income not reported on line 1a | `FED.2024.line_1c_allocated_tips_w2_box_8`, `FED.2025.line_1c_allocated_tips_w2_box_8`, `FED.2026.line_1c_allocated_tips_w2_box_8`, `FED.2025.line_1c_records_show_less_than_box_8`, `FED.2025.line_1c_spouse_allocated_tips_joint` |
 | `FED.f1040.1d` | Form 1040 line 1d: Medicaid waiver payments not reported on Form(s) W-2 | `FED.2024.medicaid_waiver_1099_line_1d`, `FED.2025.medicaid_waiver_1099_line_1d`, `FED.2026.medicaid_waiver_1099_line_1d` |
-| `FED.f1040.1f` | Form 1040 line 1f: Employer-provided adoption benefits from Form 8839, line 31 | `FED.2025.form8839_benefits_phaseout_line_1f`, `FED.2024.form8839_benefits_no_child_entered`, `FED.2026.form8839_benefits_over_limit_and_credit` |
+| `FED.f1040.1f` | Form 1040 line 1f: Employer-provided adoption benefits from Form 8839, line 31 | `FED.2025.form8839_benefits_phaseout_line_1f`, `FED.2024.form8839_benefits_no_child_entered`, `FED.2026.form8839_benefits_over_limit_and_credit`, `FED.2025.form8839_prior_year_benefits_all_excluded`, `FED.2024.form8839_prior_year_benefits_partly_excluded`, `FED.2026.form8839_prior_year_benefits_some_taxable`, `FED.2025.form8839_special_needs_exclusion_phased_out_without_benefits` |
 | `FED.f1040.1g` | Form 1040 line 1g: Wages from Form 8919, line 6 | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se` |
+| `FED.f1040.1h` | Form 1040 line 1h: Other earned income | `FED.2024.lines_1b_1h_household_and_strike`, `FED.2025.lines_1b_1h_household_and_strike`, `FED.2026.lines_1b_1h_household_and_strike`, `FED.2024.line1h_excess_deferral_401k`, `FED.2024.line1h_roth_only_excess`, `FED.2025.line1h_pretax_deferrals_first`, `FED.2025.line1h_roth_identified_and_paid_back`, `FED.2025.line1h_catch_up_age_60_to_63`, `FED.2026.line1h_only_simple_plans`, `FED.2026.line1h_simple_higher_limit`, `FED.2026.line1h_403b_fifteen_year_rule`, `FED.2025.corrective_distribution_code_8_earnings`, `FED.2025.corrective_distribution_code_8_excess_not_taxed_twice`, `FED.2024.corrective_distribution_part_of_excess`, `FED.2025.corrective_distribution_codes_b_and_8`, `FED.2025.corrective_distribution_code_p_by_april_15`, `FED.2024.corrective_distribution_code_p_after_april_15`, `FED.2026.corrective_distribution_joint_return`, `FED.2025.corrective_distribution_from_ira_line_4b`, `FED.2025.corrective_distribution_loss_schedule_1_line_8z`, `FED.2026.line1h_trump_account_contributions_over_2500`, `FED.2024.line1h_section_457_excess`, `FED.2025.line1h_section_457_increased_limit`, `FED.2026.line1h_trump_account_excess_added_to_typed_excess_deferral` |
 | `FED.f1040.1i` | Form 1040 line 1i: Nontaxable combat pay election | `FED.2024.line_1i_combat_pay_elected`, `FED.2025.line_1i_combat_pay_elected`, `FED.2026.line_1i_combat_pay_elected`, `FED.2025.line_1i_combat_pay_not_elected` |
 | `FED.f1040.2a` | Form 1040 line 2a: Tax-exempt interest | `FED.2025.int_schedule_b_part1_adjustments`, `FED.2025.div_boxes_schedule_b_part2` |
 | `FED.f1040.2b` | Form 1040 line 2b: Taxable interest | `FED.2025.int_schedule_b_part1_adjustments` |
@@ -259,7 +261,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch2.1y` | Schedule 2 line 1y: Other additions to tax | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
 | `FED.sch2.1z` | Schedule 2 line 1z: Add lines 1a through 1y | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
 | `FED.sch2.3` | Schedule 2 line 3: Add lines 1z and 2 (to Form 1040, line 17) | `FED.2024.schedule_2_part_1_additions_to_tax`, `FED.2025.schedule_2_part_1_additions_to_tax`, `FED.2026.schedule_2_part_1_additions_to_tax` |
-| `FED.sch2.4` | Schedule 2 line 4: Self-employment tax (Schedule SE) | `FED.2025.schedule_se_under_400_after_9235`, `FED.2024.schedule_se_at_434`, `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.schedule_se_nonfarm_optional_method`, `FED.2024.schedule_se_church_employee_income_and_crp`, `FED.2026.schedule_se_notary_fees_exempt`, `FED.2026.schedule_se_farm_optional_method`, `FED.2025.schedule_se_minister_pay`, `FED.2025.schedule_se_form_4361_minister`, `FED.2024.schedule_se_form_4029`, `FED.2025.schedule_se_line_8a_rrta_compensation` |
+| `FED.sch2.4` | Schedule 2 line 4: Self-employment tax (Schedule SE) | `FED.2025.schedule_se_under_400_after_9235`, `FED.2024.schedule_se_at_434`, `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.schedule_se_nonfarm_optional_method`, `FED.2024.schedule_se_church_employee_income_and_crp`, `FED.2026.schedule_se_notary_fees_exempt`, `FED.2026.schedule_se_farm_optional_method`, `FED.2025.schedule_se_minister_pay`, `FED.2025.schedule_se_form_4361_minister`, `FED.2024.schedule_se_form_4029`, `FED.2025.schedule_se_line_8a_rrta_compensation`, `FED.2024.schedule_se_chapter_11_bankruptcy_income`, `FED.2025.schedule_se_chapter_11_bankruptcy_income`, `FED.2026.schedule_se_chapter_11_bankruptcy_income` |
 | `FED.sch2.5` | Schedule 2 line 5: Social security and Medicare tax on unreported tip income (Form 4137) | `FED.2025.schedule_se_line_8b_form_4137`, `FED.2025.form8959_line2_form4137_tips`, `FED.2024.schedule_2_line_7_tips_and_form_8919`, `FED.2025.schedule_2_line_7_tips_and_form_8919`, `FED.2026.schedule_2_line_7_tips_and_form_8919`, `FED.2024.form4137_employer_rows_line5_government_tips`, `FED.2025.form4137_employer_rows_line5_government_tips`, `FED.2026.form4137_employer_rows_line5_government_tips` |
 | `FED.sch2.6` | Schedule 2 line 6: Uncollected social security and Medicare tax on wages (Form 8919) | `FED.2024.form8919_line_1g_wage_base`, `FED.2025.form8919_line_1g`, `FED.2026.form8919_with_schedule_se`, `FED.2025.form8919_line8_rrta_compensation`, `FED.2024.schedule_2_line_7_tips_and_form_8919`, `FED.2025.schedule_2_line_7_tips_and_form_8919`, `FED.2026.schedule_2_line_7_tips_and_form_8919` |
 | `FED.sch2.7` | Schedule 2 line 7: Total additional social security and Medicare tax (add lines 5 and 6) | `FED.2024.schedule_2_line_7_tips_and_form_8919`, `FED.2025.schedule_2_line_7_tips_and_form_8919`, `FED.2026.schedule_2_line_7_tips_and_form_8919` |

@@ -1,4 +1,5 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact } from '../tax-engine.js';
+import { makeState } from './helpers.js';
 import { getFieldRating, renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from '../field-ratings.js';
 import assert from 'assert';
 console.log("Running TypeScript Tax Engine Verification Suite...\n");
@@ -1276,6 +1277,39 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     const limBlocks = buildCalculationBlocks(lim26State, lim26);
     const schedABlock = limBlocks.find(b => b.id === 'calc-itemized-deductions');
     assert.ok(schedABlock.lines.some(l => l.id === 'line-salt-cap' && l.label.includes('$10,000')), 'SALT line shows the year/MAGI-adjusted cap');
+    // A saved return whose rate table has not loaded yet still opens (DESIGN.md: a return saved earlier still opens). This file
+    // never loads the tables.
+    const annuityWithRefundFeature = {
+        id: 1, type: '1099-R', payer: 'Insurer', amount: 0, grossDistribution: 12000, distributionCode: '7', taxableNotDetermined: true, costInPlan: 31000,
+        annuityContractKind: 'single_life', ageAtAnnuityStart: 65, firstRegularAnnuityPayment: 1000, annuityPaymentsReceivedThisYear: 12, annuityGuaranteedAmount: 60000,
+    };
+    const returnWithSavedAnnuity = mk({ wages: 0 });
+    returnWithSavedAnnuity.otherIncome = { ...returnWithSavedAnnuity.otherIncome, sources: [annuityWithRefundFeature] };
+    const figuredBeforeTablesLoad = calculateTaxes(returnWithSavedAnnuity).retirementDistributions[0];
+    assert.ok(figuredBeforeTablesLoad.notes.some(distributionNote => distributionNote.includes('still loading')), 'The General Rule says its tables are still loading');
     console.log("✓ TS Test 21: SALT Phase-Down, Schedule 1-A (Tips/Overtime/Car Loan/Senior) & 2026 Itemized Rules verified!");
+}
+// Refunds of deductions of earlier years: when a refund isn't taxed or a row isn't used, a note says so and what to do.
+{
+    const notesOfRefunds = (filingStatusThisYear, rowsOfEarlierReturns, refundsOnForms1099G, otherItemizedRecoveries = 0) => {
+        const returnWithRefunds = makeState({ year: 2025, filingStatus: filingStatusThisYear });
+        returnWithRefunds.otherIncome.sources = refundsOnForms1099G.map((refundOnForm1099G, i) => ({ id: i + 1, type: '1099-G', payer: 'State', amount: 0, ...refundOnForm1099G }));
+        returnWithRefunds.otherIncome.earlierYearDeductionRecoveries = rowsOfEarlierReturns.map((rowOfReturn, i) => ({ id: i + 1, itemized: true, incomeTaxesDeducted: 9000, saltPaid: 9000, saltDeducted: 9000, totalItemized: 20000, filingStatus: 'single', taxableIncome: 60000, ...rowOfReturn }));
+        returnWithRefunds.otherIncome.otherItemizedRecoveries = otherItemizedRecoveries;
+        return calculateTaxes(returnWithRefunds).recoveries.notes.join(' | ');
+    };
+    const ownReturnOf2024 = { refundedTaxYear: 2024, separateReturnFiledBy: 'taxpayer' };
+    assert.ok(notesOfRefunds('married_separate', [{ refundedTaxYear: 2023, separateReturnFiledBy: 'spouse' }], []).includes("isn't a joint one"));
+    assert.ok(notesOfRefunds('married_joint', [ownReturnOf2024], []).includes('no refund was found'));
+    assert.ok(notesOfRefunds('married_joint', [{ ...ownReturnOf2024, filingStatus: 'married_joint' }], [{ stateRefund: 500 }]).includes('Choose the status'));
+    assert.ok(notesOfRefunds('married_joint', [ownReturnOf2024], [{ stateRefund: 500 }, { stateRefund: 700, owner: 'spouse' }]).includes("$700.00 state or local refund for 2024 on your spouse's Forms 1099-G is not taxed until"));
+    assert.ok(notesOfRefunds('married_joint', [ownReturnOf2024], [], 400).includes('$400.00 of other refunds'));
+    assert.ok(!notesOfRefunds('married_joint', [{ ...ownReturnOf2024, otherRecoveriesReceived: 400 }], [], 400).includes('of other refunds'), 'the note goes away once the row holds the amount');
+    // The Schedule A instructions limited itemized deductions before 2010 and from 2013 to 2017.
+    [[2009, true], [2010, false], [2012, false], [2013, true], [2017, true], [2018, false]].forEach(([refundedTaxYear, isLimitNoteShown]) => {
+        const notesOfThatYear = notesOfRefunds('single', [{ refundedTaxYear, standardDeductionOverride: 6000 }], [{ stateRefund: 500, refundTaxYear: refundedTaxYear }]);
+        assert.strictEqual(notesOfThatYear.includes('could be limited when income was high'), isLimitNoteShown, `limit note for ${refundedTaxYear}`);
+    });
+    console.log('✓ Notes about refunds that are not taxed yet verified!');
 }
 console.log("\nAll 21 TypeScript test suites PASSED with 100% accuracy!\n");

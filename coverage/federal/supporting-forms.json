@@ -414,15 +414,14 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "partial",
-      "gap": "Built (src/schedule-se.ts, WP-F7): K-1 box 14 code A, church employee income, CRP payments (line 1b), ministers' pay on line 2, Form 4361 and Form 4029, notary / foreign agreement / community income exemptions per business, and both optional methods. Open: a farm partnership's K-1 box 14 code A is treated as nonfarm (line 2), which only matters for the Part II tests; gross farm income is Schedule F line 9 plus the typed partnership amount once a farm is entered by line, and typed before that; Chapter 11 bankruptcy income has no input; with an optional method, the EIC, additional child tax credit and Form 2441 earned income still use the net profit instead of Schedule SE line 4b (FED.schEIC.earned_income).",
+      "gap": "Built (src/schedule-se.ts, WP-F7): K-1 box 14 code A, church employee income, CRP payments (line 1b), ministers' pay on line 2, Form 4361 and Form 4029, notary / foreign agreement / community income exemptions per business, both optional methods, and the profit or loss of a Chapter 11 bankruptcy estate (line 3). With an optional method the earned income credit, Form 2441 and Schedule 8812 use Schedule SE lines 4b and 15 (src/earned-income-from-self-employment.ts). Open: a farm partnership's K-1 box 14 code A is treated as nonfarm (line 2), which only matters for the Part II tests; gross farm income is Schedule F line 9 plus the typed partnership amount once a farm is entered by line, and typed before that.",
       "planItemsClosingGap": [
-        "PLAN 1.6",
         "PLAN 1.12"
       ],
       "verified": {
-        "date": "2026-12-18",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
-        "finding": "Instructions for Schedule SE 2024, 2025 and 2026: Employees of Churches ($108.28), Ministers, Members of Certain Religious Sects, Community Income, Income and Losses Not Included (notary, CRP), Part II optional methods; Form 1040 instructions (2025) Self-Employed Health Insurance Deduction Worksheet footnote: with an optional method enter Schedule SE line 4b."
+        "finding": "Instructions for Schedule SE 2024, 2025 and 2026, Chapter 11 Bankruptcy Cases: the net profit or loss goes on the dotted line left of line 3 and is combined into line 3; it is not in Form 1040 income. Read 2026-12-18: Employees of Churches ($108.28), Ministers, Members of Certain Religious Sects, Community Income, Income and Losses Not Included (notary, CRP), Part II optional methods."
       },
       "engineAnchor": "export function computeScheduleSEPerson(inp: ScheduleSEPersonInput): ScheduleSEPersonResult {",
       "engineFile": "src/schedule-se.ts",
@@ -650,18 +649,15 @@
       "form": "f2441",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "const deemedPerMonth = careQualifying >= 2 ? 500 : 250;",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.pub503_spouse_unable_to_care_11_months",
-      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Open: expenses for a child who turned 13 must be limited by the user to the months before the birthday.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "testAnchor": "FED.2025.pub503_child_turned_13_on_may_1",
+      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person are implemented; with the calendar months and each month's earnings entered the deemed income is figured month by month (WP-F7), otherwise from the count of months (the larger of the deemed total or the year's earnings). Care from a child's 13th birthday on, entered with the child, is taken off the expenses before anything reads them (unless the child can't care for themselves).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
-        "finding": "Pub. 503 (2025) Earned Income Limit and its three examples; Form 2441 instructions 2024, 2025, 2026 draft, lines 3-6."
+        "finding": "Pub. 503 (2024, 2025), Yearly limit Example 1 ($500 a month, turned 13 on May 1: $2,000), Who Is a Qualifying Person; Form 2441 instructions 2024, 2025 and final 2026: a child who turned 13 is a qualifying person for the part of the year under 13. Read 2026-11-29: Earned Income Limit and its three examples; Form 2441 instructions, lines 3-6."
       }
     },
     {
@@ -886,7 +882,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "partial",
       "engineAnchor": "form6251['1a'] = r2(chosenDeduction + qbiDeduction + additionalDeductionsTotal - seniorDeduction);",
-      "gap": "Lines 1a-4 follow the form (otherTaxesCalc.form6251): line 1a is Form 1040 line 14 less the Schedule 1-A senior deduction (tips, overtime and car loan interest stay deducted), line 1b = AGI - line 1a, line 2a the Schedule A taxes or, for a filer who does not itemize, the standard deduction (so Schedule A amounts typed by a standard-deduction filer no longer reduce AMTI), line 2b the state and local income tax refund on Schedule 1 line 1, line 2g private activity bond interest, and the married-filing-separately addition to line 4. Open: line 2b leaves out tax refunds included on Schedule 1 line 8z (the other-recoveries input is one amount with no kind) (WP-F7); the 2026 net qualified disaster loss rule for line 2a and line 3 (no Form 4684 computation, FED.schA.casualty_floor, WP-F7); lines 2c-2t and 3 are FED.f6251.preferences.",
+      "gap": "Lines 1a-4 follow the form (otherTaxesCalc.form6251): line 1a is Form 1040 line 14 less the Schedule 1-A senior deduction (tips, overtime and car loan interest stay deducted), line 1b = AGI - line 1a, line 2a the Schedule A taxes or, for a filer who does not itemize, the standard deduction (so Schedule A amounts typed by a standard-deduction filer no longer reduce AMTI), line 2b the state and local income tax refund on Schedule 1 line 1, line 2g private activity bond interest, and the married-filing-separately addition to line 4. Line 2b also takes the property tax refunds on Schedule 1 line 8z. Open: the 2026 net qualified disaster loss rule for line 2a and line 3 (no Form 4684 computation, FED.schA.casualty_floor, WP-F7); lines 2c-2t and 3 are FED.f6251.preferences.",
       "planItemsClosingGap": [
         "PLAN 1.11"
       ],
@@ -906,14 +902,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "implemented",
-      "engineAnchor": "const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);",
+      "engineAnchor": "form6251LineAmounts['5'] = roundToWholeCents(Math.max(0, fullExemptionAmount - Math.max(0, (taxableMinimumIncome - phaseoutStartAmount) * minimumTaxRules.phaseoutRate)));",
       "testAnchor": "FED.2025.i6251_line4_mfs_addition",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-dft/i6251--dft.pdf",
         "finding": "Exemption Worksheet (2024, 2025, 2026 draft): $85,700 / $133,300 / $66,650 less 25% over $609,350 / $1,218,700; $88,100 / $137,000 / $68,500 less 25% over $626,350 / $1,252,700; $90,100 / $140,200 / $70,100 less 50% over $500,000 / $1,000,000 (zero at $680,200 / $1,280,400 / $640,200). Line 4 MFS addition and its example in each year's instructions."
       },
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "engineFile": "src/form6251.ts"
     },
     {
       "id": "FED.f6251.tentative_minimum_tax",
@@ -923,7 +920,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "P['40'] = Math.min(P['38'], P['39']);",
+      "engineAnchor": "partThreeLines['40'] = Math.min(partThreeLines['38'], partThreeLines['39']);",
       "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII); line 10 is Form 1040 line 16 plus Schedule 2 line 1z less Schedule 3 line 1; line 8 is the foreign tax credit when it was claimed without Form 1116, the AMT Form 1116 credit when Form 1116 is figured (FED.f1116.ftc_carryover_amt), or the typed credit as before. Open: Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
       "planItemsClosingGap": [
         "PLAN 1.10",
@@ -935,7 +932,8 @@
         "finding": "Form 6251 Part II and Part III for 2024 ($232,600 / $4,652; 0% $94,050 / $47,025 / $63,000; 15% $583,750 / $518,900 / $291,850 / $551,350), 2025 ($239,100 / $4,782; $96,700 / $48,350 / $64,750; $600,050 / $533,400 / $300,000 / $566,700) and 2026 draft ($244,500 / $4,890; $98,900 / $49,450 / $66,200; $613,700 / $545,500 / $306,850 / $579,600); line 8 instructions (no-1116 election: AMTFTC = Schedule 3 line 1); line 10."
       },
       "testAnchor": "FED.2025.amt_part_iii_qualified_dividends_pab_interest",
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "engineFile": "src/form6251.ts"
     },
     {
       "id": "FED.f6251.preferences",
@@ -1048,16 +1046,13 @@
       "form": "schH",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-h-form-1040",
-      "status": "partial",
-      "engineAnchor": "export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts: ScheduleHFacts): ScheduleHResult {",
-      "gap": "Built (WP-F8, src/schedule-h.ts) for 2024-2026 from household employee rows (Household Employment Tax panel): line A with the spouse, child under 21, parent (and the parent exception) and under-18 (and the principal occupation exception) rules, line B, line C / 9 (answered, or taken as yes when the year's counted cash wages reach $1,000, with a note), Part I with the wage base and the Additional Medicare Tax withholding over $200,000, Part II Section A or Section B for one state and one rate period with Worksheet 1 (late contributions) and Worksheet 2 (credit reduction states by year), and line 26 to Schedule 2 line 9. Form 2210 line 2 counts it under its own rule (withholding, or estimated tax required without it). The typed total is kept for returns without employees, with a note; once employees are entered it is ignored, with a note. Open: noncash wages and transportation benefits (enter the cash wages that are subject to the taxes), state disability payments, more than one state or rate period on line 17, fiscal year filers.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "status": "implemented",
+      "engineAnchor": "export function computeScheduleH(year: TaxYear, rows: HouseholdEmployee[], facts: ScheduleHFacts,",
+      "gap": "Built (WP-F8, src/schedule-h.ts) for 2024-2026 from household employee rows (Household Employment Tax panel): line A with the spouse, child under 21, parent (and the parent exception) and under-18 (and the principal occupation exception) rules, line B, line C / 9 (answered, or taken as yes when the year's counted cash wages reach $1,000, with a note), Part I with the wage base and the Additional Medicare Tax withholding over $200,000, Part II Section A or Section B with line 17 by state and rate period (column (g) only with an experience rate), Worksheet 1 (late contributions) and Worksheet 2 (credit reduction states by year), and line 26 to Schedule 2 line 9. Form 2210 line 2 counts it under its own rule (withholding, or estimated tax required without it). The typed total is kept for returns without employees, with a note; once employees are entered it is ignored, with a note. Noncash wages are kept out of the taxes, commuting costs paid back count only over the monthly limits, and state disability payments go on lines 1, 3 and 5 with the taxes the state withheld taken off line 8. Fiscal years do not apply: the app prepares calendar-year returns.",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
-        "finding": "Schedule H and its instructions for 2024 and 2025 (irs-prior) and the final 2026 form (created 5/8/26) and instructions (irs-pdf): lines A-C with the family and under-18 exclusions and the parent exception, the cash wage tests ($2,700, $2,800, $3,000), wage bases ($168,600, $176,100, $184,500), 12.4% / 2.9% / 0.9% over $200,000, line 9, Section A (0.6%), Section B with Worksheet 1 (90% of late contributions) and Worksheet 2 (credit reduction: 2024 CA and NY 0.009, VI 0.042; 2025 CA 0.012, VI 0.045; 2026 CA 0.015). Pub. 926 for 2024, 2025 and 2026: the Mary Brown example, used as a case for each year."
+        "finding": "Schedule H and its instructions for 2024 and 2025 (irs-prior) and the final 2026 form (created 5/8/26) and instructions (irs-pdf): lines A-C with the family and under-18 exclusions and the parent exception, the cash wage tests ($2,700, $2,800, $3,000), wage bases ($168,600, $176,100, $184,500), 12.4% / 2.9% / 0.9% over $200,000, line 9, Section A (0.6%), Section B with Worksheet 1 (90% of late contributions) and Worksheet 2 (credit reduction: 2024 CA and NY 0.009, VI 0.042; 2025 CA 0.012, VI 0.045; 2026 CA 0.015). Pub. 926 for 2024, 2025 and 2026: the Mary Brown example, used as a case for each year. Read 2026-12-29 (instructions for 2024, 2025 and 2026): Cash wages, Noncash wages, Transportation benefits ($315, $325, $340 a month), State Disability Payments, line 17 with several lines, Worksheet 2 by state."
       },
       "engineFile": "src/schedule-h.ts",
       "testAnchor": "FED.2025.schedule_h_pub926_mary_brown",
@@ -1525,19 +1520,17 @@
       "form": "f8839",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8839",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "export function computeForm8839(input: {",
-      "testAnchor": "2025 refundable adoption credit is $5,000",
-      "gap": "Parts II and III built per child. Missing: the year-by-year carryforward worksheet, the Exclusion of Prior Year Benefits Worksheet for foreign adoptions, and the rules for which year each expense is counted (the filer enters the line 5 amount).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "testAnchor": "FED.2026.form8839_carryforward_worksheet_by_year",
+      "gap": "Parts II and III for each child: line 5 from when the expenses were paid and when the adoption became final, the phase-outs, the refundable part (2025 on), the special needs and foreign child rules, the Exclusion of Prior Year Benefits Worksheet, the separate-return conditions, and the carryforward worksheet by year with the five-year limit. A saved single amount (credit, line 5 or carryforward) is still used when the facts are not entered; a carryforward without a year is taken as last year's.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
-        "finding": "Form 8839 and instructions 2024, 2025 and 2026."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+        "finding": "Form 8839 and instructions 2024 and 2025 (irs-prior) and 2026 (irs-pdf): lines 2 to 18b, Line 5 by the year of payment, Column (e) with the Riley and Parker example, Married Persons Not Filing Jointly, the Credit Limit Worksheet, the carryforward worksheet (lines 1-23) and the line 18 example; the Exclusion of Prior Year Benefits Worksheet, whose last step (line 9 lowers line 1f) is printed in the 2022 and 2023 instructions and left out from 2024 on."
       },
-      "engineFile": "src/form8839.ts"
+      "engineFile": "src/form8839.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f5695.residential_energy",
@@ -2300,8 +2293,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-g",
       "status": "partial",
-      "engineAnchor": "stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);",
-      "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet to line 1, box 3 is recorded, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
+      "engineAnchor": "stateRefundsReceived.push({ refundedTaxYear: Number(s.refundTaxYear) || undefined, refundAmountOfYear: Math.max(0, Number(s.stateRefund) || 0), refundReceivedBy: ownerOf(s) });",
+      "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet of the year in box 3 to line 1, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
       "planItemsClosingGap": [
         "PLAN 1.13"
       ],
@@ -2560,11 +2553,11 @@
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_hoh_nonresident_alien_spouse",
-      "gap": "Kidnapped child (IRC 152(f)(6)(A), (B) and (D)) is implemented from a per-child checkbox: the residency test counts as met for the dependency, CTC, EIC, HOH Test 2 and QSS (the all-year test), not Form 2441 or the married-persons-who-live-apart rule, through the year the child would reach 18. Remaining: 152(f)(6)(C), a kidnapped child who was a qualifying relative before the kidnapping stays one (the support and gross income tests are still applied as entered); births, deaths, adoptions and temporary absences rely on the months entered for each person.",
+      "gap": "Kidnapped child (IRC 152(f)(6)(A), (B) and (D)) is implemented from a per-child checkbox: the residency test counts as met for the dependency, CTC, EIC, HOH Test 2 and QSS (the all-year test), not Form 2441 or the married-persons-who-live-apart rule, through the year the child would reach 18. A child who was a qualifying relative before the kidnapping stays one (152(f)(6)(C)), from a second checkbox. Remaining: births, deaths, adoptions and temporary absences rely on the months entered for each person.",
       "verified": {
-        "date": "2026-12-18",
-        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
-        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 for 2024, 2025 and the 2026 draft, Kidnapped child under Head of Household, Qualifying Surviving Spouse, the Residency Test and Qualifying Relative: the residency test is met, and a child who met the qualifying relative tests before the kidnapping stays a qualifying relative, through the year the child would reach 18. Read 2026-12-18 and 2026-12-29."
       }
     },
     {
@@ -2579,7 +2572,7 @@
       "engineAnchor": "const dependencyQc = baseQc && supportQc && (residencyTestMet || received) && !given && !tieLost;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_lower_agi",
-      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",
+      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Kidnapped children keep the residency test, or stay qualifying relatives (IRC 152(f)(6)). Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; the sheltered-workshop income exception is not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",
       "verified": {
         "date": "2026-12-01",
         "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
@@ -2661,13 +2654,13 @@
       "form": "cross_cutting",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {",
-      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2 and 4) is used when it gives less. With a traditional IRA contribution and a workplace plan, the IRA deduction and taxable benefits are figured with Pub. 590-A Appendix B (FED.2025.ira_appendix_b_social_security). The Form 8815 exclusion is added back. Open: excluded adoption benefits as a worksheet exclusion (WP-F8); Worksheet 3 for lump sums for years before 1994 (WP-F9).",
+      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2, 3 for years before 1994, and 4) is used when it gives less. With a traditional IRA contribution and a workplace plan, the IRA deduction and taxable benefits are figured with Pub. 590-A Appendix B (FED.2025.ira_appendix_b_social_security). The Form 8815 and Form 8839 (adoption benefits) exclusions are added back. The excluded Puerto Rico and American Samoa (Form 4563) income typed for Schedule 1-A is added back too.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet (line 6: Schedule 1 lines 11 through 20, and 23 and 25); Pub. 915 for 2024, 2025 and 2026: Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
+        "finding": "Pub. 915 (2024, 2025, 2026): Worksheet 1 line 5 (adoption benefits, Form 8839 line 30, added back), Worksheet 3 (a year before 1994: 50% of what is over $25,000 / $32,000 / 0, at most half the benefits), Worksheet 4 lines 1 and 20. Read 2026-11-29: Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet; Pub. 915 Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
       },
       "engineFile": "src/income-docs.ts",
       "testAnchor": "FED.2025.pub915_example1_single",

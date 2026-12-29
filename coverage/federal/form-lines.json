@@ -9,14 +9,14 @@
       "form": "f1040",
       "line": "filing_status",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "Federal status rules are implemented, with QSS mapped per FED.cross_cutting.qss_mapping (state returns are WP-S0) and the status tests in FED.cross_cutting.filing_status_tests, including the kidnapped-child exception. Open: that entry's remaining piece, IRC 152(f)(6)(C) for a kidnapped child who was a qualifying relative.",
+      "gap": "Federal status rules are implemented, with QSS mapped per FED.cross_cutting.qss_mapping (state returns are WP-S0) and the status tests in FED.cross_cutting.filing_status_tests, including both kidnapped-child rules (IRC 152(f)(6)).",
       "verified": {
-        "date": "2026-12-18",
-        "source": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
-        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 2024 (irs-prior/p501--2024.pdf) and 2025 (irs-pdf/p501.pdf, Feb 4, 2026), Kidnapped child under Head of Household, Qualifying Surviving Spouse and the qualifying child Residency Test: the residency test is met for the dependency, CTC, HOH, QSS and EIC through the year the child would reach 18 (ceases the following year); qualifying relative treatment under (C). Read 2026-12-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "IRC 152(f)(6)(A)-(D) and Pub. 501 for 2024, 2025 and the 2026 draft, Kidnapped child under Head of Household, Qualifying Surviving Spouse, the Residency Test and Qualifying Relative: the residency test is met, and a child who met the qualifying relative tests before the kidnapping stays a qualifying relative, through the year the child would reach 18. Read 2026-12-18 and 2026-12-29."
       },
       "testAnchor": "FED.2025.qss_kidnapped_child",
       "testFile": "coverage/cases/federal.json"
@@ -214,9 +214,9 @@
       "status": "implemented",
       "tier": "situational",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
-        "finding": "Form 8839 Part III (2024, 2025, 2026 forms and instructions): lines 19-31 for each child, the line 25 MAGI worksheet (line 1z with every benefit, other income, less Schedule 1 lines 11-20, 23 and 25, plus the Form 2555 exclusions), the phase-out over $252,150 / $259,190 / $265,080 by $40,000, and line 31 on Form 1040 line 1f. The special needs rule (line 21 when the employer has a qualified program) and foreign children (no exclusion until final) are applied. The Exclusion of Prior Year Benefits Worksheet for a foreign adoption final this year is not built (benefits from earlier years are not entered)."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+        "finding": "Form 8839 Part III (2024, 2025, 2026 forms and instructions): lines 19-31 for each child, the line 25 MAGI worksheet, the phase-out over $252,150 / $259,190 / $265,080 by $40,000, and line 31 on Form 1040 line 1f. The special needs rule (line 21 when the employer has a qualified program, phased out like any benefit), foreign children (no exclusion until final) and the Exclusion of Prior Year Benefits Worksheet (line 9 lowers line 1f, i8839--2023.pdf) are applied."
       },
       "engineAnchor": "'1f': line1fAdoptionBenefits,",
       "testFile": "coverage/cases/federal.json",
@@ -247,16 +247,13 @@
       "form": "f1040",
       "line": "1h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Line 1h items are entered with their kind; the excess elective deferral is figured for each person from W-2 box 12 (codes D, E, F, S, AA, BB and H) against the year's limits, with the Roth part left out (Treas. Reg. 1.402(g)-1(a)); and Forms 1099-R with code 8 or P from an employer plan go here (src/corrective-distributions.ts), less the part that pays back this year's excess, which is here already. Open: section 457(b) deferrals (codes G and EE) are checked against their own limit with a note only; for 2026, employer contributions to a Trump account over $2,500 (W-2 box 12 code TA) are not added (Form 1040 instructions, 2026 draft) and must be typed.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "Line 1h items are entered with their kind. Figured for each person from W-2 box 12: the excess elective deferral (codes D, E, F, S, AA, BB and H) against the year's limits, with the Roth part left out (Treas. Reg. 1.402(g)-1(a)); the section 457(b) excess (codes G and EE) against its own limit, or the higher limit the plan allows in the last 3 years before normal retirement age, entered by the filer; and from 2026 employer contributions to Trump accounts over $2,500 (code TA). Forms 1099-R with code 8 or P from an employer plan go here (src/corrective-distributions.ts), less the part that pays back this year's excess, which is here already. The 2026 amounts are from the draft Form 1040 instructions and the final Instructions for Forms W-2 and W-3.",
       "verified": {
-        "date": "2026-12-25",
-        "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
-        "finding": "Form 1040 instructions line 1h for 2024 (irs-prior), 2025 and the 2026 draft (irs-dft): corrective distributions of excess elective deferrals and excess contributions (plus earnings) go on line 1h, IRA ones on lines 4a and 4b. Pub. 525 (2024, 2025; no 2026 edition read), Excess Deferrals, Excess Contributions and Excess Annual Additions: the excess is income of the year of the deferral, and again of the year received if after April 15; its income is taxed when paid out; code 8, codes B and 8, code P; loss on Schedule 1 line 8z; no 10% tax, no rollover; code E stays on lines 5a and 5b. Instructions for Forms 1099-R and 5498 (2024, 2025, 2026), Corrective Distributions and Table 1. Limits and catch-up amounts of line 1h: read 2026-12-10 in the Form 1040 instructions ($23,000 / $23,500 / $24,500) and Treas. Reg. 1.402(g)-1."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+        "finding": "2026 draft Form 1040 instructions line 1h: code TA, the excess over $2,500 is included; final 2026 Instructions for Forms W-2 and W-3, Code TA: up to $2,500 a year from July 4, 2026. Pub. 525 (2024, 2025), Limit for deferrals under section 457 plans ($23,000 / $23,500), Increased limit (at most twice the annual limit, not with the age 50 catch-up), Excess deferrals (line 1h). Read 2026-12-25: Form 1040 instructions line 1h for 2024 (irs-prior), 2025 and the 2026 draft and Pub. 525, Excess Deferrals, Excess Contributions and Excess Annual Additions, code 8, codes B and 8, code P. Limits and catch-up amounts of line 1h ($23,000 / $23,500 / $24,500) and Treas. Reg. 1.402(g)-1: read 2026-12-10."
       },
       "engineFile": "src/excess-elective-deferrals.ts",
       "engineAnchor": "const excessInBox1 = r2(Math.min(excess, deferralsInBox1, Math.max(inBox1ByRule, identified)));",
@@ -485,19 +482,16 @@
       "form": "f1040",
       "line": "5b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "'5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),",
-      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount) are implemented; a disability pension before minimum retirement age is a line 1h item. Open: the General Rule (Pub. 939) for annuities the Simplified Method doesn't cover. A lump sum taxed on Form 4972 is left out (FED.f4972.form).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "Box 2a, the Simplified Method Worksheet or the General Rule of Pub. 939 (when box 2a is blank), rollovers and the retired public safety officer premium exclusion (smaller of the premiums or $3,000 a person, from the taxable amount); a disability pension before minimum retirement age is a line 1h item. General Rule (src/pension-general-rule.ts): Tables V to VIII, one life, two lives, fixed periods, variable annuities, the refund feature and the net cost limit. A percentage from Tables I to IV, an IRS ruling or a refigured variable annuity is entered as already figured; the IRS figures the refund feature of an annuity for two lives, so its value is entered. A lump sum taxed on Form 4972 is left out (FED.f4972.form).",
       "verified": {
-        "date": "2026-12-18",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers: 'You can exclude from income the smaller of the amount of the premiums paid or $3,000', from an eligible governmental plan of the employer retired from, only amounts otherwise included in income; reduce the taxable amount and check line 5c box 2. Read 2026-12-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 5a and 5b, Insurance Premiums for Retired Public Safety Officers: 'You can exclude from income the smaller of the amount of the premiums paid or $3,000', from an eligible governmental plan of the employer retired from, only amounts otherwise included in income; reduce the taxable amount and check line 5c box 2. Read 2026-12-18. Pub. 939 (Rev. December 2025) read 2026-12-29: Computation Under the General Rule, Expected Return, Refund feature, Exclusion Limits and Tables V to VIII, compared cell by cell with 26 CFR 1.72-9; 26 CFR 1.72-5(b)(4) and (5)."
       },
-      "testAnchor": "FED.2025.line_5b_retired_public_safety_officer_premiums",
+      "testAnchor": "FED.2024.pub939_single_life_full_year",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -549,17 +543,14 @@
       "form": "f1040",
       "line": "6b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "const taxableSocialSecurity = socialSecurity.taxable;",
-      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet for what remains (excluded adoption benefits WP-F8, pre-1994 lump sums WP-F9).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet.",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "Form 1040 instructions 2024, 2025, 2026 draft, Social Security Benefits Worksheet lines 1-18."
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+        "finding": "Pub. 915 (2024, 2025, 2026): Worksheet 1 line 5 (adoption benefits, Form 8839 line 30, added back), Worksheet 3 (a year before 1994: 50% of what is over $25,000 / $32,000 / 0, at most half the benefits), Worksheet 4 lines 1 and 20. Read 2026-11-29: Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet; Pub. 915 Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
       },
       "testAnchor": "FED.2025.pub915_example3_joint_85_percent",
       "testFile": "coverage/cases/federal.json"
@@ -573,15 +564,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "The lump-sum election (Pub. 915 Worksheets 2 and 4) is figured for each earlier year after 1993 from the earlier year's figures entered with the lump sum, and used when it gives the smaller taxable amount. Open: Worksheet 3 for years before 1994 (WP-F9); the checkbox itself is for the printed return (WP-O2).",
+      "gap": "The lump-sum election (Pub. 915 Worksheets 2, 3 and 4) is figured for each earlier year from the earlier year's figures entered with the lump sum, and used when it gives the smaller taxable amount. Open: the checkbox itself is for the printed return (WP-O2).",
       "planItemsClosingGap": [
-        "PLAN 1.6",
         "PLAN 3.2"
       ],
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
-        "finding": "Pub. 915 (2024, 2025, 2026) Lump-Sum Election, Worksheets 2, 3 and 4, and the Terry Jackson example; Form 1040 instructions line 6c."
+        "finding": "Pub. 915 (2024, 2025, 2026): Worksheet 1 line 5 (adoption benefits, Form 8839 line 30, added back), Worksheet 3 (a year before 1994: 50% of what is over $25,000 / $32,000 / 0, at most half the benefits), Worksheet 4 lines 1 and 20. Read 2026-11-29: Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet; Pub. 915 Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
       },
       "engineAnchor": "if (W4['21'] < W1['19']) {",
       "engineFile": "src/income-docs.ts",
@@ -1491,14 +1481,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "export function itemizedRecoveries(year: TaxYear, refund: number, otherRecoveries: number, p: PriorYearDeductions | undefined): RecoveryResult {",
-      "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheet 2 on last year's Schedule A figures (entered once): none taxable without itemizing or with the sales tax election; the refund limited to the income taxes deducted and reduced by the part the SALT cap kept from reducing tax; limited to the itemized deductions above last year's standard deduction (table for each year, with the line 12d boxes and the MFS spouse-itemized rule); reduced by a negative prior-year taxable income; split with other recoveries between line 1 and line 8z. Open (WP-F7): the Pub. 525 refiguring when last year's tax had the AMT, unused credits or the 0% capital gain rate; refunds for a year other than last year; the excess over the sales tax that could have been deducted is entered by the user as line 5a.",
+      "engineAnchor": "export function itemizedDeductionRecoveries(recoveryFactsEntered: ItemizedDeductionRecoveriesInput): RecoveryResult {",
+      "gap": "Form 1099-G box 2 refunds go through the State and Local Income Tax Refund Worksheet and Pub. 525 Worksheets 2a and 2, once for each year in box 3: nothing without itemizing or with the sales tax election; limited to the income taxes deducted, to their excess over the sales taxes that could have been deducted, by the SALT cap, by earlier refunds, by that year's standard deduction and by a negative taxable income; divided between lines 1 and 8z. With gains, AMT or unused credits, that year's tax is refigured with its own rates (2018 on) and only the part that raised it is included. The part of a refund for tax paid this year lowers Schedule A line 5a. For a year before 2018 the filer enters the standard deduction and the part of the refund that leaves that year's tax the same; until then the whole refund is included and a note asks for it. Partial because of that typed part, and because the limit on itemized deductions of high incomes (before 2010, and 2013 to 2017) isn't figured (a note says so). Each separate return of a couple who now file jointly has its own worksheet.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
-        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 1 line 1 and the State and Local Income Tax Refund Worksheet (prior-year standard deductions $13,850/$27,700/$20,800 with $1,500/$1,850, $14,600/$29,200/$21,900 with $1,550/$1,950, $15,750/$31,500/$23,625 with $1,600/$2,000) and its nine exceptions; Pub. 525 for 2024, 2025 and 2026 draft, Itemized Deduction Recoveries, Worksheet 2 and Examples 30-33."
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 1 line 1 and the State and Local Income Tax Refund Worksheet (prior-year standard deductions $13,850/$27,700/$20,800 with $1,500/$1,850, $14,600/$29,200/$21,900 with $1,550/$1,950, $15,750/$31,500/$23,625 with $1,600/$2,000) and its nine exceptions; Pub. 525 for 2024, 2025 and 2026 draft, Itemized Deduction Recoveries, Worksheet 2 and Examples 30-33. Read 2026-12-29: Pub. 525 (2024, 2025), State tax refund, Recovery for 2 or more years, Capital gains, Unused tax credits (Example 35), Subject to AMT, Worksheets 2a and 2; Form 6251 and instructions 2021-2023 (exemptions, 28% amounts); Form 1040 instructions 2021 and 2022 (standard deductions). Also read 2026-12-29: Form 1040 and Schedule D instructions and Form 6251 for 2018, 2019 and 2020 (Tax Rate Schedules, 15% and 20% gain amounts, exemptions, 28% amounts, standard deductions). Instructions for Schedule A 2009 to 2013 (which years limited itemized deductions)."
       },
-      "engineFile": "src/income-docs.ts",
+      "engineFile": "src/itemized-deduction-recoveries.ts",
       "testAnchor": "FED.2025.pub525_example30_all_recoveries_taxable",
       "testFile": "coverage/cases/federal.json"
     },
@@ -2238,17 +2228,14 @@
       "form": "sch1",
       "line": "16",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const seRetirementPlans: SeRetirementResult[] = (sePlanRows || []).filter(p => isJointReturn || ownerOf(p) === 'taxpayer').map(p => {",
-      "gap": "Each plan row is limited by Pub. 560 (src/adjustments.ts computeSeRetirementPlan): SEP, profit-sharing and 401(k) plans by the Deduction Worksheet for Self-Employed (reduced rate, 401(a)(17) compensation and 415(c) limits, 402(g) deferrals less W-2 deferrals in box 12 codes D, E, F, S, AA, BB, catch-up at 50 and 60-63, designated Roth taken out); SIMPLE IRA plans by the salary reduction and catch-up limits (regular or section 117), a 3% match or 2% nonelective contribution of net earnings (Schedule SE line 4a), for 2024-2026. Open (WP-F7): a return saved before the plan rows keeps its one typed amount as entered (no limit applied); a defined benefit plan's deduction is the actuary's figure, entered; the worksheet uses all of the owner's self-employment profit, not only the business that has the plan, and a person with more than one defined contribution plan gets one worksheet per plan (Pub. 560's worksheet covers one plan); the higher section 117 SIMPLE employer contributions (4% match, 3% nonelective) and SIMPLE deferrals against the 402(g) limit with other plans are not applied; SARSEPs are not covered.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "engineAnchor": "const plansOfPerson = computeSelfEmployedRetirementPlans(",
+      "gap": "All of a person's plans together (src/adjustments.ts computeSelfEmployedRetirementPlans), for 2024-2026: SEP, profit-sharing and 401(k) plans by Pub. 560's Deduction Worksheet for Self-Employed, on the profit of the business that has the plan, one worksheet for the plans of one business (25% together), and one 415(c), 402(g) and catch-up limit for the person with W-2 deferrals counted; SARSEPs by chapter 2; SIMPLE IRA plans with the higher section 117 rates and the additional nonelective contribution; a defined benefit deduction is the actuary's figure, as Pub. 560 requires (\"an actuary must figure your deduction limit\"), limited to net earnings. An older single typed amount is limited to net earnings from self-employment.",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
-        "finding": "Pub. 560 2024 (irs-prior) and 2025 (Feb 18, 2026): chapter 5 Rate Table, Rate Worksheet and Deduction Worksheet for Self-Employed with the 8.5% example (14,576 for 2024, 14,540 for 2025), chapter 3 SIMPLE contribution limits and examples. No 2026 Pub. 560 is published (irs-dft/p560--dft.pdf is still the 2025 edition); 2026 limits from Notice 2025-67: $72,000, $24,500, $360,000, catch-up $8,000 / $11,250 at 60-63, SIMPLE $17,000 / $18,100, catch-up $4,000 / $3,850 / $5,250. Pub. 560 (2025) chapter 3 Example 2 still says the maximum salary reduction is $12,500, and the 'What's New' section gives $18,100 as the 2025 section 117 limit where chapter 3 and Notice 2024-80 give $17,600; the engine uses the Notice."
+        "finding": "Pub. 560 2024 (irs-prior) and 2025 (Feb 18, 2026): chapter 5 Rate Table, Rate Worksheet and Deduction Worksheet for Self-Employed with the 8.5% example (14,576 for 2024, 14,540 for 2025), chapter 3 SIMPLE contribution limits and examples. No 2026 Pub. 560 is published (irs-dft/p560--dft.pdf is still the 2025 edition); 2026 limits from Notice 2025-67: $72,000, $24,500, $360,000, catch-up $8,000 / $11,250 at 60-63, SIMPLE $17,000 / $18,100, catch-up $4,000 / $3,850 / $5,250. Pub. 560 (2025) chapter 3 Example 2 still says the maximum salary reduction is $12,500, and the 'What's New' section gives $18,100 as the 2025 section 117 limit where chapter 3 and Notice 2024-80 give $17,600; the engine uses the Notice. Read 2026-12-29: chapter 1 (Earned income, Net earnings), chapter 2 (More than one plan, SARSEPs), chapter 3 (overall salary reduction limit), chapter 4 (Deduction Limits, Self-employed individual), Notice 2024-2 section II.E (4% match, 3% nonelective, additional nonelective contributions), Notice 2024-80 ($5,100) and Notice 2025-67 ($5,300)."
       },
       "testAnchor": "FED.2025.se_plan_pub560_rate_8_5_percent",
       "testFile": "coverage/cases/federal.json"
@@ -3878,20 +3865,17 @@
       "form": "sch2",
       "line": "9",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "const householdEmploymentTax = scheduleH ? scheduleH.total : householdEmploymentTaxTyped;",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-12-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 9: \"Household employment taxes (Schedule H)\"."
+        "finding": "2025 Schedule 2 line 9 \"Household employment taxes (Schedule H)\"; the 2026 form (created 4/27/26) and the 2026 Schedule H line 27 put the same amount on line 17a."
       },
       "testAnchor": "FED.2025.schedule_h_pub926_mary_brown",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Schedule H line 26 when household employees are entered (FED.schH.household_employment, WP-F8); the typed total otherwise, with a note. Open only as far as Schedule H is (noncash wages, state disability payments, more than one state).",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ]
+      "gap": "Schedule H line 26 when household employees are entered (FED.schH.household_employment); the typed total otherwise, with a note."
     },
     {
       "id": "FED.sch2.10",
@@ -4604,18 +4588,17 @@
       "form": "sch3",
       "line": "6c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "schedule3['6c'] = takeCredit(adoptionCreditRaw);",
-      "gap": "Built per child with the phase-out, the special needs rule and the Credit Limit Worksheet. The carryforward from earlier years is one typed amount, and the unused credit carried forward is figured as one amount; the year-by-year carryforward worksheet (five-year expiry) is not kept. The single typed amount (older entry) is still capped once per return.",
-      "planItemsClosingGap": [
-        "PLAN 1.6"
-      ],
+      "gap": "Form 8839 line 18 (2024: line 16), limited by the Credit Limit Worksheet, with the carryforward kept by year (FED.f8839.adoption). The older single amount of this year's credit is capped once per return.",
       "verified": {
-        "date": "2026-12-10",
-        "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
-        "finding": "Form 8839 lines 14-18 (2025, 2026; 2024 lines 12-16), the Credit Limit Worksheet and the Nonrefundable Adoption Credit Carryforward Worksheet."
-      }
+        "date": "2026-12-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+        "finding": "Form 8839 and instructions 2024 and 2025 (irs-prior) and 2026 (irs-pdf): lines 2 to 18b, Line 5 by the year of payment, Column (e) with the Riley and Parker example, Married Persons Not Filing Jointly, the Credit Limit Worksheet, the carryforward worksheet (lines 1-23) and the line 18 example; the Exclusion of Prior Year Benefits Worksheet, whose last step (line 9 lowers line 1f) is printed in the 2022 and 2023 instructions and left out from 2024 on."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.form8839_line_18_example"
     },
     {
       "id": "FED.sch3.6d",
@@ -4830,7 +4813,6 @@
       "engineAnchor": "['6a', '6b', '6c', '6d', '6f', '6g', '6h', '6i', '6j', '6k', '6m', '6z']",
       "gap": "Adds 6a-6d, 6f, 6g-6k, 6m and 6z. Open: 6l (Form 8978) waits on the owner's rare-forms decision; a saved return without Forms 5695 and 8936 still has 6f and 6m inside the typed amount on line 5b.",
       "planItemsClosingGap": [
-        "PLAN 1.6",
         "PLAN 1.18",
         "PLAN 8.1"
       ],

@@ -553,7 +553,7 @@ def check_localities(checker, year=2025):
             checker.fault('different after reload', selector, '%s became %s' % (value, again))
 
     checker.load(sample_return(year, 'TX'))
-    lists = browser.run("""async (codes) => { const local = await import('/dist/local-rules/index.js'); const tables = await import('/dist/local-rules/tables.js'); await tables.loadAllLocalTables();
+    lists = browser.run("""async (codes) => { const local = await import('/dist/local-rules/index.js'); const tables = await import('/dist/rate-tables.js'); await tables.loadAllRateTables();
         const few = list => [0, Math.floor(list.length / 2), list.length - 1].map(i => [list[i].code, list[i].name]);
         const out = {}; codes.forEach(c => { const l = local.localitiesOf(c), d = local.schoolDistrictsOf(c); if (l.length || d) out[c] = { localities: l.length ? few(l) : [], districts: d ? few(d.list) : [], count: l.length }; }); return out; }""", STATE_CODES)
     for code, found in lists.items():

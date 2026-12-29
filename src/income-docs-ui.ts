@@ -150,7 +150,16 @@ export interface SourceBoxField {
   kind: 'money' | 'check' | 'text' | 'select' | 'number' | 'date';
   options?: [string, string][];
   title?: string;
+  /** Left out: always shown. */
+  shownWhen?: (incomeSourceShown: IncomeSource) => boolean;
 }
+
+// The General Rule boxes of Form 1099-R, by the kind of annuity chosen.
+const isGeneralRuleChosen = (incomeSourceShown: IncomeSource) => !!incomeSourceShown.annuityContractKind;
+const isExclusionAlreadyKnown = (incomeSourceShown: IncomeSource) => incomeSourceShown.annuityContractKind === 'exclusion_known';
+const isExpectedReturnFigured = (incomeSourceShown: IncomeSource) => isGeneralRuleChosen(incomeSourceShown) && !isExclusionAlreadyKnown(incomeSourceShown);
+const isPaidForTwoLives = (incomeSourceShown: IncomeSource) => ['joint_and_survivor', 'changes_at_first_death'].includes(String(incomeSourceShown.annuityContractKind));
+const isPaidForSetYears = (incomeSourceShown: IncomeSource) => ['fixed_period', 'life_or_period'].includes(String(incomeSourceShown.annuityContractKind));
 
 /** The label of the main amount field, per document. */
 export const SOURCE_AMOUNT_LABEL: Partial<Record<IncomeSourceType, string>> = {
@@ -186,8 +195,8 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'repaymentTaxDecrease', label: 'Negative box 5 only: decrease in earlier years\' tax without the repaid benefits (IRC 1341)', kind: 'money', title: 'Pub. 915 method 2 step 2c: refigure each earlier year\'s taxable benefits as if its benefits were reduced by the part repaid, refigure that year\'s tax, and enter the total decrease.' },
   ],
   '1099-G': [
-    { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized last year; enter last year\'s Schedule A figures in the Prior-Year Deductions panel.' },
-    { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund', kind: 'number' },
+    { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized that year; enter that year\'s Schedule A figures in the Refunds of Last Year\'s Deductions panel. If the state return was joint and you aren\'t filing jointly with that person now, enter only your share.' },
+    { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund (blank means last year)', kind: 'number' },
   ],
   '1099-NEC': [
     { field: 'businessId', label: 'Schedule C business', kind: 'select', title: 'Link the form to a business to deduct that business\'s expenses (and allow a loss).' },
@@ -233,12 +242,27 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'planBalanceAtDistribution', label: 'Exceptions 22, 23, 24: vested plan balance (IRA: total interest) when paid', kind: 'money' },
     { field: 'longTermCarePremiums', label: 'Exception 24 (2026): long-term care insurance premiums paid this year', kind: 'money' },
     { field: 'convertedToRoth', label: 'Traditional IRA: amount converted to a Roth IRA (Form 8606 line 8)', kind: 'money', title: 'The net amount moved from a traditional, SEP or SIMPLE IRA into a Roth IRA, less any part recharacterized back. Used with a Form 8606 row in the IRA panel.' },
-    { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
-    { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },
-    { field: 'ageAtAnnuityStart', label: 'Simplified Method: age at annuity start', kind: 'number' },
+    { field: 'costInPlan', label: 'Your cost in the plan or contract (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
+    { field: 'annuityStartDate', label: 'Annuity starting date', kind: 'date' },
+    { field: 'ageAtAnnuityStart', label: 'Age at annuity start', kind: 'number', title: 'For the General Rule, the age at the birthday nearest the starting date.' },
     { field: 'combinedAgesAtAnnuityStart', label: 'Simplified Method: combined ages (joint and survivor)', kind: 'number' },
     { field: 'monthsPaid', label: 'Simplified Method: months paid this year', kind: 'number' },
-    { field: 'previouslyRecovered', label: 'Simplified Method: recovered tax free in earlier years', kind: 'money' },
+    { field: 'previouslyRecovered', label: 'Recovered tax free in earlier years', kind: 'money' },
+    { field: 'annuityContractKind', label: 'General Rule (Pub. 939): kind of annuity', kind: 'select', options: [['', 'Not used'], ['single_life', 'Paid for one life'], ['joint_and_survivor', 'Paid for your life, then to a survivor'], ['changes_at_first_death', 'Paid while both live; changes or stops at the first death'], ['fixed_period', 'Paid for a fixed number of years'], ['life_or_period', 'Paid for life, but at most a number of years'], ['exclusion_known', 'Tax-free part already figured when it started']], title: 'For an annuity you bought, or a plan that can\'t use the Simplified Method. Needs box 2b checked and box 2a empty.' },
+    { field: 'firstRegularAnnuityPayment', label: 'General Rule: first regular payment (before any increase)', kind: 'money', shownWhen: isGeneralRuleChosen },
+    { field: 'annuityPaymentsReceivedThisYear', label: 'General Rule: number of payments received this year', kind: 'number', shownWhen: isGeneralRuleChosen },
+    { field: 'exclusionPercentageFiguredBefore', label: 'General Rule: exclusion percentage from the first year', kind: 'number', shownWhen: isExclusionAlreadyKnown, title: 'In percent, such as 45. It never changes.' },
+    { field: 'taxFreeAmountPerPayment', label: 'General Rule: or the tax-free part of each payment', kind: 'money', shownWhen: isExclusionAlreadyKnown },
+    { field: 'annuityPaymentsPerYear', label: 'General Rule: how often it is paid', kind: 'select', options: [['', 'Every month'], ['4', 'Every 3 months'], ['2', 'Every 6 months'], ['1', 'Once a year']], shownWhen: isExpectedReturnFigured },
+    { field: 'monthsToFirstAnnuityPayment', label: 'General Rule: whole months from the starting date to the first payment (if not paid monthly)', kind: 'number', shownWhen: isExpectedReturnFigured },
+    { field: 'ageOfSecondAnnuitant', label: 'General Rule: the other person\'s age at the birthday nearest the start', kind: 'number', shownWhen: isPaidForTwoLives },
+    { field: 'annuityPaymentAfterFirstDeath', label: 'General Rule: each payment after the first death (blank: the same, or none if it stops)', kind: 'money', shownWhen: isPaidForTwoLives },
+    { field: 'annuityPaidToSurvivorNow', label: 'General Rule: the payments now go to the survivor', kind: 'check', shownWhen: isPaidForTwoLives },
+    { field: 'annuityPeriodYears', label: 'General Rule: number of years', kind: 'number', shownWhen: isPaidForSetYears },
+    { field: 'annuityPaymentIsVariable', label: 'General Rule: variable annuity (payments change with investments)', kind: 'check', shownWhen: isExpectedReturnFigured },
+    { field: 'annuityGuaranteedAmount', label: 'General Rule: total the contract guarantees to pay back, if any', kind: 'money', shownWhen: isExpectedReturnFigured },
+    { field: 'annuityRefundFeatureValue', label: 'General Rule: value of the refund feature, only if the IRS figured it (leave blank otherwise)', kind: 'money', shownWhen: isExpectedReturnFigured },
+    { field: 'otherAnnuitiesExpectedReturn', label: 'General Rule: expected return of children\'s annuities under the same contract', kind: 'money', shownWhen: isExpectedReturnFigured, title: 'For each child: yearly payment times the Table VIII multiple in Pub. 939.' },
   ],
   '1099-DIV': [
     { field: 'capitalGainDistributions', label: 'Box 2a Total capital gain distributions', kind: 'money' },
@@ -275,7 +299,7 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
 
 /** HTML for the box fields of a document panel. */
 export function renderSourceBoxFields(src: IncomeSource, businesses: { id: number; name: string }[] = []): string {
-  const fields = SOURCE_BOX_FIELDS[src.type] || [];
+  const fields = (SOURCE_BOX_FIELDS[src.type] || []).filter(boxField => !boxField.shownWhen || boxField.shownWhen(src));
   return fields.map(f => {
     if (f.field === 'businessId') {
       f = { ...f, options: [['', 'Not linked (Business Expenses total applies)'], ...businesses.map(b => [String(b.id), b.name || `Business ${b.id}`] as [string, string])] };
@@ -534,6 +558,44 @@ export const PRIOR_YEAR_FIELDS: DocListField[] = [
   { key: 'age65OrBlindBoxes', label: 'Line 12d boxes checked (65+ / blind)', kind: 'number' },
   { key: 'spouseItemizedSeparately', label: 'Filed separately and my spouse itemized', kind: 'check' },
   { key: 'taxableIncome', label: 'Line 15: taxable income (minus if it was a loss)', kind: 'signed' },
+  { key: 'standardDeductionOverride', label: 'Standard deduction, only if yours was a different amount (leave blank otherwise)', kind: 'money', title: 'For example, someone else could claim you as a dependent that year.' },
+  { key: 'salesTaxCouldHaveDeducted', label: 'Sales taxes you could have deducted instead of income taxes', kind: 'money' },
+  { key: 'propertyTaxRefundsReceived', label: 'Real estate or personal property tax of that year refunded this year', kind: 'money' },
+  { key: 'itemizedDeductionsRefundedBefore', label: 'Deductions of that year already refunded before this year', kind: 'money' },
+  { key: 'qualifiedDividendsThatYear', label: 'Line 3a: qualified dividends', kind: 'money', title: 'With gains or qualified dividends that year, its tax is figured again to see whether the refunded deduction lowered it.' },
+  { key: 'netCapitalGainThatYear', label: 'Schedule D: smaller of lines 15 and 16', kind: 'money', title: 'Zero if either is a loss. Without a Schedule D, the capital gain distributions on Form 1040.' },
+  { key: 'gainAt28PercentThatYear', label: 'Schedule D line 18: 28% rate gain', kind: 'money' },
+  { key: 'unrecaptured1250GainThatYear', label: 'Schedule D line 19: unrecaptured section 1250 gain', kind: 'money' },
+  { key: 'alternativeMinimumTaxThatYear', label: 'Form 6251 line 11: alternative minimum tax', kind: 'money' },
+  { key: 'minimumTaxableIncomeThatYear', label: 'Form 6251 line 4 (only if you paid the alternative minimum tax)', kind: 'money' },
+  { key: 'unusedCreditsThatYear', label: 'Credits you couldn\'t use because your tax was too low', kind: 'money', title: 'Leave out what was refunded to you or carried to another year.' },
+];
+
+/** Asked for last year only: a January payment for last year is part of both years' deductions. */
+export const LAST_YEAR_STATE_TAX_PAYMENT_FIELDS: DocListField[] = [
+  { key: 'stateIncomeTaxPaidForThatYear', label: 'State income tax paid for last year (only if part was paid this year)', kind: 'money' },
+  { key: 'stateIncomeTaxPaidAfterThatYear', label: 'Part of it paid this year, such as a January estimate', kind: 'money', title: 'The refund is divided by when the tax was paid; the part for this year lowers this year\'s deduction.' },
+];
+
+/** Form 1040 had other line numbers in some earlier years, so these labels name the amount only. */
+const EARLIER_YEAR_FIELD_LABELS: Record<string, string> = {
+  itemized: 'I itemized deductions that year',
+  filingStatus: 'Filing status that year',
+  age65OrBlindBoxes: 'Boxes checked that year for age 65 or older and blind',
+  spouseItemizedSeparately: 'Filed separately, and the other spouse itemized',
+  taxableIncome: 'Taxable income on that year\'s Form 1040 (minus if it was a loss)',
+  qualifiedDividendsThatYear: 'Qualified dividends on that year\'s Form 1040',
+  stateIncomeTaxPaidForThatYear: 'Only for last year: state income tax paid for it, if part was paid this year',
+  stateIncomeTaxPaidAfterThatYear: 'Only for last year: the part paid this year, such as a January estimate',
+};
+
+/** A return of a year before last year, or one spouse's separate return for last year. */
+export const EARLIER_YEAR_RECOVERY_FIELDS: DocListField[] = [
+  { key: 'refundedTaxYear', label: 'Tax year (Form 1099-G box 3)', kind: 'number' },
+  { key: 'separateReturnFiledBy', label: 'Whose return that year (a separate return takes the refunds on that person\'s Forms 1099-G)', kind: 'select', options: [['', 'The only one, or a joint return'], ['taxpayer', 'My own return (my spouse filed another)'], ['spouse', 'My spouse\'s own return']] },
+  ...[...PRIOR_YEAR_FIELDS, ...LAST_YEAR_STATE_TAX_PAYMENT_FIELDS].map(priorYearField => ({ ...priorYearField, label: EARLIER_YEAR_FIELD_LABELS[priorYearField.key] || priorYearField.label })),
+  { key: 'otherRecoveriesReceived', label: 'Other deductions of that year refunded this year', kind: 'money' },
+  { key: 'recoveryThatSavedNoTaxFiguredByFiler', label: 'Years before 2018 with gains, AMT or unused credits: part of the refund that leaves that year\'s tax the same when added back', kind: 'money' },
 ];
 
 /** Form 1098 fields (one row per statement). */
@@ -1285,8 +1347,26 @@ export const HOUSEHOLD_EMPLOYEE_FIELDS: DocListField[] = [
   { key: 'relationship', label: 'Who the employee is to you', kind: 'select', options: [['', 'Not your spouse, child under 21 or parent, and 18 or older'], ['spouse', 'Your spouse'], ['child_under_21', 'Your child under 21'], ['parent', 'Your parent'], ['under_18', 'Under 18 at any time in the year']] },
   { key: 'parentExceptionApplies', label: 'Parent: cares for your child under 18 (or needing care) and you are divorced, widowed or your spouse can\'t care for the child', kind: 'check' },
   { key: 'householdWorkIsPrincipalOccupation', label: 'Under 18: not a student, and household work is their principal occupation', kind: 'check' },
-  { key: 'cashWages', label: 'Cash wages paid this year', kind: 'money' },
+  { key: 'cashWages', label: 'Cash wages paid this year (checks, money orders and cash; not noncash items or the commuting costs below)', kind: 'money' },
   { key: 'federalIncomeTaxWithheld', label: 'Federal income tax you withheld', kind: 'money' },
+  { key: 'taxableNoncashWages', label: 'Value of food, lodging, clothing and other noncash pay that is taxable to the employee (Form W-2 box 1 only)', kind: 'money' },
+  { key: 'parkingCostsPaidBack', label: 'Cash that paid the employee back for parking near work', kind: 'money' },
+  { key: 'monthsOfParkingCostsPaidBack', label: 'Months the parking was paid back for', kind: 'number' },
+  { key: 'transitCostsPaidBack', label: 'Cash that paid the employee back for transit passes and commuter vehicles', kind: 'money' },
+  { key: 'monthsOfTransitCostsPaidBack', label: 'Months the transit was paid back for', kind: 'number' },
+  { key: 'stateDisabilityPlanPayments', label: 'State disability plan payments treated as wages (from the state\'s notice)', kind: 'money' },
+  { key: 'taxesWithheldByStateDisabilityPlan', label: 'Social security and Medicare taxes the state withheld from those payments', kind: 'money' },
+];
+
+/** Schedule H line 17: one row for each state, or for each period with its own experience rate. */
+export const HOUSEHOLD_UNEMPLOYMENT_CONTRIBUTION_FIELDS: DocListField[] = [
+  { key: 'state', label: '(a) State (two letters)', kind: 'text' },
+  { key: 'stateTaxableWages', label: '(b) Wages the state taxed for unemployment', kind: 'money' },
+  { key: 'rateStartDate', label: '(c) Rate period from', kind: 'date' },
+  { key: 'rateEndDate', label: '(c) Rate period to', kind: 'date' },
+  { key: 'stateExperienceRate', label: '(d) State experience rate as a decimal (0.027 for 2.7%; leave blank if the state gave none)', kind: 'number' },
+  { key: 'contributionsPaidByDueDate', label: '(h) Contributions paid to the state by April 15 of next year', kind: 'money' },
+  { key: 'futaWagesInState', label: 'Federal unemployment (FUTA) wages in this state: the first $7,000 of each employee (blank: shared by column b)', kind: 'money' },
 ];
 
 /** Schedule H answers (WP-F8). */
@@ -1388,17 +1468,22 @@ export const HSA_DISTRIBUTION_FIELDS: DocListField[] = [
   { key: 'amountMeetingException', label: 'Taxable part paid after the account beneficiary turned 65 or became disabled (when box 3 does not show it)', kind: 'money' },
 ];
 
+/** Kinds of self-employed retirement plans, as saved and as shown. */
+export const SE_PLAN_TYPE_NAMES: [string, string][] = [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['sarsep', 'SARSEP (a SEP from before 1997 with salary reduction)'], ['defined_benefit', 'Defined benefit']];
+
 /** Self-employed retirement plans (Schedule 1 line 16), one row per plan. */
 export const SE_PLAN_FIELDS: DocListField[] = [
   { key: 'owner', label: 'Whose self-employment', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
-  { key: 'planType', label: 'Plan', kind: 'select', options: [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['defined_benefit', 'Defined benefit']] },
+  { key: 'planType', label: 'Plan', kind: 'select', options: SE_PLAN_TYPE_NAMES },
   { key: 'contributionRatePercent', label: 'Plan contribution rate for employer contributions, % (SEP, 401(k), profit-sharing)', kind: 'number', title: 'The rate in the plan, before the self-employed reduction (25% gives 20%).' },
-  { key: 'employerContribution', label: 'Employer contributions made for yourself', kind: 'money' },
+  { key: 'employerContribution', label: 'Employer contributions made for yourself', kind: 'money', title: 'Add contributions carried over from earlier years because they were over the limit then.' },
   { key: 'electiveDeferrals', label: 'Elective deferrals / SIMPLE salary reduction (not catch-up)', kind: 'money' },
   { key: 'catchUpContributions', label: 'Catch-up contributions (age 50+)', kind: 'money' },
   { key: 'rothContributions', label: 'Designated Roth part of the deferrals and catch-up', kind: 'money' },
   { key: 'simpleEmployerKind', label: 'SIMPLE employer contribution', kind: 'select', options: [['match', 'Match up to 3%'], ['nonelective', '2% nonelective']] },
   { key: 'simpleHigherLimit', label: 'SIMPLE plan uses the higher SECURE 2.0 limits', kind: 'check' },
+  { key: 'simpleHigherEmployerContributions', label: 'SIMPLE employer (more than 25 employees) that chose the higher limits: 4% match or 3% nonelective', kind: 'check' },
+  { key: 'simpleAdditionalNonelectiveContribution', label: 'SIMPLE: additional nonelective contributions for yourself', kind: 'money' },
   { key: 'definedBenefitDeduction', label: 'Defined benefit: deduction figured by the actuary', kind: 'money' },
 ];
 
@@ -1524,6 +1609,7 @@ export const SELF_EMPLOYMENT_TAX_FACT_FIELDS: DocListField[] = [
   { key: 'form4029Approved', label: 'Form 4029 approved (religious sect member: no self-employment tax)', kind: 'check' },
   { key: 'churchEmployeeIncome', label: 'Line 5a: church employee income from Form W-2 (the church elected out of social security and Medicare tax; not a minister\'s pay)', kind: 'money' },
   { key: 'conservationReservePaymentsWithSocialSecurity', label: 'Line 1b: Conservation Reserve Program payments in farm profit, received while getting social security retirement or disability benefits', kind: 'money' },
+  { key: 'chapterElevenBankruptcyNetProfit', label: 'Line 3: net profit (or loss) from self-employment on the Form 1041 of your Chapter 11 bankruptcy estate', kind: 'signed', title: 'While you are a debtor in a Chapter 11 case, this profit is income of the bankruptcy estate, not of this return, but you owe the self-employment tax on it. Do not also enter the business here.' },
   { key: 'useFarmOptionalMethod', label: 'Use the farm optional method (Part II)', kind: 'check' },
   { key: 'grossFarmIncome', label: 'Gross farm income (Schedule F line 9), used until the farm is entered by line', kind: 'money' },
   { key: 'partnershipGrossFarmIncome', label: 'Gross farm partnership income (K-1 box 14 code B)', kind: 'money' },
@@ -1577,6 +1663,7 @@ export const MEDICAID_WAIVER_FIELDS: DocListField[] = [
 export const ELECTIVE_DEFERRAL_FACT_FIELDS: DocListField[] = [
   { key: 'simpleHigherLimit', label: 'My SIMPLE plan allows the higher SIMPLE limit', kind: 'check', title: 'Ask the plan administrator. The higher limit is $17,600 for 2024 and 2025 and $18,100 for 2026.' },
   { key: 'section403bFifteenYearIncrease', label: '403(b) 15-year rule increase to the limit (at most $3,000)', kind: 'money', title: 'For at least 15 years of service with a public school system, hospital, home health or health and welfare service agency, or church (Pub. 571).' },
+  { key: 'section457IncreasedPlanLimit', label: 'Higher limit my 457(b) plan allows this year, in the 3 years before its normal retirement age (blank: the usual limit)', kind: 'money', title: 'Ask the plan administrator. Enter the whole limit, not the increase. It is at most twice the usual limit, and you can\'t use it together with the catch-up contributions at 50 (Pub. 525).' },
   { key: 'rothExcessDistributed', label: 'Part of the excess I told the plan was Roth contributions and was paid back', kind: 'money', title: 'Leave blank unless you told the plan which contributions were the excess. Otherwise the excess counts as pre-tax deferrals first.' },
 ];
 
@@ -1680,15 +1767,24 @@ export const TIP_EMPLOYER_FIELDS: DocListField[] = [
   { key: 'medicareOnlyGovernmentTips', label: 'Line 10: tips for government work paid subject only to the 1.45% Medicare tax', kind: 'money' },
 ];
 /** Form 8839 Part I and the per-child lines of Parts II and III (WP-F7). */
+export const ADOPTION_CARRYFORWARD_FIELDS: DocListField[] = [
+  { key: 'yearCreditArose', label: 'Year of the credit', kind: 'number' },
+  { key: 'creditAmountCarriedForward', label: 'Amount carried into this year (last year\'s carryforward worksheet, lines 12 to 20)', kind: 'money', title: 'If the IRS raised your 2025 refundable credit, figure the 2025 worksheet again with that increase added to line 8.' },
+];
 export const ADOPTION_CHILD_FIELDS: DocListField[] = [
   { key: 'name', label: 'Child\'s name', kind: 'text' },
   { key: 'birthYear', label: 'Year of birth', kind: 'number' },
   { key: 'specialNeeds', label: 'U.S. child with special needs (column d)', kind: 'check', title: 'A state determined the child can\'t or shouldn\'t be returned to the parents\' home and probably won\'t be adopted without assistance.' },
   { key: 'foreignChild', label: 'Foreign child (column e)', kind: 'check', title: 'Not a citizen or resident of the United States or its territories when the adoption effort began.' },
   { key: 'adoptionFinalYear', label: 'Year the adoption became final (blank if not final)', kind: 'number' },
-  { key: 'qualifiedExpenses', label: 'Line 5: qualified adoption expenses (see the Form 8839 instructions for which years)', kind: 'money' },
+  { key: 'expensesPaidThisYear', label: 'Adoption expenses you paid this year (fees, court and attorney costs, travel)', kind: 'money', title: 'Leave out what an employer or a government program paid back. The year each expense counts depends on when the adoption became final.' },
+  { key: 'expensesPaidLastYear', label: 'Adoption expenses you paid last year', kind: 'money', title: 'Leave out what an employer or a government program paid back.' },
+  { key: 'expensesPaidInEarlierYears', label: 'Adoption expenses you paid before last year (they count now only for a foreign child whose adoption became final this year)', kind: 'money' },
+  { key: 'qualifiedExpenses', label: 'Line 5 as one amount, if you already figured which years count (blank: use the amounts above)', kind: 'money' },
   { key: 'priorYearCreditAmounts', label: 'Line 3: lines 3 and 6 of the last Form 8839 filed for this child', kind: 'money' },
   { key: 'employerBenefits', label: 'Line 22: employer adoption benefits this year (W-2 box 12 code T)', kind: 'money', title: 'With one child, leave blank to use the W-2 box 12 code T total.' },
+  { key: 'employerBenefitsInEarlierYears', label: 'Foreign child, final this year: employer adoption benefits from earlier years (taxed then)', kind: 'money' },
+  { key: 'livedInYourHomeOverHalfYear', label: 'Married filing separately: the child lived in your home more than half the year', kind: 'check' },
   { key: 'priorYearBenefits', label: 'Line 20: lines 20 and 24 of the last Form 8839 filed for this child', kind: 'money' },
   { key: 'employerHasQualifiedProgram', label: 'Employer has a written qualified adoption assistance program', kind: 'check' },
   { key: 'limitShare', label: 'Lines 2 and 19: your share of the maximum, if someone other than your spouse also adopted this child (blank: all)', kind: 'money' },

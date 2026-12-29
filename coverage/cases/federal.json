@@ -42432,6 +42432,4820 @@
         "form9465.lines.9": 1000,
         "form9465.lines.10": 100
       }
+    },
+    {
+      "id": "FED.2024.schedule_se_chapter_11_bankruptcy_income",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net profit \"won't be included in your Form 1040 or 1040-SR income\" but the debtor pays the SE tax. \"Enter on the dotted line to the left of Schedule SE, line 3, \"Chap. 11 bankruptcy income\" and the amount of your net profit or (loss). Combine that amount with the total of lines 1a, 1b, and 2 (if any) and enter the result on line 3.\" Schedule C profit 10,000 (line 2) and a bankruptcy estate business profit of 40,000: line 3 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08 (1,339.075); line 12 7,064.78; line 13 3,532.39. Income holds only the 10,000: AGI = 10,000 - 3,532.39 = 6,467.61.",
+      "covers": [
+        "FED.schSE.other_se_income",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": 40000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 10000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 50000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 46175,
+        "otherTaxesCalc.scheduleSE.taxpayer.13": 3532.39,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 6467.61
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_chapter_11_bankruptcy_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net profit \"won't be included in your Form 1040 or 1040-SR income\" but the debtor pays the SE tax. \"Enter on the dotted line to the left of Schedule SE, line 3, \"Chap. 11 bankruptcy income\" and the amount of your net profit or (loss). Combine that amount with the total of lines 1a, 1b, and 2 (if any) and enter the result on line 3.\" Schedule C profit 10,000 (line 2) and a bankruptcy estate business profit of 40,000: line 3 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08 (1,339.075); line 12 7,064.78; line 13 3,532.39. Income holds only the 10,000: AGI = 10,000 - 3,532.39 = 6,467.61.",
+      "covers": [
+        "FED.schSE.other_se_income",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": 40000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 10000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 50000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 46175,
+        "otherTaxesCalc.scheduleSE.taxpayer.13": 3532.39,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 6467.61
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.schedule_se_chapter_11_bankruptcy_income",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sse.pdf",
+      "sourceNote": "2026 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net profit \"won't be included in your Form 1040 or 1040-SR income\" but the debtor pays the SE tax. \"Enter on the dotted line to the left of Schedule SE, line 3, \"Chap. 11 bankruptcy income\" and the amount of your net profit or (loss). Combine that amount with the total of lines 1a, 1b, and 2 (if any) and enter the result on line 3.\" Schedule C profit 10,000 (line 2) and a bankruptcy estate business profit of 40,000: line 3 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08 (1,339.075); line 12 7,064.78; line 13 3,532.39. Income holds only the 10,000: AGI = 10,000 - 3,532.39 = 6,467.61.",
+      "covers": [
+        "FED.schSE.other_se_income",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": 40000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.2": 10000,
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 50000,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 46175,
+        "otherTaxesCalc.scheduleSE.taxpayer.13": 3532.39,
+        "otherTaxesCalc.selfEmploymentTax": 7064.78,
+        "agiCalc.result": 6467.61
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_chapter_11_bankruptcy_loss_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Instructions for Schedule SE, Chapter 11 Bankruptcy Cases (read 2026-12-29): the net loss is combined with lines 1a, 1b and 2 on line 3. Schedule C profit 30,000 and an estate loss of 10,000: line 3 = 20,000; line 4a 18,470; line 12 = 18,470 x 15.3% = 2,825.91 (2,290.28 + 535.63). The loss does not reduce income: AGI = 30,000 - 1,412.96 (line 13: 1,412.955) = 28,587.04.",
+      "covers": [
+        "FED.schSE.other_se_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "selfEmploymentTaxFacts": {
+            "chapterElevenBankruptcyNetProfit": -10000
+          }
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.scheduleSE.taxpayer.3": 20000,
+        "otherTaxesCalc.selfEmploymentTax": 2825.91,
+        "agiCalc.result": 28587.04
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.line1h_trump_account_contributions_over_2500",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 1h (read 2026-12-29), \"Excess employer contributions to Trump accounts\": W-2 code TA, \"If the total amount you deferred for 2026 under all plans was more than $2,500, include the excess on line 1h.\" Final 2026 Instructions for Forms W-2 and W-3, Code TA: \"up to $2,500 a year ... excluded from the gross income of the employee\". Two employers contribute 2,000 and 1,500: 3,500 - 2,500 = 1,000 on line 1h; line 1z = 60,000 + 1,000. The spouse's 2,500 has no excess (each employee has their own limit).",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box12aCode": "TA",
+            "box12aAmount": 2000
+          },
+          {
+            "box1": 10000,
+            "box12aCode": "TA",
+            "box12aAmount": 1500
+          },
+          {
+            "box1": 10000,
+            "owner": "spouse",
+            "box12aCode": "TA",
+            "box12aAmount": 2500
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1a": 60000,
+        "incomeLines.1h": 1000,
+        "incomeLines.1z": 61000,
+        "agiCalc.result": 61000
+      }
+    },
+    {
+      "id": "FED.2024.line1h_section_457_excess",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Limit for deferrals under section 457 plans (read 2026-12-29): \"no more than the lesser of your includible compensation or $23,000 in 2024\"; Excess deferrals: \"add the excess deferral amount to earned income on line 1h\". Age 40. Two employers' 457(b) plans, code G 14,000 each: 28,000 - 23,000 = 5,000 on line 1h. The 401(k) deferral of 10,000 (code D) has its own limit and gives no excess.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1984-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "G",
+            "box12aAmount": 14000
+          },
+          {
+            "box1": 30000,
+            "box12aCode": "G",
+            "box12aAmount": 14000,
+            "box12bCode": "D",
+            "box12bAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.section457LimitThisYear": 23000,
+        "excessElectiveDeferrals.0.section457Over": 5000,
+        "incomeLines.1h": 5000,
+        "agiCalc.result": 85000
+      }
+    },
+    {
+      "id": "FED.2025.line1h_section_457_increased_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Increased limit (read 2026-12-29): in the last 3 years before normal retirement age the plan may allow the lesser of \"Twice the annual limit ($47,000 for 2025)\" or the basic limit plus what was not used in prior years, \"only allowed if not using age 50-or-over catch-up contributions\". Age 62; the plan allows 40,000 (more than 23,500 + 11,250 = 34,750). Code G 42,000: 2,000 on line 1h.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1963-03-01",
+          "electiveDeferralFacts": {
+            "section457IncreasedPlanLimit": 40000
+          }
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "box12aCode": "G",
+            "box12aAmount": 42000
+          }
+        ]
+      },
+      "expect": {
+        "excessElectiveDeferrals.0.section457LimitThisYear": 40000,
+        "incomeLines.1h": 2000,
+        "agiCalc.result": 82000
+      }
+    },
+    {
+      "id": "FED.2024.pub503_child_turned_13_on_may_1",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
+      "sourceNote": "Pub. 503 (2024), Dollar Limit, Yearly limit, Example 1 (read 2026-12-29): \"You pay $500 a month for after-school care for your son. He turned 13 on May 1 and is no longer a qualifying person. You can use the $2,000 of expenses for his care January through April\". 12 x 500 = 6,000 entered, 8 x 500 = 4,000 of it from May 1 on: Form 2441 line 3 = 2,000. AGI 60,000 is over 43,000: 20%, 400.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2011-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 2000,
+        "creditsCalc.childCareCredit": 400
+      }
+    },
+    {
+      "id": "FED.2025.pub503_child_turned_13_on_may_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Dollar Limit, Yearly limit, Example 1 (read 2026-12-29): \"You pay $500 a month for after-school care for your son. He turned 13 on May 1 and is no longer a qualifying person. You can use the $2,000 of expenses for his care January through April\". 12 x 500 = 6,000 entered, 8 x 500 = 4,000 of it from May 1 on: Form 2441 line 3 = 2,000. AGI 60,000 is over 43,000: 20%, 400.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2012-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 2000,
+        "creditsCalc.childCareCredit": 400
+      }
+    },
+    {
+      "id": "FED.2026.pub503_child_turned_13_on_may_1",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2026 Instructions for Form 2441, Who Is a Qualifying Person: \"If the child turned 13 during the year, the child is a qualifying person for the part of the year they were under age 13\"; the facts are those of Pub. 503 (2025), Example 1 (read 2026-12-29): \"You pay $500 a month for after-school care for your son. He turned 13 on May 1 and is no longer a qualifying person. You can use the $2,000 of expenses for his care January through April\". 12 x 500 = 6,000 entered, 8 x 500 = 4,000 of it from May 1 on: Form 2441 line 3 = 2,000. 50% less 1 point for each 2,000 of AGI over 15,000, not below 35% (AGI 60,000, not over 75,000): 35%, 700.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2013-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 2000,
+        "creditsCalc.childCareCredit": 700
+      }
+    },
+    {
+      "id": "FED.2025.form2441_child_turned_13_unable_to_care_for_self",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Who Is a Qualifying Person (read 2026-12-29): item 1 is a child under 13, item 3 a person \"who wasn't physically or mentally able to care for themselves\" who lived with you more than half the year and was your dependent, at any age. The same son as in Example 1, but unable to care for himself: the 4,000 from the birthday on still counts, so line 3 is the 3,000 limit; 20% = 600.",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2012-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "incapableOfSelfCare": true,
+              "careExpensesFromThirteenthBirthday": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.3": 3000,
+        "creditsCalc.childCareCredit": 600
+      }
+    },
+    {
+      "id": "FED.2024.kidnapped_child_stays_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. A 12-year-old grandchild lived with the filer for 2 months, was supported by the filer and was then kidnapped: not a qualifying child (residency), and for the whole year the filer did not give over half of the support, but the tests were met before the kidnapping. The grandchild is a dependent, with the $500 credit for other dependents and no child tax credit (not a qualifying child).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2012-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 2,
+              "youProvidedOverHalfSupport": false,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingRelative": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1,
+        "dependentsCalc.ctcChildren": 0,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2025.kidnapped_child_stays_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. A 12-year-old grandchild lived with the filer for 2 months, was supported by the filer and was then kidnapped: not a qualifying child (residency), and for the whole year the filer did not give over half of the support, but the tests were met before the kidnapping. The grandchild is a dependent, with the $500 credit for other dependents and no child tax credit (not a qualifying child).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2013-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 2,
+              "youProvidedOverHalfSupport": false,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingRelative": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1,
+        "dependentsCalc.ctcChildren": 0,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2026.kidnapped_child_stays_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/p501--dft.pdf",
+      "sourceNote": "Pub. 501 (2026 draft), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. A 12-year-old grandchild lived with the filer for 2 months, was supported by the filer and was then kidnapped: not a qualifying child (residency), and for the whole year the filer did not give over half of the support, but the tests were met before the kidnapping. The grandchild is a dependent, with the $500 credit for other dependents and no child tax credit (not a qualifying child).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2014-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 2,
+              "youProvidedOverHalfSupport": false,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingRelative": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1,
+        "dependentsCalc.ctcChildren": 0,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2026.kidnapped_qualifying_relative_treatment_ends",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/p501--dft.pdf",
+      "sourceNote": "Pub. 501 (2026 draft), Kidnapped child under Qualifying Relative (read 2026-12-29): \"You can treat a child as your qualifying relative even if the child has been kidnapped\" if presumed taken by someone outside your family and the child's, and \"In the year the kidnapping occurred, the child met the tests to be your qualifying relative for the part of the year before the date of the kidnapping\"; the treatment applies until \"The year the child would have reached age 18\". IRC 152(f)(6)(C) and (D) are the same. The grandchild, born in 2007, would have reached 18 in 2025, so for 2026 the tests apply again: no months in the home and no support, not a dependent.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Grandchild",
+              "dateOfBirth": "2007-02-01",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 0,
+              "kidnappedQualifyingRelative": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.odcDependents": 0
+      }
+    },
+    {
+      "id": "FED.2024.social_security_adds_back_adoption_exclusion",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024), Worksheet 1 line 5 (read 2026-12-29): \"Enter the total of any exclusions/adjustments for: Adoption benefits (Form 8839, line 28)\". Employer adoption benefits of 5,000 (W-2 code T), all excluded. Line 1 20,000; line 2 10,000; line 3 20,000; line 5 5,000; line 8 35,000; line 10 = 35,000 - 25,000 = 10,000; line 12 1,000; line 13 9,000; line 15 4,500; line 16 850; line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "T",
+            "box12aAmount": 5000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "birthYear": 2020,
+              "employerBenefits": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.30": 5000,
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350,
+        "agiCalc.result": 25350
+      }
+    },
+    {
+      "id": "FED.2025.social_security_adds_back_adoption_exclusion",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Worksheet 1 line 5 (read 2026-12-29): \"Enter the total of any exclusions/adjustments for: Adoption benefits (Form 8839, line 30)\". Employer adoption benefits of 5,000 (W-2 code T), all excluded. Line 1 20,000; line 2 10,000; line 3 20,000; line 5 5,000; line 8 35,000; line 10 = 35,000 - 25,000 = 10,000; line 12 1,000; line 13 9,000; line 15 4,500; line 16 850; line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "T",
+            "box12aAmount": 5000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "birthYear": 2020,
+              "employerBenefits": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.30": 5000,
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350,
+        "agiCalc.result": 25350
+      }
+    },
+    {
+      "id": "FED.2026.social_security_adds_back_adoption_exclusion",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Worksheet 1 line 5 (read 2026-12-29): \"Enter the total of any exclusions/adjustments for: Adoption benefits (Form 8839, line 30)\". Employer adoption benefits of 5,000 (W-2 code T), all excluded. Line 1 20,000; line 2 10,000; line 3 20,000; line 5 5,000; line 8 35,000; line 10 = 35,000 - 25,000 = 10,000; line 12 1,000; line 13 9,000; line 15 4,500; line 16 850; line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "T",
+            "box12aAmount": 5000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "birthYear": 2020,
+              "employerBenefits": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.30": 5000,
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350,
+        "agiCalc.result": 25350
+      }
+    },
+    {
+      "id": "FED.2025.pub915_worksheet_3_lump_sum_for_1993",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Worksheets 1, 3 and 4 (read 2026-12-29). Box 5 14,000, of which 4,000 is for 1993; wages 30,000. Worksheet 1: line 8 37,000, line 10 12,000, lines 15 and 16 4,500 + 2,550, line 19 7,050. Worksheet 3 (1993: benefits 3,000, AGI 23,500, none taxed): line 1 7,000; line 2 3,500; line 8 27,000; line 10 2,000; line 11 1,000; line 12 1,000; line 14 1,000. Worksheet 4: line 1 10,000; line 8 35,000; line 19 = 4,500 + 850 = 5,350; line 20 1,000; line 21 6,350, less than 7,050, so the election is used (line 6c).",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b",
+        "FED.f1040.6c"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 14000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other",
+              "year": 1993,
+              "lumpSumAmount": 4000,
+              "earlierYearBenefits": 3000,
+              "earlierYearAgi": 23500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.19": 7050,
+        "socialSecurity.worksheet3.1993.14": 1000,
+        "socialSecurity.worksheet4.19": 5350,
+        "socialSecurity.worksheet4.21": 6350,
+        "socialSecurity.lumpSumElection": true,
+        "incomeLines.6b": 6350
+      }
+    },
+    {
+      "id": "FED.2024.pub915_worksheet_3_joint_election_not_used",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024), Worksheets 1, 3 and 4 (read 2026-12-29). Joint return: box 5 20,000, of which 5,000 is for 1990; wages 40,000. Worksheet 1: line 8 50,000, line 10 18,000, lines 15 and 16 6,000 + 5,100, line 19 11,100. Worksheet 3 (1990, joint: benefits 3,000, AGI 34,500 with 500 of benefits taxed): line 1 8,000; line 2 4,000; line 6 38,500; line 8 38,000; line 10 6,000; line 11 3,000; line 12 3,000; line 13 500; line 14 2,500. Worksheet 4: line 1 15,000; line 8 47,500; line 19 = 6,000 + 2,975 = 8,975; line 21 11,475, more than 11,100: the election is not used.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6c"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 500,
+              "earlierYearStatus": "joint",
+              "year": 1990,
+              "lumpSumAmount": 5000,
+              "earlierYearBenefits": 3000,
+              "earlierYearAgi": 34500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet3.1990.14": 2500,
+        "socialSecurity.worksheet4.21": 11475,
+        "socialSecurity.lumpSumElection": false,
+        "incomeLines.6b": 11100
+      }
+    },
+    {
+      "id": "FED.2026.pub915_worksheet_3_and_2_two_earlier_years",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Worksheets 1 to 4 (read 2026-12-29). Box 5 20,000, of which 4,000 is for 1992 and 4,000 for 2025; wages 25,000. Worksheet 1: line 8 35,000, line 19 = 4,500 + 850 = 5,350. Worksheet 3 (1992, married filing separately and lived with the spouse, so line 9 is 0: no other benefits, AGI 1,000): line 1 4,000; line 2 2,000; line 8 3,000; line 10 3,000; line 11 1,500; line 12 1,500; line 14 1,500. Worksheet 2 (2025: AGI 20,000): line 8 22,000, not over 25,000: 0. Worksheet 4: line 1 12,000; line 8 31,000; line 10 6,000; line 19 = 3,000; line 20 1,500; line 21 4,500.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 25000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "mfs_lived_together",
+              "year": 1992,
+              "lumpSumAmount": 4000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 1000
+            },
+            {
+              "id": 2,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other",
+              "year": 2025,
+              "lumpSumAmount": 4000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet3.1992.14": 1500,
+        "socialSecurity.worksheet2.2025.21": 0,
+        "socialSecurity.worksheet4.20": 1500,
+        "incomeLines.6b": 4500
+      }
+    },
+    {
+      "id": "FED.2026.social_security_adds_back_puerto_rico_income",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Worksheet 1 line 5 (read 2026-12-29): the exclusions added back include \"Certain income of bona fide residents of American Samoa (Form 4563, line 15) or Puerto Rico\". 3,000 from Puerto Rico and 2,000 on Form 4563: line 5 5,000; the other amounts as in FED.2026.social_security_adds_back_adoption_exclusion: line 19 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "puertoRicoExcludedIncome": 3000,
+          "americanSamoaExclusionForm4563": 2000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.5": 5000,
+        "incomeLines.6b": 5350
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_state_disability_payments",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Instructions for Schedule H (2024), State Disability Payments (read 2026-12-29): the payments go on lines 1 and 3; add lines 2, 4, 6 and 7 and subtract the taxes withheld by the state. Cash wages 20,000, disability payments 2,000, 153 withheld: line 1 22,000; line 2 2,728; line 4 638; line 8 3,366 - 153 = 3,213.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000,
+              "stateDisabilityPlanPayments": 2000,
+              "taxesWithheldByStateDisabilityPlan": 153
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 22000,
+        "scheduleH.lines.2": 2728,
+        "scheduleH.lines.4": 638,
+        "scheduleH.lines.8": 3213,
+        "otherTaxesCalc.scheduleTwo.9": 3213
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_state_disability_payments",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), State Disability Payments (read 2026-12-29): the payments go on lines 1 and 3; add lines 2, 4, 6 and 7 and subtract the taxes withheld by the state. Cash wages 20,000, disability payments 2,000, 153 withheld: line 1 22,000; line 2 2,728; line 4 638; line 8 3,366 - 153 = 3,213.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000,
+              "stateDisabilityPlanPayments": 2000,
+              "taxesWithheldByStateDisabilityPlan": 153
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 22000,
+        "scheduleH.lines.2": 2728,
+        "scheduleH.lines.4": 638,
+        "scheduleH.lines.8": 3213,
+        "otherTaxesCalc.scheduleTwo.9": 3213
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_state_disability_payments",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2026), State Disability Payments (read 2026-12-29): the payments go on lines 1 and 3; add lines 2, 4, 6 and 7 and subtract the taxes withheld by the state. Cash wages 20,000, disability payments 2,000, 153 withheld: line 1 22,000; line 2 2,728; line 4 638; line 8 3,366 - 153 = 3,213.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000,
+              "stateDisabilityPlanPayments": 2000,
+              "taxesWithheldByStateDisabilityPlan": 153
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 22000,
+        "scheduleH.lines.2": 2728,
+        "scheduleH.lines.4": 638,
+        "scheduleH.lines.8": 3213,
+        "otherTaxesCalc.scheduleTwo.9": 3213
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_noncash_wages_and_commuting_costs",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Instructions for Schedule H (2024), Cash wages, Noncash wages and Transportation (commuting) benefits (read 2026-12-29): noncash wages are not subject to social security or Medicare taxes; up to $315 a month for parking and $315 a month for transit can be paid back without counting as cash wages. Cash wages 10,000, noncash 5,000, transit 4,200 for 12 months, parking 3,000 for 8 months: the excess is 420 + 480, so line 1 is 10,900.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 10000,
+              "taxableNoncashWages": 5000,
+              "transitCostsPaidBack": 4200,
+              "monthsOfTransitCostsPaidBack": 12,
+              "parkingCostsPaidBack": 3000,
+              "monthsOfParkingCostsPaidBack": 8
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 10900,
+        "scheduleH.lines.2": 1351.6,
+        "scheduleH.lines.4": 316.1,
+        "otherTaxesCalc.scheduleTwo.9": 1667.7
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_noncash_wages_and_commuting_costs",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), Cash wages, Noncash wages and Transportation (commuting) benefits (read 2026-12-29): noncash wages are not subject to social security or Medicare taxes; up to $325 a month for parking and $325 a month for transit can be paid back without counting as cash wages. Cash wages 10,000, noncash 5,000, transit 4,200 for 12 months, parking 3,000 for 8 months: the excess is 300 + 400, so line 1 is 10,700.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 10000,
+              "taxableNoncashWages": 5000,
+              "transitCostsPaidBack": 4200,
+              "monthsOfTransitCostsPaidBack": 12,
+              "parkingCostsPaidBack": 3000,
+              "monthsOfParkingCostsPaidBack": 8
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 10700,
+        "scheduleH.lines.2": 1326.8,
+        "scheduleH.lines.4": 310.3,
+        "otherTaxesCalc.scheduleTwo.9": 1637.1
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_noncash_wages_and_commuting_costs",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2026), Cash wages, Noncash wages and Transportation (commuting) benefits (read 2026-12-29): noncash wages are not subject to social security or Medicare taxes; up to $340 a month for parking and $340 a month for transit can be paid back without counting as cash wages. Cash wages 10,000, noncash 5,000, transit 4,200 for 12 months, parking 3,000 for 8 months: the excess is 120 + 280, so line 1 is 10,400.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 10000,
+              "taxableNoncashWages": 5000,
+              "transitCostsPaidBack": 4200,
+              "monthsOfTransitCostsPaidBack": 12,
+              "parkingCostsPaidBack": 3000,
+              "monthsOfParkingCostsPaidBack": 8
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": false
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.1": 10400,
+        "scheduleH.lines.2": 1289.6,
+        "scheduleH.lines.4": 301.6,
+        "otherTaxesCalc.scheduleTwo.9": 1591.2
+      }
+    },
+    {
+      "id": "FED.2026.schedule_h_two_states_one_with_credit_reduction",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2026), line 17 and Worksheet 2 (read 2026-12-29): one line for each state; California credit reduction rate 0.015 on its own FUTA wages. California: wages 7,000, rate 3.4%, paid 238: (e) 378, (f) 238, (g) 140. Nevada: wages 10,000, rate 2%, paid 200: (e) 540, (f) 200, (g) 340. Line 19 = 480 + 438 = 918; line 20 14,000; line 21 840; line 22 756; Worksheet 2: 756 - 7,000 x 0.015 = 651; line 24 189. Part I on 30,000: 3,720 + 870 = 4,590. Line 26 4,779.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 20000
+            },
+            {
+              "id": 2,
+              "relationship": "unrelated",
+              "cashWages": 10000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true
+          },
+          "householdUnemploymentContributionRows": [
+            {
+              "id": 1,
+              "state": "CA",
+              "stateTaxableWages": 7000,
+              "stateExperienceRate": 0.034,
+              "contributionsPaidByDueDate": 238,
+              "futaWagesInState": 7000
+            },
+            {
+              "id": 2,
+              "state": "NV",
+              "stateTaxableWages": 10000,
+              "stateExperienceRate": 0.02,
+              "contributionsPaidByDueDate": 200,
+              "futaWagesInState": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleH.futaSection": "B",
+        "scheduleH.lines.19": 918,
+        "scheduleH.lines.22": 756,
+        "scheduleH.worksheet2.4": 105,
+        "scheduleH.lines.23": 651,
+        "scheduleH.lines.24": 189,
+        "scheduleH.total": 4779
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_two_rate_periods",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2025.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), line 17 (read 2026-12-29): \"you must complete a separate line for each rate period\". Not all FUTA wages taxable for the state (line 12 No). First period 3,000 at 2.7%, paid 81: (e) 162, (f) 81, (g) 81. Second 2,000 at 6%, paid 120: (e) 108, (f) 120, (g) 0. Line 19 = 81 + 201 = 282; line 21 = 7,000 x 6% = 420; line 23 282; line 24 138. Part I on 8,000: 992 + 232 = 1,224. Line 26 1,362.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 8000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "allFutaWagesTaxableForState": false
+          },
+          "householdUnemploymentContributionRows": [
+            {
+              "id": 1,
+              "state": "TX",
+              "rateStartDate": "2025-01-01",
+              "rateEndDate": "2025-06-30",
+              "stateTaxableWages": 3000,
+              "stateExperienceRate": 0.027,
+              "contributionsPaidByDueDate": 81
+            },
+            {
+              "id": 2,
+              "state": "TX",
+              "rateStartDate": "2025-07-01",
+              "rateEndDate": "2025-12-31",
+              "stateTaxableWages": 2000,
+              "stateExperienceRate": 0.06,
+              "contributionsPaidByDueDate": 120
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleH.lines.18": 282,
+        "scheduleH.lines.23": 282,
+        "scheduleH.lines.24": 138,
+        "scheduleH.total": 1362
+      }
+    },
+    {
+      "id": "FED.2024.schedule_h_no_state_experience_rate",
+      "jurisdiction": "FED",
+      "rounding": "cent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sh--2024.pdf",
+      "sourceNote": "Instructions for Schedule H (2024), line 17 (read 2026-12-29): \"You must complete columns (a), (b), and (h), even if you weren't given an experience rate\"; columns (c) to (g) only with a rate, so the credit is the 100 paid. Line 21 = 7,000 x 6% = 420; line 23 100; line 24 320. Part I on 8,000: 1,224. Line 26 1,544.",
+      "covers": [
+        "FED.schH.household_employment",
+        "FED.sch2.9"
+      ],
+      "input": {
+        "dependents": {
+          "childrenCount": 0,
+          "householdEmployees": [
+            {
+              "id": 1,
+              "relationship": "unrelated",
+              "cashWages": 8000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "allFutaWagesTaxableForState": false,
+            "unemploymentState": "OH",
+            "stateTaxableWages": 5000,
+            "stateContributionsPaid": 100
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.18": 100,
+        "scheduleH.lines.23": 100,
+        "scheduleH.lines.24": 320,
+        "scheduleH.total": 1544
+      }
+    },
+    {
+      "id": "FED.2025.form8839_line_18_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Line 18 example (read 2026-12-29): $20,000 of expenses, adoption final in 2025, $5,000 refundable, $10,000 nonrefundable used, $2,280 carried forward. The wages are chosen so that the tax is 10,000 (head of household, taxable income 76,475: 7,442 + 22% of 11,625 = 9,999.50, 10,000 in the Tax Table).",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 100100
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "expensesPaidThisYear": 20000,
+              "adoptionFinalYear": 2025
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxLines.line18": 10000,
+        "form8839.partII.13": 5000,
+        "form8839.partII.18": 10000,
+        "creditsCalc.schedule3.6c": 10000,
+        "form8839.partII.carryforwardToNextYear": 2280,
+        "form8839.carryforwardToNextYearByYear.2025": 2280
+      }
+    },
+    {
+      "id": "FED.2026.form8839_carryforward_worksheet_by_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Nonrefundable Adoption Credit Carryforward Worksheet (read 2026-12-29). Tax 1,003 (taxable income 10,000). Line 1 = 5,500 - 5,120 = 380; carried from 2021 400, 2022 500, 2024 600, 2025 2,280; line 7 4,160; line 8 1,003; line 9 3,157; line 10 0; line 11 603; line 12 0; line 13 103; line 14 0; line 15 103; line 16 497; line 18 2,280; line 19 2,777; line 20 380; line 23 3,157.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 26100
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionCreditCarryforwardRows": [
+            {
+              "id": 1,
+              "yearCreditArose": 2021,
+              "creditAmountCarriedForward": 400
+            },
+            {
+              "id": 2,
+              "yearCreditArose": 2022,
+              "creditAmountCarriedForward": 500
+            },
+            {
+              "id": 3,
+              "yearCreditArose": 2024,
+              "creditAmountCarriedForward": 600
+            },
+            {
+              "id": 4,
+              "yearCreditArose": 2025,
+              "creditAmountCarriedForward": 2280
+            }
+          ],
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "expensesPaidThisYear": 5500,
+              "adoptionFinalYear": 2026
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partII.15": 3780,
+        "form8839.partII.16": 4160,
+        "creditsCalc.schedule3.6c": 1003,
+        "form8839.carryforwardWorksheet.11": 603,
+        "form8839.carryforwardWorksheet.12": 0,
+        "form8839.carryforwardWorksheet.16": 497,
+        "form8839.carryforwardWorksheet.18": 2280,
+        "form8839.carryforwardWorksheet.20": 380,
+        "form8839.carryforwardWorksheet.23": 3157
+      }
+    },
+    {
+      "id": "FED.2024.form8839_carryforward_expires_after_five_years",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2024.pdf",
+      "sourceNote": "Instructions for Form 8839 (2024), Line 16 and the Adoption Credit Carryforward Worksheet (read 2026-12-29): \"the next 5 years or until used, whichever comes first\". Tax 1,003. Carried from 2019 1,500 and 2020 200; a 2018 credit can no longer be used. Line 8 1,003; line 10 497 (lost); line 11 0; line 12 200; line 23 200. No child is entered: only a carryforward is claimed.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 24600
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionCreditCarryforwardRows": [
+            {
+              "id": 1,
+              "yearCreditArose": 2018,
+              "creditAmountCarriedForward": 999
+            },
+            {
+              "id": 2,
+              "yearCreditArose": 2019,
+              "creditAmountCarriedForward": 1500
+            },
+            {
+              "id": 3,
+              "yearCreditArose": 2020,
+              "creditAmountCarriedForward": 200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partII.13": 1700,
+        "form8839.partII.14": 1700,
+        "creditsCalc.schedule3.6c": 1003,
+        "form8839.carryforwardWorksheet.10": 497,
+        "form8839.partII.carryforwardToNextYear": 200
+      }
+    },
+    {
+      "id": "FED.2024.form8839_riley_and_parker_final_in_2024",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2024.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Column (e), the Riley and Parker example (read 2026-12-29; the 2024 instructions give the rule): foreign child, 7,000 paid in 2022, 8,000 in 2023 and 9,000 in 2024, year of finality 2024: 24,000 treated as paid in 2024, credit limited to 16,810.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2021,
+              "foreignChild": true,
+              "adoptionFinalYear": 2024,
+              "expensesPaidThisYear": 9000,
+              "expensesPaidLastYear": 8000,
+              "expensesPaidInEarlierYears": 7000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 24000,
+        "form8839.children.0.partII.6": 16810
+      }
+    },
+    {
+      "id": "FED.2025.form8839_riley_and_parker_final_in_2025",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Column (e), the Riley and Parker example (read 2026-12-29): the year of re-adoption, 2025, chosen as the year of finality: 25,000 treated as paid in 2025, credit limited to 17,280.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "foreignChild": true,
+              "adoptionFinalYear": 2025,
+              "expensesPaidThisYear": 1000,
+              "expensesPaidLastYear": 9000,
+              "expensesPaidInEarlierYears": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 25000,
+        "form8839.children.0.partII.6": 17280
+      }
+    },
+    {
+      "id": "FED.2025.form8839_line_5_unsuccessful_adoption_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Line 5, Unsuccessful adoption example (read 2026-12-29): 3,000 paid in 2024 and 2,000 in 2025 for a U.S. child, the attempt failed: \"Enter $3,000 on line 5. The $2,000 paid in 2025 may qualify in 2026.\"",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "expensesPaidThisYear": 2000,
+              "expensesPaidLastYear": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 3000,
+        "creditsCalc.adoptionCreditRefundable": 3000
+      }
+    },
+    {
+      "id": "FED.2026.form8839_line_5_final_this_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Line 5 (read 2026-12-29): expenses paid in 2025 and 2026 if the adoption became final in 2026: 3,000 + 2,000; expenses paid before 2025 belong on the return for the year after the payment.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "adoptionFinalYear": 2026,
+              "expensesPaidThisYear": 2000,
+              "expensesPaidLastYear": 3000,
+              "expensesPaidInEarlierYears": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 5000
+      }
+    },
+    {
+      "id": "FED.2025.form8839_prior_year_benefits_all_excluded",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Exclusion of Prior Year Benefits Worksheet (read 2026-12-29); line 9 lowers line 1f as the 2023 instructions say. Foreign adoption final in 2025, benefits 3,000 in 2025 and 6,000 before: line 1 9,000; line 3 9,000; Form 8839 line 30 9,000; line 7 9,000; line 8 3,000; line 9 6,000; line 1f -6,000; AGI 50,000 - 6,000.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "T",
+            "box12aAmount": 3000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "foreignChild": true,
+              "adoptionFinalYear": 2025,
+              "employerBenefits": 3000,
+              "employerBenefitsInEarlierYears": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.23": 9000,
+        "form8839.partIII.30": 9000,
+        "form8839.priorYearBenefitsWorksheet.9": 6000,
+        "incomeLines.1f": -6000,
+        "agiCalc.result": 44000
+      }
+    },
+    {
+      "id": "FED.2024.form8839_prior_year_benefits_partly_excluded",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2024.pdf",
+      "sourceNote": "Instructions for Form 8839 (2024), Exclusion of Prior Year Benefits Worksheet (read 2026-12-29); line 9 lowers line 1f as the 2023 instructions say. Benefits 10,000 in 2024 and 10,000 before: line 3 16,810; Form 8839 line 30 16,810; line 4 3,190; line 5 10,000; line 6 0; line 8 10,000; line 9 6,810; line 1f -6,810.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "T",
+            "box12aAmount": 10000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2021,
+              "foreignChild": true,
+              "adoptionFinalYear": 2024,
+              "employerBenefits": 10000,
+              "employerBenefitsInEarlierYears": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.priorYearBenefitsWorksheet.4": 3190,
+        "form8839.priorYearBenefitsWorksheet.6": 0,
+        "form8839.priorYearBenefitsWorksheet.9": 6810,
+        "incomeLines.1f": -6810,
+        "agiCalc.result": 43190
+      }
+    },
+    {
+      "id": "FED.2026.form8839_prior_year_benefits_some_taxable",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Exclusion of Prior Year Benefits Worksheet (read 2026-12-29). Benefits 20,000 in 2026 and 3,000 before: line 3 17,670; line 4 = 23,000 - 17,670 = 5,330; line 5 3,000; line 6 2,330 (lines 31 and 1f); line 9: 17,670 - 20,000 is less than zero.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "box12aCode": "T",
+            "box12aAmount": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "foreignChild": true,
+              "adoptionFinalYear": 2026,
+              "employerBenefits": 20000,
+              "employerBenefitsInEarlierYears": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.priorYearBenefitsWorksheet.6": 2330,
+        "form8839.priorYearBenefitsWorksheet.9": 0,
+        "form8839.partIII.31": 2330,
+        "incomeLines.1f": 2330
+      }
+    },
+    {
+      "id": "FED.2025.form8839_special_needs_exclusion_phased_out_without_benefits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Form 8839 (2025), lines 19 to 31, and its instructions, Line 24 (read 2026-12-29): a U.S. child with special needs, adoption final in 2025, employer with a qualified program and no benefits received. Line 25 279,190; line 26 20,000; line 27 0.500; line 24 17,280; lines 28 and 29 8,640; line 31 and line 1f -8,640.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.f1040.1f"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 279190
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "specialNeeds": true,
+              "adoptionFinalYear": 2025,
+              "employerHasQualifiedProgram": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.partIII.27": 0.5,
+        "form8839.partIII.30": 8640,
+        "incomeLines.1f": -8640,
+        "agiCalc.result": 270550
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8839_married_separate_only_carryforward",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8839--2025.pdf",
+      "sourceNote": "Instructions for Form 8839 (2025), Married Persons Not Filing Jointly (read 2026-12-29): no new credit without the living-apart conditions, but a carryforward may be claimed. Carryforward from 2024 700; tax 1,003.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 25750
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionCreditCarryforwardRows": [
+            {
+              "id": 1,
+              "yearCreditArose": 2024,
+              "creditAmountCarriedForward": 700
+            }
+          ],
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2022,
+              "expensesPaidThisYear": 5000,
+              "adoptionFinalYear": 2025
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 0,
+        "creditsCalc.adoptionCreditRefundable": 0,
+        "creditsCalc.schedule3.6c": 700
+      }
+    },
+    {
+      "id": "FED.2026.form8839_married_separate_living_apart",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8839.pdf",
+      "sourceNote": "Instructions for Form 8839 (2026), Married Persons Not Filing Jointly (read 2026-12-29): the credit is allowed when the filer lived apart from the spouse for the last 6 months, the child lived in the home over half the year, and the filer paid over half its cost.",
+      "covers": [
+        "FED.f8839.adoption",
+        "FED.sch3.6c"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 26100
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "adoptionChildren": [
+            {
+              "id": 1,
+              "name": "A",
+              "birthYear": 2023,
+              "expensesPaidThisYear": 5000,
+              "adoptionFinalYear": 2026,
+              "livedInYourHomeOverHalfYear": true
+            }
+          ]
+        },
+        "household": {
+          "livedApartFromSpouseLast6Months": true,
+          "paidOverHalfHomeCost": true
+        }
+      },
+      "expect": {
+        "form8839.children.0.partII.5": 5000,
+        "creditsCalc.adoptionCreditRefundable": 5000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_uses_only_the_business_that_has_it",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 1, Earned income (read 2026-12-29): \"If you have more than one business, but only one has a retirement plan, only the earned income from that business is considered for that plan.\" Profits 60,000 and 40,000; line 15 is 7,064.78, 60% of it 4,239 (shared by profit: the app's reading). SEP of 25% for the first: step 3 55,761; step 5 at 0.2 = 11,152. Contributed 15,000.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            },
+            {
+              "id": 2,
+              "name": "Business 2"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 60000,
+              "businessId": 1
+            },
+            {
+              "id": 2,
+              "type": "1099-NEC",
+              "payer": "Client 2",
+              "amount": 40000,
+              "businessId": 2
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 15000,
+              "businessKeyOfPlan": "business:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.3": 55761,
+        "schedule1Adjustments.seRetirement.plans.0.steps.21": 11152,
+        "schedule1Adjustments.seRetirement.deduction": 11152
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_two_plans_of_one_business_share_25_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 4, Deduction Limits, and chapter 5 worksheet (read 2026-12-29); one worksheet for both plans is the app's reading. Profit 100,000, step 3 92,935. Money purchase 10% and profit-sharing 15%: 25% together, reduced 0.2: 18,587. Contributed 10,000 and 12,000: 10,000 and 8,587 deducted.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "profit_sharing",
+              "contributionRatePercent": 10,
+              "employerContribution": 10000
+            },
+            {
+              "id": 2,
+              "planType": "profit_sharing",
+              "contributionRatePercent": 15,
+              "employerContribution": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.7": 18587,
+        "schedule1Adjustments.seRetirement.plans.0.deduction": 10000,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 8587,
+        "schedule1Adjustments.seRetirement.deduction": 18587
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_two_businesses_share_contribution_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Notice 2025-67 ($72,000 limit) and Pub. 560 (2025), chapter 2, More than one plan (read 2026-12-29): \"you must add your contributions to all defined contribution plans maintained by you\". Profits 300,000 and 200,000; line 15 18,134.38 (184,500 x 12.4% + 461,750 x 2.9%, halved), 60% and 40% of it. First SEP: step 3 289,119, step 5 57,824, contributed 50,000. Second: step 8 = 72,000 - 50,000 = 22,000; contributed 30,000, 22,000 deducted.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            },
+            {
+              "id": 2,
+              "name": "Business 2"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 300000,
+              "businessId": 1
+            },
+            {
+              "id": 2,
+              "type": "1099-NEC",
+              "payer": "Client 2",
+              "amount": 200000,
+              "businessId": 2
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 50000,
+              "businessKeyOfPlan": "business:1"
+            },
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 30000,
+              "businessKeyOfPlan": "business:2"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.5": 57824,
+        "schedule1Adjustments.seRetirement.plans.0.deduction": 50000,
+        "schedule1Adjustments.seRetirement.plans.1.steps.8": 22000,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 22000,
+        "schedule1Adjustments.seRetirement.deduction": 72000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_simple_and_w2_deferrals_share_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 3, Salary reduction contributions (read 2026-12-29): salary reduction contributions under a SIMPLE IRA plan \"also count toward the overall annual limit ($23,500 for 2025...)\". W-2 code D 15,000 leaves 8,500 of the 12,000. Net earnings 92,350; match 2,000 (3% would allow 2,770.50). 10,500.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "electiveDeferrals": 12000,
+              "employerContribution": 2000
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "box12aCode": "D",
+            "box12aAmount": 15000
+          }
+        ]
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.salaryReduction": 8500,
+        "schedule1Adjustments.seRetirement.deduction": 10500
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_simple_higher_match_and_additional_contribution",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Notice 2025-67 ($18,100 higher limit; additional nonelective contributions $5,300) and Notice 2024-2, Q&A E-5 (match \"increased from 3 percent\" to 4) (read 2026-12-29). Net earnings 92,350. Salary reduction 18,100; match 4% = 3,694; additional contribution 5,300 of the 6,000 made. 27,094.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "simpleHigherLimit": true,
+              "simpleHigherEmployerContributions": true,
+              "electiveDeferrals": 18100,
+              "employerContribution": 4000,
+              "simpleAdditionalNonelectiveContribution": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.employerMax": 3694,
+        "schedule1Adjustments.seRetirement.plans.0.steps.additionalNonelective": 5300,
+        "schedule1Adjustments.seRetirement.deduction": 27094
+      }
+    },
+    {
+      "id": "FED.2024.se_plan_simple_higher_nonelective",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-24-02.pdf",
+      "sourceNote": "Notice 2024-2, section II.E (read 2026-12-29): nonelective contribution of 3% (increased from 2%) for an employer that elects the higher limits; additional nonelective contributions \"initially limited to $5,000\". Net earnings 92,350: 10,000 + 2,770.50 + 5,000 = 17,770.50.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "simpleEmployerKind": "nonelective",
+              "simpleHigherLimit": true,
+              "simpleHigherEmployerContributions": true,
+              "electiveDeferrals": 10000,
+              "employerContribution": 3000,
+              "simpleAdditionalNonelectiveContribution": 5500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.employerMax": 2770.5,
+        "schedule1Adjustments.seRetirement.deduction": 17770.5
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_sarsep_total_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 2, SARSEPs, Overall limit on SEP contributions (read 2026-12-29): nonelective and elective contributions together \"can't exceed the lesser of 25% of the employee's compensation, or $70,000\", also for your own SEP IRA (20% of net earnings before the contributions). Step 3 92,935, limit 18,587. Deferrals 15,000 and 5,000 more: 18,587.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sarsep",
+              "contributionRatePercent": 10,
+              "electiveDeferrals": 15000,
+              "employerContribution": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.13": 3587,
+        "schedule1Adjustments.seRetirement.deduction": 18587
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_sarsep_catch_up",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 2, SARSEPs, Limit on Elective Deferrals (read 2026-12-29), with the 2026 amounts it gives ($24,500; catch-up $8,000). Step 3 92,935, 25% limit 18,587. Deferrals 18,000 and catch-up 3,000, which isn't subject to the 25% limit: 21,000.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 100000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sarsep",
+              "electiveDeferrals": 18000,
+              "catchUpContributions": 3000
+            }
+          ]
+        },
+        "taxpayer": {
+          "dateOfBirth": "1970-05-01"
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.9": 18000,
+        "schedule1Adjustments.seRetirement.plans.0.steps.18": 3000,
+        "schedule1Adjustments.seRetirement.deduction": 21000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_defined_benefit_limited_to_net_earnings",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 4, Self-employed individual, and chapter 1, Net earnings (read 2026-12-29): contributions for yourself only from net earnings from self-employment. Profit 30,000 less line 15 2,119.43 = 27,880.57; the actuary's figure is 40,000.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 30000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "defined_benefit",
+              "definedBenefitDeduction": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.deduction": 27880.57
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_defined_benefit_lowers_base_of_sep",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025), chapter 1, Net earnings from self-employment (read 2026-12-29): net earnings take into account \"the deduction for contributions to the plan made on your behalf\". Profit 200,000, line 15 13,596 as in FED.2025.se_plan_pub560_rate_8_5_percent, defined benefit 60,000: step 3 126,404; SEP rate 6%, 0.056604: 7,155. Together 67,155.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 200000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "defined_benefit",
+              "definedBenefitDeduction": 60000
+            },
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 6,
+              "employerContribution": 8000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.1.steps.3": 126404,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 7155,
+        "schedule1Adjustments.seRetirement.deduction": 67155
+      }
+    },
+    {
+      "id": "FED.2024.se_plan_typed_amount_limited_to_net_earnings",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p560--2024.pdf",
+      "sourceNote": "Pub. 560 (2024), chapter 4, Self-employed individual (read 2026-12-29): no contributions for yourself without net earnings from self-employment, and annual additions not over 100% of compensation. One typed amount of 15,000; profit 10,000 less line 15 706.48 = 9,293.52.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 10000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 15000
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.deduction": 9293.52
+      }
+    },
+    {
+      "id": "FED.2024.pub525_example35_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Unused tax credits, Example 35 (read 2026-12-29): head of household, taxable income $5,260, tax $528, child care credit $1,200, unused $672; recovered $1,000, refigured tax $628: \"don't include any of the recovery in your income\". Itemized deductions $2,000 over the standard deduction (added here).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "otherItemizedRecoveries": 1000,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 0,
+            "saltPaid": 0,
+            "saltDeducted": 0,
+            "totalItemized": 22800,
+            "filingStatus": "head_of_household",
+            "taxableIncome": 5260,
+            "unusedCreditsThatYear": 672
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.11": 1000,
+        "recoveries.lines.taxIncreaseWithRecovery": 0,
+        "recoveries.scheduleLine8z": 0,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example35_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Unused tax credits, Example 35 (read 2026-12-29): head of household, taxable income $5,260, tax $528, child care credit $1,200, unused $672; recovered $1,000, refigured tax $628: \"don't include any of the recovery in your income\". Itemized deductions $2,000 over the standard deduction (added here).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "otherItemizedRecoveries": 1000,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 0,
+            "saltPaid": 0,
+            "saltDeducted": 0,
+            "totalItemized": 23900,
+            "filingStatus": "head_of_household",
+            "taxableIncome": 5260,
+            "unusedCreditsThatYear": 672
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.11": 1000,
+        "recoveries.lines.taxIncreaseWithRecovery": 0,
+        "recoveries.scheduleLine8z": 0,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example26_sales_tax_could_have_been_deducted",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), State tax refund, Example 26 (read 2026-12-29): $10,000 state income tax or $9,000 sales tax; $2,500 refund; at most $1,000 included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 2500
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 10000,
+            "saltPaid": 10000,
+            "saltDeducted": 10000,
+            "totalItemized": 25000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "salesTaxCouldHaveDeducted": 9000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example28_january_estimated_payment",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Recovery for 2 or more years, Example 28 (read 2026-12-29): $4,000 paid for 2024, $1,000 of it in January 2025; $400 refund: $300 on line 1, and $100 off the 2025 deduction (the $1,000 paid in January becomes $900).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 400
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 3000,
+            "saltPaid": 3000,
+            "saltDeducted": 3000,
+            "totalItemized": 25000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "stateIncomeTaxPaidForThatYear": 4000,
+            "stateIncomeTaxPaidAfterThatYear": 1000
+          }
+        },
+        "itemizedDeductions": {
+          "stateLocalIncomeTaxPaid": 1000,
+          "homeMortgageInterest": 30000
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 300,
+        "itemizedCalc.scheduleALines.5a": 900
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_zero_gain_rate_not_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Capital gains (read 2026-12-29): single, 2024 taxable income 45,000, all gains and qualified dividends (60,000 before deductions). With 1,500 more, 46,500 is still under the 0% limit of 47,025 (2024 Form 1040 instructions), so the tax doesn't change and none is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1500
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 6000,
+            "saltPaid": 6000,
+            "saltDeducted": 6000,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 45000,
+            "netCapitalGainThatYear": 40000,
+            "qualifiedDividendsThatYear": 20000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.11": 1500,
+        "schedule1Lines.1": 0
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_zero_gain_rate_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "As FED.2025.state_refund_zero_gain_rate_not_taxed with 3,000: 48,000 is 975 over 47,025, taxed at 15%. The first 2,025 changed nothing; 975 is included (read 2026-12-29).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 6000,
+            "saltPaid": 6000,
+            "saltDeducted": 6000,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 45000,
+            "netCapitalGainThatYear": 40000,
+            "qualifiedDividendsThatYear": 20000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 975
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_after_amt_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT (read 2026-12-29): single, 2023 taxable income 200,000 (32% rate from 182,100 to 231,250 in 2023), AMT 1,000. State taxes aren't deductible for the AMT, so 5,000 more income raises regular tax by 1,600 and total tax by 600. The first 1,000 / 32% = 3,125 changed nothing; 1,875 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 5000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.taxIncreaseWithRecovery": 600,
+        "schedule1Lines.1": 1875
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_after_amt_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT (read 2026-12-29): single, 2024 taxable income 200,000 (32% rate from 191,950 to 243,725 in 2024), AMT 1,000. State taxes aren't deductible for the AMT, so 5,000 more income raises regular tax by 1,600 and total tax by 600. The first 1,000 / 32% = 3,125 changed nothing; 1,875 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 5000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.taxIncreaseWithRecovery": 600,
+        "schedule1Lines.1": 1875
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_after_amt_partly_taxed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT (read 2026-12-29): single, 2025 taxable income 200,000 (32% rate from 197,300 to 250,525 in 2025), AMT 1,000. State taxes aren't deductible for the AMT, so 5,000 more income raises regular tax by 1,600 and total tax by 600. The first 1,000 / 32% = 3,125 changed nothing; 1,875 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 5000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.taxIncreaseWithRecovery": 600,
+        "schedule1Lines.1": 1875
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_after_amt_not_taxed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Subject to AMT (read 2026-12-29): as FED.2025.state_refund_after_amt_partly_taxed with 3,000: regular tax rises 960, less than the AMT of 1,000: total tax is the same, none included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 0
+      }
+    },
+    {
+      "id": "FED.2025.recoveries_after_amt_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Subject to AMT and Unused tax credits (read 2026-12-29): single, 2024 taxable income 200,000, AMT 1,000, Form 6251 line 4 300,000 (line 6 214,300 at 26%), unused credit 100. State refund 3,000 and mortgage interest 2,000. State taxes first: regular tax +960, under the AMT. Each dollar of interest then adds 26 cents of minimum tax; the credit takes the first 100 / 0.26 = 385 (whole dollars). Included 5,000 - 3,385 = 1,615: 3/5 = 969 on line 1, 646 on line 8z.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000
+            }
+          ],
+          "otherItemizedRecoveries": 2000,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000,
+            "minimumTaxableIncomeThatYear": 300000,
+            "unusedCreditsThatYear": 100
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 969,
+        "recoveries.scheduleLine8z": 646
+      }
+    },
+    {
+      "id": "FED.2025.state_and_property_tax_refunds_over_salt_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheets 2a and 2 (read 2026-12-29): refunds 1,200 and 800; line 5d 11,000, line 5e 10,000: line 5 = 1,000, line 1a = 600, line 1b = 400 (line 8z). Form 6251 (2025) line 2b takes both off.",
+      "covers": [
+        "FED.f6251.amti",
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1200
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 7000,
+            "saltPaid": 11000,
+            "saltDeducted": 10000,
+            "totalItemized": 25000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "propertyTaxRefundsReceived": 800
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.1a": 600,
+        "recoveries.lines.1b": 400,
+        "schedule1Lines.1": 600,
+        "schedule1Lines.8z": 400,
+        "otherTaxesCalc.form6251.2b": -1000
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_after_an_earlier_refund",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Worksheet 2 line 5 (read 2026-12-29): 2025 itemized deductions 17,000, 1,000 refunded before, standard deduction 15,750: 250 is the most that can be included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 900
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 5000,
+            "saltDeducted": 5000,
+            "totalItemized": 17000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "itemizedDeductionsRefundedBefore": 1000
+          }
+        }
+      },
+      "expect": {
+        "recoveries.lines.8": 250,
+        "schedule1Lines.1": 250
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_for_an_earlier_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29): \"complete a separate worksheet for each year\". Form 1099-G box 3 is 2022: joint, itemized 27,000, 2022 standard deduction 25,900 (2022 Form 1040 instructions): 1,100 of the 2,000 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 2000,
+              "refundTaxYear": 2022
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 27000,
+              "filingStatus": "married_joint",
+              "taxableIncome": 90000,
+              "refundedTaxYear": 2022
+            }
+          ]
+        }
+      },
+      "expect": {
+        "recoveries.earlierYears.0.lines.8": 1100,
+        "schedule1Lines.1": 1100
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2021_after_amt",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Subject to AMT, with the 2021 rates (32% from 164,925 to 209,425 single, 2021 Form 1040 instructions) (read 2026-12-29): taxable income 180,000, AMT 800, refund 4,000: 800 / 32% = 2,500 changed nothing; 1,500 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 4000,
+              "refundTaxYear": 2021
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "taxableIncome": 180000,
+              "refundedTaxYear": 2021,
+              "alternativeMinimumTaxThatYear": 800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1500
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_for_a_year_not_entered",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525, Itemized Deduction Recoveries (read 2026-12-29): the worksheet uses \"your tax return for the year the expense was deducted\". Box 3 is 2023 and only 2025 figures are entered: they are not used for it.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 2000,
+              "refundTaxYear": 2023
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 60000
+          }
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 0
+      }
+    },
+    {
+      "id": "FED.2024.pub939_single_life_full_year",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 1: $10,800, $100 a month, age 65, multiple 20.0, expected return $24,000, 45.0%; $540 of $1,200 tax free, $660 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 10800,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.multiple": 20,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 45,
+        "retirementDistributions.0.taxable": 660
+      }
+    },
+    {
+      "id": "FED.2025.pub939_single_life_full_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 1: $10,800, $100 a month, age 65, multiple 20.0, expected return $24,000, 45.0%; $540 of $1,200 tax free, $660 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 10800,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.multiple": 20,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 45,
+        "retirementDistributions.0.taxable": 660
+      }
+    },
+    {
+      "id": "FED.2026.pub939_single_life_full_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 1: $10,800, $100 a month, age 65, multiple 20.0, expected return $24,000, 45.0%; $540 of $1,200 tax free, $660 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 10800,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.multiple": 20,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 24000,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 45,
+        "retirementDistributions.0.taxable": 660
+      }
+    },
+    {
+      "id": "FED.2025.pub939_single_life_part_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Part-year payments: $22,050, $125 a month from October 30, age 61, multiple 23.3, $34,950, 63.1%; three payments $375, $236.63 return of cost, $138.37 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 375,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-09-28",
+              "annuityContractKind": "single_life",
+              "costInPlan": 22050,
+              "ageAtAnnuityStart": 61,
+              "firstRegularAnnuityPayment": 125,
+              "annuityPaymentsReceivedThisYear": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 63.1,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 236.63,
+        "retirementDistributions.0.taxable": 138.37
+      }
+    },
+    {
+      "id": "FED.2026.pub939_increase_in_payments",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Increase in annuity payments: $147 a month at the start, age 65, $7,938 of $35,280, 22.5%. The payment rose to $166: 22.5% x $147 x 12 = $396.90 is still tax free of $1,992.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1992,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 7938,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 147,
+              "annuityPaymentsReceivedThisYear": 12,
+              "previouslyRecovered": 363.83
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 22.5,
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 396.9,
+        "retirementDistributions.0.taxable": 1595.1
+      }
+    },
+    {
+      "id": "FED.2024.pub939_eleven_payments",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Increase in annuity payments, first year: 11 payments of $147, $1,617: $363.83 tax free, $1,253.17 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1617,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 7938,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 147,
+              "annuityPaymentsReceivedThisYear": 11
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 363.83,
+        "retirementDistributions.0.taxable": 1253.17
+      }
+    },
+    {
+      "id": "FED.2025.pub939_joint_and_survivor",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Different payments to survivor, Example 1 (multiples 22.0 and 16.0, $96,000 + $25,200 = $121,200) and Computation Under the General Rule, Example 2: 51.7%, $3,102 tax free, $2,898 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 62712,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": 350,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.lastSurvivorMultiple": 22,
+        "retirementDistributions.0.generalRuleAmounts.multiple": 16,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 121200,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 51.7,
+        "retirementDistributions.0.taxable": 2898
+      }
+    },
+    {
+      "id": "FED.2025.pub939_survivor_now_paid",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Computation Under the General Rule, Example 2: the surviving spouse gets $350 a month: 51.7% of $4,200 = $2,171.40 tax free, $2,028.60 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 4200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2020-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 62712,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": 350,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityPaidToSurvivorNow": true,
+              "previouslyRecovered": 15510
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.taxable": 2028.6
+      }
+    },
+    {
+      "id": "FED.2026.pub939_joint_same_payment",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Joint and survivor annuities: $500 a month for both lives, ages 70 and 67, multiple 22.0, expected return $132,000. Cost 66,000 (added here): 50.0%, 3,000 of 6,000 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 66000,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": null,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 132000,
+        "retirementDistributions.0.taxable": 3000
+      }
+    },
+    {
+      "id": "FED.2025.pub939_refund_feature",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Refund feature, Example 1: age 65, $21,053, $100 a month, guaranteed $21,053: 18 years, 15%, $3,158, investment $17,895. Over $24,000: 74.6%; 12 payments: $895.20 tax free, $304.80 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 21053,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityGuaranteedAmount": 21053
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.yearsOfGuaranteedPayments": 18,
+        "retirementDistributions.0.generalRuleAmounts.refundFeaturePercentage": 15,
+        "retirementDistributions.0.generalRuleAmounts.refundFeatureValue": 3158,
+        "retirementDistributions.0.generalRuleAmounts.investmentInContract": 17895,
+        "retirementDistributions.0.taxable": 304.8
+      }
+    },
+    {
+      "id": "FED.2024.pub939_refund_feature_lower_guarantee",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Refund feature, Example 1, second part: 17 years guaranteed, $20,400, 14%: $2,856; investment $18,197.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 21053,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityGuaranteedAmount": 20400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.refundFeatureValue": 2856,
+        "retirementDistributions.0.generalRuleAmounts.investmentInContract": 18197
+      }
+    },
+    {
+      "id": "FED.2025.pub939_quarterly_payments",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Single-life annuity: $6,000 a year, age 66, multiple 19.2; paid quarterly from 1 month after the start, 19.3: expected return $115,800. Cost 57,900 (added here): 50.0% of 6,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 57900,
+              "ageAtAnnuityStart": 66,
+              "firstRegularAnnuityPayment": 1500,
+              "annuityPaymentsPerYear": "4",
+              "monthsToFirstAnnuityPayment": 1,
+              "annuityPaymentsReceivedThisYear": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.multiple": 19.3,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 115800,
+        "retirementDistributions.0.taxable": 3000
+      }
+    },
+    {
+      "id": "FED.2026.pub939_life_or_five_years",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Annuity for shorter of life or specified period: $200 a month, 5 years or life, age 65, Table VIII multiple 4.9, $11,760. Cost 9,408 (added here): 80.0%, 480 of 2,400 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 2400,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "life_or_period",
+              "costInPlan": 9408,
+              "ageAtAnnuityStart": 65,
+              "annuityPeriodYears": 5,
+              "firstRegularAnnuityPayment": 200,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.multiple": 4.9,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 11760,
+        "retirementDistributions.0.taxable": 480
+      }
+    },
+    {
+      "id": "FED.2025.pub939_children_under_same_contract",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Different payments to survivor, Example 2, and General Rule Example 3: age 50, multiple 33.1, $400 a month, children $3,600 and $7,200: $169,680; $30,576 is 18.0%: $864 tax free, $3,936 included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 4800,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 30576,
+              "ageAtAnnuityStart": 50,
+              "firstRegularAnnuityPayment": 400,
+              "annuityPaymentsReceivedThisYear": 12,
+              "otherAnnuitiesExpectedReturn": 10800
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 169680,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 18,
+        "retirementDistributions.0.taxable": 3936
+      }
+    },
+    {
+      "id": "FED.2025.pub939_variable_annuity",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Variable annuities: age 65, $12,000, yearly payments from July 1 (6 months, no adjustment), 20 payments expected: $600 of each is tax free; $320 of the $920 payment is included.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 920,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "single_life",
+              "annuityPaymentIsVariable": true,
+              "costInPlan": 12000,
+              "ageAtAnnuityStart": 65,
+              "annuityPaymentsPerYear": "1",
+              "monthsToFirstAnnuityPayment": 6,
+              "annuityPaymentsReceivedThisYear": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.taxFreePerPayment": 600,
+        "retirementDistributions.0.taxable": 320
+      }
+    },
+    {
+      "id": "FED.2025.pub939_net_cost_recovered",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Exclusion Limits, Example 1: net cost $10,000, 12% of $833.33 = $100 a month, until the net cost is recovered. 9,500 recovered before: 500 is left, 9,499.96 taxable.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 9999.96,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2017-02-01",
+              "annuityContractKind": "exclusion_known",
+              "costInPlan": 10000,
+              "firstRegularAnnuityPayment": 833.33,
+              "taxFreeAmountPerPayment": 100,
+              "annuityPaymentsReceivedThisYear": 12,
+              "previouslyRecovered": 9500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 500,
+        "retirementDistributions.0.generalRuleAmounts.costLeftForNextYear": 0,
+        "retirementDistributions.0.taxable": 9499.96
+      }
+    },
+    {
+      "id": "FED.2024.pub939_started_before_1987",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Exclusion not limited to net cost: a starting date before 1987 keeps the monthly exclusion for as long as the annuity is paid. 12% of $500 x 12 = 720.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "1986-06-01",
+              "annuityContractKind": "exclusion_known",
+              "costInPlan": 10000,
+              "firstRegularAnnuityPayment": 500,
+              "exclusionPercentageFiguredBefore": 12,
+              "annuityPaymentsReceivedThisYear": 12,
+              "previouslyRecovered": 27000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 720,
+        "retirementDistributions.0.taxable": 5280
+      }
+    },
+    {
+      "id": "FED.2025.reg_1_72_5_payment_changes_at_first_death",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.ecfr.gov/current/title-26/section-1.72-5",
+      "sourceNote": "26 CFR 1.72-5(b)(5), Example 2 (read 2026-12-29): $100 a month while both live, then $75 to the survivor, ages 70 and 67: $900 x 22.0 (Table VI) + $300 x 12.4 (Table VIA) = $23,520; $17,887 is 76.1 percent: $76.10 of each $100 and $57.08 of each $75.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1200,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "changes_at_first_death",
+              "costInPlan": 17887,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentAfterFirstDeath": 75,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.lastSurvivorMultiple": 22,
+        "retirementDistributions.0.generalRuleAmounts.bothAliveMultiple": 12.4,
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 23520,
+        "retirementDistributions.0.generalRuleAmounts.exclusionPercentage": 76.1,
+        "retirementDistributions.0.taxable": 286.8
+      }
+    },
+    {
+      "id": "FED.2024.pub939_fixed_period",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Fixed period annuity: \"multiply the fixed number of months ... by the amount of the payment\": 120 x 250 = 30,000. Cost 24,000: 80.0% of 3,000.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 3000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "fixed_period",
+              "costInPlan": 24000,
+              "annuityPeriodYears": 10,
+              "firstRegularAnnuityPayment": 250,
+              "annuityPaymentsReceivedThisYear": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.expectedReturnOfContract": 30000,
+        "retirementDistributions.0.taxable": 600
+      }
+    },
+    {
+      "id": "FED.2026.general_rule_missing_fact_excludes_nothing",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Requesting a Ruling on Taxation of Annuity: the IRS figures the refund feature of a joint and survivor annuity. With a guarantee of 10 years and no value entered, nothing is excluded.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 6000,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2026-01-01",
+              "annuityContractKind": "joint_and_survivor",
+              "costInPlan": 62712,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 500,
+              "annuityPaymentAfterFirstDeath": 350,
+              "annuityPaymentsReceivedThisYear": 12,
+              "annuityGuaranteedAmount": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.taxable": 6000
+      }
+    },
+    {
+      "id": "FED.2025.reg_1_72_5_survivor_after_first_death",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.ecfr.gov/current/title-26/section-1.72-5",
+      "sourceNote": "26 CFR 1.72-5(b)(5), Example 2 (read 2026-12-29): $100 a month while both live, then $75 to the survivor, ages 70 and 67: $900 x 22.0 (Table VI) + $300 x 12.4 (Table VIA) = $23,520; $17,887 is 76.1 percent: $76.10 of each $100 and $57.08 of each $75.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 75,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2025-01-01",
+              "annuityContractKind": "changes_at_first_death",
+              "costInPlan": 17887,
+              "ageAtAnnuityStart": 70,
+              "ageOfSecondAnnuitant": 67,
+              "firstRegularAnnuityPayment": 100,
+              "annuityPaymentAfterFirstDeath": 75,
+              "annuityPaymentsReceivedThisYear": 1,
+              "annuityPaidToSurvivorNow": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.taxFreePerPayment": 57.08,
+        "retirementDistributions.0.taxable": 17.92
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_defined_benefit_for_all_lowers_linked_sep",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "The same facts as se_plan_defined_benefit_lowers_base_of_sep, with the SEP linked to the only business: the result must be the same. Pub. 560 (2025), chapter 1, Net earnings from self-employment (read 2026-12-29): net earnings take into account \"the deduction for contributions to the plan made on your behalf\". Profit 200,000, line 15 13,596 as in FED.2025.se_plan_pub560_rate_8_5_percent, defined benefit 60,000: step 3 126,404; SEP rate 6%, 0.056604: 7,155. Together 67,155.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 200000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "defined_benefit",
+              "definedBenefitDeduction": 60000
+            },
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 6,
+              "employerContribution": 8000,
+              "businessKeyOfPlan": "business:1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.1.steps.3": 126404,
+        "schedule1Adjustments.seRetirement.plans.1.deduction": 7155,
+        "schedule1Adjustments.seRetirement.deduction": 67155
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_linked_to_removed_business",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 chapter 1 (read 2026-12-29): only the earned income from the business that has the plan is considered. The business linked here is not on the return, so there is no earned income and no deduction.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client 1",
+              "amount": 200000,
+              "businessId": 1
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 2,
+              "planType": "sep",
+              "contributionRatePercent": 6,
+              "employerContribution": 8000,
+              "businessKeyOfPlan": "business:9"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.deduction": 0,
+        "schedule1Adjustments.seRetirement.deduction": 0
+      }
+    },
+    {
+      "id": "FED.2025.state_refund_for_2018_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2018.pdf",
+      "sourceNote": "Pub. 525, Unused tax credits, with the 2018 Tax Rate Schedules (Form 1040 instructions 2018, Schedule X: 12% up to 38,700, then 22%; read 2026-12-29). Taxable income 38,200, unused credit 100, refund 1,000: 500 at 12% = 60, then 40 / 22% = 182, so 682 changed nothing and 318 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2018,
+              "taxableIncome": 38200,
+              "unusedCreditsThatYear": 100
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2018
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 318
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2019_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2019.pdf",
+      "sourceNote": "Pub. 525, Unused tax credits, with the 2019 Tax Rate Schedules (Form 1040 instructions 2019, Schedule X: 12% up to 39,475, then 22%; read 2026-12-29). Taxable income 38,975, unused credit 100, refund 1,000: 500 at 12% = 60, then 40 / 22% = 182, so 682 changed nothing and 318 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2019,
+              "taxableIncome": 38975,
+              "unusedCreditsThatYear": 100
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2019
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 318
+      }
+    },
+    {
+      "id": "FED.2026.state_refund_for_2020_with_unused_credit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf",
+      "sourceNote": "Pub. 525, Unused tax credits, with the 2020 Tax Rate Schedules (Form 1040 instructions 2020, Schedule X: 12% up to 40,125, then 22%; read 2026-12-29). Taxable income 39,625, unused credit 100, refund 1,000: 500 at 12% = 60, then 40 / 22% = 182, so 682 changed nothing and 318 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2020,
+              "taxableIncome": 39625,
+              "unusedCreditsThatYear": 100
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2020
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 318
+      }
+    },
+    {
+      "id": "FED.2025.mortgage_interest_refund_for_2020_after_amt",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f6251--2020.pdf",
+      "sourceNote": "Pub. 525, Subject to AMT, with Form 6251 (2020) (read 2026-12-29): single, taxable income 400,000, line 4 600,000, exemption 72,900 - 25% x (600,000 - 518,400) = 52,500, so each dollar added raises line 6 by 1.25 and the 28% tax by 35 cents. AMT 34,547, unused credit 100: 100 / 0.35 = 286 of the 1,000 changed nothing; 714 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2020,
+              "taxableIncome": 400000,
+              "alternativeMinimumTaxThatYear": 34547,
+              "minimumTaxableIncomeThatYear": 600000,
+              "unusedCreditsThatYear": 100,
+              "otherRecoveriesReceived": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "recoveries.scheduleLine8z": 714
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2017_part_figured_by_filer",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Unused tax credits (read 2026-12-29): the 2017 tax is refigured by the filer, who enters that 400 of the 1,000 refund leaves it the same. 600 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2017,
+              "taxableIncome": 50000,
+              "unusedCreditsThatYear": 100,
+              "standardDeductionOverride": 6350,
+              "recoveryThatSavedNoTaxFiguredByFiler": 400
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2017
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 600
+      }
+    },
+    {
+      "id": "FED.2024.state_refund_for_2017_not_refigured",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024), Unused tax credits (read 2026-12-29): until the filer has refigured the 2017 tax, the whole refund is included and a note asks for it.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "itemized": true,
+              "incomeTaxesDeducted": 3000,
+              "saltPaid": 3000,
+              "saltDeducted": 3000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "refundedTaxYear": 2017,
+              "taxableIncome": 50000,
+              "unusedCreditsThatYear": 100,
+              "standardDeductionOverride": 6350
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2017
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000
+      }
+    },
+    {
+      "id": "FED.2024.pub939_one_life_ignores_survivor_answers",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p939.pdf",
+      "sourceNote": "Pub. 939 (Rev. December 2025, read 2026-12-29), Increase in annuity payments, first year, with answers about a survivor left from another kind of annuity: a contract on one life has no survivor, so the result is the printed $363.83 tax free.",
+      "covers": [
+        "FED.f1040.5b"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 0,
+              "grossDistribution": 1617,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "annuityStartDate": "2024-01-01",
+              "annuityContractKind": "single_life",
+              "costInPlan": 7938,
+              "ageAtAnnuityStart": 65,
+              "firstRegularAnnuityPayment": 147,
+              "annuityPaymentsReceivedThisYear": 11,
+              "annuityPaidToSurvivorNow": true,
+              "annuityPaymentAfterFirstDeath": 80
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.generalRuleAmounts.taxFreeThisYear": 363.83,
+        "retirementDistributions.0.taxable": 1253.17
+      }
+    },
+    {
+      "id": "FED.2026.line1h_trump_account_excess_added_to_typed_excess_deferral",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, line 1h (read 2026-12-29), \"Excess employer contributions to Trump accounts\": the employer contributions over $2,500 are income. They are not elective deferrals, so a typed excess deferral of 500 does not replace them: 500 + 1,000 = 1,500.",
+      "covers": [
+        "FED.f1040.1h"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "box12aCode": "TA",
+            "box12aAmount": 2000
+          },
+          {
+            "box1": 10000,
+            "box12aCode": "TA",
+            "box12aAmount": 1500
+          },
+          {
+            "box1": 10000,
+            "owner": "spouse",
+            "box12aCode": "TA",
+            "box12aAmount": 2500
+          }
+        ],
+        "otherIncome": {
+          "wageLineItems": [
+            {
+              "id": 1,
+              "line": "1h",
+              "otherEarnedIncomeKind": "excess_elective_deferrals",
+              "owner": "taxpayer",
+              "amount": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.1h": 1500
+      }
+    },
+    {
+      "id": "FED.2025.form8839_typed_credit_and_carryforward",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8839.pdf",
+      "sourceNote": "Form 8839 (2025) lines 13 to 16 (read 2026-12-29): a credit of 10,000 entered as one amount: 5,000 refundable; the other 5,000 and the 2,000 carried forward are line 16, 7,000.",
+      "covers": [
+        "FED.f8839.adoption"
+      ],
+      "rounding": "cent",
+      "input": {
+        "dependents": {
+          "adoptionCredit": 10000,
+          "adoptionCreditCarryforward": 2000
+        }
+      },
+      "expect": {
+        "form8839.nonrefundableBeforeLimit": 7000,
+        "form8839.partII.16": 7000,
+        "form8839.refundableCredit": 5000
+      }
+    },
+    {
+      "id": "FED.2025.mortgage_interest_refund_after_amt_without_form6251_line_4",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Subject to AMT (read 2026-12-29): mortgage interest was deductible for the AMT too. Without Form 6251 line 4 that tax cannot be refigured, so all of the 1,000 is included and a note asks for line 4.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000,
+            "alternativeMinimumTaxThatYear": 1000
+          },
+          "otherItemizedRecoveries": 1000
+        }
+      },
+      "expect": {
+        "recoveries.scheduleLine8z": 1000
+      }
+    },
+    {
+      "id": "FED.2025.recoveries_of_one_year_count_once",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Recovery for 2 or more years (read 2026-12-29): each year has one worksheet. 1,000 for 2024 and 700 for 2023, each entered a second time as another row: 1,700 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "otherIncome": {
+          "sources": [],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 30000,
+            "filingStatus": "single",
+            "taxableIncome": 200000
+          },
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "taxableIncome": 200000,
+              "otherRecoveriesReceived": 1000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2023,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "taxableIncome": 200000,
+              "otherRecoveriesReceived": 700
+            },
+            {
+              "id": 3,
+              "refundedTaxYear": 2023,
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 30000,
+              "filingStatus": "single",
+              "taxableIncome": 200000,
+              "otherRecoveriesReceived": 700
+            }
+          ],
+          "otherItemizedRecoveries": 1000
+        }
+      },
+      "expect": {
+        "recoveries.scheduleLine8z": 1700
+      }
+    },
+    {
+      "id": "FED.2025.refunds_of_two_separate_returns_for_2023",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29), one for each return: a joint filer and spouse each filed separately and itemized 20,000 for 2023 (no standard deduction, because the other spouse itemized). Refunds of 1,000 and 700 are each under the 20,000 difference: 1,700 is included.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "refundTaxYear": 2023
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 700,
+              "refundTaxYear": 2023,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2023,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2023,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1700,
+        "recoveries.earlierYears.0.lines.3": 1000,
+        "recoveries.earlierYears.1.lines.3": 700
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_contributions_all_paid_late",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), line 17 and Worksheet 1 (read 2026-12-29): FUTA wages 7,000, state rate 0.027, nothing paid by the due date, 189 paid late. Column (g) 378 - 189 = 189, (h) 0, line 19 189; line 22 378; late credit 189 x 0.90 = 170.10; line 23 359.10; FUTA 420 - 359.10 = 60.90.",
+      "covers": [
+        "FED.schH.household_employment"
+      ],
+      "rounding": "cent",
+      "input": {
+        "dependents": {
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "N",
+              "relationship": "unrelated",
+              "cashWages": 9000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "TX",
+            "stateExperienceRate": 0.027,
+            "allContributionsPaidByDueDate": false,
+            "contributionsPaidAfterDueDate": 189
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.23": 359.1,
+        "scheduleH.lines.24": 60.9
+      }
+    },
+    {
+      "id": "FED.2025.refunds_of_two_separate_returns_for_last_year",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 and Recovery for 2 or more years (read 2026-12-29), one worksheet for each return: a couple who married in 2025 each filed as single and itemized for 2024 (standard deduction 14,600). Taxpayer: refund 1,000, itemized 20,000, difference 5,400: 1,000. Spouse: refund 700, a quarter of the 8,000 state tax (2,000) paid in January 2025, so 175 lowers the 2025 deduction and 525 is left; itemized 15,000, difference 400: 400. Line 1 is 1,400.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 700,
+              "refundTaxYear": 2024,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "single",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 15000,
+              "filingStatus": "single",
+              "taxableIncome": 60000,
+              "stateIncomeTaxPaidForThatYear": 8000,
+              "stateIncomeTaxPaidAfterThatYear": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1400,
+        "recoveries.earlierYears.0.lines.3": 1000,
+        "recoveries.earlierYears.1.lines.3": 525,
+        "recoveries.refundOfTaxPaidThisYear": 175
+      }
+    },
+    {
+      "id": "FED.2025.schedule_h_no_state_rate_contributions_paid_late",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sh.pdf",
+      "sourceNote": "Instructions for Schedule H (2025), line 17 and Worksheet 1 (read 2026-12-29): FUTA wages 7,000, no state rate, nothing paid by the due date, 189 paid late. Columns (g) and (h) are 0, line 19 is 0; line 22 378; late credit 189 x 0.90 = 170.10; FUTA 420 - 170.10 = 249.90.",
+      "covers": [
+        "FED.schH.household_employment"
+      ],
+      "rounding": "cent",
+      "input": {
+        "dependents": {
+          "householdEmployees": [
+            {
+              "id": 1,
+              "name": "N",
+              "relationship": "unrelated",
+              "cashWages": 9000
+            }
+          ],
+          "scheduleHFacts": {
+            "paidThousandInAnyQuarter": true,
+            "unemploymentState": "TX",
+            "allContributionsPaidByDueDate": false,
+            "contributionsPaidAfterDueDate": 189
+          }
+        }
+      },
+      "expect": {
+        "scheduleH.lines.23": 170.1,
+        "scheduleH.lines.24": 249.9
+      }
+    },
+    {
+      "id": "FED.2025.refund_when_both_spouses_itemized_separately",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 line 7 (read 2026-12-29): both spouses filed separately and itemized for 2024, so neither had a standard deduction. The spouse itemized 15,000 and got 1,000 back: all of it is included (with 14,600 it would be 400).",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 15000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000,
+        "recoveries.earlierYears.1.lines.7": 0
+      }
+    },
+    {
+      "id": "FED.2025.last_year_return_in_list_and_panel_counts_once",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Worksheet 2 (read 2026-12-29), one worksheet for each return: the same 2024 return (single, itemized 20,000, standard deduction 14,600) with a 300 property tax refund is in the last-year panel and in the list. 300 is included once, on line 8z.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000
+            }
+          ],
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9300,
+            "saltDeducted": 9300,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 60000,
+            "propertyTaxRefundsReceived": 300
+          },
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9300,
+              "saltDeducted": 9300,
+              "totalItemized": 20000,
+              "filingStatus": "single",
+              "taxableIncome": 60000,
+              "propertyTaxRefundsReceived": 300
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1000,
+        "recoveries.scheduleLine8z": 300
+      }
+    },
+    {
+      "id": "FED.2025.spouse_return_row_not_used_when_not_filing_jointly",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025), Itemized Deduction Recoveries (read 2026-12-29): each person reports the recovery of their own deductions. On a separate 2025 return, a row for the spouse's 2023 return with 400 of other refunds adds nothing.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_separate",
+        "otherIncome": {
+          "sources": [],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2023,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 20000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000,
+              "otherRecoveriesReceived": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 0,
+        "recoveries.scheduleLine8z": 0
+      }
+    },
+    {
+      "id": "FED.2025.refund_when_spouse_itemized_as_head_of_household",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Persons not eligible for the standard deduction (read 2026-12-29): married filing separately, and the spouse itemizes on their return (here as head of household). The taxpayer itemized 15,000 and got 1,000 back: line 7 of Pub. 525 Worksheet 2 is 0 and all of it is included. The head of household keeps the 21,900 standard deduction.",
+      "covers": [
+        "FED.sch1.1"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 1000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 100,
+              "owner": "spouse"
+            }
+          ],
+          "earlierYearDeductionRecoveries": [
+            {
+              "id": 1,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "taxpayer",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 15000,
+              "filingStatus": "married_separate",
+              "taxableIncome": 60000
+            },
+            {
+              "id": 2,
+              "refundedTaxYear": 2024,
+              "separateReturnFiledBy": "spouse",
+              "itemized": true,
+              "incomeTaxesDeducted": 9000,
+              "saltPaid": 9000,
+              "saltDeducted": 9000,
+              "totalItemized": 25000,
+              "filingStatus": "head_of_household",
+              "taxableIncome": 60000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 1100,
+        "recoveries.earlierYears.0.lines.7": 0,
+        "recoveries.earlierYears.1.lines.7": 21900
+      }
     }
   ]
 }

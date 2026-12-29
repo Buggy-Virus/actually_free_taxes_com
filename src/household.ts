@@ -14,7 +14,13 @@
  *   (a person claimed only under a multiple support agreement is not an HOH qualifying person). Pub. 501 (2024) has the
  *   same rules; these rules are statutory (IRC 152(c)(4), 152(d)(3)) and carry no inflation figures, so they apply to
  *   2026 as written.
+ * - Pub. 501 (2024, 2025 and the 2026 draft), Kidnapped child under Qualifying Relative, read 2026-12-29: a child stays a
+ *   qualifying relative if they "met the tests to be your qualifying relative for the part of the year before the date of
+ *   the kidnapping" (in the year of return, the part after it), until the year they would have reached 18.
+ * - Form 2441 instructions for 2024, 2025 and 2026, Qualifying Person, read 2026-12-29: "If the child turned 13 during the
+ *   year, the child is a qualifying person for the part of the year they were under age 13."
  */
+import { roundToWholeCents } from './entered-amounts.js';
 import {
   DependentDetermination, DependentPerson, DependentRelationship, DependentsResult, FilerInfo, FilingStatus,
   FilingStatusCheck, HouseholdInfo, IdType, TaxAppState, TaxYear
@@ -118,6 +124,24 @@ function multipleSupportOk(p: DependentPerson): boolean {
   return !!p.multipleSupportAgreement && (Number(p.multipleSupportYourPercent) || 0) > 10 && (Number(p.multipleSupportGroupPercent) || 0) > 50;
 }
 
+/**
+ * Form 2441: the care expenses entered, the part paid for a child from the 13th birthday on (entered with the child), and what
+ * is left. A person who can't care for themselves counts at any age, so nothing is taken off for them.
+ */
+export function careExpensesThatCount(enteredTaxState: TaxAppState): { enteredCareExpenses: number; fromThirteenthBirthday: number; countedCareExpenses: number } {
+  const enteredCareExpenses = Math.max(0, Number(enteredTaxState.dependents?.childCareExpenses) || 0);
+  const enteredDependentsList = Array.isArray(enteredTaxState.dependents?.list) ? enteredTaxState.dependents.list : [];
+  const fromThirteenthBirthday = Math.min(enteredCareExpenses,
+    enteredDependentsList.reduce((careTotalSoFar, oneDependentPerson) => careTotalSoFar + careFromThirteenthBirthday(oneDependentPerson, enteredTaxState.year), 0));
+  return { enteredCareExpenses, fromThirteenthBirthday, countedCareExpenses: roundToWholeCents(enteredCareExpenses - fromThirteenthBirthday) };
+}
+
+function careFromThirteenthBirthday(oneDependentPerson: DependentPerson, returnTaxYear: number): number {
+  const ageAtYearEnd = ageAtEndOfYear(oneDependentPerson.dateOfBirth, returnTaxYear);
+  return ageAtYearEnd === null || ageAtYearEnd < 13 || oneDependentPerson.incapableOfSelfCare ? 0
+    : Math.max(0, Number(oneDependentPerson.careExpensesFromThirteenthBirthday) || 0);
+}
+
 interface Flags {
   ignoreGrossIncome: boolean;
   ignoreJointReturn: boolean;
@@ -172,7 +196,10 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
     // enforcement to have been kidnapped by someone outside your family or the child's, who lived with you more than
     // half the part of the kidnapping year before the kidnapping, meets the residency test for the dependency, the child
     // tax credit, HOH, QSS and the EIC (not Form 2441), through the year the child would turn 18.
-    const kidnappedChild = !!p.presumedKidnappedChild && ['son_daughter', 'stepchild', 'foster_child'].includes(p.relationship) && (age === null || age <= 18);
+    const kidnappingRuleApplies = age === null || age <= 18;
+    const kidnappedChild = !!p.presumedKidnappedChild && ['son_daughter', 'stepchild', 'foster_child'].includes(p.relationship) && kidnappingRuleApplies;
+    // 152(f)(6)(C): the tests of a qualifying relative were met before the kidnapping, so they count as met.
+    const isKidnappedQualifyingRelative = !!p.kidnappedQualifyingRelative && kidnappingRuleApplies;
     const residencyTestMet = residesHalf || kidnappedChild;
     const received = p.form8332Release === 'received';
     const given = p.form8332Release === 'given';
@@ -195,11 +222,11 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
     // Support test: over half from you, a Form 8332 release, or a multiple support agreement (Form 2120), which is
     // open for "someone related to you or for someone who lived with you all year" (relQr).
     const msa = !p.youProvidedOverHalfSupport && !received && multipleSupportOk(p);
-    const qualifyingRelative = !dependencyQc && !given && !tieLost && relQr && !p.qualifyingChildOfAnotherTaxpayer &&
-      incomeOk && (!!p.youProvidedOverHalfSupport || received || msa);
+    const qualifyingRelative = !dependencyQc && !given && !tieLost && (isKidnappedQualifyingRelative || (relQr && !p.qualifyingChildOfAnotherTaxpayer &&
+      incomeOk && (!!p.youProvidedOverHalfSupport || received || msa)));
     const citizenshipOk = (p.citizenship || 'us') !== 'other';
     const dependent = (dependencyQc || qualifyingRelative) && citizenshipOk && jointOk && (f.ignoreFilerClaimable || !filerClaimable);
-    return { age, months, residesHalf, kidnappedChild, residencyTestMet, received, given, tieLost, tieReason, msa, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
+    return { age, months, residesHalf, kidnappedChild, isKidnappedQualifyingRelative, residencyTestMet, received, given, tieLost, tieReason, msa, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
       younger, relQc, ageQc, supportQc, relQr, incomeOk };
   };
 
@@ -278,7 +305,13 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
     // child as a qualifying person even after releasing the claim), or a person unable to care for themselves who
     // lived with you more than half the year and whom you can claim or could claim but for the three exceptions.
     const careChild = r.householdQc && r.residesHalf && r.age !== null && r.age <= 13 && (r.dependent || r.given);
-    if (careChild && r.age === 13) n.push('Turned 13 during the year: only care expenses before the 13th birthday count (Form 2441).');
+    if (Number(p.careExpensesFromThirteenthBirthday) > 0) {
+      const careExpensesTakenOff = careFromThirteenthBirthday(p, year);
+      n.push(careExpensesTakenOff > 0 ? `Form 2441: the $${careExpensesTakenOff.toLocaleString('en-US')} of care from the 13th birthday on is taken off the care expenses.`
+        : `Form 2441: the care entered as from the 13th birthday on still counts, because this person ${p.incapableOfSelfCare ? "can't care for themselves" : r.age === null ? 'has no date of birth here: enter it so that the care is taken off' : 'is not 13 by the end of the year'}.`);
+    } else if (careChild && r.age === 13) {
+      n.push('Turned 13 during the year: only care before the 13th birthday counts (Form 2441). Enter the care paid from that day on, so that it is taken off the total.');
+    }
     const careOther = !!p.incapableOfSelfCare && r.residesHalf && (r.dependent || x.dependent);
 
     // HOH Test 2 (person who lived with you more than half the year) and Test 1 (a parent you can claim).
@@ -290,6 +323,8 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
     // claim but for the three exceptions.
     const qss = (p.relationship === 'son_daughter' || p.relationship === 'stepchild') && (r.months === 12 || r.kidnappedChild) && x.dependent;
     if (r.kidnappedChild) n.push('Kidnapped child: treated as living with you (IRC 152(f)(6)) for the dependency, child tax credit, EIC, head of household and qualifying surviving spouse tests.');
+    if (r.isKidnappedQualifyingRelative && r.qualifyingRelative) n.push('Kidnapped child: still your qualifying relative, because the tests were met before the kidnapping (IRC 152(f)(6)(C)).');
+    if ((p.presumedKidnappedChild || p.kidnappedQualifyingRelative) && r.age !== null && r.age > 18) n.push('Kidnapped child: the special rule ended with the year in which the child would have turned 18.');
     // Married persons who live apart: your home was the main home of your child, stepchild or foster child for more
     // than half the year, and you can claim the child or could but for the divorced-or-separated-parents rule.
     if (['son_daughter', 'stepchild', 'foster_child'].includes(p.relationship) && r.residesHalf && (r.dependent || r.given)) livedApartChild = true;

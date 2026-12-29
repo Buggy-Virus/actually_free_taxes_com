@@ -7,8 +7,9 @@
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
 import { dollarsAndCents } from './amount-text.js';
+import { figureGeneralRule, usesGeneralRule } from './pension-general-rule.js';
 import { computeForm8829, hasForm8829Facts, Form8829Result } from './form8829.js';
-import { CapitalAssetSale, CapitalGainFromAnotherForm, FilingStatus, Form1098, PriorYearDeductions, RecoveryResult, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
+import { CapitalAssetSale, CapitalGainFromAnotherForm, FilingStatus, Form1098, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
@@ -396,7 +397,8 @@ export function simplifiedMethod(inp: { payments: number; cost: number; startDat
     L['3'] = (after1996 ? [360, 310, 260, 210, 160] : [300, 260, 240, 170, 120])[row];
   }
   L['4'] = r2(L['2'] / L['3']);
-  L['5'] = r2(L['4'] * Math.max(0, Math.min(12, Number(inp.months) || 0)));
+  L.monthsPaidThisYear = Math.max(0, Math.min(12, Number(inp.months) || 0));
+  L['5'] = r2(L['4'] * L.monthsPaidThisYear);
   if (before1987) {
     L['8'] = L['5'];
   } else {
@@ -458,7 +460,12 @@ export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: Person
     taxable = 0;
   } else if (s.taxableNotDetermined && box2a === 0) {
     const cost = pos(s.costInPlan);
-    if (out.line === 'pension' && cost > 0) {
+    if (out.line === 'pension' && usesGeneralRule(s)) {
+      const generalRuleResult = figureGeneralRule(s, gross);
+      out.generalRuleAmounts = generalRuleResult.generalRuleAmounts;
+      taxable = generalRuleResult.taxablePensionAmount ?? gross;
+      notes.push(...generalRuleResult.notes);
+    } else if (out.line === 'pension' && cost > 0) {
       out.simplifiedMethod = simplifiedMethod({
         payments: gross, cost, startDate: s.annuityStartDate, age: s.ageAtAnnuityStart,
         combinedAges: s.combinedAgesAtAnnuityStart, months: Number(s.monthsPaid) || 0, recovered: pos(s.previouslyRecovered),
@@ -466,13 +473,14 @@ export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: Person
       taxable = out.simplifiedMethod['9'];
     } else if (out.line === 'pension') {
       taxable = r2(Math.max(0, gross - pos(s.employeeContributions)));
-      notes.push('Taxable amount not determined by the payer: box 1 less box 5 is used. Enter your cost in the plan to use the Simplified Method.');
+      notes.push('Taxable amount not determined by the payer: box 1 less box 5 is used. Enter your cost in the plan to use the Simplified Method, or choose the kind of annuity to use the General Rule.');
     } else {
       taxable = gross;
       if (rothIra) notes.push('Roth IRA distribution: the taxable part is figured on Form 8606 Part III, which is not modeled; the whole distribution is treated as taxable.');
     }
   } else {
     taxable = box2a;
+    if (usesGeneralRule(s)) notes.push('General Rule (Pub. 939): not used, because box 2a has the taxable amount. To figure it yourself, check box 2b and leave box 2a empty.');
     if (has('J') || has('T')) notes.push('Roth IRA distribution before the five-year point: Form 8606 Part III figures the taxable part; box 2a is used.');
   }
   // Exception 1 (IRA) / lines 5a-5b rollovers: subtract the part rolled over within 60 days.
@@ -765,14 +773,15 @@ export interface SocialSecurityInput {
  * through 20, 23 and 25, so only student loan interest on line 21 is left out; $25,000 / $32,000 and $9,000 / $12,000;
  * married filing separately and lived with the spouse at any time: 85% of line 7); Pub. 915 for 2024, 2025 and 2026:
  * Worksheet 1 (line 5 adds back the adoption benefit, Form 2555 and Form 4563 exclusions), Worksheet 2 (lump sum for an
- * earlier year after 1993), Worksheet 4 (lump-sum election), and "Repayments More Than Gross Benefits" (if the total of
+ * earlier year after 1993), Worksheet 3 (for a year before 1994, when at most 50% of the benefits was taxable; "That part of
+ * any lump-sum payment for years before 1984 isn't taxed and won't be shown on the form"), Worksheet 4 (lump-sum election), and "Repayments More Than Gross Benefits" (if the total of
  * box 5 is zero or less, none is taxable; on a joint return the spouses' box 5 amounts are combined).
  */
 export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {
   const notes: string[] = [];
   const W1: Record<string, number> = {};
   W1['1'] = r2(inp.netBenefits);
-  const out: SocialSecurityResult = { worksheet1: W1, worksheet2: {}, lumpSumElection: false, taxable: 0, notes };
+  const out: SocialSecurityResult = { worksheet1: W1, worksheet2: {}, worksheet3: {}, lumpSumElection: false, taxable: 0, notes };
   if (W1['1'] <= 0) {
     if (W1['1'] < 0) notes.push('Repayments are more than the benefits: none is taxable. A net repayment over $3,000 of benefits taxed in an earlier year may give an itemized deduction or a credit (Pub. 915), which is not figured.');
     return out;
@@ -792,10 +801,9 @@ export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurit
   if (lumps.length === 0) return out;
   let additional = 0;
   lumps.forEach(l => {
-    if (l.year < 1994) {
-      notes.push(`Lump sum for ${l.year}: Worksheet 3 (years before 1994) is not modeled; that part is left in this year's benefits.`);
-      return;
-    }
+    const isYearBefore1994 = l.year < 1994;
+    if (l.year < 1984) notes.push(`Lump sum for ${l.year}: benefits for years before 1984 are not taxed and are not in box 5 (Pub. 915). Check the year, and take the amount off the benefits if box 5 holds it.`);
+    // Worksheets 2 and 3 have the same lines 1 to 8.
     const W2: Record<string, number> = {};
     W2['1'] = r2(pos(l.earlierYearBenefits) + pos(l.lumpSumAmount));
     W2['2'] = r2(W2['1'] * 0.5);
@@ -805,14 +813,26 @@ export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurit
     W2['6'] = r2(W2['2'] + W2['3'] + W2['4'] + W2['5']);
     W2['7'] = r2(pos(l.earlierYearTaxableBenefits));
     W2['8'] = r2(W2['6'] - W2['7']);
+    if (isYearBefore1994) {
+      W2['9'] = l.earlierYearStatus === 'joint' ? 32000 : (l.earlierYearStatus === 'mfs_lived_together' ? 0 : 25000);
+      if (W2['8'] > W2['9']) {
+        W2['10'] = r2(W2['8'] - W2['9']);
+        W2['11'] = r2(W2['10'] * 0.5);
+        W2['12'] = Math.min(W2['2'], W2['11']);
+        W2['13'] = W2['7'];
+      }
+      W2['14'] = Math.max(0, r2((W2['12'] || 0) - (W2['13'] || 0)));
+      out.worksheet3[String(l.year)] = W2;
+      additional += W2['14'];
+      return;
+    }
     W2['19'] = benefitTiers(W2, l.earlierYearStatus, W2['1'], W2['2'], W2['8']);
     W2['20'] = W2['7'];
     W2['21'] = Math.max(0, r2(W2['19'] - W2['20']));
     out.worksheet2[String(l.year)] = W2;
     additional += W2['21'];
   });
-  const lumpTotal = lumps.filter(l => l.year >= 1994).reduce((t, l) => t + pos(l.lumpSumAmount), 0);
-  if (lumpTotal === 0) return out;
+  const lumpTotal = lumps.reduce((t, l) => t + pos(l.lumpSumAmount), 0);
   const W4: Record<string, number> = {};
   W4['1'] = r2(W1['1'] - lumpTotal);
   if (W4['1'] <= 0) {
@@ -911,75 +931,6 @@ export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: Per
   L['31'] = r2(L['29'] - L['30']);
   if (L['31'] < 0 && b.notAtRisk) notes.push('Some investment is not at risk: Form 6198 may limit the loss, which is not figured.');
   return { id: b.id, name: b.name || 'Business', owner, statutoryEmployee: !!b.statutoryEmployee, lines: L, netProfit: L['31'], notes, ...(form8829 ? { form8829 } : {}) };
-}
-
-/**
- * Last year's standard deduction as the State and Local Income Tax Refund Worksheet prints it (Schedule 1 line 1, Form
- * 1040 instructions): for 2024 returns the 2023 amounts $13,850 / $27,700 / $20,800 and $1,500 ($1,850 single or
- * HOH) a box; for 2025, $14,600 / $29,200 / $21,900 and $1,550 ($1,950); for 2026 (draft), $15,750 / $31,500 / $23,625
- * and $1,600 ($2,000).
- */
-export const PRIOR_YEAR_STANDARD_DEDUCTION: Record<TaxYear, { single: number; joint: number; hoh: number; boxMarried: number; boxUnmarried: number }> = {
-  2024: { single: 13850, joint: 27700, hoh: 20800, boxMarried: 1500, boxUnmarried: 1850 },
-  2025: { single: 14600, joint: 29200, hoh: 21900, boxMarried: 1550, boxUnmarried: 1950 },
-  2026: { single: 15750, joint: 31500, hoh: 23625, boxMarried: 1600, boxUnmarried: 2000 },
-};
-
-export function priorYearStandardDeduction(year: TaxYear, p: PriorYearDeductions): number {
-  if (p.standardDeductionOverride !== undefined && p.standardDeductionOverride !== null) return pos(p.standardDeductionOverride);
-  const t = PRIOR_YEAR_STANDARD_DEDUCTION[year];
-  const status: FilingStatus = p.filingStatus;
-  if (status === 'married_separate' && p.spouseItemizedSeparately) return 0;
-  const base = status === 'married_joint' || status === 'qualifying_surviving_spouse' ? t.joint : status === 'head_of_household' ? t.hoh : t.single;
-  const unmarried = status === 'single' || status === 'head_of_household';
-  return base + Math.max(0, Math.min(4, Number(p.age65OrBlindBoxes) || 0)) * (unmarried ? t.boxUnmarried : t.boxMarried);
-}
-
-/**
- * Taxable part of this year's state and local income tax refunds (Form 1099-G box 2) and other recoveries of last
- * year's itemized deductions. Sources read 2026-11-29: Form 1040 instructions (2024, 2025, 2026 draft) Schedule 1 line
- * 1 and the State and Local Income Tax Refund Worksheet (none taxable if you did not itemize or deducted sales taxes;
- * line 1 limited to the income taxes deducted; lines 2-3 remove the part of the refund that the SALT cap kept from
- * reducing your tax; lines 4-9 limit it to the itemized deductions above the standard deduction); Pub. 525 (2024, 2025,
- * 2026 draft) Itemized Deduction Recoveries and Worksheet 2 (other recoveries on line 2, the prior-year taxable income
- * on lines 10-11, and the split between Schedule 1 line 1 and line 8z), with Examples 30-33.
- */
-export function itemizedRecoveries(year: TaxYear, refund: number, otherRecoveries: number, p: PriorYearDeductions | undefined): RecoveryResult {
-  const L: Record<string, number> = {};
-  const notes: string[] = [];
-  const out: RecoveryResult = { lines: L, scheduleLine1: 0, scheduleLine8z: 0, notes };
-  if ((refund <= 0 && otherRecoveries <= 0)) return out;
-  if (!p) {
-    notes.push('Last year\'s Schedule A figures are not entered: refunds are treated as not taxable, as for a filer who did not itemize. Enter them if you itemized last year.');
-    return out;
-  }
-  if (!p.itemized) return out;
-  // Worksheet 2a / the 1040 worksheet lines 1-3 for the income tax refund.
-  const cap = p.deductedSalesTax ? 0 : Math.min(r2(refund), pos(p.incomeTaxesDeducted));
-  const capExcess = Math.max(0, r2(pos(p.saltPaid) - pos(p.saltDeducted)));
-  L['1a'] = Math.max(0, r2(cap - capExcess));
-  L['2'] = r2(pos(otherRecoveries));
-  L['3'] = r2(L['1a'] + L['2']);
-  if (L['3'] <= 0) return out;
-  L['4'] = r2(pos(p.totalItemized));
-  L['6'] = L['4'];
-  L['7'] = priorYearStandardDeduction(year, p);
-  L['8'] = r2(L['6'] - L['7']);
-  if (L['8'] <= 0) return out;
-  L['9'] = Math.min(L['3'], L['8']);
-  L['10'] = r2(Number(p.taxableIncome) || 0);
-  L['11'] = L['10'] >= 0 ? L['9'] : Math.max(0, r2(L['9'] + L['10']));
-  if (L['11'] === L['3']) {
-    out.scheduleLine1 = L['1a'];
-    out.scheduleLine8z = L['2'];
-  } else if (L['1a'] === 0 || L['2'] === 0) {
-    if (L['1a'] > 0) out.scheduleLine1 = L['11'];
-    else out.scheduleLine8z = L['11'];
-  } else {
-    out.scheduleLine1 = r2(L['11'] * (L['1a'] / L['3']));
-    out.scheduleLine8z = r2(L['11'] - out.scheduleLine1);
-  }
-  return out;
 }
 
 /** What the Forms 1098 add to the return. */
