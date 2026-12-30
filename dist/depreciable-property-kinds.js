@@ -76,8 +76,8 @@ export function isFactAskedForAsset(depreciableAssetRow, factOfAsset) {
 }
 /** The asset with only the facts that are asked for its kind: what the forms are figured from. */
 export function depreciableAssetWithItsOwnFacts(depreciableAssetRow) {
-    const factsAsked = Object.entries(depreciableAssetRow).filter(([factOfAsset]) => isFactAskedForAsset(depreciableAssetRow, factOfAsset));
-    return Object.fromEntries(factsAsked);
+    const factsAskedForAsset = Object.entries(depreciableAssetRow).filter(([factOfAsset]) => isFactAskedForAsset(depreciableAssetRow, factOfAsset));
+    return Object.fromEntries(factsAskedForAsset);
 }
 /** Listed property (IRC 280F(d)(4)): vehicles, and property used for entertainment, recreation or amusement. */
 export const isListedProperty = (depreciableAssetRow) => !!rulesOfPropertyKind(depreciableAssetRow).isListedProperty;

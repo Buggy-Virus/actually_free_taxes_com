@@ -1,7 +1,9 @@
 /**
  * Form 4562, Depreciation: Part I (section 179), Part II (special depreciation allowance and other depreciation), Part III
  * (MACRS under GDS and ADS), line 22 and Part V (listed property). Part VI, amortization, is in src/amortization.ts, and
- * the MACRS method, percentage and deduction of one asset in src/macrs-depreciation.ts.
+ * the MACRS method, percentage and deduction of one asset in src/macrs-depreciation.ts. What one asset's basis and earlier
+ * deductions are is in src/depreciable-asset-history.ts, with the special allowance rates, and what each kind of property
+ * can have in src/depreciable-property-kinds.ts.
  *
  * Sources, read 2026-12-23:
  * - Instructions for Form 4562 (2024, 2025; the 2026 instructions are not out, and the draft found is the 2025 one):
@@ -94,45 +96,45 @@ const QUALIFIED_PRODUCTION_PROPERTY_PLACED_AFTER = '2025-07-04';
  * deduction, the other depreciation that goes with it, and the real section 179 deduction from the income after that
  * depreciation. The source has them for two limits on taxable income; using them here is the agent's reading, 2026-12-30.
  */
-export function computeForm4562(input) {
-    const { businessIncomeAfterDepreciation } = input;
+export function computeForm4562(form4562InputFacts) {
+    const { businessIncomeAfterDepreciation } = form4562InputFacts;
     if (!businessIncomeAfterDepreciation)
-        return figureForm4562(input);
+        return figureForm4562(form4562InputFacts);
     const incomeAfterDepreciationOf = (figuredForm, countsAsset) => {
         const depreciationBesidesSection179 = {};
-        figuredForm.assets.forEach(figuredAsset => {
-            depreciationBesidesSection179[figuredAsset.usedIn] = r2((depreciationBesidesSection179[figuredAsset.usedIn] || 0) + (countsAsset(figuredAsset) ? figuredAsset.specialAllowance + figuredAsset.macrsDepreciation : 0));
+        figuredForm.assets.forEach(figuredAssetFound => {
+            depreciationBesidesSection179[figuredAssetFound.usedIn] = r2((depreciationBesidesSection179[figuredAssetFound.usedIn] || 0) + (countsAsset(figuredAssetFound) ? figuredAssetFound.specialAllowance + figuredAssetFound.macrsDepreciation : 0));
         });
         return businessIncomeAfterDepreciation(depreciationBesidesSection179);
     };
-    const formWithoutIncomeLimit = figureForm4562(input);
-    const automobilesWithSection179 = input.assets.filter(depreciableAssetRow => isPassengerAutomobile(depreciableAssetRow) && amount(depreciableAssetRow.section179Elected) > 0).map(depreciableAssetRow => depreciableAssetRow.id);
-    const incomeWithoutThoseAutomobiles = incomeAfterDepreciationOf(formWithoutIncomeLimit, figuredAsset => !automobilesWithSection179.includes(figuredAsset.id));
+    const formWithoutIncomeLimit = figureForm4562(form4562InputFacts);
+    const automobilesWithSection179 = form4562InputFacts.assets.filter(depreciableAssetRow => isPassengerAutomobile(depreciableAssetRow) && amount(depreciableAssetRow.section179Elected) > 0).map(depreciableAssetRow => depreciableAssetRow.id);
+    const incomeWithoutThoseAutomobiles = incomeAfterDepreciationOf(formWithoutIncomeLimit, figuredAssetFound => !automobilesWithSection179.includes(figuredAssetFound.id));
     if (automobilesWithSection179.length === 0)
-        return figureForm4562(input, incomeWithoutThoseAutomobiles);
-    const formWithHypotheticalDeduction = figureForm4562(input, incomeWithoutThoseAutomobiles);
-    return figureForm4562(input, incomeAfterDepreciationOf(formWithHypotheticalDeduction, () => true));
+        return figureForm4562(form4562InputFacts, incomeWithoutThoseAutomobiles);
+    const formWithHypotheticalDeduction = figureForm4562(form4562InputFacts, incomeWithoutThoseAutomobiles);
+    return figureForm4562(form4562InputFacts, incomeAfterDepreciationOf(formWithHypotheticalDeduction, () => true));
 }
-function figureForm4562(input, businessIncome) {
-    const { year: taxReturnYear, assetEventsOfYear = NO_ASSET_EVENTS } = input;
+function figureForm4562(form4562InputFacts, businessIncomeForLimit) {
+    const { year: taxReturnYear, assetEventsOfYear = NO_ASSET_EVENTS } = form4562InputFacts;
     const { shortTaxYear } = assetEventsOfYear;
     const notes = [];
     const nameOfAsset = (depreciableAssetRow) => depreciableAssetRow.description || `asset ${depreciableAssetRow.id}`;
     /** The history before this year's own deductions. */
     const historyByAsset = {};
-    input.assets.forEach(depreciableAssetRow => { historyByAsset[depreciableAssetRow.id] = assetHistoryInYear(depreciableAssetRow, taxReturnYear, assetEventsOfYear); });
+    form4562InputFacts.assets.forEach(depreciableAssetRow => { historyByAsset[depreciableAssetRow.id] = assetHistoryInYear(depreciableAssetRow, taxReturnYear, assetEventsOfYear); });
     const isPlacedInService = (depreciableAssetRow) => historyByAsset[depreciableAssetRow.id].isInService;
     const dateSoldThisYear = (depreciableAssetRow) => historyByAsset[depreciableAssetRow.id].dateDisposedThisYear;
     const isPlantAllowanceYear = (depreciableAssetRow) => isAllowanceElectedWhenPlanted(depreciableAssetRow) && yearOf(depreciableAssetRow.dateAcquired) === taxReturnYear && !dateSoldThisYear(depreciableAssetRow);
     const isWaitingToBearFruit = (depreciableAssetRow) => isAllowanceElectedWhenPlanted(depreciableAssetRow) && !isPlacedInService(depreciableAssetRow) && !isPlantAllowanceYear(depreciableAssetRow) && amount(depreciableAssetRow.cost) > 0;
-    const rows = input.assets.filter(depreciableAssetRow => (isDepreciationTypedForAsset(depreciableAssetRow) ? amount(depreciableAssetRow.depreciationFiguredElsewhere) > 0 : amount(depreciableAssetRow.cost) > 0 && (isPlacedInService(depreciableAssetRow) || isPlantAllowanceYear(depreciableAssetRow))));
-    const waitingPlants = input.assets.filter(isWaitingToBearFruit);
-    waitingPlants.forEach(depreciableAssetRow => {
+    const rows = form4562InputFacts.assets.filter(depreciableAssetRow => (isDepreciationTypedForAsset(depreciableAssetRow) ? amount(depreciableAssetRow.depreciationFiguredElsewhere) > 0 : amount(depreciableAssetRow.cost) > 0 && (isPlacedInService(depreciableAssetRow) || isPlantAllowanceYear(depreciableAssetRow))));
+    const plantsNotYetBearing = form4562InputFacts.assets.filter(isWaitingToBearFruit);
+    plantsNotYetBearing.forEach(depreciableAssetRow => {
         const { specialAllowanceTakenBefore, adjustedBasisBeforeYear, isPlantAllowanceNeeded } = historyByAsset[depreciableAssetRow.id];
         notes.push(isPlantAllowanceNeeded ? `Form 4562: ${nameOfAsset(depreciableAssetRow)}: enter the special allowance taken in the year planted or grafted, and that year in the date acquired. Its other depreciation starts in the year it first bears fruit or nuts worth selling.`
             : `Form 4562: nothing is deducted this year for ${nameOfAsset(depreciableAssetRow)}. ${dollarsAndCents(specialAllowanceTakenBefore)} was the special allowance of the year planted or grafted; the other ${dollarsAndCents(adjustedBasisBeforeYear)} is depreciated from the year it first bears fruit or nuts worth selling, which is its date placed in service.`);
     });
-    const skipped = input.assets.length - rows.length - waitingPlants.length;
+    const skipped = form4562InputFacts.assets.length - rows.length - plantsNotYetBearing.length;
     if (skipped > 0)
         notes.push(`Form 4562: ${skipped} asset(s) without a cost or a date placed in service on or before this year are left out.`);
     const period = propertyClassOfAsset;
@@ -194,7 +196,7 @@ function figureForm4562(input, businessIncome) {
     lines['2'] = r2(thisYear.filter(section179Eligible).reduce((t, depreciableAssetRow) => t + costForSection179(depreciableAssetRow), 0));
     lines['3'] = limits.phaseoutThreshold;
     lines['4'] = r2(Math.max(0, lines['2'] - lines['3']));
-    lines['5'] = r2(Math.max(0, lines['1'] - lines['4']) * (input.marriedFilingSeparately ? 0.5 : 1));
+    lines['5'] = r2(Math.max(0, lines['1'] - lines['4']) * (form4562InputFacts.marriedFilingSeparately ? 0.5 : 1));
     const elected = {};
     thisYear.forEach(a => {
         const want = amount(a.section179Elected);
@@ -216,10 +218,10 @@ function figureForm4562(input, businessIncome) {
     lines['7'] = lines['29'];
     lines['8'] = r2(Object.values(elected).reduce((t, v) => t + v, 0));
     lines['9'] = Math.min(lines['5'], lines['8']);
-    lines['10'] = r2(amount(input.section179Carryover));
-    if (businessIncome !== undefined)
-        lines.businessIncomeForSection179 = r2(Math.max(0, businessIncome));
-    lines['11'] = businessIncome === undefined ? lines['5'] : Math.min(lines['5'], lines.businessIncomeForSection179);
+    lines['10'] = r2(amount(form4562InputFacts.section179Carryover));
+    if (businessIncomeForLimit !== undefined)
+        lines.businessIncomeForSection179 = r2(Math.max(0, businessIncomeForLimit));
+    lines['11'] = businessIncomeForLimit === undefined ? lines['5'] : Math.min(lines['5'], lines.businessIncomeForSection179);
     lines['12'] = Math.min(r2(lines['9'] + lines['10']), lines['11']);
     lines['13'] = r2(lines['9'] + lines['10'] - lines['12']);
     if (lines['13'] > 0)
@@ -251,12 +253,12 @@ function figureForm4562(input, businessIncome) {
     if (shortTaxYear && rows.length > 0)
         notes.push(`Form 4562: the tax year is ${monthsInShortTaxYear(shortTaxYear)} months, so the percentage tables are not used. Next year, enter with each asset the years of its recovery period left then.`);
     const assets = rows.map(a => {
-        const historyBefore = historyByAsset[a.id];
+        const historyBeforeDeductions = historyByAsset[a.id];
         const current = yearOf(a.datePlacedInService) === taxReturnYear;
-        const basis = historyBefore.unadjustedBusinessBasis;
+        const basis = historyBeforeDeductions.unadjustedBusinessBasis;
         const percentsUsedByOwner = percentsOfUse(a);
         const isNotMostlyBusiness = isListedAndNotMostlyBusiness(a);
-        const convention = !current ? historyBefore.convention : !isPersonal(a) ? 'mid_month' : midQuarterConvention ? 'mid_quarter' : 'half_year';
+        const convention = !current ? historyBeforeDeductions.conventionForAsset : !isPersonal(a) ? 'mid_month' : midQuarterConvention ? 'mid_quarter' : 'half_year';
         const workingOfThisAsset = { costOfAsset: amount(a.cost), percentOfUse: percentsUsedByOwner.ofBusinessOrIncome, basisInBusiness: basis };
         const figuredAssetResult = {
             id: a.id, description: a.description || `Asset ${a.id}`, usedIn: a.usedIn || '', placedInServiceThisYear: current, businessBasis: basis, section179Elected: elected[a.id] || 0,
@@ -277,23 +279,23 @@ function figureForm4562(input, businessIncome) {
             notes.push(`Form 4562: ${nameOfAsset(a)} was placed in service and ${assetEventsOfYear.assetsDestroyed.includes(String(a.id)) ? 'lost' : 'sold'} in the same year, so it has no depreciation.`);
             return figuredAssetResult;
         }
-        if (historyBefore.isPlantAllowanceNeeded) {
+        if (historyBeforeDeductions.isPlantAllowanceNeeded) {
             notes.push(`Form 4562: enter the special allowance taken on ${nameOfAsset(a)} in the year planted or grafted. Its depreciation is not figured without it.`);
             return figuredAssetResult;
         }
         // The section 179 deduction carried over from last year and deducted beside this asset's own isn't part of its limit.
-        const deductionsOfNewAsset = { convention, section179InBasis: basisReduction(a.id), section179Deducted: Math.min(figuredAssetResult.section179Deduction, basisReduction(a.id)), specialAllowance: 0, takesSpecialAllowance: specialAllowanceRateOf(a) > 0 };
+        const deductionsOfNewAsset = { conventionForAsset: convention, section179InBasis: basisReduction(a.id), section179Deducted: Math.min(figuredAssetResult.section179Deduction, basisReduction(a.id)), specialAllowance: 0, takesSpecialAllowance: specialAllowanceRateOf(a) > 0 };
         if (specialAllowanceRateOf(a) > 0) {
             const isDesignatedBasis = specialAllowanceRule === 'designatedBasis';
-            const basisLeft = r2(Math.max(0, basisLeftForDeductions(a) - deductionsOfNewAsset.section179InBasis));
-            const basisForAllowance = isDesignatedBasis ? Math.min(basisLeft, amount(a.designatedProductionBasis)) : basisLeft;
+            const basisLeftAfterSection179 = r2(Math.max(0, basisLeftForDeductions(a) - deductionsOfNewAsset.section179InBasis));
+            const basisForAllowance = isDesignatedBasis ? Math.min(basisLeftAfterSection179, amount(a.designatedProductionBasis)) : basisLeftAfterSection179;
             if (isDesignatedBasis)
-                Object.assign(workingOfThisAsset, { designatedBasis: r2(amount(a.designatedProductionBasis)), basisLeftForAllowance: basisLeft });
+                Object.assign(workingOfThisAsset, { designatedBasis: r2(amount(a.designatedProductionBasis)), basisLeftForAllowance: basisLeftAfterSection179 });
             const allowanceBeforeLimit = r2(basisForAllowance * specialAllowanceRateOf(a));
             deductionsOfNewAsset.specialAllowance = Math.min(allowanceBeforeLimit, r2(Math.max(0, automobileLimitForUse(a) - deductionsOfNewAsset.section179Deducted)));
             figuredAssetResult.specialAllowance = deductionsOfNewAsset.specialAllowance;
-            if (historyBefore.basisChangeThisYear < 0)
-                workingOfThisAsset.basisLostThisYear = -historyBefore.basisChangeThisYear;
+            if (historyBeforeDeductions.basisChangeThisYear < 0)
+                workingOfThisAsset.basisLostThisYear = -historyBeforeDeductions.basisChangeThisYear;
             Object.assign(workingOfThisAsset, { basisForAllowance, percentOfAllowance: specialAllowanceRateOf(a) * 100, ...(figuredAssetResult.specialAllowance < allowanceBeforeLimit ? { allowanceBeforeLimit } : {}) });
             if (isDesignatedBasis && basisForAllowance === 0)
                 notes.push(`Form 4562 line 14: enter the part of the basis of ${nameOfAsset(a)} that you designate as qualified production property; nothing is allowed without it.`);

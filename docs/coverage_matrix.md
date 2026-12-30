@@ -12,18 +12,18 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1161 |
+| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1187 |
 | States + DC | 1256 | 0 | 319 | 612 | 65 | 71 | 189 | 240 | 3635 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1768 | 0 | 588 | 782 | 73 | 129 | 196 | 304 | 4991 |
+| All | 1768 | 0 | 588 | 782 | 73 | 129 | 196 | 304 | 5017 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 1295 |
-| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2682 |
-| 2026 | 42 | 133 | 0 of 43 | 0 of 43 | 1 of 27 | 1014 |
+| 2024 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 1297 |
+| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2704 |
+| 2026 | 42 | 133 | 0 of 43 | 0 of 43 | 1 of 27 | 1016 |
 
 ## Federal forms
 
@@ -60,13 +60,13 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 53 |
-| Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 79 |
+| Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 26 |
 | Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 172 (Net Operating Losses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 7 |
 | Form 461 (Limitation on Business Losses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
-| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 21 |
+| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 26 |
 | Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
 | Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
@@ -88,7 +88,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8938 and FBAR (Foreign Financial Assets) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8958 (Community Property Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 3903 (Moving Expenses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 12 |
+| Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 14 |
 | Form 4137 (Tax on Unreported Tip Income) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
 | Form 8919 (Uncollected Social Security and Medicare Tax on Wages) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
 | Form 8862 (Claiming Credits After Disallowance) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |

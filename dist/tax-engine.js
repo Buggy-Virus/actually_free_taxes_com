@@ -1871,8 +1871,8 @@ function computeReturn(state, opts) {
     // Form 1040 line 1a.
     const employeeBusinessExpenseForms = enteredEmployeeBusinessExpenses(state.adjustments?.employeeBusinessExpenseForms);
     // Without a category, Form 2106 deducts nothing, and neither do the assets used in that job.
-    (form4562?.assets || []).filter(figuredAsset => figuredAsset.usedIn.startsWith('employee:') && figuredAsset.total > 0 && !employeeBusinessExpenseForms.some(form => figuredAsset.usedIn === `employee:${form.id}`)).forEach(figuredAsset => {
-        scheduleOneNotes.push(`Form 2106: ${dollarsAndCents(figuredAsset.total)} of depreciation of ${figuredAsset.description} is not deducted, because the job it is used in has no category yet. Only some employees can deduct expenses: choose the category in the Employee Business Expenses panel.`);
+    (form4562?.assets || []).filter(figuredAssetResult => figuredAssetResult.usedIn.startsWith('employee:') && figuredAssetResult.total > 0 && !employeeBusinessExpenseForms.some(form => figuredAssetResult.usedIn === `employee:${form.id}`)).forEach(figuredAssetResult => {
+        scheduleOneNotes.push(`Form 2106: ${dollarsAndCents(figuredAssetResult.total)} of depreciation of ${figuredAssetResult.description} is not deducted, because the job it is used in has no category yet. Only some employees can deduct expenses: choose the category in the Employee Business Expenses panel.`);
     });
     const box12CodeLOf = (who) => r2(w2List.filter(w => ownerOf(w) === who).reduce((t, w) => t + w2Box12Entries(w).filter(box => box.code === 'L').reduce((sum, box) => sum + box.amount, 0), 0));
     const form2106 = employeeBusinessExpenseForms.length === 0 ? undefined : computeForm2106({
@@ -1881,9 +1881,9 @@ function computeReturn(state, opts) {
         agiBeforePerformingArtistExpenses: opts.agiBeforePerformingArtistExpenses,
         reimbursementsInBox12CodeL: { taxpayer: box12CodeLOf('taxpayer'), spouse: box12CodeLOf('spouse') },
         depreciationFromForm4562: idOfForm2106 => {
-            const assetsOfTheJob = (form4562?.assets || []).filter(figuredAsset => figuredAsset.usedIn === `employee:${idOfForm2106}`);
-            const isVehicle = (idOfAsset) => depreciableAssets.some(depreciableAssetRow => depreciableAssetRow.id === idOfAsset && !!rulesOfPropertyKind(depreciableAssetRow).isVehicle);
-            const totalOfAssets = (countsVehicles) => r2(assetsOfTheJob.filter(figuredAsset => isVehicle(figuredAsset.id) === countsVehicles).reduce((totalSoFarAdded, figuredAsset) => totalSoFarAdded + figuredAsset.total, 0));
+            const assetsOfTheJob = (form4562?.assets || []).filter(figuredAssetResult => figuredAssetResult.usedIn === `employee:${idOfForm2106}`);
+            const isAssetVehicle = (idOfAsset) => depreciableAssets.some(depreciableAssetRow => depreciableAssetRow.id === idOfAsset && !!rulesOfPropertyKind(depreciableAssetRow).isVehicle);
+            const totalOfAssets = (isCountingVehicles) => r2(assetsOfTheJob.filter(figuredAssetResult => isAssetVehicle(figuredAssetResult.id) === isCountingVehicles).reduce((totalSoFarAdded, figuredAssetResult) => totalSoFarAdded + figuredAssetResult.total, 0));
             return { ofVehicles: totalOfAssets(true), ofOtherAssets: totalOfAssets(false) };
         },
     });
