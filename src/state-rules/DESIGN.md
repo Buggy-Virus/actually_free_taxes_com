@@ -29,6 +29,10 @@ any federal figure.
   amount unless its module says that it leaves the amount out, figures its own, or has a rule the app
   can't figure. The shared income splits read that one statement, so a state's income and its credit
   for tax paid elsewhere count the same amount. (agent's reading, 2026-12-29)
+- **Losses carried from an earlier year** (federal Schedule 1 line 8a): every income tax module states
+  whether its state takes the federal deduction, takes part of it or leaves it out, with the source
+  beside it, and the same shared code reads it. A state's own loss is not figured yet: the filer
+  enters it, and the return says so. (agent's reading, 2026-12-29)
 - **Reciprocity** (two states agreeing not to tax each other's commuters) covers wages only.
 
 ## Promises
