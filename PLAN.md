@@ -3,8 +3,8 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.20, then 1.7 (federal lane) after 1.16.2, and 1.3.3 (state lane) after 1.3.2; 1.16.2 and
-1.3.2 are being built
+**Next:** 1.20, then 1.7 (federal lane) after 1.16.2, and 1.3.4 (state lane) after 1.3.3; 1.16.2 and
+1.3.3 are being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -41,7 +41,8 @@ the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs t
 nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
-  The cloud coordinator built and merged 1.2, 1.3.1 and 1.16.1, and has 1.16.2 and 1.3.2 in helpers
+  The cloud coordinator built and merged 1.2, 1.3.1, 1.3.2 and 1.16.1, and has 1.16.2 and 1.3.3 in
+  helpers
   (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is
   gone and the item isn't on `origin/master`, start it again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
@@ -131,6 +132,9 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   out. The state card draws only its formulas and the reciprocity note. Changes `src/app.ts`, so it
   runs in the federal lane, after 1.16.2 and before 1.7. Done when: every note of every state return
   shows on its card, warnings stand out from explanations, and none contradicts what the card shows.
+  Also (from 1.3.2): a state panel's field can't see the filing status, so single filers in Nebraska
+  are asked about a loss from before a marriage; and a nonresident whose home state has no return
+  gets the warning on an assigned amount only in the panel.
 - [ ] **1.7. Business and farm leftovers.** (2026-12-25; 13 entries) Farm accrual method, Forms 4835,
   6198 and 2210-F; Form 4797 Part IV with Forms 6252 and 8824, and the alternative minimum tax gain
   difference; Form 4684 Sections C and D, the home office part and inventory; the Form 2106 lease
@@ -224,15 +228,18 @@ or names the 2026 document it waits for, and an entry the item finished no longe
     (`treatmentOfFederalLossAmounts.netOperatingLoss`), read by its income, its part-year column and
     its credit for another state's tax. Readings: `docs/owner_actions.md` B90. The list for the
     rest is `docs/state_operating_loss_forms.md`.
-  - [~] **1.3.2. Shared inputs for a state's own loss, with Nebraska and New Mexico.** (2026-12-29,
-    split 2026-12-30; started that day in a helper) One set of inputs for each state and loss year,
-    settled on two short forms. Also a fault from 1.3.1 (needed: a wrong tax without a word): an
-    operating loss assigned to a state as a positive amount raises income. Done when: both states'
-    losses are figured from facts for a resident, a mover and a nonresident.
-  - [ ] **1.3.3. California, Georgia and North Carolina.** (2026-12-30) FTB 3805V, Form 500 Schedule 4
-    and Form NC-NOL, with 1.3.2's inputs. After 1.3.2. Done when: the three forms are figured.
-  - [ ] **1.3.4. The other states' own losses.** (2026-12-30) The rest of the list. Kentucky, Michigan,
-    Mississippi and Arkansas wait for `docs/owner_actions.md` A11. After 1.3.3.
+  - [x] **1.3.2. Shared inputs for a state's own loss, with Nebraska and New Mexico.** (2026-12-29,
+    split 2026-12-30; done that day) `src/state-rules/own-net-operating-losses.ts` holds the panel,
+    one row for each loss year, and the calculation; `src/losses-carried-forward.ts` the order that
+    federal Form 172 shares with it. A module states only its rules. Readings:
+    `docs/owner_actions.md` B92.
+  - [~] **1.3.3. California, Georgia and North Carolina.** (2026-12-30; started that day in a helper)
+    FTB 3805V, Form 500 Schedule 4 and Form NC-NOL, with 1.3.2's inputs. Done when: the three forms
+    are figured for a resident, a mover and a nonresident.
+  - [ ] **1.3.4. The other states' own losses.** (2026-12-30) The rest of the list, and the six states
+    that take the federal loss but need one fact about it (Arizona, Colorado, Louisiana, Maryland,
+    Oregon, Vermont), with Ohio's check. Kentucky, Michigan, Mississippi and Arkansas wait for
+    `docs/owner_actions.md` A11. After 1.3.3. May need more than one helper.
   From 1.2: California carries its excess on FTB 3461 line 14b, never on 3805V; Georgia's goes to
   Schedule 4 line 7; Indiana's code 151 lowers the loss through Schedule NOL-MOD Part 2; Idaho's
   becomes an Idaho loss. Alabama and Wisconsin have no excess, so a federal carryover that came from
@@ -307,7 +314,8 @@ on it. Highest number used: 4.8.
 - [ ] **4.7. Real formulas on state returns.** (2026-12-29, from 1.2; needed: design principle 1 isn't
   met for any state) The formulas shown for a state often only repeat the line's name ("Line 10: With
   Colorado additions = With Colorado additions"); each needs its real formula and the filer's
-  numbers, through `formulaOfAmount` (from 1.3.1). The notes are 1.20.
+  numbers, through `formulaOfAmount` (from 1.3.1). The notes are 1.20. Also (from 1.3.2): `engine.ts` ends
+  the income block at the first label with the words "taxable income"; mark that step with a field.
 - [ ] **4.1. Massachusetts (owner).** (2026-11-30) Waits for documents the site won't let a session
   download: `docs/owner_actions.md` A1. Then write its module and part-year and nonresident returns,
   and delete the last of the old rate table. From the cloud on 2026-12-29 one of the documents, the
